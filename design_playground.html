@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hackathon Weekly - UI Design Playground</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        background: 'var(--background)',
+                        card: 'var(--card)',
+                        border: 'var(--border)',
+                        foreground: 'var(--foreground)',
+                        muted: 'var(--muted)',
+                        primary: 'var(--primary)',
+                        'primary-fg': 'var(--primary-fg)',
+                        accent: 'var(--accent)',
+                    },
+                    fontFamily: {
+                        brand: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        custom: 'var(--shadow)',
+                    },
+                    borderRadius: {
+                        custom: 'var(--radius)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base: Neo-Swiss (Current Style Polished) */
+        :root, .theme-swiss {
+            --background: #FAFAFA;
+            --card: #FFFFFF;
+            --border: #E5E7EB;
+            --foreground: #111111;
+            --muted: #6B7280;
+            --primary: #000000;
+            --primary-fg: #FFFFFF;
+            --accent: #F3F4F6;
+            --shadow: 0 1px 3px rgba(0,0,0,0.05);
+            --radius: 0.5rem; /* 8px */
+            /* Special toggles */
+            --font-main: 'Inter', sans-serif;
+            --glass-blur: blur(0px);
+            --card-border: 1px solid var(--border);
+        }
+
+        /* Dark Mode: Neo-Swiss Dark */
+        .theme-swiss-dark {
+            --background: #0A0A0A;
+            --card: #141414;
+            --border: #262626;
+            --foreground: #FAFAFA;
+            --muted: #A3A3A3;
+            --primary: #FFFFFF;
+            --primary-fg: #000000;
+            --accent: #1A1A1A;
+            --shadow: 0 4px 6px rgba(0,0,0,0.3);
+            --radius: 0.5rem;
+            --font-main: 'Inter', sans-serif;
+            --glass-blur: blur(0px);
+            --card-border: 1px solid var(--border);
+        }
+
+        /* Cyberpunk / Hacker */
+        .theme-cyber {
+            --background: #0D0E15;
+            --card: #13141C;
+            --border: #00FF41;
+            --foreground: #E2E8F0;
+            --muted: #008F11;
+            --primary: #00FF41;
+            --primary-fg: #000000;
+            --accent: rgba(0, 255, 65, 0.1);
+            --shadow: 0 0 10px rgba(0,255,65,0.2);
+            --radius: 0px; /* Sharp edges */
+            --font-main: 'JetBrains Mono', monospace;
+            --glass-blur: blur(0px);
+            --card-border: 1px solid var(--border);
+        }
+
+        /* Aurora / Glassmorphism */
+        .theme-aurora {
+            --background: #F3F4F6;
+            --card: rgba(255, 255, 255, 0.4);
+            --border: rgba(255, 255, 255, 0.6);
+            --foreground: #1E1B4B;
+            --muted: #4F46E5;
+            --primary: #6366F1;
+            --primary-fg: #FFFFFF;
+            --accent: rgba(99, 102, 241, 0.1);
+            --shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            --radius: 1.5rem; /* Very rounded */
+            --font-main: 'Inter', sans-serif;
+            --glass-blur: blur(12px);
+            --card-border: 1px solid rgba(255, 255, 255, 0.8);
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            /* If light mode aurora */
+            background-image: radial-gradient(at 40% 20%, hsla(28,100%,74%,1) 0px, transparent 50%),
+                              radial-gradient(at 80% 0%, hsla(189,100%,56%,1) 0px, transparent 50%),
+                              radial-gradient(at 0% 50%, hsla(355,100%,93%,1) 0px, transparent 50%);
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: var(--font-main);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background-color: var(--card);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--card-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .primary-btn {
+            background-color: var(--primary);
+            color: var(--primary-fg);
+            border-radius: var(--radius);
+        }
+        
+        /* Utility overrides based on theme */
+        .theme-cyber .font-brand { font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+        .theme-cyber .btn-hover:hover { box-shadow: 0 0 15px var(--primary); }
+    </style>
+</head>
+<body class="theme-swiss font-sans antialiased selection:bg-primary selection:text-primary-fg">
+
+    <!-- Playground Controller -->
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-card px-4 py-3 flex items-center gap-4">
+        <span class="text-sm font-bold opacity-70">Theme:</span>
+        <button onclick="setTheme('theme-swiss')" class="px-3 py-1.5 rounded text-xs font-bold bg-white text-black border border-gray-200">Neo-Swiss</button>
+        <button onclick="setTheme('theme-swiss-dark')" class="px-3 py-1.5 rounded text-xs font-bold bg-black text-white border border-gray-800">Neo Dark</button>
+        <button onclick="setTheme('theme-cyber')" class="px-3 py-1.5 rounded text-xs font-bold bg-[#00FF41] text-black">Cyber Hacker</button>
+        <button onclick="setTheme('theme-aurora')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-500 text-white shadow-lg">Glassmorphism</button>
+    </div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="hidden lg:flex w-64 flex-col fixed inset-y-0 left-0 glass-card border-l-0 border-t-0 border-b-0 rounded-none z-40 px-5 py-6">
+            <div class="font-brand text-2xl font-bold mb-8 tracking-tight cursor-default">
+                Hackathon<span class="text-muted">.Weekly</span>
+            </div>
+            <nav class="space-y-2 flex-1">
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-custom bg-primary text-primary-fg text-sm font-bold transition-transform hover:scale-[1.02]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    Dashboard
+                </a>
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-custom text-foreground hover:bg-accent text-sm font-medium transition-colors">
+                    <svg class="w-5 h-5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    Events
+                </a>
+                <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-custom text-foreground hover:bg-accent text-sm font-medium transition-colors">
+                    <svg class="w-5 h-5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    Projects
+                </a>
+            </nav>
+            <div class="mt-auto">
+                <div class="glass-card p-4 rounded-custom text-sm">
+                    <p class="font-bold mb-1">Create Event</p>
+                    <p class="text-xs text-muted mb-3">Host a new hackathon in your city.</p>
+                    <button class="w-full primary-btn py-2 text-sm font-bold transition-all btn-hover hover:opacity-90">Host Event</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 lg:pl-64 w-full">
+            <div class="max-w-6xl mx-auto px-4 lg:px-8 py-8 lg:py-10 pb-32">
+                
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+                    <div>
+                        <h1 class="font-brand text-3xl lg:text-4xl font-bold tracking-tight leading-none mb-2">
+                            Featured Events
+                        </h1>
+                        <p class="text-muted text-sm font-mono">2026 Season · Find your next build</p>
+                    </div>
+                    
+                    <div class="flex gap-2 glass-card p-1 rounded-custom">
+                        <button class="px-4 py-1.5 primary-btn text-xs font-bold">Upcoming</button>
+                        <button class="px-4 py-1.5 text-foreground hover:bg-accent rounded-custom text-xs font-medium transition-colors">Past</button>
+                    </div>
+                </div>
+
+                <!-- Hero / Featured Card -->
+                <div class="glass-card overflow-hidden group cursor-pointer flex flex-col md:flex-row h-auto md:h-72 mb-8 btn-hover hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-full md:w-5/12 relative overflow-hidden h-48 md:h-full">
+                        <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="event">
+                        <div class="absolute top-4 left-4">
+                            <span class="bg-black/80 backdrop-blur text-white px-2 py-1 rounded text-[10px] font-bold uppercase tracking-widest border border-white/20">
+                                Global Banner
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-6 md:p-8 flex flex-col justify-center flex-1 border-l border-border/50">
+                        <div class="flex items-center gap-2 mb-3 text-xs font-mono text-muted">
+                            <span class="text-primary font-bold">Oct 24-26</span>
+                            <span>///</span>
+                            <span>San Francisco, CA</span>
+                        </div>
+                        <h2 class="font-brand text-2xl lg:text-4xl font-bold leading-tight mb-3">AI Agents Hackathon</h2>
+                        <p class="text-muted text-sm lg:text-base leading-relaxed mb-6 line-clamp-2">Join 500+ builders to create the next generation of autonomous AI workflow agents. $50k in prizes.</p>
+                        <div class="mt-auto flex items-center justify-between">
+                            <div class="flex -space-x-2">
+                                <img src="https://i.pravatar.cc/100?img=1" class="w-8 h-8 rounded-full border-2 border-card">
+                                <img src="https://i.pravatar.cc/100?img=2" class="w-8 h-8 rounded-full border-2 border-card">
+                                <img src="https://i.pravatar.cc/100?img=3" class="w-8 h-8 rounded-full border-2 border-card">
+                                <div class="w-8 h-8 rounded-full border-2 border-card bg-accent flex items-center justify-center text-[10px] font-bold">+42</div>
+                            </div>
+                            <button class="primary-btn px-6 py-2 text-sm font-bold btn-hover">Register Now</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Divider -->
+                <div class="flex items-center gap-4 mb-6">
+                    <h3 class="font-brand text-sm font-bold uppercase tracking-widest text-muted">Trending Worldwide</h3>
+                    <div class="h-px bg-border flex-1"></div>
+                </div>
+
+                <!-- Standard Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Card 1 -->
+                    <div class="glass-card overflow-hidden group hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col">
+                        <div class="h-40 overflow-hidden relative border-b border-border/50">
+                            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute bottom-3 left-3 bg-card/90 backdrop-blur px-2 py-1 rounded-custom text-[10px] font-bold uppercase tracking-tight text-foreground border border-border">
+                                Web3
+                            </div>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-brand text-lg font-bold leading-tight group-hover:text-primary transition-colors">ETH Shanghai</h3>
+                                <div class="text-[10px] font-bold text-green-500 bg-green-500/10 px-2 py-0.5 rounded-custom border border-green-500/20 shrink-0 ml-2">Open</div>
+                            </div>
+                            <div class="text-xs text-muted font-mono mb-4">Nov 12 · 09:00 AM</div>
+                            <div class="mt-auto pt-4 border-t border-border/50 flex justify-between items-center">
+                                <span class="text-xs font-medium text-muted">Offline</span>
+                                <div class="flex items-center gap-1 text-xs font-bold">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                    120
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="glass-card overflow-hidden group hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col">
+                        <div class="h-40 overflow-hidden relative border-b border-border/50">
+                            <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute bottom-3 left-3 bg-card/90 backdrop-blur px-2 py-1 rounded-custom text-[10px] font-bold uppercase tracking-tight text-foreground border border-border">
+                                Open Source
+                            </div>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-brand text-lg font-bold leading-tight group-hover:text-primary transition-colors">Hacktoberfest Remote</h3>
+                                <div class="text-[10px] font-bold text-orange-500 bg-orange-500/10 px-2 py-0.5 rounded-custom border border-orange-500/20 shrink-0 ml-2">Waitlist</div>
+                            </div>
+                            <div class="text-xs text-muted font-mono mb-4">Oct 01 - 31 · Online</div>
+                            <div class="mt-auto pt-4 border-t border-border/50 flex justify-between items-center">
+                                <span class="text-xs font-medium text-muted">Online</span>
+                                <div class="flex items-center gap-1 text-xs font-bold">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                    3k+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="glass-card overflow-hidden group hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col">
+                        <div class="h-40 overflow-hidden relative border-b border-border/50">
+                            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute bottom-3 left-3 bg-card/90 backdrop-blur px-2 py-1 rounded-custom text-[10px] font-bold uppercase tracking-tight text-foreground border border-border">
+                                Hardware
+                            </div>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-brand text-lg font-bold leading-tight group-hover:text-primary transition-colors">IoT Maker Faire</h3>
+                                <div class="text-[10px] font-bold text-gray-500 bg-gray-500/10 px-2 py-0.5 rounded-custom border border-gray-500/20 shrink-0 ml-2">Ended</div>
+                            </div>
+                            <div class="text-xs text-muted font-mono mb-4">Sep 15 · Shenzhen</div>
+                            <div class="mt-auto pt-4 border-t border-border/50 flex justify-between items-center">
+                                <span class="text-xs font-medium text-muted">Offline</span>
+                                <div class="flex items-center gap-1 text-xs font-bold">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                    500
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function setTheme(themeName) {
+            document.body.className = `${themeName} font-sans antialiased selection:bg-primary selection:text-primary-fg`;
+        }
+    </script>
+</body>
+</html>
