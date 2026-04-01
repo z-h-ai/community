@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../client";
 
 /**
- * User and account management queries for HackathonWeekly platform
+ * User and account management queries for Zhihui platform
  */
 
 /**

@@ -116,7 +116,7 @@ export function OnboardingForm() {
 		<div className="max-w-2xl mx-auto">
 			<div className="text-center mb-8">
 				<h1 className="font-bold text-2xl md:text-3xl mb-2">
-					欢迎加入周周黑客松社区！
+					欢迎来到智回！
 				</h1>
 				<p className="text-muted-foreground">
 					欢迎 {user?.name}！完善您的个人资料，让社区成员更好地了解您

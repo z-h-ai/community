@@ -56,7 +56,7 @@ export async function generateMetadata({
 				? `活动回顾：${event.title}`
 				: `社区活动：${event.title}`;
 		}
-		return `${event.title} | HackathonWeekly Events`;
+		return `${event.title} | Zhihui Events`;
 	};
 
 	const title = getTitle();

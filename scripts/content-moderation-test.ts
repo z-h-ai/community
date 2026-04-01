@@ -333,7 +333,7 @@ async function runValidationSuite() {
       {
         name: "正常活动信息",
         data: {
-          title: "HackathonWeekly 社区聚会",
+          title: "Zhihui 社区聚会",
           shortDescription: "这是一个关于技术分享和交流的社区活动",
           richContent: "活动将包含技术分享、项目展示和自由交流等环节",
         },

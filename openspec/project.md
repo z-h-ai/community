@@ -1,7 +1,7 @@
 # Project Context
 
 ## Purpose
-HackathonWeekly Community is a modern web platform for the HackathonWeekly ecosystem. It showcases community content, powers marketing pages, and delivers authenticated dashboards for hackers, sponsors, and organizers with built-in payments, submissions, and analytics.
+Zhihui Community is a modern web platform for the Zhihui ecosystem. It showcases community content, powers marketing pages, and delivers authenticated dashboards for hackers, sponsors, and organizers with built-in payments, submissions, and analytics.
 
 ## Tech Stack
 - Next.js 15 App Router with React 19, TypeScript, Tailwind CSS, and Shadcn/ui + Radix primitives
@@ -39,7 +39,7 @@ HackathonWeekly Community is a modern web platform for the HackathonWeekly ecosy
 - Husky installs on `pnpm install`, so contributors automatically run formatting hooks pre-commit
 
 ## Domain Context
-Platform centers around HackathonWeekly programs: coordinating hackathon announcements, community posts, submissions/voting, sponsors, and member dashboards. Experiences must support multilingual copy, global payment providers, and content workflows that mix marketing pages with gated dashboards.
+Platform centers around Zhihui programs: coordinating hackathon announcements, community posts, submissions/voting, sponsors, and member dashboards. Experiences must support multilingual copy, global payment providers, and content workflows that mix marketing pages with gated dashboards.
 
 ## Important Constraints
 - Never commit secrets; copy `apps/web/.env.example` to `apps/web/.env.local` and configure DATABASE_URL, auth, mail, and payment keys locally

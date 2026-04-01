@@ -17,7 +17,7 @@ export function Logo({
 			<div className="relative mr-4 md:mr-8">
 				<Image
 					src="/images/logo-black.png"
-					alt="HackathonWeekly"
+					alt="Zhihui"
 					className="h-10 md:h-12 w-auto object-contain dark:hidden"
 					width={120}
 					height={48}
@@ -25,7 +25,7 @@ export function Logo({
 				/>
 				<Image
 					src="/images/logo-white.png"
-					alt="HackathonWeekly"
+					alt="Zhihui"
 					className="h-10 md:h-12 w-auto object-contain hidden dark:block"
 					width={120}
 					height={48}
@@ -33,7 +33,7 @@ export function Logo({
 				/>
 			</div>
 			{/* {withLabel && (
-				<span className="ml-3 hidden text-lg md:block">HackathonWeekly</span>
+				<span className="ml-3 hidden text-lg md:block">Zhihui</span>
 			)} */}
 		</span>
 	);

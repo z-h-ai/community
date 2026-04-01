@@ -60,7 +60,7 @@ class MockEmailService implements EmailService {
 
 		console.log(`[模拟邮件发送]
 收件人: ${data.recipientName || "未知"} <${data.to}>
-发送者: ${data.senderName || "HackathonWeekly"}
+发送者: ${data.senderName || "Zhihui"}
 活动: ${data.eventTitle || "无"}
 主题: ${data.subject}
 内容: ${data.content.substring(0, 50)}...
@@ -122,7 +122,7 @@ class RealEmailService implements EmailService {
 				context: {
 					title: data.subject,
 					content: data.content,
-					senderName: data.senderName || "HackathonWeekly",
+					senderName: data.senderName || "Zhihui",
 					unsubscribeUrl: `${getBaseUrl()}/settings/notifications`,
 					imageUrl: data.imageUrl,
 					eventTitle: data.eventTitle,

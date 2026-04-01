@@ -761,7 +761,7 @@ export default function EventPhotosPage() {
 				return;
 		}
 	};
-	const shareQrCodeValue = shareQrUrl || "https://hackathonweekly.com/events";
+	const shareQrCodeValue = shareQrUrl || "https://www.z-h-ai.com/events";
 
 	const PhotoGrid = ({
 		photos,

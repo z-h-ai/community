@@ -2,7 +2,7 @@ import { db } from "../client";
 import type { AiChat } from "../zod";
 
 /**
- * AI Chat database queries for HackathonWeekly community platform
+ * AI Chat database queries for Zhihui community platform
  */
 
 /**

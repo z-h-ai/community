@@ -38,8 +38,8 @@ const DEFAULT_CONFIGS = {
 		COMMUNITY_LEADER: 2000,
 	},
 	site_settings: {
-		site_name: "周周黑客松",
-		site_description: "连接创新者，共建技术社区",
+		site_name: "智回",
+		site_description: "创造人与 AI 的连接",
 		announcement: "",
 		maintenance_mode: false,
 	},

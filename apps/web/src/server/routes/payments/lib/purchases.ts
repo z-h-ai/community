@@ -4,7 +4,7 @@ import {
 } from "@community/lib-server/database";
 
 /**
- * Purchase retrieval utilities for HackathonWeekly
+ * Purchase retrieval utilities for Zhihui
  * Fetches purchase records for users or organizations
  */
 

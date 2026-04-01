@@ -7,7 +7,7 @@ title: User Privacy Policy
 **Updated Date:** 2025-12-12
 **Effective Date:** 2025-12-12
 
-This User Privacy Policy (hereinafter referred to as "this Policy") applies to any products and services provided by WeeklyCreate (Shenzhen) Technology Co., Ltd. (hereinafter referred to as "we") to users (hereinafter referred to as "you") through the HackathonWeekly.com website (hereinafter referred to as the "Website").
+This User Privacy Policy (hereinafter referred to as "this Policy") applies to any products and services provided by zhihui-ai (hereinafter referred to as "we") to users (hereinafter referred to as "you") through the www.z-h-ai.com website (hereinafter referred to as the "Website").
 
 We attach great importance to protecting users' personal information and privacy. We are fully aware of the importance of personal information to you, and will take corresponding security protection measures to protect your personal information in accordance with laws and regulations and mature security standards in the industry. We hope to clearly introduce to you through this Policy how we handle your personal information when you use our products/services, and the ways we provide for you to access, correct, delete, and protect this information.
 
@@ -155,7 +155,7 @@ We will remind you of the updates of relevant content by issuing updated version
 
 ## VII. How to contact us
 
-When you have any questions about this Policy, you can consult via contact@hackathonweekly.com, and we will solve your problem in time. We will complete the response and handling of your identity and request within fifteen working days after receiving your request to assist in solving your problem.
+When you have any questions about this Policy, you can consult via contact@z-h-ai.com, and we will solve your problem in time. We will complete the response and handling of your identity and request within fifteen working days after receiving your request to assist in solving your problem.
 
 Please understand and know that to ensure security and efficiently handle your problem and feedback to you in time, we will handle your request after verifying your identity. When we verify your identity, we may require you to provide relevant evidence.
 

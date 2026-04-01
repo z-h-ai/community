@@ -1,7 +1,7 @@
 import type { Config } from "./types";
 
 export const config = {
-	appName: "HackathonWeekly",
+	appName: "智回",
 	// 国际化设置
 	i18n: {
 		// 是否启用多语言支持（关闭后仍需指定默认语言）
@@ -40,7 +40,8 @@ export const config = {
 		forbiddenOrganizationSlugs: [
 			"new-organization",
 			"admin",
-			"HackathonWeekly",
+			"zhihui",
+			"hackathonweekly",
 			"WeeklyHackathon",
 			"hackweek",
 			"01mvp",
@@ -87,7 +88,7 @@ export const config = {
 	// 邮件配置
 	mails: {
 		// 发送邮件的发件人地址
-		from: "noreply@HackathonWeekly.com",
+		from: "contact@z-h-ai.com",
 	},
 	// 前端界面
 	ui: {
@@ -129,9 +130,9 @@ export const config = {
 		// 启用联系表单功能
 		enabled: true,
 		// 表单提交内容发送到的邮箱
-		to: "contact@hackathonweekly.com",
+		to: "contact@z-h-ai.com",
 		// 邮件主题行
-		subject: "Contact form message from HackathonWeekly.com Contact Form",
+		subject: "Contact form message from z-h-ai.com Contact Form",
 	},
 	// 权限控制
 	permissions: {

@@ -203,7 +203,7 @@ export function AgendaPreview({ data }: AgendaPreviewProps) {
 			: `
     <div class="community-intro">
         <strong>社区介绍：</strong><br>
-        HackathonWeekly周周黑客松是一个AI 产品创造者社区，每周末，一起创造有趣的 AI 产品！
+        智回 Zhihui是一个AI 产品创造者社区，每周末，一起创造有趣的 AI 产品！
     </div>
     `;
 

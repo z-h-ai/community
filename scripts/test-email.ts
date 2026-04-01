@@ -100,7 +100,7 @@ function printHelp() {
 	console.log(`Usage: pnpm tsx scripts/test-email.ts [options] [to] [subject] [message]
 
 Options:
-  --to <email>        Override the recipient (default: contact@hackathonweekly.com)
+  --to <email>        Override the recipient (default: contact@z-h-ai.com)
   --subject <text>    Override the subject line
   --text <text>       Use custom plain text body
   --html <html>       Use custom HTML body (skips automatic conversion)
@@ -126,9 +126,9 @@ async function main() {
 	}
 
 	const timestamp = new Date().toISOString();
-	const defaultRecipient = config.contactForm?.to ?? "contact@hackathonweekly.com";
+	const defaultRecipient = config.contactForm?.to ?? "contact@z-h-ai.com";
 	const to = (flags.to ?? positional[0] ?? defaultRecipient).trim();
-	const subject = flags.subject ?? positional[1] ?? `HackathonWeekly email test (${timestamp})`;
+	const subject = flags.subject ?? positional[1] ?? `Zhihui email test (${timestamp})`;
 
 	if (!to) {
 		console.error("Recipient email is required.");
@@ -137,7 +137,7 @@ async function main() {
 
 	const fallbackText = positional.slice(2).join(" ").trim();
 	const textBody = flags.text ?? (fallbackText.length > 0 ? fallbackText : null);
-	const defaultText = `Hello from HackathonWeekly!\n\nThis test message was sent at ${timestamp}.\nIf you received this, the mail integration is working.`;
+	const defaultText = `Hello from Zhihui!\n\nThis test message was sent at ${timestamp}.\nIf you received this, the mail integration is working.`;
 	const text = textBody ?? defaultText;
 	const html = flags.html ?? textToHtml(text);
 

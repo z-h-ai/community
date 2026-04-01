@@ -1,11 +1,11 @@
-# HackathonWeekly Community
+# Zhihui Community
 
 [![AGPL-3.0 License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Commercial License](https://img.shields.io/badge/license-Commercial-green.svg)](docs/legal/commercial-terms.md)
 
-HackathonWeekly（周周黑客松）社区平台 —— 一个面向创造者的开源社区网站。
+Zhihui（智回）社区平台 —— 一个面向创造者的开源社区网站。
 
-📖 详细文档：https://hackathonweekly.com/zh/docs
+📖 详细文档：https://www.z-h-ai.com/zh/docs
 
 ## 仓库与多端支持
 
@@ -41,7 +41,7 @@ HackathonWeekly（周周黑客松）社区平台 —— 一个面向创造者的
 
 ## 品牌声明
 
-"HackathonWeekly"、"周周黑客松"、"01MVP" 的名称与 Logo 属于品牌标识，未经授权不得用于暗示官方认可、合作关系或官方版本。
+"Zhihui"、"智回"、"01MVP" 的名称与 Logo 属于品牌标识，未经授权不得用于暗示官方认可、合作关系或官方版本。
 
 ## 贡献
 

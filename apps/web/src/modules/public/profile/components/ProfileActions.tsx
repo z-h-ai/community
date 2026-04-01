@@ -92,7 +92,7 @@ export function ProfileActions({
 		const profileUrl = `${window.location.origin}/u/${user.username}`;
 		const shareTitle = user.name
 			? `${user.name}的个人主页`
-			: "Hackathon Weekly 社区个人主页";
+			: "智回个人主页";
 
 		let shareError: unknown = null;
 		if (typeof navigator !== "undefined" && navigator.share) {

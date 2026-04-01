@@ -3,7 +3,7 @@ import deepmerge from "deepmerge";
 import type { Messages } from "./types";
 
 /**
- * Internationalization utilities for HackathonWeekly
+ * Internationalization utilities for Zhihui
  * Handles dynamic locale loading and message merging
  */
 

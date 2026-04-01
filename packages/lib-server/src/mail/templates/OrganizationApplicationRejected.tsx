@@ -35,8 +35,8 @@ export function OrganizationApplicationRejected({
 					}}
 				>
 					{locale === "zh"
-						? "周周黑客松 HackathonWeekly"
-						: "HackathonWeekly"}
+						? "智回 Zhihui"
+						: "Zhihui"}
 				</Text>
 
 				<Heading
@@ -124,7 +124,7 @@ export function OrganizationApplicationRejected({
 
 			<Section>
 				<Text style={{ fontSize: 12, color: "#999", margin: 0 }}>
-					© {new Date().getFullYear()} HackathonWeekly Team
+					© {new Date().getFullYear()} Zhihui Team
 				</Text>
 			</Section>
 		</Wrapper>

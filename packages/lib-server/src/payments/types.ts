@@ -1,5 +1,5 @@
 /**
- * Payment provider type definitions for HackathonWeekly
+ * Payment provider type definitions for Zhihui
  * Supports event ticket purchases and subscription management
  */
 

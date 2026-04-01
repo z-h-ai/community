@@ -95,8 +95,8 @@ function buildFallbackSubject({
 			);
 		default:
 			return isZh
-				? "Hackathon Weekly 通知"
-				: "Hackathon Weekly Notification";
+				? "智回通知"
+				: "Zhihui Notification";
 	}
 }
 

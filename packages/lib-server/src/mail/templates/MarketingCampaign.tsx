@@ -42,8 +42,8 @@ export function MarketingCampaign({
 					}}
 				>
 					{locale === "zh"
-						? "周周黑客松 HackathonWeekly"
-						: "HackathonWeekly"}
+						? "智回 Zhihui"
+						: "Zhihui"}
 				</Text>
 
 				<Text
@@ -108,7 +108,7 @@ export function MarketingCampaign({
 				<Text
 					style={{ fontSize: 12, color: "#999", margin: "0 0 8px" }}
 				>
-					© {new Date().getFullYear()} HackathonWeekly Team
+					© {new Date().getFullYear()} Zhihui Team
 				</Text>
 				<Text style={{ fontSize: 12, color: "#999", margin: 0 }}>
 					<a

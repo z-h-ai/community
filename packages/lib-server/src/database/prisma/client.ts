@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 
 /**
- * Prisma database client for HackathonWeekly
+ * Prisma database client for Zhihui
  * Uses singleton pattern to prevent connection pool exhaustion
  */
 

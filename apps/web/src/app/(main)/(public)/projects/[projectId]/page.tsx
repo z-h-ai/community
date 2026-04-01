@@ -143,7 +143,7 @@ export async function generateMetadata({
 		project.description ||
 		(isZh
 			? "查看社区项目的详细介绍。"
-			: "Explore this Hackathon Weekly project.");
+			: "Explore this Zhihui project.");
 
 	return {
 		title: pageTitle,

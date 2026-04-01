@@ -1,5 +1,5 @@
 /**
- * Prisma ORM exports for HackathonWeekly
+ * Prisma ORM exports for Zhihui
  * Provides database client, Zod schemas, and query functions
  */
 export * from "./client";

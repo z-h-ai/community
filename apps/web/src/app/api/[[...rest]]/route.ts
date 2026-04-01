@@ -2,7 +2,7 @@ import { app } from "@/server";
 import { handle } from "hono/vercel";
 
 /**
- * API route handler for HackathonWeekly
+ * API route handler for Zhihui
  * Delegates all API requests to Hono server with OpenAPI documentation
  */
 

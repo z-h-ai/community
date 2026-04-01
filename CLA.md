@@ -8,7 +8,7 @@ By contributing to this project, you grant the project maintainers the right to 
 
 When you submit a pull request or contribution to this project, you agree to the following:
 
-1. **Grant of Rights**: You grant HackathonWeekly Community and its maintainers a perpetual, worldwide, non-exclusive, royalty-free license to use, reproduce, modify, display, perform, sublicense, and distribute your contributions.
+1. **Grant of Rights**: You grant Zhihui Community and its maintainers a perpetual, worldwide, non-exclusive, royalty-free license to use, reproduce, modify, display, perform, sublicense, and distribute your contributions.
 
 2. **Commercial Use**: You acknowledge that the project maintainers may offer commercial licenses to third parties, and your contributions may be included in such commercial offerings.
 

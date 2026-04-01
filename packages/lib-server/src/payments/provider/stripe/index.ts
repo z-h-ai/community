@@ -15,7 +15,7 @@ import type {
 } from "../../types";
 
 /**
- * Stripe payment provider implementation for HackathonWeekly
+ * Stripe payment provider implementation for Zhihui
  *
  * Features:
  * - Event ticket purchases (one-time payments)

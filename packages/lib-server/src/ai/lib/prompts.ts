@@ -1,5 +1,5 @@
 /**
- * AI prompt templates for HackathonWeekly
+ * AI prompt templates for Zhihui
  * Contains reusable prompts for various AI-powered features
  */
 

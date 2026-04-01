@@ -4,7 +4,7 @@ import { getCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
 
 /**
- * Locale detection middleware for HackathonWeekly
+ * Locale detection middleware for Zhihui
  * Reads user's language preference from cookies or uses default
  */
 

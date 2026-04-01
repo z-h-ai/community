@@ -2,7 +2,7 @@ import { getOrganizationMembership } from "@community/lib-server/database";
 import { HTTPException } from "hono/http-exception";
 
 /**
- * Organization membership verification utilities for HackathonWeekly
+ * Organization membership verification utilities for Zhihui
  * Ensures users have proper access to organization resources
  */
 

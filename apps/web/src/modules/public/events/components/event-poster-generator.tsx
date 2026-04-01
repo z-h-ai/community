@@ -498,7 +498,7 @@ async function renderPoster({
 		ctx.drawImage(logo, logoX, logoY, drawWidth, drawHeight);
 
 		// 品牌文字在 Logo 右侧
-		drawText(ctx, "周周黑客松社区", {
+		drawText(ctx, "智回", {
 			x: logoX + drawWidth + 10,
 			y: logoY + drawHeight / 2,
 			maxWidth: canvas.width - (logoX + drawWidth + 20),
@@ -512,7 +512,7 @@ async function renderPoster({
 	} catch (error) {
 		console.warn("Logo加载失败，使用纯文字品牌标识:", error);
 		// Logo 加载失败时的备用方案
-		drawText(ctx, "周周黑客松社区", {
+		drawText(ctx, "智回", {
 			x: canvas.width / 2,
 			y: canvas.height - 20,
 			maxWidth: canvas.width - 60,

@@ -462,7 +462,7 @@ function RegistrationSidebar() {
 				<div className="space-y-2 text-sm">
 					<p className="font-medium">组织者 / 机构</p>
 					<div className="rounded-lg border p-3">
-						<p className="font-semibold">Hackathon Weekly</p>
+						<p className="font-semibold">智回</p>
 						<p className="text-muted-foreground text-xs">
 							可放订阅按钮、社交链接
 						</p>

@@ -267,8 +267,8 @@ export const COMMENT_CONFIG_KEY_SET = new Set(
 export const COMMENT_CONFIG_SAVING_KEY = "comments_group";
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
-	site_name: "周周黑客松",
-	site_description: "连接创新者，共建技术社区",
+	site_name: "智回",
+	site_description: "创造人与 AI 的连接",
 	announcement: "",
 	maintenance_mode: false,
 };

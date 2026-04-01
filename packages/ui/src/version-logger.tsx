@@ -64,13 +64,13 @@ function logConsoleWelcome() {
 
 	console.log(`%c${config.appName}`, CONSOLE_BANNER_STYLE);
 	console.log("%c中文", CONSOLE_SUBTITLE_STYLE);
-	console.log("%c让点子在周末长成 demo。", CONSOLE_SUBTITLE_STYLE);
+	console.log("%c创造人与 AI 的连接。", CONSOLE_SUBTITLE_STYLE);
 	console.log(
-		"%cHackathonWeekly 是一个给黑客松、AI Builder 和社区组织者一起做事的开源社区。",
+		"%c智回是一个连接人与 AI 的社区与共创平台。",
 		CONSOLE_SUBTITLE_STYLE,
 	);
 	console.log(
-		"%c在这里你可以发现活动、发布项目、加入组织，也可以直接修一个 bug 或提一个 PR。",
+		"%c在这里你可以发现活动、发布作品、加入组织，也可以直接参与共建。",
 		CONSOLE_SUBTITLE_STYLE,
 	);
 	console.log(
@@ -93,15 +93,15 @@ function logConsoleWelcome() {
 	);
 	console.log("%cEnglish", CONSOLE_SUBTITLE_STYLE);
 	console.log(
-		"%cBuild fast. Meet good people. Ship in public.",
+		"%cConnect deeply. Build with AI. Ship real work.",
 		CONSOLE_SUBTITLE_STYLE,
 	);
 	console.log(
-		"%cHackathonWeekly is an open-source community for hackathons, AI builders, and community organizers.",
+		"%cZhihui is a community and co-creation platform connecting people and AI through creation.",
 		CONSOLE_SUBTITLE_STYLE,
 	);
 	console.log(
-		"%cYou can discover events, share projects, join organizations, or just pick an issue and send a PR.",
+		"%cYou can discover events, share work, join organizations, and participate in building with the community.",
 		CONSOLE_SUBTITLE_STYLE,
 	);
 	console.log(

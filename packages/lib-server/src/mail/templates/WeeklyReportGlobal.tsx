@@ -38,8 +38,8 @@ export function WeeklyReportGlobal({
 					}}
 				>
 					{locale === "zh"
-						? "周周黑客松 HackathonWeekly"
-						: "HackathonWeekly"}
+						? "智回 Zhihui"
+						: "Zhihui"}
 				</Text>
 
 				<Heading
@@ -118,7 +118,7 @@ export function WeeklyReportGlobal({
 
 				<Text style={{ fontSize: 13, color: "#666", margin: 0 }}>
 					<a
-						href="https://hackathonweekly.com/"
+						href="https://www.z-h-ai.com/"
 						style={{
 							color: "#000",
 							textDecoration: "underline",
@@ -136,7 +136,7 @@ export function WeeklyReportGlobal({
 				<Text
 					style={{ fontSize: 12, color: "#999", margin: "0 0 8px" }}
 				>
-					© {new Date().getFullYear()} HackathonWeekly Team
+					© {new Date().getFullYear()} Zhihui Team
 				</Text>
 				<Text style={{ fontSize: 12, color: "#999", margin: 0 }}>
 					<a

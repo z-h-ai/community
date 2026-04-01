@@ -50,8 +50,8 @@ export function OrganizationNotification({
 					}}
 				>
 					{locale === "zh"
-						? "周周黑客松 HackathonWeekly"
-						: "HackathonWeekly"}
+						? "智回 Zhihui"
+						: "Zhihui"}
 				</Text>
 
 				<Heading
@@ -88,7 +88,7 @@ export function OrganizationNotification({
 
 			<Section>
 				<Text style={{ fontSize: 12, color: "#999", margin: 0 }}>
-					© {new Date().getFullYear()} HackathonWeekly Team
+					© {new Date().getFullYear()} Zhihui Team
 				</Text>
 			</Section>
 		</Wrapper>
@@ -98,7 +98,7 @@ export function OrganizationNotification({
 OrganizationNotification.PreviewProps = {
 	locale: defaultLocale,
 	translations: defaultTranslations,
-	organizationName: "HackathonWeekly",
+	organizationName: "Zhihui",
 	subject: "重要通知",
 	content: "这是一个测试通知内容。<br><br>感谢您对我们组织的支持！",
 	type: "announcement",

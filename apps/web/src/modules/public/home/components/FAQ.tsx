@@ -136,7 +136,7 @@ export function FAQ() {
 								<ArrowRightIcon className="ml-2 w-4 h-4" />
 							</Link>
 							<Link
-								href="mailto:contact@hackathonweekly.com"
+								href="mailto:contact@z-h-ai.com"
 								className="inline-flex items-center justify-center bg-card border border-border text-foreground px-4 py-2 rounded-full text-xs font-bold hover:bg-muted transition-colors"
 							>
 								{t("moreQuestions.emailConsult")}

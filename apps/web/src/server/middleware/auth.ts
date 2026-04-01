@@ -2,7 +2,7 @@ import { type Session, type User, auth } from "@community/lib-server/auth";
 import { createMiddleware } from "hono/factory";
 
 /**
- * Authentication middleware for HackathonWeekly API routes
+ * Authentication middleware for Zhihui API routes
  * Validates session and attaches user info to request context
  */
 

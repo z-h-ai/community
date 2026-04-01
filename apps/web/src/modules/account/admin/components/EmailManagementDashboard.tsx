@@ -166,7 +166,7 @@ export function EmailManagementDashboard() {
 				content: {
 					content,
 					title: subject,
-					senderName: "HackathonWeekly Team",
+					senderName: "Zhihui Team",
 				},
 				audienceConfig: {
 					userIds: selectedUsers,

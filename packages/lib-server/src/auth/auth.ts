@@ -672,7 +672,7 @@ export const auth = betterAuth({
 					// 使用手机号确保唯一性，加上时间戳防止冲突
 					const timestamp = Date.now();
 					const cleanPhone = phoneNumber.replace("+", "");
-					return `${cleanPhone}_${timestamp}@sms.hackathonweekly.com`;
+					return `${cleanPhone}_${timestamp}@sms.www.z-h-ai.com`;
 				},
 				getTempName: (phoneNumber) => `用户${phoneNumber.slice(-4)}`,
 			},

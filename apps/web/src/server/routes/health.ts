@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 
 /**
- * Health check endpoint for HackathonWeekly API
+ * Health check endpoint for Zhihui API
  *
  * Used by:
  * - Load balancers for readiness probes

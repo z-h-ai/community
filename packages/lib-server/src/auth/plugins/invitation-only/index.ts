@@ -5,7 +5,7 @@ import { APIError } from "better-auth/api";
 import { createAuthMiddleware } from "better-auth/plugins";
 
 /**
- * Invitation-only authentication plugin for HackathonWeekly
+ * Invitation-only authentication plugin for Zhihui
  * Restricts user registration to invited emails only when signup is disabled
  */
 

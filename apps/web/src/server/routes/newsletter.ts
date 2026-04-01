@@ -7,7 +7,7 @@ import { z } from "zod";
 import { localeMiddleware } from "../middleware/locale";
 
 /**
- * Newsletter subscription endpoint for HackathonWeekly
+ * Newsletter subscription endpoint for Zhihui
  *
  * Features:
  * - Email validation
@@ -25,7 +25,7 @@ export const newsletterRouter = new Hono().basePath("/newsletter").post(
 	validator("form", newsletterEmailSchema),
 	describeRoute({
 		tags: ["Newsletter"],
-		summary: "Subscribe to HackathonWeekly newsletter",
+		summary: "Subscribe to Zhihui newsletter",
 		description:
 			"Subscribes an email address to receive hackathon updates and event announcements",
 		responses: {

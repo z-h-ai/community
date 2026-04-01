@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../client";
 
 /**
- * Purchase management queries for HackathonWeekly platform
+ * Purchase management queries for Zhihui platform
  * Handles subscription and one-time purchase records
  */
 

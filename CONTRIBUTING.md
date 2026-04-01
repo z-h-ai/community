@@ -1,6 +1,6 @@
 # 贡献指南 (Contributing Guide)
 
-感谢您对 HackathonWeekly 社区平台的关注！我们欢迎所有形式的贡献。
+感谢您对 Zhihui 社区平台的关注！我们欢迎所有形式的贡献。
 
 ## 📋 目录
 
@@ -277,7 +277,7 @@ Closes #issue_number
 
 - **GitHub Issues**: 技术问题和 bug 报告
 - **GitHub Discussions**: 一般讨论和问答
-- **Email**: [contact@hackathonweekly.com](mailto:contact@hackathonweekly.com)
+- **Email**: [contact@z-h-ai.com](mailto:contact@z-h-ai.com)
 
 ---
 
@@ -291,4 +291,4 @@ Closes #issue_number
 
 ---
 
-通过参与这个项目，您正在帮助构建更好的 HackathonWeekly 社区平台。
+通过参与这个项目，您正在帮助构建更好的 Zhihui 社区平台。

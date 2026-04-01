@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-04-01T12:53:25.187Z",
+  "metadata": {
+    "projectGoal": "",
+    "languageConfig": {
+      "language": "javascript",
+      "verifyCommands": [
+        "npm run build"
+      ]
+    }
+  },
+  "tasks": {}
+}

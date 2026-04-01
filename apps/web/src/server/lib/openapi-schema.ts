@@ -1,7 +1,7 @@
 import { type MergeInput, isErrorResult, merge } from "openapi-merge";
 
 /**
- * OpenAPI schema composition for HackathonWeekly API
+ * OpenAPI schema composition for Zhihui API
  *
  * Combines multiple OpenAPI specs into a unified documentation:
  * - Main application API routes
@@ -52,7 +52,7 @@ export function mergeOpenApiSchemas({
 		return {
 			openapi: "3.0.0",
 			info: {
-				title: "HackathonWeekly API",
+				title: "Zhihui API",
 				version: "1.0.0",
 			},
 			paths: {},

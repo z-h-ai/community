@@ -1,7 +1,7 @@
 # Change: Add events-token authentication for event creation API
 
 ## Why
-Partners want to trigger HackathonWeekly event creation from their own tools without sharing account credentials. Today the `/api/events` endpoint only accepts interactive Better Auth sessions. We need a secure token workflow so users can mint and revoke an "events-token" and authorize third-party API calls that still produce personal-hosted events under their accounts.
+Partners want to trigger Zhihui event creation from their own tools without sharing account credentials. Today the `/api/events` endpoint only accepts interactive Better Auth sessions. We need a secure token workflow so users can mint and revoke an "events-token" and authorize third-party API calls that still produce personal-hosted events under their accounts.
 
 ## What Changes
 - Expose an "Events Token" block inside Account Settings → Security so users can generate, rotate, and revoke a personal API token (default empty until explicitly created).

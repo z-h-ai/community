@@ -6,10 +6,10 @@ import {
 } from "@community/lib-server/database";
 
 /**
- * Payment customer management for HackathonWeekly platform
+ * Payment customer management for Zhihui platform
  *
  * Manages the relationship between payment provider customer IDs
- * and HackathonWeekly users/organizations for event payments and sponsorships
+ * and Zhihui users/organizations for event payments and sponsorships
  */
 
 interface EntityIdentifiers {

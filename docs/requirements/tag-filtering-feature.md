@@ -3,7 +3,7 @@
 ## 1. Overview
 
 ### 1.1 Background
-Currently, the platform stores tags on projects (`projectTags` field in Prisma schema) but doesn't provide a way for users to filter content by tags. The URL pattern `https://dev.hackathonweekly.com/?tag=hello` is not yet implemented. This feature is inspired by Circle.so's tag-based content filtering system.
+Currently, the platform stores tags on projects (`projectTags` field in Prisma schema) but doesn't provide a way for users to filter content by tags. The URL pattern `https://dev.www.z-h-ai.com/?tag=hello` is not yet implemented. This feature is inspired by Circle.so's tag-based content filtering system.
 
 ### 1.2 Current State
 - **Data Model**: Tags are stored as `String[]` arrays on multiple entities (Project, Event, Organization, etc.)

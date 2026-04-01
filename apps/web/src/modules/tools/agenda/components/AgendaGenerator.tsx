@@ -77,16 +77,16 @@ export interface AgendaData {
 
 const initialAgendaData: AgendaData = {
 	basicInfo: {
-		title: "周周黑客松",
+		title: "智回",
 		subtitle: "活动主题 | 一起创造精彩",
 		date: "",
 		time: "",
 		location: "",
-		organizer: "HackathonWeekly",
+		organizer: "智回",
 		sponsor: "",
 		partners: "",
 		communityIntro:
-			"HackathonWeekly周周黑客松是一个AI 产品创造者社区，每周末，一起创造有趣的 AI 产品！",
+			"智回致力于创造人与 AI 的连接，通过活动、内容、工具与协作，帮助更多人把想法变成真实作品。",
 	},
 	schedule: [
 		{
@@ -130,13 +130,13 @@ const initialAgendaData: AgendaData = {
 		{
 			name: "社区公众号",
 			url: "",
-			description: "关注 HackathonWeekly 公众号",
+			description: "关注智回官网与公众号",
 			imagePath: "/images/wechat_official_qr.jpg",
 		},
 		{
 			name: "社区小程序",
 			url: "",
-			description: "使用 HackathonWeekly 小程序",
+			description: "了解智回平台入口",
 			imagePath: "/images/wechat_mini.jpg",
 		},
 		{
@@ -160,8 +160,8 @@ const initialAgendaData: AgendaData = {
 	},
 	communityInfo: {
 		description:
-			"HackathonWeekly周周黑客松是一个AI 产品创造者社区，每周末，一起创造有趣的 AI 产品！",
-		tagline: "让创造成为一种生活方式",
+			"智回致力于创造人与 AI 的连接，通过活动、内容、工具与协作，帮助更多人把想法变成真实作品。",
+		tagline: "创造人与 AI 的连接",
 	},
 };
 
@@ -456,7 +456,7 @@ export function AgendaGenerator() {
 </head>
 <body>
     <div class="header">
-        <img src="https://hackathonweekly.com/logo-white.png" alt="Logo" class="logo">
+        <img src="https://www.z-h-ai.com/logo-white.png" alt="Logo" class="logo">
         <div>
             <h1>${agendaData.basicInfo.title}</h1>
             <h3>${agendaData.basicInfo.subtitle}</h3>
@@ -473,7 +473,7 @@ export function AgendaGenerator() {
         </div>
         <div class="community-intro">
             <strong>社区介绍：</strong><br>
-            HackathonWeekly周周黑客松是一个AI 产品创造者社区，每周末，一起创造有趣的 AI 产品！
+            智回 Zhihui是一个AI 产品创造者社区，每周末，一起创造有趣的 AI 产品！
         </div>
     </div>
 
@@ -820,7 +820,7 @@ export function AgendaGenerator() {
 																		.value,
 																)
 															}
-															placeholder="https://docs.hackathonweekly.com/..."
+															placeholder="https://www.z-h-ai.com/..."
 															readOnly={
 																qr.imagePath !==
 																undefined

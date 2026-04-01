@@ -260,10 +260,10 @@ export async function generateMetadata({
 	}
 
 	const isZh = locale?.startsWith("zh");
-	const defaultTitle = `${user.name} - ${user.userRoleString || "社区成员"} | Hackathon Weekly`;
+	const defaultTitle = `${user.name} - ${user.userRoleString || "社区成员"} | 智回`;
 	const title = isZh ? "查看我的社区名片" : defaultTitle;
 	const description =
-		user.bio || `${user.name}'s profile on Hackathon Weekly Community`;
+		user.bio || `${user.name}'s profile on Zhihui`;
 
 	return {
 		title,
@@ -272,7 +272,7 @@ export async function generateMetadata({
 			title,
 			description,
 			type: "profile",
-			url: `https://hackathonweekly.com/u/${user.username}`,
+			url: `https://www.z-h-ai.com/u/${user.username}`,
 		},
 		twitter: {
 			card: "summary",

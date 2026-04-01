@@ -39,7 +39,7 @@ jobs:
           fi
 
           # Set defaults if not in .env.build
-          echo "NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://hackathonweekly.com}" >> $GITHUB_ENV
+          echo "NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://www.z-h-ai.com}" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_BUCKET_NAME=${NEXT_PUBLIC_BUCKET_NAME:-hackweek-public-1303088253}" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_S3_ENDPOINT=${NEXT_PUBLIC_S3_ENDPOINT:-https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com}" >> $GITHUB_ENV
 

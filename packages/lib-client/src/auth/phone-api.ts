@@ -177,7 +177,7 @@ export async function getPhoneVerificationStatus(): Promise<{
 		const hasEmailLogin =
 			user.email &&
 			!user.email.includes("@wechat.app") &&
-			!user.email.includes("@sms.hackathonweekly.com");
+			!user.email.includes("@sms.www.z-h-ai.com");
 		const hasSmsLogin = user.phoneNumber && user.phoneNumberVerified;
 		const hasWechatLogin = user.email?.includes("@wechat.app");
 

@@ -161,7 +161,7 @@ const STOPWORDS = new Set(
 		// 社区语境高频但信息量低的词
 		"社区",
 		"黑客松",
-		"周周黑客松",
+		"智回",
 		"hackathon",
 	].map((word) => word.toLowerCase()),
 );
