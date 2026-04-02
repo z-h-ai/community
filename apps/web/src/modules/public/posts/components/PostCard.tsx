@@ -48,7 +48,7 @@ export function PostCard({ post }: PostCardProps) {
 	const router = useRouter();
 
 	return (
-		<Card className="overflow-hidden rounded-lg border border-border bg-card p-3 shadow-subtle transition-all duration-200 hover:shadow-lift sm:p-4">
+		<Card className="glass-panel-hover spotlight-panel overflow-hidden rounded-[1.75rem] p-3 shadow-subtle sm:p-4">
 			{/* Header: avatar + name + channel + time */}
 			<div className="mb-3 flex items-center gap-2">
 				<Link

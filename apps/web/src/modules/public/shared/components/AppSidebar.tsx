@@ -254,13 +254,28 @@ export function AppSidebar() {
 	};
 
 	return (
-		<Sidebar collapsible="icon" className="hidden lg:flex">
+		<Sidebar variant="floating" collapsible="icon" className="hidden lg:flex">
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<SidebarMenuButton size="lg" asChild tooltip="Home">
+						<SidebarMenuButton
+							size="lg"
+							asChild
+							tooltip="Home"
+							className="h-auto items-start rounded-[1.5rem] border border-transparent px-3 py-3"
+						>
 							<NextLink href="/">
-								<Logo className="[&_img]:h-8" />
+								<div className="flex min-w-0 flex-1 flex-col gap-2">
+									<Logo className="[&_img]:h-8" />
+									<div className="group-data-[collapsible=icon]:hidden">
+										<p className="section-kicker text-sidebar-foreground/55">
+											AI creator network
+										</p>
+										<p className="mt-1 text-xs text-sidebar-foreground/72">
+											展示作品、组织活动、连接共创伙伴。
+										</p>
+									</div>
+								</div>
 							</NextLink>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
@@ -282,7 +297,7 @@ export function AppSidebar() {
 			<SidebarFooter>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<div className="flex items-center gap-1 px-2 group-data-[collapsible=icon]:hidden">
+						<div className="glass-panel flex items-center gap-1 rounded-[1.25rem] px-2 py-2 group-data-[collapsible=icon]:hidden">
 							<ColorModeToggle />
 							{config.i18n.enabled ? (
 								<Suspense>

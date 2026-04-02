@@ -9,7 +9,7 @@ export default async function MarketingLayout({ children }: PropsWithChildren) {
 	return (
 		<SidebarProvider>
 			<AppSidebar />
-			<main className="flex-1 min-h-screen w-full">
+			<main className="relative flex min-h-screen w-full flex-1 flex-col pb-24 lg:pb-0">
 				<MobileCategoryNav />
 				{children}
 				<ConditionalFooter />

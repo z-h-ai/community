@@ -69,7 +69,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
 	return (
 		<Card
-			className="group w-full cursor-pointer overflow-hidden rounded-lg border border-border bg-card p-0 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+			className="group spotlight-panel glass-panel-hover w-full cursor-pointer overflow-hidden rounded-[1.75rem] p-0 shadow-subtle"
 			tabIndex={0}
 			role="article"
 			aria-label={project.title}
@@ -104,12 +104,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					{/* Badges - bottom left */}
 					<div className="absolute bottom-2 left-2 flex items-center gap-1">
 						{project.featured ? (
-							<span className="rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-tight text-white shadow-sm backdrop-blur border border-white/10">
+							<span className="rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-white shadow-subtle">
 								精选
 							</span>
 						) : null}
 						{project.isRecruiting ? (
-							<span className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-tight text-foreground/80 shadow-sm backdrop-blur border border-border flex items-center gap-1">
+							<span className="rounded-full bg-accent/90 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-foreground shadow-subtle backdrop-blur flex items-center gap-1">
 								<UsersIcon className="h-3 w-3" />
 								招募中
 							</span>

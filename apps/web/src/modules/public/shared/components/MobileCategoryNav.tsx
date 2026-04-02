@@ -162,8 +162,8 @@ export function MobileCategoryNav() {
 	};
 
 	return (
-		<div className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b border-border lg:hidden">
-			<div className="flex overflow-x-auto scrollbar-hide px-4 gap-1">
+		<div className="sticky top-0 z-30 px-3 pt-3 lg:hidden">
+			<div className="glass-panel flex gap-2 overflow-x-auto rounded-[1.5rem] px-3 py-2 no-scrollbar">
 				{CATEGORY_ROUTES.map(({ key, href }) => {
 					const isActive = normalizedPathname.startsWith(href);
 					const targetHref =
@@ -175,10 +175,10 @@ export function MobileCategoryNav() {
 							key={key}
 							href={targetHref}
 							className={cn(
-								"flex-shrink-0 px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap",
+								"spring-press flex-shrink-0 rounded-full px-3 py-2 text-xs font-semibold tracking-wide transition-all whitespace-nowrap",
 								isActive
-									? "text-foreground border-b-2 border-foreground font-semibold"
-									: "text-muted-foreground hover:text-foreground",
+									? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
+									: "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
 							)}
 						>
 							{labelMap[key]}

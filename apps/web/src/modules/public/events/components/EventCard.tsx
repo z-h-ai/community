@@ -111,7 +111,7 @@ export function EventCard({
 
 	return (
 		<Card
-			className="group w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+			className="group spotlight-panel glass-panel-hover w-full cursor-pointer overflow-hidden rounded-[1.75rem] p-0 shadow-subtle"
 			tabIndex={0}
 			role="article"
 			aria-label={`${event.title} - ${getEventTypeLabel(event.type, t)}`}
@@ -132,13 +132,13 @@ export function EventCard({
 						<div className="h-full w-full bg-muted" />
 					)}
 					{/* Type badge - bottom left */}
-					<div className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-tight text-foreground/80 shadow-sm backdrop-blur border border-border">
+					<div className="absolute bottom-2 left-2 rounded-full bg-accent/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-foreground shadow-subtle backdrop-blur">
 						{getEventTypeLabel(event.type, t)}
 					</div>
 					{/* Featured badge - top left */}
 					{event.featured ? (
 						<div className="absolute left-2 top-2">
-							<span className="rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-tight text-white shadow-sm backdrop-blur border border-white/10">
+							<span className="rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-white shadow-subtle">
 								{t("events.featured")}
 							</span>
 						</div>

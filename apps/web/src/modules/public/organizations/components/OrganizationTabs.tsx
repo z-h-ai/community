@@ -37,36 +37,38 @@ export function OrganizationTabs({ slug, defaultTab }: OrganizationTabsProps) {
 
 	return (
 		<>
-			<div className="hidden border-b border-border lg:flex lg:gap-1">
-				{tabs.map((tab) => (
-					<button
-						key={tab.key}
-						type="button"
-						onClick={() => handleTabChange(tab.key)}
-						className={cn(
-							"px-4 py-3 text-sm font-medium transition-colors",
-							activeTab === tab.key
-								? "-mb-px border-b-2 border-foreground text-foreground"
-								: "text-muted-foreground hover:text-foreground",
-						)}
-					>
-						{tab.label}
-					</button>
-				))}
-			</div>
-
-			<div className="sticky top-0 z-30 border-b border-border bg-background lg:hidden">
-				<div className="flex gap-2 bg-muted/50 p-2">
+			<div className="hidden lg:block">
+				<div className="glass-panel inline-flex gap-2 rounded-full p-2">
 					{tabs.map((tab) => (
 						<button
 							key={tab.key}
 							type="button"
 							onClick={() => handleTabChange(tab.key)}
 							className={cn(
-								"flex-1 rounded-full px-3 py-2 text-sm font-medium transition-all",
+								"spring-press rounded-full px-4 py-2 text-sm font-medium transition-all",
 								activeTab === tab.key
-									? "bg-background text-foreground shadow-sm"
-									: "text-muted-foreground hover:text-foreground",
+									? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
+									: "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+							)}
+						>
+							{tab.label}
+						</button>
+					))}
+				</div>
+			</div>
+
+			<div className="sticky top-0 z-30 pt-3 lg:hidden">
+				<div className="glass-panel flex gap-2 rounded-[1.5rem] p-2">
+					{tabs.map((tab) => (
+						<button
+							key={tab.key}
+							type="button"
+							onClick={() => handleTabChange(tab.key)}
+							className={cn(
+								"spring-press flex-1 rounded-full px-3 py-2 text-sm font-medium transition-all",
+								activeTab === tab.key
+									? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
+									: "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
 							)}
 						>
 							{tab.label}

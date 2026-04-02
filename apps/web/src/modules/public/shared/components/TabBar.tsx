@@ -218,7 +218,7 @@ export function TabBar() {
 		<>
 			<nav
 				className={cn(
-					"fixed bottom-0 left-0 z-50 w-full border-t border-border bg-background/95 backdrop-blur lg:hidden transition-transform duration-300",
+					"fixed inset-x-0 bottom-0 z-50 px-3 lg:hidden transition-transform duration-300",
 					isKeyboardVisible ? "translate-y-full" : "translate-y-0",
 				)}
 				style={{
@@ -230,7 +230,7 @@ export function TabBar() {
 						: "max(0.75rem, env(safe-area-inset-bottom, 0px))",
 				}}
 			>
-				<div className="mx-auto flex h-16 max-w-md items-center justify-around px-1">
+				<div className="glass-panel mx-auto flex h-[4.75rem] max-w-md items-center justify-around rounded-[1.75rem] px-2 py-2 shadow-lift">
 					{tabItems.map((tab) => {
 						const isActive = tab.isAction
 							? isCreateOpen
@@ -248,16 +248,9 @@ export function TabBar() {
 										}
 										setIsCreateOpen(true);
 									}}
-									className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1"
+									className="spring-press flex min-h-[56px] min-w-[60px] flex-col items-center justify-center gap-1.5"
 								>
-									<div
-										className={cn(
-											"flex h-10 w-10 items-center justify-center rounded-full shadow-sm transition-transform duration-150 active:scale-95",
-											isActive
-												? "bg-foreground text-background"
-												: "bg-foreground text-background",
-										)}
-									>
+									<div className="flex h-11 w-11 items-center justify-center rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle">
 										<tab.icon className="h-5 w-5" />
 									</div>
 									<span className="text-[10px] font-semibold text-foreground">
@@ -271,24 +264,24 @@ export function TabBar() {
 							<Link
 								key={tab.name}
 								href={tab.href}
-								className="relative flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1"
-							>
-								{isActive && (
-									<span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-foreground" />
+								className={cn(
+									"spring-press relative flex min-h-[56px] min-w-[60px] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-1.5 transition-all",
+									isActive ? "bg-accent/85" : "bg-transparent",
 								)}
-								<div className="relative">
-									<tab.icon
-										className={cn(
-											"h-6 w-6 transition-colors",
-											isActive
-												? "text-foreground"
-												: "text-muted-foreground",
-										)}
-									/>
+							>
+								<div
+									className={cn(
+										"relative flex h-9 w-9 items-center justify-center rounded-full transition-all",
+										isActive
+											? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
+											: "text-muted-foreground",
+									)}
+								>
+									<tab.icon className="h-5 w-5" />
 									{tab.href === "/notifications" &&
 									user &&
 									unreadNotificationsCount > 0 ? (
-										<span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-destructive-foreground">
+										<span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold leading-none text-destructive-foreground shadow-subtle">
 											{unreadNotificationsCount > 99
 												? "99+"
 												: unreadNotificationsCount}
@@ -312,20 +305,23 @@ export function TabBar() {
 			</nav>
 
 			<Drawer open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-				<DrawerContent className="rounded-t-lg border-t border-border px-3 pb-4 pt-3">
-					<div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-muted" />
-					{/* <DrawerTitle className="mb-3 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground">
-						{t("tab_nav.create")}
-					</DrawerTitle> */}
-					<div className="space-y-2">
+				<DrawerContent className="glass-panel rounded-t-[2rem] border-0 px-4 pb-5 pt-4">
+					<div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-muted" />
+					<div className="mb-4 text-center">
+						<p className="section-kicker">Quick Create</p>
+						<h3 className="mt-2 font-brand text-lg font-bold text-foreground">
+							发布新的社区动作
+						</h3>
+					</div>
+					<div className="space-y-2.5">
 						{createActions.map((action) => (
 							<Link
 								key={action.href}
 								href={action.href}
 								onClick={() => setIsCreateOpen(false)}
-								className="flex items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 transition-colors hover:bg-muted/60"
+								className="glass-panel glass-panel-hover flex items-start gap-3 rounded-[1.5rem] px-3 py-3"
 							>
-								<div className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+								<div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-accent/80 text-foreground">
 									<action.icon className="h-4 w-4" />
 								</div>
 								<div className="flex-1">

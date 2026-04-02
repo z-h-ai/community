@@ -65,60 +65,63 @@ export function OrganizationTabbedPage({
 
 	return (
 		<div className="mx-auto max-w-6xl px-4 pb-20 pt-5 lg:px-8 lg:pb-16 lg:pt-6">
-			<div className="mb-3 flex items-center justify-between gap-3">
-				<div className="min-w-0">
-					{isMember ? (
-						<OrganizationSwitcher
-							currentSlug={organization.slug}
-							currentName={organization.name}
-							currentLogo={organization.logo}
-							linkSuffix={`?tab=${activeTab}`}
-						/>
-					) : (
-						<div className="flex items-center gap-3">
-							<OrganizationLogo
-								name={organization.name}
-								logoUrl={organization.logo}
-								className="h-10 w-10 shrink-0 rounded-xl border border-border"
+			<div className="glass-panel mb-5 rounded-[2rem] p-5 lg:p-6">
+				<div className="mb-4 flex items-center justify-between gap-3">
+					<div className="min-w-0">
+						{isMember ? (
+							<OrganizationSwitcher
+								currentSlug={organization.slug}
+								currentName={organization.name}
+								currentLogo={organization.logo}
+								linkSuffix={`?tab=${activeTab}`}
 							/>
-							<h1 className="truncate font-brand text-xl font-bold text-foreground lg:text-2xl">
-								{organization.name}
-							</h1>
-						</div>
-					)}
-				</div>
+						) : (
+							<div className="flex items-center gap-3">
+								<OrganizationLogo
+									name={organization.name}
+									logoUrl={organization.logo}
+									className="h-12 w-12 shrink-0 rounded-2xl border border-border"
+								/>
+								<div className="min-w-0">
+									<p className="section-kicker">Organization Hub</p>
+									<h1 className="mt-2 truncate font-brand text-2xl font-bold text-foreground lg:text-3xl">
+										{organization.name}
+									</h1>
+								</div>
+							</div>
+						)}
+					</div>
 
-				<div className="flex items-center gap-2">
-					<Link
-						href="/orgs"
-						className="inline-flex items-center rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-					>
-						发现组织
-					</Link>
-					{isMemberAdmin ? (
+					<div className="flex items-center gap-2">
 						<Link
-							href={`/orgs/${slug}/settings/general`}
-							className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-							aria-label="组织设置"
+							href="/orgs"
+							className="glass-panel spring-press inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
 						>
-							<Settings className="h-4 w-4" />
+							发现组织
 						</Link>
-					) : null}
+						{isMemberAdmin ? (
+							<Link
+								href={`/orgs/${slug}/settings/general`}
+								className="glass-panel spring-press inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+								aria-label="组织设置"
+							>
+								<Settings className="h-4 w-4" />
+							</Link>
+						) : null}
+					</div>
 				</div>
+
+				<div className="mb-5">
+					{isMember ? <h1 className="sr-only">{organization.name}</h1> : null}
+					<p className="max-w-3xl text-sm leading-6 text-muted-foreground lg:text-base">
+						{organization.summary || "组织主页"}
+					</p>
+				</div>
+
+				<OrganizationTabs slug={slug} defaultTab={defaultTab} />
 			</div>
 
-			<div className="mb-5">
-				{isMember ? (
-					<h1 className="sr-only">{organization.name}</h1>
-				) : null}
-				<p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-					{organization.summary || "组织主页"}
-				</p>
-			</div>
-
-			<OrganizationTabs slug={slug} defaultTab={defaultTab} />
-
-			<div className="pt-5">
+			<div className="pt-1">
 				{activeTab === "overview" ? (
 					<OrganizationOverview organization={organization} />
 				) : null}
