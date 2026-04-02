@@ -148,5 +148,5 @@ Through events, content, tools, and community connection, Zhihui helps builders 
 - 主域名：www.z-h-ai.com
 - 是否需要更偏活动品牌 / 平台品牌 / 社区品牌的版本：平台品牌
 - 品牌素材目录：`docs/zhihui-asserts`
-- 当前已提供素材：`zhzc-logo.png`、`紫色logo带中文.png`、`黑色logo带中文.png`、`紫色logo带中文-16:9.png`、`黑色logo带中文-16:9.png`
+- 当前已提供素材：`zhzc-logo.png`、`紫色logo带中文.png`、`黑色logo带中文.png`、`紫色logo带中文-16-9.png`、`黑色logo带中文-16-9.png`
 - icon / favicon：先使用 `docs/zhihui-asserts/zhzc-logo.png` 裁切生成
