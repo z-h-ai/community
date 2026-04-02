@@ -19,7 +19,6 @@ import {
 import {
 	WECHAT_PAYMENT_CHANNELS,
 	type WechatPaymentChannel,
-	isWechatChannel,
 	resolveWechatPaymentChannel,
 } from "@community/lib-shared/payments/wechat-payment";
 import { zValidator } from "@hono/zod-validator";

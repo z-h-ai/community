@@ -7,13 +7,13 @@ export default defineConfig({
 	/* 失败时保存 trace */
 	use: {
 		/* 核心设置：定义测试的基础 URL */
-		baseURL: "http://localhost:3000",
+		baseURL: "http://localhost:8999",
 		trace: "on-first-retry",
 	},
 	/* 运行测试前自动启动开发服务器 */
 	webServer: {
 		command: "pnpm run dev",
-		url: "http://localhost:3000",
+		url: "http://localhost:8999",
 		reuseExistingServer: !process.env.CI,
 		stdout: "ignore",
 		stderr: "pipe",

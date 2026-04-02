@@ -90,7 +90,7 @@ ARG NEXT_PUBLIC_BUCKET_NAME
 ARG NEXT_PUBLIC_S3_ENDPOINT
 
 ENV NODE_ENV=production \
-    PORT=3000 \
+    PORT=8999 \
     HOSTNAME="0.0.0.0" \
     TZ=Asia/Shanghai \
     BUILD_VERSION=${BUILD_VERSION} \
@@ -118,9 +118,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/packages/lib-server/src/database/
 
 USER nextjs
 
-EXPOSE 3000
+EXPOSE 8999
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1
+    CMD wget --no-verbose --tries=1 --spider http://localhost:8999/api/health || exit 1
 
 CMD ["node", "apps/web/server.js"]

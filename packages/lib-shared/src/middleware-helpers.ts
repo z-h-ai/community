@@ -21,7 +21,7 @@ function getInternalOrigin(requestOrigin: string): string {
 	if (requestOrigin.startsWith("http://")) {
 		return requestOrigin;
 	}
-	return `http://localhost:${process.env.PORT ?? 3000}`;
+	return `http://localhost:${process.env.PORT ?? 8999}`;
 }
 
 function buildHeaders(req: NextRequest): Record<string, string> {

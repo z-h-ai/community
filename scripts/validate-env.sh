@@ -37,7 +37,7 @@ log_error() {
 declare -A ENV_TEMPLATES=(
     # 基础配置
     ["NODE_ENV"]="必需，应为 'production' 或 'test'"
-    ["PORT"]="必需，应用端口，通常为 3000"
+    ["PORT"]="必需，应用端口，通常为 8999"
     ["NEXT_PUBLIC_SITE_URL"]="必需，站点完整 URL"
 
     # 认证配置
@@ -355,7 +355,7 @@ generate_env_docs() {
 | 变量名 | 必需 | 默认值 | 说明 | 示例 |
 |--------|------|--------|------|------|
 | `NODE_ENV` | ✅ | - | 运行环境 | `production` |
-| `PORT` | ✅ | `3000` | 应用端口 | `3000` |
+| `PORT` | ✅ | `8999` | 应用端口 | `8999` |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | - | 站点完整 URL | `https://your-domain.com` |
 
 ### 认证配置
@@ -387,9 +387,9 @@ generate_env_docs() {
 ### 开发环境 (apps/web/.env.local)
 ```bash
 NODE_ENV=development
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXTAUTH_URL=http://localhost:3000
-TRUSTED_ORIGINS=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=http://localhost:8999
+NEXTAUTH_URL=http://localhost:8999
+TRUSTED_ORIGINS=http://localhost:8999
 ENABLE_EMAIL_IN_DEV=false
 ```
 

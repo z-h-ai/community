@@ -18,7 +18,7 @@ export function resolveRequestOrigin(headerList: RequestHeaderList) {
 	const host =
 		getForwardedHeaderValue(headerList.get("x-forwarded-host")) ??
 		getForwardedHeaderValue(headerList.get("host")) ??
-		`localhost:${process.env.PORT ?? 3000}`;
+		`localhost:${process.env.PORT ?? 8999}`;
 
 	return `${proto}://${host}`;
 }

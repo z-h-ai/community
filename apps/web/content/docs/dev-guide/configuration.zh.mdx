@@ -18,7 +18,7 @@ DATABASE_URL="postgresql://username:password@host:port/database"
 BETTER_AUTH_SECRET="your-random-secret-key"
 
 # 站点公开地址
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
+NEXT_PUBLIC_SITE_URL="http://localhost:8999"
 ```
 
 ### 可选配置
@@ -44,7 +44,7 @@ WECHAT_APP_SECRET=""
 | 配置项 | 开发环境 | 生产环境 |
 |--------|----------|----------|
 | 文件位置 | `apps/web/.env.local` | Zeabur 环境变量面板 |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | `https://your-domain.com` |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:8999` | `https://your-domain.com` |
 | `DATABASE_URL` | 本地或 Neon 免费版 | Zeabur/Neon 生产实例 |
 | 社交登录 | 可选（可跳过） | 建议全部配置 |
 

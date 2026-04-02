@@ -325,7 +325,7 @@ const generateEventUrl = (eventId: string, locale?: string) => {
 
 		// Development fallback
 		if (nodeEnv === "development") {
-			return "http://localhost:3000";
+			return "http://localhost:8999";
 		}
 
 		// Production fallback - always return a valid URL in production

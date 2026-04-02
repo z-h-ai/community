@@ -39,7 +39,7 @@ DATABASE_URL="postgresql://username:password@host:port/database"
 BETTER_AUTH_SECRET="your-random-secret-key"
 
 # 站点地址
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
+NEXT_PUBLIC_SITE_URL="http://localhost:8999"
 ```
 
 ```bash
@@ -50,7 +50,7 @@ pnpm db:push
 pnpm dev
 ```
 
-访问 [http://localhost:3000](http://localhost:3000) 查看网站。
+访问 [http://localhost:8999](http://localhost:8999) 查看网站。
 
 ## 小程序端说明（WebView）
 
@@ -65,8 +65,8 @@ pnpm dev
 
 | 工具 | 地址 | 说明 |
 |------|------|------|
-| 网站首页 | http://localhost:3000 | 本地开发站点 |
-| API 文档 | http://localhost:3000/api/docs | Scalar UI (OpenAPI) |
+| 网站首页 | http://localhost:8999 | 本地开发站点 |
+| API 文档 | http://localhost:8999/api/docs | Scalar UI (OpenAPI) |
 | Prisma Studio | http://localhost:5555 | 数据库可视化管理 |
 
 启动 Prisma Studio：
@@ -86,9 +86,9 @@ npm install -g pnpm
 - 确认数据库服务正在运行
 - 验证用户名和密码
 
-### 端口 3000 被占用
+### 端口 8999 被占用
 ```bash
-pnpm dev -- -p 3001
+pnpm dev -- -p 9000
 ```
 
 ### TypeScript 类型错误

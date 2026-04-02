@@ -253,7 +253,7 @@ Closes #issue_number
 ### 项目相关
 
 - [项目架构文档](docs/ARCHITECTURE.md)
-- [API 文档](http://localhost:3000/api/docs)
+- [API 文档](http://localhost:8999/api/docs)
 - [开发规范](DEVELOPMENT.md)
 
 ### 技术栈学习

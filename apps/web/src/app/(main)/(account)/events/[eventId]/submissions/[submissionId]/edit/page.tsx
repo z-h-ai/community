@@ -23,7 +23,7 @@ async function fetchSubmission(
 	const host =
 		headerList.get("x-forwarded-host") ??
 		headerList.get("host") ??
-		`localhost:${process.env.PORT ?? 3000}`;
+		`localhost:${process.env.PORT ?? 8999}`;
 	const absoluteUrl = `${proto}://${host}/api/submissions/${submissionId}`;
 	// Only forward whitelisted headers to avoid forbidden header issues
 	const headerObject: Record<string, string> = {};

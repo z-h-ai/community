@@ -106,14 +106,14 @@ pnpm db:push --force-reset
 
 ## 开发环境
 
-### 端口 3000 被占用
+### 端口 8999 被占用
 
 ```bash
 # 使用其他端口
-pnpm dev -- -p 3001
+pnpm dev -- -p 9000
 
 # 或者找到并关闭占用进程
-lsof -i :3000
+lsof -i :8999
 ```
 
 ### ESLint / Biome 报错太多

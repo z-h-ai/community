@@ -5,8 +5,8 @@
 	"scripts": {
 		"build": "next build",
 		"buildskiptype": "SKIP_TYPE_CHECK=true next build",
-		"dev": "pnpm run db:generate && next dev --turbopack",
-		"start": "next start",
+		"dev": "pnpm run db:generate && next dev --turbopack -p 8999",
+		"start": "next start -p 8999",
 		"lint": "biome lint .",
 		"lint:fix": "biome lint . --fix",
 		"format": "biome format . --write --no-errors-on-unmatched",
