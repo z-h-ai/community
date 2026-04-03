@@ -100,7 +100,6 @@ apps/web/.content-collections/
 .vercel
 
 # platform verification files
-public/*.txt
 !public/robots.txt
 apps/web/public/*.txt
 !apps/web/public/robots.txt
