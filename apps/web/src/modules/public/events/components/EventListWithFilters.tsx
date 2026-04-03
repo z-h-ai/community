@@ -268,7 +268,8 @@ function EventListContent() {
 	return (
 		<div className="space-y-4">
 			{/* Filter pills */}
-			<div className="flex items-center gap-2 overflow-x-auto pb-1">
+			<div className="glass-panel rounded-[1.5rem] px-3 py-3">
+			<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
 				{statusOptions.map((option) => (
 					<Button
 						key={option.value}
@@ -284,7 +285,7 @@ function EventListContent() {
 						{option.label}
 					</Button>
 				))}
-				<div className="mx-1 h-4 w-px bg-border" />
+				<div className="mx-1 h-5 w-px bg-border/70" />
 				{hostTypeOptions.map((option) => (
 					<Button
 						key={option.value}
@@ -301,8 +302,7 @@ function EventListContent() {
 					</Button>
 				))}
 			</div>
-
-			{/* Event grid */}
+		</div>
 			{eventsLoading ? (
 				<LoadingSkeleton />
 			) : events.length === 0 ? (

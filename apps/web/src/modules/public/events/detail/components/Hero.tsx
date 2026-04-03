@@ -75,16 +75,16 @@ export function Hero({
 	const t = useTranslations();
 
 	return (
-		<nav className="sticky top-0 z-50 flex h-12 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
+		<nav className="glass-panel sticky top-0 z-50 mx-3 mt-3 flex h-14 items-center justify-between rounded-[1.5rem] px-4 backdrop-blur lg:mx-8 lg:px-5">
 			<div className="flex items-center gap-3">
 				<Link
 					href="/events"
-					className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-accent"
+					className="spring-press flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-elevated)] transition-colors hover:text-[var(--brand-main)]"
 					aria-label={t("events.backToEventsList")}
 				>
 					<ArrowLeft className="h-4 w-4" />
 				</Link>
-				<span className="max-w-[180px] truncate text-sm font-semibold text-foreground sm:max-w-xs">
+				<span className="max-w-[180px] truncate font-brand text-sm font-bold text-foreground sm:max-w-xs lg:text-base">
 					{event.title}
 				</span>
 			</div>

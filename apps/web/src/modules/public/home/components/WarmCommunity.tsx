@@ -1,3 +1,4 @@
+import { Button } from "@community/ui/ui/button";
 import { ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -30,81 +31,78 @@ export function WarmCommunity() {
 	];
 
 	return (
-		<section className="py-16 md:py-24 bg-background">
-			<div className="container px-4 md:px-6">
-				{/* Header */}
-				<div className="text-center mb-12 md:mb-16">
-					<div className="mb-5 flex justify-center">
-						<span className="px-2 py-0.5 bg-accent text-gray-600 dark:text-muted-foreground rounded-md text-[10px] font-bold uppercase tracking-wider border border-border">
-							{t("tagline")}
-						</span>
-					</div>
+		<section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+			<div className="page-shell">
+				<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-stretch">
+					<div className="glass-panel overflow-hidden rounded-[2rem] p-5 sm:p-6 lg:p-8">
+						<p className="section-kicker">{t("tagline")}</p>
+						<h2 className="mt-4 font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
+							{t("title")}
+						</h2>
+						<p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+							{t("subtitle")}
+						</p>
 
-					<h2 className="font-brand text-3xl md:text-5xl font-bold leading-tight tracking-tight mb-4 text-foreground">
-						{t("title")}
-					</h2>
+						<div className="mt-6 grid gap-3 sm:grid-cols-2">
+							{features.map((feature) => (
+								<div
+									key={feature.title}
+									className="glass-panel glass-panel-hover rounded-[1.5rem] p-4 text-center"
+								>
+									<div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-3xl shadow-subtle">
+										{feature.icon}
+									</div>
+									<h3 className="font-brand text-lg font-bold text-foreground">
+										{feature.title}
+									</h3>
+									<p className="mt-2 text-sm leading-6 text-muted-foreground">
+										{feature.description}
+									</p>
+								</div>
+							))}
+						</div>
 
-					<p className="text-base md:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-						{t("subtitle")}
-					</p>
-				</div>
-
-				{/* Main content grid */}
-				<div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center mb-12 md:mb-16">
-					{/* Left: Community image */}
-					<div className="order-2 lg:order-1">
-						<div className="relative rounded-xl overflow-hidden border border-border shadow-sm">
-							<div className="aspect-[4/3]">
-								<Image
-									src="/images/events/gdc00007.webp"
-									alt="温暖的社区聚会场景"
-									fill
-									className="object-cover"
-									sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 600px"
-								/>
+						<div className="mt-6 rounded-[1.5rem] bg-[var(--bg-elevated)] px-4 py-4">
+							<p className="text-sm leading-7 text-muted-foreground">
+								{t("activitiesTransition")}
+							</p>
+							<div className="mt-4">
+								<Button asChild>
+									<Link href="/events">
+										{t("cta")}
+										<ArrowRightIcon className="size-4" />
+									</Link>
+								</Button>
 							</div>
 						</div>
 					</div>
 
-					{/* Right: Features grid */}
-					<div className="order-1 lg:order-2">
-						<div className="grid sm:grid-cols-2 gap-4">
-							{features.map((feature, index) => (
-								<div
-									key={index}
-									className="bg-card rounded-lg border border-border p-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
-								>
-									<div className="text-center">
-										<div className="text-3xl mb-3">
-											{feature.icon}
-										</div>
-										<h3 className="font-brand text-base font-bold text-foreground mb-2">
-											{feature.title}
-										</h3>
-										<p className="text-sm text-muted-foreground leading-relaxed">
-											{feature.description}
-										</p>
-									</div>
+					<div className="glass-panel overflow-hidden rounded-[2rem] p-4 sm:p-5">
+						<div className="relative h-full min-h-[20rem] overflow-hidden rounded-[1.75rem]">
+							<Image
+								src="/images/events/gdc00007.webp"
+								alt="温暖的社区聚会场景"
+								fill
+								className="object-cover"
+								sizes="(max-width: 1024px) 100vw, 640px"
+							/>
+							<div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent" />
+							<div className="absolute right-4 bottom-4 left-4 grid gap-3 sm:grid-cols-2">
+								<div className="rounded-[1.5rem] bg-black/35 px-4 py-4 backdrop-blur-md">
+									<p className="section-kicker text-white/70">Warm signals</p>
+									<p className="mt-2 text-sm leading-6 text-white/90">
+										以轻松但有目标的线下与线上活动，把开发者、产品人和共创伙伴真正连接起来。
+									</p>
 								</div>
-							))}
+								<div className="rounded-[1.5rem] bg-white/14 px-4 py-4 backdrop-blur-md">
+									<p className="section-kicker text-white/70">Community rhythm</p>
+									<p className="mt-2 text-sm leading-6 text-white/90">
+										从初次见面到长期协作，给想法一个持续发生的空间，而不是一次性活动。
+									</p>
+								</div>
+							</div>
 						</div>
 					</div>
-				</div>
-
-				{/* Transition to activities */}
-				<div className="text-center">
-					<div className="mb-6">
-						<p className="text-base text-muted-foreground max-w-2xl mx-auto">
-							{t("activitiesTransition")}
-						</p>
-					</div>
-					<Link
-						href="/events"
-						className="inline-flex items-center bg-black dark:bg-white text-white dark:text-black px-4 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"
-					>
-						{t("cta")}
-						<ArrowRightIcon className="ml-2 size-4" />
-					</Link>
 				</div>
 			</div>
 		</section>

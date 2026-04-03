@@ -25,7 +25,6 @@ export function PostDetail({ postId }: PostDetailProps) {
 	const handleCountChange = useCallback(
 		(count: number) => {
 			setCommentCount(count);
-			// Sync comment count back to feed cache so PostCard shows updated count
 			queryClient.setQueriesData(
 				{ queryKey: ["posts", "feed"] },
 				(oldData: any) => {
@@ -35,9 +34,7 @@ export function PostDetail({ postId }: PostDetailProps) {
 						pages: oldData.pages.map((page: any) => ({
 							...page,
 							items: page.items?.map((p: any) =>
-								p.id === postId
-									? { ...p, commentCount: count }
-									: p,
+								p.id === postId ? { ...p, commentCount: count } : p,
 							),
 						})),
 					};
@@ -67,89 +64,83 @@ export function PostDetail({ postId }: PostDetailProps) {
 	const ChannelIcon = channel?.icon;
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-6">
-			{/* Author header */}
-			<div className="flex items-center gap-3">
-				<Link
-					href={post.user.username ? `/u/${post.user.username}` : "#"}
-				>
-					<UserAvatar
-						name={post.user.name}
-						avatarUrl={post.user.image}
-						className="h-10 w-10"
-					/>
-				</Link>
-				<div>
-					<div className="flex items-center gap-2">
-						<span className="font-medium">{post.user.name}</span>
-						{channel && (
-							<Badge
-								variant="secondary"
-								className="gap-1 px-1.5 py-0 text-[10px]"
-							>
-								{ChannelIcon && (
-									<ChannelIcon
-										className={`h-3 w-3 ${channel.color}`}
-									/>
-								)}
-								{channel.label}
-							</Badge>
-						)}
-					</div>
-					<span className="text-xs text-muted-foreground">
-						{new Date(post.createdAt).toLocaleString("zh-CN")}
-					</span>
-				</div>
-			</div>
-
-			{/* Title */}
-			{post.title && (
-				<h1 className="font-brand text-2xl font-bold">{post.title}</h1>
-			)}
-
-			{/* Content */}
-			<div className="whitespace-pre-wrap text-foreground/90">
-				{post.content}
-			</div>
-
-			{/* Images */}
-			{post.images?.length > 0 && (
-				<div className="grid gap-2">
-					{post.images.map((img: string, i: number) => (
-						<img
-							key={i}
-							src={img}
-							alt=""
-							className="w-full rounded-lg"
-							loading="lazy"
+		<div className="mx-auto max-w-3xl space-y-6">
+			<div className="glass-panel rounded-[2rem] p-5 sm:p-6">
+				<div className="flex items-start gap-3">
+					<Link href={post.user.username ? `/u/${post.user.username}` : "#"}>
+						<UserAvatar
+							name={post.user.name}
+							avatarUrl={post.user.image}
+							className="h-11 w-11"
 						/>
-					))}
+					</Link>
+					<div className="min-w-0 flex-1">
+						<div className="flex flex-wrap items-center gap-2">
+							<span className="font-semibold text-foreground">{post.user.name}</span>
+							{channel ? (
+								<Badge
+									variant="secondary"
+									className="gap-1 rounded-full px-2 py-0.5 text-[10px]"
+								>
+									{ChannelIcon ? <ChannelIcon className={`h-3 w-3 ${channel.color}`} /> : null}
+									{channel.label}
+								</Badge>
+							) : null}
+						</div>
+						<p className="mt-1 font-mono text-[11px] text-muted-foreground">
+							{new Date(post.createdAt).toLocaleString("zh-CN")}
+						</p>
+					</div>
 				</div>
-			)}
 
-			{/* Linked entities */}
-			{post.linkedProject && (
-				<Link
-					href={`/projects/${post.linkedProject.shortId || post.linkedProject.id}`}
-					className="block rounded-lg border border-border bg-muted/50 p-3 text-sm hover:bg-muted"
-				>
-					关联项目: {post.linkedProject.title}
-				</Link>
-			)}
+				{post.title ? (
+					<h1 className="mt-5 font-brand text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+						{post.title}
+					</h1>
+				) : null}
 
-			{/* Interactions */}
-			<div className="border-t border-border pt-4">
-				<PostInteractions
-					postId={post.id}
-					likeCount={post.likeCount}
-					commentCount={commentCount ?? post.commentCount}
-					isLiked={post.likes?.length > 0}
-					isBookmarked={post.bookmarks?.length > 0}
-				/>
+				<div className="mt-5 whitespace-pre-wrap text-base leading-8 text-foreground/90">
+					{post.content}
+				</div>
+
+				{post.images?.length > 0 ? (
+					<div className="mt-6 grid gap-3">
+						{post.images.map((img: string, i: number) => (
+							<img
+								key={i}
+								src={img}
+								alt=""
+								className="glass-panel w-full rounded-[1.5rem]"
+								loading="lazy"
+							/>
+						))}
+					</div>
+				) : null}
+
+				{post.linkedProject ? (
+					<Link
+						href={`/projects/${post.linkedProject.shortId || post.linkedProject.id}`}
+						className="glass-panel glass-panel-hover mt-6 block rounded-[1.5rem] px-4 py-4 text-sm text-muted-foreground"
+					>
+						<span className="section-kicker text-foreground/70">Linked project</span>
+						<p className="mt-2 text-base font-semibold text-foreground">
+							{post.linkedProject.title}
+						</p>
+					</Link>
+				) : null}
+
+				<div className="mt-6 border-t border-border/70 pt-4">
+					<PostInteractions
+						postId={post.id}
+						likeCount={post.likeCount}
+						commentCount={commentCount ?? post.commentCount}
+						isLiked={post.likes?.length > 0}
+						isBookmarked={post.bookmarks?.length > 0}
+					/>
+				</div>
 			</div>
 
-			{/* Comments */}
-			<div className="mt-6">
+			<div className="glass-panel rounded-[2rem] p-5 sm:p-6">
 				<CommentSection
 					entityType="POST"
 					entityId={post.id}

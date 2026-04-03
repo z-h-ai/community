@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@community/ui/ui/button";
 import { ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -94,76 +95,57 @@ export function FeaturedProjects() {
 	}, []);
 
 	return (
-		<section className="py-16 md:py-24 bg-background">
-			<div className="container px-4 md:px-6">
-				{/* Header */}
-				<div className="text-center mb-12 md:mb-16">
-					<div className="mb-5 flex justify-center">
-						<span className="px-2 py-0.5 bg-accent text-gray-600 dark:text-muted-foreground rounded-md text-[10px] font-bold uppercase tracking-wider border border-border">
-							{t("tagline")}
-						</span>
+		<section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+			<div className="page-shell">
+				<div className="glass-panel rounded-[2rem] px-5 py-8 sm:px-7 lg:px-8 lg:py-10">
+					<div className="text-center">
+						<p className="section-kicker">{t("tagline")}</p>
+						<h2 className="mt-4 font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
+							{t("title")}
+						</h2>
+						<p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
+							{t("subtitle")}
+						</p>
 					</div>
 
-					<h2 className="font-brand text-3xl md:text-5xl font-bold leading-tight tracking-tight mb-4 text-foreground">
-						{t("title")}
-					</h2>
-
-					<p className="text-base md:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-						{t("subtitle")}
-					</p>
-				</div>
-
-				{/* Main content */}
-				<div>
-					{/* Desktop grid view */}
-					<div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+					<div className="mt-8 hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-3">
 						{projects.map((project) => (
 							<div
 								key={project.name}
-								className="bg-card rounded-lg border border-border overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group"
+								className="glass-panel glass-panel-hover spotlight-panel overflow-hidden rounded-[1.75rem]"
 							>
-								{/* Project image */}
-								<div className="h-40 overflow-hidden border-b border-gray-50 dark:border-border">
+								<div className="relative h-48 overflow-hidden border-b border-border/60">
 									<Image
 										src={project.image}
 										alt={project.name}
 										width={1000}
 										height={562}
-										sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-										className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+										sizes="(max-width: 1280px) 50vw, 33vw"
+										className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
 									/>
-								</div>
-
-								{/* Project info */}
-								<div className="p-3">
-									<div className="flex justify-between items-start mb-1">
-										<h3 className="font-brand text-base font-bold text-foreground leading-tight group-hover:text-gray-600 dark:group-hover:text-[#A3A3A3] transition-colors">
-											{project.name}
-										</h3>
-									</div>
-									<p className="text-[11px] text-muted-foreground font-mono mb-2">
+									<div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/60 to-transparent" />
+									<div className="absolute left-4 bottom-4 rounded-full bg-white/14 px-3 py-1 text-[11px] font-mono text-white backdrop-blur-md">
 										{project.description}
-									</p>
-
-									<p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+									</div>
+								</div>
+								<div className="p-5">
+									<h3 className="font-brand text-2xl font-bold text-foreground">
+										{project.name}
+									</h3>
+									<p className="mt-3 text-sm leading-7 text-muted-foreground">
 										{project.details}
 									</p>
-
-									{/* Founder info */}
-									<div className="pt-2 border-t border-gray-50 dark:border-border">
-										<div className="flex items-center gap-2 mb-1">
-											<ArrowRightIcon className="w-3 h-3 text-foreground" />
-											<div>
-												<span className="text-xs font-bold text-foreground">
-													{t("founderPrefix")}{" "}
-													{project.founder.name}
-												</span>
-												<span className="text-[10px] text-gray-400 dark:text-muted-foreground ml-2 font-mono">
-													{project.founder.title}
-												</span>
-											</div>
+									<div className="mt-5 rounded-[1.25rem] bg-[var(--bg-elevated)] px-4 py-4">
+										<div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+											<ArrowRightIcon className="h-4 w-4" />
+											<span>
+												{t("founderPrefix")} {project.founder.name}
+											</span>
 										</div>
-										<p className="text-[10px] text-gray-400 dark:text-muted-foreground pl-5 line-clamp-2">
+										<p className="mt-2 font-mono text-[11px] text-muted-foreground">
+											{project.founder.title}
+										</p>
+										<p className="mt-3 text-xs leading-6 text-muted-foreground">
 											{project.founder.contribution}
 										</p>
 									</div>
@@ -172,66 +154,43 @@ export function FeaturedProjects() {
 						))}
 					</div>
 
-					{/* Mobile sliding view */}
-					<div className="md:hidden">
+					<div className="mt-8 md:hidden">
 						<div
 							ref={scrollRef}
-							className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide space-x-4 px-4"
+							className="flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar"
 						>
 							{projects.map((project) => (
 								<div
 									key={project.name}
-									className="flex-shrink-0 w-[calc(100vw-2rem)] max-w-sm snap-center bg-card rounded-lg border border-border overflow-hidden"
+									className="glass-panel flex w-[calc(100vw-3rem)] max-w-sm flex-shrink-0 snap-center overflow-hidden rounded-[1.75rem]"
 								>
-									{/* Project image */}
-									<div className="h-40 overflow-hidden border-b border-gray-50 dark:border-border">
-										<Image
-											src={project.image}
-											alt={project.name}
-											width={1000}
-											height={562}
-											sizes="(max-width: 768px) 100vw"
-											className="w-full h-full object-cover"
-										/>
-									</div>
-
-									{/* Project info */}
-									<div className="p-3">
-										<h3 className="font-brand text-base font-bold text-foreground mb-1">
-											{project.name}
-										</h3>
-										<p className="text-[11px] text-muted-foreground font-mono mb-2">
-											{project.description}
-										</p>
-
-										<p className="text-sm text-muted-foreground line-clamp-3 mb-3">
-											{project.details}
-										</p>
-
-										{/* Founder info */}
-										<div className="pt-2 border-t border-gray-50 dark:border-border">
-											<div className="flex items-start gap-2 mb-1">
-												<ArrowRightIcon className="w-3 h-3 text-foreground mt-0.5 flex-shrink-0" />
-												<div>
-													<div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-														<span className="text-xs font-bold text-foreground">
-															{t("founderPrefix")}{" "}
-															{
-																project.founder
-																	.name
-															}
-														</span>
-														<span className="text-[10px] text-gray-400 dark:text-muted-foreground font-mono">
-															{
-																project.founder
-																	.title
-															}
-														</span>
-													</div>
-												</div>
+									<div className="w-full">
+										<div className="relative h-48 overflow-hidden border-b border-border/60">
+											<Image
+												src={project.image}
+												alt={project.name}
+												width={1000}
+												height={562}
+												sizes="100vw"
+												className="h-full w-full object-cover"
+											/>
+											<div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/60 to-transparent" />
+											<div className="absolute left-4 bottom-4 rounded-full bg-white/14 px-3 py-1 text-[11px] font-mono text-white backdrop-blur-md">
+												{project.description}
 											</div>
-											<p className="text-[10px] text-gray-400 dark:text-muted-foreground pl-5 line-clamp-3">
-												{project.founder.contribution}
+										</div>
+										<div className="p-5">
+											<h3 className="font-brand text-2xl font-bold text-foreground">
+												{project.name}
+											</h3>
+											<p className="mt-3 text-sm leading-7 text-muted-foreground">
+												{project.details}
+											</p>
+											<p className="mt-4 text-xs font-semibold text-foreground">
+												{t("founderPrefix")} {project.founder.name}
+											</p>
+											<p className="mt-1 font-mono text-[11px] text-muted-foreground">
+												{project.founder.title}
 											</p>
 										</div>
 									</div>
@@ -239,32 +198,26 @@ export function FeaturedProjects() {
 							))}
 						</div>
 
-						{/* Mobile dots indicator */}
-						<div className="flex justify-center mt-6 space-x-2">
+						<div className="mt-5 flex justify-center gap-2">
 							{projects.map((_, index) => (
 								<button
 									key={index}
+									type="button"
 									onClick={() => scrollToIndex(index)}
-									className={`w-2 h-2 rounded-full transition-colors ${
-										index === currentIndex
-											? "bg-black dark:bg-white"
-											: "bg-gray-300 dark:bg-[#262626]"
-									}`}
+									className={`h-2.5 rounded-full transition-all ${index === currentIndex ? "w-8 bg-[var(--brand-main)]" : "w-2.5 bg-border"}`}
 								/>
 							))}
 						</div>
 					</div>
-				</div>
 
-				{/* Bottom call to action */}
-				<div className="text-center mt-12">
-					<Link
-						href="/projects"
-						className="inline-flex items-center bg-black dark:bg-white text-white dark:text-black px-4 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"
-					>
-						{t("cta")}
-						<ArrowRightIcon className="ml-2 size-4" />
-					</Link>
+					<div className="mt-8 text-center">
+						<Button asChild>
+							<Link href="/projects">
+								{t("cta")}
+								<ArrowRightIcon className="size-4" />
+							</Link>
+						</Button>
+					</div>
 				</div>
 			</div>
 		</section>

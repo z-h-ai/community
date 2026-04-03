@@ -325,7 +325,8 @@ export function TaskHall() {
 	return (
 		<div className="space-y-4">
 			{/* Status filter pills */}
-			<div className="flex items-center gap-2 overflow-x-auto pb-1">
+			<div className="glass-panel rounded-[1.5rem] px-3 py-3">
+				<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
 				{statusOptions.map((option) => (
 					<Button
 						key={option.value}
@@ -361,6 +362,7 @@ export function TaskHall() {
 						{option.label}
 					</Button>
 				))}
+				</div>
 			</div>
 
 			{/* Search */}
@@ -370,7 +372,7 @@ export function TaskHall() {
 					placeholder="搜索任务标题或描述..."
 					value={searchTerm}
 					onChange={(e) => setSearchTerm(e.target.value)}
-					className="h-9 rounded-lg border-border pl-9 text-sm"
+					className="glass-panel h-11 rounded-[1.25rem] border-none pl-9 text-sm"
 				/>
 			</div>
 

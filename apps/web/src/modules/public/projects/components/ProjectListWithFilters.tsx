@@ -120,7 +120,8 @@ export function ProjectListWithFilters() {
 
 	return (
 		<div className="w-full space-y-4">
-			<div className="flex items-center gap-2 overflow-x-auto pb-1">
+		<div className="glass-panel rounded-[1.5rem] px-3 py-3">
+			<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
 				{filterOptions.map((option) => (
 					<Link
 						key={option.value ?? "all"}
@@ -140,6 +141,7 @@ export function ProjectListWithFilters() {
 					</Link>
 				))}
 			</div>
+		</div>
 
 			{isLoading && !projectsData ? (
 				<CardSkeleton

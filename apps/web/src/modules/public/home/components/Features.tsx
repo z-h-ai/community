@@ -1,3 +1,4 @@
+import { Button } from "@community/ui/ui/button";
 import { CalendarIcon, PresentationIcon, RocketIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -38,101 +39,82 @@ export function Features() {
 			image: "/images/events/meet00006.webp",
 		},
 	];
+
 	return (
-		<section className="py-16 md:py-24 bg-white dark:bg-[#0A0A0A] overflow-hidden">
-			<div className="container px-4 md:px-6">
-				{/* Header */}
-				<div className="text-center mb-12">
-					<div className="mb-5 flex justify-center">
-						<div className="inline-flex items-center rounded-md bg-accent px-2 py-0.5 border border-border">
-							<CalendarIcon className="w-3.5 h-3.5 mr-1.5 text-gray-600 dark:text-muted-foreground" />
-							<span className="text-gray-600 dark:text-muted-foreground font-bold text-[10px] uppercase tracking-wider">
-								{t("tagline")}
-							</span>
+		<section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+			<div className="page-shell">
+				<div className="glass-panel rounded-[2rem] px-5 py-8 sm:px-7 lg:px-8 lg:py-10">
+					<div className="flex flex-col gap-4 text-center">
+						<div className="mx-auto inline-flex items-center gap-2 rounded-full bg-[var(--bg-elevated)] px-4 py-2 shadow-subtle">
+							<CalendarIcon className="h-4 w-4 text-[var(--brand-main)]" />
+							<span className="section-kicker text-foreground/70">{t("tagline")}</span>
 						</div>
+						<h2 className="font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
+							{t("title1")}
+							<span className="mt-2 block text-gradient-brand">{t("title2")}</span>
+						</h2>
+						<p className="mx-auto max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
+							{t("subtitle")}
+						</p>
 					</div>
 
-					<h2 className="font-brand text-3xl md:text-5xl font-bold leading-tight tracking-tight mb-4 text-foreground">
-						{t("title1")}
-						<span className="block text-gray-400 dark:text-muted-foreground">
-							{t("title2")}
-						</span>
-					</h2>
-
-					<p className="text-base md:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-						{t("subtitle")}
-					</p>
-				</div>
-
-				{/* Feature cards */}
-				<div className="grid lg:grid-cols-3 gap-4">
-					{features.map((feature) => (
-						<div
-							key={feature.title}
-							className="bg-card rounded-lg border border-border overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group cursor-pointer flex flex-col"
-						>
-							{/* Feature Image */}
-							<div className="h-32 overflow-hidden relative border-b border-gray-50 dark:border-border">
-								<Image
-									src={feature.image}
-									alt={feature.title}
-									width={400}
-									height={200}
-									sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-									className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-								/>
-								<div className="absolute bottom-2 left-2 bg-white/90 dark:bg-card/90 backdrop-blur px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-tight text-gray-800 dark:text-white border border-border">
-									{feature.highlight}
-								</div>
-							</div>
-
-							{/* Content */}
-							<div className="p-3 flex-1 flex flex-col">
-								<div className="flex items-center gap-3 mb-2">
-									<div className="p-2 rounded-md bg-gray-50 dark:bg-secondary border border-border">
-										<feature.icon className="w-4 h-4 text-foreground" />
+					<div className="mt-8 grid gap-4 lg:grid-cols-3">
+						{features.map((feature) => (
+							<div
+								key={feature.title}
+								className="glass-panel glass-panel-hover spotlight-panel flex flex-col overflow-hidden rounded-[1.75rem]"
+							>
+								<div className="relative h-40 overflow-hidden border-b border-border/60">
+									<Image
+										src={feature.image}
+										alt={feature.title}
+										width={400}
+										height={240}
+										sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 360px"
+										className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+									/>
+									<div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/55 to-transparent" />
+									<div className="absolute top-3 left-3 rounded-full bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-white backdrop-blur-md">
+										{feature.highlight}
 									</div>
-									<div>
-										<h3 className="font-brand text-base font-bold text-foreground leading-tight">
+									<div className="absolute right-3 bottom-3 rounded-full bg-white/14 px-3 py-1 text-[11px] font-mono text-white backdrop-blur-md">
+										{feature.stats}
+									</div>
+								</div>
+								<div className="flex flex-1 flex-col p-5">
+									<div className="flex items-center gap-3">
+										<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--bg-elevated)] text-foreground shadow-subtle">
+											<feature.icon className="h-5 w-5" />
+										</div>
+										<h3 className="font-brand text-xl font-bold text-foreground">
 											{feature.title}
 										</h3>
-										<span className="text-[11px] text-muted-foreground font-mono">
-											{feature.stats}
-										</span>
+									</div>
+									<p className="mt-4 flex-1 text-sm leading-7 text-muted-foreground">
+										{feature.description}
+									</p>
+									<div className="mt-5">
+										<Button variant="outline" className="w-full" asChild>
+											<Link href={feature.href}>{feature.cta}</Link>
+										</Button>
 									</div>
 								</div>
-
-								<p className="text-sm text-muted-foreground leading-relaxed mb-3 flex-1">
-									{feature.description}
-								</p>
-
-								{/* CTA Button */}
-								<Link
-									href={feature.href}
-									className="w-full bg-black dark:bg-white text-white dark:text-black py-2 rounded-md text-xs font-bold shadow-sm hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors text-center block"
-								>
-									{feature.cta}
-								</Link>
 							</div>
-						</div>
-					))}
-				</div>
+						))}
+					</div>
 
-				{/* Bottom call to action */}
-				<div className="text-center mt-12">
-					<div className="max-w-2xl mx-auto">
-						<h3 className="font-brand text-xl font-bold text-foreground mb-3">
+					<div className="mt-8 text-center">
+						<h3 className="font-brand text-xl font-bold text-foreground">
 							{t("ctaTitle")}
 						</h3>
-						<p className="text-muted-foreground text-sm mb-6">
+						<p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
 							{t("ctaDescription")}
 						</p>
-						<Link
-							href="/events"
-							className="inline-flex items-center bg-black dark:bg-white text-white dark:text-black px-4 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"
-						>
-							{t("ctaButton")}
-						</Link>
+						<div className="mt-5">
+							<Button asChild>
+								<Link href="/events">{t("ctaButton")}</Link>
+							</Button>
+						</div>
 					</div>
 				</div>
 			</div>
