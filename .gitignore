@@ -99,7 +99,7 @@ analysis-results.json
 apps/web/.content-collections/
 .vercel
 
-# platform verification files
-!public/robots.txt
+# platform verification files (WeChat 网页授权域名校验文件需纳入版本控制)
 apps/web/public/*.txt
 !apps/web/public/robots.txt
+!apps/web/public/MP_verify_*.txt
