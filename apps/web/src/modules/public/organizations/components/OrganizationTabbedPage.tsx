@@ -83,7 +83,9 @@ export function OrganizationTabbedPage({
 									className="h-12 w-12 shrink-0 rounded-2xl border border-border"
 								/>
 								<div className="min-w-0">
-									<p className="section-kicker">Organization Hub</p>
+									<p className="section-kicker">
+										Organization Hub
+									</p>
 									<h1 className="mt-2 truncate font-brand text-2xl font-bold text-foreground lg:text-3xl">
 										{organization.name}
 									</h1>
@@ -112,7 +114,9 @@ export function OrganizationTabbedPage({
 				</div>
 
 				<div className="mb-5">
-					{isMember ? <h1 className="sr-only">{organization.name}</h1> : null}
+					{isMember ? (
+						<h1 className="sr-only">{organization.name}</h1>
+					) : null}
 					<p className="max-w-3xl text-sm leading-6 text-muted-foreground lg:text-base">
 						{organization.summary || "组织主页"}
 					</p>

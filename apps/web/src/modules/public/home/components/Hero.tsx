@@ -34,7 +34,9 @@ export function Hero() {
 							</div>
 
 							<h1 className="max-w-4xl font-brand text-4xl font-bold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-5xl lg:text-7xl">
-								<span className="block">{t("v2.titlePart1")}</span>
+								<span className="block">
+									{t("v2.titlePart1")}
+								</span>
 								<span className="mt-2 block text-gradient-brand">
 									{t("v2.titlePart2")}
 								</span>
@@ -45,15 +47,26 @@ export function Hero() {
 							</p>
 
 							<div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-								<Button size="lg" className="w-full sm:w-auto" asChild>
+								<Button
+									size="lg"
+									className="w-full sm:w-auto"
+									asChild
+								>
 									<Link href="/auth/login">
 										{t("v2.primaryCta")}
 										<ArrowRightIcon className="size-4" />
 									</Link>
 								</Button>
-								<Button variant="outline" size="lg" className="w-full sm:w-auto" asChild>
+								<Button
+									variant="outline"
+									size="lg"
+									className="w-full sm:w-auto"
+									asChild
+								>
 									<Link href="/docs">
-										<code className="font-mono text-xs">&lt;/&gt;</code>
+										<code className="font-mono text-xs">
+											&lt;/&gt;
+										</code>
 										{t("v2.secondaryCta")}
 									</Link>
 								</Button>
@@ -82,14 +95,18 @@ export function Hero() {
 									</p>
 								</div>
 								<div className="glass-panel grid gap-2 rounded-[1.5rem] p-4 sm:min-w-[18rem]">
-									<p className="section-kicker">Community pulse</p>
+									<p className="section-kicker">
+										Community pulse
+									</p>
 									{COMMUNITY_METRICS.map((metric) => (
 										<div
 											key={metric}
 											className="flex items-center gap-3 rounded-2xl bg-[var(--bg-elevated)] px-3 py-2"
 										>
 											<span className="h-2 w-2 rounded-full bg-[var(--brand-main)]" />
-											<span className="text-sm text-foreground/88">{metric}</span>
+											<span className="text-sm text-foreground/88">
+												{metric}
+											</span>
 										</div>
 									))}
 								</div>
@@ -110,13 +127,17 @@ export function Hero() {
 							</div>
 							<div className="relative mt-4 grid gap-3 sm:grid-cols-2">
 								<div className="rounded-[1.5rem] bg-[var(--bg-elevated)] px-4 py-3">
-									<p className="section-kicker">Build with peers</p>
+									<p className="section-kicker">
+										Build with peers
+									</p>
 									<p className="mt-2 text-sm leading-6 text-muted-foreground">
 										让活动、项目、组织和帖子在同一套界面里彼此链接，减少寻找队友和展示作品的阻力。
 									</p>
 								</div>
 								<div className="rounded-[1.5rem] bg-[var(--bg-elevated)] px-4 py-3">
-									<p className="section-kicker">From idea to demo day</p>
+									<p className="section-kicker">
+										From idea to demo day
+									</p>
 									<p className="mt-2 text-sm leading-6 text-muted-foreground">
 										在一个地方追踪灵感、黑客松、招募合伙人和社区反馈，让进展被看见。
 									</p>

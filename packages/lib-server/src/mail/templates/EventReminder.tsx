@@ -34,9 +34,7 @@ export const EventReminder = ({
 						textAlign: "center",
 					}}
 				>
-					{locale === "zh"
-						? "智回 Zhihui"
-						: "Zhihui"}
+					{locale === "zh" ? "智回 Zhihui" : "Zhihui"}
 				</Text>
 
 				<Heading

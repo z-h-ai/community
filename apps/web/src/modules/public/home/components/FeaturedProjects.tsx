@@ -139,7 +139,8 @@ export function FeaturedProjects() {
 										<div className="flex items-center gap-2 text-xs font-semibold text-foreground">
 											<ArrowRightIcon className="h-4 w-4" />
 											<span>
-												{t("founderPrefix")} {project.founder.name}
+												{t("founderPrefix")}{" "}
+												{project.founder.name}
 											</span>
 										</div>
 										<p className="mt-2 font-mono text-[11px] text-muted-foreground">
@@ -187,7 +188,8 @@ export function FeaturedProjects() {
 												{project.details}
 											</p>
 											<p className="mt-4 text-xs font-semibold text-foreground">
-												{t("founderPrefix")} {project.founder.name}
+												{t("founderPrefix")}{" "}
+												{project.founder.name}
 											</p>
 											<p className="mt-1 font-mono text-[11px] text-muted-foreground">
 												{project.founder.title}

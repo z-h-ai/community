@@ -34,7 +34,9 @@ export function PostDetail({ postId }: PostDetailProps) {
 						pages: oldData.pages.map((page: any) => ({
 							...page,
 							items: page.items?.map((p: any) =>
-								p.id === postId ? { ...p, commentCount: count } : p,
+								p.id === postId
+									? { ...p, commentCount: count }
+									: p,
 							),
 						})),
 					};
@@ -67,7 +69,13 @@ export function PostDetail({ postId }: PostDetailProps) {
 		<div className="mx-auto max-w-3xl space-y-6">
 			<div className="glass-panel rounded-[2rem] p-5 sm:p-6">
 				<div className="flex items-start gap-3">
-					<Link href={post.user.username ? `/u/${post.user.username}` : "#"}>
+					<Link
+						href={
+							post.user.username
+								? `/u/${post.user.username}`
+								: "#"
+						}
+					>
 						<UserAvatar
 							name={post.user.name}
 							avatarUrl={post.user.image}
@@ -76,13 +84,19 @@ export function PostDetail({ postId }: PostDetailProps) {
 					</Link>
 					<div className="min-w-0 flex-1">
 						<div className="flex flex-wrap items-center gap-2">
-							<span className="font-semibold text-foreground">{post.user.name}</span>
+							<span className="font-semibold text-foreground">
+								{post.user.name}
+							</span>
 							{channel ? (
 								<Badge
 									variant="secondary"
 									className="gap-1 rounded-full px-2 py-0.5 text-[10px]"
 								>
-									{ChannelIcon ? <ChannelIcon className={`h-3 w-3 ${channel.color}`} /> : null}
+									{ChannelIcon ? (
+										<ChannelIcon
+											className={`h-3 w-3 ${channel.color}`}
+										/>
+									) : null}
 									{channel.label}
 								</Badge>
 							) : null}
@@ -122,7 +136,9 @@ export function PostDetail({ postId }: PostDetailProps) {
 						href={`/projects/${post.linkedProject.shortId || post.linkedProject.id}`}
 						className="glass-panel glass-panel-hover mt-6 block rounded-[1.5rem] px-4 py-4 text-sm text-muted-foreground"
 					>
-						<span className="section-kicker text-foreground/70">Linked project</span>
+						<span className="section-kicker text-foreground/70">
+							Linked project
+						</span>
 						<p className="mt-2 text-base font-semibold text-foreground">
 							{post.linkedProject.title}
 						</p>
