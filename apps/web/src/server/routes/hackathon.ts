@@ -529,7 +529,7 @@ const app = new Hono()
 					const judgeWeight = votingConfig.judgeWeight ?? 0;
 					const publicWeight = votingConfig.publicWeight ?? 1;
 
-					let finalScore = null;
+					let finalScore: number | null = null;
 					if (
 						updatedSubmission.judgeScore &&
 						updatedSubmission.audienceScore

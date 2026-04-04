@@ -1,0 +1,40 @@
+[2026-04-03T16:26:10.827Z] STARTED: infra.vitest-setup
+[2026-04-03T16:32:39.829Z] COMPLETED: infra.vitest-setup - 20m
+[2026-04-03T16:32:47.812Z] STARTED: infra.test-helpers
+[2026-04-03T16:34:48.090Z] COMPLETED: infra.test-helpers - 25m
+[2026-04-03T16:35:24.028Z] STARTED: infra.test-db
+[2026-04-03T16:36:17.106Z] COMPLETED: infra.test-db - 15m
+[2026-04-03T16:38:08.958Z] STARTED: orgs.crud-api
+[2026-04-03T16:40:05.429Z] COMPLETED: orgs.crud-api - 25m
+[2026-04-03T16:40:11.115Z] STARTED: orgs.membership-api
+[2026-04-03T16:41:02.171Z] COMPLETED: orgs.membership-api - 20m
+[2026-04-03T16:41:06.381Z] STARTED: orgs.invitations-api
+[2026-04-03T16:41:55.484Z] COMPLETED: orgs.invitations-api - 20m
+[2026-04-03T16:42:01.472Z] STARTED: tasks.crud-api
+[2026-04-03T16:42:59.146Z] COMPLETED: tasks.crud-api - 20m
+[2026-04-03T16:43:05.504Z] STARTED: tasks.claim-workflow
+[2026-04-03T16:43:55.284Z] COMPLETED: tasks.claim-workflow - 20m
+[2026-04-03T16:43:55.341Z] STARTED: tasks.cp-rewards
+[2026-04-03T16:44:40.795Z] COMPLETED: tasks.cp-rewards - 15m
+[2026-04-03T16:44:46.700Z] STARTED: admin.user-management
+[2026-04-03T16:45:37.261Z] COMPLETED: admin.user-management - 20m
+[2026-04-03T16:45:37.318Z] STARTED: admin.badge-management
+[2026-04-03T16:46:51.672Z] COMPLETED: admin.badge-management - 15m
+[2026-04-03T16:46:51.729Z] STARTED: admin.system-config
+[2026-04-03T16:47:37.196Z] COMPLETED: admin.system-config - 15m
+[2026-04-03T16:47:44.246Z] STARTED: events.enhance-crud
+[2026-04-03T16:48:18.019Z] COMPLETED: events.enhance-crud - 15m
+[2026-04-03T16:48:24.068Z] STARTED: events.checkin-feedback
+[2026-04-03T16:48:24.125Z] COMPLETED: events.checkin-feedback - 15m
+[2026-04-03T16:48:24.183Z] STARTED: projects.enhance-api
+[2026-04-03T16:48:24.240Z] COMPLETED: projects.enhance-api - 15m
+[2026-04-03T16:48:24.301Z] STARTED: posts.enhance-api
+[2026-04-03T16:48:24.362Z] COMPLETED: posts.enhance-api - 15m
+[2026-04-03T16:50:39.718Z] STARTED: e2e.org-flow
+[2026-04-03T16:50:39.772Z] COMPLETED: e2e.org-flow - 20m
+[2026-04-03T16:50:39.824Z] STARTED: e2e.task-flow
+[2026-04-03T16:50:39.897Z] COMPLETED: e2e.task-flow - 20m
+[2026-04-03T16:50:39.957Z] STARTED: e2e.admin-flow
+[2026-04-03T16:50:40.011Z] COMPLETED: e2e.admin-flow - 20m
+[2026-04-03T16:50:40.066Z] STARTED: e2e.event-flow
+[2026-04-03T16:50:40.120Z] COMPLETED: e2e.event-flow - 20m

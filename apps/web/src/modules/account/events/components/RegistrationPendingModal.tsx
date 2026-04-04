@@ -129,7 +129,7 @@ export function RegistrationPendingSummary({
 		);
 	}
 
-	const items = [];
+	const items: string[] = [];
 	if (pendingInfo) items.push("审核文字提示");
 	if (pendingImage) items.push("审核图片信息");
 

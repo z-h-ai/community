@@ -1025,7 +1025,7 @@ app.get(
 								},
 							},
 						})
-					: Promise.resolve([]),
+					: Promise.resolve([] as any[]),
 			]);
 
 			// 创建高效的查找映射

@@ -2667,7 +2667,7 @@ export const organizationsRouter = new Hono()
 					);
 				});
 
-				const memberGrowthData = [];
+				const memberGrowthData: { month: string; count: number }[] = [];
 				const currentDate = new Date(twelveMonthsAgo);
 				let cumulativeMembers = 0;
 

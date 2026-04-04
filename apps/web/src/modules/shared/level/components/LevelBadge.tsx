@@ -124,14 +124,14 @@ export function UserLevelBadges({
 	size = "md",
 	className = "",
 }: UserLevelBadgesProps) {
-	const levels = [];
+	const levels: { type: "membership"; level: string }[] = [];
 
 	// 仅依据 membershipLevel 展示基础身份；未设置时按新朋友处理，避免误判为伙伴
 	const membershipLevel = (user.membershipLevel ?? "VISITOR") as string;
 	const membershipInfo = getLevelInfo("membership", membershipLevel);
 	if (membershipInfo) {
 		levels.push({
-			type: "membership" as const,
+			type: "membership",
 			level: membershipLevel,
 		});
 	}

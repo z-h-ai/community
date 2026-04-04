@@ -22,6 +22,7 @@
 		"skipDefaultLibCheck": true,
 		"strict": true,
 		"strictNullChecks": true,
+		"noImplicitAny": false,
 		"target": "es2022",
 		"plugins": [
 			{

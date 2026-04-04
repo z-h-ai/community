@@ -16,6 +16,10 @@
 		"check-config": "node ../../scripts/check-config.js",
 		"lint:unused": "knip",
 		"lint:unused:production": "knip --production",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage",
+		"test:ui": "vitest --ui",
 		"e2e": "playwright test --ui",
 		"e2e:ci": "playwright install && playwright test",
 		"i18n:analyze": "node ../../scripts/i18n-full-analysis.js",
@@ -160,13 +164,13 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "1.9.4",
-		"@prisma/adapter-pg": "^7.0.1",
 		"@content-collections/core": "^0.8.2",
 		"@content-collections/mdx": "^0.2.2",
 		"@content-collections/next": "^0.2.6",
 		"@lingual/i18n-check": "^0.8.5",
 		"@mdx-js/mdx": "^3.1.0",
 		"@playwright/test": "^1.54.1",
+		"@prisma/adapter-pg": "^7.0.1",
 		"@shikijs/rehype": "^3.8.0",
 		"@tailwindcss/postcss": "^4.1.11",
 		"@types/dompurify": "^3.2.0",
@@ -180,6 +184,7 @@
 		"@types/react": "19.1.3",
 		"@types/react-dom": "19.1.3",
 		"@types/uuid": "^10.0.0",
+		"@vitest/coverage-v8": "^4.1.2",
 		"autoprefixer": "10.4.21",
 		"baseline-browser-mapping": "^2.9.19",
 		"dotenv": "^16.6.1",
@@ -202,6 +207,7 @@
 		"ts-node": "^10.9.2",
 		"tsx": "^4.20.3",
 		"typescript": "5.9.3",
+		"vitest": "^4.1.2",
 		"zod-prisma-types": "^3.3.11"
 	}
 }

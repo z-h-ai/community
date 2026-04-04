@@ -17,6 +17,23 @@
 		"lint:fix": {},
 		"format": {},
 		"type-check": {},
+		"test": {
+			"dependsOn": ["db:generate"]
+		},
+		"test:watch": {
+			"cache": false,
+			"persistent": true
+		},
+		"test:coverage": {
+			"dependsOn": ["db:generate"]
+		},
+		"e2e": {
+			"cache": false,
+			"persistent": true
+		},
+		"e2e:ci": {
+			"cache": false
+		},
 		"db:migrate": {
 			"cache": false
 		},

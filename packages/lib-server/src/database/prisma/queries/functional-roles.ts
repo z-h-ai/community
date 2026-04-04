@@ -84,7 +84,7 @@ export const SYSTEM_PRESET_FUNCTIONAL_ROLES: FunctionalRoleSeedItem[] = [
 ];
 
 export async function initializeSystemFunctionalRoles() {
-	const createdRoles = [];
+	const createdRoles: any[] = [];
 
 	for (const role of SYSTEM_PRESET_FUNCTIONAL_ROLES) {
 		const applicableScope = role.applicableScope ?? "community";

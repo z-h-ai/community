@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { describe, it, expect } from "vitest";
 import {
 	CATEGORY_PREFIXES,
 	getGuestTabKeys,
@@ -9,39 +8,41 @@ import {
 	shouldShowVisitorLoginBanner,
 } from "../mobile-entry-policy";
 
-test("mobile home href always points to events", () => {
-	assert.equal(getMobileHomeHref(false), "/events");
-	assert.equal(getMobileHomeHref(true), "/events");
-});
+describe("mobile entry policy", () => {
+	it("should always point mobile home href to events", () => {
+		expect(getMobileHomeHref(false)).toBe("/events");
+		expect(getMobileHomeHref(true)).toBe("/events");
+	});
 
-test("guest tabs remove organizations and keep login", () => {
-	assert.deepEqual(getGuestTabKeys(), [
-		"home",
-		"docs",
-		"create",
-		"notifications",
-		"login",
-	]);
-});
+	it("should remove organizations from guest tabs and keep login", () => {
+		expect(getGuestTabKeys()).toEqual([
+			"home",
+			"docs",
+			"create",
+			"notifications",
+			"login",
+		]);
+	});
 
-test("authenticated tabs keep me entry", () => {
-	assert.deepEqual(getUserTabKeys(), [
-		"home",
-		"docs",
-		"create",
-		"notifications",
-		"me",
-	]);
-});
+	it("should keep me entry in authenticated tabs", () => {
+		expect(getUserTabKeys()).toEqual([
+			"home",
+			"docs",
+			"create",
+			"notifications",
+			"me",
+		]);
+	});
 
-test("discovery routes cover all category list pages", () => {
-	for (const prefix of CATEGORY_PREFIXES) {
-		assert.equal(isDiscoveryRoute(prefix), true);
-	}
-	assert.equal(isDiscoveryRoute("/"), false);
-});
+	it("should cover all category list pages with discovery routes", () => {
+		for (const prefix of CATEGORY_PREFIXES) {
+			expect(isDiscoveryRoute(prefix)).toBe(true);
+		}
+		expect(isDiscoveryRoute("/")).toBe(false);
+	});
 
-test("visitor login banner is shown only when unauthenticated", () => {
-	assert.equal(shouldShowVisitorLoginBanner(false), true);
-	assert.equal(shouldShowVisitorLoginBanner(true), false);
+	it("should show visitor login banner only when unauthenticated", () => {
+		expect(shouldShowVisitorLoginBanner(false)).toBe(true);
+		expect(shouldShowVisitorLoginBanner(true)).toBe(false);
+	});
 });

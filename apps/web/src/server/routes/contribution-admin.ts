@@ -130,7 +130,10 @@ export const contributionAdminRouter = new Hono()
 				const { contributionIds, status, reviewNote } =
 					c.req.valid("json");
 
-				const results = [];
+				const results: (
+					| { id: string; success: true; contribution: any }
+					| { id: string; success: false; error: string }
+				)[] = [];
 
 				for (const contributionId of contributionIds) {
 					try {
