@@ -1,20 +1,21 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { describe, it, expect } from "vitest";
 
-test("resource nav keeps docs and about for signed-in users", async () => {
-	const policy = await import("../sidebar-nav-policy").catch(() => null);
+describe("sidebar nav policy", () => {
+	it("should keep docs and about for signed-in users", async () => {
+		const policy = await import("../sidebar-nav-policy").catch(() => null);
 
-	assert.notEqual(policy, null);
-	assert.deepEqual(policy.getResourceNavItemKeys(true), ["docs", "about"]);
-});
+		expect(policy).not.toBeNull();
+		expect(policy?.getResourceNavItemKeys(true)).toEqual(["docs", "about"]);
+	});
 
-test("resource nav keeps discovery orgs for guests and adds about", async () => {
-	const policy = await import("../sidebar-nav-policy").catch(() => null);
+	it("should keep discovery orgs for guests and add about", async () => {
+		const policy = await import("../sidebar-nav-policy").catch(() => null);
 
-	assert.notEqual(policy, null);
-	assert.deepEqual(policy.getResourceNavItemKeys(false), [
-		"docs",
-		"organizations",
-		"about",
-	]);
+		expect(policy).not.toBeNull();
+		expect(policy?.getResourceNavItemKeys(false)).toEqual([
+			"docs",
+			"organizations",
+			"about",
+		]);
+	});
 });

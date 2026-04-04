@@ -1,50 +1,51 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { describe, it, expect } from "vitest";
 import { postsFeedQuerySchema } from "../posts";
 
-test("postsFeedQuerySchema rejects invalid channel", () => {
-	const result = postsFeedQuerySchema.safeParse({
-		channel: "INVALID",
-		sort: "new",
-		limit: "20",
+describe("postsFeedQuerySchema", () => {
+	it("should reject invalid channel", () => {
+		const result = postsFeedQuerySchema.safeParse({
+			channel: "INVALID",
+			sort: "new",
+			limit: "20",
+		});
+
+		expect(result.success).toBe(false);
 	});
 
-	assert.equal(result.success, false);
-});
+	it("should reject invalid sort", () => {
+		const result = postsFeedQuerySchema.safeParse({
+			channel: "CHAT",
+			sort: "oldest",
+			limit: "20",
+		});
 
-test("postsFeedQuerySchema rejects invalid sort", () => {
-	const result = postsFeedQuerySchema.safeParse({
-		channel: "CHAT",
-		sort: "oldest",
-		limit: "20",
+		expect(result.success).toBe(false);
 	});
 
-	assert.equal(result.success, false);
-});
+	it("should reject out-of-range limit", () => {
+		const result = postsFeedQuerySchema.safeParse({
+			channel: "CHAT",
+			sort: "new",
+			limit: "0",
+		});
 
-test("postsFeedQuerySchema rejects out-of-range limit", () => {
-	const result = postsFeedQuerySchema.safeParse({
-		channel: "CHAT",
-		sort: "new",
-		limit: "0",
+		expect(result.success).toBe(false);
 	});
 
-	assert.equal(result.success, false);
-});
+	it("should accept valid query payload", () => {
+		const result = postsFeedQuerySchema.safeParse({
+			channel: "CHAT",
+			sort: "hot",
+			limit: "25",
+			cursor: "post-1",
+		});
 
-test("postsFeedQuerySchema accepts valid query payload", () => {
-	const result = postsFeedQuerySchema.safeParse({
-		channel: "CHAT",
-		sort: "hot",
-		limit: "25",
-		cursor: "post-1",
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.channel).toBe("CHAT");
+			expect(result.data.sort).toBe("hot");
+			expect(result.data.limit).toBe(25);
+			expect(result.data.cursor).toBe("post-1");
+		}
 	});
-
-	assert.equal(result.success, true);
-	if (result.success) {
-		assert.equal(result.data.channel, "CHAT");
-		assert.equal(result.data.sort, "hot");
-		assert.equal(result.data.limit, 25);
-		assert.equal(result.data.cursor, "post-1");
-	}
 });
