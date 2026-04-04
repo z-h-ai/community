@@ -651,7 +651,7 @@ export const auth = betterAuth({
 		phoneNumber({
 			sendOTP: async ({ phoneNumber, code }, request) => {
 				const { sendVerificationCodeSMS } = await import(
-					"@community/lib-server/sms/tencent-sms"
+					"@community/lib-server/sms"
 				);
 				const result = await sendVerificationCodeSMS(phoneNumber, code);
 				if (!result.success) {
@@ -660,7 +660,7 @@ export const auth = betterAuth({
 			},
 			sendPasswordResetOTP: async ({ phoneNumber, code }, request) => {
 				const { sendVerificationCodeSMS } = await import(
-					"@community/lib-server/sms/tencent-sms"
+					"@community/lib-server/sms"
 				);
 				const result = await sendVerificationCodeSMS(phoneNumber, code);
 				if (!result.success) {

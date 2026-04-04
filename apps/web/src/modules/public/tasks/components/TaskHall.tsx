@@ -327,41 +327,41 @@ export function TaskHall() {
 			{/* Status filter pills */}
 			<div className="glass-panel rounded-[1.5rem] px-3 py-3">
 				<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-				{statusOptions.map((option) => (
-					<Button
-						key={option.value}
-						variant={
-							selectedStatus === option.value
-								? "default"
-								: "outline"
-						}
-						size="sm"
-						onClick={() => setSelectedStatus(option.value)}
-						className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
-					>
-						{option.label}
-					</Button>
-				))}
+					{statusOptions.map((option) => (
+						<Button
+							key={option.value}
+							variant={
+								selectedStatus === option.value
+									? "default"
+									: "outline"
+							}
+							size="sm"
+							onClick={() => setSelectedStatus(option.value)}
+							className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
+						>
+							{option.label}
+						</Button>
+					))}
 
-				{/* Divider */}
-				<div className="mx-1 h-4 w-px bg-border" />
+					{/* Divider */}
+					<div className="mx-1 h-4 w-px bg-border" />
 
-				{/* Category pills */}
-				{categoryOptions.map((option) => (
-					<Button
-						key={option.value}
-						variant={
-							selectedCategory === option.value
-								? "default"
-								: "outline"
-						}
-						size="sm"
-						onClick={() => setSelectedCategory(option.value)}
-						className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
-					>
-						{option.label}
-					</Button>
-				))}
+					{/* Category pills */}
+					{categoryOptions.map((option) => (
+						<Button
+							key={option.value}
+							variant={
+								selectedCategory === option.value
+									? "default"
+									: "outline"
+							}
+							size="sm"
+							onClick={() => setSelectedCategory(option.value)}
+							className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
+						>
+							{option.label}
+						</Button>
+					))}
 				</div>
 			</div>
 

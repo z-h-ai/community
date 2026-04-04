@@ -114,12 +114,16 @@ export function CommunityChapters() {
 						<div className="mb-5 flex justify-center">
 							<div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-elevated)] px-4 py-2 shadow-subtle">
 								<MapPinIcon className="h-4 w-4 text-[var(--brand-main)]" />
-								<span className="section-kicker text-foreground/70">{t("tagline")}</span>
+								<span className="section-kicker text-foreground/70">
+									{t("tagline")}
+								</span>
 							</div>
 						</div>
 						<h2 className="font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
 							{t("title1")}
-							<span className="mt-2 block text-gradient-brand">{t("title2")}</span>
+							<span className="mt-2 block text-gradient-brand">
+								{t("title2")}
+							</span>
 						</h2>
 						<p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
 							{t("subtitle")}
@@ -133,9 +137,15 @@ export function CommunityChapters() {
 					</div>
 
 					<div className="mt-8 md:hidden">
-						<div ref={scrollRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar">
+						<div
+							ref={scrollRef}
+							className="flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar"
+						>
 							{cityStats.map((city) => (
-								<div key={city.city} className="w-[calc(100vw-3rem)] max-w-sm flex-shrink-0 snap-center">
+								<div
+									key={city.city}
+									className="w-[calc(100vw-3rem)] max-w-sm flex-shrink-0 snap-center"
+								>
 									<CityCard city={city} />
 								</div>
 							))}
@@ -153,7 +163,9 @@ export function CommunityChapters() {
 					</div>
 
 					<div className="mt-8 text-center">
-						<h3 className="font-brand text-xl font-bold text-foreground">{t("ctaTitle")}</h3>
+						<h3 className="font-brand text-xl font-bold text-foreground">
+							{t("ctaTitle")}
+						</h3>
 						<p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
 							{t("ctaDescription")}
 						</p>

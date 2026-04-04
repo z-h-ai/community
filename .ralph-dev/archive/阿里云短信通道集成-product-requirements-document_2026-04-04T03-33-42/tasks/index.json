@@ -1,0 +1,76 @@
+{
+	"version": "1.0.0",
+	"updatedAt": "2026-04-03T16:40:43.270Z",
+	"metadata": {
+		"projectGoal": "阿里云短信通道集成",
+		"languageConfig": {
+			"language": "typescript",
+			"framework": ""
+		}
+	},
+	"tasks": {
+		"sms.types": {
+			"status": "completed",
+			"priority": 1,
+			"module": "sms",
+			"description": "创建 SMS 共享类型定义文件，包含 SMSResponse 和 SMSProvider 接口",
+			"filePath": "sms/types.md",
+			"dependencies": [],
+			"estimatedMinutes": 15
+		},
+		"sms.aliyun.impl": {
+			"status": "completed",
+			"priority": 1,
+			"module": "sms",
+			"description": "创建阿里云短信服务实现类 AliyunSMSService，实现验证码和活动审核通知发送",
+			"filePath": "sms/aliyun.impl.md",
+			"dependencies": ["sms.types"],
+			"estimatedMinutes": 25
+		},
+		"sms.factory": {
+			"status": "completed",
+			"priority": 1,
+			"module": "sms",
+			"description": "创建 SMS 工厂函数，根据 SMS_PROVIDER 环境变量选择短信服务提供商",
+			"filePath": "sms/factory.md",
+			"dependencies": ["sms.types,sms.aliyun.impl"],
+			"estimatedMinutes": 20
+		},
+		"sms.consumers.events": {
+			"status": "completed",
+			"priority": 2,
+			"module": "sms",
+			"description": "更新 events/registrations.ts 使用新的 SMS 工厂导入",
+			"filePath": "sms/consumers.events.md",
+			"dependencies": [],
+			"estimatedMinutes": 15
+		},
+		"sms.consumers.auth": {
+			"status": "completed",
+			"priority": 2,
+			"module": "sms",
+			"description": "更新 auth.ts 中的短信导入，从直接导入 tencent-sms 改为使用 SMS 工厂",
+			"filePath": "sms/consumers.auth.md",
+			"dependencies": [],
+			"estimatedMinutes": 15
+		},
+		"sms.config.env": {
+			"status": "completed",
+			"priority": 2,
+			"module": "sms",
+			"description": "更新 validate-env.sh 添加阿里云短信环境变量验证和文档",
+			"filePath": "sms/config.env.md",
+			"dependencies": [],
+			"estimatedMinutes": 10
+		},
+		"sms.tests": {
+			"status": "completed",
+			"priority": 1,
+			"module": "sms",
+			"description": "为 SMS 模块创建单元测试，包括类型、阿里云实现和工厂函数的测试",
+			"filePath": "sms/tests.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		}
+	}
+}

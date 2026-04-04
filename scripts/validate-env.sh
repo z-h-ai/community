@@ -65,12 +65,22 @@ declare -A ENV_TEMPLATES=(
     ["TENCENT_CLOUD_REGION"]="可选，腾讯云区域，如 ap-shanghai"
 
     # 短信配置
+    ["SMS_PROVIDER"]="可选，短信服务提供商：tencent (默认) 或 aliyun"
     ["TENCENT_SMS_REGION"]="可选，短信服务区域，如 ap-guangzhou"
     ["TENCENT_SMS_SDK_APP_ID"]="可选，短信 SDK App ID"
     ["TENCENT_SMS_SIGN_NAME"]="可选，短信签名"
     ["TENCENT_SMS_TEMPLATE_ID"]="可选，验证码模板 ID"
     ["TENCENT_SMS_EVENT_APPROVED_TEMPLATE_ID"]="可选，活动审核通过模板 ID"
     ["TENCENT_SMS_EVENT_REJECTED_TEMPLATE_ID"]="可选，活动审核拒绝模板 ID"
+
+    # 阿里云短信配置
+    ["ALIYUN_SMS_ACCESS_KEY_ID"]="可选，阿里云 AccessKey ID"
+    ["ALIYUN_SMS_ACCESS_KEY_SECRET"]="可选，阿里云 AccessKey Secret"
+    ["ALIYUN_SMS_REGION"]="可选，阿里云区域，默认 cn-hangzhou"
+    ["ALIYUN_SMS_SIGN_NAME"]="可选，阿里云短信签名"
+    ["ALIYUN_SMS_TEMPLATE_CODE"]="可选，验证码模板 CODE"
+    ["ALIYUN_SMS_EVENT_APPROVED_TEMPLATE_CODE"]="可选，活动审核通过模板 CODE"
+    ["ALIYUN_SMS_EVENT_REJECTED_TEMPLATE_CODE"]="可选，活动审核拒绝模板 CODE"
 
     # 支付配置
     ["STRIPE_SECRET_KEY"]="可选，Stripe 密钥"

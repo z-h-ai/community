@@ -269,40 +269,40 @@ function EventListContent() {
 		<div className="space-y-4">
 			{/* Filter pills */}
 			<div className="glass-panel rounded-[1.5rem] px-3 py-3">
-			<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-				{statusOptions.map((option) => (
-					<Button
-						key={option.value}
-						variant={
-							filters.selectedStatus === option.value
-								? "default"
-								: "outline"
-						}
-						size="sm"
-						onClick={() => handleStatusChange(option.value)}
-						className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
-					>
-						{option.label}
-					</Button>
-				))}
-				<div className="mx-1 h-5 w-px bg-border/70" />
-				{hostTypeOptions.map((option) => (
-					<Button
-						key={option.value}
-						variant={
-							filters.selectedHostType === option.value
-								? "default"
-								: "outline"
-						}
-						size="sm"
-						onClick={() => handleHostTypeChange(option.value)}
-						className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
-					>
-						{option.label}
-					</Button>
-				))}
+				<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+					{statusOptions.map((option) => (
+						<Button
+							key={option.value}
+							variant={
+								filters.selectedStatus === option.value
+									? "default"
+									: "outline"
+							}
+							size="sm"
+							onClick={() => handleStatusChange(option.value)}
+							className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
+						>
+							{option.label}
+						</Button>
+					))}
+					<div className="mx-1 h-5 w-px bg-border/70" />
+					{hostTypeOptions.map((option) => (
+						<Button
+							key={option.value}
+							variant={
+								filters.selectedHostType === option.value
+									? "default"
+									: "outline"
+							}
+							size="sm"
+							onClick={() => handleHostTypeChange(option.value)}
+							className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
+						>
+							{option.label}
+						</Button>
+					))}
+				</div>
 			</div>
-		</div>
 			{eventsLoading ? (
 				<LoadingSkeleton />
 			) : events.length === 0 ? (

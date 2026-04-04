@@ -141,9 +141,7 @@ export async function generateMetadata({
 	const shareTitle = isZh ? pageTitle : project.title;
 	const description =
 		project.description ||
-		(isZh
-			? "查看社区项目的详细介绍。"
-			: "Explore this Zhihui project.");
+		(isZh ? "查看社区项目的详细介绍。" : "Explore this Zhihui project.");
 
 	return {
 		title: pageTitle,

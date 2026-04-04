@@ -53,10 +53,12 @@ export function ProjectHero({ project, isOwner }: ProjectHeroProps) {
 					<span
 						className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] border ${projectStageColors[project.stage as ProjectStage] || "bg-gray-100 text-gray-800 border-gray-200"}`}
 					>
-						{projectStageLabels[project.stage as ProjectStage] || project.stage}
+						{projectStageLabels[project.stage as ProjectStage] ||
+							project.stage}
 					</span>
 				) : null}
-				{project.pricingType && ["FREE", "PAID", "FREEMIUM"].includes(project.pricingType) ? (
+				{project.pricingType &&
+				["FREE", "PAID", "FREEMIUM"].includes(project.pricingType) ? (
 					<span
 						className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] border ${
 							project.pricingType === "PAID"
@@ -102,14 +104,16 @@ export function ProjectHero({ project, isOwner }: ProjectHeroProps) {
 
 			{project.projectTags.length > 0 ? (
 				<div className="mt-6 flex flex-wrap gap-2">
-					{project.projectTags.slice(0, 5).map((tag: string, index: number) => (
-						<span
-							key={index}
-							className="rounded-full border border-border bg-[var(--bg-elevated)] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground truncate max-w-[140px]"
-						>
-							{tag}
-						</span>
-					))}
+					{project.projectTags
+						.slice(0, 5)
+						.map((tag: string, index: number) => (
+							<span
+								key={index}
+								className="rounded-full border border-border bg-[var(--bg-elevated)] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground truncate max-w-[140px]"
+							>
+								{tag}
+							</span>
+						))}
 					{project.projectTags.length > 5 ? (
 						<span className="rounded-full border border-border bg-[var(--bg-elevated)] px-3 py-1 text-[10px] font-bold text-muted-foreground">
 							+{project.projectTags.length - 5}
