@@ -1,16 +1,44 @@
-# Clarify Decisions
+# Technical Decisions
 
-## 输入来源
-- 用户需求：`重构ui和样式 @requirements-design/`
-- 参考文档：`requirements-design/ZHIHUI_COMMUNITY_PRD.md`、`requirements-design/ZHIHUI_DESIGN_SYSTEM.md`
+## Source
+- Collected during: Phase 1 Clarify (Test Coverage Session)
+- Timestamp: 2026-04-04 00:18
 
-## 已确认决策
-- 重构范围：全站一次性覆盖，而不是仅做设计系统底座或局部试点。
-- 优先模块：首页与导航、组织模块、项目与活动、社区内容，四类都属于本轮必做范围。
-- 改动深度：允许结构重做，可以调整页面层级和组件拆分，只要业务功能不回退。
+## Decisions
 
-## 关键设计约束
-- 必须落地双主题：Porcelain/Indigo（浅色）与 Midnight Amethyst/Purple（深色）。
-- 必须引入玻璃态容器、品牌渐变、Spring 按压/回弹、桌面 hover 抬升等交互语言。
-- 移动端需遵守仓库规则，特别是 `MobileCategoryNav` 与组织详情页导航行为。
-- 本轮聚焦前端展示层和交互层，不扩展后端能力。
+### Test Framework
+- Framework: **Vitest**
+- Rationale: 功能丰富，与 Jest 兼容，适合统一前后端测试
+- Migration: 需要将现有 Node.js Test Runner 和 Bun Test 测试迁移到 Vitest
+
+### Test Strategy
+- External services: **混合策略 (Mixed)**
+- Rationale: 单元测试用 Mock，集成/E2E 用真实服务
+- Benefits: 快速单元测试 + 真实集成验证
+
+### Test DB Isolation
+- Strategy: **Separate `_test` database**
+- Rationale: 使用独立测试数据库，与开发数据隔离
+
+### Visual Testing
+- Tool: **Playwright screenshots**
+- Rationale: 用于 E2E 视觉回归测试
+
+### CI/CD Constraints
+- Cloud access: **Full access**
+- Rationale: CI 可以访问云服务进行完整 E2E 测试
+
+### Priority Coverage
+- Scope: **全部核心流程**
+- Includes:
+  1. Organizations (CRUD, membership, roles)
+  2. Tasks (CRUD, claiming, CP rewards)
+  3. Admin/Super Admin (user management, badges, system config)
+  4. Events (CRUD, orders, registrations - enhance existing)
+  5. Projects (CRUD, voting - enhance existing)
+  6. Posts (feed, comments - enhance existing)
+
+### Test Types Required
+1. **Unit Tests** - 业务逻辑、工具函数、策略类
+2. **Integration Tests** - API 路由、数据库操作
+3. **E2E Tests** - 完整用户流程（Playwright）

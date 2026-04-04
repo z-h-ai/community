@@ -1,0 +1,12 @@
+{
+	"version": "1.0.0",
+	"updatedAt": "2026-04-03T16:32:24.502Z",
+	"metadata": {
+		"projectGoal": "为核心流程补充完整测试覆盖",
+		"languageConfig": {
+			"language": "typescript",
+			"framework": ""
+		}
+	},
+	"tasks": {}
+}

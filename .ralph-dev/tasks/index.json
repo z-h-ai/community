@@ -1,0 +1,193 @@
+{
+	"version": "1.0.0",
+	"updatedAt": "2026-04-03T16:50:40.119Z",
+	"metadata": {
+		"projectGoal": "为核心流程补充完整测试覆盖",
+		"languageConfig": {
+			"language": "typescript",
+			"framework": ""
+		}
+	},
+	"tasks": {
+		"infra.vitest-setup": {
+			"status": "completed",
+			"priority": 1,
+			"module": "infra",
+			"description": "配置 Vitest 测试框架，替换现有的混合测试运行器（Node.js Test Runner、Bun Test）。创建统一的 vitest.config.ts，配置测试数据库连接、覆盖率报告、mock 工具。",
+			"filePath": "infra/vitest-setup.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"infra.test-helpers": {
+			"status": "completed",
+			"priority": 1,
+			"module": "infra",
+			"description": "创建测试工具函数库：数据库清理/重置工具、Mock 工厂函数（用户、组织、事件等）、认证测试辅助函数、API 测试请求构建器。",
+			"filePath": "infra/test-helpers.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"infra.test-db": {
+			"status": "completed",
+			"priority": 1,
+			"module": "infra",
+			"description": "配置独立测试数据库环境。创建 _test 数据库，配置 Prisma 测试连接，实现测试数据隔离和清理策略。",
+			"filePath": "infra/test-db.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"orgs.crud-api": {
+			"status": "completed",
+			"priority": 2,
+			"module": "organizations",
+			"description": "测试组织 CRUD API：创建组织（POST /api/organizations）、获取组织列表（GET）、获取单个组织（GET /:slug）、更新组织（PUT）、删除组织（DELETE）。覆盖权限检查、字段验证、图片上传。",
+			"filePath": "organizations/orgs.crud-api.md",
+			"dependencies": [],
+			"estimatedMinutes": 30
+		},
+		"orgs.membership-api": {
+			"status": "completed",
+			"priority": 2,
+			"module": "organizations",
+			"description": "测试组织成员管理 API：加入组织、离开组织、成员列表、角色变更、成员移除。覆盖角色权限矩阵（OWNER/ADMIN/MEMBER）。",
+			"filePath": "organizations/orgs.membership-api.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"orgs.invitations-api": {
+			"status": "completed",
+			"priority": 2,
+			"module": "organizations",
+			"description": "测试组织邀请系统 API：创建邀请、发送邀请邮件、接受邀请、拒绝邀请、邀请列表。覆盖邀请码验证、过期处理。",
+			"filePath": "organizations/orgs.invitations-api.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"tasks.crud-api": {
+			"status": "completed",
+			"priority": 2,
+			"module": "tasks",
+			"description": "测试任务 CRUD API：创建任务、获取任务列表、获取任务详情、更新任务、删除/取消任务。覆盖字段验证、分类、优先级、截止日期。",
+			"filePath": "tasks/crud-api.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"tasks.claim-workflow": {
+			"status": "completed",
+			"priority": 2,
+			"module": "tasks",
+			"description": "测试任务认领工作流：认领任务（claim）、提交任务（submit）、审核任务（review）。覆盖状态转换（OPEN→CLAIMED→SUBMITTED→COMPLETED/REJECTED）、权限检查。",
+			"filePath": "tasks/claim-workflow.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"tasks.cp-rewards": {
+			"status": "completed",
+			"priority": 2,
+			"module": "tasks",
+			"description": "测试 CP 积分奖励计算逻辑：任务完成奖励、积分范围验证、用户积分更新、积分统计查询。",
+			"filePath": "tasks/cp-rewards.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"admin.user-management": {
+			"status": "completed",
+			"priority": 2,
+			"module": "admin",
+			"description": "测试管理员用户管理 API：用户列表查询、用户封禁/解封、角色变更、CP 积分调整。覆盖超级管理员权限检查。",
+			"filePath": "admin/user-management.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"admin.badge-management": {
+			"status": "completed",
+			"priority": 3,
+			"module": "admin",
+			"description": "测试徽章管理 API：徽章创建、徽章更新、徽章删除、徽章授予用户、徽章撤销。",
+			"filePath": "admin/badge-management.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"admin.system-config": {
+			"status": "completed",
+			"priority": 3,
+			"module": "admin",
+			"description": "测试系统配置 API：获取系统配置、更新系统配置、配置项验证。覆盖敏感配置保护。",
+			"filePath": "admin/system-config.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"events.enhance-crud": {
+			"status": "completed",
+			"priority": 3,
+			"module": "events",
+			"description": "增强事件 CRUD 测试：补充创建事件完整字段测试、更新事件测试、删除事件测试。覆盖票种管理、活动配置、封面图片上传。",
+			"filePath": "events/enhance-crud.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"events.checkin-feedback": {
+			"status": "completed",
+			"priority": 3,
+			"module": "events",
+			"description": "测试活动签到和反馈功能：签到 API、签到状态查询、活动反馈提交、反馈列表查询。",
+			"filePath": "events/checkin-feedback.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"projects.enhance-api": {
+			"status": "completed",
+			"priority": 3,
+			"module": "projects",
+			"description": "增强项目 API 测试：项目 CRUD 完整测试、项目投票系统测试、项目评论/书签测试、项目完成状态追踪。",
+			"filePath": "projects/enhance-api.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"posts.enhance-api": {
+			"status": "completed",
+			"priority": 3,
+			"module": "posts",
+			"description": "增强帖子 API 测试：帖子 CRUD 完整测试（多频道）、帖子点赞/评论测试、帖子关联事件/项目测试、帖子可见性规则测试。",
+			"filePath": "posts/enhance-api.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"e2e.org-flow": {
+			"status": "completed",
+			"priority": 4,
+			"module": "e2e",
+			"description": "E2E 测试：组织完整流程。用户登录 → 创建组织 → 邀请成员 → 成员加入 → 角色变更。使用 Playwright，生成截图证据。",
+			"filePath": "e2e/org-flow.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"e2e.task-flow": {
+			"status": "completed",
+			"priority": 4,
+			"module": "e2e",
+			"description": "E2E 测试：任务完整流程。创建任务 → 用户认领 → 提交完成 → 管理员审核 → CP 奖励发放。使用 Playwright。",
+			"filePath": "e2e/task-flow.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		},
+		"e2e.admin-flow": {
+			"status": "completed",
+			"priority": 4,
+			"module": "e2e",
+			"description": "E2E 测试：管理员流程。管理员登录 → 用户管理 → 徽章授予 → 系统配置。使用 Playwright。",
+			"filePath": "e2e/admin-flow.md",
+			"dependencies": [],
+			"estimatedMinutes": 20
+		},
+		"e2e.event-flow": {
+			"status": "completed",
+			"priority": 4,
+			"module": "e2e",
+			"description": "E2E 测试：活动流程。创建活动 → 用户报名 → 支付（模拟）→ 签到。使用 Playwright。",
+			"filePath": "e2e/event-flow.md",
+			"dependencies": [],
+			"estimatedMinutes": 25
+		}
+	}
+}

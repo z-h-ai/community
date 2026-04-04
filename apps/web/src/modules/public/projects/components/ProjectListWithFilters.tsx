@@ -120,28 +120,28 @@ export function ProjectListWithFilters() {
 
 	return (
 		<div className="w-full space-y-4">
-		<div className="glass-panel rounded-[1.5rem] px-3 py-3">
-			<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-				{filterOptions.map((option) => (
-					<Link
-						key={option.value ?? "all"}
-						href={buildProjectsUrl(
-							mergeProjectUrlParams(currentParams, {
-								stage: option.value,
-							}),
-						)}
-					>
-						<Button
-							variant={option.active ? "default" : "outline"}
-							size="sm"
-							className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
+			<div className="glass-panel rounded-[1.5rem] px-3 py-3">
+				<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+					{filterOptions.map((option) => (
+						<Link
+							key={option.value ?? "all"}
+							href={buildProjectsUrl(
+								mergeProjectUrlParams(currentParams, {
+									stage: option.value,
+								}),
+							)}
 						>
-							{option.label}
-						</Button>
-					</Link>
-				))}
+							<Button
+								variant={option.active ? "default" : "outline"}
+								size="sm"
+								className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
+							>
+								{option.label}
+							</Button>
+						</Link>
+					))}
+				</div>
 			</div>
-		</div>
 
 			{isLoading && !projectsData ? (
 				<CardSkeleton

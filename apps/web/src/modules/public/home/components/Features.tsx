@@ -47,11 +47,15 @@ export function Features() {
 					<div className="flex flex-col gap-4 text-center">
 						<div className="mx-auto inline-flex items-center gap-2 rounded-full bg-[var(--bg-elevated)] px-4 py-2 shadow-subtle">
 							<CalendarIcon className="h-4 w-4 text-[var(--brand-main)]" />
-							<span className="section-kicker text-foreground/70">{t("tagline")}</span>
+							<span className="section-kicker text-foreground/70">
+								{t("tagline")}
+							</span>
 						</div>
 						<h2 className="font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
 							{t("title1")}
-							<span className="mt-2 block text-gradient-brand">{t("title2")}</span>
+							<span className="mt-2 block text-gradient-brand">
+								{t("title2")}
+							</span>
 						</h2>
 						<p className="mx-auto max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
 							{t("subtitle")}
@@ -94,8 +98,14 @@ export function Features() {
 										{feature.description}
 									</p>
 									<div className="mt-5">
-										<Button variant="outline" className="w-full" asChild>
-											<Link href={feature.href}>{feature.cta}</Link>
+										<Button
+											variant="outline"
+											className="w-full"
+											asChild
+										>
+											<Link href={feature.href}>
+												{feature.cta}
+											</Link>
 										</Button>
 									</div>
 								</div>

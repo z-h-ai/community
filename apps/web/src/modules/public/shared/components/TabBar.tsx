@@ -266,7 +266,9 @@ export function TabBar() {
 								href={tab.href}
 								className={cn(
 									"spring-press relative flex min-h-[56px] min-w-[60px] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-1.5 transition-all",
-									isActive ? "bg-accent/85" : "bg-transparent",
+									isActive
+										? "bg-accent/85"
+										: "bg-transparent",
 								)}
 							>
 								<div

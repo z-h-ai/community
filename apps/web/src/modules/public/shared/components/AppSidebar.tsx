@@ -254,7 +254,11 @@ export function AppSidebar() {
 	};
 
 	return (
-		<Sidebar variant="floating" collapsible="icon" className="hidden lg:flex">
+		<Sidebar
+			variant="floating"
+			collapsible="icon"
+			className="hidden lg:flex"
+		>
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>

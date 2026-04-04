@@ -340,7 +340,10 @@ function SidebarInput({
 		<Input
 			data-slot="sidebar-input"
 			data-sidebar="input"
-			className={cn("bg-background/70 h-9 w-full border-none shadow-none", className)}
+			className={cn(
+				"bg-background/70 h-9 w-full border-none shadow-none",
+				className,
+			)}
 			{...props}
 		/>
 	);
@@ -362,7 +365,10 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="sidebar-footer"
 			data-sidebar="footer"
-			className={cn("mt-auto flex flex-col gap-3 px-3 pt-2 pb-3", className)}
+			className={cn(
+				"mt-auto flex flex-col gap-3 px-3 pt-2 pb-3",
+				className,
+			)}
 			{...props}
 		/>
 	);
@@ -495,7 +501,8 @@ const sidebarMenuButtonVariants = cva(
 	{
 		variants: {
 			variant: {
-				default: "hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
+				default:
+					"hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
 				outline:
 					"glass-panel bg-background/80 hover:border-[var(--border-hover)] hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
 			},

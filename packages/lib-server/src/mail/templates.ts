@@ -94,9 +94,7 @@ function buildFallbackSubject({
 				weekRange,
 			);
 		default:
-			return isZh
-				? "智回通知"
-				: "Zhihui Notification";
+			return isZh ? "智回通知" : "Zhihui Notification";
 	}
 }
 

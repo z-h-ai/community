@@ -262,8 +262,7 @@ export async function generateMetadata({
 	const isZh = locale?.startsWith("zh");
 	const defaultTitle = `${user.name} - ${user.userRoleString || "社区成员"} | 智回`;
 	const title = isZh ? "查看我的社区名片" : defaultTitle;
-	const description =
-		user.bio || `${user.name}'s profile on Zhihui`;
+	const description = user.bio || `${user.name}'s profile on Zhihui`;
 
 	return {
 		title,
