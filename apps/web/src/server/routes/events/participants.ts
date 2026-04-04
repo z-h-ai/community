@@ -36,7 +36,16 @@ app.get("/search", zValidator("query", searchSchema), async (c) => {
 		const excludeIdsList = excludeIds ? excludeIds.split(",") : [];
 		const excludeIdsSet = new Set([...excludeIdsList, session.user.id]); // Always exclude current user
 
-		let users: { id: string; name: string; image: string | null; email: string; username: string | null; bio: string | null; userRoleString: string | null; currentWorkOn: string | null }[] = [];
+		let users: {
+			id: string;
+			name: string;
+			image: string | null;
+			email: string;
+			username: string | null;
+			bio: string | null;
+			userRoleString: string | null;
+			currentWorkOn: string | null;
+		}[] = [];
 
 		if (scope === "event") {
 			// Search within event participants
