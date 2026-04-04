@@ -10,7 +10,7 @@
 import { beforeAll, afterAll, afterEach, vi } from "vitest";
 
 // Set test environment
-process.env.NODE_ENV = "test";
+(process.env as { NODE_ENV: string }).NODE_ENV = "test";
 
 // Mock console in tests (optional, uncomment if needed)
 // global.console = {

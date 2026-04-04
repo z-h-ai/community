@@ -169,30 +169,35 @@ export function AppSidebar() {
 		],
 	};
 
+	const resourcesItems: NavItem[] = [];
+	for (const itemKey of getResourceNavItemKeys(Boolean(user))) {
+		switch (itemKey) {
+			case "docs":
+				resourcesItems.push({
+					label: t("tab_nav.docs"),
+					href: "/docs",
+					icon: BookOpenIcon,
+				});
+				break;
+			case "organizations":
+				resourcesItems.push({
+					label: t("tab_nav.organizations"),
+					href: "/orgs",
+					icon: Building2Icon,
+				});
+				break;
+			case "about":
+				resourcesItems.push({
+					label: t("tab_nav.about"),
+					href: "/",
+					icon: InfoIcon,
+				});
+				break;
+		}
+	}
 	const resourcesGroup: NavGroupConfig = {
 		label: t("tab_nav.groupResources"),
-		items: getResourceNavItemKeys(Boolean(user)).map((itemKey) => {
-			switch (itemKey) {
-				case "docs":
-					return {
-						label: t("tab_nav.docs"),
-						href: "/docs",
-						icon: BookOpenIcon,
-					};
-				case "organizations":
-					return {
-						label: t("tab_nav.organizations"),
-						href: "/orgs",
-						icon: Building2Icon,
-					};
-				case "about":
-					return {
-						label: t("tab_nav.about"),
-						href: "/",
-						icon: InfoIcon,
-					};
-			}
-		}),
+		items: resourcesItems,
 	};
 
 	const adminGroup: NavGroupConfig | null =

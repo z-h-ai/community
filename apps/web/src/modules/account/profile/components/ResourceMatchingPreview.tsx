@@ -26,7 +26,7 @@ export function ResourceMatchingPreview({
 	onManageResourceMatching,
 }: ResourceMatchingPreviewProps) {
 	const hasInfo = whatICanOffer || whatIAmLookingFor;
-	const missingInfo = [];
+	const missingInfo: string[] = [];
 
 	if (!whatICanOffer) missingInfo.push("能提供的帮助");
 	if (!whatIAmLookingFor) missingInfo.push("寻找的合作");

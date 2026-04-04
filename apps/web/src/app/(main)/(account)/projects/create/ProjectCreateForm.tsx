@@ -171,7 +171,7 @@ export function ProjectCreateForm({
 	};
 
 	const getMissingRequiredFields = () => {
-		const missing = [];
+		const missing: string[] = [];
 		if (!watchedValues?.title?.trim()) missing.push("作品名称");
 		if (!watchedValues?.subtitle?.trim()) missing.push("一句话介绍");
 		if (!watchedValues?.stage) missing.push("作品阶段");

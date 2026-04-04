@@ -42,7 +42,7 @@ export function ProfileCorePreview({
 	onManageCore,
 }: ProfileCorePreviewProps) {
 	const hasBasicInfo = bio || userRoleString;
-	const missingInfo = [];
+	const missingInfo: string[] = [];
 
 	if (!bio) missingInfo.push("个人简介");
 	if (!userRoleString) missingInfo.push("主要角色");

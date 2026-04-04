@@ -69,7 +69,7 @@ const leaderboardRouter = new Hono().use(optionalAuthMiddleware).get(
 				}));
 
 				// 获取当前用户排名（如果已登录）
-				let currentUserRank = null;
+				let currentUserRank: { rank: number; cpValue: number; percentile: number } | null = null;
 				if (user) {
 					const currentUser = await db.user.findUnique({
 						where: { id: user.id },
@@ -172,7 +172,7 @@ const leaderboardRouter = new Hono().use(optionalAuthMiddleware).get(
 				);
 
 			// 获取当前用户排名（如果已登录）
-			let currentUserRank = null;
+			let currentUserRank: { rank: number; cpValue: number; percentile: number } | null = null;
 			if (user) {
 				const userContribution = await db.contribution.aggregate({
 					where: {

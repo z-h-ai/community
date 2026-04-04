@@ -129,7 +129,7 @@ export function RegistrationSuccessSummary({
 		);
 	}
 
-	const items = [];
+	const items: string[] = [];
 	if (successInfo) items.push("文字提示");
 	if (successImage) items.push("图片信息");
 

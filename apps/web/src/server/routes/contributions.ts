@@ -139,7 +139,15 @@ export const contributionsRouter = new Hono()
 			const fullUser = await getUserById(session.user.id);
 
 			// 使用新的等级系统
-			let levelInfo = null;
+			let levelInfo: {
+				currentLevel: string;
+				levelName: string;
+				currentLevelCp: number;
+				nextLevel: string | null;
+				nextLevelName: string | null;
+				nextLevelCp: number | null;
+				progressPercent: number;
+			} | null = null;
 			if (fullUser) {
 				const cpValue = fullUser.cpValue || 0;
 				const currentLevel = calculateMembershipLevel(cpValue);

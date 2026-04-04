@@ -175,7 +175,7 @@ export async function checkAndAwardAutoBadges(userId: string) {
 		return [];
 	}
 
-	const awardedBadges = [];
+	const awardedBadges: any[] = [];
 
 	// 检查各种自动勋章条件
 	const existingBadgeNames = user.userBadges.map((ub) => ub.badge.name);
@@ -269,7 +269,7 @@ export async function initializeDefaultBadges() {
 		},
 	];
 
-	const createdBadges = [];
+	const createdBadges: any[] = [];
 
 	for (const badgeData of defaultBadges) {
 		const existing = await db.badge.findFirst({

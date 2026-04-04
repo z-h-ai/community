@@ -30,7 +30,7 @@ export async function getEventRecommendations(
 		}
 
 		// 获取当前用户信息（如果是个性化推荐）
-		let currentUser = null;
+		let currentUser: any | null = null;
 		if (userId) {
 			currentUser = await db.user.findUnique({
 				where: { id: userId },

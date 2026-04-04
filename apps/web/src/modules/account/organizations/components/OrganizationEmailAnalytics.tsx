@@ -87,7 +87,7 @@ export function OrganizationEmailAnalytics() {
 
 	const generateMockPerformanceData = () => {
 		const days = Number.parseInt(period);
-		const data = [];
+		const data: { date: string; sent: number; delivered: number; opened: number; clicked: number }[] = [];
 		for (let i = days; i >= 0; i--) {
 			const date = new Date();
 			date.setDate(date.getDate() - i);
