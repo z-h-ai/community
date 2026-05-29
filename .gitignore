@@ -103,3 +103,4 @@ apps/web/.content-collections/
 apps/web/public/*.txt
 !apps/web/public/robots.txt
 !apps/web/public/MP_verify_*.txt
+!apps/web/public/WW_verify_*.txt
