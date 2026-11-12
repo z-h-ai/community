@@ -1,0 +1,24 @@
+name: deploy-community
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-community
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger chashao deploy (forced-command SSH)
+        env:
+          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/stdin /tmp/deploy_key <<<"$SSH_KEY"
+          ssh -i /tmp/deploy_key \
+            -o StrictHostKeyChecking=accept-new \
+            -o ServerAliveInterval=30 \
+            "deploy@$SSH_HOST" deploy

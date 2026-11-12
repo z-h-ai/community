@@ -78,17 +78,9 @@ export function Footer({ variant = "full" }: FooterProps) {
 						rel="noopener noreferrer"
 						className="hover:text-foreground"
 					>
-						粤ICP备2022122081号-3
-					</a>
-					<a
-						href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030002007778"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="hover:text-foreground"
-					>
-						粤公网安备44030002007778号
-					</a>
-					<a
+					粤ICP备2025404568号-1
+				</a>
+				<a
 						href="https://01mvp.com"
 						target="_blank"
 						rel="noopener noreferrer"

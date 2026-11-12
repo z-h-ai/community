@@ -5,6 +5,8 @@
 FROM node:22-slim AS base
 WORKDIR /app
 
+# 国内构建加速：pnpm/corepack 都走 npmmirror
+ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
