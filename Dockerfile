@@ -106,6 +106,8 @@ ENV NODE_ENV=production \
     NEXT_PUBLIC_BUCKET_NAME=${NEXT_PUBLIC_BUCKET_NAME} \
     NEXT_PUBLIC_S3_ENDPOINT=${NEXT_PUBLIC_S3_ENDPOINT}
 
+RUN sed -i 's|deb.debian.org|mirrors.cloud.tencent.com|g; s|security.debian.org|mirrors.cloud.tencent.com|g' \
+    /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y openssl wget tzdata && \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
