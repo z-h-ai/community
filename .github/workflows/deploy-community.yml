@@ -12,13 +12,33 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger chashao deploy (forced-command SSH)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create incremental bundle
         env:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
         run: |
-          install -m 600 /dev/stdin /tmp/deploy_key <<<"$SSH_KEY"
-          ssh -i /tmp/deploy_key \
-            -o StrictHostKeyChecking=accept-new \
-            -o ServerAliveInterval=30 \
-            "deploy@$SSH_HOST" deploy
+          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
+          SHA=$($SSH status | tail -1)
+          echo "remote HEAD: $SHA"
+          if [ "$SHA" = "none" ] || ! git cat-file -e "$SHA" 2>/dev/null; then
+            echo "::notice::full bundle (remote base missing)"
+            git bundle create /tmp/deploy.bundle main
+          else
+            git bundle create /tmp/deploy.bundle "$SHA..main" || git bundle create /tmp/deploy.bundle main
+          fi
+          ls -lh /tmp/deploy.bundle
+
+      - name: Transfer bundle and deploy
+        env:
+          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
+          $SSH put-bundle < /tmp/deploy.bundle
+          $SSH deploy
