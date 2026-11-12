@@ -11,6 +11,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +37,7 @@ jobs:
           fi
           ls -lh /tmp/deploy.bundle* 2>/dev/null || true
 
-      - name: Transfer bundle and deploy
+      - name: Transfer bundle and trigger detached build
         env:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
@@ -46,4 +47,23 @@ jobs:
           if [ -f /tmp/deploy.bundle ]; then
             $SSH put-bundle < /tmp/deploy.bundle
           fi
-          $SSH deploy
+          $SSH deploy   # 立即返回，构建在构建机后台跑（SSH 长连接会断，不能扛构建）
+
+      - name: Poll build status
+        env:
+          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
+          for i in $(seq 1 40); do
+            sleep 45
+            out=$($SSH build-status 2>/dev/null | tail -1)
+            echo "poll $i: $out"
+            case "$out" in
+              DONE*) echo "✅ 部署完成"; exit 0 ;;
+              FAILED*) echo "::error::build failed: $out"; exit 1 ;;
+            esac
+          done
+          echo "::error::timeout"
+          exit 1
