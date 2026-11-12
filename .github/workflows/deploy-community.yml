@@ -24,14 +24,17 @@ jobs:
           install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           SHA=$($SSH status | tail -1)
-          echo "remote HEAD: $SHA"
+          echo "builder HEAD: $SHA"
           if [ "$SHA" = "none" ] || ! git cat-file -e "$SHA" 2>/dev/null; then
-            echo "::notice::full bundle (remote base missing)"
+            echo "::notice::full bundle (builder base missing)"
             git bundle create /tmp/deploy.bundle main
+          elif [ "$(git rev-list --count "$SHA..main")" = "0" ]; then
+            echo "::notice::builder already up to date, no bundle"
+            touch /tmp/deploy.bundle.skip
           else
-            git bundle create /tmp/deploy.bundle "$SHA..main" || git bundle create /tmp/deploy.bundle main
+            git bundle create /tmp/deploy.bundle "$SHA..main"
           fi
-          ls -lh /tmp/deploy.bundle
+          ls -lh /tmp/deploy.bundle* 2>/dev/null || true
 
       - name: Transfer bundle and deploy
         env:
@@ -40,5 +43,7 @@ jobs:
         run: |
           install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
-          $SSH put-bundle < /tmp/deploy.bundle
+          if [ -f /tmp/deploy.bundle ]; then
+            $SSH put-bundle < /tmp/deploy.bundle
+          fi
           $SSH deploy
