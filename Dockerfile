@@ -40,7 +40,7 @@ COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 
 # 国内 apt 加速（deb.debian.org 从大陆直连极慢）
 RUN rm -f /etc/apt/sources.list.d/debian.sources && \
-    printf 'deb https://mirrors.cloud.tencent.com/debian bookworm main\ndeb https://mirrors.cloud.tencent.com/debian-security bookworm-security main\n' > /etc/apt/sources.list
+    printf 'deb http://mirrors.cloud.tencent.com/debian bookworm main\ndeb http://mirrors.cloud.tencent.com/debian-security bookworm-security main\n' > /etc/apt/sources.list
 # Ensure Prisma config and schema exist before postinstall runs
 COPY --from=pruner /app/out/full/apps/web/prisma.config.ts ./apps/web/prisma.config.ts
 COPY --from=pruner /app/out/full/packages/lib-server/src/database/prisma ./packages/lib-server/src/database/prisma
@@ -107,7 +107,7 @@ ENV NODE_ENV=production \
     NEXT_PUBLIC_S3_ENDPOINT=${NEXT_PUBLIC_S3_ENDPOINT}
 
 RUN rm -f /etc/apt/sources.list.d/debian.sources && \
-    printf 'deb https://mirrors.cloud.tencent.com/debian bookworm main\ndeb https://mirrors.cloud.tencent.com/debian-security bookworm-security main\n' > /etc/apt/sources.list
+    printf 'deb http://mirrors.cloud.tencent.com/debian bookworm main\ndeb http://mirrors.cloud.tencent.com/debian-security bookworm-security main\n' > /etc/apt/sources.list
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y openssl wget tzdata && \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
