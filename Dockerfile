@@ -7,6 +7,8 @@ WORKDIR /app
 
 # 国内构建加速：pnpm/corepack 都走 npmmirror
 ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
+# puppeteer 的 Chrome 二进制走 npmmirror CDN（Google 源境内拉不动）
+ENV PUPPETEER_DOWNLOAD_BASE_URL=https://cdn.npmmirror.com/binaries/chrome-for-testing
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
