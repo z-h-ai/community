@@ -28,6 +28,10 @@ RUN pnpm dlx turbo@2.5.0 prune --scope=web --docker
 FROM base AS builder
 WORKDIR /app
 
+# 国内 apt 加速（必须在首个 apt-get 之前；slim 无 ca-certificates 只能 http）
+RUN rm -f /etc/apt/sources.list.d/debian.sources && \
+    printf 'deb http://mirrors.cloud.tencent.com/debian bookworm main\ndeb http://mirrors.cloud.tencent.com/debian-security bookworm-security main\n' > /etc/apt/sources.list
+
 # Prisma generate needs OpenSSL and the schema file during install
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y openssl && \
@@ -38,9 +42,6 @@ RUN apt-get update && \
 COPY --from=pruner /app/out/json/ ./
 COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 
-# 国内 apt 加速（deb.debian.org 从大陆直连极慢）
-RUN rm -f /etc/apt/sources.list.d/debian.sources && \
-    printf 'deb http://mirrors.cloud.tencent.com/debian bookworm main\ndeb http://mirrors.cloud.tencent.com/debian-security bookworm-security main\n' > /etc/apt/sources.list
 # Ensure Prisma config and schema exist before postinstall runs
 COPY --from=pruner /app/out/full/apps/web/prisma.config.ts ./apps/web/prisma.config.ts
 COPY --from=pruner /app/out/full/packages/lib-server/src/database/prisma ./packages/lib-server/src/database/prisma
@@ -129,6 +130,6 @@ USER nextjs
 EXPOSE 8999
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8999/api/health || exit 1
+    CMD wget -q --spider "http://127.0.0.1:${PORT:-3000}/api/health" || exit 1
 
 CMD ["node", "apps/web/server.js"]
