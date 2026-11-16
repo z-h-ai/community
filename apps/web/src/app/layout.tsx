@@ -1,22 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import type { PropsWithChildren } from "react";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import "cropperjs/dist/cropper.css";
 import { config } from "@community/config";
 import { cn } from "@community/lib-shared/utils";
 import { VersionLogger } from "@community/ui/version-logger";
 
-const inter = Inter({
+// 花火设计语言：Manrope 可变字重（200–800）承担西文/数字/标题，中文走 PingFang/Noto 系统栈
+const manrope = Manrope({
 	subsets: ["latin"],
 	display: "swap",
-	variable: "--font-inter",
-});
-
-const spaceGrotesk = Space_Grotesk({
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-space-grotesk",
+	variable: "--font-manrope",
 });
 
 const jetBrainsMono = JetBrains_Mono({
@@ -46,8 +41,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
 			lang="zh"
 			suppressHydrationWarning
 			className={cn(
-				inter.variable,
-				spaceGrotesk.variable,
+				manrope.variable,
 				jetBrainsMono.variable,
 				"antialiased font-sans",
 			)}

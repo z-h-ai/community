@@ -5,17 +5,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 const buttonVariants = cva(
-	"spring-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-transparent text-sm font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+	"spring-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent text-sm font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
 	{
 		variants: {
 			variant: {
+				// 花火主按钮：实心品牌橙 + 橙色投影（hover 加深投影，不变背景）
 				default:
-					"bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-primary-foreground shadow-subtle hover:shadow-lift",
-				pill: "rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] px-5 text-primary-foreground shadow-subtle hover:shadow-lift",
+					"bg-primary text-primary-foreground shadow-brand hover:shadow-brand-hover",
+				pill: "bg-primary px-5 text-primary-foreground shadow-brand hover:shadow-brand-hover",
 				destructive:
 					"bg-destructive text-destructive-foreground shadow-subtle hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+				// 花火次按钮（ghost）：白纸面 + 描边环阴影，hover 浮起
 				outline:
-					"glass-panel bg-card/70 text-foreground shadow-subtle hover:border-[var(--border-hover)] hover:bg-[var(--bg-card-strong)]",
+					"glass-panel bg-card text-foreground shadow-subtle hover:shadow-lift",
 				secondary:
 					"bg-secondary/90 text-secondary-foreground shadow-subtle hover:bg-secondary",
 				ghost: "text-foreground hover:bg-accent/80 hover:text-accent-foreground",
