@@ -1,8 +1,9 @@
-import { Button } from "@community/ui/ui/button";
 import { ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+
+import { HhAvatarStack, HhButton, HhCard } from "@community/ui/huahuo";
 
 const COMMUNITY_METRICS = [
 	"Projects in public build",
@@ -14,138 +15,86 @@ export function Hero() {
 	const t = useTranslations("hero");
 
 	return (
-		<section className="relative isolate overflow-hidden px-4 pt-6 pb-16 sm:px-6 lg:px-8 lg:pt-8 lg:pb-24">
-			<div className="absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(circle_at_top_left,var(--hero-glow-1),transparent_40%),radial-gradient(circle_at_top_right,var(--hero-glow-2),transparent_34%)]" />
-			<div className="page-shell">
-				<div className="glass-panel relative overflow-hidden rounded-[2rem] px-5 py-8 sm:px-7 lg:px-10 lg:py-12">
-					<div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-[radial-gradient(circle,var(--brand-soft),transparent_68%)] blur-3xl" />
-					<div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-[radial-gradient(circle,var(--hero-glow-2),transparent_70%)] blur-3xl" />
+		<section className="mx-auto w-full max-w-[1120px] px-6 pt-10 pb-14 lg:pt-16 lg:pb-20">
+			<p className="hh-kicker">
+				{t("v2.year")} · {t("v2.communityTag")}
+			</p>
+			<h1 className="max-w-3xl font-hh-display text-[clamp(32px,4.2vw,48px)] leading-[1.15] font-extrabold tracking-hh-hero text-hh-ink">
+				{t("v2.titlePart1")}
+				<span className="text-hh-orange">{t("v2.titlePart2")}</span>
+			</h1>
+			<p className="mt-4 max-w-xl text-hh-body text-hh-muted">
+				{t("v2.subtitle1")} {t("v2.subtitle2")}
+			</p>
 
-					<div className="relative grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(19rem,0.85fr)] lg:items-end">
-						<div>
-							<div className="mb-6 inline-flex items-center gap-3 rounded-full border border-border bg-[var(--bg-card-strong)] px-4 py-2 shadow-subtle backdrop-blur">
-								<span className="section-kicker text-foreground/70">
-									{t("v2.year")}
-								</span>
-								<span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-main)]" />
-								<span className="text-xs font-medium text-muted-foreground">
-									{t("v2.communityTag")}
-								</span>
-							</div>
+			<div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+				<HhButton asChild className="w-full sm:w-auto">
+					<Link href="/auth/login">
+						{t("v2.primaryCta")}
+						<ArrowRightIcon className="size-4" />
+					</Link>
+				</HhButton>
+				<HhButton variant="ghost" asChild className="w-full sm:w-auto">
+					<Link href="/docs">
+						<code className="font-mono text-xs">{"</>"}</code>
+						{t("v2.secondaryCta")}
+					</Link>
+				</HhButton>
+			</div>
 
-							<h1 className="max-w-4xl font-brand text-4xl font-bold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-5xl lg:text-7xl">
-								<span className="block">
-									{t("v2.titlePart1")}
-								</span>
-								<span className="mt-2 block text-gradient-brand">
-									{t("v2.titlePart2")}
-								</span>
-							</h1>
-
-							<p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-								{t("v2.subtitle1")} {t("v2.subtitle2")}
-							</p>
-
-							<div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-								<Button
-									size="lg"
-									className="w-full sm:w-auto"
-									asChild
+			<div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+				<div className="relative overflow-hidden rounded-hh-work border border-hh-line bg-hh-surface shadow-hh">
+					<Image
+						src="/images/projects/mighty.jpg"
+						alt="Zhihui creator spotlight"
+						width={1200}
+						height={900}
+						className="h-56 w-full object-cover sm:h-72 lg:h-80"
+						sizes="(max-width: 1024px) 100vw, 700px"
+						priority
+					/>
+					<div className="flex flex-wrap items-center gap-3 px-5 py-4">
+						<HhAvatarStack>
+							{[1, 2, 3, 4, 5].map((index) => (
+								<span
+									key={index}
+									className="relative grid size-9 place-items-center overflow-hidden rounded-full border-2 border-hh-surface bg-hh-fill"
 								>
-									<Link href="/auth/login">
-										{t("v2.primaryCta")}
-										<ArrowRightIcon className="size-4" />
-									</Link>
-								</Button>
-								<Button
-									variant="outline"
-									size="lg"
-									className="w-full sm:w-auto"
-									asChild
-								>
-									<Link href="/docs">
-										<code className="font-mono text-xs">
-											&lt;/&gt;
-										</code>
-										{t("v2.secondaryCta")}
-									</Link>
-								</Button>
-							</div>
-
-							<div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-								<div>
-									<div className="mb-3 flex -space-x-2">
-										{[1, 2, 3, 4, 5].map((index) => (
-											<div
-												key={index}
-												className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-[var(--bg-card-strong)] shadow-subtle"
-											>
-												<Image
-													src={`/images/avatars/wechat${index}.jpg`}
-													alt="Community member"
-													fill
-													className="object-cover"
-													sizes="40px"
-												/>
-											</div>
-										))}
-									</div>
-									<p className="text-sm font-mono text-muted-foreground">
-										{t("v2.socialProof")}
-									</p>
-								</div>
-								<div className="glass-panel grid gap-2 rounded-[1.5rem] p-4 sm:min-w-[18rem]">
-									<p className="section-kicker">
-										Community pulse
-									</p>
-									{COMMUNITY_METRICS.map((metric) => (
-										<div
-											key={metric}
-											className="flex items-center gap-3 rounded-2xl bg-[var(--bg-elevated)] px-3 py-2"
-										>
-											<span className="h-2 w-2 rounded-full bg-[var(--brand-main)]" />
-											<span className="text-sm text-foreground/88">
-												{metric}
-											</span>
-										</div>
-									))}
-								</div>
-							</div>
-						</div>
-
-						<div className="glass-panel relative overflow-hidden rounded-[2rem] p-4 shadow-lift">
-							<div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,var(--spotlight-color),transparent_45%)]" />
-							<div className="relative overflow-hidden rounded-[1.5rem] border border-border/60">
-								<Image
-									src="/images/projects/mighty.jpg"
-									alt="Zhihui creator spotlight"
-									width={1200}
-									height={900}
-									className="h-[20rem] w-full object-cover sm:h-[24rem]"
-									sizes="(max-width: 1024px) 100vw, 420px"
-								/>
-							</div>
-							<div className="relative mt-4 grid gap-3 sm:grid-cols-2">
-								<div className="rounded-[1.5rem] bg-[var(--bg-elevated)] px-4 py-3">
-									<p className="section-kicker">
-										Build with peers
-									</p>
-									<p className="mt-2 text-sm leading-6 text-muted-foreground">
-										让活动、项目、组织和帖子在同一套界面里彼此链接，减少寻找队友和展示作品的阻力。
-									</p>
-								</div>
-								<div className="rounded-[1.5rem] bg-[var(--bg-elevated)] px-4 py-3">
-									<p className="section-kicker">
-										From idea to demo day
-									</p>
-									<p className="mt-2 text-sm leading-6 text-muted-foreground">
-										在一个地方追踪灵感、黑客松、招募合伙人和社区反馈，让进展被看见。
-									</p>
-								</div>
-							</div>
-						</div>
+									<Image
+										src={`/images/avatars/wechat${index}.jpg`}
+										alt="Community member"
+										fill
+										className="object-cover"
+										sizes="36px"
+									/>
+								</span>
+							))}
+						</HhAvatarStack>
+						<p className="text-sm text-hh-muted">
+							{t("v2.socialProof")}
+						</p>
 					</div>
 				</div>
+
+				<HhCard variant="soft" className="lg:sticky lg:top-24">
+					<p className="hh-kicker">Community pulse</p>
+					<ul className="mt-1 space-y-2">
+						{COMMUNITY_METRICS.map((metric) => (
+							<li
+								key={metric}
+								className="flex items-center gap-3 rounded-hh-field bg-hh-surface px-3 py-2.5"
+							>
+								<span
+									aria-hidden
+									className="size-2 flex-none rounded-full bg-hh-orange"
+								/>
+								<span className="text-sm text-hh-ink-2">
+									{metric}
+								</span>
+							</li>
+						))}
+					</ul>
+				</HhCard>
 			</div>
 		</section>
 	);

@@ -1,6 +1,8 @@
 import { CalendarIcon, FolderIcon, HeartIcon, UsersIcon } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
+
+import { HhCard, HhTag } from "@community/ui/huahuo";
 
 const communityData = {
 	totalProjects: 100,
@@ -8,116 +10,107 @@ const communityData = {
 	totalMembers: 6000,
 };
 
+const STATS = [
+	{
+		icon: FolderIcon,
+		key: "projects" as const,
+		count: communityData.totalProjects,
+	},
+	{
+		icon: CalendarIcon,
+		key: "events" as const,
+		count: communityData.totalEvents,
+	},
+	{
+		icon: UsersIcon,
+		key: "members" as const,
+		count: communityData.totalMembers,
+	},
+];
+
 export function JoinCommunity() {
 	const t = useTranslations("joinCommunity");
 
 	return (
-		<section className="py-16 md:py-24 bg-background">
-			<div className="container px-4 md:px-6">
-				{/* Section header */}
-				<div className="text-center mb-12 md:mb-16">
-					<div className="mb-5 flex justify-center">
-						<div className="inline-flex items-center rounded-md bg-accent px-2 py-0.5 border border-border">
-							<HeartIcon className="w-3.5 h-3.5 mr-1.5 text-gray-600 dark:text-muted-foreground" />
-							<span className="text-gray-600 dark:text-muted-foreground font-bold text-[10px] uppercase tracking-wider">
-								{t("badgeText")}
-							</span>
-						</div>
-					</div>
-
-					<h2 className="font-brand text-3xl md:text-5xl font-bold text-foreground tracking-tight mb-4">
-						{t("title.part1")}
-						<br />
-						<span className="text-gray-400 dark:text-muted-foreground">
-							{t("title.part2")}
-						</span>
-					</h2>
-					<p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-						{t("subtitle")}
-					</p>
+		<section className="mx-auto w-full max-w-[1120px] px-6 py-14 lg:py-20">
+			<div className="text-center">
+				<div className="mb-3 flex justify-center">
+					<HhTag variant="default">
+						<HeartIcon className="size-3.5" />
+						{t("badgeText")}
+					</HhTag>
 				</div>
+				<p className="hh-kicker">join</p>
+				<h2 className="mt-1 font-hh-display text-hh-h2 font-extrabold tracking-hh-tight text-hh-ink">
+					{t("title.part1")}
+					<span className="block text-hh-muted">
+						{t("title.part2")}
+					</span>
+				</h2>
+				<p className="mx-auto mt-3 max-w-2xl text-hh-body text-hh-muted">
+					{t("subtitle")}
+				</p>
+			</div>
 
-				{/* Social proof and WeChat section */}
-				<div className="max-w-4xl mx-auto">
-					<div className="bg-card rounded-lg border border-border shadow-sm">
-						<div className="p-5 md:p-6">
-							<div className="grid md:grid-cols-2 gap-8 items-center">
-								{/* Community stats */}
-								<div>
-									<h3 className="font-brand text-lg md:text-xl font-bold text-foreground mb-4">
-										{t("communityStats.title")}
-									</h3>
-									<div className="space-y-3">
-										<div className="flex items-center gap-3 p-2 rounded-md hover:bg-muted transition-colors">
-											<div className="p-1.5 rounded-md bg-accent border border-border">
-												<FolderIcon className="w-4 h-4 text-foreground" />
-											</div>
-											<span className="text-sm text-gray-600 dark:text-muted-foreground">
-												{t("communityStats.projects", {
-													count: communityData.totalProjects,
-												})}
-											</span>
+			<div className="mx-auto mt-10 max-w-4xl">
+				<HhCard className="p-6 md:p-8">
+					<div className="grid items-center gap-8 md:grid-cols-2">
+						<div>
+							<h3 className="mb-4 font-hh-display text-lg font-extrabold tracking-hh-tight text-hh-ink">
+								{t("communityStats.title")}
+							</h3>
+							<div className="space-y-3">
+								{STATS.map((stat) => (
+									<div
+										key={stat.key}
+										className="flex items-center gap-3 rounded-hh-field bg-hh-fill px-3 py-2.5"
+									>
+										<div className="flex size-9 items-center justify-center rounded-hh-icon bg-hh-orange-soft text-hh-orange-d">
+											<stat.icon className="size-4" />
 										</div>
-										<div className="flex items-center gap-3 p-2 rounded-md hover:bg-muted transition-colors">
-											<div className="p-1.5 rounded-md bg-accent border border-border">
-												<CalendarIcon className="w-4 h-4 text-foreground" />
-											</div>
-											<span className="text-sm text-gray-600 dark:text-muted-foreground">
-												{t("communityStats.events", {
-													count: communityData.totalEvents,
-												})}
-											</span>
-										</div>
-										<div className="flex items-center gap-3 p-2 rounded-md hover:bg-muted transition-colors">
-											<div className="p-1.5 rounded-md bg-accent border border-border">
-												<UsersIcon className="w-4 h-4 text-foreground" />
-											</div>
-											<span className="text-sm text-gray-600 dark:text-muted-foreground">
-												{t("communityStats.members", {
-													count: communityData.totalMembers,
-												})}
-											</span>
-										</div>
+										<span className="text-sm text-hh-ink-2">
+											{t(`communityStats.${stat.key}`, {
+												count: stat.count,
+											})}
+										</span>
 									</div>
-								</div>
-
-								{/* WeChat Official Account QR */}
-								<div id="wechat" className="text-center">
-									<h4 className="font-brand text-base font-bold text-foreground mb-3">
-										{t("wechatSection.title")}
-									</h4>
-									<div className="inline-block p-3 bg-gray-50 dark:bg-white rounded-lg border border-border">
-										<div className="w-28 h-28 relative">
-											<Image
-												src="/images/wechat_official_qr.jpg"
-												alt={t("wechatSection.qrAlt")}
-												fill
-												className="object-contain"
-											/>
-										</div>
-									</div>
-									<p className="text-muted-foreground text-xs mt-2 font-mono">
-										{t("wechatSection.accountName")}
-									</p>
-									<p className="text-gray-400 dark:text-[#666] text-[10px] mt-1">
-										{t("wechatSection.description")}
-									</p>
-								</div>
+								))}
 							</div>
 						</div>
-					</div>
-				</div>
 
-				{/* Final encouragement */}
-				<div className="text-center mt-10">
-					<p className="text-muted-foreground text-base md:text-lg max-w-3xl mx-auto leading-relaxed">
-						{t("encouragement.text")}
-						<br />
-						<span className="font-bold text-foreground">
-							{t("encouragement.callToAction")}
-						</span>
-					</p>
-				</div>
+						<div id="wechat" className="text-center">
+							<h4 className="mb-3 font-hh-display font-extrabold tracking-hh-tight text-hh-ink">
+								{t("wechatSection.title")}
+							</h4>
+							<div className="inline-block rounded-hh-input border border-hh-line bg-hh-fill p-3">
+								<div className="relative size-28">
+									<Image
+										src="/images/wechat_official_qr.jpg"
+										alt={t("wechatSection.qrAlt")}
+										fill
+										className="object-contain"
+									/>
+								</div>
+							</div>
+							<p className="mt-2 font-mono text-xs text-hh-muted">
+								{t("wechatSection.accountName")}
+							</p>
+							<p className="mt-1 text-[10px] text-hh-muted">
+								{t("wechatSection.description")}
+							</p>
+						</div>
+					</div>
+				</HhCard>
+			</div>
+
+			<div className="mx-auto mt-10 max-w-3xl text-center">
+				<p className="text-hh-body text-hh-muted">
+					{t("encouragement.text")}
+					<br />
+					<span className="font-bold text-hh-orange">
+						{t("encouragement.callToAction")}
+					</span>
+				</p>
 			</div>
 		</section>
 	);

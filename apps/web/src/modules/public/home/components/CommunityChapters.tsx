@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowRightIcon, MapPinIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+
+import { HhButton, HhTag } from "@community/ui/huahuo";
 
 export function CommunityChapters() {
 	const t = useTranslations("communityChapters");
@@ -35,12 +37,12 @@ export function CommunityChapters() {
 		},
 	];
 
-	const getStatusColor = (status: string) => {
+	const getStatusColor = (status: string): "hot" | "default" => {
 		switch (status) {
 			case t("cities.shenzhen.status"):
-				return "bg-green-50 text-green-700 border-green-100";
+				return "hot";
 			default:
-				return "bg-gray-100 text-gray-600 border-gray-200";
+				return "default";
 		}
 	};
 
@@ -73,8 +75,8 @@ export function CommunityChapters() {
 	}, []);
 
 	const CityCard = ({ city }: { city: (typeof cityStats)[0] }) => (
-		<div className="glass-panel glass-panel-hover spotlight-panel overflow-hidden rounded-[1.75rem]">
-			<div className="relative h-40 overflow-hidden border-b border-border/60">
+		<div className="group overflow-hidden rounded-hh-card border border-hh-line bg-hh-surface shadow-hh transition ease-hh hover:-translate-y-0.5 hover:shadow-hh-lg active:scale-[.97]">
+			<div className="relative h-40 overflow-hidden rounded-hh-work">
 				<Image
 					src={city.image}
 					alt={`${city.city}${t("chapterSuffix")}`}
@@ -82,24 +84,21 @@ export function CommunityChapters() {
 					sizes="(max-width: 768px) 100vw, (max-width: 1024px) 33vw, 33vw"
 					className="object-cover transition-transform duration-300 group-hover:scale-105"
 				/>
-				<div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/55 to-transparent" />
 				<div className="absolute top-3 right-3">
-					<span
-						className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] border ${getStatusColor(city.status)}`}
-					>
+					<HhTag variant={getStatusColor(city.status)}>
 						{city.status}
-					</span>
+					</HhTag>
 				</div>
-				<div className="absolute bottom-3 left-3 rounded-full bg-white/14 px-3 py-1 text-[11px] font-mono text-white backdrop-blur-md">
+				<div className="absolute bottom-3 left-3 rounded-hh-pill bg-black/40 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
 					{city.members} {t("membersSuffix")}
 				</div>
 			</div>
 			<div className="p-5">
-				<h3 className="font-brand text-2xl font-bold text-foreground">
+				<h3 className="font-hh-display text-hh-h3 font-extrabold tracking-hh-tight text-hh-ink">
 					{city.city}
 					{t("chapterSuffix")}
 				</h3>
-				<p className="mt-3 text-sm leading-7 text-muted-foreground">
+				<p className="mt-3 text-sm leading-6 text-hh-muted">
 					{city.description}
 				</p>
 			</div>
@@ -107,76 +106,66 @@ export function CommunityChapters() {
 	);
 
 	return (
-		<section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-			<div className="page-shell">
-				<div className="glass-panel rounded-[2rem] px-5 py-8 sm:px-7 lg:px-8 lg:py-10">
-					<div className="text-center">
-						<div className="mb-5 flex justify-center">
-							<div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-elevated)] px-4 py-2 shadow-subtle">
-								<MapPinIcon className="h-4 w-4 text-[var(--brand-main)]" />
-								<span className="section-kicker text-foreground/70">
-									{t("tagline")}
-								</span>
-							</div>
-						</div>
-						<h2 className="font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
-							{t("title1")}
-							<span className="mt-2 block text-gradient-brand">
-								{t("title2")}
-							</span>
-						</h2>
-						<p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
-							{t("subtitle")}
-						</p>
-					</div>
+		<section className="mx-auto w-full max-w-[1120px] px-6 py-14 lg:py-20">
+			<div className="text-center">
+				<p className="hh-kicker">chapters</p>
+				<h2 className="mt-1 font-hh-display text-hh-h2 font-extrabold tracking-hh-tight text-hh-ink">
+					{t("title1")}
+					<span className="mt-1 block text-hh-orange">
+						{t("title2")}
+					</span>
+				</h2>
+				<p className="mx-auto mt-3 max-w-2xl text-hh-body text-hh-muted">
+					{t("subtitle")}
+				</p>
+			</div>
 
-					<div className="mt-8 hidden grid-cols-3 gap-4 md:grid">
-						{cityStats.map((city) => (
-							<CityCard key={city.city} city={city} />
-						))}
-					</div>
+			<div className="mt-8 hidden grid-cols-3 gap-4 md:grid">
+				{cityStats.map((city) => (
+					<CityCard key={city.city} city={city} />
+				))}
+			</div>
 
-					<div className="mt-8 md:hidden">
+			<div className="mt-8 md:hidden">
+				<div
+					ref={scrollRef}
+					className="flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar"
+				>
+					{cityStats.map((city) => (
 						<div
-							ref={scrollRef}
-							className="flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar"
+							key={city.city}
+							className="w-[calc(100vw-3rem)] max-w-sm flex-shrink-0 snap-center"
 						>
-							{cityStats.map((city) => (
-								<div
-									key={city.city}
-									className="w-[calc(100vw-3rem)] max-w-sm flex-shrink-0 snap-center"
-								>
-									<CityCard city={city} />
-								</div>
-							))}
+							<CityCard city={city} />
 						</div>
-						<div className="mt-5 flex justify-center gap-2">
-							{cityStats.map((_, index) => (
-								<button
-									key={index}
-									type="button"
-									onClick={() => scrollToIndex(index)}
-									className={`h-2.5 rounded-full transition-all ${index === currentIndex ? "w-8 bg-[var(--brand-main)]" : "w-2.5 bg-border"}`}
-								/>
-							))}
-						</div>
-					</div>
+					))}
+				</div>
+				<div className="mt-5 flex justify-center gap-2">
+					{cityStats.map((_, index) => (
+						<button
+							key={index}
+							type="button"
+							onClick={() => scrollToIndex(index)}
+							className={`h-2.5 rounded-full transition-all ease-hh ${index === currentIndex ? "w-8 bg-hh-orange" : "w-2.5 bg-hh-fill"}`}
+						/>
+					))}
+				</div>
+			</div>
 
-					<div className="mt-8 text-center">
-						<h3 className="font-brand text-xl font-bold text-foreground">
-							{t("ctaTitle")}
-						</h3>
-						<p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-							{t("ctaDescription")}
-						</p>
-						<Link
-							href="/orgs"
-							className="mt-5 inline-flex items-center rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] px-4 py-2 text-xs font-bold text-white shadow-subtle transition-all hover:shadow-lift"
-						>
+			<div className="mt-10 text-center">
+				<h3 className="font-hh-display text-hh-h3 font-extrabold tracking-hh-tight text-hh-ink">
+					{t("ctaTitle")}
+				</h3>
+				<p className="mx-auto mt-2 max-w-xl text-hh-body text-hh-muted">
+					{t("ctaDescription")}
+				</p>
+				<div className="mt-5">
+					<HhButton asChild>
+						<Link href="/orgs">
 							{t("ctaButton")}
-							<ArrowRightIcon className="ml-2 h-4 w-4" />
+							<ArrowRightIcon className="size-4" />
 						</Link>
-					</div>
+					</HhButton>
 				</div>
 			</div>
 		</section>

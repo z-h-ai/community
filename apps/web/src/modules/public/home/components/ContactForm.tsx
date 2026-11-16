@@ -1,11 +1,10 @@
 "use client";
 
+import { useContactFormMutation } from "@/modules/public/home/lib/api";
 import {
 	type ContactFormValues,
 	contactFormSchema,
 } from "@/server/routes/contact/types";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useContactFormMutation } from "@/modules/public/home/lib/api";
 import { Alert, AlertTitle } from "@community/ui/ui/alert";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -18,6 +17,7 @@ import {
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { MailCheckIcon, MailIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";

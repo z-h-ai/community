@@ -1,11 +1,12 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
 import { ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+
+import { HhButton, HhTag } from "@community/ui/huahuo";
 
 type Project = {
 	name: string;
@@ -95,132 +96,130 @@ export function FeaturedProjects() {
 	}, []);
 
 	return (
-		<section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-			<div className="page-shell">
-				<div className="glass-panel rounded-[2rem] px-5 py-8 sm:px-7 lg:px-8 lg:py-10">
-					<div className="text-center">
-						<p className="section-kicker">{t("tagline")}</p>
-						<h2 className="mt-4 font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
-							{t("title")}
-						</h2>
-						<p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
-							{t("subtitle")}
-						</p>
-					</div>
+		<section className="mx-auto w-full max-w-[1120px] px-6 py-14 lg:py-20">
+			<div className="text-center">
+				<p className="hh-kicker">projects</p>
+				<h2 className="mt-1 font-hh-display text-hh-h2 font-extrabold tracking-hh-tight text-hh-ink">
+					{t("title")}
+				</h2>
+				<p className="mx-auto mt-3 max-w-2xl text-hh-body text-hh-muted">
+					{t("subtitle")}
+				</p>
+			</div>
 
-					<div className="mt-8 hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-3">
-						{projects.map((project) => (
-							<div
-								key={project.name}
-								className="glass-panel glass-panel-hover spotlight-panel overflow-hidden rounded-[1.75rem]"
-							>
-								<div className="relative h-48 overflow-hidden border-b border-border/60">
+			<div className="mt-8 hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-3">
+				{projects.map((project) => (
+					<div
+						key={project.name}
+						className="group overflow-hidden rounded-hh-card border border-hh-line bg-hh-surface shadow-hh transition ease-hh hover:-translate-y-0.5 hover:shadow-hh-lg active:scale-[.97]"
+					>
+						<div className="relative h-48 overflow-hidden rounded-hh-work">
+							<Image
+								src={project.image}
+								alt={project.name}
+								width={1000}
+								height={562}
+								sizes="(max-width: 1280px) 50vw, 33vw"
+								className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+							/>
+							<div className="absolute bottom-3 left-3">
+								<HhTag variant="hot">
+									{project.description}
+								</HhTag>
+							</div>
+						</div>
+						<div className="p-5">
+							<h3 className="font-hh-display text-hh-h3 font-extrabold tracking-hh-tight text-hh-ink">
+								{project.name}
+							</h3>
+							<p className="mt-3 text-sm leading-6 text-hh-muted">
+								{project.details}
+							</p>
+							<div className="mt-5 rounded-hh-field bg-hh-fill px-4 py-4">
+								<div className="flex items-center gap-2 text-xs font-semibold text-hh-ink-2">
+									<ArrowRightIcon className="size-4 text-hh-orange" />
+									<span>
+										{t("founderPrefix")}{" "}
+										{project.founder.name}
+									</span>
+								</div>
+								<p className="mt-2 font-mono text-[11px] text-hh-muted">
+									{project.founder.title}
+								</p>
+								<p className="mt-3 text-xs leading-6 text-hh-muted">
+									{project.founder.contribution}
+								</p>
+							</div>
+						</div>
+					</div>
+				))}
+			</div>
+
+			<div className="mt-8 md:hidden">
+				<div
+					ref={scrollRef}
+					className="flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar"
+				>
+					{projects.map((project) => (
+						<div
+							key={project.name}
+							className="w-[calc(100vw-3rem)] max-w-sm flex-shrink-0 snap-center overflow-hidden rounded-hh-card border border-hh-line bg-hh-surface shadow-hh"
+						>
+							<div className="w-full">
+								<div className="relative h-48 overflow-hidden rounded-hh-work">
 									<Image
 										src={project.image}
 										alt={project.name}
 										width={1000}
 										height={562}
-										sizes="(max-width: 1280px) 50vw, 33vw"
-										className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+										sizes="100vw"
+										className="h-full w-full object-cover"
 									/>
-									<div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/60 to-transparent" />
-									<div className="absolute left-4 bottom-4 rounded-full bg-white/14 px-3 py-1 text-[11px] font-mono text-white backdrop-blur-md">
-										{project.description}
+									<div className="absolute bottom-3 left-3">
+										<HhTag variant="hot">
+											{project.description}
+										</HhTag>
 									</div>
 								</div>
 								<div className="p-5">
-									<h3 className="font-brand text-2xl font-bold text-foreground">
+									<h3 className="font-hh-display text-hh-h3 font-extrabold tracking-hh-tight text-hh-ink">
 										{project.name}
 									</h3>
-									<p className="mt-3 text-sm leading-7 text-muted-foreground">
+									<p className="mt-3 text-sm leading-6 text-hh-muted">
 										{project.details}
 									</p>
-									<div className="mt-5 rounded-[1.25rem] bg-[var(--bg-elevated)] px-4 py-4">
-										<div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-											<ArrowRightIcon className="h-4 w-4" />
-											<span>
-												{t("founderPrefix")}{" "}
-												{project.founder.name}
-											</span>
-										</div>
-										<p className="mt-2 font-mono text-[11px] text-muted-foreground">
-											{project.founder.title}
-										</p>
-										<p className="mt-3 text-xs leading-6 text-muted-foreground">
-											{project.founder.contribution}
-										</p>
-									</div>
+									<p className="mt-4 text-xs font-semibold text-hh-ink-2">
+										{t("founderPrefix")}{" "}
+										{project.founder.name}
+									</p>
+									<p className="mt-1 font-mono text-[11px] text-hh-muted">
+										{project.founder.title}
+									</p>
 								</div>
 							</div>
-						))}
-					</div>
-
-					<div className="mt-8 md:hidden">
-						<div
-							ref={scrollRef}
-							className="flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar"
-						>
-							{projects.map((project) => (
-								<div
-									key={project.name}
-									className="glass-panel flex w-[calc(100vw-3rem)] max-w-sm flex-shrink-0 snap-center overflow-hidden rounded-[1.75rem]"
-								>
-									<div className="w-full">
-										<div className="relative h-48 overflow-hidden border-b border-border/60">
-											<Image
-												src={project.image}
-												alt={project.name}
-												width={1000}
-												height={562}
-												sizes="100vw"
-												className="h-full w-full object-cover"
-											/>
-											<div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/60 to-transparent" />
-											<div className="absolute left-4 bottom-4 rounded-full bg-white/14 px-3 py-1 text-[11px] font-mono text-white backdrop-blur-md">
-												{project.description}
-											</div>
-										</div>
-										<div className="p-5">
-											<h3 className="font-brand text-2xl font-bold text-foreground">
-												{project.name}
-											</h3>
-											<p className="mt-3 text-sm leading-7 text-muted-foreground">
-												{project.details}
-											</p>
-											<p className="mt-4 text-xs font-semibold text-foreground">
-												{t("founderPrefix")}{" "}
-												{project.founder.name}
-											</p>
-											<p className="mt-1 font-mono text-[11px] text-muted-foreground">
-												{project.founder.title}
-											</p>
-										</div>
-									</div>
-								</div>
-							))}
 						</div>
-
-						<div className="mt-5 flex justify-center gap-2">
-							{projects.map((_, index) => (
-								<button
-									key={index}
-									type="button"
-									onClick={() => scrollToIndex(index)}
-									className={`h-2.5 rounded-full transition-all ${index === currentIndex ? "w-8 bg-[var(--brand-main)]" : "w-2.5 bg-border"}`}
-								/>
-							))}
-						</div>
-					</div>
-
-					<div className="mt-8 text-center">
-						<Button asChild>
-							<Link href="/projects">
-								{t("cta")}
-								<ArrowRightIcon className="size-4" />
-							</Link>
-						</Button>
-					</div>
+					))}
 				</div>
+
+				<div className="mt-5 flex justify-center gap-2">
+					{projects.map((_, index) => (
+						<button
+							key={index}
+							type="button"
+							onClick={() => scrollToIndex(index)}
+							className={`h-2.5 rounded-full transition-all ease-hh ${index === currentIndex ? "w-8 bg-hh-orange" : "w-2.5 bg-hh-fill"}`}
+						/>
+					))}
+				</div>
+			</div>
+
+			<div className="mt-10 text-center">
+				<HhButton asChild>
+					<Link href="/projects">
+						{t("cta")}
+						<ArrowRightIcon className="size-4" />
+					</Link>
+				</HhButton>
 			</div>
 		</section>
 	);

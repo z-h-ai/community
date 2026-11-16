@@ -1,8 +1,9 @@
-import { Button } from "@community/ui/ui/button";
 import { CalendarIcon, PresentationIcon, RocketIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+
+import { HhButton, HhTag } from "@community/ui/huahuo";
 
 export function Features() {
 	const t = useTranslations("features");
@@ -41,91 +42,81 @@ export function Features() {
 	];
 
 	return (
-		<section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-			<div className="page-shell">
-				<div className="glass-panel rounded-[2rem] px-5 py-8 sm:px-7 lg:px-8 lg:py-10">
-					<div className="flex flex-col gap-4 text-center">
-						<div className="mx-auto inline-flex items-center gap-2 rounded-full bg-[var(--bg-elevated)] px-4 py-2 shadow-subtle">
-							<CalendarIcon className="h-4 w-4 text-[var(--brand-main)]" />
-							<span className="section-kicker text-foreground/70">
-								{t("tagline")}
-							</span>
-						</div>
-						<h2 className="font-brand text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
-							{t("title1")}
-							<span className="mt-2 block text-gradient-brand">
-								{t("title2")}
-							</span>
-						</h2>
-						<p className="mx-auto max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
-							{t("subtitle")}
-						</p>
-					</div>
+		<section className="mx-auto w-full max-w-[1120px] px-6 py-14 lg:py-20">
+			<div className="flex flex-col gap-3 text-center">
+				<p className="hh-kicker">features</p>
+				<h2 className="font-hh-display text-hh-h2 font-extrabold tracking-hh-tight text-hh-ink">
+					{t("title1")}
+					<span className="mt-1 block text-hh-orange">
+						{t("title2")}
+					</span>
+				</h2>
+				<p className="mx-auto max-w-2xl text-hh-body text-hh-muted">
+					{t("subtitle")}
+				</p>
+			</div>
 
-					<div className="mt-8 grid gap-4 lg:grid-cols-3">
-						{features.map((feature) => (
-							<div
-								key={feature.title}
-								className="glass-panel glass-panel-hover spotlight-panel flex flex-col overflow-hidden rounded-[1.75rem]"
-							>
-								<div className="relative h-40 overflow-hidden border-b border-border/60">
-									<Image
-										src={feature.image}
-										alt={feature.title}
-										width={400}
-										height={240}
-										sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 360px"
-										className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-									/>
-									<div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/55 to-transparent" />
-									<div className="absolute top-3 left-3 rounded-full bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-white backdrop-blur-md">
-										{feature.highlight}
-									</div>
-									<div className="absolute right-3 bottom-3 rounded-full bg-white/14 px-3 py-1 text-[11px] font-mono text-white backdrop-blur-md">
-										{feature.stats}
-									</div>
-								</div>
-								<div className="flex flex-1 flex-col p-5">
-									<div className="flex items-center gap-3">
-										<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--bg-elevated)] text-foreground shadow-subtle">
-											<feature.icon className="h-5 w-5" />
-										</div>
-										<h3 className="font-brand text-xl font-bold text-foreground">
-											{feature.title}
-										</h3>
-									</div>
-									<p className="mt-4 flex-1 text-sm leading-7 text-muted-foreground">
-										{feature.description}
-									</p>
-									<div className="mt-5">
-										<Button
-											variant="outline"
-											className="w-full"
-											asChild
-										>
-											<Link href={feature.href}>
-												{feature.cta}
-											</Link>
-										</Button>
-									</div>
-								</div>
+			<div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+				{features.map((feature) => (
+					<div
+						key={feature.title}
+						className="group flex flex-col overflow-hidden rounded-hh-card border border-hh-line bg-hh-surface shadow-hh transition ease-hh hover:-translate-y-0.5 hover:shadow-hh-lg active:scale-[.97]"
+					>
+						<div className="relative h-40 overflow-hidden rounded-hh-work">
+							<Image
+								src={feature.image}
+								alt={feature.title}
+								width={400}
+								height={240}
+								sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 360px"
+								className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+							/>
+							<div className="absolute top-3 left-3">
+								<HhTag variant="hot">{feature.highlight}</HhTag>
 							</div>
-						))}
-					</div>
-
-					<div className="mt-8 text-center">
-						<h3 className="font-brand text-xl font-bold text-foreground">
-							{t("ctaTitle")}
-						</h3>
-						<p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-							{t("ctaDescription")}
-						</p>
-						<div className="mt-5">
-							<Button asChild>
-								<Link href="/events">{t("ctaButton")}</Link>
-							</Button>
+							<div className="absolute right-3 bottom-3 rounded-hh-pill bg-black/40 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
+								{feature.stats}
+							</div>
+						</div>
+						<div className="flex flex-1 flex-col p-5">
+							<div className="flex items-center gap-3">
+								<div className="grid size-11 place-items-center rounded-hh-icon bg-hh-fill text-hh-ink-2">
+									<feature.icon className="size-5" />
+								</div>
+								<h3 className="font-hh-display text-lg font-extrabold tracking-hh-tight text-hh-ink">
+									{feature.title}
+								</h3>
+							</div>
+							<p className="mt-4 flex-1 text-sm leading-6 text-hh-muted">
+								{feature.description}
+							</p>
+							<div className="mt-5">
+								<HhButton
+									variant="ghost"
+									asChild
+									className="w-full"
+								>
+									<Link href={feature.href}>
+										{feature.cta}
+									</Link>
+								</HhButton>
+							</div>
 						</div>
 					</div>
+				))}
+			</div>
+
+			<div className="mt-10 text-center">
+				<h3 className="font-hh-display text-hh-h3 font-extrabold tracking-hh-tight text-hh-ink">
+					{t("ctaTitle")}
+				</h3>
+				<p className="mx-auto mt-2 max-w-xl text-hh-body text-hh-muted">
+					{t("ctaDescription")}
+				</p>
+				<div className="mt-5">
+					<HhButton asChild>
+						<Link href="/events">{t("ctaButton")}</Link>
+					</HhButton>
 				</div>
 			</div>
 		</section>

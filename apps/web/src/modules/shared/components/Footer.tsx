@@ -78,9 +78,9 @@ export function Footer({ variant = "full" }: FooterProps) {
 						rel="noopener noreferrer"
 						className="hover:text-foreground"
 					>
-					粤ICP备2025404568号-1
-				</a>
-				<a
+						粤ICP备2025404568号-1
+					</a>
+					<a
 						href="https://01mvp.com"
 						target="_blank"
 						rel="noopener noreferrer"

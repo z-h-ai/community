@@ -1,6 +1,7 @@
-import { HandshakeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+
+import { HhTag } from "@community/ui/huahuo";
 
 const partners = [
 	{
@@ -61,48 +62,36 @@ export function Partners() {
 	const t = useTranslations("partners");
 
 	return (
-		<section className="py-16 md:py-24 bg-background">
-			<div className="container px-4 md:px-6">
-				{/* Header */}
-				<div className="text-center mb-12 md:mb-16">
-					<div className="mb-5 flex justify-center">
-						<div className="inline-flex items-center rounded-md bg-accent px-2 py-0.5 border border-border">
-							<HandshakeIcon className="w-3.5 h-3.5 mr-1.5 text-gray-600 dark:text-muted-foreground" />
-							<span className="text-gray-600 dark:text-muted-foreground font-bold text-[10px] uppercase tracking-wider">
-								{t("ecosystem")}
-							</span>
-						</div>
-					</div>
-					<h2 className="font-brand text-3xl md:text-5xl font-bold leading-tight tracking-tight mb-4 text-foreground">
-						{t("collaboration")}
-						<span className="block text-gray-400 dark:text-muted-foreground">
-							{t("together")}
-						</span>
-					</h2>
-					<p className="text-base md:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-						{t("supportCommunity")}
-					</p>
+		<section className="mx-auto w-full max-w-[1120px] px-6 py-14 lg:py-20">
+			<div className="text-center">
+				<div className="mb-3 flex justify-center">
+					<HhTag variant="default">{t("ecosystem")}</HhTag>
 				</div>
+				<p className="hh-kicker">partners</p>
+				<h2 className="mt-1 font-hh-display text-hh-h2 font-extrabold tracking-hh-tight text-hh-ink">
+					{t("collaboration")}
+					<span className="block text-hh-muted">{t("together")}</span>
+				</h2>
+				<p className="mx-auto mt-3 max-w-2xl text-hh-body text-hh-muted">
+					{t("supportCommunity")}
+				</p>
+			</div>
 
-				{/* Partners showcase */}
-				<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mb-12">
-					{partners.map((partner) => (
-						<div
-							key={partner.name}
-							className="bg-card rounded-lg border border-border p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group"
-						>
-							<div className="relative h-12 md:h-16 flex items-center justify-center">
-								<Image
-									src={partner.logo}
-									alt={partner.name}
-									width={120}
-									height={80}
-									className="object-contain max-h-full max-w-full group-hover:scale-105 transition-transform duration-300"
-								/>
-							</div>
-						</div>
-					))}
-				</div>
+			<div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+				{partners.map((partner) => (
+					<div
+						key={partner.name}
+						className="group flex h-24 items-center justify-center rounded-hh-card border border-hh-line bg-hh-surface p-4 shadow-hh transition ease-hh hover:-translate-y-0.5 hover:shadow-hh-lg active:scale-[.97]"
+					>
+						<Image
+							src={partner.logo}
+							alt={partner.name}
+							width={120}
+							height={80}
+							className="max-h-full max-w-full object-contain transition-transform duration-300 ease-hh group-hover:scale-105"
+						/>
+					</div>
+				))}
 			</div>
 		</section>
 	);
