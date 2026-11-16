@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>花火 Collective · A collective of creative builders</title>
+<link rel="icon" href="assets/spark.svg"><link rel="stylesheet" href="assets/style.css">
+<style>
+  .stats { display: flex; gap: 40px; flex-wrap: wrap; justify-content: space-around; }
+  .stats small { display: block; font-size: 13px; color: var(--muted); }
+  .next { display: grid; grid-template-columns: 120px 1fr auto; gap: 28px; align-items: center; }
+  .next .poster { border-radius: 14px; }
+  .step b { font-family: var(--en); font-size: 13px; font-weight: 800; color: var(--orange); }
+  .join li { display: flex; gap: 14px; padding: 12px 0; list-style: none; border-bottom: 1px solid var(--line); }
+  .join li:last-child { border-bottom: 0; }
+  .join li b { font-family: var(--en); color: var(--orange); font-weight: 800; }
+  .wall { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+  .wall .work.big { grid-row: span 2; }
+  .wall .work:not(.big) .body p { display: none; }
+  @media (max-width: 900px) { .wall { grid-template-columns: 1fr 1fr; } .wall .work.big { grid-column: 1 / -1; grid-row: auto; } .wall .work:not(.big) .cover .cv-title { font-size: 17px; } }
+  .faces .avatar { width: 48px; height: 48px; font-size: 18px; margin: 0 auto 6px; background: var(--fill); color: var(--ink); }
+  @media (max-width: 900px) { .next { grid-template-columns: 96px 1fr; gap: 16px; } .next > :last-child { grid-column: 1 / -1; } .stats { gap: 28px; } }
+</style>
+</head><body>
+
+<!-- 1. 首屏轮播：社群介绍 / 下一场 / 作品 / 成员 -->
+<div class="carousel" id="car" aria-roledescription="carousel"></div>
+
+<!-- 3. 为什么来 -->
+<div id="whyTitle"></div>
+<div class="stats card" id="stats" style="border-top:1px solid var(--line);padding:22px 28px;margin-bottom:16px"></div>
+<div class="grid g3">
+  <div class="card"><div class="ibox" id="ic1"></div><h3 class="h3" style="margin-bottom:6px">一起做东西</h3><p class="muted" style="font-size:14px">每月 4 场线下活动，现场组队，把想法做成作品。不听讲座，直接动手。</p></div>
+  <div class="card"><div class="ibox" id="ic2"></div><h3 class="h3" style="margin-bottom:6px">认识同行</h3><p class="muted" style="font-size:14px">产品、开发、设计、创作者，现场组队、路演、互相投票，做完就是熟人。</p></div>
+  <div class="card"><div class="ibox" id="ic3"></div><h3 class="h3" style="margin-bottom:6px">共创和项目机会</h3><p class="muted" style="font-size:14px">愿意的成员加入花火人才库，优先收到共创和项目机会。</p></div>
+</div>
+
+<!-- 5. 作品墙 -->
+<div id="worksTitle"></div>
+<div class="wall" id="wall"></div>
+
+<!-- 6. 往期 -->
+<div id="pastTitle"></div>
+<div class="grid g2" id="past"></div>
+
+<!-- 7. 怎么加入 + 常见问题 -->
+<div id="joinTitle"></div>
+<div class="grid g2">
+  <div class="card"><h3 class="h3" style="margin-bottom:6px">从报名一场开始</h3>
+    <ul class="join">
+      <li><b>01</b><div><b style="color:var(--ink);font-family:var(--cn)">网页报名</b><p class="muted" style="font-size:13px">手机上填手机号和昵称就报上了，不用注册、不用填表。</p></div></li>
+      <li><b>02</b><div><b style="color:var(--ink);font-family:var(--cn)">到场做东西</b><p class="muted" style="font-size:13px">现场组队，1 小时用 AI 做出作品，路演互投。</p></div></li>
+      <li><b>03</b><div><b style="color:var(--ink);font-family:var(--cn)">电脑上传作品</b><p class="muted" style="font-size:13px">在场次页上传，手机上只用来报名和投票。</p></div></li>
+      <li><b>04</b><div><b style="color:var(--ink);font-family:var(--cn)">进花火大群</b><p class="muted" style="font-size:13px">来过现场的人进大群，下一场最先知道。</p></div></li>
+    </ul></div>
+  <div class="card faq"><h3 class="h3" style="margin-bottom:6px">常见问题</h3>
+    <details><summary>完全没用过 AI，能来吗？</summary><p>能。每场都有助教全程带，现场教会要用的工具，报名后还会发预习材料。</p></details>
+    <details><summary>要花钱吗？</summary><p>前 4 场免费，之后会收少量门票，每场的价格写在活动页上。</p></details>
+    <details><summary>要带什么？</summary><p>带上电脑和充电器，提前 30 分钟到场签到组队。</p></details>
+    <details><summary>手机上能上传作品吗？</summary><p>不能，作品上传只在电脑上开放。手机用来报名和现场投票，到电脑上打开活动页就能传。</p></details>
+    <details><summary>怎么进花火大群？</summary><p>来过一次现场，活动结束后统筹会拉你进大群。</p></details>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+shell('home');
+const put = (id, html) => { document.getElementById(id).outerHTML = html; };
+put('whyTitle', `<div id="whyTitle">${secTitle('在花火，你会得到')}</div>`);
+put('worksTitle', secTitle('作品墙', '<div class="acts"><a class="btn btn-ghost btn-sm" href="works.html">全部作品</a><button class="btn btn-primary btn-sm only-desktop" onclick="openUpload()">上传作品</button></div>'));
+put('pastTitle', secTitle('往期活动'));
+put('joinTitle', secTitle('怎么加入'));
+['ic1', 'ic2', 'ic3'].forEach((id, i) => document.getElementById(id).innerHTML = icon(['works', 'members', 'plus'][i]));
+
+// 社群数字（原型用示例数据）
+document.getElementById('stats').innerHTML = [[allMembers().length, '位成员'], [works().length, '个作品'], [EVENTS.filter(e => !e.demo).length, '场活动']]
+  .map(s => `<div><div class="num">${s[0]}</div><small>${s[1]}</small></div>`).join('');
+
+// 近期活动：最近一场还没结束的
+const ev = EVENTS.filter(e => !['result', 'soon'].includes(stageOf(e))).sort((a, b) => a.date.localeCompare(b.date))[0] || EVENTS.find(e => stageOf(e) === 'soon');
+const n = regCount(ev), left = Math.max(0, ev.cap - n), st = stageOf(ev);
+const top3 = ranking('bh01').slice(0, 3);
+const SLIDES = [
+  { cls: 's-paper', html: `<img class="spark-bg" src="assets/spark-light.svg" alt=""><div class="z">
+      <div class="kicker">A collective of creative builders</div>
+      <h1 class="hero-title en" style="font-size:clamp(40px,5.4vw,68px);margin-bottom:4px">Ideas spark here.</h1>
+      <h2 class="hero-title" style="font-size:clamp(24px,3vw,36px);margin-bottom:16px">想法在这里点燃</h2>
+      <p class="muted" style="max-width:480px;margin-bottom:26px">花火 Collective 是一群用 AI 做东西的人：产品、开发、设计、创作者。每月 4 场线下活动，在这里相遇、组队，把想法做成作品。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="event.html?id=${ev.id}">报名近期活动</a><a class="btn btn-ghost" href="#whyTitle">认识花火</a></div></div><div></div>` },
+  { cls: 's-ink', html: `<div class="z">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px"><span class="tag" style="background:var(--orange);color:#fff">近期活动 · ${STAGE_TAG[st]}</span><span class="tag" style="background:rgba(255,255,255,.12);color:#fff">${esc(ev.type)} · ${esc(ev.vol)}</span></div>
+      <h2 class="hero-title" style="margin-bottom:12px">${ev.title.map(esc).join(' ')}</h2>
+      <p class="muted" style="margin-bottom:18px">${esc(ev.dateText)} ${esc(ev.time)} · ${esc(ev.place.split(' · ').pop())} · ${esc(ev.price)}</p>
+      ${st === 'signup' ? `<div style="max-width:340px;margin-bottom:22px"><div class="progress" style="background:rgba(255,255,255,.15)"><i style="width:${Math.min(100, n / ev.cap * 100)}%"></i></div>
+        <p class="muted" style="font-size:13px;margin-top:6px">已有 <b style="color:#fff">${n}</b> 人报名 · 还剩 <b style="color:var(--orange)">${left}</b> 个名额</p></div>` : ''}
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${isRegistered(ev.id) ? `<a class="btn btn-light" href="event.html?id=${ev.id}">✓ ${REG_TEXT[regState(myReg(ev.id))]}</a>` : `<a class="btn btn-primary" href="event.html?id=${ev.id}">立即报名</a>`}<a class="btn btn-line" href="events.html">全部活动</a></div>
+    </div>${posterImg(ev)}` },
+  { cls: 's-orange', html: `<div class="z">
+      <div class="kicker" style="color:#fff;opacity:.8">作品墙</div>
+      <h2 class="hero-title" style="margin-bottom:12px">1 小时，<br>他们做出了这些</h2>
+      <p class="muted" style="margin-bottom:22px;max-width:380px">每一场 Build Hour，现场组队，用 AI 做出能播放的作品，路演互投。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-light" href="works.html">看全部作品</a><button class="btn btn-line only-desktop" onclick="openUpload()">上传作品</button></div>
+    </div><div class="mini">${top3.map(w => `<a href="work.html?id=${w.id}">${coverHTML(w)}</a>`).join('')}</div>` },
+  { cls: 's-white', html: `<div class="z">
+      <div class="kicker">每场 24 席</div>
+      <h2 class="hero-title" style="margin-bottom:12px">来一场，<br>做完就是熟人</h2>
+      <p class="muted" style="margin-bottom:22px;max-width:380px">一起来过同一场的人，会出现在那一场的活动页里：谁和谁一队、做出了什么，都记在同一页上。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ink" href="event.html?id=${ev.id}">看最近一场</a><a class="btn btn-ghost" href="events.html">全部活动</a></div>
+    </div><div class="faces2">${MEMBERS.slice(0, 12).map(m => `<span class="avatar" title="${esc(m.name)}">${esc(m.name.slice(0, 1))}</span>`).join('')}</div>` },
+];
+const car = document.getElementById('car');
+car.innerHTML = `<div class="track" id="track">${SLIDES.map((sl, i) => `<section class="slide ${sl.cls}" aria-label="第 ${i + 1} / ${SLIDES.length} 张">${sl.html}</section>`).join('')}</div>
+  <div class="cnav" id="cnav">${SLIDES.map((_, i) => `<button class="dot2" aria-label="第 ${i + 1} 张" onclick="go(${i})"><i></i></button>`).join('')}</div>
+  <div class="carrows"><button aria-label="上一张" onclick="go(ci - 1)">‹</button><button aria-label="下一张" onclick="go(ci + 1)">›</button></div>`;
+const track = document.getElementById('track');
+let ci = 0, ct;
+// 轮播：6 秒自动切，鼠标悬停 / 手指拖动时暂停；可滑动、可点圆点、可按左右键
+function go(i) { ci = (i + SLIDES.length) % SLIDES.length; track.scrollTo({ left: ci * track.clientWidth }); mark(); restart(); }
+function mark() {
+  document.querySelectorAll('#cnav .dot2').forEach((d, j) => { d.classList.remove('on'); if (j === ci) { void d.offsetWidth; d.classList.add('on'); } });
+  document.getElementById('cnav').style.color = ['var(--ink)', '#fff', '#fff', 'var(--ink)'][ci];
+}
+function restart() { clearTimeout(ct); if (!car.classList.contains('paused')) ct = setTimeout(() => go(ci + 1), 6000); }
+track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== ci) { ci = i; mark(); restart(); } }, { passive: true });
+car.addEventListener('mouseenter', () => { car.classList.add('paused'); clearTimeout(ct); });
+car.addEventListener('mouseleave', () => { car.classList.remove('paused'); restart(); });
+car.addEventListener('touchstart', () => { car.classList.add('paused'); clearTimeout(ct); }, { passive: true });
+car.addEventListener('touchend', () => { car.classList.remove('paused'); restart(); });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(ci + 1); if (e.key === 'ArrowLeft') go(ci - 1); });
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) car.classList.add('paused');
+mark(); restart();
+
+const WALL = [...works()].filter(w => w.status === 'approved').sort((a, b) => votesOf(b) - votesOf(a)).slice(0, 5);
+document.getElementById('wall').innerHTML = WALL.map((w, i) => workCard(w, { big: i === 0 })).join('');
+document.getElementById('past').innerHTML = EVENTS.filter(e => e.status === 'done').map(e => `
+  <a class="card" href="event.html?id=${e.id}" style="display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center">${posterImg(e, 'poster sm-poster')}<div>
+    <div style="display:flex;gap:6px;margin-bottom:12px"><span class="tag hot">${esc(e.vol)}</span><span class="tag">已结束</span></div>
+    <h3 class="h2" style="font-size:20px;margin-bottom:4px">${e.title.map(esc).join(' · ')}</h3>
+    <p class="muted" style="font-size:13px">${esc(e.dateText)} · ${esc(e.short)}</p></div></a>`).join('') + `
+  <div class="card soft" style="display:flex;flex-direction:column;justify-content:center">
+    <h3 class="h3">每月 4 场活动</h3>
+    <p class="muted" style="margin-top:4px;font-size:13px">现在主要办 Build Hour（1 小时 AI 黑客松），下一场的题目由大家投票决定。</p></div>`;
+</script>
+</body></html>

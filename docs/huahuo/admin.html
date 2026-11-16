@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>统筹后台 · 花火 Collective</title>
+<link rel="icon" href="assets/spark.svg"><link rel="stylesheet" href="assets/style.css">
+<style>
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .who { flex: 1; min-width: 200px; }
+  .stbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head><body>
+<div class="page-head"><h1 class="h1">统筹后台</h1><p>原型演示：切换活动阶段、确认报名名单、审核作品、开现场大屏。上线后只有统筹账号能进。</p></div>
+<div class="pills" id="evs" style="margin-bottom:8px"></div>
+<div id="body"></div>
+<script src="assets/app.js"></script>
+<script>
+shell('admin');
+let cur = qs('id') || 'bh01';
+const setRegs = (fn) => { DB.set('regs', regs().map(r => r.eventId === cur ? fn(r) : r)); render(); };
+function setStage(k) { const s = DB.get('stage', {}); if (k) s[cur] = k; else delete s[cur]; DB.set('stage', s); render(); toast(k ? `已切到「${STAGES.find(x => x[0] === k)[1]}」` : '已恢复按时间自动切换'); }
+function review(phone, status) { setRegs(r => r.phone === phone ? { ...r, status, waitlist: status === 'approved' ? false : r.waitlist } : r); }
+function reviewWork(id, status) { DB.set('works', DB.get('works', []).map(w => w.id === id ? { ...w, status } : w)); render(); }
+// 模拟现场投票：给已上墙作品随机加票，方便看大屏和排行
+function simVotes() { const s = DB.get('simvotes', {}); ranking(cur).forEach(w => s[w.id] = (s[w.id] || 0) + Math.floor(Math.random() * 4)); DB.set('simvotes', s); render(); toast('已模拟一轮投票'); }
+function resetDemo() { if (!confirm('清空这个浏览器里的演示数据（报名、作品、投票、阶段）？账号保留。')) return; ['regs', 'works', 'votes', 'simvotes', 'stage'].forEach(k => localStorage.removeItem('hh_' + k)); render(); toast('已清空'); }
+
+function render() {
+  const E = evById(cur); const st = stageOf(E);
+  document.getElementById('evs').innerHTML = EVENTS.filter(e => e.stageAt).map(e => `<button class="pill ${cur === e.id ? 'on' : ''}" onclick="cur='${e.id}';render()">${esc(e.vol)} · ${esc(e.kw)}</button>`).join('');
+  const R = regs().filter(r => r.eventId === cur);
+  const W = DB.get('works', []).filter(w => w.eventId === cur);
+  const cnt = (s) => R.filter(r => regState(r) === s).length;
+  const manual = DB.get('stage', {})[cur];
+  document.getElementById('body').innerHTML =
+    secTitle('活动阶段', `<a class="btn btn-ghost btn-sm" href="event.html?id=${cur}" target="_blank">看活动页</a>`) + `<div class="card">
+      <div class="stagebar" style="margin-bottom:20px">${STAGES.map(([k, t], i) => `<div class="st ${i < stageIdx(E) ? 'done' : i === stageIdx(E) ? 'on' : ''}"><b>${t}</b><small>${esc(E.stageText[k])}</small></div>`).join('')}</div>
+      <div class="stbtns">${STAGES.map(([k, t]) => `<button class="pill ${manual === k ? 'on' : ''}" onclick="setStage('${k}')">${t}</button>`).join('')}
+        <button class="pill ${manual ? '' : 'on'}" onclick="setStage('')">按时间自动</button></div>
+      <p class="muted" style="font-size:13px;margin-top:12px">现在是「${STAGE_TAG[st]}」。到点会自动切换；现场节奏有变时在这里手动切，活动页和大屏同步变化。</p></div>`
+  + secTitle(`报名名单 · ${R.length} 人`, R.some(r => regState(r) === 'pending') ? `<button class="btn btn-primary btn-sm" onclick="setRegs(r => regState(r) === 'pending' ? { ...r, status: 'approved' } : r)">全部通过</button>` : '') + `<div class="card">
+      <p class="muted" style="font-size:13px">待确认 ${cnt('pending')} · 已确认 ${cnt('approved')} · 候补 ${cnt('waitlist')} · 未通过 ${cnt('rejected')}　（页面上的 ${E.seeded} 人是示例数字，不在这张表里）</p>
+      ${R.length ? R.map(r => { const s = regState(r), u = DB.get('users', {})[r.phone] || {};
+        return `<div class="row"><span class="avatar">${esc((u.name || r.name || '新').slice(0, 1))}</span>
+          <div class="who"><b>${esc(u.name || r.name || '未填昵称')}</b> <span class="muted" style="font-size:13px">${maskPhone(r.phone)}</span>
+            <div class="muted" style="font-size:12px">${esc([u.job, u.city].filter(Boolean).join(' · ') || '还没填资料')} · ${new Date(r.at).toLocaleString('zh-CN', { hour12: false })}</div></div>
+          <span class="tag ${s === 'approved' ? 'hot' : s === 'pending' ? 'warn' : ''}">${REG_TEXT[s]}</span>
+          ${s === 'approved' ? `<button class="btn btn-ghost btn-sm" onclick="review('${r.phone}','rejected')">取消</button>` : ''}
+          ${s === 'pending' ? `<button class="btn btn-primary btn-sm" onclick="review('${r.phone}','approved')">${s === 'waitlist' ? '转正' : '通过'}</button>` : ''}
+          ${s !== 'rejected' ? `<button class="btn btn-ghost btn-sm" onclick="review('${r.phone}','rejected')">不通过</button>` : ''}</div>`; }).join('')
+        : '<p class="muted" style="padding:14px 0">还没有人报名。去活动页报一个试试。</p>'}</div>`
+  + secTitle(`作品审核 · ${W.filter(w => w.status === 'pending').length} 个待审`) + `<div class="card">
+      ${W.length ? W.map(w => `<div class="row"><div class="who"><b>${esc(w.title)}</b> <span class="muted" style="font-size:13px">${esc(w.team)} · ${esc(w.author)}</span>
+          <div class="muted" style="font-size:13px">${esc(w.desc)}${w.link ? ` · <a class="orange" href="${esc(w.link)}" target="_blank" rel="noopener">看链接</a>` : ''}</div></div>
+          <span class="tag ${w.status === 'approved' ? 'hot' : w.status === 'pending' ? 'warn' : ''}">${{ pending: '待审核', approved: '已上墙', rejected: '已退回' }[w.status]}</span>
+          ${w.status !== 'approved' ? `<button class="btn btn-primary btn-sm" onclick="reviewWork('${w.id}','approved')">通过上墙</button>` : ''}
+          ${w.status !== 'rejected' ? `<button class="btn btn-ghost btn-sm" onclick="reviewWork('${w.id}','rejected')">退回</button>` : ''}</div>`).join('')
+        : '<p class="muted" style="padding:14px 0">还没有用户上传的作品（6 个示例作品默认已上墙）。</p>'}
+      <p class="muted" style="font-size:12px;margin-top:8px">审核看三点：是不是本场作品、链接能不能打开、内容有没有违规。</p></div>`
+  + secTitle('现场') + `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <a class="btn btn-primary" href="screen.html?id=${cur}" target="_blank">打开现场大屏</a>
+      <button class="btn btn-ghost" onclick="simVotes()" ${st === 'vote' ? '' : 'disabled title="切到「现场投票」阶段才能用"'}>模拟一轮投票</button>
+      <button class="btn btn-ghost" onclick="resetDemo()">清空演示数据</button>
+      <p class="muted" style="font-size:13px;flex-basis:100%">大屏投到现场屏幕上：报名期显示报名码，投票期显示投票码和实时排行，公布结果后显示前三名。</p></div>`;
+}
+render();
+</script>
+</body></html>
