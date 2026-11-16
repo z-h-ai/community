@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import type { PropsWithChildren } from "react";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "cropperjs/dist/cropper.css";
 import { config } from "@community/config";
 import { cn } from "@community/lib-shared/utils";
 import { VersionLogger } from "@community/ui/version-logger";
+
+const manrope = localFont({
+	src: "../fonts/Manrope.ttf",
+	display: "swap",
+	variable: "--font-manrope",
+});
 
 const inter = Inter({
 	subsets: ["latin"],
@@ -46,6 +53,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
 			lang="zh"
 			suppressHydrationWarning
 			className={cn(
+				manrope.variable,
 				inter.variable,
 				spaceGrotesk.variable,
 				jetBrainsMono.variable,

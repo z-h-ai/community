@@ -206,3 +206,142 @@
 	-ms-overflow-style: none;
 	scrollbar-width: none;
 }
+
+/*
+ * Huahuo design language tokens (hh- namespace).
+ * Authority: docs/huahuo/style.css (SHA-256-bound snapshot, revision huahuo-2026-11-16-r1).
+ * Scope: new huahuo-migrated UI only — legacy pages keep the tokens above (D-002 incremental migration).
+ * Machine contract: .agents/skills/community-design-system/references/design-system.json
+ */
+:root {
+	--hh-ink: #141413;
+	--hh-ink-2: #2a2926;
+	--hh-paper: #f0eee6;
+	--hh-orange: #d97757;
+	--hh-orange-d: #b95e40;
+	--hh-orange-soft: #fbefe9;
+	--hh-bg: #fafaf8;
+	--hh-surface: #ffffff;
+	--hh-fill: #f4f3ef;
+	--hh-muted: #71706b;
+	--hh-line: rgba(20, 20, 19, 0.08);
+	--hh-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--hh-shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 0 0 1px rgba(20, 20, 19, 0.05);
+	--hh-shadow-lg: 0 12px 40px rgba(20, 20, 19, 0.07), 0 0 0 1px rgba(20, 20, 19, 0.05);
+	--hh-shadow-primary: 0 6px 16px rgba(217, 119, 87, 0.28);
+}
+
+@theme {
+	/* colors */
+	--color-hh-ink: var(--hh-ink);
+	--color-hh-ink-2: var(--hh-ink-2);
+	--color-hh-paper: var(--hh-paper);
+	--color-hh-orange: var(--hh-orange);
+	--color-hh-orange-d: var(--hh-orange-d);
+	--color-hh-orange-soft: var(--hh-orange-soft);
+	--color-hh-bg: var(--hh-bg);
+	--color-hh-surface: var(--hh-surface);
+	--color-hh-fill: var(--hh-fill);
+	--color-hh-muted: var(--hh-muted);
+	--color-hh-line: var(--hh-line);
+
+	/* radius ladder (999/28/24/20/16/14/12/8) */
+	--radius-hh-pill: 999px;
+	--radius-hh-hero: 28px;
+	--radius-hh-card: 24px;
+	--radius-hh-work: 20px;
+	--radius-hh-input: 16px;
+	--radius-hh-field: 14px;
+	--radius-hh-icon: 12px;
+	--radius-hh-sm: 8px;
+
+	/* typography: Manrope for display/latin+numbers, PingFang SC stack for body */
+	--font-hh-display: var(--font-manrope), "PingFang SC", "Noto Sans SC",
+		"Microsoft YaHei", sans-serif;
+	--font-hh-cn: "PingFang SC", "Noto Sans SC", "Source Han Sans SC",
+		"Microsoft YaHei", sans-serif;
+	--text-hh-body: 15px;
+	--text-hh-body--line-height: 1.6;
+	--text-hh-h1: 30px;
+	--text-hh-h1--line-height: 1.2;
+	--text-hh-h1--letter-spacing: -0.01em;
+	--text-hh-h2: 22px;
+	--text-hh-h2--line-height: 1.3;
+	--text-hh-h3: 20px;
+	--text-hh-h3--line-height: 1.4;
+	--text-hh-h3--letter-spacing: -0.01em;
+	--text-hh-num: 30px;
+	--text-hh-num--line-height: 1.1;
+	--text-hh-kicker: 12px;
+	--text-hh-kicker--line-height: 1.4;
+	--text-hh-kicker--letter-spacing: 0.14em;
+	--tracking-hh-hero: -0.02em;
+	--tracking-hh-tight: -0.01em;
+	--tracking-hh-kicker: 0.14em;
+
+	/* shadows */
+	--shadow-hh: var(--hh-shadow);
+	--shadow-hh-lg: var(--hh-shadow-lg);
+	--shadow-hh-primary: var(--hh-shadow-primary);
+
+	/* motion */
+	--ease-hh: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--animate-hh-fade-up: hh-fade-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	--animate-hh-pop: hh-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+	--animate-hh-pulse: hh-pulse 1.6s ease-out infinite;
+	--animate-hh-shimmer: hh-shimmer 1.8s linear infinite;
+	--animate-hh-prog: hh-prog 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+	@keyframes hh-fade-up {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+	@keyframes hh-pop {
+		40% {
+			transform: scale(1.18);
+		}
+	}
+	@keyframes hh-pulse {
+		70% {
+			box-shadow: 0 0 0 10px rgba(217, 119, 87, 0);
+		}
+		100% {
+			box-shadow: 0 0 0 0 rgba(217, 119, 87, 0);
+		}
+	}
+	@keyframes hh-shimmer {
+		to {
+			background-position: -300% 0;
+		}
+	}
+	@keyframes hh-prog {
+		to {
+			width: 100%;
+		}
+	}
+}
+
+/* huahuo base layer: warm paper background + 15px body */
+@layer base {
+	.hh-root {
+		background-color: var(--hh-bg);
+		color: var(--hh-ink);
+		font-family: var(--font-hh-cn);
+		font-size: 15px;
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+	}
+}
+
+/* huahuo kicker: 12px/700 uppercase latin with .14em tracking in brand orange */
+@utility hh-kicker {
+	font-family: var(--font-hh-display);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--hh-orange);
+	margin-bottom: 8px;
+}
