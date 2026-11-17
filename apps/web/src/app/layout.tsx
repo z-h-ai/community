@@ -1,23 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import type { PropsWithChildren } from "react";
-import { JetBrains_Mono, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "cropperjs/dist/cropper.css";
 import { config } from "@community/config";
 import { cn } from "@community/lib-shared/utils";
 import { VersionLogger } from "@community/ui/version-logger";
 
-// 花火设计语言：Manrope 可变字重（200–800）承担西文/数字/标题，中文走 PingFang/Noto 系统栈
-const manrope = Manrope({
-	subsets: ["latin"],
+// 花火设计语言：自托管 Manrope 可变字体（200–800，同 huahuo-site/assets/Manrope.ttf），
+// 中文走 PingFang/Noto 系统栈；避免构建期依赖 Google Fonts
+const manrope = localFont({
+	src: "../fonts/Manrope.ttf",
 	display: "swap",
 	variable: "--font-manrope",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
@@ -40,11 +35,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
 		<html
 			lang="zh"
 			suppressHydrationWarning
-			className={cn(
-				manrope.variable,
-				jetBrainsMono.variable,
-				"antialiased font-sans",
-			)}
+			className={cn(manrope.variable, "antialiased font-sans")}
 		>
 			<body
 				className={cn("min-h-screen bg-background text-foreground")}

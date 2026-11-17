@@ -44,8 +44,8 @@
 	--font-brand:
 		var(--font-manrope), "PingFang SC", "Noto Sans SC", "Source Han Sans CN",
 		"Microsoft YaHei", sans-serif;
-	--font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular,
-		Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+		"Liberation Mono", "Courier New", monospace;
 
 	--text-2xs: 0.625rem;
 
