@@ -639,13 +639,14 @@ export function HeroCarousel({
 				})}
 			</div>
 
-			{/* 箭头（40×40 圆、白 90% 底） */}
-			<div className="absolute top-1/2 right-4 hidden -translate-y-1/2 items-center gap-2 lg:flex">
+			{/* 箭头（值表 §10.8 `.carrows`：右下定位 lg right 24 / bottom 18、40×40 圆白 90% 底；
+				移动 36×36、right 14 / bottom 14 可见 —— reference style.css:372） */}
+			<div className="absolute right-3.5 bottom-3.5 z-[3] flex items-center gap-2 lg:right-6 lg:bottom-[18px]">
 				<button
 					type="button"
 					aria-label={copy.slideLabels.prev}
 					onClick={() => go(index - 1)}
-					className="flex size-10 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
+					className="flex size-9 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40 lg:size-10"
 				>
 					<ChevronLeftIcon className="size-4" />
 				</button>
@@ -653,7 +654,7 @@ export function HeroCarousel({
 					type="button"
 					aria-label={copy.slideLabels.next}
 					onClick={() => go(index + 1)}
-					className="flex size-10 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
+					className="flex size-9 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40 lg:size-10"
 				>
 					<ChevronRightIcon className="size-4" />
 				</button>
