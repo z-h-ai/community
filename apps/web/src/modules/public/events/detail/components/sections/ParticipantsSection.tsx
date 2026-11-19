@@ -5,10 +5,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
 import { Search, Users } from "lucide-react";
+
+import { cn } from "@community/lib-shared/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { HH_TAG, HH_TAG_HOT } from "../../hh-style";
 import { SectionCard } from "../common/SectionCard";
 import type { EventData } from "../types";
 
@@ -99,13 +102,13 @@ export function ParticipantsSection({
 	return (
 		<SectionCard id="participants" title={`已报名 (${totalCount})`}>
 			{!currentUserId ? (
-				<div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-6 py-10 text-center text-slate-500">
-					<div className="rounded-full bg-white p-3 shadow-sm">
-						<Users className="h-6 w-6 text-blue-500/40" />
+				<div className="flex flex-col items-center justify-center gap-3 rounded-[24px] border border-dashed border-hh-line bg-hh-fill px-6 py-10 text-center text-hh-muted">
+					<div className="rounded-full bg-hh-surface p-3 shadow-sm">
+						<Users className="h-6 w-6 text-hh-muted/40" />
 					</div>
 					<div className="space-y-1">
 						<p className="text-sm font-medium">登录后查看报名者</p>
-						<p className="text-xs text-slate-400">
+						<p className="text-xs text-hh-muted">
 							报名者的详细信息仅对登录用户开放
 						</p>
 					</div>
@@ -117,7 +120,7 @@ export function ParticipantsSection({
 				<div className="space-y-4">
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div className="relative w-full sm:max-w-xs">
-							<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+							<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hh-muted" />
 							<Input
 								placeholder="搜索成员姓名、角色、当前在做、简介等..."
 								value={searchTerm}
@@ -128,7 +131,7 @@ export function ParticipantsSection({
 							/>
 						</div>
 						{searchTerm ? (
-							<p className="text-xs text-slate-500">
+							<p className="text-xs text-hh-muted">
 								找到 {filteredParticipants.length} 位成员
 							</p>
 						) : null}
@@ -136,7 +139,7 @@ export function ParticipantsSection({
 
 					{filteredParticipants.length > 0 ? (
 						<div className="space-y-3">
-							<div className="overflow-hidden rounded-xl border border-hh-line bg-white">
+							<div className="overflow-hidden rounded-[16px] border border-hh-line bg-hh-surface">
 								{pagedParticipants.map((reg) => {
 									const displayName =
 										reg.user.name ||
@@ -164,7 +167,7 @@ export function ParticipantsSection({
 											href={`/u/${reg.user.username || reg.user.id}?returnTo=${pathname}`}
 											className="flex items-start gap-3 border-b border-hh-line px-4 py-3 last:border-b-0 transition-colors hover:bg-hh-fill"
 										>
-											<Avatar className="h-10 w-10 border border-white shadow-sm">
+											<Avatar className="h-10 w-10 border border-hh-line shadow-sm">
 												<AvatarImage
 													src={
 														reg.user.image ||
@@ -181,7 +184,7 @@ export function ParticipantsSection({
 											</Avatar>
 											<div className="min-w-0 flex-1">
 												<p
-													className="truncate text-sm font-medium text-slate-900"
+													className="truncate text-sm font-medium text-hh-ink"
 													title={displayName}
 												>
 													{displayName}
@@ -193,10 +196,15 @@ export function ParticipantsSection({
 															currentWorkOnText) && (
 															<div className="flex flex-wrap items-center gap-2 text-xs">
 																{roleText && (
-																	<span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-50 text-slate-600 border border-slate-200 rounded-full">
+																	<span
+																		className={cn(
+																			HH_TAG,
+																			"cursor-default",
+																		)}
+																	>
 																		<span
 																			aria-hidden="true"
-																			className="h-1.5 w-1.5 rounded-full bg-blue-400"
+																			className="h-1.5 w-1.5 rounded-full bg-hh-orange"
 																		/>
 																		{
 																			roleText
@@ -204,10 +212,15 @@ export function ParticipantsSection({
 																	</span>
 																)}
 																{lifeStatusText && (
-																	<span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+																	<span
+																		className={cn(
+																			HH_TAG_HOT,
+																			"cursor-default",
+																		)}
+																	>
 																		<span
 																			aria-hidden="true"
-																			className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+																			className="h-1.5 w-1.5 rounded-full bg-hh-orange-d"
 																		/>
 																		{
 																			lifeStatusText
@@ -215,10 +228,15 @@ export function ParticipantsSection({
 																	</span>
 																)}
 																{currentWorkOnText && (
-																	<span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full max-w-[240px]">
+																	<span
+																		className={cn(
+																			HH_TAG,
+																			"max-w-[240px] cursor-default",
+																		)}
+																	>
 																		<span
 																			aria-hidden="true"
-																			className="h-1.5 w-1.5 rounded-full bg-indigo-500"
+																			className="h-1.5 w-1.5 rounded-full bg-hh-muted"
 																		/>
 																		<span className="truncate">
 																			{
@@ -230,15 +248,15 @@ export function ParticipantsSection({
 															</div>
 														)}
 														{bioText && (
-															<p className="text-xs text-slate-500 line-clamp-2">
-																<span className="text-slate-600">
+															<p className="text-xs text-hh-muted line-clamp-2">
+																<span className="text-hh-muted">
 																	{bioText}
 																</span>
 															</p>
 														)}
 													</div>
 												) : (
-													<p className="text-xs text-slate-500">
+													<p className="text-xs text-hh-muted">
 														参赛者
 													</p>
 												)}
@@ -248,7 +266,7 @@ export function ParticipantsSection({
 								})}
 							</div>
 							{totalPages > 1 && (
-								<div className="flex flex-col gap-2 rounded-xl border border-hh-line bg-white/80 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+								<div className="flex flex-col gap-2 rounded-[16px] border border-hh-line bg-hh-surface px-4 py-3 text-xs text-hh-muted sm:flex-row sm:items-center sm:justify-between">
 									<span>
 										第 {currentPage} 页，共 {totalPages} 页
 									</span>
@@ -287,24 +305,24 @@ export function ParticipantsSection({
 							)}
 						</div>
 					) : (
-						<div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-6 py-10 text-center text-slate-500">
-							<div className="rounded-full bg-white p-3 shadow-sm">
-								<Users className="h-6 w-6 text-blue-500/40" />
+						<div className="flex flex-col items-center justify-center gap-2 rounded-[24px] border border-dashed border-hh-line bg-hh-fill px-6 py-10 text-center text-hh-muted">
+							<div className="rounded-full bg-hh-surface p-3 shadow-sm">
+								<Users className="h-6 w-6 text-hh-muted/40" />
 							</div>
 							<p className="text-sm font-medium">暂无匹配成员</p>
-							<p className="text-xs text-slate-400">
+							<p className="text-xs text-hh-muted">
 								试试换个关键词搜索
 							</p>
 						</div>
 					)}
 				</div>
 			) : (
-				<div className="flex flex-col items-center justify-center py-12 text-slate-500 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
-					<div className="p-4 bg-white rounded-full shadow-sm mb-4">
-						<Users className="h-8 w-8 text-blue-500/40" />
+				<div className="flex flex-col items-center justify-center rounded-[24px] border border-dashed border-hh-line bg-hh-fill py-12 text-hh-muted">
+					<div className="mb-4 rounded-full bg-hh-surface p-4 shadow-sm">
+						<Users className="h-8 w-8 text-hh-muted/40" />
 					</div>
-					<p className="text-sm font-medium mb-1">暂无公开报名者</p>
-					<p className="text-xs text-slate-400 max-w-xs text-center px-4">
+					<p className="mb-1 text-sm font-medium">暂无公开报名者</p>
+					<p className="max-w-xs px-4 text-center text-xs text-hh-muted">
 						快来成为第一位报名者，开启精彩旅程！
 					</p>
 				</div>
