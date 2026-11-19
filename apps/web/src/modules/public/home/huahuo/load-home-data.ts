@@ -75,6 +75,8 @@ export interface HomeWall {
 	eventId: string;
 	eventTitle: string;
 	eventHref: string;
+	/** 场次短标（活动类型中文名，GAP-09 tag.ink / GAP-18 mini 封面 label 共用） */
+	eventLabel: string | null;
 	items: HomeWorkItem[];
 	showVotes: boolean;
 }
@@ -205,6 +207,7 @@ function loadFromDemo(
 			eventId: wallEvent.id,
 			eventTitle: wallEvent.title,
 			eventHref: eventHref(wallEvent.id, wallEvent.shortId),
+			eventLabel: typeLabel(wallEvent.type),
 			items,
 			showVotes: list.canShowVotes,
 		};
@@ -446,6 +449,7 @@ async function loadFromReal(
 					eventId: wall.event.id,
 					eventTitle: wall.event.title,
 					eventHref: eventHref(wall.event.id, wall.event.shortId),
+					eventLabel: typeLabel(wall.event.type),
 					items: wall.items,
 					showVotes:
 						wall.event.type === "HACKATHON"

@@ -599,7 +599,7 @@ export function HeroCarousel({
 								<CoverTile
 									src={item.coverImage}
 									alt={item.title}
-									label=""
+									label={wall.eventLabel ?? ""}
 									sub={item.title}
 									tintIndex={itemIndex}
 									className="aspect-[3/4] w-full shadow-[var(--hh-shadow-poster-mini)]"
