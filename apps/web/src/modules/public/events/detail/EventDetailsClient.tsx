@@ -40,8 +40,10 @@ import { Hero } from "./components/Hero";
 import { OrganizationCard } from "./components/OrganizationCard";
 import { OrganizerCard } from "./components/OrganizerCard";
 import { EvHead } from "./components/common/EvHead";
+import { LiveBanner } from "./components/common/LiveBanner";
 import { MobileCTA } from "./components/common/MobileCTA";
 import { SectionCard } from "./components/common/SectionCard";
+import { StageBar } from "./components/common/StageBar";
 import { AlbumSection } from "./components/sections/AlbumSection";
 import { AwardsSection } from "./components/sections/AwardsSection";
 import { HostsSection } from "./components/sections/HostsSection";
@@ -349,6 +351,8 @@ export function EventDetailsClient({
 						locale={locale}
 						participantCount={participantCount}
 					/>
+					<LiveBanner event={event} locale={locale} />
+					<StageBar event={event} />
 				</div>
 
 				<div className="relative mt-4 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-12 lg:gap-8">
