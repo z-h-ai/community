@@ -790,6 +790,12 @@ export function EventDetailsClient({
 				isEventAdmin={event.isEventAdmin}
 				submissionsEnabled={showWorks}
 				registerLabel={registerLabelDisplay}
+				metaLabel={
+					remainingSeats !== null
+						? `${mobileDateLabel} · 剩 ${remainingSeats} 席`
+						: mobileDateLabel
+				}
+				eventTitle={event.title}
 				onRegister={() =>
 					handleRegister(() => setShowRegistrationForm(true))
 				}
