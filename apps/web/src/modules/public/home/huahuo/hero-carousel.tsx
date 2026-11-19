@@ -212,6 +212,14 @@ interface SlideSpec {
 	content: React.ReactNode;
 }
 
+/** 指示器随帧 tone 切色（reference index.html:119 `['var(--ink)','#fff','#fff','var(--ink)']`） */
+const CNAV_COLOR: Record<SlideSpec["tone"], string> = {
+	paper: "var(--hh-ink)",
+	ink: "#ffffff",
+	orange: "#ffffff",
+	white: "var(--hh-ink)",
+};
+
 export function HeroCarousel({
 	recentEvents,
 	wall,
@@ -542,6 +550,9 @@ export function HeroCarousel({
 		white: "bg-hh-surface",
 	} as const;
 
+	/** 指示器当前帧颜色（槽固定 --hh-track-cnav，填充 currentColor） */
+	const cnavColor = CNAV_COLOR[slides[index]?.tone ?? "paper"];
+
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 		if (event.key === "ArrowLeft") {
 			event.preventDefault();
@@ -586,25 +597,46 @@ export function HeroCarousel({
 				))}
 			</div>
 
-			{/* 指示器（.dot2 22×4px） */}
-			<div className="absolute bottom-[26px] left-[22px] flex items-center gap-1.5 lg:bottom-6 lg:left-12">
-				{slides.map((slide, slideIndex) => (
-					<button
-						key={slide.key}
-						type="button"
-						aria-label={slideLabel(copy.slideLabels.goTo, {
-							n: slideIndex + 1,
-						})}
-						aria-current={slideIndex === index}
-						onClick={() => go(slideIndex)}
-						className={cn(
-							"h-1 w-[22px] rounded-[4px] outline-none transition-colors duration-200 ease-hh focus-visible:ring-[3px] focus-visible:ring-hh-primary/40",
-							slideIndex === index
-								? "bg-hh-white"
-								: "bg-hh-white/35 hover:bg-hh-white/60",
-						)}
-					/>
-				))}
+			{/* 指示器（值表 §10.8 `.cnav .dot2`：22×4px 圆角槽 + 内部 i 用 `prog 6s linear`
+				从 0 宽涨满；暂停/reduced-motion 时 animation-play-state paused；
+				指示器颜色随帧 tone 切 ink/#fff —— reference index.html:119 mark()） */}
+			<div
+				className="absolute bottom-[26px] left-[22px] z-[3] flex items-center gap-2 lg:bottom-6 lg:left-12"
+				style={{ color: cnavColor }}
+			>
+				{slides.map((slide, slideIndex) => {
+					const active = slideIndex === index;
+					return (
+						<button
+							key={slide.key}
+							type="button"
+							aria-label={slideLabel(copy.slideLabels.goTo, {
+								n: slideIndex + 1,
+							})}
+							aria-current={active}
+							onClick={() => go(slideIndex)}
+							className="relative h-1 w-[22px] overflow-hidden rounded-[4px] outline-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
+							style={{ background: "var(--hh-track-cnav)" }}
+						>
+							<i
+								/* key 随当前帧重挂 → 动画重置（reference `void offsetWidth` 重排技巧） */
+								key={active ? `prog-${index}` : "idle"}
+								className="absolute inset-y-0 left-0 block w-0 rounded-[4px] bg-current"
+								style={
+									active
+										? {
+												animation:
+													"prog 6s linear forwards",
+												animationPlayState: autoplay
+													? "running"
+													: "paused",
+											}
+										: undefined
+								}
+							/>
+						</button>
+					);
+				})}
 			</div>
 
 			{/* 箭头（40×40 圆、白 90% 底） */}
