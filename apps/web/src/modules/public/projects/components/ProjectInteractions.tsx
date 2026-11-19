@@ -104,19 +104,15 @@ export function ProjectInteractions({
 						: "rounded-full p-1 text-hh-muted hover:bg-hh-fill"
 				}`}
 			>
-				{/* GAP-14：点赞 pop 弹跳（globals.css @keyframes pop；key 换值重放） */}
+				{/* GAP-14：点赞 pop 弹跳（animate-pop utility ← @theme --animate-pop，
+					MAJOR 返工后产物才有该 keyframes；key 换值重放） */}
 				<HeartIcon
 					key={`${isLiked}-${likeCount}`}
 					className={`h-4 w-4 ${
 						isLiked
-							? "fill-hh-primary text-hh-primary"
+							? "fill-hh-primary text-hh-primary animate-pop"
 							: "text-hh-muted"
 					}`}
-					style={
-						isLiked
-							? { animation: "pop 450ms var(--hh-ease)" }
-							: undefined
-					}
 				/>
 				{variant === "default" && (
 					<span className="text-xs text-hh-muted">{likeCount}</span>

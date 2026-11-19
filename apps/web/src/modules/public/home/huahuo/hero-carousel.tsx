@@ -757,18 +757,17 @@ export function HeroCarousel({
 							style={{ background: "var(--hh-track-cnav)" }}
 						>
 							<i
-								/* key 随当前帧重挂 → 动画重置（reference `void offsetWidth` 重排技巧） */
+								/* key 随当前帧重挂 → 动画重置（reference `void offsetWidth` 重排技巧）。
+								 * MAJOR 返工：进度动画改 animate-prog utility（@theme --animate-prog），
+								 * 仅暂停态用内联 animation-play-state 覆写。 */
 								key={active ? `prog-${index}` : "idle"}
-								className="absolute inset-y-0 left-0 block w-0 rounded-[4px] bg-current"
+								className={cn(
+									"absolute inset-y-0 left-0 block w-0 rounded-[4px] bg-current",
+									active && "animate-prog",
+								)}
 								style={
-									active
-										? {
-												animation:
-													"prog 6s linear forwards",
-												animationPlayState: autoplay
-													? "running"
-													: "paused",
-											}
+									active && !autoplay
+										? { animationPlayState: "paused" }
 										: undefined
 								}
 							/>
