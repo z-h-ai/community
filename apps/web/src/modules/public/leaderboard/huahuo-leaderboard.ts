@@ -17,7 +17,7 @@ import { cn } from "@community/lib-shared/utils";
  * 本文件不带 "use client"：RSC page 与 client 组件均可安全 import。
  */
 
-/** 值表 §1.1 画布：页面底 #FAFAF8（(main) 壳 body 走旧 --bg-main #FAFAF9，页内自挂） */
+/** 值表 §1.1 画布：页面底 #FAFAF8（(main) 壳 --bg-main 已随 SHELL BASE-V1 对齐 #FAFAF8，页内自挂） */
 export const HH_PAGE_CANVAS =
 	"min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]";
 
