@@ -246,9 +246,8 @@ interface LeaderboardRowProps {
 
 function LeaderboardRow({ ranking, showPeriodCp }: LeaderboardRowProps) {
 	const { rank, user, cpValue, periodCp } = ranking;
-	const profileUrl = user.username
-		? `/u/${user.username}`
-		: `/users/${user.id}`;
+	// username 缺失时回退 /u/{id}（/u/[username] 页支持 id 解析），不能拼不存在的 /users/{id}
+	const profileUrl = `/u/${user.username || user.id}`;
 
 	// 排名徽章 = 值表 §10.5 `.rank`/§10.7 `.podium` 四档（HH_RANK_CLASS，对齐 B15 先例）：
 	// 1 主橙 / 2 橙浅 / 3 fill+ink / 其余 fill+muted；原 gold/silver/orange 渐变徽章退出（零渐变零靛蓝）

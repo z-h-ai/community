@@ -337,7 +337,7 @@ export function MyTasks() {
 				<p className={cn(HH_MUTED_TEXT, "mb-6")}>
 					{t("tasks.myTasks.loginRequired")}
 				</p>
-				<Link href="/auth/signin" className={HH_BTN_PRIMARY}>
+				<Link href="/auth/login" className={HH_BTN_PRIMARY}>
 					{t("tasks.myTasks.loginNow")}
 				</Link>
 			</div>

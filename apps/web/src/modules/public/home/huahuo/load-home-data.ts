@@ -171,7 +171,10 @@ function loadFromDemo(
 			.slice(0, WALL_SIZE)
 			.map((submission) => ({
 				id: submission.id,
-				href: submissionHref(submission.eventId, submission.id),
+				href: submissionHref(
+					wallEvent.shortId || submission.eventId,
+					submission.id,
+				),
 				title: submission.name,
 				tagline: submission.tagline,
 				coverImage: submission.coverImage,
@@ -198,7 +201,10 @@ function loadFromDemo(
 		if (first) {
 			featuredSubmission = {
 				id: first.id,
-				href: submissionHref(first.eventId, first.id),
+				href: submissionHref(
+					wallEvent.shortId || first.eventId,
+					first.id,
+				),
 				title: first.name,
 				eventTitle: wallEvent.title,
 				coverImage: first.coverImage,
@@ -243,6 +249,7 @@ function loadFromDemo(
 
 interface RealWallEvent {
 	id: string;
+	shortId: string | null;
 	title: string;
 	type: string;
 	showVotesOnGallery: boolean | null;
@@ -259,6 +266,9 @@ async function loadRealWall(): Promise<{
 		take: WALL_EVENT_CANDIDATES,
 		select: {
 			id: true,
+			// 详情路由 /events/{shortId || id}：seed id 非 cuid 时 resolveEventIdentifier
+			// 只按 shortId 查，缺 shortId 的 href 必 404
+			shortId: true,
 			title: true,
 			startTime: true,
 			type: true,
@@ -332,7 +342,7 @@ async function loadRealWall(): Promise<{
 				null;
 			return {
 				id: submission.id,
-				href: submissionHref(event.id, submission.id),
+				href: submissionHref(event.shortId || event.id, submission.id),
 				title: submission.project.title,
 				tagline: submission.project.tagline,
 				coverImage,
@@ -353,6 +363,7 @@ async function loadRealWall(): Promise<{
 	return {
 		event: {
 			id: event.id,
+			shortId: event.shortId,
 			title: event.title,
 			type: event.type,
 			showVotesOnGallery: event.showVotesOnGallery,
@@ -419,7 +430,7 @@ async function loadFromReal(
 			? {
 					eventId: wall.event.id,
 					eventTitle: wall.event.title,
-					eventHref: eventHref(wall.event.id, null),
+					eventHref: eventHref(wall.event.id, wall.event.shortId),
 					items: wall.items,
 					showVotes:
 						wall.event.type === "HACKATHON"

@@ -411,7 +411,7 @@ export function ContributionDashboard() {
 					您需要登录后才能查看{t("contributionRecords")}
 				</p>
 				<Button asChild className={cn(HH_BTN_PRIMARY, "mt-4")}>
-					<a href="/auth/signin">立即登录</a>
+					<a href="/auth/login">立即登录</a>
 				</Button>
 			</div>
 		);

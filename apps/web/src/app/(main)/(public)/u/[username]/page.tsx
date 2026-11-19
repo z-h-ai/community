@@ -32,146 +32,140 @@ async function getUserProfile(
 		return null;
 	}
 
-	const [user, projects, members, userBadges, certificates] =
-		await Promise.all([
-			db.user.findFirst({
-				where: {
-					username: { equals: username, mode: "insensitive" },
-					profilePublic: true,
-				},
-				select: {
-					id: true,
-					name: true,
-					email: true,
-					username: true,
-					image: true,
-					bio: true,
-					region: true,
-					phoneNumber: true,
-					gender: true,
-					userRoleString: true,
-					currentWorkOn: true,
-					skills: true,
-					whatICanOffer: true,
-					whatIAmLookingFor: true,
-					lifeStatus: true,
-					lastProfileUpdate: true,
-					githubUrl: true,
-					twitterUrl: true,
-					websiteUrl: true,
-					wechatId: true,
-					wechatQrCode: true,
-					profilePublic: true,
-					showEmail: true,
-					showWechat: true,
-					cpValue: true,
-					joinedAt: true,
-					profileViews: true,
-					membershipLevel: true,
-				},
-			}),
-			db.project.findMany({
-				where: {
-					user: {
-						username: { equals: username, mode: "insensitive" },
-					},
-					isComplete: true,
-				},
-				select: {
-					id: true,
-					title: true,
-					description: true,
-					featured: true,
-					order: true,
-					createdAt: true,
-					viewCount: true,
-				},
-				orderBy: [
-					{ featured: "desc" },
-					{ order: "asc" },
-					{ createdAt: "desc" },
-				],
-				take: 12,
-			}),
-			db.member.findMany({
-				where: {
-					user: {
-						username: { equals: username, mode: "insensitive" },
-					},
-				},
-				select: {
-					id: true,
-					role: true,
-					organization: {
-						select: {
-							id: true,
-							name: true,
-							slug: true,
-							logo: true,
-						},
-					},
-				},
-				take: 10,
-			}),
-			db.userBadge.findMany({
-				where: {
-					user: {
-						username: { equals: username, mode: "insensitive" },
-					},
-					OR: [
-						{ expiresAt: null },
-						{ expiresAt: { gt: new Date() } },
-					],
-				},
-				select: {
-					id: true,
-					awardedAt: true,
-					badge: {
-						select: {
-							id: true,
-							name: true,
-							description: true,
-							rarity: true,
-							iconUrl: true,
-						},
-					},
-				},
-				orderBy: [{ badge: { rarity: "desc" } }, { awardedAt: "desc" }],
-				take: 10,
-			}),
-			db.projectAward.findMany({
-				where: {
-					project: {
-						user: {
-							username: { equals: username, mode: "insensitive" },
-						},
-					},
-				},
-				select: {
-					id: true,
-					awardedAt: true,
-					project: {
-						select: { id: true, title: true, description: true },
-					},
-					award: {
-						select: {
-							id: true,
-							name: true,
-							organization: {
-								select: { id: true, name: true, logo: true },
-							},
-						},
-					},
-					event: {
-						select: { id: true, title: true },
-					},
-				},
-				orderBy: { awardedAt: "desc" },
-				take: 10,
-			}),
-		]);
+	// 入参支持 username 或 userId：站内多处链接在 username 缺失时回退拼 /u/{id}，
+	// 页面查询必须同样回退，否则这些链接 404
+	const user = await db.user.findFirst({
+		where: {
+			profilePublic: true,
+			OR: [
+				{ username: { equals: username, mode: "insensitive" } },
+				{ id: username },
+			],
+		},
+		select: {
+			id: true,
+			name: true,
+			email: true,
+			username: true,
+			image: true,
+			bio: true,
+			region: true,
+			phoneNumber: true,
+			gender: true,
+			userRoleString: true,
+			currentWorkOn: true,
+			skills: true,
+			whatICanOffer: true,
+			whatIAmLookingFor: true,
+			lifeStatus: true,
+			lastProfileUpdate: true,
+			githubUrl: true,
+			twitterUrl: true,
+			websiteUrl: true,
+			wechatId: true,
+			wechatQrCode: true,
+			profilePublic: true,
+			showEmail: true,
+			showWechat: true,
+			cpValue: true,
+			joinedAt: true,
+			profileViews: true,
+			membershipLevel: true,
+		},
+	});
 
 	if (!user) return null;
+
+	const [projects, members, userBadges, certificates] = await Promise.all([
+		db.project.findMany({
+			where: {
+				userId: user.id,
+				isComplete: true,
+			},
+			select: {
+				id: true,
+				title: true,
+				description: true,
+				featured: true,
+				order: true,
+				createdAt: true,
+				viewCount: true,
+			},
+			orderBy: [
+				{ featured: "desc" },
+				{ order: "asc" },
+				{ createdAt: "desc" },
+			],
+			take: 12,
+		}),
+		db.member.findMany({
+			where: {
+				userId: user.id,
+			},
+			select: {
+				id: true,
+				role: true,
+				organization: {
+					select: {
+						id: true,
+						name: true,
+						slug: true,
+						logo: true,
+					},
+				},
+			},
+			take: 10,
+		}),
+		db.userBadge.findMany({
+			where: {
+				userId: user.id,
+				OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+			},
+			select: {
+				id: true,
+				awardedAt: true,
+				badge: {
+					select: {
+						id: true,
+						name: true,
+						description: true,
+						rarity: true,
+						iconUrl: true,
+					},
+				},
+			},
+			orderBy: [{ badge: { rarity: "desc" } }, { awardedAt: "desc" }],
+			take: 10,
+		}),
+		db.projectAward.findMany({
+			where: {
+				project: {
+					userId: user.id,
+				},
+			},
+			select: {
+				id: true,
+				awardedAt: true,
+				project: {
+					select: { id: true, title: true, description: true },
+				},
+				award: {
+					select: {
+						id: true,
+						name: true,
+						organization: {
+							select: { id: true, name: true, logo: true },
+						},
+					},
+				},
+				event: {
+					select: { id: true, title: true },
+				},
+			},
+			orderBy: { awardedAt: "desc" },
+			take: 10,
+		}),
+	]);
 
 	// Parallel follow/like checks
 	const [actualFollowStatus, reverseFollowStatus, actualLikeStatus] =

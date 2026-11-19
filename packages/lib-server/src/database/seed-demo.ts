@@ -48,6 +48,7 @@ const USERS = [
 	{
 		id: "demo-user-admin",
 		name: "花火管理员",
+		username: "huahuo-admin",
 		email: "demo-admin@huahuo.dev",
 		image: "/images/avatars/wechat1.jpg",
 		bio: "社区运营与活动组织。",
@@ -56,6 +57,7 @@ const USERS = [
 	{
 		id: "demo-user-lin",
 		name: "林川",
+		username: "linchuan",
 		email: "demo-lin@huahuo.dev",
 		image: "/images/avatars/wechat2.jpg",
 		bio: "地图与无障碍工具开发者。",
@@ -64,6 +66,7 @@ const USERS = [
 	{
 		id: "demo-user-chen",
 		name: "陈曦",
+		username: "chenxi",
 		email: "demo-chen@huahuo.dev",
 		image: "/images/avatars/wechat3.jpg",
 		bio: "前端工程师，喜欢做小工具。",
@@ -72,6 +75,7 @@ const USERS = [
 	{
 		id: "demo-user-zhao",
 		name: "赵云帆",
+		username: "zhaoyunfan",
 		email: "demo-zhao@huahuo.dev",
 		image: "/images/avatars/wechat4.jpg",
 		bio: "产品经理，关注社区协作。",
@@ -80,6 +84,7 @@ const USERS = [
 	{
 		id: "demo-user-zhou",
 		name: "周雨桐",
+		username: "zhouyutong",
 		email: "demo-zhou@huahuo.dev",
 		image: "/images/avatars/wechat5.jpg",
 		bio: "视觉设计，画海报和图标。",
@@ -88,6 +93,7 @@ const USERS = [
 	{
 		id: "demo-user-wu",
 		name: "吴倩",
+		username: "wuqian",
 		email: "demo-wu@huahuo.dev",
 		image: "/images/avatars/wechat1.jpg",
 		bio: "内容创作者，写社区专栏。",
@@ -96,6 +102,7 @@ const USERS = [
 	{
 		id: "demo-user-zheng",
 		name: "郑浩",
+		username: "zhenghao",
 		email: "demo-zheng@huahuo.dev",
 		image: "/images/avatars/wechat2.jpg",
 		bio: "后端开发，数据库爱好者。",
@@ -104,6 +111,7 @@ const USERS = [
 	{
 		id: "demo-user-wang",
 		name: "王思远",
+		username: "wangsiyuan",
 		email: "demo-wang@huahuo.dev",
 		image: "/images/avatars/wechat3.jpg",
 		bio: "学生开发者，正在学开源。",
@@ -915,6 +923,9 @@ async function main() {
 		data: USERS.map((u) => ({
 			id: u.id,
 			name: u.name,
+			// username + profilePublic 让 /u/{username} 公开名片页有真实落点（否则活动组织者/作品作者链接 404）
+			username: u.username,
+			profilePublic: true,
 			email: u.email,
 			emailVerified: true,
 			image: u.image,

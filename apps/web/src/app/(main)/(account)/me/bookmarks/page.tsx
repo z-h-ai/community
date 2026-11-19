@@ -47,7 +47,7 @@ import { Suspense, useEffect, useState } from "react";
  *   阶段标签走 §10.5 `.tag` 三色（花火无红色系，零红替换旧 projectStageColors 调色板，
  *   shared project-stage.ts 禁碰不改，映射在页内完成）。
  * - 空集合/无记录反馈：§10.2 `.card.dashed` 空态 + 主 CTA 橙胶囊（§10.1 .btn-primary）。
- * - 行为零变化：取数 hooks、tab URL 状态、`redirect("/auth/signin")` 守卫（既有目标
+ * - 行为零变化：取数 hooks、tab URL 状态、`redirect("/auth/login")` 守卫（既有目标
  *   路由缺失属既有现象，工单边界外不改）、MobilePageHeader 消费（本体属 S-06 禁碰）、
  *   EventBookmarksTab/ProjectBookmarkButton 只消费不改。
  */
@@ -138,7 +138,7 @@ function BookmarksPageContent() {
 	}
 
 	if (!user) {
-		redirect("/auth/signin");
+		redirect("/auth/login");
 		return null;
 	}
 

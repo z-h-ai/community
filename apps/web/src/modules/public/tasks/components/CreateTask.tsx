@@ -269,7 +269,7 @@ export function CreateTask() {
 				<p className={cn(HH_MUTED_TEXT, "mb-6 max-w-sm")}>
 					您需要登录后才能发布任务
 				</p>
-				<Link href="/auth/signin" className={HH_BTN_PRIMARY}>
+				<Link href="/auth/login" className={HH_BTN_PRIMARY}>
 					立即登录
 				</Link>
 			</div>

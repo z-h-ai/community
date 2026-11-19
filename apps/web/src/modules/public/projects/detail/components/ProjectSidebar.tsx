@@ -18,6 +18,7 @@ import {
 } from "../../components/huahuo-projects";
 
 interface User {
+	id: string;
 	name: string;
 	username: string;
 	image?: string | null;
@@ -94,7 +95,7 @@ export function ProjectSidebar({
 				<div>
 					<div className="mb-3 text-[13px] text-hh-muted">作者</div>
 					<Link
-						href={`/u/${project.user.username}`}
+						href={`/u/${project.user.username || project.user.id}`}
 						className="flex items-center gap-3 rounded-[10px] p-2 transition-colors duration-200 ease-hh hover:bg-hh-fill"
 					>
 						{project.user.image ? (
@@ -211,7 +212,7 @@ export function ProjectSidebar({
 									</Link>
 								))}
 								<Link
-									href={`/u/${project.user.username}`}
+									href={`/u/${project.user.username || project.user.id}`}
 									className="block pt-1 text-xs font-semibold text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-ink"
 								>
 									查看所有作品 →
