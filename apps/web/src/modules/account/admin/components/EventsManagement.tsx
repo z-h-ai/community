@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { HH_TAG_HOT } from "./huahuo-admin-people";
 
 interface AdminEvent {
 	id: string;
@@ -244,12 +245,12 @@ export function EventsManagement() {
 				<Card>
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<TrendingUp className="h-4 w-4 text-green-600 flex-shrink-0" />
+							<TrendingUp className="h-4 w-4 text-hh-orange-d flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									已发布
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-green-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-orange-d">
 									{stats.published}
 								</p>
 							</div>
@@ -259,12 +260,12 @@ export function EventsManagement() {
 				<Card>
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Clock className="h-4 w-4 text-orange-600 flex-shrink-0" />
+							<Clock className="h-4 w-4 text-hh-warn-text flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									草稿
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-orange-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-warn-text">
 									{stats.draft}
 								</p>
 							</div>
@@ -274,12 +275,12 @@ export function EventsManagement() {
 				<Card>
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Users className="h-4 w-4 text-blue-600 flex-shrink-0" />
+							<Users className="h-4 w-4 text-hh-muted flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									总报名数
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-blue-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-ink">
 									{stats.totalRegistrations}
 								</p>
 							</div>
@@ -289,12 +290,12 @@ export function EventsManagement() {
 				<Card className="col-span-2 sm:col-span-1">
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Trash2 className="h-4 w-4 text-red-600 flex-shrink-0" />
+							<Trash2 className="h-4 w-4 text-hh-orange-d flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									已取消
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-red-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-orange-d">
 									{stats.cancelled}
 								</p>
 							</div>
@@ -350,7 +351,9 @@ export function EventsManagement() {
 														{event.featured && (
 															<Badge
 																variant="secondary"
-																className="bg-yellow-100 text-yellow-800 border-yellow-200"
+																className={
+																	HH_TAG_HOT
+																}
 															>
 																<Star className="w-3 h-3 mr-1" />
 																精选
@@ -479,7 +482,7 @@ export function EventsManagement() {
 													}
 													className={`w-full sm:w-auto ${
 														event.featured
-															? "bg-yellow-500 hover:bg-yellow-600 text-white"
+															? "bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft hover:text-hh-orange-d"
 															: ""
 													}`}
 												>
@@ -534,7 +537,7 @@ export function EventsManagement() {
 						<AlertDialogDescription>
 							您确定要删除活动 "{eventToDelete?.title}" 吗？
 							<br />
-							<strong className="text-red-600">
+							<strong className="text-hh-orange-d">
 								此操作不可撤销，将删除所有相关数据包括报名信息、签到记录等。
 							</strong>
 						</AlertDialogDescription>
@@ -543,7 +546,7 @@ export function EventsManagement() {
 						<AlertDialogCancel>取消</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={confirmDelete}
-							className="bg-red-600 hover:bg-red-700"
+							className="bg-hh-orange-d text-hh-white hover:bg-hh-orange-d hover:text-hh-white hover:shadow-hh-primary-hover"
 						>
 							确认删除
 						</AlertDialogAction>

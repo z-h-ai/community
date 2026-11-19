@@ -37,6 +37,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+	HH_TAG_HOT,
+	HH_TAG_INK,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+} from "./huahuo-admin-people";
 
 interface AdminProject {
 	id: string;
@@ -72,26 +78,25 @@ interface ProjectStats {
 	totalLikes: number;
 }
 
+/**
+ * 阶段/定价徽章色：值表 §10.5 标签四族（D-7 零红零彩虹）。
+ * 口径（工单 T-ADMIN-FIX-01 ADM-01a）：里程碑/活跃 = HH_TAG_HOT、
+ * 中性阶段 = HH_TAG_SOFT、终点态 = HH_TAG_INK、未知 = HH_TAG_MUTED。
+ */
 const STAGE_MAP = {
-	IDEA_VALIDATION: {
-		label: "💡 想法验证",
-		color: "bg-yellow-100 text-yellow-800",
-	},
-	DEVELOPMENT: { label: "🔧 产品开发", color: "bg-blue-100 text-blue-800" },
-	LAUNCH: { label: "🚀 产品发布", color: "bg-green-100 text-green-800" },
-	GROWTH: { label: "📈 用户增长", color: "bg-purple-100 text-purple-800" },
-	MONETIZATION: {
-		label: "💰 商业变现",
-		color: "bg-orange-100 text-orange-800",
-	},
-	FUNDING: { label: "💼 融资扩张", color: "bg-indigo-100 text-indigo-800" },
-	COMPLETED: { label: "🎯 作品完结", color: "bg-muted text-foreground" },
+	IDEA_VALIDATION: { label: "💡 想法验证", color: HH_TAG_MUTED },
+	DEVELOPMENT: { label: "🔧 产品开发", color: HH_TAG_SOFT },
+	LAUNCH: { label: "🚀 产品发布", color: HH_TAG_HOT },
+	GROWTH: { label: "📈 用户增长", color: HH_TAG_SOFT },
+	MONETIZATION: { label: "💰 商业变现", color: HH_TAG_SOFT },
+	FUNDING: { label: "💼 融资扩张", color: HH_TAG_HOT },
+	COMPLETED: { label: "🎯 作品完结", color: HH_TAG_INK },
 };
 
 const PRICING_TYPE_MAP = {
-	FREE: { label: "免费", color: "bg-green-100 text-green-800" },
-	PAID: { label: "付费", color: "bg-blue-100 text-blue-800" },
-	FREEMIUM: { label: "免费增值", color: "bg-purple-100 text-purple-800" },
+	FREE: { label: "免费", color: HH_TAG_HOT },
+	PAID: { label: "付费", color: HH_TAG_INK },
+	FREEMIUM: { label: "免费增值", color: HH_TAG_SOFT },
 };
 
 export function ProjectsManagement() {
@@ -224,7 +229,7 @@ export function ProjectsManagement() {
 	const getStageBadge = (stage: string) => {
 		const stageInfo = STAGE_MAP[stage as keyof typeof STAGE_MAP] || {
 			label: stage,
-			color: "bg-muted text-foreground",
+			color: HH_TAG_MUTED,
 		};
 		return (
 			<Badge className={stageInfo.color} variant="secondary">
@@ -282,12 +287,12 @@ export function ProjectsManagement() {
 				<Card>
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Star className="h-4 w-4 text-yellow-600 flex-shrink-0" />
+							<Star className="h-4 w-4 text-hh-orange-d flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									精选作品
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-yellow-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-orange-d">
 									{stats.featured}
 								</p>
 							</div>
@@ -297,12 +302,12 @@ export function ProjectsManagement() {
 				<Card>
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Users className="h-4 w-4 text-blue-600 flex-shrink-0" />
+							<Users className="h-4 w-4 text-hh-orange-d flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									招募中
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-blue-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-orange-d">
 									{stats.recruiting}
 								</p>
 							</div>
@@ -312,12 +317,12 @@ export function ProjectsManagement() {
 				<Card>
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Eye className="h-4 w-4 text-green-600 flex-shrink-0" />
+							<Eye className="h-4 w-4 text-hh-muted flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									总浏览量
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-green-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-ink">
 									{stats.totalViews}
 								</p>
 							</div>
@@ -327,12 +332,12 @@ export function ProjectsManagement() {
 				<Card>
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Heart className="h-4 w-4 text-red-600 flex-shrink-0" />
+							<Heart className="h-4 w-4 text-hh-orange-d flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									总点赞数
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-red-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-orange-d">
 									{stats.totalLikes}
 								</p>
 							</div>
@@ -342,12 +347,12 @@ export function ProjectsManagement() {
 				<Card className="col-span-2 sm:col-span-1">
 					<CardContent className="p-3 sm:p-4">
 						<div className="flex items-center space-x-2">
-							<Code className="h-4 w-4 text-purple-600 flex-shrink-0" />
+							<Code className="h-4 w-4 text-hh-muted flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									开发中
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-purple-600">
+								<p className="text-xl sm:text-2xl font-bold text-hh-ink">
 									{stats.byStage.DEVELOPMENT || 0}
 								</p>
 							</div>
@@ -401,7 +406,9 @@ export function ProjectsManagement() {
 														{project.featured && (
 															<Badge
 																variant="secondary"
-																className="bg-yellow-100 text-yellow-800 border-yellow-200"
+																className={
+																	HH_TAG_HOT
+																}
 															>
 																<Star className="w-3 h-3 mr-1" />
 																精选
@@ -410,7 +417,9 @@ export function ProjectsManagement() {
 														{project.isRecruiting && (
 															<Badge
 																variant="secondary"
-																className="bg-blue-100 text-blue-800 border-blue-200"
+																className={
+																	HH_TAG_HOT
+																}
 															>
 																<Users className="w-3 h-3 mr-1" />
 																招募中
@@ -571,7 +580,7 @@ export function ProjectsManagement() {
 													}
 													className={`w-full sm:w-auto ${
 														project.featured
-															? "bg-yellow-500 hover:bg-yellow-600 text-white"
+															? "bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft hover:text-hh-orange-d"
 															: ""
 													}`}
 												>
@@ -628,7 +637,7 @@ export function ProjectsManagement() {
 						<AlertDialogDescription>
 							您确定要删除作品 "{projectToDelete?.title}" 吗？
 							<br />
-							<strong className="text-red-600">
+							<strong className="text-hh-orange-d">
 								此操作不可撤销，将删除所有相关数据包括点赞、评论、收藏等。
 							</strong>
 						</AlertDialogDescription>
@@ -637,7 +646,7 @@ export function ProjectsManagement() {
 						<AlertDialogCancel>取消</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={confirmDelete}
-							className="bg-red-600 hover:bg-red-700"
+							className="bg-hh-orange-d text-hh-white hover:bg-hh-orange-d hover:text-hh-white hover:shadow-hh-primary-hover"
 						>
 							确认删除
 						</AlertDialogAction>
