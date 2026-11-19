@@ -401,7 +401,7 @@ export function HeroCarousel({
 			<SparkMark className="pointer-events-none absolute right-[-80px] bottom-[-150px] w-[420px] opacity-90 max-lg:right-[-50px] max-lg:bottom-[-60px] max-lg:w-[180px] max-lg:opacity-50" />
 		),
 		content: (
-			<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+			<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 				<div>
 					<Kicker className="text-hh-orange">
 						{t("v2.communityTag")}
@@ -451,7 +451,7 @@ export function HeroCarousel({
 			mutedClass: "text-hh-on-ink-muted",
 			kickerClass: "text-hh-white/80",
 			content: (
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+				<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 					<div>
 						<div className="mb-3.5 flex flex-wrap gap-1.5">
 							<span className="inline-flex h-6 items-center rounded-full bg-hh-primary px-2.5 text-xs font-semibold text-hh-white">
@@ -518,7 +518,7 @@ export function HeroCarousel({
 			mutedClass: "text-hh-on-orange-muted",
 			kickerClass: "text-hh-white/80",
 			content: (
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+				<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 					<div>
 						<Kicker className="text-hh-white/80">
 							{copy.kickerWall}
@@ -585,7 +585,7 @@ export function HeroCarousel({
 			mutedClass: "text-hh-muted",
 			kickerClass: "text-hh-orange",
 			content: (
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+				<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 					<div>
 						<Kicker className="text-hh-orange">
 							{copy.kickerMembers}
