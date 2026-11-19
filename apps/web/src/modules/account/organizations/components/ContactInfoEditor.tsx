@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmationAlert } from "@/modules/shared/components/ConfirmationAlertProvider";
 import {
 	HH_BTN_DANGER_TEXT,
 	HH_BTN_GHOST,
@@ -7,6 +8,7 @@ import {
 	HH_MUTED_TEXT,
 	HH_PANEL,
 } from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
@@ -17,10 +19,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
-import { cn } from "@community/lib-shared/utils";
-import { useConfirmationAlert } from "@/modules/shared/components/ConfirmationAlertProvider";
-import { Trash2, Plus } from "lucide-react";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ContactInfo {
 	[key: string]: string;
@@ -336,7 +336,6 @@ function contactLabel(contact: {
 		return contact.customType || "自定义联系方式";
 	}
 	return (
-		CONTACT_TYPES.find((t) => t.value === contact.type)?.label ||
-		"联系方式"
+		CONTACT_TYPES.find((t) => t.value === contact.type)?.label || "联系方式"
 	);
 }
