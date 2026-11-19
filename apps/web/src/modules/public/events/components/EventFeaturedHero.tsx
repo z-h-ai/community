@@ -114,10 +114,10 @@ export function EventFeaturedHero({
 				href={detailHref}
 				tabIndex={-1}
 				aria-label={event.title}
-				// lg 拉伸满行高（原型 .feat .poster stretch）；absolute img 不撑高，必须显式给高度
+				// 值表 §8：海报移动 4:3、≥901px 3:4（.tl .poster 口径）；absolute img 依赖容器 aspect 撑高
 				className={cn(
 					HH_FEAT_POSTER,
-					"block aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[220px]",
+					"block aspect-[4/3] lg:aspect-[3/4]",
 				)}
 			>
 				{poster ? (

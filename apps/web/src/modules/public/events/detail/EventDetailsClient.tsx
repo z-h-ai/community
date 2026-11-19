@@ -27,7 +27,6 @@ import { QRGenerator } from "@shared/events/components/QRGenerator";
 import { COMMUNITY_FEEDBACK_FORM_URL } from "@/modules/shared/lib/community-feedback";
 import type { DemoSubmissionList } from "@/server/demo/types";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
 	Tabs,
@@ -40,8 +39,11 @@ import { EventActionSidebar } from "./components/EventActionSidebar";
 import { Hero } from "./components/Hero";
 import { OrganizationCard } from "./components/OrganizationCard";
 import { OrganizerCard } from "./components/OrganizerCard";
+import { EvHead } from "./components/common/EvHead";
+import { LiveBanner } from "./components/common/LiveBanner";
 import { MobileCTA } from "./components/common/MobileCTA";
 import { SectionCard } from "./components/common/SectionCard";
+import { StageBar } from "./components/common/StageBar";
 import { AlbumSection } from "./components/sections/AlbumSection";
 import { AwardsSection } from "./components/sections/AwardsSection";
 import { HostsSection } from "./components/sections/HostsSection";
@@ -50,15 +52,12 @@ import { ParticipantsSection } from "./components/sections/ParticipantsSection";
 import { VolunteersSection } from "./components/sections/VolunteersSection";
 import { WorksSection } from "./components/sections/WorksSection";
 import type { EventData } from "./components/types";
-import { getEventTypeLabels } from "./components/utils";
 import { demoSubmissionListToWorkPreviews } from "./demo-view";
 import {
 	HH_BTN_GHOST_SM,
 	HH_CARD_SOFT,
 	HH_TAB_COUNT,
 	HH_TAB_TRIGGER,
-	HH_TAG,
-	HH_TAG_HOT,
 } from "./hh-style";
 import { useEventActions } from "./hooks/useEventActions";
 import { useEventDetailsState } from "./hooks/useEventDetailsState";
@@ -75,8 +74,6 @@ type EventDetailsClientProps = {
 };
 
 // ── 花火值表锚点：见 ./hh-style.ts ─────────────────────────────────────
-const TAG_CLASS = HH_TAG;
-const TAG_HOT_CLASS = HH_TAG_HOT;
 const SOFT_CARD_CLASS = HH_CARD_SOFT;
 const TAB_TRIGGER_CLASS = HH_TAB_TRIGGER;
 const TAB_COUNT_CLASS = HH_TAB_COUNT;
@@ -180,7 +177,6 @@ export function EventDetailsClient({
 	} = actions;
 
 	// Participant data for header meta row
-	const eventTypeLabels = getEventTypeLabels(t);
 	const approvedRegs = (event.registrations ?? []).filter(
 		(reg) => reg.status === "APPROVED",
 	);
@@ -348,41 +344,33 @@ export function EventDetailsClient({
 			/>
 
 			<div className="mx-auto max-w-[1040px] px-4 py-6 lg:px-8 lg:py-8">
-				<div className="relative grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+				{/* EvHead 深色头（G-01）+ 现场态条 / 阶段条（G-03） */}
+				<div className="space-y-4">
+					<EvHead
+						event={event}
+						locale={locale}
+						participantCount={participantCount}
+					/>
+					<LiveBanner event={event} locale={locale} />
+					<StageBar event={event} />
+				</div>
+
+				<div className="relative mt-4 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-12 lg:gap-8">
 					{/* Left Column: Header + Content */}
 					<div className="lg:col-span-8 space-y-3 lg:space-y-4">
-						{/* 页头：标签 + 标题（.h1 30px/800/-0.01em）+ 摘要 */}
-						<div className="pb-1">
-							<div className="mb-3 flex flex-wrap items-center gap-2">
-								<Badge className={TAG_HOT_CLASS}>
-									{event.isOnline ? "线上" : "线下"}
-								</Badge>
-								<Badge className={TAG_CLASS}>
-									{eventTypeLabels[event.type] || event.type}
-								</Badge>
-								{tags.map((tag) => (
-									<Badge key={tag} className={TAG_CLASS}>
-										{tag}
-									</Badge>
-								))}
-							</div>
-							<h1 className="mb-2.5 font-brand text-[26px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink lg:text-[30px]">
-								{event.title}
-							</h1>
-							{event.description ? (
-								<p className="max-w-2xl text-[15px] leading-[1.6] text-hh-muted line-clamp-3">
-									{event.description
-										.replace(/<[^>]*>/g, "")
-										.slice(0, 200)}
-								</p>
-							) : null}
-						</div>
+						{event.description ? (
+							<p className="max-w-2xl text-[15px] leading-[1.6] text-hh-muted line-clamp-3">
+								{event.description
+									.replace(/<[^>]*>/g, "")
+									.slice(0, 200)}
+							</p>
+						) : null}
 
 						{event.series ? (
 							<div className={`${SOFT_CARD_CLASS} p-4`}>
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 									<div className="min-w-0">
-										<p className="text-[11px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
+										<p className="text-[12px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
 											系列活动
 										</p>
 										<Link
@@ -408,17 +396,6 @@ export function EventDetailsClient({
 							</div>
 						) : null}
 
-						{/* 封面：16:9 视区 + .card 外形（24px 圆角 + line 边 + shadow-hh） */}
-						{event.coverImage ? (
-							<div className="overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface shadow-hh">
-								<img
-									src={event.coverImage}
-									alt={event.title}
-									className="aspect-[16/9] w-full object-cover"
-								/>
-							</div>
-						) : null}
-
 						{/* 信息行：主办方 + 报名人数（.card.soft） */}
 						<div
 							className={`${SOFT_CARD_CLASS} flex items-center gap-3 p-3`}
@@ -436,7 +413,7 @@ export function EventDetailsClient({
 									{event.organization?.name ||
 										event.organizer?.name}
 								</div>
-								<div className="text-[11px] font-semibold tracking-[0.08em] text-hh-muted uppercase">
+								<div className="text-[12px] font-semibold tracking-[0.08em] text-hh-muted uppercase">
 									{t("events.organizer")}
 								</div>
 							</div>
@@ -521,7 +498,7 @@ export function EventDetailsClient({
 						{/* Tabs + Content */}
 						<div
 							ref={tabsRef}
-							className="scroll-mt-24 min-h-[100vh]"
+							className="scroll-mt-[68px] min-h-[100vh]"
 						>
 							<Tabs
 								value={activeTab}
@@ -530,7 +507,7 @@ export function EventDetailsClient({
 							>
 								<div
 									ref={tabsHeaderRef}
-									className="sticky top-12 z-30 -mx-4 border-b border-hh-line bg-hh-glass-tabs px-4 pt-2 pb-2 backdrop-blur md:mx-0 md:px-0"
+									className="sticky top-[68px] z-30 -mx-4 border-b border-hh-line bg-hh-glass-tabs px-4 pt-2 pb-2 backdrop-blur md:mx-0 md:px-0"
 								>
 									<div className="flex items-center justify-between gap-2">
 										<TabsList className="h-auto w-full min-w-0 flex-1 justify-start gap-2 overflow-x-auto overflow-y-hidden rounded-none border-none bg-transparent p-0 md:w-full">
@@ -813,6 +790,12 @@ export function EventDetailsClient({
 				isEventAdmin={event.isEventAdmin}
 				submissionsEnabled={showWorks}
 				registerLabel={registerLabelDisplay}
+				metaLabel={
+					remainingSeats !== null
+						? `${mobileDateLabel} · 剩 ${remainingSeats} 席`
+						: mobileDateLabel
+				}
+				eventTitle={event.title}
 				onRegister={() =>
 					handleRegister(() => setShowRegistrationForm(true))
 				}

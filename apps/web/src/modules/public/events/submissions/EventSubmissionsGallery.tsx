@@ -3,7 +3,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import {
 	Edit,
-	Heart,
 	Image,
 	LayoutGrid,
 	List,
@@ -15,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
@@ -125,6 +124,8 @@ export function EventSubmissionsGallery({
 	const [remainingVotesOverride, setRemainingVotesOverride] = useState<
 		number | null
 	>(null);
+	// .vote pop 反馈（值表 §10.5：点击加 .pop，pop .35s 40% scale(1.18)）——纯视觉，不影响投票数据流
+	const [popVoteId, setPopVoteId] = useState<string | null>(null);
 
 	const markSubmissionPending = (id: string) => {
 		setPendingSubmissionIds((prev) => {
@@ -133,6 +134,23 @@ export function EventSubmissionsGallery({
 			return next;
 		});
 	};
+
+	// 触发 .vote pop（350ms 后移除类名；重复点击重新计时）
+	const votePopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const triggerVotePop = (id: string) => {
+		if (votePopTimer.current) {
+			clearTimeout(votePopTimer.current);
+		}
+		setPopVoteId(id);
+		votePopTimer.current = setTimeout(() => setPopVoteId(null), 350);
+	};
+	useEffect(() => {
+		return () => {
+			if (votePopTimer.current) {
+				clearTimeout(votePopTimer.current);
+			}
+		};
+	}, []);
 
 	const clearSubmissionPending = (id: string) => {
 		setPendingSubmissionIds((prev) => {
@@ -458,7 +476,10 @@ export function EventSubmissionsGallery({
 		const noVotesLeft =
 			remainingVotes !== null && remainingVotes <= 0 && !hasVoted;
 		const isPending = pendingSubmissionIds.has(submission.id);
-		const buttonTouchClass = "!h-10 !px-4 !text-sm md:!h-8 md:!px-3.5";
+		// .vote 固定 32px（值表 §10.5，无移动端放大）
+		const buttonTouchClass = "!h-8 !px-3.5 !text-[13px]";
+		const votePopClass =
+			popVoteId === submission.id ? "hh-vote-pop" : undefined;
 
 		// 投票未开放时禁用所有投票按钮
 		if (!isVotingOpen) {
@@ -551,9 +572,12 @@ export function EventSubmissionsGallery({
 				<Button
 					variant="ghost"
 					size="sm"
-					onClick={() => handleUnvote(submission)}
+					onClick={() => {
+						triggerVotePop(submission.id);
+						handleUnvote(submission);
+					}}
 					disabled={isPending}
-					className={cn(buttonTouchClass, HH_VOTE_ON)}
+					className={cn(buttonTouchClass, votePopClass, HH_VOTE_ON)}
 				>
 					{isPending ? (
 						<Loader2 className="h-4 w-4 animate-spin" />
@@ -600,8 +624,11 @@ export function EventSubmissionsGallery({
 				variant="ghost"
 				size="sm"
 				disabled={isPending}
-				onClick={() => handleVote(submission)}
-				className={cn(buttonTouchClass, HH_VOTE)}
+				onClick={() => {
+					triggerVotePop(submission.id);
+					handleVote(submission);
+				}}
+				className={cn(buttonTouchClass, votePopClass, HH_VOTE)}
 			>
 				{isPending ? (
 					<Loader2 className="h-4 w-4 animate-spin" />
@@ -632,6 +659,12 @@ export function EventSubmissionsGallery({
 
 	return (
 		<div className="space-y-6">
+			{/* .vote pop（值表 §10.5，style.css:134）：点击 .35s，40% scale(1.18) */}
+			<style>
+				{
+					"@keyframes hh-vote-pop { 40% { transform: scale(1.18) } } .hh-vote-pop { animation: hh-vote-pop 0.35s var(--hh-ease, cubic-bezier(.2,.8,.2,1)) both; }"
+				}
+			</style>
 			<div className="space-y-3">
 				<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 					<div className="min-w-0">
@@ -849,7 +882,8 @@ export function EventSubmissionsGallery({
 																{hasVoteCount(
 																	submission,
 																) ? (
-																	<p className="font-brand text-sm font-bold text-hh-orange-d">
+																	<p className="font-brand text-sm font-extrabold text-hh-orange-d">
+																		▲{" "}
 																		{
 																			submission.voteCount
 																		}
@@ -1104,38 +1138,29 @@ export function EventSubmissionsGallery({
 											</div>
 
 											<div className="flex flex-col items-end gap-1 shrink-0 pl-2">
-												{/* 响应未下发票数（响应级权限）→ 按「字段不存在」呈现，不藏 0 也不藏字 */}
+												{/* 票数 `▲ N`（值表 §10.5 投票业务规则，event.js 票数格式） */}
 												{canShowVotes &&
 												hasVoteCount(submission) ? (
-													<div
-														className="mb-1 inline-flex items-center gap-1 text-xs"
+													<span
+														className={cn(
+															"mb-1 inline-flex items-center font-brand text-xs font-extrabold",
+															submission.voteCount >
+																0
+																? "text-hh-orange-d"
+																: "text-hh-muted",
+															showLiveVoteVisuals &&
+																submission.voteCount >
+																	0 &&
+																"text-hh-orange-d",
+														)}
 														title={
 															showResults
 																? "最终票数"
 																: "实时热度"
 														}
 													>
-														<Heart
-															className={cn(
-																"h-3.5 w-3.5 transition-colors",
-																submission.voteCount >
-																	0
-																	? "text-hh-orange-d fill-hh-orange-d"
-																	: "text-hh-muted",
-															)}
-														/>
-														<span
-															className={cn(
-																"font-medium",
-																showLiveVoteVisuals &&
-																	"text-hh-orange-d",
-															)}
-														>
-															{
-																submission.voteCount
-															}
-														</span>
-													</div>
+														▲ {submission.voteCount}
+													</span>
 												) : (
 													<span className="mb-1 inline-flex items-center gap-1 text-xs text-hh-muted">
 														票数未公开
@@ -1298,33 +1323,21 @@ export function EventSubmissionsGallery({
 										<div className="flex items-center gap-1">
 											{canShowVotes &&
 											hasVoteCount(submission) ? (
-												<div
-													className="flex items-center gap-1"
+												<span
+													className={cn(
+														"inline-flex items-center font-brand text-sm font-extrabold",
+														submission.voteCount > 0
+															? "text-hh-orange-d"
+															: "text-hh-muted",
+													)}
 													title={
 														showResults
 															? "最终票数"
 															: "实时热度"
 													}
 												>
-													<Heart
-														className={cn(
-															"h-4 w-4 transition-colors",
-															submission.voteCount >
-																0
-																? "text-hh-orange-d fill-hh-orange-d"
-																: "text-hh-muted",
-														)}
-													/>
-													<span
-														className={cn(
-															"font-medium",
-															showLiveVoteVisuals &&
-																"text-hh-orange-d",
-														)}
-													>
-														{submission.voteCount}
-													</span>
-												</div>
+													▲ {submission.voteCount}
+												</span>
 											) : (
 												<span className="inline-flex items-center gap-1 text-xs text-hh-muted">
 													票数未公开

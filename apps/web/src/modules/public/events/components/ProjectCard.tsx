@@ -18,7 +18,7 @@ export function ProjectCard({
 	return (
 		<div
 			className={`w-full text-left cursor-pointer transition-all hover:shadow-sm border rounded-lg p-3 ${
-				isSelected ? "border-primary bg-primary/5" : "hover:bg-gray-50"
+				isSelected ? "border-primary bg-primary/5" : "hover:bg-hh-fill"
 			}`}
 			onClick={onSelect}
 			role="button"
@@ -52,13 +52,13 @@ export function ProjectCard({
 							{project.description || "暂无描述"}
 						</p>
 						<div className="flex items-center gap-1 mt-1">
-							<span className="text-xs bg-gray-100 px-1.5 py-0.5 rounded text-gray-700">
+							<span className="text-xs bg-hh-fill px-1.5 py-0.5 rounded text-hh-muted">
 								{project.stage}
 							</span>
 							{project.projectTags?.slice(0, 1).map((tag) => (
 								<span
 									key={tag}
-									className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded"
+									className="text-xs bg-hh-orange-soft text-hh-orange-d px-1.5 py-0.5 rounded"
 								>
 									{tag}
 								</span>
@@ -77,7 +77,7 @@ export function ProjectCard({
 								"_blank",
 							);
 						}}
-						className="text-xs h-6 px-2 text-blue-600 hover:text-blue-700"
+						className="text-xs h-6 px-2 text-hh-orange-d hover:text-hh-orange-d"
 					>
 						编辑
 					</Button>

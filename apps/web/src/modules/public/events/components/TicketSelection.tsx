@@ -82,7 +82,7 @@ export function TicketSelection({
 						.map((ticket) => (
 							<div
 								key={ticket.id}
-								className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-gray-50"
+								className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-hh-fill"
 							>
 								<RadioGroupItem
 									value={ticket.id}
@@ -160,7 +160,7 @@ export function TicketSelection({
 						{tiers.map((tier) => (
 							<div
 								key={tier.quantity}
-								className="flex items-start space-x-3 rounded-lg border p-3 hover:bg-gray-50"
+								className="flex items-start space-x-3 rounded-lg border p-3 hover:bg-hh-fill"
 							>
 								<RadioGroupItem
 									value={String(tier.quantity)}

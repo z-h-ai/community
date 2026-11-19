@@ -52,6 +52,8 @@ import {
 	HH_MODAL_CONTENT,
 	HH_TAG,
 	HH_TAG_HOT,
+	HH_VOTE_BIG,
+	HH_VOTE_ON_BIG,
 } from "./hh-style";
 import { getSubmissionAudio, getSubmissionMediaForDetail } from "./types";
 import { useEventRegistrationStatus } from "./useEventRegistrationStatus";
@@ -485,7 +487,7 @@ export function SubmissionDetail({
 									</Badge>
 									{showResults && hasVoteCount(submission) ? (
 										<Badge className={HH_TAG_HOT}>
-											{submission.voteCount} 票
+											▲ {submission.voteCount} 票
 										</Badge>
 									) : showResults ? (
 										// 响应未下发票数（响应级权限）→ 按「字段不存在」呈现
@@ -540,7 +542,8 @@ export function SubmissionDetail({
 								<div className="grid grid-cols-2 gap-3">
 									{!user ? (
 										<Button
-											className={`w-full col-span-2 ${HH_BTN_PRIMARY}`}
+											variant="ghost"
+											className={`w-full col-span-2 ${HH_VOTE_BIG}`}
 											onClick={handleRequireAuth}
 										>
 											登录后投票
@@ -550,15 +553,16 @@ export function SubmissionDetail({
 										!isOwnTeam ? (
 										hasVoted ? (
 											<Button
-												variant="secondary"
-												className="w-full col-span-2 !h-10 !rounded-full !border-hh-line !bg-hh-orange-soft !text-hh-orange-d hover:!bg-hh-orange-soft/80"
+												variant="ghost"
+												className={`w-full col-span-2 ${HH_VOTE_ON_BIG}`}
 												onClick={handleUnvote}
 											>
 												已投票 (点击取消)
 											</Button>
 										) : (
 											<Button
-												className={`w-full col-span-2 ${HH_BTN_PRIMARY}`}
+												variant="ghost"
+												className={`w-full col-span-2 ${HH_VOTE_BIG}`}
 												onClick={handleVote}
 												disabled={
 													voteMutation.isPending ||
@@ -575,8 +579,8 @@ export function SubmissionDetail({
 									) : (
 										<Button
 											disabled
-											variant="outline"
-											className="w-full col-span-2 !h-10 !rounded-full !border-hh-line !bg-hh-fill !text-hh-muted"
+											variant="ghost"
+											className="w-full col-span-2 !h-12 !rounded-full !border-transparent !bg-hh-fill !px-6 !text-base !font-brand !font-extrabold !text-hh-muted !shadow-none"
 										>
 											暂无法投票
 										</Button>

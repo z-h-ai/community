@@ -96,6 +96,26 @@ export function EventActionSidebar({
 	canFeedback,
 	hasImportantInfo,
 }: EventActionSidebarProps) {
+	// 报名进度（值表 §10.9 .progress/.num，event.js:50 rail 口径）：
+	// num 30px/800 en 剩余名额 + 6px fill 槽橙填充；不限席时不渲染
+	const participantCount =
+		(event.registrations ?? []).filter((reg) => reg.status === "APPROVED")
+			.length ||
+		event.approvedRegistrationCount ||
+		0;
+	const hasSeats = typeof event.maxAttendees === "number";
+	const seatsLeft = hasSeats
+		? Math.max(0, (event.maxAttendees ?? 0) - participantCount)
+		: null;
+	const progressPct = hasSeats
+		? Math.min(
+				100,
+				Math.round(
+					(participantCount / (event.maxAttendees ?? 1)) * 100,
+				),
+			)
+		: 0;
+
 	return (
 		<div className="flex flex-col gap-4">
 			<div className={`p-5 ${HH_CARD}`}>
@@ -126,6 +146,26 @@ export function EventActionSidebar({
 				</div>
 
 				<div className="h-px bg-hh-line" />
+
+				{hasSeats ? (
+					<div className="mt-4">
+						<div className="flex items-baseline gap-1.5">
+							<span className="font-brand text-[30px] leading-[1.1] font-extrabold text-hh-ink">
+								{seatsLeft}
+							</span>
+							<span className="text-[13px] text-hh-muted">
+								个名额 · 已有 {participantCount} 人报名
+							</span>
+						</div>
+						{/* .progress：6px 槽 fill 底、内条 orange（style.css:94-95） */}
+						<div className="mt-2.5 h-1.5 overflow-hidden rounded-[6px] bg-hh-fill">
+							<span
+								className="block h-full rounded-[6px] bg-hh-orange transition-[width] duration-500"
+								style={{ width: `${progressPct}%` }}
+							/>
+						</div>
+					</div>
+				) : null}
 
 				{/* 报名区 */}
 				<div className="mt-4 space-y-2.5">
@@ -256,7 +296,7 @@ export function EventActionSidebar({
 
 			{isEventAdmin ? (
 				<div className={`p-4 ${HH_CARD}`}>
-					<h4 className="mb-2.5 text-[11px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
+					<h4 className="mb-2.5 text-[12px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
 						Management
 					</h4>
 					<div className="grid grid-cols-2 gap-2">

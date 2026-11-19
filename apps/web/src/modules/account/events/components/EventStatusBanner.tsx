@@ -30,29 +30,29 @@ export function EventStatusBanner({ event }: EventStatusBannerProps) {
 	const statusConfig = {
 		DRAFT: {
 			barClass:
-				"rounded-[24px] border border-hh-warn-bg bg-hh-warn-bg text-hh-warn-text",
+				"rounded-[20px] border border-hh-warn-bg bg-hh-warn-bg text-hh-warn-text",
 			iconClass: "text-hh-warn-text",
 			textClass: "text-hh-warn-text",
 		},
 		REGISTRATION_CLOSED: {
-			barClass: cn(HH_NOTICE, "rounded-[24px]"),
+			barClass: cn(HH_NOTICE, "rounded-[20px]"),
 			iconClass: "text-hh-orange-d",
 			textClass: "text-hh-orange-d",
 		},
 		ONGOING: {
-			barClass: cn(HH_NOTICE, "rounded-[24px]"),
+			barClass: cn(HH_NOTICE, "rounded-[20px]"),
 			iconClass: "text-hh-orange-d",
 			textClass: "text-hh-orange-d",
 		},
 		COMPLETED: {
 			barClass:
-				"rounded-[24px] border border-hh-line bg-hh-fill text-hh-muted",
+				"rounded-[20px] border border-hh-line bg-hh-fill text-hh-muted",
 			iconClass: "text-hh-muted",
 			textClass: "text-hh-muted",
 		},
 		CANCELLED: {
 			barClass:
-				"rounded-[24px] border border-hh-line bg-hh-fill text-hh-muted",
+				"rounded-[20px] border border-hh-line bg-hh-fill text-hh-muted",
 			iconClass: "text-hh-muted",
 			textClass: "text-hh-muted",
 		},
@@ -68,9 +68,28 @@ export function EventStatusBanner({ event }: EventStatusBannerProps) {
 		>
 			<CardContent className="p-2 md:p-4">
 				<div className="flex items-center gap-2">
-					<ExclamationTriangleIcon
-						className={cn("w-5 h-5", config.iconClass)}
-					/>
+					{/* 值表 §10.3 banner：.dot 10px orange pulse 1.6s（style.css:250），ONGOING 用现场态点替代警示三角 */}
+					{event.status === "ONGOING" ? (
+						<>
+							<style>
+								{
+									"@keyframes hh-status-pulse { 70% { box-shadow: 0 0 0 10px rgba(217,119,87,0) } 100% { box-shadow: 0 0 0 0 rgba(217,119,87,0) } }"
+								}
+							</style>
+							<span
+								aria-hidden="true"
+								className="h-2.5 w-2.5 shrink-0 rounded-full bg-hh-orange"
+								style={{
+									animation: "hh-status-pulse 1.6s infinite",
+									boxShadow: "0 0 0 0 rgba(217,119,87,0.6)",
+								}}
+							/>
+						</>
+					) : (
+						<ExclamationTriangleIcon
+							className={cn("w-5 h-5", config.iconClass)}
+						/>
+					)}
 					<span
 						className={cn(
 							"text-[13px] leading-[1.6] font-medium",

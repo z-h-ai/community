@@ -58,8 +58,8 @@ interface EventBookmark {
 }
 
 const eventTypeColors: Record<string, string> = {
-	MEETUP: "bg-green-100 text-green-800",
-	HACKATHON: "bg-purple-100 text-purple-800",
+	MEETUP: "bg-hh-orange-soft text-hh-orange-d",
+	HACKATHON: "bg-hh-orange-soft text-hh-orange-d",
 };
 
 const eventTypes = [
@@ -103,7 +103,7 @@ export function EventBookmarksTab() {
 					<div className="flex-1 min-w-0 space-y-2">
 						<div className="flex flex-wrap items-center gap-2">
 							{event.featured && (
-								<Badge className="bg-yellow-500 text-white text-xs">
+								<Badge className="bg-hh-orange text-white text-xs">
 									⭐
 								</Badge>
 							)}
@@ -132,7 +132,7 @@ export function EventBookmarksTab() {
 						<h3 className="font-semibold text-sm sm:text-base line-clamp-2">
 							<Link
 								href={`/events/${event.shortId || event.id}`}
-								className="hover:text-blue-600 transition-colors"
+								className="hover:text-hh-orange-d transition-colors"
 							>
 								{event.title}
 							</Link>
