@@ -244,6 +244,8 @@ export function OrganizationMembersAdmin({
 		ReferralInvitationRequest[]
 	>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
+	const [invitationsLoadFailed, setInvitationsLoadFailed] = useState(false);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [roleFilter, setRoleFilter] = useState("all");
 	const [showInviteModal, setShowInviteModal] = useState(false);
@@ -280,9 +282,14 @@ export function OrganizationMembersAdmin({
 				const data = await response.json();
 				setMembers(data.members || []);
 				setOrganizationData(data.organization);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：成员列表失败落 loadFailed，不再永远骨架（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch members:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -365,9 +372,14 @@ export function OrganizationMembersAdmin({
 				const data = await response.json();
 				setInvitations(data.invitations || []);
 				setReferralRequests(data.referralRequests || []);
+				setInvitationsLoadFailed(false);
+			} else {
+				// GAP-09：邀请列表失败落 invitationsLoadFailed，不再伪装空态
+				setInvitationsLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch invitations:", error);
+			setInvitationsLoadFailed(true);
 		}
 	};
 
@@ -696,6 +708,31 @@ export function OrganizationMembersAdmin({
 			request.status === "PENDING" ||
 			request.status === "APPLICATION_SUBMITTED",
 	);
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					成员管理数据加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchMembers();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (
@@ -1935,7 +1972,29 @@ export function OrganizationMembersAdmin({
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
-							{pendingInvitations.length > 0 ? (
+							{invitationsLoadFailed ? (
+								// GAP-09：邀请加载失败显式说明 + 重试（不伪装「暂无邀请」）
+								<div className={cn(HH_CARD_DASHED, "py-8")}>
+									<p className="text-sm font-semibold text-hh-ink">
+										邀请列表加载失败
+									</p>
+									<p className={cn("mt-1", HH_META)}>
+										网络或服务暂时不可用，请稍后重试。
+									</p>
+									<Button
+										variant="outline"
+										size="sm"
+										className={cn(
+											HH_BTN_GHOST,
+											HH_BTN_SM,
+											"mt-3",
+										)}
+										onClick={() => fetchInvitations()}
+									>
+										重试
+									</Button>
+								</div>
+							) : pendingInvitations.length > 0 ? (
 								<div className={HH_TABLE_CONTAINER}>
 									<Table>
 										<TableHeader>

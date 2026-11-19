@@ -81,6 +81,7 @@ export function OrganizationContributionsAdmin() {
 		OrganizationContribution[]
 	>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [activeTab, setActiveTab] = useState("pending");
 
 	useEffect(() => {
@@ -96,9 +97,14 @@ export function OrganizationContributionsAdmin() {
 			if (response.ok) {
 				const data = await response.json();
 				setContributions(data.contributions || []);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：失败落 loadFailed，不再永远骨架（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch contributions:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -188,6 +194,31 @@ export function OrganizationContributionsAdmin() {
 				return contributions;
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					贡献记录加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchContributions();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (

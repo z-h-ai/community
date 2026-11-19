@@ -6,6 +6,7 @@ import {
 	HH_BTN_PRIMARY,
 	HH_BTN_SM,
 	HH_CARD,
+	HH_CARD_DASHED,
 	HH_GROUP_TITLE,
 	HH_H3,
 	HH_INPUT,
@@ -132,6 +133,7 @@ export function OrganizationEmailCampaigns() {
 	const organizationSlug = (params.slug ?? params.organizationSlug) as string;
 	const [campaigns, setCampaigns] = useState<EmailCampaign[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
 	const [typeFilter, setTypeFilter] = useState("all");
@@ -167,9 +169,14 @@ export function OrganizationEmailCampaigns() {
 				const data = await response.json();
 				setCampaigns(data.campaigns);
 				setPagination(data.pagination);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：失败落 loadFailed，不再永远骨架（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch campaigns:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -234,6 +241,31 @@ export function OrganizationEmailCampaigns() {
 			campaign.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
 			campaign.subject.toLowerCase().includes(searchTerm.toLowerCase()),
 	);
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					邮件活动列表加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchCampaigns();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (

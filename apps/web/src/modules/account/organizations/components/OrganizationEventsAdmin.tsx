@@ -78,6 +78,7 @@ interface OrganizationEvent {
 export function OrganizationEventsAdmin() {
 	const [events, setEvents] = useState<OrganizationEvent[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [activeTab, setActiveTab] = useState("all");
 
 	useEffect(() => {
@@ -118,9 +119,14 @@ export function OrganizationEventsAdmin() {
 				);
 
 				setEvents(eventsWithRegistrationCount);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：活动列表失败落 loadFailed，不再伪装空态（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch events:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -162,6 +168,31 @@ export function OrganizationEventsAdmin() {
 				return events;
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					组织活动列表加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchEvents();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (

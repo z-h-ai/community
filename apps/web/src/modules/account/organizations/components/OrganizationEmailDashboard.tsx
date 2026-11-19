@@ -3,8 +3,11 @@
 import { EmailComposerForm } from "@/modules/account/emails/components/EmailComposerForm";
 import type { EmailTemplateOption } from "@/modules/account/emails/components/EmailComposerForm";
 import {
+	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
+	HH_BTN_SM,
 	HH_CARD,
+	HH_CARD_DASHED,
 	HH_GROUP_TITLE,
 	HH_H3,
 	HH_META,
@@ -15,6 +18,7 @@ import {
 	HH_SELECT_TRIGGER,
 	HH_STAT_NUM,
 } from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -55,6 +59,7 @@ export function OrganizationEmailDashboard() {
 	const organizationSlug = (params.slug ?? params.organizationSlug) as string;
 	const [members, setMembers] = useState<OrganizationMember[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [sending, setSending] = useState(false);
 
 	// 邮件表单状态
@@ -163,9 +168,14 @@ export function OrganizationEmailDashboard() {
 						userRoleString: member.user.userRoleString ?? null,
 					}));
 				setMembers(membersWithEmail);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：失败落 loadFailed，不再显示「0 名可发送成员」假空态（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch organization members:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -243,6 +253,31 @@ export function OrganizationEmailDashboard() {
 			setSending(false);
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					组织成员列表加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchMembers();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (
