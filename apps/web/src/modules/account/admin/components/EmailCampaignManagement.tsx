@@ -1,15 +1,32 @@
 "use client";
 
 import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@community/ui/ui/select";
 import {
 	Table,
 	TableBody,
@@ -19,21 +36,14 @@ import {
 	TableRow,
 } from "@community/ui/ui/table";
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@community/ui/ui/select";
-import {
-	Search,
-	Plus,
-	Send,
 	Edit,
-	Trash2,
 	Eye,
-	Users,
 	Mail,
+	Plus,
+	Search,
+	Send,
+	Trash2,
+	Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -74,6 +84,11 @@ export function EmailCampaignManagement() {
 		total: 0,
 		totalPages: 0,
 	});
+	// ADM-03（工单 T-ADMIN-FIX-01）：群发前置确认闸门——先弹窗列活动名与收件人数，
+	// 确认后才调用既有 POST /send 端点（端点与 payload 零改动）。
+	const [campaignToSend, setCampaignToSend] = useState<EmailCampaign | null>(
+		null,
+	);
 
 	useEffect(() => {
 		fetchCampaigns();
@@ -213,7 +228,7 @@ export function EmailCampaignManagement() {
 			{/* 页面标题 */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-3xl font-bold">邮件活动管理</h1>
+					<h2 className="text-3xl font-bold">邮件活动管理</h2>
 					<p className="text-muted-foreground mt-2">
 						创建和管理全站邮件发送活动
 					</p>
@@ -454,8 +469,8 @@ export function EmailCampaignManagement() {
 														<Button
 															size="sm"
 															onClick={() =>
-																sendCampaign(
-																	campaign.id,
+																setCampaignToSend(
+																	campaign,
 																)
 															}
 														>
@@ -526,6 +541,43 @@ export function EmailCampaignManagement() {
 					</div>
 				</CardContent>
 			</Card>
+
+			{/* 群发确认闸门（工单 T-ADMIN-FIX-01 ADM-03）：弹窗列活动名与收件人数，
+				确认后才调用既有 POST /send 端点；端点与 payload 零改动 */}
+			<AlertDialog
+				open={!!campaignToSend}
+				onOpenChange={(open) => {
+					if (!open) {
+						setCampaignToSend(null);
+					}
+				}}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>确认发送邮件活动</AlertDialogTitle>
+						<AlertDialogDescription>
+							即将发送活动「{campaignToSend?.title}」（主题：
+							{campaignToSend?.subject}），预计覆盖{" "}
+							{campaignToSend?.recipientCount ?? 0} 位收件人。
+							<br />
+							发送后邮件将立即进入发送队列，请确认收件范围无误。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>取消</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								if (campaignToSend) {
+									sendCampaign(campaignToSend.id);
+								}
+								setCampaignToSend(null);
+							}}
+						>
+							确认发送
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

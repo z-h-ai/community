@@ -1,5 +1,12 @@
 "use client";
 
+import {
+	DEFAULT_VISITOR_RESTRICTIONS,
+	type VisitorRestrictionConfig as VisitorRestrictionsConfig,
+} from "@/features/permissions/visitor-restrictions";
+import type { RestrictedAction } from "@/features/permissions/visitor-restrictions";
+import { DEFAULT_CONTACT_FORM_CONFIG } from "@community/config/constants";
+import type { ContactFormConfig } from "@community/config/types";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -12,12 +19,6 @@ import {
 import { Input } from "@community/ui/ui/input";
 import { Switch } from "@community/ui/ui/switch";
 import { Textarea } from "@community/ui/ui/textarea";
-import { DEFAULT_CONTACT_FORM_CONFIG } from "@community/config/constants";
-import type { ContactFormConfig } from "@community/config/types";
-import {
-	DEFAULT_VISITOR_RESTRICTIONS,
-	type VisitorRestrictionConfig as VisitorRestrictionsConfig,
-} from "@/features/permissions/visitor-restrictions";
 import {
 	AlertCircle,
 	Check,
@@ -29,20 +30,19 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
-	type AppConfigBooleanEntry,
-	type SiteSettingsConfig,
-	type SystemConfig,
-	type VisitorRestrictionOption,
 	APP_CONFIG_BOOLEAN_ENTRIES,
 	APP_CONFIG_SECTION_LABELS,
+	type AppConfigBooleanEntry,
 	COMMENT_CONFIG_ENTRIES,
 	COMMENT_CONFIG_KEY_SET,
 	COMMENT_CONFIG_SAVING_KEY,
 	DEFAULT_SITE_SETTINGS,
+	type SiteSettingsConfig,
+	type SystemConfig,
 	VISITOR_RESTRICTION_GROUPS,
 	VISITOR_RESTRICTION_OPTIONS,
+	type VisitorRestrictionOption,
 } from "./system-config-constants";
-import type { RestrictedAction } from "@/features/permissions/visitor-restrictions";
 
 export function SystemConfigCenter() {
 	const [configs, setConfigs] = useState<SystemConfig[]>([]);
@@ -1279,9 +1279,9 @@ export function SystemConfigCenter() {
 		<div className="space-y-4 p-4 md:p-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h1 className="text-xl font-semibold tracking-tight">
+					<h2 className="text-xl font-semibold tracking-tight">
 						系统配置
-					</h1>
+					</h2>
 					<p className="mt-0.5 text-sm text-muted-foreground">
 						管理系统全局配置参数
 					</p>
