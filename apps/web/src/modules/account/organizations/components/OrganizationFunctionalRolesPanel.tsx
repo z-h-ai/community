@@ -1,6 +1,26 @@
 "use client";
 
+import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
 import { useToast } from "@/hooks/use-toast";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_H3,
+	HH_ICON_BTN,
+	HH_INPUT,
+	HH_META,
+	HH_NOTICE,
+	HH_PANEL,
+	HH_SELECT_TRIGGER,
+	HH_SWITCH,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+	HH_TEXTAREA,
+} from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -10,6 +30,14 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@community/ui/ui/dialog";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import {
@@ -20,33 +48,7 @@ import {
 	SelectValue,
 } from "@community/ui/ui/select";
 import { Switch } from "@community/ui/ui/switch";
-import {
-	HH_BTN_GHOST,
-	HH_BTN_PRIMARY,
-	HH_BTN_SM,
-	HH_CARD,
-	HH_H3,
-	HH_ICON_BTN,
-	HH_INPUT,
-	HH_META,
-	HH_PANEL,
-	HH_SELECT_TRIGGER,
-	HH_SWITCH,
-	HH_TAG_HOT,
-	HH_TAG_MUTED,
-	HH_TAG_SOFT,
-	HH_TEXTAREA,
-} from "@account/organizations/components/huahuo-org-settings";
-import { cn } from "@community/lib-shared/utils";
 import { Textarea } from "@community/ui/ui/textarea";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@community/ui/ui/dialog";
 import { format } from "date-fns";
 import {
 	CalendarIcon,
@@ -59,9 +61,8 @@ import {
 	ToggleLeft,
 	X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
+import { useEffect, useMemo, useState } from "react";
 
 interface OrganizationMemberSummary {
 	id: string;
@@ -651,7 +652,8 @@ export function OrganizationFunctionalRolesPanel({
 						</div>
 
 						{rolesError ? (
-							<div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+							// D-7 花火零红：加载失败提示走 .notice 橙浅底橙深字口径
+							<div className={HH_NOTICE} role="alert">
 								{rolesError}
 							</div>
 						) : rolesLoading ? (
@@ -678,11 +680,6 @@ export function OrganizationFunctionalRolesPanel({
 														)}
 													</span>
 													<Badge
-														variant={
-															role.organizationId
-																? "secondary"
-																: "outline"
-														}
 														className={
 															role.organizationId
 																? HH_TAG_SOFT
@@ -694,11 +691,7 @@ export function OrganizationFunctionalRolesPanel({
 															: "系统预设"}
 													</Badge>
 													<Badge
-														variant={
-															role.isActive
-																? "default"
-																: "destructive"
-														}
+														// D-7 零红：停用态用 HH_TAG_MUTED（fill/muted），不再走 destructive 红系
 														className={
 															role.isActive
 																? HH_TAG_HOT
@@ -833,11 +826,6 @@ export function OrganizationFunctionalRolesPanel({
 											>
 												{resolveRoleDisplayName(role)}{" "}
 												<Badge
-													variant={
-														role.organizationId
-															? "secondary"
-															: "outline"
-													}
 													className={
 														role.organizationId
 															? HH_TAG_SOFT
@@ -940,7 +928,8 @@ export function OrganizationFunctionalRolesPanel({
 						</div>
 
 						{assignmentsError ? (
-							<div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+							// D-7 花火零红：加载失败提示走 .notice 橙浅底橙深字口径
+							<div className={HH_NOTICE} role="alert">
 								{assignmentsError}
 							</div>
 						) : assignmentsLoading ? (
@@ -1191,9 +1180,6 @@ function AssignmentSection({
 											)}
 										</span>
 										<Badge
-											variant={statusBadgeVariant(
-												assignment.status,
-											)}
 											className={statusBadgeClass(
 												assignment.status,
 											)}
@@ -1201,11 +1187,6 @@ function AssignmentSection({
 											{STATUS_LABEL[assignment.status]}
 										</Badge>
 										<Badge
-											variant={
-												assignment.roleType === "system"
-													? "outline"
-													: "secondary"
-											}
 											className={
 												assignment.roleType === "system"
 													? HH_TAG_MUTED
@@ -1338,7 +1319,8 @@ function AssignmentSection({
 }
 
 function statusBadgeClass(status: RoleAssignmentItem["status"]) {
-	// 值表 §10.5：在任 hot / 即将生效 soft / 历史/停用 muted（零红）
+	// 值表 §10.5：在任 hot / 即将生效 soft / 历史/停用 muted（零红，
+	// INACTIVE 不再走 destructive 红系 Badge variant）
 	switch (status) {
 		case "ACTIVE":
 			return HH_TAG_HOT;
@@ -1346,21 +1328,6 @@ function statusBadgeClass(status: RoleAssignmentItem["status"]) {
 			return HH_TAG_SOFT;
 		default:
 			return HH_TAG_MUTED;
-	}
-}
-
-function statusBadgeVariant(status: RoleAssignmentItem["status"]) {
-	switch (status) {
-		case "ACTIVE":
-			return "default" as const;
-		case "UPCOMING":
-			return "secondary" as const;
-		case "HISTORICAL":
-			return "outline" as const;
-		case "INACTIVE":
-			return "destructive" as const;
-		default:
-			return "outline" as const;
 	}
 }
 
