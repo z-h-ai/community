@@ -27,7 +27,12 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
-import { HH_BTN_GHOST, HH_BTN_SM, HH_CARD_SOFT } from "./huahuo-settings";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_CARD_SOFT,
+	HH_INPUT,
+} from "./huahuo-settings";
 
 export function TwoFactorBlock() {
 	const t = useTranslations();
@@ -275,11 +280,13 @@ export function TwoFactorBlock() {
 												"settings.account.security.twoFactor.dialog.totpUrl.code",
 											)}
 										</Label>
+										{/* AC-15：验证码输入 → 值表 §10.3 .input（HH_INPUT） */}
 										<Input
 											value={totpCode}
 											onChange={(e) =>
 												setTotpCode(e.target.value)
 											}
+											className={HH_INPUT}
 										/>
 									</FormItem>
 								</div>
