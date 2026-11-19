@@ -1,7 +1,13 @@
 "use client";
 
-import { useKeyboardDetection } from "@community/lib-client/hooks/use-keyboard-detection";
+import {
+	CATEGORY_PREFIXES,
+	getGuestTabKeys,
+	getMobileHomeHref,
+	getUserTabKeys,
+} from "@/modules/public/shared/lib/mobile-entry-policy";
 import { useUnreadNotificationsCountQuery } from "@community/lib-client/api/api-hooks";
+import { useKeyboardDetection } from "@community/lib-client/hooks/use-keyboard-detection";
 import { cn } from "@community/lib-shared/utils";
 import { isWeChatBrowser } from "@community/lib-shared/utils/browser-detect";
 import { Drawer, DrawerContent } from "@community/ui/ui/drawer";
@@ -11,8 +17,7 @@ import {
 	ChatBubbleLeftRightIcon,
 	ClipboardDocumentListIcon,
 	DocumentTextIcon,
-	FolderIcon,
-	BuildingOfficeIcon,
+	HomeIcon,
 	PlusIcon,
 	UserCircleIcon,
 } from "@heroicons/react/24/solid";
@@ -21,12 +26,6 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import {
-	getGuestTabKeys,
-	getMobileHomeHref,
-	getUserTabKeys,
-} from "@/modules/public/shared/lib/mobile-entry-policy";
 
 /**
  * 移动端底部悬浮导航（花火形态）· 工单 IMPL-S-01 任务 5
@@ -42,10 +41,13 @@ import {
  * - 未读提醒点：花火无红色系，按 orange 提醒语言推导，无源参考·推导值。
  * - C-10：未登录「登录」入口用真实路由 /auth/login，不用 javascript: 伪链接。
  *
+ * 页签集合对齐原版 community TabBar（5 项，mobile-entry-policy 驱动）：
+ * 发现/文档/创建/消息 + 我的（登录态）或 登录（访客）。原 TabBar 内并入的
+ * 栏目入口（events/projects/orgs/tasks/posts）移回 MobileCategoryNav 承接
+ * （顶部栏目导航，CLAUDE.md 移动导航规则），底部不再重复。
+ *
  * 行为保留（不误删）：键盘弹出隐藏、WeChat 兜底、visualViewport 底部偏移、
- * 创建抽屉、未读数、详情/个人主页/创建页隐藏；并按 D-3/spec 并入
- * MobileCategoryNav 的栏目入口（events/projects/orgs/tasks/posts，含偏好组织
- * 直达与发现回退），栏目集合 = community 真实栏目。
+ * 创建抽屉、未读数、详情/个人主页/创建页隐藏。
  * 桌面不渲染（lg:hidden，lg=901px，C-03）。
  */
 
@@ -53,18 +55,11 @@ interface Tab {
 	key: string;
 	name: string;
 	href: string;
-	matchPrefix: string;
 	icon: React.ComponentType<{ className?: string }>;
 	isAction?: boolean;
 }
 
-type PolicyTabKey =
-	| "home"
-	| "docs"
-	| "create"
-	| "notifications"
-	| "me"
-	| "login";
+type TabKey = "home" | "docs" | "create" | "notifications" | "me" | "login";
 
 const LOCALE_PREFIX_PATTERN = /^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/;
 
@@ -86,33 +81,6 @@ export function TabBar() {
 		const withoutLocalePrefix = pathname.replace(LOCALE_PREFIX_PATTERN, "");
 		return withoutLocalePrefix || "/";
 	}, [pathname]);
-
-	/* 偏好组织直达数据源（与 MobileCategoryNav / AppSidebar 同口径） */
-	const { data: userOrgsData } = useQuery({
-		queryKey: ["user-organizations-tab-bar"],
-		queryFn: async () => {
-			const response = await fetch("/api/user/organizations");
-			if (!response.ok) throw new Error("Failed to fetch");
-			return response.json();
-		},
-		enabled: !!user,
-		staleTime: 1000 * 60 * 10,
-	});
-
-	const userOrgs = userOrgsData?.data?.organizations ?? [];
-	const hasOrgs = userOrgs.length > 0;
-
-	const preferredOrgSlug =
-		typeof window === "undefined"
-			? null
-			: localStorage.getItem("preferred-org-slug");
-
-	const resolvedOrgSlug = hasOrgs
-		? preferredOrgSlug &&
-			userOrgs.some((o: { slug: string }) => o.slug === preferredOrgSlug)
-			? preferredOrgSlug
-			: userOrgs[0].slug
-		: null;
 
 	useEffect(() => {
 		setIsWeChat(isWeChatBrowser());
@@ -221,114 +189,66 @@ export function TabBar() {
 		return null;
 	}
 
-	/* 栏目集合 = community 真实栏目（原 MobileCategoryNav 的 CATEGORY_ROUTES） */
-	const orgHref = resolvedOrgSlug ? `/orgs/${resolvedOrgSlug}` : "/orgs";
+	/* 页签集合 = mobile-entry-policy（登录态 5 项 / 访客 5 项），与原版一致 */
 	const policyTabKeys = user ? getUserTabKeys() : getGuestTabKeys();
-	const policyIncludes = (key: PolicyTabKey) =>
-		(policyTabKeys as readonly string[]).includes(key);
 
-	const tabs: Tab[] = [
-		{
-			key: "events",
-			name: t("tab_nav.events"),
+	const tabConfig: Record<TabKey, Tab> = {
+		home: {
+			key: "home",
+			name: t("tab_nav.discover"),
 			href: getMobileHomeHref(Boolean(user)),
-			matchPrefix: "/events",
-			icon: CalendarDaysIcon,
+			icon: HomeIcon,
 		},
-		{
-			key: "projects",
-			name: t("tab_nav.projects"),
-			href: "/projects",
-			matchPrefix: "/projects",
-			icon: FolderIcon,
+		docs: {
+			key: "docs",
+			name: t("tab_nav.docs"),
+			href: "/docs",
+			icon: DocumentTextIcon,
 		},
-		{
-			key: "orgs",
-			name: t("tab_nav.organizations"),
-			href: orgHref,
-			matchPrefix: "/orgs",
-			icon: BuildingOfficeIcon,
+		create: {
+			key: "create",
+			name: t("tab_nav.create"),
+			href: "#create",
+			icon: PlusIcon,
+			isAction: true,
 		},
-		{
-			key: "tasks",
-			name: t("tab_nav.tasks"),
-			href: "/tasks",
-			matchPrefix: "/tasks",
-			icon: ClipboardDocumentListIcon,
+		notifications: {
+			key: "notifications",
+			name: t("tab_nav.notifications"),
+			href: "/notifications",
+			icon: BellIcon,
 		},
-		{
-			key: "posts",
-			name: t("tab_nav.posts"),
-			href: "/posts",
-			matchPrefix: "/posts",
-			icon: ChatBubbleLeftRightIcon,
+		me: {
+			key: "me",
+			name: t("tab_nav.me"),
+			href: "/me",
+			icon: UserCircleIcon,
 		},
-		...(policyIncludes("docs")
-			? [
-					{
-						key: "docs",
-						name: t("tab_nav.docs"),
-						href: "/docs",
-						matchPrefix: "/docs",
-						icon: DocumentTextIcon,
-					},
-				]
-			: []),
-		...(policyIncludes("create")
-			? [
-					{
-						key: "create",
-						name: t("tab_nav.create"),
-						href: "#create",
-						matchPrefix: "",
-						icon: PlusIcon,
-						isAction: true,
-					},
-				]
-			: []),
-		...(policyIncludes("notifications")
-			? [
-					{
-						key: "notifications",
-						name: t("tab_nav.notifications"),
-						href: "/notifications",
-						matchPrefix: "/notifications",
-						icon: BellIcon,
-					},
-				]
-			: []),
-		...(policyIncludes("me")
-			? [
-					{
-						key: "me",
-						name: t("tab_nav.me"),
-						href: "/me",
-						matchPrefix: "/me",
-						icon: UserCircleIcon,
-					},
-				]
-			: []),
-		...(policyIncludes("login")
-			? [
-					{
-						key: "login",
-						name: t("tab_nav.login"),
-						href: "/auth/login",
-						matchPrefix: "/auth/login",
-						icon: UserCircleIcon,
-					},
-				]
-			: []),
-	];
+		login: {
+			key: "login",
+			name: t("tab_nav.login"),
+			href: "/auth/login",
+			icon: UserCircleIcon,
+		},
+	};
+
+	const tabs: Tab[] = policyTabKeys.map((tabKey) => tabConfig[tabKey]);
 
 	const isTabActive = (tab: Tab) => {
 		if (tab.isAction) {
 			return isCreateOpen;
 		}
-		// 栏目各自独立页签后，按各自前缀判定当前项，避免双当前（单一当前项）
+		// 「发现」页签在任一栏目列表页（含偏好组织直达）都保持当前态（原版口径）
+		if (tab.key === "home") {
+			return (
+				normalizedPathname === "/" ||
+				CATEGORY_PREFIXES.some((prefix) =>
+					normalizedPathname.startsWith(prefix),
+				)
+			);
+		}
 		return (
-			tab.matchPrefix !== "" &&
-			normalizedPathname.startsWith(tab.matchPrefix)
+			tab.href !== "#create" && normalizedPathname.startsWith(tab.href)
 		);
 	};
 
