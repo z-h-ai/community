@@ -5,8 +5,8 @@ import Image from "next/image";
 
 import { Button } from "@community/ui/ui/button";
 
-import { SectionCard } from "../common/SectionCard";
 import { HH_BTN_GHOST, HH_CARD_WORK } from "../../hh-style";
+import { SectionCard } from "../common/SectionCard";
 
 type Work = {
 	title: string;

@@ -1,4 +1,5 @@
 "use client";
+import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 import {
 	Card,
 	CardContent,
@@ -6,7 +7,6 @@ import {
 	CardTitle,
 } from "@community/ui/ui/card";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
-import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 import Link from "next/link";
 
 type Organization = {

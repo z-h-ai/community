@@ -1,13 +1,13 @@
 "use client";
 
+import { Target } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Target } from "lucide-react";
 import { toast } from "sonner";
 
+import { useSession } from "@/modules/account/auth/hooks/use-session";
 import { Button } from "@community/ui/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { useSession } from "@/modules/account/auth/hooks/use-session";
 import { HH_BTN_PRIMARY } from "./hh-style";
 import { useEventRegistrationStatus } from "./useEventRegistrationStatus";
 

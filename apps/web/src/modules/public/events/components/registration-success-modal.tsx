@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -9,7 +10,6 @@ import {
 	DialogTitle,
 } from "@community/ui/ui/dialog";
 import { Drawer, DrawerContent } from "@community/ui/ui/drawer";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";

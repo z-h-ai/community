@@ -3,9 +3,9 @@
 import { Button } from "@community/ui/ui/button";
 import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { BookmarkIcon as BookmarkSolidIcon } from "@heroicons/react/24/solid";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
 
 interface EventBookmarkButtonProps {
 	eventId: string;

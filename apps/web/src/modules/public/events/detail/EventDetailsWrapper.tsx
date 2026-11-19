@@ -1,12 +1,12 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "@shared/auth/hooks/use-session";
-import { useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
-import { demoEventDetailToEventDataRefetched } from "./demo-view";
 import type { DemoEventDetail } from "@/server/demo/types";
-import { eventKeys } from "./hooks/useEventQueries";
+import { useSession } from "@shared/auth/hooks/use-session";
+import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { EventDetailsClient } from "./EventDetailsClient";
+import { demoEventDetailToEventDataRefetched } from "./demo-view";
+import { eventKeys } from "./hooks/useEventQueries";
 
 interface EventDetailsWrapperProps {
 	initialEvent: any;

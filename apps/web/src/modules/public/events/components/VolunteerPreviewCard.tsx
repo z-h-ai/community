@@ -1,9 +1,9 @@
 "use client";
 
+import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Users, ArrowRight } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface VolunteerRole {

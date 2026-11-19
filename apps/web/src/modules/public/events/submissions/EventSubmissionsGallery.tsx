@@ -18,6 +18,17 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
+import {
+	useEventSubmissions,
+	useUnvoteSubmission,
+	useVoteSubmission,
+} from "@/features/event-submissions/hooks";
+import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
+import { usePageVisibility } from "@/hooks/use-page-visibility";
+import { useSession } from "@/modules/account/auth/hooks/use-session";
+import type { RegistrationStatus } from "@community/lib-shared/prisma-enums";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -38,22 +49,12 @@ import {
 import { Skeleton } from "@community/ui/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@community/ui/ui/toggle-group";
 import { useQuery } from "@tanstack/react-query";
+import { SubmissionsActionButton } from "./SubmissionsActionButton";
 import {
-	useEventSubmissions,
-	useUnvoteSubmission,
-	useVoteSubmission,
-} from "@/features/event-submissions/hooks";
-import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
-import type { RegistrationStatus } from "@community/lib-shared/prisma-enums";
-import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
-import { usePageVisibility } from "@/hooks/use-page-visibility";
-import { cn } from "@community/lib-shared/utils";
-import { useSession } from "@/modules/account/auth/hooks/use-session";
-import {
-	demoSubmissionListToGalleryResponse,
-	hasVoteCount,
 	type GalleryListResponse,
 	type GallerySubmission,
+	demoSubmissionListToGalleryResponse,
+	hasVoteCount,
 } from "./demo-view";
 import {
 	HH_BTN_GHOST_SM,
@@ -70,7 +71,6 @@ import {
 	HH_VOTE_MUTED,
 	HH_VOTE_ON,
 } from "./hh-style";
-import { SubmissionsActionButton } from "./SubmissionsActionButton";
 import { useEventRegistrationStatus } from "./useEventRegistrationStatus";
 // Removed fallback caption track for media preview per product decision
 

@@ -1,14 +1,14 @@
 "use client";
+import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
-import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 type Organizer = {
 	id: string;

@@ -1,16 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
 import {
 	Dialog,
 	DialogContent,
@@ -18,8 +15,11 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
-import { toast } from "sonner";
+import { Label } from "@community/ui/ui/label";
+import { Textarea } from "@community/ui/ui/textarea";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
 import { parseRegistrationError } from "./registrationErrorUtils";
 
 interface VolunteerRole {

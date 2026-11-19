@@ -1,8 +1,8 @@
-import { PhoneInput } from "@community/ui/ui/phone-input";
+import { resolveRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
+import type { PhoneValidationResult } from "@community/lib-shared/utils/phone-validation";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
-import type { PhoneValidationResult } from "@community/lib-shared/utils/phone-validation";
-import { resolveRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
+import { PhoneInput } from "@community/ui/ui/phone-input";
 
 interface ContactInfoFormProps {
 	phoneNumber: string;

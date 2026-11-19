@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import type { EventData } from "../components/types";
 import { eventKeys } from "./useEventQueries";
 import {
 	useEventEngagement,
@@ -18,7 +19,6 @@ import {
 	useUserFeedback,
 } from "./useEventQueries";
 import { useRegistrationStatus } from "./useRegistrationStatus";
-import type { EventData } from "../components/types";
 
 export function useEventDetailsState(
 	event: EventData,

@@ -1,10 +1,11 @@
 "use client";
 
+import { EventBookmarkButton } from "@/modules/public/events/components/event-bookmark-button";
+import { useEventBookmarksQuery } from "@community/lib-client/api/api-hooks";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
 import { Skeleton } from "@community/ui/ui/skeleton";
-import { EventBookmarkButton } from "@/modules/public/events/components/event-bookmark-button";
 import {
 	CalendarIcon,
 	EyeIcon,
@@ -14,7 +15,6 @@ import {
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEventBookmarksQuery } from "@community/lib-client/api/api-hooks";
 
 interface Event {
 	id: string;

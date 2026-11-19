@@ -1,5 +1,6 @@
 "use client";
 
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -8,7 +9,6 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { HeartIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
 import { useTranslations } from "next-intl";

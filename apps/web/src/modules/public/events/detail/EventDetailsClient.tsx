@@ -25,6 +25,7 @@ import { EventShareModal } from "@shared/events/components/EventShareModal";
 import { QRGenerator } from "@shared/events/components/QRGenerator";
 
 import { COMMUNITY_FEEDBACK_FORM_URL } from "@/modules/shared/lib/community-feedback";
+import type { DemoSubmissionList } from "@/server/demo/types";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
@@ -41,16 +42,6 @@ import { OrganizationCard } from "./components/OrganizationCard";
 import { OrganizerCard } from "./components/OrganizerCard";
 import { MobileCTA } from "./components/common/MobileCTA";
 import { SectionCard } from "./components/common/SectionCard";
-import {
-	HH_BTN_GHOST_SM,
-	HH_CARD_SOFT,
-	HH_TAB_COUNT,
-	HH_TAB_TRIGGER,
-	HH_TAG,
-	HH_TAG_HOT,
-} from "./hh-style";
-import { demoSubmissionListToWorkPreviews } from "./demo-view";
-import type { DemoSubmissionList } from "@/server/demo/types";
 import { AlbumSection } from "./components/sections/AlbumSection";
 import { AwardsSection } from "./components/sections/AwardsSection";
 import { HostsSection } from "./components/sections/HostsSection";
@@ -60,6 +51,15 @@ import { VolunteersSection } from "./components/sections/VolunteersSection";
 import { WorksSection } from "./components/sections/WorksSection";
 import type { EventData } from "./components/types";
 import { getEventTypeLabels } from "./components/utils";
+import { demoSubmissionListToWorkPreviews } from "./demo-view";
+import {
+	HH_BTN_GHOST_SM,
+	HH_CARD_SOFT,
+	HH_TAB_COUNT,
+	HH_TAB_TRIGGER,
+	HH_TAG,
+	HH_TAG_HOT,
+} from "./hh-style";
 import { useEventActions } from "./hooks/useEventActions";
 import { useEventDetailsState } from "./hooks/useEventDetailsState";
 

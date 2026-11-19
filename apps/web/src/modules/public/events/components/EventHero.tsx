@@ -1,8 +1,8 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
 import { EventBookmarkButton } from "@/modules/public/events/components/event-bookmark-button";
 import { EventLikeButton } from "@/modules/public/events/components/event-like-button";
+import { Badge } from "@community/ui/ui/badge";
 import { LinkIcon as ExternalLinkIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 

@@ -1,5 +1,13 @@
 "use client";
 
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { ParticipantInterests } from "@/modules/public/events/components/participant-interests";
+import {
+	formatEventDateLong,
+	formatEventTime,
+} from "@/modules/shared/lib/format-event-date";
+import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import {
 	Card,
@@ -8,25 +16,17 @@ import {
 	CardTitle,
 } from "@community/ui/ui/card";
 import { ParticipantAvatars } from "@community/ui/ui/participant-avatars";
-import { ParticipantInterests } from "@/modules/public/events/components/participant-interests";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
-import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 import {
 	CalendarIcon,
 	ClockIcon,
 	GlobeAltIcon,
 	MapPinIcon,
-	UsersIcon,
 	UserIcon,
+	UsersIcon,
 } from "@heroicons/react/24/outline";
+import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
-import {
-	formatEventDateLong,
-	formatEventTime,
-} from "@/modules/shared/lib/format-event-date";
 
 interface EventInfoCardProps {
 	event: {

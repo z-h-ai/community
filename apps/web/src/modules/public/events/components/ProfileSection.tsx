@@ -1,10 +1,6 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
+import { SimpleLifeStatusSelector } from "@/modules/account/profile/components/SimpleLifeStatusSelector";
 import {
 	registrationFieldKeys,
 	resolveRegistrationFieldConfig,
@@ -13,7 +9,11 @@ import { getPreferredContact } from "@community/lib-shared/utils/contact";
 import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import type { PhoneValidationResult } from "@community/lib-shared/utils/phone-validation";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
-import { SimpleLifeStatusSelector } from "@/modules/account/profile/components/SimpleLifeStatusSelector";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import { Input } from "@community/ui/ui/input";
+import { Label } from "@community/ui/ui/label";
+import { Textarea } from "@community/ui/ui/textarea";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import { ContactInfoForm } from "./ContactInfoForm";
 import type { UserProfile } from "./types";

@@ -1,6 +1,6 @@
 import { EventDescription } from "@/modules/public/events/components";
-import type { EventData } from "../types";
 import { SectionCard } from "../common/SectionCard";
+import type { EventData } from "../types";
 
 export function IntroSection({ event }: { event: EventData }) {
 	const content =

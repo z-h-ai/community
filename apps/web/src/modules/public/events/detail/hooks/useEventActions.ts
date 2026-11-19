@@ -2,8 +2,8 @@
 
 import type { MouseEvent } from "react";
 import { toast } from "sonner";
-import { eventKeys } from "./useEventQueries";
 import type { useEventDetailsState } from "./useEventDetailsState";
+import { eventKeys } from "./useEventQueries";
 
 type State = ReturnType<typeof useEventDetailsState>;
 

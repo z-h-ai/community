@@ -18,11 +18,6 @@ import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
-import { AudioPlayer } from "@community/ui/ui/audio-player";
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import { Dialog, DialogClose, DialogContent } from "@community/ui/ui/dialog";
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import {
 	useEventSubmissions,
@@ -30,19 +25,24 @@ import {
 	useVoteSubmission,
 } from "@/features/event-submissions/hooks";
 import type { EventSubmission } from "@/features/event-submissions/types";
-import type { HackathonVoting } from "@/features/hackathon/config";
 import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
-import { cn } from "@community/lib-shared/utils";
-import { useQuery } from "@tanstack/react-query";
+import type { HackathonVoting } from "@/features/hackathon/config";
 import { useSession } from "@/modules/account/auth/hooks/use-session";
-import { useLocale } from "next-intl";
 import type { DemoSubmissionList } from "@/server/demo/types";
+import { cn } from "@community/lib-shared/utils";
+import { AudioPlayer } from "@community/ui/ui/audio-player";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import { Dialog, DialogClose, DialogContent } from "@community/ui/ui/dialog";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import { ShareSubmissionDialog } from "./ShareSubmissionDialog";
 import {
+	type GallerySubmission,
 	demoSubmissionListToGalleryResponse,
 	hasVoteCount,
-	type GallerySubmission,
 } from "./demo-view";
-import { ShareSubmissionDialog } from "./ShareSubmissionDialog";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_GHOST_SM,

@@ -1,9 +1,9 @@
 "use client";
 
+import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
-import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import { Search, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

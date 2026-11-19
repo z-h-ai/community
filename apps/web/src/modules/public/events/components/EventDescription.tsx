@@ -1,12 +1,12 @@
 "use client";
 
+import { sanitizeRichContent } from "@community/lib-shared/utils/sanitize-html";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { sanitizeRichContent } from "@community/lib-shared/utils/sanitize-html";
 import { useTranslations } from "next-intl";
 
 interface EventDescriptionProps {

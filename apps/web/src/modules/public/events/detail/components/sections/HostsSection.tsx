@@ -1,7 +1,7 @@
 import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 
-import { SectionCard } from "../common/SectionCard";
 import { HostCard } from "../common/HostCard";
+import { SectionCard } from "../common/SectionCard";
 import type { EventData } from "../types";
 
 export function HostsSection({
