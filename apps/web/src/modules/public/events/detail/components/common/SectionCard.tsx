@@ -25,7 +25,7 @@ export function SectionCard({
 	children: React.ReactNode;
 }) {
 	return (
-		<section id={id} className={`scroll-mt-28 p-6 ${HH_CARD}`}>
+		<section id={id} className={`scroll-mt-[68px] p-6 ${HH_CARD}`}>
 			<div className="mb-4 flex flex-row items-center justify-between gap-3 border-b border-hh-line pb-3">
 				<h3 className="font-brand text-base font-bold tracking-[-0.01em] text-hh-ink">
 					{title}

@@ -498,7 +498,7 @@ export function EventDetailsClient({
 						{/* Tabs + Content */}
 						<div
 							ref={tabsRef}
-							className="scroll-mt-24 min-h-[100vh]"
+							className="scroll-mt-[68px] min-h-[100vh]"
 						>
 							<Tabs
 								value={activeTab}
@@ -507,7 +507,7 @@ export function EventDetailsClient({
 							>
 								<div
 									ref={tabsHeaderRef}
-									className="sticky top-12 z-30 -mx-4 border-b border-hh-line bg-hh-glass-tabs px-4 pt-2 pb-2 backdrop-blur md:mx-0 md:px-0"
+									className="sticky top-[68px] z-30 -mx-4 border-b border-hh-line bg-hh-glass-tabs px-4 pt-2 pb-2 backdrop-blur md:mx-0 md:px-0"
 								>
 									<div className="flex items-center justify-between gap-2">
 										<TabsList className="h-auto w-full min-w-0 flex-1 justify-start gap-2 overflow-x-auto overflow-y-hidden rounded-none border-none bg-transparent p-0 md:w-full">
