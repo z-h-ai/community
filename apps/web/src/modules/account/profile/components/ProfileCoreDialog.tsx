@@ -31,8 +31,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { User } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
+import { cn } from "@community/lib-shared/utils";
 import { LIFE_STATUS_OPTIONS } from "@community/lib-shared/utils/life-status";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
+
+/** 值表 §10.3 字段错误口径（D-7 错误橙）：字数超限计数文字（AC-06） */
+const HH_CHAR_COUNTER_DANGER = "text-xs font-medium text-hh-orange-d";
 
 const profileCoreSchema = z.object({
 	bio: z.string().max(500, "个人简介不能超过500字").optional(),
@@ -142,11 +146,12 @@ export function ProfileCoreDialog({
 											向其他人展示您的背景和特长，建议包含您的技术栈、工作经验、兴趣爱好等
 										</FormDescription>
 										<span
-											className={`text-sm ${
+											className={cn(
+												"text-sm",
 												isBioExceeded
-													? "text-red-500 font-medium"
-													: "text-muted-foreground"
-											}`}
+													? HH_CHAR_COUNTER_DANGER
+													: "text-muted-foreground",
+											)}
 										>
 											{bioValue.length}/{BIO_MAX}
 										</span>
@@ -175,11 +180,12 @@ export function ProfileCoreDialog({
 												您当前的主要职业角色
 											</FormDescription>
 											<span
-												className={`text-sm ${
+												className={cn(
+													"text-sm",
 													isRoleExceeded
-														? "text-red-500 font-medium"
-														: "text-muted-foreground"
-												}`}
+														? HH_CHAR_COUNTER_DANGER
+														: "text-muted-foreground",
+												)}
 											>
 												{userRoleStringValue.length}/
 												{ROLE_MAX}
@@ -245,11 +251,12 @@ export function ProfileCoreDialog({
 											一句话描述即可（10字以内）
 										</FormDescription>
 										<span
-											className={`text-sm ${
+											className={cn(
+												"text-sm",
 												isCurrentWorkExceeded
-													? "text-red-500 font-medium"
-													: "text-muted-foreground"
-											}`}
+													? HH_CHAR_COUNTER_DANGER
+													: "text-muted-foreground",
+											)}
 										>
 											{currentWorkOnValue.length}/
 											{CURRENT_WORK_MAX}
