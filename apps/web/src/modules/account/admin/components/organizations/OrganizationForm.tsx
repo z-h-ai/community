@@ -1,6 +1,5 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { adminOrganizationsQueryKey } from "@account/admin/lib/api";
 import { getAdminPath } from "@account/admin/lib/links";
 import { InviteMemberForm } from "@account/organizations/components/InviteMemberForm";
@@ -10,8 +9,6 @@ import {
 	useFullOrganizationQuery,
 	useUpdateOrganizationMutation,
 } from "@account/organizations/lib/api";
-import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangleIcon } from "lucide-react";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -28,6 +25,9 @@ import {
 	FormMessage,
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { AlertTriangleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useForm } from "react-hook-form";

@@ -14,22 +14,22 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
+import { Eye, Mail, MousePointer, TrendingUp, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
-	BarChart,
 	Bar,
+	BarChart,
+	CartesianGrid,
+	Cell,
+	Line,
+	LineChart,
+	Pie,
+	PieChart,
+	ResponsiveContainer,
+	Tooltip,
 	XAxis,
 	YAxis,
-	CartesianGrid,
-	Tooltip,
-	ResponsiveContainer,
-	LineChart,
-	Line,
-	PieChart,
-	Pie,
-	Cell,
 } from "recharts";
-import { TrendingUp, Mail, Users, Eye, MousePointer } from "lucide-react";
-import { useEffect, useState } from "react";
 
 interface EmailAnalyticsData {
 	overview: {

@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
 import {
 	Card,
 	CardContent,
@@ -7,17 +9,15 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
 import {
-	Users,
-	Calendar,
-	Trophy,
-	Building2,
-	TrendingUp,
 	AlertCircle,
+	Building2,
+	Calendar,
 	CheckCircle,
 	Clock,
+	TrendingUp,
+	Trophy,
+	Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
