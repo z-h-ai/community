@@ -235,7 +235,7 @@ function loadFromDemo(
 		pastEvents,
 		wall,
 		featuredSubmission,
-		members: scene.users.slice(0, 8).map((user) => ({
+		members: scene.users.slice(0, 12).map((user) => ({
 			name: user.name,
 			image: user.image ?? null,
 		})),

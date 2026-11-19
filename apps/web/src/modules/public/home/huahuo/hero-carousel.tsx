@@ -621,14 +621,15 @@ export function HeroCarousel({
 							]}
 						/>
 					</div>
-					<div className="order-first grid max-w-[200px] grid-cols-4 gap-2 lg:order-none">
-						{members.slice(0, 8).map((member, memberIndex) => (
+					{/* 值表 §7 faces2：桌面 repeat(4,54px) gap10、移动 repeat(6,1fr) 44px 且换到上文（GAP-08） */}
+					<div className="order-first grid grid-cols-6 gap-2.5 lg:order-none lg:grid-cols-[repeat(4,54px)]">
+						{members.slice(0, 12).map((member, memberIndex) => (
 							<Avatar
 								key={`${member.name}-${memberIndex}`}
 								name={member.name}
 								image={member.image}
 								className={cn(
-									"size-11 text-[15px] font-bold",
+									"size-11 text-base font-bold lg:size-[54px] lg:text-xl",
 									memberIndex % 3 === 0 &&
 										"bg-hh-ink text-hh-white",
 									memberIndex % 3 === 1 &&
