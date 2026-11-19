@@ -329,7 +329,7 @@ export function CommentAdminDashboard() {
 			{/* 页面标题和统计 */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-2xl font-bold">评论管理</h1>
+					<h2 className="text-2xl font-bold">评论管理</h2>
 					<p className="text-muted-foreground">管理和审核用户评论</p>
 				</div>
 
