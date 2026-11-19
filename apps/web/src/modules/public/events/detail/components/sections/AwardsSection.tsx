@@ -16,13 +16,13 @@ export function AwardsSection({
 		<SectionCard id="awards" title="奖项 & 资源">
 			<div className="grid gap-4 md:grid-cols-2">
 				{awards.length > 0 ? (
-					<div className="rounded-lg border border-hh-line bg-hh-surface p-4">
+					<div className="rounded-[24px] border border-hh-line bg-hh-surface p-4">
 						<p className="font-bold text-sm mb-3">奖项设置</p>
 						<div className="space-y-3">
 							{awards.map((award, idx) => (
 								<div
 									key={`${award.name}-${idx}`}
-									className="rounded-md border border-hh-line bg-hh-fill p-3"
+									className="rounded-[16px] border border-hh-line bg-hh-fill p-3"
 								>
 									<p className="font-medium text-sm">
 										{award.name}
@@ -39,7 +39,7 @@ export function AwardsSection({
 				) : null}
 
 				{resourcesGroups.length > 0 ? (
-					<div className="rounded-lg border border-hh-line bg-hh-surface p-4">
+					<div className="rounded-[24px] border border-hh-line bg-hh-surface p-4">
 						<p className="font-bold text-sm mb-3">准备资源</p>
 						<div className="space-y-4">
 							{resourcesGroups.map((group) => (
