@@ -65,8 +65,8 @@ interface ProjectCardProps {
  * P103 项目卡（花火形态）· 工单 IMPL-R1-11
  *
  * 视觉（值表）：对齐 B01 P088 活动卡族——卡片语言 `.gcard`（padding 0、
- * overflow hidden、圆角 24px、封面 4:3、body `16px 18px 18px` gap 8px）；
- * hover 升 --shadow-lg 并 -2px（§10.2 可点卡）；精选标签用实底橙
+ * overflow hidden、圆角 20px、封面 4:3、body `16px 18px 18px` gap 8px）；
+ * hover 升 --shadow-lg 并 -3px（§10.2 可点卡；GAP-03 校准）；精选标签用实底橙
  * （primary=orange 只用于主行动/高亮）、招募标签用 `.tag hot`；阶段标签是
  * 项目自身的口径信息（`.tag` 默认 fill/muted，12px/600）。
  * 整卡唯一主链接（.stretch 语言）→ `/projects/{shortId||id}`；
@@ -95,8 +95,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
 	return (
 		<Card
 			className={cn(
-				"group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface p-0 shadow-hh",
-				"transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg",
+				"group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-hh-line bg-hh-surface p-0 shadow-hh",
+				"transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[3px] hover:shadow-hh-lg",
 				"focus-within:ring-[3px] focus-within:ring-hh-primary/40",
 			)}
 			tabIndex={0}
@@ -163,14 +163,15 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					) : null}
 				</div>
 
+				{/* GAP-03：说明两行截断（原单行 truncate 退出） */}
 				{metaLine ? (
-					<p className="truncate text-[13px] text-hh-muted">
+					<p className="line-clamp-2 text-[13px] leading-[1.5] text-hh-muted">
 						{metaLine}
 					</p>
 				) : null}
 
-				{/* Footer：作者 + 项目自身计数（项目口径，非投稿口径） */}
-				<div className="mt-auto flex items-center justify-between gap-2 border-t border-hh-line pt-2">
+				{/* Footer：作者 + 项目自身计数（项目口径，非投稿口径；GAP-03 去上边线） */}
+				<div className="mt-auto flex items-center justify-between gap-2 pt-2">
 					<div
 						onClick={(e) => {
 							e.preventDefault();
