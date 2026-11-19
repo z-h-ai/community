@@ -74,9 +74,9 @@ export const HH_TL_POSTER =
 /** 原型 `.ev .meta-l`：13px muted 元信息行 */
 export const HH_META_L = "text-[13px] leading-[1.6] text-hh-muted";
 
-/** 原型 `.card.feat`：推荐大卡 220px 1fr（移动 110px 1fr）/ gap 32px（16px）/ padding 28px（18px）；lg 海报拉伸满行高（原型 .feat 子项 stretch） */
+/** 原型 `.card.feat`：推荐大卡 220px 1fr（移动 110px 1fr）/ gap 32px（16px）/ padding 28px（18px）；lg 垂直居中（style.css .card.feat align-items:center） */
 export const HH_FEAT =
-	"grid grid-cols-[110px_1fr] items-center gap-4 rounded-[24px] border border-hh-line bg-hh-surface p-[18px] shadow-hh lg:grid-cols-[220px_1fr] lg:items-stretch lg:gap-8 lg:p-7";
+	"grid grid-cols-[110px_1fr] items-center gap-4 rounded-[24px] border border-hh-line bg-hh-surface p-[18px] shadow-hh lg:grid-cols-[220px_1fr] lg:items-center lg:gap-8 lg:p-7";
 
 /** 原型 `.feat .poster`：海报投影 0 14px 32px rgba(20,20,19,.16)；img 是 absolute，高度由调用方给（aspect 或行高拉伸） */
 export const HH_FEAT_POSTER =
