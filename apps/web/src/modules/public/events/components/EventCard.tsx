@@ -24,6 +24,8 @@ export interface EventCardEvent {
 	shortId?: string;
 	title: string;
 	description: string;
+	/** 服务端实际返回 shortDescription/richContent，description 键运行时恒缺省 */
+	shortDescription?: string;
 	type: string;
 	status: string;
 	startTime: string;
@@ -42,6 +44,11 @@ export interface EventCardEvent {
 	featured: boolean;
 	viewCount: number;
 	createdAt: string;
+	/** 席位上限；null = 不限席（「剩 N 席」降级为不显示） */
+	maxAttendees?: number | null;
+	/** 报名截止时刻；null = 开放到开始 */
+	registrationDeadline?: string | null;
+	timezone?: string | null;
 	organizer?: {
 		id: string;
 		name: string;

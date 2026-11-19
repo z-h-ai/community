@@ -130,3 +130,26 @@ export function formatEventTime(dateString: string, locale: string): string {
 	}
 	return format(date, "h:mm a", { locale: dateLocale });
 }
+
+export interface EventWallClock {
+	year: number;
+	/** 1-12 */
+	month: number;
+	day: number;
+	/** 0=周日 … 6=周六（Date#getDay 口径） */
+	weekday: number;
+}
+
+/**
+ * 活动时刻 → 业务时区（Asia/Shanghai）墙上时钟分量。
+ * 供时间线月份分组/日期行使用：同一输入在任何运行时区下输出一致（SSR 水合安全）。
+ */
+export function getEventWallClock(dateString: string): EventWallClock {
+	const wall = toBusinessWallClock(dateString);
+	return {
+		year: wall.getFullYear(),
+		month: wall.getMonth() + 1,
+		day: wall.getDate(),
+		weekday: wall.getDay(),
+	};
+}
