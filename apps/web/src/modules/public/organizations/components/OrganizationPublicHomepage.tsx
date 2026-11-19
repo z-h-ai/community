@@ -551,7 +551,7 @@ export function OrganizationPublicHomepage({
 									<Loader2 className="h-5 w-5 animate-spin text-gray-400" />
 								</div>
 							) : functionalRolesErrorMessage ? (
-								<p className="text-sm text-red-600">
+								<p className="text-sm text-hh-orange-d">
 									{functionalRolesErrorMessage}
 								</p>
 							) : (
