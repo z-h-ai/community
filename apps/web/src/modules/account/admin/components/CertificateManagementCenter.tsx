@@ -364,7 +364,7 @@ export function CertificateManagementCenter() {
 		<div className={`${HH_CANVAS} space-y-6 p-6`}>
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
-					<h1 className={HH_PAGE_TITLE}>获奖证书管理</h1>
+					<h2 className={HH_PAGE_TITLE}>获奖证书管理</h2>
 					<p className={`mt-2 ${HH_PAGE_SUB}`}>
 						管理所有用户的获奖证书
 					</p>

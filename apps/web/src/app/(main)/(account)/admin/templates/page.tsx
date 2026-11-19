@@ -270,7 +270,7 @@ export default function AdminTemplatesPage() {
 			<div className={HH_CANVAS}>
 				<div className={HH_PAGE_SHELL}>
 					<div className={HH_PAGE_HEAD}>
-						<h1 className={HH_PAGE_TITLE}>模板管理 - 超级管理员</h1>
+						<h2 className={HH_PAGE_TITLE}>模板管理 - 超级管理员</h2>
 						<p className={HH_PAGE_SUB}>
 							管理所有模板的状态和精选设置...
 						</p>
@@ -300,7 +300,7 @@ export default function AdminTemplatesPage() {
 				<div className={HH_PAGE_HEAD}>
 					<div className="flex flex-wrap items-center gap-2.5">
 						<CogIcon className="size-5 text-hh-orange" />
-						<h1 className={HH_PAGE_TITLE}>模板管理</h1>
+						<h2 className={HH_PAGE_TITLE}>模板管理</h2>
 						<span className={HH_TAG_INK}>超级管理员</span>
 					</div>
 					<p className={HH_PAGE_SUB}>

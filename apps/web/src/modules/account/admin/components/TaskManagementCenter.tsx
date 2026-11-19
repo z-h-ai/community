@@ -350,9 +350,9 @@ export function TaskManagementCenter() {
 			{/* 页头 */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+					<h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
 						任务管理中心
-					</h1>
+					</h2>
 					<p className="text-muted-foreground mt-2">
 						管理社区贡献任务的发布、审核和统计
 					</p>

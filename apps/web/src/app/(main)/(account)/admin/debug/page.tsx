@@ -48,7 +48,7 @@ export default async function DebugPage() {
 		<div className={HH_PAGE_CANVAS}>
 			<div className="mx-auto w-full max-w-4xl">
 				<div className="mb-6">
-					<h1 className={HH_PAGE_TITLE}>调试信息</h1>
+					<h2 className={HH_PAGE_TITLE}>调试信息</h2>
 					<p className={HH_PAGE_SUB}>
 						当前登录身份的会话摘要与权限矩阵（只读诊断）
 					</p>
