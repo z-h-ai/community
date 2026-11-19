@@ -1,6 +1,17 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_TAG_MUTED,
+} from "@/modules/account/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -26,11 +37,16 @@ export function SkillsPreview({
 
 	if (skills.length === 0) {
 		return (
-			<Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card">
-				<CardHeader className="border-b border-border pb-3 dark:border-border">
-					<CardTitle className="flex items-center justify-between text-base">
+			<Card className={cn(HH_CARD, "gap-4")}>
+				<CardHeader className="border-b border-hh-line pb-3">
+					<CardTitle
+						className={cn(
+							HH_H3,
+							"flex items-center justify-between",
+						)}
+					>
 						<div className="flex items-center gap-2">
-							<Star className="h-4 w-4" />
+							<Star className="h-4 w-4 text-hh-muted" />
 							核心技能
 						</div>
 						<Button
@@ -38,7 +54,7 @@ export function SkillsPreview({
 							variant="outline"
 							size="sm"
 							onClick={onManageSkills}
-							className="h-8 rounded-full border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<Plus className="mr-1 h-3 w-3" />
 							添加技能
@@ -46,16 +62,17 @@ export function SkillsPreview({
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="pt-4">
-					<div className="rounded-md bg-muted p-6 text-center dark:bg-secondary">
+					{/* 空态（值表 §10.2 .card.dashed + .badge i 40px orange-soft 圆形图标位） */}
+					<div className={cn(HH_CARD_DASHED, "bg-hh-bg")}>
 						<div className="space-y-3">
-							<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card dark:border-border dark:bg-card">
-								<Star className="h-6 w-6 text-muted-foreground dark:text-muted-foreground" />
+							<div className="mx-auto flex size-10 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange">
+								<Star className="size-[18px]" />
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm font-bold text-foreground">
+								<p className="text-sm font-bold text-hh-ink">
 									还没有添加技能
 								</p>
-								<p className="text-xs text-muted-foreground dark:text-muted-foreground">
+								<p className="text-xs leading-[1.6] text-hh-muted">
 									添加您擅长的技能，让其他人更好地了解您
 								</p>
 							</div>
@@ -63,7 +80,11 @@ export function SkillsPreview({
 								type="button"
 								size="sm"
 								onClick={onManageSkills}
-								className="mt-2 h-8 rounded-full bg-black px-4 text-xs font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-muted"
+								className={cn(
+									HH_BTN_PRIMARY,
+									HH_BTN_SM,
+									"mt-2",
+								)}
 							>
 								<Plus className="mr-1 h-3 w-3" />
 								添加技能
@@ -76,13 +97,15 @@ export function SkillsPreview({
 	}
 
 	return (
-		<Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card">
-			<CardHeader className="border-b border-border pb-3 dark:border-border">
-				<CardTitle className="flex items-center justify-between text-base">
+		<Card className={cn(HH_CARD, "gap-4")}>
+			<CardHeader className="border-b border-hh-line pb-3">
+				<CardTitle
+					className={cn(HH_H3, "flex items-center justify-between")}
+				>
 					<div className="flex items-center gap-2">
-						<Star className="h-4 w-4" />
+						<Star className="h-4 w-4 text-hh-muted" />
 						核心技能
-						<span className="text-xs font-mono text-muted-foreground dark:text-muted-foreground">
+						<span className="font-brand text-xs text-hh-muted">
 							({skills.length} 项)
 						</span>
 					</div>
@@ -91,7 +114,7 @@ export function SkillsPreview({
 						variant="outline"
 						size="sm"
 						onClick={onManageSkills}
-						className="h-8 rounded-full border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+						className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 					>
 						<Edit className="mr-1 h-3 w-3" />
 						管理技能
@@ -99,41 +122,39 @@ export function SkillsPreview({
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="pt-4">
+				{/* 技能 chips（值表 §10.5 .tag 语言） */}
 				<div className="flex flex-wrap gap-2">
 					{displaySkills.map((skill) => (
-						<Badge
-							key={skill}
-							variant="secondary"
-							className="rounded-md border border-border bg-muted px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground hover:bg-muted dark:border-border dark:bg-secondary dark:text-muted-foreground dark:hover:bg-[#222222]"
-						>
+						<span key={skill} className={HH_TAG_MUTED}>
 							{skill}
-						</Badge>
+						</span>
 					))}
 					{hiddenCount > 0 && (
-						<Badge
-							variant="outline"
-							className="cursor-pointer rounded-md border border-border bg-card px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:bg-[#1A1A1A]"
+						<button
+							type="button"
+							className={cn(
+								HH_TAG_MUTED,
+								"cursor-pointer transition-colors duration-200 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d",
+							)}
 							onClick={(e) => {
 								e.preventDefault();
 								onManageSkills();
 							}}
 						>
 							+{hiddenCount} 更多
-						</Badge>
+						</button>
 					)}
 				</div>
 
 				{skills.length > 0 && (
-					<div className="mt-3 border-t border-border pt-3 dark:border-border">
-						<Button
+					<div className="mt-3 border-t border-hh-line pt-3">
+						<button
 							type="button"
-							variant="ghost"
-							size="sm"
 							onClick={onManageSkills}
-							className="h-auto p-0 text-xs font-bold text-muted-foreground hover:bg-transparent hover:text-foreground dark:text-muted-foreground dark:hover:text-white"
+							className="text-xs font-bold text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-orange-d"
 						>
 							查看和编辑所有技能 →
-						</Button>
+						</button>
 					</div>
 				)}
 			</CardContent>

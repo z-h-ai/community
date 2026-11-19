@@ -1,0 +1,46 @@
+[
+	{
+		"id": "P114",
+		"path": "/u/qa12-nonexistent-user",
+		"asserts": [
+			{
+				"name": "404 段边界 UI：图标+标题+3 原因+返回首页（q-contract §2.4 结构）",
+				"pass": true,
+				"detail": "{\"statusMark\":true,\"title\":true,\"reasons3\":true,\"testId\":true,\"homeBtn\":true,\"btnBg\":\"rgb(217, 119, 87)\"}"
+			},
+			{
+				"name": "community-not-found 标识挂载（区分断言依据）",
+				"pass": true,
+				"detail": "testId=true"
+			},
+			{
+				"name": "返回首页 primary 档橙底",
+				"pass": true,
+				"detail": "bg=rgb(217, 119, 87)"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"probe": {
+			"statusMark": true,
+			"title": true,
+			"reasons3": true,
+			"testId": true,
+			"homeBtn": true,
+			"btnBg": "rgb(217, 119, 87)"
+		},
+		"httpStatus": 404,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	}
+]

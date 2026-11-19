@@ -1,5 +1,6 @@
 "use client";
 
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -9,17 +10,16 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	ClockIcon,
 	StarIcon,
 	UserGroupIcon,
 	XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
 import { VolunteerApplicationModal } from "./VolunteerApplicationModal";
 import { parseRegistrationError } from "./registrationErrorUtils";
 

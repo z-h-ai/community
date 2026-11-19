@@ -19,6 +19,7 @@ import { communityStatsRouter } from "./routes/community-stats";
 import { contactRouter } from "./routes/contact/router";
 import contributionAdminRouter from "./routes/contribution-admin";
 import contributionsRouter from "./routes/contributions";
+import { demoRouter } from "./routes/demo";
 import eventCommunicationsRouter from "./routes/event-communications";
 import eventProjectsRouter from "./routes/event-projects";
 import { eventRecommendationsApp } from "./routes/event-recommendations";
@@ -69,6 +70,7 @@ app.route("/", authRouter) // 🔧 Better Auth处理 /auth/* 路径
 	.route("/", versionRouter)
 	.route("/", clientLogsRouter)
 	.route("/", communityStatsRouter)
+	.route("/", demoRouter) // /api/demo/* 仅在 DEMO_JSON 设置时响应，关闭时整组 404（ISOLATE）
 	.route("/leaderboard", leaderboardRouter)
 	.route("/tasks", tasksRouter)
 	.route("/", contactRouter)

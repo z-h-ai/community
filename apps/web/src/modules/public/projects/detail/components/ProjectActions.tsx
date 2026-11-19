@@ -1,6 +1,12 @@
+import { cn } from "@community/lib-shared/utils";
 import { ProjectBookmarkButton } from "@community/ui/ui/project-bookmark-button";
 import { EditIcon, ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+} from "../../components/huahuo-projects";
 import { ProjectInteractions } from "../ProjectInteractions";
 
 interface ProjectActionsProps {
@@ -13,6 +19,7 @@ interface ProjectActionsProps {
 	userBookmark: boolean;
 }
 
+/** P102 桌面动作列：编辑 `.btn-ghost`、访问作品 `.btn-primary`（§10.1，缩至 btn-sm 档） */
 export function ProjectActions({
 	projectId,
 	projectUrl,
@@ -23,11 +30,11 @@ export function ProjectActions({
 	userBookmark,
 }: ProjectActionsProps) {
 	return (
-		<div className="hidden md:flex flex-col gap-3 lg:ml-6 lg:w-auto">
+		<div className="hidden flex-col gap-3 md:flex lg:ml-6 lg:w-auto">
 			{isOwner && (
 				<Link
 					href={`/projects/${projectId}/edit`}
-					className="inline-flex items-center justify-center gap-2 bg-white border border-gray-200 text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-gray-50 transition-colors"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 				>
 					<EditIcon className="h-3.5 w-3.5" />
 					编辑
@@ -53,7 +60,7 @@ export function ProjectActions({
 					href={projectUrl}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="inline-flex items-center justify-center gap-2 bg-black text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-gray-800 transition-colors"
+					className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
 				>
 					访问作品
 					<ExternalLinkIcon className="h-3.5 w-3.5" />

@@ -3,9 +3,6 @@
 import { config } from "@community/config";
 import { authClient } from "@community/lib-client/auth/client";
 import type { Locale } from "@community/lib-shared/i18n";
-import { updateLocale } from "@i18n/lib/update-locale";
-import { SettingsItem } from "@shared/components/SettingsItem";
-import { useMutation } from "@tanstack/react-query";
 import {
 	Select,
 	SelectContent,
@@ -13,10 +10,14 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
+import { updateLocale } from "@i18n/lib/update-locale";
+import { SettingsItem } from "@shared/components/SettingsItem";
+import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { HH_SELECT_TRIGGER } from "./huahuo-settings";
 
 const { locales } = config.i18n;
 
@@ -65,7 +66,8 @@ export function UserLanguageForm() {
 				}}
 				disabled={updateLocaleMutation.isPending}
 			>
-				<SelectTrigger>
+				{/* 值表 §10.3 `.select` token 档：44px/圆角 14/1px line/focus 橙环 */}
+				<SelectTrigger className={HH_SELECT_TRIGGER}>
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent>

@@ -1,7 +1,15 @@
 "use client";
 
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
+import { Checkbox } from "@community/ui/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -12,7 +20,6 @@ import {
 } from "@community/ui/ui/dialog";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
-import { Checkbox } from "@community/ui/ui/checkbox";
 import { CogIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { X } from "lucide-react";
 import { useState } from "react";
@@ -56,13 +63,13 @@ export function AdvancedSettingsModal({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
+					<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 						<CogIcon className="w-5 h-5" />
 						高级设置
 					</DialogTitle>
-					<DialogDescription>
+					<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						配置标签、报名附加要求等高级功能
 					</DialogDescription>
 				</DialogHeader>
@@ -78,12 +85,12 @@ export function AdvancedSettingsModal({
 									<Badge
 										key={index}
 										variant="secondary"
-										className="flex items-center gap-1 text-sm"
+										className={cn(HH_TAG_MUTED, "gap-1")}
 									>
 										{tag}
 										<button
 											type="button"
-											className="ml-0.5 rounded-full hover:bg-muted p-0.5"
+											className="ml-0.5 rounded-full p-0.5 hover:bg-hh-fill"
 											onClick={() => {
 												const currentTags =
 													form.getValues("tags");
@@ -130,6 +137,7 @@ export function AdvancedSettingsModal({
 							<Button
 								type="button"
 								variant="outline"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 								onClick={() => {
 									if (
 										newTag.trim() &&
@@ -153,7 +161,7 @@ export function AdvancedSettingsModal({
 					<div className="space-y-3">
 						<Label>活动插件与报名要求</Label>
 						<div className="space-y-2">
-							<div className="flex items-start gap-3 rounded-md border px-3 py-2">
+							<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2">
 								<Checkbox
 									checked={!!submissionsEnabled}
 									onCheckedChange={(checked) =>
@@ -162,19 +170,19 @@ export function AdvancedSettingsModal({
 											!!checked,
 										)
 									}
-									className="mt-1 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+									className="mt-1 data-[state=checked]:border-hh-primary data-[state=checked]:bg-hh-primary data-[state=checked]:text-hh-white"
 								/>
 								<div className="space-y-1">
-									<p className="text-sm font-medium">
+									<p className="text-[15px] font-semibold text-hh-ink">
 										开启作品提交
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										开启后，报名者可提交/编辑作品，并展示作品广场
 									</p>
 								</div>
 							</div>
 
-							<div className="flex items-start gap-3 rounded-md border px-3 py-2">
+							<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2">
 								<Checkbox
 									checked={!!projectRequired}
 									onCheckedChange={(checked) =>
@@ -183,20 +191,20 @@ export function AdvancedSettingsModal({
 											!!checked,
 										)
 									}
-									className="mt-1 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+									className="mt-1 data-[state=checked]:border-hh-primary data-[state=checked]:bg-hh-primary data-[state=checked]:text-hh-white"
 								/>
 								<div className="space-y-1">
-									<p className="text-sm font-medium">
+									<p className="text-[15px] font-semibold text-hh-ink">
 										需要作品关联
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										要求报名者创建或关联一个项目，适用于
 										Demo Day、Cowork 等活动
 									</p>
 								</div>
 							</div>
 
-							<div className="flex items-start gap-3 rounded-md border px-3 py-2">
+							<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2">
 								<Checkbox
 									checked={!!digitalCardConsent}
 									onCheckedChange={(checked) =>
@@ -205,13 +213,13 @@ export function AdvancedSettingsModal({
 											!!checked,
 										)
 									}
-									className="mt-1 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+									className="mt-1 data-[state=checked]:border-hh-primary data-[state=checked]:bg-hh-primary data-[state=checked]:text-hh-white"
 								/>
 								<div className="space-y-1">
-									<p className="text-sm font-medium">
+									<p className="text-[15px] font-semibold text-hh-ink">
 										询问数字名片展示意愿
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										开启后，报名时会询问用户是否愿意在 PPT
 										模式中展示其数字名片信息
 									</p>
@@ -253,7 +261,9 @@ export function AdvancedSettingsSummary({
 
 	if (!hasAdvancedSettings) {
 		return (
-			<div className="text-sm text-muted-foreground">使用默认设置</div>
+			<div className="text-[13px] leading-[1.6] text-hh-muted">
+				使用默认设置
+			</div>
 		);
 	}
 
@@ -262,19 +272,19 @@ export function AdvancedSettingsSummary({
 			{(submissionsEnabled ||
 				requireProjectSubmission ||
 				askDigitalCardConsent) && (
-				<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+				<div className="flex flex-wrap items-center gap-2 text-[13px] leading-[1.6] text-hh-muted">
 					{submissionsEnabled && (
-						<Badge variant="outline" className="text-xs">
+						<Badge variant="outline" className={cn(HH_TAG_MUTED)}>
 							开启作品提交
 						</Badge>
 					)}
 					{requireProjectSubmission && (
-						<Badge variant="outline" className="text-xs">
+						<Badge variant="outline" className={cn(HH_TAG_MUTED)}>
 							需要作品关联
 						</Badge>
 					)}
 					{askDigitalCardConsent && (
-						<Badge variant="outline" className="text-xs">
+						<Badge variant="outline" className={cn(HH_TAG_MUTED)}>
 							询问数字名片展示
 						</Badge>
 					)}
@@ -283,7 +293,9 @@ export function AdvancedSettingsSummary({
 
 			{tags.length > 0 && (
 				<div className="flex items-center gap-2">
-					<span className="text-sm font-medium">标签:</span>
+					<span className="text-[13px] font-semibold text-hh-muted">
+						标签:
+					</span>
 					<div className="flex flex-wrap gap-1">
 						{tags.slice(0, 3).map((tag, index) => (
 							<Badge
@@ -295,7 +307,10 @@ export function AdvancedSettingsSummary({
 							</Badge>
 						))}
 						{tags.length > 3 && (
-							<Badge variant="outline" className="text-xs">
+							<Badge
+								variant="outline"
+								className={cn(HH_TAG_MUTED)}
+							>
 								+{tags.length - 3}
 							</Badge>
 						)}

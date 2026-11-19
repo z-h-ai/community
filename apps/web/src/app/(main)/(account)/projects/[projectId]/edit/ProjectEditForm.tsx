@@ -1,5 +1,22 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CARD_BODY,
+	HH_CARD_FLUSH,
+	HH_CARD_HEAD,
+	HH_DANGER_TEXT,
+	HH_FIELD_INPUT,
+	HH_FIELD_TEXTAREA,
+	HH_H3,
+	HH_MUTED_TEXT_EMPTY,
+} from "@/modules/public/projects/components/huahuo-projects";
+import { PricingTypeSelector } from "@account/profile/components/PricingTypeSelector";
+import { ProjectScreenshotsUpload } from "@account/profile/components/ProjectScreenshotsUpload";
+import { ProjectTagSelector } from "@account/profile/components/ProjectTagSelector";
+import { PricingType, ProjectStage } from "@community/lib-shared/prisma-enums";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -12,11 +29,7 @@ import {
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
-import { PricingTypeSelector } from "@account/profile/components/PricingTypeSelector";
-import { ProjectScreenshotsUpload } from "@account/profile/components/ProjectScreenshotsUpload";
-import { ProjectTagSelector } from "@account/profile/components/ProjectTagSelector";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PricingType, ProjectStage } from "@community/lib-shared/prisma-enums";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod/v4";
 import { ProjectMilestoneSelectorModal } from "../../create/ProjectMilestoneSelectorModal";
@@ -85,6 +98,19 @@ interface ProjectEditFormProps {
 	isLoading: boolean;
 }
 
+/**
+ * P061 编辑作品表单（花火形态）· 工单 IMPL-R1-11
+ *
+ * 视觉：与 P062 同一 §11.3 长表单语言（分组卡 + `.input` 橙 focus/err、
+ * D-7 错误橙——旧 `text-red-600` 截图提示改 orange-d）；必填星号橙系。
+ *
+ * 红线零改动：defaultValues 字段回填（title/subtitle/description/url/
+ * demoVideoUrl/screenshots/projectTags/stage/pricingType/milestones/团队
+ * 招募组/creationExperience/featured 的 `project.x || 默认` 口径逐字段原样）、
+ * zod schema、handleSubmit PUT payload、取消 window.history.back() 全部不变；
+ * 非所有者拒绝语义在服务端（404）与页面层 fetch 失败 → router.push("/projects")，
+ * 本组件不触碰该路径。
+ */
 export function ProjectEditForm({
 	project,
 	onSubmit,
@@ -181,102 +207,235 @@ export function ProjectEditForm({
 				className="space-y-6"
 			>
 				{/* 基础信息 */}
-				<div className="space-y-4 bg-white p-6 border rounded-lg">
-					<h3 className="text-lg font-medium">基础信息</h3>
+				<div className={HH_CARD_FLUSH}>
+					<div className={HH_CARD_HEAD}>
+						<h3 className={HH_H3}>基础信息</h3>
+					</div>
+					<div className={HH_CARD_BODY}>
+						<div className="space-y-4">
+							<FormField
+								control={form.control}
+								name="title"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>作品名称 *</FormLabel>
+										<FormControl>
+											<Input
+												{...field}
+												placeholder="我的作品名称"
+												className={HH_FIELD_INPUT}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 
-					<FormField
-						control={form.control}
-						name="title"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>作品名称 *</FormLabel>
-								<FormControl>
-									<Input
-										{...field}
-										placeholder="我的作品名称"
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
+							<FormField
+								control={form.control}
+								name="subtitle"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>一句话介绍 *</FormLabel>
+										<FormControl>
+											<Input
+												{...field}
+												placeholder="用一句话概括你的作品..."
+												className={HH_FIELD_INPUT}
+											/>
+										</FormControl>
+										<FormDescription>
+											简洁的作品介绍，会在作品卡片中显示
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 
-					<FormField
-						control={form.control}
-						name="subtitle"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>一句话介绍 *</FormLabel>
-								<FormControl>
-									<Input
-										{...field}
-										placeholder="用一句话概括你的作品..."
-									/>
-								</FormControl>
-								<FormDescription>
-									简洁的作品介绍，会在作品卡片中显示
-								</FormDescription>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-
-					<FormField
-						control={form.control}
-						name="description"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>作品描述 *</FormLabel>
-								<FormControl>
-									<Textarea
-										{...field}
-										placeholder="详细描述你的作品功能和特色，支持Markdown语法..."
-										className="min-h-[200px]"
-									/>
-								</FormControl>
-								<FormDescription>
-									详细介绍作品的功能和价值，支持Markdown格式
-								</FormDescription>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
+							<FormField
+								control={form.control}
+								name="description"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>作品描述 *</FormLabel>
+										<FormControl>
+											<Textarea
+												{...field}
+												placeholder="详细描述你的作品功能和特色，支持Markdown语法..."
+												className={cn(
+													HH_FIELD_TEXTAREA,
+													"min-h-[200px]",
+												)}
+											/>
+										</FormControl>
+										<FormDescription>
+											详细介绍作品的功能和价值，支持Markdown格式
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
+					</div>
 				</div>
 
 				{/* 媒体资源 */}
-				<div className="space-y-4 bg-white p-6 border rounded-lg">
-					<h3 className="text-lg font-medium">媒体资源</h3>
+				<div className={HH_CARD_FLUSH}>
+					<div className={HH_CARD_HEAD}>
+						<h3 className={HH_H3}>媒体资源</h3>
+					</div>
+					<div className={HH_CARD_BODY}>
+						<div className="space-y-4">
+							<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+								<FormField
+									control={form.control}
+									name="url"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>
+												作品链接（可选）
+											</FormLabel>
+											<FormControl>
+												<Input
+													{...field}
+													value={field.value || ""}
+													placeholder="https://myproject.com"
+													className={HH_FIELD_INPUT}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<FormField
+									control={form.control}
+									name="demoVideoUrl"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>
+												演示视频（可选）
+											</FormLabel>
+											<FormControl>
+												<Input
+													{...field}
+													value={field.value || ""}
+													placeholder="B站或YouTube视频链接"
+													className={HH_FIELD_INPUT}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
+
+							<FormField
+								control={form.control}
+								name="screenshots"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>
+											作品截图{" "}
+											<span className={HH_DANGER_TEXT}>
+												*
+											</span>
+										</FormLabel>
+										<FormDescription
+											className={HH_DANGER_TEXT}
+										>
+											至少需要上传一张作品截图作为展示图片
+										</FormDescription>
+										<FormControl>
+											<ProjectScreenshotsUpload
+												value={field.value || []}
+												onChange={field.onChange}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
+					</div>
+				</div>
+
+				{/* 分类和标签 */}
+				<div className={HH_CARD_FLUSH}>
+					<div className={HH_CARD_HEAD}>
+						<h3 className={HH_H3}>分类和标签</h3>
+					</div>
+					<div className={HH_CARD_BODY}>
+						<div className="space-y-4">
+							<FormField
+								control={form.control}
+								name="projectTags"
+								render={({ field }) => (
+									<FormItem>
+										<FormControl>
+											<ProjectTagSelector
+												selectedTags={field.value || []}
+												onTagsChange={field.onChange}
+												showTitle={false}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="stage"
+								render={({ field }) => (
+									<FormItem>
+										<FormControl>
+											<ProjectStageSelector
+												value={field.value}
+												onChange={field.onChange}
+												showTitle={true}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="pricingType"
+								render={({ field }) => (
+									<FormItem>
+										<FormControl>
+											<PricingTypeSelector
+												value={field.value || null}
+												onChange={field.onChange}
+												showTitle={true}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
+					</div>
+				</div>
+
+				{/* 里程碑 */}
+				<div className={HH_CARD_FLUSH}>
+					<div className={HH_CARD_BODY}>
 						<FormField
 							control={form.control}
-							name="url"
+							name="milestones"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>作品链接（可选）</FormLabel>
 									<FormControl>
-										<Input
-											{...field}
-											value={field.value || ""}
-											placeholder="https://myproject.com"
-										/>
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							control={form.control}
-							name="demoVideoUrl"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>演示视频（可选）</FormLabel>
-									<FormControl>
-										<Input
-											{...field}
-											value={field.value || ""}
-											placeholder="B站或YouTube视频链接"
+										<ProjectMilestoneSelectorModal
+											completedMilestones={
+												field.value || []
+											}
+											onMilestonesChange={field.onChange}
+											showTitle={true}
 										/>
 									</FormControl>
 									<FormMessage />
@@ -284,148 +443,66 @@ export function ProjectEditForm({
 							)}
 						/>
 					</div>
-				</div>
-
-				<FormField
-					control={form.control}
-					name="screenshots"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>作品截图 *</FormLabel>
-							<FormDescription className="text-red-600">
-								至少需要上传一张作品截图作为展示图片
-							</FormDescription>
-							<FormControl>
-								<ProjectScreenshotsUpload
-									value={field.value || []}
-									onChange={field.onChange}
-								/>
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				{/* 分类和标签 */}
-				<div className="space-y-4 bg-white p-6 border rounded-lg">
-					<h3 className="text-lg font-medium">分类和标签</h3>
-
-					<FormField
-						control={form.control}
-						name="projectTags"
-						render={({ field }) => (
-							<FormItem>
-								<FormControl>
-									<ProjectTagSelector
-										selectedTags={field.value || []}
-										onTagsChange={field.onChange}
-										showTitle={false}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-
-					<FormField
-						control={form.control}
-						name="stage"
-						render={({ field }) => (
-							<FormItem>
-								<FormControl>
-									<ProjectStageSelector
-										value={field.value}
-										onChange={field.onChange}
-										showTitle={true}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-
-					<FormField
-						control={form.control}
-						name="pricingType"
-						render={({ field }) => (
-							<FormItem>
-								<FormControl>
-									<PricingTypeSelector
-										value={field.value || null}
-										onChange={field.onChange}
-										showTitle={true}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-				</div>
-
-				{/* 里程碑 */}
-				<div className="space-y-4 bg-white p-6 border rounded-lg">
-					<FormField
-						control={form.control}
-						name="milestones"
-						render={({ field }) => (
-							<FormItem>
-								<FormControl>
-									<ProjectMilestoneSelectorModal
-										completedMilestones={field.value || []}
-										onMilestonesChange={field.onChange}
-										showTitle={true}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
 				</div>
 
 				{/* 团队招募模块 */}
 				<TeamRecruitmentSection form={form} />
 
 				{/* 创作经验分享 */}
-				<div className="space-y-4 bg-white p-6 border rounded-lg">
-					<div>
-						<h3 className="text-lg font-medium">创作经验分享</h3>
-						<p className="text-sm text-muted-foreground mt-1">
-							分享你在创作这个作品过程中的心得感悟（可选）
-						</p>
+				<div className={HH_CARD_FLUSH}>
+					<div className={HH_CARD_HEAD}>
+						<div>
+							<h3 className={HH_H3}>创作经验分享</h3>
+							<p className={cn(HH_MUTED_TEXT_EMPTY, "mt-1")}>
+								分享你在创作这个作品过程中的心得感悟（可选）
+							</p>
+						</div>
 					</div>
-
-					<FormField
-						control={form.control}
-						name="creationExperience"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>创作经验（可选）</FormLabel>
-								<FormControl>
-									<Textarea
-										{...field}
-										placeholder="分享你的创作心得、遇到的挑战、解决方案，或者粘贴相关博客链接..."
-										className="min-h-[120px]"
-									/>
-								</FormControl>
-								<FormDescription>
-									支持 Markdown
-									格式。鼓励分享创作过程中的思考、挑战和收获，也可以粘贴相关博客或文档链接
-								</FormDescription>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
+					<div className={HH_CARD_BODY}>
+						<FormField
+							control={form.control}
+							name="creationExperience"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>创作经验（可选）</FormLabel>
+									<FormControl>
+										<Textarea
+											{...field}
+											placeholder="分享你的创作心得、遇到的挑战、解决方案，或者粘贴相关博客链接..."
+											className={cn(
+												HH_FIELD_TEXTAREA,
+												"min-h-[120px]",
+											)}
+										/>
+									</FormControl>
+									<FormDescription>
+										支持 Markdown
+										格式。鼓励分享创作过程中的思考、挑战和收获，也可以粘贴相关博客或文档链接
+									</FormDescription>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+					</div>
 				</div>
 
-				<div className="flex gap-4">
+				<div className="flex gap-3">
 					<Button
 						type="button"
 						variant="outline"
 						onClick={() => window.history.back()}
+						className={cn(
+							HH_BTN_GHOST,
+							"border-hh-line shadow-hh hover:bg-hh-fill hover:shadow-none",
+						)}
 					>
 						取消
 					</Button>
-					<Button type="submit" disabled={isLoading}>
+					<Button
+						type="submit"
+						disabled={isLoading}
+						className={HH_BTN_PRIMARY}
+					>
 						{isLoading ? "更新中..." : "更新作品"}
 					</Button>
 				</div>

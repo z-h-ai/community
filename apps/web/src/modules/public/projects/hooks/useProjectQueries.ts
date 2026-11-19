@@ -1,9 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-	fetchPublicProjects,
 	type ProjectSearchParams,
 	type PublicProjectsResponse,
+	fetchPublicProjects,
 } from "@community/lib-shared/api/api-fetchers";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef } from "react";
 
 export type { ProjectSearchParams };

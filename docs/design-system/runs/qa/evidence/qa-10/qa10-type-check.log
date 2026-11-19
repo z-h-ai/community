@@ -1,0 +1,39 @@
+
+> community@ type-check /Users/haizhao/project/haizhao/workCtree
+> turbo run type-check --filter=web "--force"
+
+• turbo 2.8.3
+• Packages in scope: web
+• Running type-check in 1 packages
+• Remote caching disabled, using shared worktree cache
+web:type-check: cache bypass, force executing 88deb47558a4507a
+web:type-check: 
+web:type-check: > web@1.0.0 type-check /Users/haizhao/project/haizhao/workCtree/apps/web
+web:type-check: > pnpm run db:generate && tsc --noEmit
+web:type-check: 
+web:type-check: 
+web:type-check: > web@1.0.0 db:generate /Users/haizhao/project/haizhao/workCtree/apps/web
+web:type-check: > prisma generate --no-hints --config=./prisma.config.ts
+web:type-check: 
+web:type-check: Loaded Prisma config from prisma.config.ts.
+web:type-check: 
+web:type-check: Prisma schema loaded from ../../packages/lib-server/src/database/prisma/schema.prisma.
+web:type-check: 
+web:type-check: ✔ Generated Prisma Client (v7.3.0) to ./../../node_modules/.pnpm/@prisma+client@7.3.0_prisma@7.3.0_@types+react@19.1.3_react-dom@19.2.4_react@19.2.4__react@19_q7tw3bsivdzgd6t5eyntax4uaq/node_modules/@prisma/client in 254ms
+web:type-check: 
+web:type-check: ✔ Generated Zod Prisma Types to ./../../packages/lib-server/src/database/prisma/zod in 789ms
+web:type-check: 
+web:type-check: ✔ Generated Prisma Json Types Generator (4.1.1) to ./../../packages/lib-server/src/database/prisma in 484ms
+web:type-check: 
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    4.962s 
+
+EXIT=0
+
+--- QA-10 integrity re-run (2026-11-18 13:0x, after demo-on round + resource teardown) ---
+pnpm type-check -> FULL TURBO cache hit (inputs unchanged since forced run above), exit 0
+pnpm lint       -> FULL TURBO cache hit (inputs unchanged since forced run above), exit 0
+构造区终态核对：22 白名单文件最后写入 10:41-10:58（B14→B15 单向，无回写）；
+QA 侧仅触碰 3 个生成文件（next-env.d.ts / .content-collections/generated/index.d.ts / prisma zod/index.ts）。

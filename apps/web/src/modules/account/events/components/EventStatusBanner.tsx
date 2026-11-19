@@ -1,5 +1,12 @@
 "use client";
 
+import { HH_BTN_PRIMARY } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_NOTICE,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
@@ -18,37 +25,36 @@ export function EventStatusBanner({ event }: EventStatusBannerProps) {
 		return null;
 	}
 
-	// Define status styles and icons
+	// Define status styles and icons（花火语义条：警示 warn、提示/关闭 notice、
+	// 中性态 fill 底 muted，值表 §10.3/§11.1）
 	const statusConfig = {
 		DRAFT: {
-			bgColor: "bg-yellow-50",
-			borderColor: "border-yellow-200",
-			textColor: "text-yellow-800",
-			iconColor: "text-yellow-600",
+			barClass:
+				"rounded-[24px] border border-hh-warn-bg bg-hh-warn-bg text-hh-warn-text",
+			iconClass: "text-hh-warn-text",
+			textClass: "text-hh-warn-text",
 		},
 		REGISTRATION_CLOSED: {
-			bgColor: "bg-red-50",
-			borderColor: "border-red-200",
-			textColor: "text-red-800",
-			iconColor: "text-red-600",
+			barClass: cn(HH_NOTICE, "rounded-[24px]"),
+			iconClass: "text-hh-orange-d",
+			textClass: "text-hh-orange-d",
 		},
 		ONGOING: {
-			bgColor: "bg-blue-50",
-			borderColor: "border-blue-200",
-			textColor: "text-blue-800",
-			iconColor: "text-blue-600",
+			barClass: cn(HH_NOTICE, "rounded-[24px]"),
+			iconClass: "text-hh-orange-d",
+			textClass: "text-hh-orange-d",
 		},
 		COMPLETED: {
-			bgColor: "bg-muted",
-			borderColor: "border-border",
-			textColor: "text-foreground",
-			iconColor: "text-muted-foreground",
+			barClass:
+				"rounded-[24px] border border-hh-line bg-hh-fill text-hh-muted",
+			iconClass: "text-hh-muted",
+			textClass: "text-hh-muted",
 		},
 		CANCELLED: {
-			bgColor: "bg-muted",
-			borderColor: "border-border",
-			textColor: "text-foreground",
-			iconColor: "text-muted-foreground",
+			barClass:
+				"rounded-[24px] border border-hh-line bg-hh-fill text-hh-muted",
+			iconClass: "text-hh-muted",
+			textClass: "text-hh-muted",
 		},
 	};
 
@@ -58,14 +64,19 @@ export function EventStatusBanner({ event }: EventStatusBannerProps) {
 
 	return (
 		<Card
-			className={`mb-3 md:mb-6 ${config.borderColor} ${config.bgColor}`}
+			className={cn("mb-3 border md:mb-6 shadow-none", config.barClass)}
 		>
 			<CardContent className="p-2 md:p-4">
 				<div className="flex items-center gap-2">
 					<ExclamationTriangleIcon
-						className={`w-5 h-5 ${config.iconColor}`}
+						className={cn("w-5 h-5", config.iconClass)}
 					/>
-					<span className={`font-medium ${config.textColor}`}>
+					<span
+						className={cn(
+							"text-[13px] leading-[1.6] font-medium",
+							config.textClass,
+						)}
+					>
 						{event.status === "REGISTRATION_CLOSED" && "报名已关闭"}
 						{event.status === "DRAFT" &&
 							t(`eventStatus.${event.status.toLowerCase()}`)}
@@ -74,7 +85,10 @@ export function EventStatusBanner({ event }: EventStatusBannerProps) {
 						{event.status === "CANCELLED" && "活动已取消"}
 					</span>
 					{event.status === "DRAFT" && (
-						<Button size="sm" className="ml-auto">
+						<Button
+							size="sm"
+							className={cn(HH_BTN_PRIMARY, HH_BTN_SM, "ml-auto")}
+						>
 							{t("eventStatus.publishEvent")}
 						</Button>
 					)}

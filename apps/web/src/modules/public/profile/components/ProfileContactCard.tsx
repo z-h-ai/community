@@ -1,6 +1,10 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
+import {
+	HH_CARD_SOFT,
+	HH_TAG_MUTED,
+} from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	ChevronDown,
@@ -74,7 +78,7 @@ export function ProfileContactCard({
 				e.stopPropagation();
 				copyToClipboard(value, label);
 			}}
-			className="h-8 w-8 shrink-0 text-muted-foreground transition-colors hover:text-primary"
+			className="h-8 w-8 shrink-0 text-hh-muted shadow-none transition-colors duration-200 ease-hh hover:bg-transparent hover:text-hh-orange-d hover:shadow-none"
 		>
 			<Copy className="h-4 w-4" />
 			<span className="sr-only">复制{label}</span>
@@ -87,31 +91,33 @@ export function ProfileContactCard({
 				onClick={() =>
 					contactInfoUnlocked && setShowContactInfo(!showContactInfo)
 				}
-				className={`rounded-lg border p-3 transition-all cursor-pointer ${
+				className={cn(
+					"rounded-[18px] border p-3 transition-[box-shadow,transform] duration-[250ms] ease-hh",
 					contactInfoUnlocked
-						? "bg-white border-gray-200 hover:shadow-md"
-						: "bg-muted/50 border-dashed border-border cursor-not-allowed"
-				}`}
+						? "cursor-pointer border-hh-line bg-hh-surface hover:-translate-y-[2px] hover:shadow-hh-lg"
+						: "cursor-not-allowed border-hh-line border-dashed bg-hh-fill",
+				)}
 			>
 				<div className="flex items-center justify-between gap-2">
 					<div className="flex items-center gap-2">
 						<div
-							className={`grid h-7 w-7 place-items-center rounded-lg ${
+							className={cn(
+								"grid size-7 place-items-center rounded-full",
 								contactInfoUnlocked
-									? "bg-primary/10 text-primary"
-									: "bg-muted text-muted-foreground"
-							}`}
+									? "bg-hh-orange-soft text-hh-orange"
+									: "bg-hh-fill text-hh-muted",
+							)}
 						>
 							<Handshake className="h-3.5 w-3.5" />
 						</div>
 						<div>
-							<p className="text-sm font-semibold text-foreground">
+							<p className="text-sm font-semibold text-hh-ink">
 								{contactInfoUnlocked
 									? "联系方式已解锁"
 									: "互关可见联系方式"}
 							</p>
 							{contactInfoUnlocked && hasUnlockedContactInfo && (
-								<p className="text-xs text-muted-foreground">
+								<p className="text-xs leading-[1.6] text-hh-muted">
 									{showContactInfo ? "点击收起" : "点击查看"}{" "}
 									{unlockedContactLabels.join("、")}
 								</p>
@@ -119,17 +125,21 @@ export function ProfileContactCard({
 						</div>
 					</div>
 					<div className="flex items-center gap-2">
-						<Badge
-							variant={
-								contactInfoUnlocked ? "default" : "outline"
-							}
-							className={`text-xs ${!contactInfoUnlocked ? "border-border text-muted-foreground" : ""}`}
+						<span
+							className={cn(
+								HH_TAG_MUTED,
+								contactInfoUnlocked &&
+									"bg-hh-orange-soft text-hh-orange-d",
+							)}
 						>
 							仅互关
-						</Badge>
+						</span>
 						{contactInfoUnlocked && hasUnlockedContactInfo && (
 							<ChevronDown
-								className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${showContactInfo ? "rotate-180" : ""}`}
+								className={cn(
+									"h-4 w-4 text-hh-muted transition-transform duration-200",
+									showContactInfo ? "rotate-180" : "",
+								)}
 							/>
 						)}
 					</div>
@@ -143,19 +153,24 @@ export function ProfileContactCard({
 					}`}
 				>
 					{contactInfoUnlocked && (
-						<div className="space-y-3 text-sm text-foreground border-t border-border pt-4">
+						<div className="space-y-3 border-t border-hh-line pt-4 text-sm text-hh-ink">
 							{hasUnlockedContactInfo ? (
 								<>
 									{user.email && (
-										<div className="flex items-center justify-between rounded-md bg-card/60 px-3 py-2">
+										<div
+											className={cn(
+												HH_CARD_SOFT,
+												"rounded-[14px] px-3.5 py-2.5 shadow-none",
+											)}
+										>
 											<a
 												href={`mailto:${user.email}`}
-												className="flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
+												className="flex items-center gap-2 text-sm font-medium text-hh-ink transition-colors duration-200 ease-hh hover:text-hh-orange-d"
 												onClick={(e) =>
 													e.stopPropagation()
 												}
 											>
-												<MailIcon className="h-4 w-4 text-primary" />
+												<MailIcon className="h-4 w-4 text-hh-orange" />
 												<span className="break-all">
 													{user.email}
 												</span>
@@ -167,15 +182,20 @@ export function ProfileContactCard({
 										</div>
 									)}
 									{user.phoneNumber && (
-										<div className="flex items-center justify-between rounded-md bg-card/60 px-3 py-2">
+										<div
+											className={cn(
+												HH_CARD_SOFT,
+												"rounded-[14px] px-3.5 py-2.5 shadow-none",
+											)}
+										>
 											<a
 												href={`tel:${user.phoneNumber}`}
-												className="flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
+												className="flex items-center gap-2 text-sm font-medium text-hh-ink transition-colors duration-200 ease-hh hover:text-hh-orange-d"
 												onClick={(e) =>
 													e.stopPropagation()
 												}
 											>
-												<Phone className="h-4 w-4 text-primary" />
+												<Phone className="h-4 w-4 text-hh-orange" />
 												<span className="break-all">
 													{user.phoneNumber}
 												</span>
@@ -187,12 +207,17 @@ export function ProfileContactCard({
 										</div>
 									)}
 									{(user.wechatId || resolvedWechatQr) && (
-										<div className="space-y-2 rounded-md bg-card/60 px-3 py-3">
+										<div
+											className={cn(
+												HH_CARD_SOFT,
+												"space-y-2 rounded-[14px] px-3.5 py-3 shadow-none",
+											)}
+										>
 											{user.wechatId && (
 												<div className="flex items-center justify-between gap-2 text-sm">
 													<div className="flex items-center gap-2">
-														<MessageSquareIcon className="h-4 w-4 text-primary" />
-														<span className="font-medium text-foreground break-all">
+														<MessageSquareIcon className="h-4 w-4 text-hh-orange" />
+														<span className="break-all font-medium text-hh-ink">
 															微信号：
 															{user.wechatId}
 														</span>
@@ -205,10 +230,10 @@ export function ProfileContactCard({
 											)}
 											{resolvedWechatQr && (
 												<div>
-													<span className="text-xs text-muted-foreground">
+													<span className="text-xs text-hh-muted">
 														微信二维码
 													</span>
-													<div className="mt-2 w-32 overflow-hidden rounded border border-border bg-card p-2">
+													<div className="mt-2 w-32 overflow-hidden rounded-[14px] border border-hh-line bg-hh-surface p-2">
 														<img
 															src={
 																resolvedWechatQr
@@ -222,13 +247,13 @@ export function ProfileContactCard({
 										</div>
 									)}
 									{!contactAvailability.wechat && (
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs leading-[1.6] text-hh-muted">
 											对方暂未填写微信。
 										</p>
 									)}
 								</>
 							) : (
-								<p className="text-sm text-muted-foreground">
+								<p className="text-sm text-hh-muted">
 									对方暂未填写联系方式。
 								</p>
 							)}
@@ -238,7 +263,7 @@ export function ProfileContactCard({
 
 				{!contactInfoUnlocked && (
 					<div className="mt-2">
-						<p className="text-xs text-muted-foreground">
+						<p className="text-xs leading-[1.6] text-hh-muted">
 							{user.isFollowed
 								? `等待对方回关解锁${hasLockedContactInfo ? `：${lockedContactLabels.join("、")}` : ""}`
 								: `关注后互相关注解锁${hasLockedContactInfo ? `：${lockedContactLabels.join("、")}` : ""}`}

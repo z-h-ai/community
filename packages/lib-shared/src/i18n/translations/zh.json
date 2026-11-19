@@ -966,6 +966,59 @@
 		"views": "查看次数"
 	},
 	"events": {
+		"list": {
+			"sectionFeatured": "推荐活动",
+			"sectionAll": "全部活动",
+			"countLine": "共 {total} 场 · {signup} 场报名中",
+			"search": "搜索活动",
+			"searchPlaceholder": "搜索活动、题目、地点…",
+			"filterType": "按类型筛选",
+			"allTypes": "全部类型",
+			"sort": "排序方式",
+			"sortNear": "按时间 · 最近的在前",
+			"sortHot": "按报名人数",
+			"viewTimeline": "时间线",
+			"viewGrid": "网格",
+			"stageFilterLabel": "按阶段筛选",
+			"stageAll": "全部",
+			"stage": {
+				"signup": "报名中",
+				"soon": "即将开放",
+				"live": "进行中",
+				"result": "已结束"
+			},
+			"monthGroup": "{year} 年 {month} 月",
+			"monthCount": "· {n} 场",
+			"weekday": {
+				"sun": "周日",
+				"mon": "周一",
+				"tue": "周二",
+				"wed": "周三",
+				"thu": "周四",
+				"fri": "周五",
+				"sat": "周六"
+			},
+			"cta": {
+				"signup": "报名",
+				"seatsLeft": "剩 {n} 席",
+				"soon": "看详情",
+				"live": "进行中",
+				"result": "看回顾",
+				"details": "活动详情"
+			},
+			"reg": {
+				"approved": "已报名",
+				"pending": "待确认",
+				"waitlisted": "候补中"
+			},
+			"countSoon": "题目定下来就开放报名",
+			"countJoined": "已有 {n} 人报名",
+			"countNone": "还没人报名",
+			"emptyFiltered": "换个筛选看看。",
+			"featuredLabel": "推荐活动轮播",
+			"featuredDot": "第 {n} 场",
+			"viewToggle": "视图切换"
+		},
 		"viewMode": {
 			"card": "卡片视图",
 			"compact": "紧凑视图"

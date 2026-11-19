@@ -1,5 +1,12 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import { HH_BTN_SM } from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -465,12 +472,12 @@ export function QRScanner({
 
 				<div className="flex flex-col items-center space-y-4">
 					{/* Single container for all states - prevents multiple frames */}
-					<div className="relative mx-auto w-64 h-64 bg-muted rounded-lg border-2 border-border">
+					<div className="relative mx-auto h-64 w-64 rounded-[14px] border-2 border-hh-line bg-hh-fill">
 						{/* Loading State */}
 						{isLoading && (
 							<div className="absolute inset-0 flex items-center justify-center">
 								<div className="animate-pulse text-center">
-									<p className="text-sm text-muted-foreground">
+									<p className="text-sm text-hh-muted">
 										{t("initializingCamera")}
 									</p>
 								</div>
@@ -481,16 +488,16 @@ export function QRScanner({
 						{!hasCamera && !isLoading && (
 							<div className="absolute inset-0 flex items-center justify-center">
 								<div className="text-center p-4">
-									<p className="text-sm text-muted-foreground mb-2">
+									<p className="text-sm text-hh-muted mb-2">
 										{errorDetails || t("noCameraAvailable")}
 									</p>
 									{!errorDetails && (
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs text-hh-muted">
 											{t("cameraPermissionHelp")}
 										</p>
 									)}
 									{errorDetails && (
-										<div className="text-xs text-muted-foreground space-y-1">
+										<div className="text-xs text-hh-muted space-y-1">
 											<p>常见解决方案：</p>
 											<p>• 刷新页面重新授权摄像头</p>
 											<p>• 检查浏览器摄像头权限设置</p>
@@ -501,9 +508,11 @@ export function QRScanner({
 									)}
 									{errorDetails && (
 										<Button
-											variant="outline"
-											size="sm"
-											className="mt-3"
+											className={cn(
+												HH_BTN_GHOST,
+												HH_BTN_SM,
+												"mt-3",
+											)}
 											onClick={() => {
 												setErrorDetails("");
 												setIsLoading(true);
@@ -532,52 +541,52 @@ export function QRScanner({
 							<div
 								className={`absolute inset-0 border-2 rounded-lg pointer-events-none transition-all duration-300 ${
 									showSuccessFlash
-										? "border-green-500 bg-green-500 bg-opacity-20"
-										: "border-primary"
+										? "border-hh-orange bg-hh-orange-soft"
+										: "border-hh-orange"
 								}`}
 							>
-								<div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-primary" />
-								<div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-primary" />
-								<div className="absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-primary" />
-								<div className="absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-primary" />
+								<div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-hh-orange" />
+								<div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-hh-orange" />
+								<div className="absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-hh-orange" />
+								<div className="absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-hh-orange" />
 							</div>
 						)}
 					</div>
 
-					<div className="text-center text-sm text-muted-foreground px-4">
+					<div className="text-center text-sm text-hh-muted px-4">
 						<p>{t("scanInstruction")}</p>
 
 						{isLoading && (
-							<div className="mt-2 text-xs text-blue-600">
+							<div className="mt-2 text-xs text-hh-muted">
 								⏳ 正在初始化摄像头...
 							</div>
 						)}
 
 						{hasCamera && !isLoading && (
-							<div className="mt-2 text-xs text-green-600">
+							<div className="mt-2 text-xs text-hh-orange-d">
 								✅ 摄像头已就绪，请将二维码对准扫描框
-								<div className="text-xs text-muted-foreground mt-1">
+								<div className="text-xs text-hh-muted mt-1">
 									💡 提示：保持手机稳定，确保二维码清晰可见
 								</div>
 							</div>
 						)}
 
 						{!hasCamera && !isLoading && (
-							<div className="mt-2 text-xs text-orange-600">
+							<div className="mt-2 text-xs text-hh-orange-d">
 								❌ 摄像头不可用，请使用手动输入功能
 							</div>
 						)}
 
 						{showSuccessFlash && (
-							<div className="mt-2 text-xs text-green-600 font-semibold animate-pulse">
+							<div className="mt-2 animate-pulse text-xs font-semibold text-hh-orange-d">
 								🎉 扫码成功！正在处理签到...
 							</div>
 						)}
 
 						{process.env.NODE_ENV === "development" && (
-							<div className="mt-3 p-2 bg-muted rounded text-xs text-muted-foreground">
+							<div className="mt-3 rounded-[14px] bg-hh-fill p-2 text-xs text-hh-muted">
 								🔧 调试模式：打开浏览器控制台查看详细日志
-								<div className="mt-1 text-muted-foreground">
+								<div className="mt-1 text-hh-muted">
 									支持格式：JSON或纯文本用户ID
 								</div>
 							</div>
@@ -588,12 +597,14 @@ export function QRScanner({
 					{!isLoading && (
 						<div className="w-full space-y-3 border-t pt-4">
 							<Button
-								variant="outline"
-								size="sm"
 								onClick={() =>
 									setShowManualInput(!showManualInput)
 								}
-								className="text-xs w-full justify-center"
+								className={cn(
+									HH_BTN_GHOST,
+									HH_BTN_SM,
+									"w-full justify-center text-xs",
+								)}
 							>
 								{showManualInput
 									? "🙈 隐藏手动输入"
@@ -602,7 +613,7 @@ export function QRScanner({
 
 							{showManualInput && (
 								<div className="space-y-2">
-									<div className="text-xs text-muted-foreground text-center">
+									<div className="text-xs text-hh-muted text-center">
 										支持格式：JSON {"{"}eventId: "...",
 										userId: "..."{"}"} 或纯用户ID
 									</div>
@@ -614,7 +625,7 @@ export function QRScanner({
 												setManualInput(e.target.value)
 											}
 											placeholder='例如：{"eventId":"xxx","userId":"yyy"} 或用户ID'
-											className="flex-1 px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+											className="flex-1 rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2 text-sm text-hh-ink outline-none transition-[border-color,box-shadow] duration-150 focus:border-hh-orange focus:ring-[3px] focus:ring-hh-orange/15"
 											onKeyDown={(e) => {
 												if (e.key === "Enter") {
 													handleManualInput();
@@ -622,14 +633,17 @@ export function QRScanner({
 											}}
 										/>
 										<Button
-											size="sm"
 											onClick={handleManualInput}
 											disabled={!manualInput.trim()}
+											className={cn(
+												HH_BTN_PRIMARY,
+												HH_BTN_SM,
+											)}
 										>
 											签到
 										</Button>
 									</div>
-									<div className="text-xs text-muted-foreground text-center">
+									<div className="text-xs text-hh-muted text-center">
 										💡 提示：可复制粘贴完整的JSON格式签到码
 									</div>
 								</div>
@@ -637,7 +651,7 @@ export function QRScanner({
 						</div>
 					)}
 
-					<Button variant="outline" onClick={handleClose}>
+					<Button onClick={handleClose} className={cn(HH_BTN_GHOST)}>
 						{t("cancel")}
 					</Button>
 				</div>

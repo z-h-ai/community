@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarClock, Globe, MapPin } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, CalendarClock, Globe, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
 	type TouchEvent,
@@ -24,8 +25,10 @@ import { EventShareModal } from "@shared/events/components/EventShareModal";
 import { QRGenerator } from "@shared/events/components/QRGenerator";
 
 import { COMMUNITY_FEEDBACK_FORM_URL } from "@/modules/shared/lib/community-feedback";
+import type { DemoSubmissionList } from "@/server/demo/types";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
 import {
 	Tabs,
 	TabsContent,
@@ -48,6 +51,15 @@ import { VolunteersSection } from "./components/sections/VolunteersSection";
 import { WorksSection } from "./components/sections/WorksSection";
 import type { EventData } from "./components/types";
 import { getEventTypeLabels } from "./components/utils";
+import { demoSubmissionListToWorkPreviews } from "./demo-view";
+import {
+	HH_BTN_GHOST_SM,
+	HH_CARD_SOFT,
+	HH_TAB_COUNT,
+	HH_TAB_TRIGGER,
+	HH_TAG,
+	HH_TAG_HOT,
+} from "./hh-style";
 import { useEventActions } from "./hooks/useEventActions";
 import { useEventDetailsState } from "./hooks/useEventDetailsState";
 
@@ -58,10 +70,16 @@ export interface EventDetailsProps {
 type EventDetailsClientProps = {
 	event: EventData;
 	locale?: string;
+	/** demo 数据面标记（DEMO_JSON 开启时由 SSR 传入） */
+	dataSource?: "demo" | "live";
 };
 
-const TAB_TRIGGER_CLASS =
-	"relative flex-none !rounded-none !border-none !bg-transparent !shadow-none px-2 py-3.5 text-[15px] sm:text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold transition-colors after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-foreground after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform after:origin-center";
+// ── 花火值表锚点：见 ./hh-style.ts ─────────────────────────────────────
+const TAG_CLASS = HH_TAG;
+const TAG_HOT_CLASS = HH_TAG_HOT;
+const SOFT_CARD_CLASS = HH_CARD_SOFT;
+const TAB_TRIGGER_CLASS = HH_TAB_TRIGGER;
+const TAB_COUNT_CLASS = HH_TAB_COUNT;
 const SWIPE_MIN_DISTANCE = 48;
 const SWIPE_MAX_VERTICAL_OFFSET = 72;
 const SWIPE_IGNORE_SELECTOR =
@@ -70,12 +88,35 @@ const SWIPE_IGNORE_SELECTOR =
 export function EventDetailsClient({
 	event,
 	locale = "zh",
+	dataSource = "live",
 }: EventDetailsClientProps) {
 	const t = useTranslations();
 	const eventIdentifier = event.shortId || event.id;
-	const state = useEventDetailsState(event, locale);
+	// demo 数据面：真实 project-submissions 端点不存在（只读 demo 层），
+	// 用画廊投影派生「作品广场」预览，保证作品入口与父→子链路可点通。
+	const isDemoSource = dataSource === "demo";
+	const state = useEventDetailsState(event, locale, {
+		liveWorksEnabled: !isDemoSource,
+	});
 	const actions = useEventActions(event, state);
 	const [showShareModal, setShowShareModal] = useState(false);
+	const { data: demoWorkPreviews } = useQuery({
+		queryKey: ["demo-event-work-previews", event.id],
+		enabled: isDemoSource && state.showWorks,
+		queryFn: async () => {
+			const response = await fetch(
+				`/api/demo/events/${event.id}/submissions?sort=createdAt&order=desc`,
+				{ credentials: "include" },
+			);
+			if (!response.ok) return [];
+			const payload = await response.json();
+			return demoSubmissionListToWorkPreviews(
+				payload.data as DemoSubmissionList,
+			);
+		},
+		staleTime: 30 * 1000,
+		refetchInterval: 60 * 1000,
+	});
 
 	const {
 		user,
@@ -143,7 +184,9 @@ export function EventDetailsClient({
 	const approvedRegs = (event.registrations ?? []).filter(
 		(reg) => reg.status === "APPROVED",
 	);
-	const participantCount = approvedRegs.length;
+	// demo 投影不带报名者个人信息，参与人数回退到 approvedRegistrationCount
+	const participantCount =
+		approvedRegs.length || event.approvedRegistrationCount || 0;
 	const displayAvatars = approvedRegs.slice(0, 4);
 	const remainingParticipants = Math.max(
 		0,
@@ -279,7 +322,7 @@ export function EventDetailsClient({
 	);
 
 	return (
-		<div className="min-h-screen bg-background pb-20 lg:pb-0">
+		<div className="min-h-screen bg-hh-bg pb-24 lg:pb-0">
 			<Hero
 				event={event}
 				locale={locale}
@@ -304,34 +347,30 @@ export function EventDetailsClient({
 				hasImportantInfo={hasImportantInfo}
 			/>
 
-			<div className="mx-auto max-w-7xl px-4 py-6 lg:px-8">
-				<div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12">
+			<div className="mx-auto max-w-[1040px] px-4 py-6 lg:px-8 lg:py-8">
+				<div className="relative grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
 					{/* Left Column: Header + Content */}
-					<div className="lg:col-span-8 space-y-2.5 lg:space-y-3.5">
-						{/* Header: Badges + Title + Description */}
+					<div className="lg:col-span-8 space-y-3 lg:space-y-4">
+						{/* 页头：标签 + 标题（.h1 30px/800/-0.01em）+ 摘要 */}
 						<div className="pb-1">
-							<div className="mb-2 flex flex-wrap items-center gap-2">
-								<Badge
-									variant={
-										event.isOnline ? "info" : "secondary"
-									}
-								>
+							<div className="mb-3 flex flex-wrap items-center gap-2">
+								<Badge className={TAG_HOT_CLASS}>
 									{event.isOnline ? "线上" : "线下"}
 								</Badge>
-								<Badge variant="outline">
+								<Badge className={TAG_CLASS}>
 									{eventTypeLabels[event.type] || event.type}
 								</Badge>
 								{tags.map((tag) => (
-									<Badge key={tag} variant="outline">
+									<Badge key={tag} className={TAG_CLASS}>
 										{tag}
 									</Badge>
 								))}
 							</div>
-							<h1 className="mb-2 mt-2 font-brand text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-foreground lg:text-4xl">
+							<h1 className="mb-2.5 font-brand text-[26px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink lg:text-[30px]">
 								{event.title}
 							</h1>
 							{event.description ? (
-								<p className="max-w-2xl text-base leading-relaxed text-muted-foreground line-clamp-3">
+								<p className="max-w-2xl text-[15px] leading-[1.6] text-hh-muted line-clamp-3">
 									{event.description
 										.replace(/<[^>]*>/g, "")
 										.slice(0, 200)}
@@ -340,20 +379,20 @@ export function EventDetailsClient({
 						</div>
 
 						{event.series ? (
-							<div className="rounded-lg border border-border/50 bg-muted/20 p-3">
+							<div className={`${SOFT_CARD_CLASS} p-4`}>
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 									<div className="min-w-0">
-										<p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+										<p className="text-[11px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
 											系列活动
 										</p>
 										<Link
 											href={`/events/series/${event.series.slug}`}
-											className="mt-1 inline-flex text-sm font-semibold text-foreground underline-offset-4 hover:underline"
+											className="mt-1 inline-flex text-sm font-semibold text-hh-ink underline-offset-4 hover:underline"
 										>
 											{event.series.title}
 										</Link>
 										{event.series.description ? (
-											<p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+											<p className="mt-1 line-clamp-2 text-xs text-hh-muted">
 												{event.series.description}
 											</p>
 										) : null}
@@ -369,40 +408,42 @@ export function EventDetailsClient({
 							</div>
 						) : null}
 
-						{/* Banner Image */}
+						{/* 封面：16:9 视区 + .card 外形（24px 圆角 + line 边 + shadow-hh） */}
 						{event.coverImage ? (
-							<div className="overflow-hidden rounded-xl border border-border shadow-sm">
+							<div className="overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface shadow-hh">
 								<img
 									src={event.coverImage}
 									alt={event.title}
-									className="h-48 w-full object-cover lg:h-72"
+									className="aspect-[16/9] w-full object-cover"
 								/>
 							</div>
 						) : null}
 
-						{/* Meta Row: Organizer + Participants */}
-						<div className="flex items-center gap-3 rounded-lg border border-border/40 bg-muted/20 p-2.5">
+						{/* 信息行：主办方 + 报名人数（.card.soft） */}
+						<div
+							className={`${SOFT_CARD_CLASS} flex items-center gap-3 p-3`}
+						>
 							<UserAvatar
 								name={event.organizer?.name ?? ""}
 								avatarUrl={
 									event.organizer?.image ??
 									event.organization?.logo
 								}
-								className="h-10 w-10 border border-border"
+								className="h-10 w-10 border border-hh-line bg-hh-surface"
 							/>
 							<div className="flex-1">
-								<div className="text-sm font-bold text-foreground">
+								<div className="text-sm font-bold text-hh-ink">
 									{event.organization?.name ||
 										event.organizer?.name}
 								</div>
-								<div className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+								<div className="text-[11px] font-semibold tracking-[0.08em] text-hh-muted uppercase">
 									{t("events.organizer")}
 								</div>
 							</div>
 							<button
 								type="button"
 								onClick={handleViewParticipants}
-								className="flex items-center gap-2 transition-opacity hover:opacity-80"
+								className="spring-press flex items-center gap-2 rounded-full transition-colors hover:text-hh-ink"
 							>
 								{displayAvatars.length > 0 ? (
 									<div className="flex -space-x-2">
@@ -419,32 +460,29 @@ export function EventDetailsClient({
 												<UserAvatar
 													name={reg.user.name}
 													avatarUrl={reg.user.image}
-													className="h-8 w-8 border-2 border-background"
-													fallbackClassName="bg-muted text-foreground"
+													className="h-8 w-8 border-2 border-hh-bg"
+													fallbackClassName="bg-hh-fill text-hh-ink"
 												/>
 											</div>
 										))}
 										{remainingParticipants > 0 ? (
-											<div className="relative z-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-muted text-[9px] font-bold text-muted-foreground">
+											<div className="relative z-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-hh-bg bg-hh-fill text-[10px] font-bold text-hh-muted">
 												+{remainingParticipants}
 											</div>
 										) : null}
 									</div>
 								) : null}
 								<div className="hidden text-right sm:block">
-									<div className="flex items-center justify-end gap-2 text-xs font-bold text-foreground">
+									<div className="flex items-center justify-end gap-2 font-brand text-[13px] font-bold text-hh-ink">
 										<span>{participantCount} 人已报名</span>
 										{remainingSeats === 0 ? (
-											<Badge
-												variant="destructive"
-												className="h-5 px-1.5 text-[10px]"
-											>
+											<span className="inline-flex h-5 items-center rounded-full bg-hh-warn-bg px-1.5 text-[10px] font-semibold text-hh-warn-text">
 												名额已满
-											</Badge>
+											</span>
 										) : null}
 									</div>
 									{remainingSeats !== null ? (
-										<div className="text-[10px] text-muted-foreground">
+										<div className="text-[11px] text-hh-muted">
 											{remainingSeats === 0
 												? "当前无剩余名额"
 												: `剩余 ${remainingSeats} 个名额`}
@@ -454,25 +492,27 @@ export function EventDetailsClient({
 							</button>
 						</div>
 
-						<div className="grid gap-2 rounded-lg border border-border/40 bg-muted/20 p-3 lg:hidden">
+						<div
+							className={`${SOFT_CARD_CLASS} grid gap-2.5 p-3.5 lg:hidden`}
+						>
 							<div className="flex items-start gap-2">
-								<CalendarClock className="mt-0.5 h-4 w-4 text-muted-foreground" />
+								<CalendarClock className="mt-0.5 h-4 w-4 text-hh-muted" />
 								<div className="min-w-0">
-									<p className="text-sm font-semibold text-foreground">
+									<p className="text-sm font-semibold text-hh-ink">
 										{mobileDateLabel}
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										{mobileTimeLabel}
 									</p>
 								</div>
 							</div>
 							<div className="flex items-start gap-2">
 								{event.isOnline ? (
-									<Globe className="mt-0.5 h-4 w-4 text-muted-foreground" />
+									<Globe className="mt-0.5 h-4 w-4 text-hh-muted" />
 								) : (
-									<MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" />
+									<MapPin className="mt-0.5 h-4 w-4 text-hh-muted" />
 								)}
-								<p className="line-clamp-2 text-sm font-medium text-foreground">
+								<p className="line-clamp-2 text-sm font-medium text-hh-ink">
 									{mobileLocationLabel}
 								</p>
 							</div>
@@ -490,55 +530,79 @@ export function EventDetailsClient({
 							>
 								<div
 									ref={tabsHeaderRef}
-									className="sticky top-12 z-30 -mx-4 bg-background/95 px-4 pt-2 pb-0 backdrop-blur md:mx-0 md:px-0 md:pt-2 border-b border-border/30"
+									className="sticky top-12 z-30 -mx-4 border-b border-hh-line bg-hh-glass-tabs px-4 pt-2 pb-2 backdrop-blur md:mx-0 md:px-0"
 								>
-									<TabsList className="w-full justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 border-none gap-4 md:gap-6 md:w-full h-auto">
-										<TabsTrigger
-											value="intro"
-											className={TAB_TRIGGER_CLASS}
-										>
-											介绍
-										</TabsTrigger>
-										{showWorks && (
+									<div className="flex items-center justify-between gap-2">
+										<TabsList className="h-auto w-full min-w-0 flex-1 justify-start gap-2 overflow-x-auto overflow-y-hidden rounded-none border-none bg-transparent p-0 md:w-full">
 											<TabsTrigger
-												value="works"
+												value="intro"
 												className={TAB_TRIGGER_CLASS}
 											>
-												作品
-												{projectSubmissions?.length ? (
-													<span className="ml-1.5 rounded-full bg-foreground px-2 py-0.5 text-[10px] leading-none text-background">
-														{
-															projectSubmissions.length
-														}
-													</span>
-												) : null}
+												介绍
 											</TabsTrigger>
-										)}
-										<TabsTrigger
-											value="participants"
-											className={TAB_TRIGGER_CLASS}
-										>
-											报名者
-										</TabsTrigger>
-										<TabsTrigger
-											value="album"
-											className={TAB_TRIGGER_CLASS}
-										>
-											相册
-										</TabsTrigger>
-										<TabsTrigger
-											value="organizer"
-											className={TAB_TRIGGER_CLASS}
-										>
-											主办方
-										</TabsTrigger>
-										<TabsTrigger
-											value="disclaimer"
-											className={TAB_TRIGGER_CLASS}
-										>
-											免责声明
-										</TabsTrigger>
-									</TabsList>
+											{showWorks && (
+												<TabsTrigger
+													value="works"
+													className={
+														TAB_TRIGGER_CLASS
+													}
+												>
+													作品
+													{projectSubmissions?.length ? (
+														<span
+															className={
+																TAB_COUNT_CLASS
+															}
+														>
+															{
+																projectSubmissions.length
+															}
+														</span>
+													) : null}
+												</TabsTrigger>
+											)}
+											<TabsTrigger
+												value="participants"
+												className={TAB_TRIGGER_CLASS}
+											>
+												报名者
+											</TabsTrigger>
+											<TabsTrigger
+												value="album"
+												className={TAB_TRIGGER_CLASS}
+											>
+												相册
+											</TabsTrigger>
+											<TabsTrigger
+												value="organizer"
+												className={TAB_TRIGGER_CLASS}
+											>
+												主办方
+											</TabsTrigger>
+											<TabsTrigger
+												value="disclaimer"
+												className={TAB_TRIGGER_CLASS}
+											>
+												免责声明
+											</TabsTrigger>
+										</TabsList>
+										{showWorks ? (
+											<Button
+												variant="ghost"
+												size="sm"
+												asChild
+												className={`${HH_BTN_GHOST_SM} shrink-0`}
+											>
+												<Link
+													href={`/events/${eventIdentifier}/submissions`}
+													data-testid="community-event-submissions"
+												>
+													本场作品
+													<ArrowUpRight className="h-3.5 w-3.5" />
+												</Link>
+											</Button>
+										) : null}
+									</div>
 								</div>
 
 								<div
@@ -592,7 +656,12 @@ export function EventDetailsClient({
 										>
 											<WorksSection
 												projectSubmissions={
-													projectSubmissions
+													projectSubmissions?.length
+														? projectSubmissions
+														: isDemoSource
+															? (demoWorkPreviews ??
+																[])
+															: projectSubmissions
 												}
 												locale={locale}
 												eventId={eventIdentifier}
@@ -653,7 +722,7 @@ export function EventDetailsClient({
 											id="disclaimer"
 											title="免责声明"
 										>
-											<div className="space-y-4 text-sm leading-6 text-muted-foreground">
+											<div className="space-y-4 text-sm leading-[1.7] text-hh-muted">
 												<p>
 													参加智回组织的活动，即表示您进入了一个可能会进行摄影、音频和视频直播和/或录制的区域。
 												</p>
@@ -675,8 +744,8 @@ export function EventDetailsClient({
 					</div>
 
 					{/* Right Column: Sticky Sidebar */}
-					<div className="hidden lg:col-span-4 lg:block relative">
-						<div className="sticky top-16 flex flex-col gap-6 max-h-[calc(100vh-5rem)] overflow-y-auto">
+					<div className="relative hidden lg:col-span-4 lg:block">
+						<div className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col gap-4 overflow-y-auto pb-4">
 							<EventActionSidebar
 								event={event}
 								locale={locale}
@@ -727,12 +796,12 @@ export function EventDetailsClient({
 					</div>
 				</div>
 			</div>
-			<div className="px-4 pb-4 text-center text-xs text-muted-foreground lg:px-8">
+			<div className="px-4 pb-6 text-center text-xs text-hh-muted lg:px-8">
 				<a
 					href={COMMUNITY_FEEDBACK_FORM_URL}
 					target="_blank"
 					rel="noreferrer"
-					className="transition-colors hover:text-foreground"
+					className="transition-colors hover:text-hh-ink"
 				>
 					活动页有建议或 Bug？点击这里反馈
 				</a>

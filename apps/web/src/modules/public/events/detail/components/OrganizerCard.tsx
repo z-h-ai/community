@@ -1,14 +1,14 @@
 "use client";
+import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
-import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 type Organizer = {
 	id: string;
@@ -37,14 +37,16 @@ export function OrganizerCard({
 		: "";
 
 	return (
-		<Card>
+		<Card className="rounded-[24px] border-hh-line bg-hh-surface shadow-hh">
 			<CardHeader>
-				<CardTitle>{title}</CardTitle>
+				<CardTitle className="font-brand text-base font-bold tracking-[-0.01em] text-hh-ink">
+					{title}
+				</CardTitle>
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<Link
 					href={`/u/${organizerIdOrUsername}${returnTo}`}
-					className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-gray-50"
+					className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-hh-fill"
 				>
 					<UserAvatar
 						name={organizer.name}
@@ -54,19 +56,19 @@ export function OrganizerCard({
 					<div>
 						<div className="font-medium">{organizer.name}</div>
 						{organizer.userRoleString && (
-							<div className="text-sm text-muted-foreground">
+							<div className="text-sm text-hh-muted">
 								{organizer.userRoleString}
 							</div>
 						)}
 						{organizer.city && (
-							<div className="text-sm text-muted-foreground">
+							<div className="text-sm text-hh-muted">
 								{organizer.city}
 							</div>
 						)}
 					</div>
 				</Link>
 				{organizer.bio && (
-					<p className="text-sm text-muted-foreground line-clamp-3">
+					<p className="text-sm text-hh-muted line-clamp-3">
 						{organizer.bio}
 					</p>
 				)}

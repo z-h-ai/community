@@ -7,6 +7,36 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import {
+	useCreateSubmission,
+	useUpdateSubmission,
+} from "@/features/event-submissions/hooks";
+import { submissionFormSchema } from "@/features/event-submissions/schema";
+import type {
+	EventSubmission,
+	SubmissionFormConfig,
+	SubmissionFormValues,
+	UserSearchResult,
+} from "@/features/event-submissions/types";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import { useSession } from "@/modules/account/auth/hooks/use-session";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_BODY,
+	HH_CARD_HEAD,
+	HH_FIELD_ERROR,
+	HH_FIELD_HELP,
+	HH_FIELD_LABEL,
+	HH_H3,
+	HH_PAGE_SUB,
+} from "@/modules/account/events/components/huahuo-events";
+import { useSubmissionDraft } from "@/modules/account/events/hooks/useSubmissionDraft";
+import { resolveWorkAuthorizationAgreementMarkdown } from "@community/lib-shared/events/event-work-agreements";
+import { cn } from "@community/lib-shared/utils";
 import { Alert, AlertDescription, AlertTitle } from "@community/ui/ui/alert";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -25,30 +55,15 @@ import {
 import {
 	Form,
 	FormControl,
+	FormDescription,
 	FormField,
 	FormItem,
 	FormLabel,
-	FormDescription,
 	FormMessage,
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
 import { TiptapRichEditor } from "@community/ui/ui/tiptap-rich-editor";
-import {
-	useCreateSubmission,
-	useUpdateSubmission,
-} from "@/features/event-submissions/hooks";
-import { submissionFormSchema } from "@/features/event-submissions/schema";
-import type {
-	EventSubmission,
-	SubmissionFormConfig,
-	SubmissionFormValues,
-	UserSearchResult,
-} from "@/features/event-submissions/types";
-import { resolveWorkAuthorizationAgreementMarkdown } from "@community/lib-shared/events/event-work-agreements";
-import { cn } from "@community/lib-shared/utils";
-import { useSession } from "@/modules/account/auth/hooks/use-session";
-import { useSubmissionDraft } from "@/modules/account/events/hooks/useSubmissionDraft";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -58,6 +73,12 @@ import {
 } from "./AttachmentUploader";
 import { DynamicFormField } from "./DynamicFormField";
 import { TeamSection } from "./TeamSection";
+import {
+	HH_INPUT,
+	HH_NOTICE_WARN,
+	HH_RADIO_ITEM,
+	HH_REQUIRED_STAR,
+} from "./huahuo-submissions";
 
 interface EventSubmissionFormProps {
 	eventId: string;
@@ -74,8 +95,9 @@ interface SubmissionDraftPayload extends Record<string, unknown> {
 	attachments: AttachmentDraft[];
 }
 
-const COMPACT_CARD_HEADER = "gap-1 px-4 py-3";
-const COMPACT_CARD_CONTENT = "px-4 pb-4 pt-0 space-y-3";
+/** 值表 §11.3 长表单推导：每步/每区块一张 .card，标题行 + 字段区 */
+const COMPACT_CARD_HEADER = cn(HH_CARD_HEAD, "gap-1 py-4");
+const COMPACT_CARD_CONTENT = cn(HH_CARD_BODY, "space-y-[18px]");
 
 export function EventSubmissionForm({
 	eventId,
@@ -483,14 +505,14 @@ export function EventSubmissionForm({
 	};
 
 	return (
-		<div className="space-y-4">
+		<div className="space-y-6">
 			<div>
-				<p className="text-muted-foreground">
+				<p className={cn("text-sm leading-[1.6]", HH_PAGE_SUB)}>
 					请填写作品信息，系统将自动保存草稿。
 				</p>
 				{mode === "create" && lastSavedAt && (
-					<p className="text-xs text-muted-foreground mt-1">
-						<CheckCircle2 className="inline h-4 w-4 mr-1" />{" "}
+					<p className="mt-1 text-xs text-hh-muted">
+						<CheckCircle2 className="mr-1 inline size-4 align-[-3px] text-hh-orange-d" />{" "}
 						已自动保存于 {lastSavedAt.toLocaleTimeString()}
 					</p>
 				)}
@@ -498,37 +520,44 @@ export function EventSubmissionForm({
 
 			<Form {...form}>
 				<form
-					className="space-y-4"
+					className="space-y-6"
 					onSubmit={(e) => e.preventDefault()}
 				>
 					{/* 基础信息 */}
-					<Card>
+					<Card className={HH_CARD}>
 						<CardHeader className={COMPACT_CARD_HEADER}>
-							<CardTitle>基础信息</CardTitle>
-							<CardDescription>
+							<CardTitle className={HH_H3}>基础信息</CardTitle>
+							<CardDescription className="text-[13px] text-hh-muted">
 								填写作品的基本信息
 							</CardDescription>
 						</CardHeader>
 						<CardContent className={COMPACT_CARD_CONTENT}>
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
 								<FormField
 									control={form.control}
 									name="name"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												作品名称{" "}
-												<span className="text-red-500">
+												<span
+													className={HH_REQUIRED_STAR}
+												>
 													*
 												</span>
 											</FormLabel>
 											<FormControl>
 												<Input
+													className={HH_INPUT}
 													placeholder="输入作品名称"
 													{...field}
 												/>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
@@ -538,20 +567,27 @@ export function EventSubmissionForm({
 										name="tagline"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel>
+												<FormLabel
+													className={HH_FIELD_LABEL}
+												>
 													{taglineLabel}{" "}
 													{taglineRequired ? (
-														<span className="text-red-500">
+														<span
+															className={
+																HH_REQUIRED_STAR
+															}
+														>
 															*
 														</span>
 													) : (
-														<span className="text-muted-foreground text-xs font-normal">
+														<span className="text-xs font-normal text-hh-muted">
 															(选填)
 														</span>
 													)}
 												</FormLabel>
 												<FormControl>
 													<Input
+														className={HH_INPUT}
 														placeholder={
 															taglinePlaceholder
 														}
@@ -559,11 +595,18 @@ export function EventSubmissionForm({
 													/>
 												</FormControl>
 												{taglineDescription && (
-													<FormDescription>
+													<FormDescription
+														className={cn(
+															"mt-1.5",
+															HH_FIELD_HELP,
+														)}
+													>
 														{taglineDescription}
 													</FormDescription>
 												)}
-												<FormMessage />
+												<FormMessage
+													className={HH_FIELD_ERROR}
+												/>
 											</FormItem>
 										)}
 									/>
@@ -575,20 +618,27 @@ export function EventSubmissionForm({
 									name="demoUrl"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												{demoUrlLabel}{" "}
 												{demoUrlRequired ? (
-													<span className="text-red-500">
+													<span
+														className={
+															HH_REQUIRED_STAR
+														}
+													>
 														*
 													</span>
 												) : (
-													<span className="text-muted-foreground text-xs font-normal">
+													<span className="text-xs font-normal text-hh-muted">
 														(选填)
 													</span>
 												)}
 											</FormLabel>
 											<FormControl>
 												<Input
+													className={HH_INPUT}
 													placeholder={
 														demoUrlPlaceholder
 													}
@@ -596,11 +646,18 @@ export function EventSubmissionForm({
 												/>
 											</FormControl>
 											{demoUrlDescription && (
-												<FormDescription>
+												<FormDescription
+													className={cn(
+														"mt-1.5",
+														HH_FIELD_HELP,
+													)}
+												>
 													{demoUrlDescription}
 												</FormDescription>
 											)}
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
@@ -610,9 +667,9 @@ export function EventSubmissionForm({
 								name="description"
 								render={({ field }) => (
 									<FormItem>
-										<FormLabel>
+										<FormLabel className={HH_FIELD_LABEL}>
 											作品描述{" "}
-											<span className="text-muted-foreground text-xs font-normal">
+											<span className="text-xs font-normal text-hh-muted">
 												(选填)
 											</span>
 										</FormLabel>
@@ -628,7 +685,9 @@ export function EventSubmissionForm({
 												/>
 											</div>
 										</FormControl>
-										<FormMessage />
+										<FormMessage
+											className={HH_FIELD_ERROR}
+										/>
 									</FormItem>
 								)}
 							/>
@@ -637,10 +696,12 @@ export function EventSubmissionForm({
 
 					{/* 自定义字段 */}
 					{activeCustomFields.length > 0 && (
-						<Card>
+						<Card className={HH_CARD}>
 							<CardHeader className={COMPACT_CARD_HEADER}>
-								<CardTitle>补充信息</CardTitle>
-								<CardDescription>
+								<CardTitle className={HH_H3}>
+									补充信息
+								</CardTitle>
+								<CardDescription className="text-[13px] text-hh-muted">
 									请填写活动要求的额外信息
 								</CardDescription>
 							</CardHeader>
@@ -658,10 +719,10 @@ export function EventSubmissionForm({
 					)}
 
 					{/* 团队成员 */}
-					<Card>
+					<Card className={HH_CARD}>
 						<CardHeader className={COMPACT_CARD_HEADER}>
-							<CardTitle>团队成员</CardTitle>
-							<CardDescription>
+							<CardTitle className={HH_H3}>团队成员</CardTitle>
+							<CardDescription className="text-[13px] text-hh-muted">
 								管理队长与队员信息
 							</CardDescription>
 						</CardHeader>
@@ -679,15 +740,17 @@ export function EventSubmissionForm({
 
 					{/* 附件上传 */}
 					{attachmentsEnabled && (
-						<Card>
+						<Card className={HH_CARD}>
 							<CardHeader className={COMPACT_CARD_HEADER}>
-								<CardTitle>
+								<CardTitle className={HH_H3}>
 									{attachmentsLabel}{" "}
 									{attachmentsRequired && (
-										<span className="text-red-500">*</span>
+										<span className={HH_REQUIRED_STAR}>
+											*
+										</span>
 									)}
 								</CardTitle>
-								<CardDescription>
+								<CardDescription className="text-[13px] text-hh-muted">
 									{attachmentsDescription}
 								</CardDescription>
 							</CardHeader>
@@ -712,10 +775,12 @@ export function EventSubmissionForm({
 
 					{/* 授权说明 */}
 					{communityAuthorizationEnabled && (
-						<Card>
+						<Card className={HH_CARD}>
 							<CardHeader className={COMPACT_CARD_HEADER}>
-								<CardTitle>授权说明</CardTitle>
-								<CardDescription>
+								<CardTitle className={HH_H3}>
+									授权说明
+								</CardTitle>
+								<CardDescription className="text-[13px] text-hh-muted">
 									确认作品是否参与展示、投票及评选
 								</CardDescription>
 							</CardHeader>
@@ -725,9 +790,13 @@ export function EventSubmissionForm({
 									name="communityUseAuthorization"
 									render={({ field }) => (
 										<FormItem className="space-y-3">
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												是否授权社区{" "}
-												<span className="text-red-500">
+												<span
+													className={HH_REQUIRED_STAR}
+												>
 													*
 												</span>
 											</FormLabel>
@@ -743,27 +812,32 @@ export function EventSubmissionForm({
 															? "yes"
 															: "no"
 													}
-													className="flex flex-col space-y-2"
+													className="flex flex-col gap-[10px]"
 												>
 													<label
 														className={cn(
-															"flex items-center space-x-2 rounded-lg border p-3 cursor-pointer",
+															"flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-hh-line bg-hh-surface p-3 transition-colors duration-200 ease-hh hover:border-hh-orange",
 															field.value &&
-																"border-primary bg-primary/5",
+																"border-hh-orange bg-hh-orange-soft",
 														)}
 													>
-														<RadioGroupItem value="yes" />
-														<div>
-															<p className="font-medium">
+														<RadioGroupItem
+															value="yes"
+															className={
+																HH_RADIO_ITEM
+															}
+														/>
+														<div className="min-w-0">
+															<p className="text-sm font-semibold text-hh-ink">
 																是的，同意授权
 															</p>
-															<p className="text-sm text-muted-foreground">
+															<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 																作品将参与展示、投票及评选；选择即视为同意《作品授权协议》。
 															</p>
 															<Button
 																type="button"
 																variant="link"
-																className="h-auto p-0 text-sm"
+																className="h-auto p-0 text-sm text-hh-orange-d hover:text-hh-orange-d"
 																onClick={(
 																	event,
 																) => {
@@ -780,17 +854,22 @@ export function EventSubmissionForm({
 													</label>
 													<label
 														className={cn(
-															"flex items-center space-x-2 rounded-lg border p-3 cursor-pointer",
+															"flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-hh-line bg-hh-surface p-3 transition-colors duration-200 ease-hh hover:border-hh-orange",
 															!field.value &&
-																"border-primary bg-primary/5",
+																"border-hh-orange bg-hh-orange-soft",
 														)}
 													>
-														<RadioGroupItem value="no" />
-														<div>
-															<p className="font-medium">
+														<RadioGroupItem
+															value="no"
+															className={
+																HH_RADIO_ITEM
+															}
+														/>
+														<div className="min-w-0">
+															<p className="text-sm font-semibold text-hh-ink">
 																暂不同意
 															</p>
-															<p className="text-sm text-muted-foreground">
+															<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 																作品不参与展示、投票及评选（仅提交者与活动组织者/管理员可见）
 															</p>
 														</div>
@@ -799,12 +878,12 @@ export function EventSubmissionForm({
 											</FormControl>
 
 											{!field.value && (
-												<Alert className="border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
-													<AlertTriangle className="h-4 w-4" />
-													<AlertTitle>
+												<Alert className="rounded-[14px] border-transparent bg-hh-warn-bg text-hh-warn-text">
+													<AlertTriangle className="size-4" />
+													<AlertTitle className="text-hh-warn-text">
 														选择“暂不同意”后
 													</AlertTitle>
-													<AlertDescription>
+													<AlertDescription className="text-hh-warn-text/85">
 														作品将不参与展示、投票及评选，仅对提交者与活动组织者/管理员可见。
 													</AlertDescription>
 												</Alert>
@@ -824,7 +903,7 @@ export function EventSubmissionForm({
 															作品授权协议
 														</DialogTitle>
 													</DialogHeader>
-													<div className="prose prose-gray dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
+													<div className="prose max-w-none text-[15px] leading-[1.7] prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words [--tw-prose-body:#141413] [--tw-prose-bold:#141413] [--tw-prose-bullets:#D97757] [--tw-prose-captions:#71706B] [--tw-prose-code:#B95E40] [--tw-prose-counters:#71706B] [--tw-prose-headings:#141413] [--tw-prose-hr:rgba(20,20,19,0.08)] [--tw-prose-links:#B95E40] [--tw-prose-quotes:#71706B]">
 														<ReactMarkdown
 															remarkPlugins={[
 																remarkGfm,
@@ -845,18 +924,25 @@ export function EventSubmissionForm({
 					)}
 
 					{hasUploadingAttachment && (
-						<div className="flex items-center gap-2 text-amber-600 text-sm">
-							<AlertTriangle className="h-4 w-4" />
+						<div
+							className={cn(
+								"flex items-center gap-2",
+								HH_NOTICE_WARN,
+							)}
+						>
+							<AlertTriangle className="size-4 shrink-0" />
 							<span>附件正在上传中，提交前请等待完成。</span>
 						</div>
 					)}
 
-					<div className="flex items-center justify-between">
+					<div className="flex items-center justify-between gap-3">
 						<div>
 							{mode === "create" && (
 								<Button
 									variant="ghost"
+									size="sm"
 									type="button"
+									className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 									onClick={() => {
 										clearDraft();
 										toast.success("已清除本地草稿");
@@ -870,9 +956,10 @@ export function EventSubmissionForm({
 							type="button"
 							onClick={onSubmit}
 							disabled={isSubmitting}
+							className={cn(HH_BTN_PRIMARY, "min-w-[140px]")}
 						>
 							{isSubmitting && (
-								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								<Loader2 className="mr-2 size-4 animate-spin" />
 							)}
 							{mode === "edit" ? "保存修改" : "提交作品"}
 						</Button>

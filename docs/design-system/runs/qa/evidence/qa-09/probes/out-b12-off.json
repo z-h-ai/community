@@ -1,0 +1,372 @@
+{
+	"p063-danger-zone-1440": {
+		"path": "/settings/danger-zone",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/danger-zone",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p063-danger-zone-390": {
+		"path": "/settings/danger-zone",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/danger-zone",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p064-general-1440": {
+		"path": "/settings/general",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/general",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p064-general-390": {
+		"path": "/settings/general",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/general",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p065-notifications-settings-1440": {
+		"path": "/settings/notifications",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/notifications",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p065-notifications-settings-390": {
+		"path": "/settings/notifications",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/notifications",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p066-privacy-1440": {
+		"path": "/settings/privacy",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/privacy",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p066-privacy-390": {
+		"path": "/settings/privacy",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/privacy",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p067-security-1440": {
+		"path": "/settings/security",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/security",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p067-security-390": {
+		"path": "/settings/security",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/security",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	}
+}

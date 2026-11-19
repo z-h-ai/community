@@ -1,14 +1,23 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
-import { Button } from "@community/ui/ui/button";
-import { PenSquare, Loader2, MessageCircle } from "lucide-react";
+import { cn } from "@community/lib-shared/utils";
 import type { PostChannel } from "@prisma/client";
+import { Loader2, MessageCircle, PenSquare } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 import { usePostsFeed } from "../hooks/use-posts";
 import { PostCard } from "./PostCard";
 import { PostChannelFilter } from "./PostChannelFilter";
 import { PostCreateForm } from "./PostCreateForm";
-import { EmptyState } from "@/modules/public/shared/components/EmptyState";
+import {
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_MUTED_TEXT,
+	HH_PAGE_TITLE,
+	HH_PILL,
+	HH_PILL_SELECTED,
+} from "./huahuo-posts";
 
 export function PostFeed() {
 	const [channel, setChannel] = useState<PostChannel | undefined>();
@@ -40,67 +49,77 @@ export function PostFeed() {
 		[hasNextPage, isFetchingNextPage, fetchNextPage],
 	);
 
+	const sortOptions = [
+		{ value: "new" as const, label: "最新" },
+		{ value: "hot" as const, label: "热门" },
+	];
+
 	return (
 		<div className="space-y-4">
 			{/* Header - desktop only */}
 			<div className="hidden lg:flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
 				<div className="flex items-center gap-3">
-					<h1 className="font-brand text-2xl font-bold tracking-tight text-foreground lg:text-3xl">
-						动态
-					</h1>
-					<Button
+					{/* 值表 §2.2 `.h1`（HH_PAGE_TITLE，原 2xl/3xl foreground 退出） */}
+					<h1 className={HH_PAGE_TITLE}>动态</h1>
+					{/* 发帖 = §10.1 `.btn-primary`（HH_BTN_PRIMARY+SM，原 pill 变体品牌渐变退出，渐变链变量本体未动） */}
+					<button
+						type="button"
 						onClick={() => setShowCreate(true)}
-						size="sm"
-						variant="pill"
-						className="hidden md:inline-flex"
+						className={cn(
+							HH_BTN_PRIMARY,
+							HH_BTN_SM,
+							"hidden md:inline-flex",
+						)}
 					>
-						<PenSquare className="mr-1 h-3.5 w-3.5" />
+						<PenSquare className="h-3.5 w-3.5" />
 						发帖
-					</Button>
+					</button>
 				</div>
 			</div>
 
-			{/* Filters */}
-			<div className="flex items-center gap-2 overflow-x-auto pb-1">
+			{/* Filters（排序 = §10.4 `.pill`：选中 ink 底白字 C-05；原 default/outline Button 渐变/玻璃双态退出） */}
+			<div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
 				<PostChannelFilter value={channel} onChange={setChannel} />
-				<div className="mx-1 h-4 w-px bg-border" />
-				<Button
-					variant={sort === "new" ? "default" : "outline"}
-					size="sm"
-					onClick={() => setSort("new")}
-					className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold"
-				>
-					最新
-				</Button>
-				<Button
-					variant={sort === "hot" ? "default" : "outline"}
-					size="sm"
-					onClick={() => setSort("hot")}
-					className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold"
-				>
-					热门
-				</Button>
-				<Button
+				<div className="mx-1 h-4 w-px bg-hh-line" />
+				{sortOptions.map((option) => (
+					<button
+						key={option.value}
+						type="button"
+						onClick={() => setSort(option.value)}
+						className={cn(
+							HH_PILL,
+							sort === option.value && HH_PILL_SELECTED,
+						)}
+					>
+						{option.label}
+					</button>
+				))}
+				<button
+					type="button"
 					onClick={() => setShowCreate(true)}
-					size="sm"
-					className="flex-shrink-0 gap-1 lg:hidden"
+					className={cn(HH_BTN_PRIMARY, HH_BTN_SM, "lg:hidden")}
 				>
 					<PenSquare className="h-4 w-4" />
 					发帖
-				</Button>
+				</button>
 			</div>
 
 			{/* Posts list */}
 			{isLoading ? (
 				<div className="flex justify-center py-12">
-					<Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+					<Loader2 className="h-6 w-6 animate-spin text-hh-muted" />
 				</div>
 			) : posts.length === 0 ? (
-				<EmptyState
-					icon={<MessageCircle className="h-5 w-5" />}
-					title="还没有帖子"
-					description="来发第一条吧"
-				/>
+				// 空列表态 = §10.2 `.card.dashed` 空态标准容器（原共享 EmptyState 玻璃容器消费退出，白名单外组件本体未动）
+				<div className={HH_CARD_DASHED}>
+					<div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-hh-fill text-hh-muted">
+						<MessageCircle className="h-5 w-5" />
+					</div>
+					<h3 className={cn(HH_H3, "mb-2")}>还没有帖子</h3>
+					<p className={cn(HH_MUTED_TEXT, "mx-auto max-w-md")}>
+						来发第一条吧
+					</p>
+				</div>
 			) : (
 				<div className="space-y-3">
 					{posts.map((post: any) => (
@@ -113,7 +132,7 @@ export function PostFeed() {
 			{hasNextPage && (
 				<div ref={loadMoreRef} className="flex justify-center py-4">
 					{isFetchingNextPage && (
-						<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+						<Loader2 className="h-5 w-5 animate-spin text-hh-muted" />
 					)}
 				</div>
 			)}

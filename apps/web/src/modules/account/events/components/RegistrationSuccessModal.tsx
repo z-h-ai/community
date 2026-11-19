@@ -19,7 +19,7 @@ import {
 import { ImageUpload } from "@community/ui/ui/image-upload";
 import { Textarea } from "@community/ui/ui/textarea";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { Control } from "react-hook-form";
 import type { EventFormData } from "./types";
 
@@ -45,16 +45,16 @@ export function RegistrationSuccessModal({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+			<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<CheckCircleIcon className="w-5 h-5 text-green-600" />
+					<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+						<CheckCircleIcon className="w-5 h-5 text-hh-orange-d" />
 						报名成功提示设置
 					</DialogTitle>
-					<DialogDescription>
+					<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						设置参与者报名成功后显示的额外信息，如准备清单、注意事项、微信群二维码等。
 						<br />
-						<span className="text-amber-600 font-medium">
+						<span className="text-hh-warn-text font-medium">
 							注意：如开启审核制度，此信息在审核中和审核通过后都会显示，但只有审核通过的用户才能生成签到二维码。
 						</span>
 					</DialogDescription>
@@ -123,7 +123,7 @@ export function RegistrationSuccessSummary({
 
 	if (!hasContent) {
 		return (
-			<p className="text-xs text-muted-foreground mt-1">
+			<p className="mt-1 text-xs leading-[1.6] text-hh-muted">
 				点击设置报名成功后的提示信息
 			</p>
 		);
@@ -134,7 +134,7 @@ export function RegistrationSuccessSummary({
 	if (successImage) items.push("图片信息");
 
 	return (
-		<p className="text-xs text-muted-foreground mt-1">
+		<p className="mt-1 text-xs leading-[1.6] text-hh-muted">
 			已设置: {items.join("、")}
 		</p>
 	);

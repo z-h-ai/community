@@ -1,6 +1,6 @@
 "use client";
 
-import { useEventProjectSubmissions } from "../detail/hooks/useEventQueries";
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -21,9 +21,9 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useEventProjectSubmissions } from "../detail/hooks/useEventQueries";
 import { useUnifiedEventRegistration } from "../detail/hooks/useUnifiedEventRegistration";
 import { VolunteerListModal } from "./VolunteerListModal";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 
 interface EventRegistrationCardProps {
 	event: {

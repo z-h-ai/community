@@ -212,9 +212,7 @@ export function SuperAdminDashboard() {
 									{stats.pendingContributions}
 								</Badge>
 								<Button size="sm" variant="outline" asChild>
-									<a href="/admin/contributions/pending">
-										处理
-									</a>
+									<a href="/admin/contributions">处理</a>
 								</Button>
 							</div>
 						</div>

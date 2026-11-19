@@ -1,19 +1,24 @@
 "use client";
 
+/**
+ * P028 /admin/users 花火迁移（IMPL-R1-15）。
+ * 视觉层：画布 #FAFAF8 + 卡族 24px/line/surface + 统计图标格四态（ink/热橙/
+ * 警对/弱）+ 标签四族（管理员角色 ink 底、运营热橙、普通弱、封禁警对——D-7 零红）
+ * + 表单/弹窗 HH 语言 + D-7 错误橙深字。
+ * 域外消费缺口：MemberList（packages/ui）维持共享组件原样式，仅外层卡花火化。
+ * 写动作红线：解封（直发 POST）、确认设置、确认封禁、确认颁发、确认调整、
+ * 新增/保存任期全部零点击；各弹窗开→取消可取证。逻辑/数据流零变化。
+ */
+
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@community/lib-shared/utils";
 import {
 	type FilterOption,
 	type MemberData,
 	MemberList,
 } from "@community/ui/shared/MemberList";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -36,7 +41,6 @@ import {
 	SelectValue,
 } from "@community/ui/ui/select";
 import { Textarea } from "@community/ui/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 import {
 	Award,
 	Ban,
@@ -50,11 +54,42 @@ import {
 	User,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ComponentProps } from "react";
 import { UserBadgeAward } from "./UserBadgeAward";
 import { UserBanDialog } from "./UserBanDialog";
 import { UserCpAdjust } from "./UserCpAdjust";
 import { UserFunctionalRoleDialog } from "./UserFunctionalRoleDialog";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD,
+	HH_CARD_LABEL,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_CONTENT_FIXED,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
+	HH_ERROR_TEXT,
+	HH_FIELD,
+	HH_H3,
+	HH_ICON_BOX_HOT,
+	HH_ICON_BOX_INK,
+	HH_ICON_BOX_SOFT,
+	HH_ICON_BOX_WARN,
+	HH_MUTED_TEXT,
+	HH_NOTICE_WARN,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_PANEL,
+	HH_SELECT_TRIGGER,
+	HH_TAG_HOT,
+	HH_TAG_INK,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+	HH_TAG_WARN,
+	HH_TEXTAREA,
+} from "./huahuo-admin-people";
 
 interface AdminUser extends MemberData {
 	badgeCount: number;
@@ -77,6 +112,26 @@ interface RoleAssignDialogProps {
 	isLoading: boolean;
 	trigger?: React.ReactNode;
 }
+
+// 角色标签映射（标签四族派生：超管/管理员 = ink 底最高强调，运营 = 热橙，普通 = 弱）
+function getRoleTagClass(role: string) {
+	switch (role) {
+		case "super_admin":
+		case "admin":
+			return HH_TAG_INK;
+		case "operation_admin":
+			return HH_TAG_HOT;
+		default:
+			return HH_TAG_MUTED;
+	}
+}
+
+const ROLE_LABELS: Record<string, string> = {
+	super_admin: "超级管理员",
+	admin: "管理员",
+	operation_admin: "运营管理员",
+	user: "普通用户",
+};
 
 function RoleAssignDialog({
 	user,
@@ -118,52 +173,66 @@ function RoleAssignDialog({
 	};
 
 	const getRoleBadge = (role: string) => {
-		const roleMap: Record<string, { label: string; variant: any }> = {
-			super_admin: { label: "超级管理员", variant: "destructive" },
-			admin: { label: "管理员", variant: "destructive" },
-			operation_admin: { label: "运营管理员", variant: "default" },
-			user: { label: "普通用户", variant: "outline" },
-		};
-
-		const roleInfo = roleMap[role] || { label: role, variant: "outline" };
-		return <Badge variant={roleInfo.variant}>{roleInfo.label}</Badge>;
+		return (
+			<span className={getRoleTagClass(role)}>
+				{ROLE_LABELS[role] || role}
+			</span>
+		);
 	};
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				{trigger || (
-					<Button variant="outline" size="sm" className="text-xs">
-						<ShieldCheck className="h-4 w-4 mr-1" />
+					<Button
+						variant="outline"
+						size="sm"
+						className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+					>
+						<ShieldCheck className="mr-1 h-4 w-4" />
 						<span className="hidden sm:inline">设置角色</span>
 						<span className="sm:hidden">角色</span>
 					</Button>
 				)}
 			</DialogTrigger>
-			<DialogContent className="max-w-2xl">
+			<DialogContent className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}>
 				<DialogHeader>
-					<DialogTitle>设置管理员角色</DialogTitle>
-					<DialogDescription>
+					<DialogTitle className={HH_DIALOG_TITLE}>
+						设置管理员角色
+					</DialogTitle>
+					<DialogDescription className={HH_DIALOG_DESC}>
 						为 {user.name} 设置管理员角色，请谨慎操作
 					</DialogDescription>
 				</DialogHeader>
 
 				<div className="space-y-4">
 					{/* 用户信息 */}
-					<div className="p-4 border rounded-lg bg-muted/50">
+					<div className={HH_PANEL}>
 						<div className="grid grid-cols-2 gap-4 text-sm">
 							<div>
-								<span className="font-medium">用户:</span>{" "}
-								{user.name}
+								<span className="font-semibold text-hh-ink">
+									用户:
+								</span>{" "}
+								<span className="text-hh-muted">
+									{user.name}
+								</span>
 							</div>
 							<div>
-								<span className="font-medium">邮箱:</span>{" "}
-								<span className="break-all">{user.email}</span>
+								<span className="font-semibold text-hh-ink">
+									邮箱:
+								</span>{" "}
+								<span className="break-all text-hh-muted">
+									{user.email}
+								</span>
 							</div>
 							{user.username && (
 								<div>
-									<span className="font-medium">用户名:</span>{" "}
-									@{user.username}
+									<span className="font-semibold text-hh-ink">
+										用户名:
+									</span>{" "}
+									<span className="text-hh-muted">
+										@{user.username}
+									</span>
 								</div>
 							)}
 						</div>
@@ -171,13 +240,15 @@ function RoleAssignDialog({
 
 					{/* 当前角色 */}
 					<div>
-						<Label className="text-base font-medium">
-							当前角色
-						</Label>
-						<div className="mt-2 p-3 border rounded-lg bg-background">
+						<Label className={HH_FIELD}>当前角色</Label>
+						<div
+							className={
+								"mt-2 rounded-[14px] border border-hh-line bg-hh-bg p-3"
+							}
+						>
 							<div className="flex items-center gap-2">
 								{getRoleBadge(user.role || "user")}
-								<span className="text-sm text-muted-foreground">
+								<span className={HH_MUTED_TEXT}>
 									{getCurrentRoleInfo().description}
 								</span>
 							</div>
@@ -186,12 +257,14 @@ function RoleAssignDialog({
 
 					{/* 角色选择 */}
 					<div>
-						<Label htmlFor="role">目标角色</Label>
+						<Label className={HH_FIELD} htmlFor="role">
+							目标角色
+						</Label>
 						<Select
 							value={selectedRole}
 							onValueChange={setSelectedRole}
 						>
-							<SelectTrigger>
+							<SelectTrigger className={HH_SELECT_TRIGGER}>
 								<SelectValue placeholder="选择目标角色" />
 							</SelectTrigger>
 							<SelectContent>
@@ -204,7 +277,7 @@ function RoleAssignDialog({
 											<div className="font-medium">
 												{option.label}
 											</div>
-											<div className="text-xs text-muted-foreground">
+											<div className="text-xs text-hh-muted">
 												{option.description}
 											</div>
 										</div>
@@ -213,39 +286,33 @@ function RoleAssignDialog({
 							</SelectContent>
 						</Select>
 						{getSelectedRoleInfo() && (
-							<p className="text-sm text-muted-foreground mt-2">
+							<p className={`mt-2 ${HH_MUTED_TEXT}`}>
 								{getSelectedRoleInfo()!.description}
 							</p>
 						)}
 					</div>
 
-					{/* 权限变化警告 */}
+					{/* 权限变化警告（§1.2 唯一警告色对；超管行橙深字，D-7 零红） */}
 					{selectedRole !== user.role && (
-						<div className="p-4 border rounded-lg bg-yellow-50 border-yellow-200">
+						<div className={HH_NOTICE_WARN}>
 							<div className="flex items-start gap-2">
-								<Settings className="h-4 w-4 text-yellow-600 mt-0.5" />
+								<Settings className="mt-0.5 h-4 w-4" />
 								<div className="text-sm">
-									<div className="font-medium text-yellow-800">
+									<div className="font-semibold">
 										角色变更警告
 									</div>
-									<div className="text-yellow-700 mt-1">
+									<div className="mt-1">
 										用户角色将从{" "}
-										<Badge
-											variant="outline"
-											className="mx-1"
-										>
+										<span className={HH_TAG_MUTED}>
 											{getCurrentRoleInfo().label}
-										</Badge>
+										</span>
 										变更为{" "}
-										<Badge
-											variant="outline"
-											className="mx-1"
-										>
+										<span className={HH_TAG_MUTED}>
 											{getSelectedRoleInfo()?.label}
-										</Badge>
+										</span>
 									</div>
 									{selectedRole === "super_admin" && (
-										<div className="text-red-600 mt-2 font-medium">
+										<div className="mt-2 font-semibold text-hh-orange-d">
 											⚠️
 											设置为超级管理员将授予该用户所有系统权限
 										</div>
@@ -257,28 +324,31 @@ function RoleAssignDialog({
 
 					{/* 设置理由 */}
 					<div>
-						<Label htmlFor="reason">
+						<Label className={HH_FIELD} htmlFor="reason">
 							设置理由
-							<span className="text-sm text-muted-foreground ml-2">
+							<span
+								className={`ml-2 font-normal ${HH_MUTED_TEXT}`}
+							>
 								(至少5个字符)
 							</span>
 						</Label>
 						<Textarea
 							id="reason"
+							className={HH_TEXTAREA}
 							placeholder="请输入角色设置理由，至少5个字符..."
 							value={reason}
 							onChange={(e) => setReason(e.target.value)}
 							rows={3}
 						/>
 						{reason.length > 0 && reason.length < 5 && (
-							<p className="text-sm text-destructive mt-1">
+							<p className={`mt-1 ${HH_ERROR_TEXT}`}>
 								设置理由至少需要5个字符，当前 {reason.length}{" "}
 								个字符
 							</p>
 						)}
 					</div>
 
-					{/* 操作按钮 */}
+					{/* 操作按钮（确认设置 = 写动作，零点击） */}
 					<div className="flex gap-3 pt-4">
 						<Button
 							onClick={handleSubmit}
@@ -287,16 +357,12 @@ function RoleAssignDialog({
 								reason.length < 5 ||
 								selectedRole === user.role
 							}
-							className="flex-1"
-							variant={
-								selectedRole === "super_admin"
-									? "destructive"
-									: "default"
-							}
+							className={`${HH_DIALOG_ACTION} flex-1`}
 						>
 							{isLoading ? "处理中..." : "确认设置"}
 						</Button>
 						<Button
+							className={HH_DIALOG_CANCEL}
 							variant="outline"
 							onClick={() => setOpen(false)}
 							disabled={isLoading}
@@ -424,40 +490,49 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{trigger}</DialogTrigger>
-			<DialogContent className="max-w-3xl sm:max-w-3xl max-h-[85vh] grid-rows-[auto,1fr] overflow-hidden">
+			<DialogContent
+				className={`${HH_DIALOG_CONTENT_FIXED} sm:max-w-3xl`}
+			>
 				<DialogHeader className="pr-1 sm:pr-2">
-					<DialogTitle>用户详细资料</DialogTitle>
-					<DialogDescription>
+					<DialogTitle className={HH_DIALOG_TITLE}>
+						用户详细资料
+					</DialogTitle>
+					<DialogDescription className={HH_DIALOG_DESC}>
 						查看 {user.name || user.email || `ID: ${user.id}`}{" "}
 						的完整信息
 					</DialogDescription>
 				</DialogHeader>
 				<div className="overflow-y-auto pr-1 sm:pr-2">
 					<div className="space-y-4 sm:space-y-6">
-						<div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-lg border p-3 sm:p-4">
+						<div
+							className={cn(
+								HH_PANEL,
+								"flex flex-col items-start gap-3 sm:flex-row sm:items-center",
+							)}
+						>
 							<UserAvatar
 								name={user.name || user.email}
 								avatarUrl={user.image ?? undefined}
 								className="h-16 w-16"
 							/>
 							<div className="space-y-1">
-								<h3 className="text-lg font-semibold">
+								<h3 className={HH_H3}>
 									{user.name || user.email}
 								</h3>
-								<p className="text-sm text-muted-foreground break-all">
+								<p className={`break-all ${HH_MUTED_TEXT}`}>
 									{user.email}
 								</p>
 								{user.username && (
-									<p className="text-sm text-muted-foreground">
+									<p className={HH_MUTED_TEXT}>
 										@{user.username}
 									</p>
 								)}
 								<div className="flex flex-wrap gap-2 pt-1">
 									{renderAdminRoleBadge(user.role)}
 									{user.userRoleString && (
-										<Badge variant="secondary">
+										<span className={HH_TAG_SOFT}>
 											{user.userRoleString}
-										</Badge>
+										</span>
 									)}
 									{renderBanStatus(user)}
 								</div>
@@ -465,11 +540,8 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 						</div>
 
 						{detailSections.map((section) => (
-							<section
-								key={section.title}
-								className="rounded-lg border p-3 sm:p-4"
-							>
-								<h4 className="text-sm font-semibold text-muted-foreground">
+							<section key={section.title} className={HH_PANEL}>
+								<h4 className={HH_CARD_LABEL}>
 									{section.title}
 								</h4>
 								<dl className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -478,10 +550,10 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 											key={item.label}
 											className="space-y-0.5"
 										>
-											<dt className="text-xs uppercase tracking-wide text-muted-foreground">
+											<dt className="text-xs uppercase tracking-wide text-hh-muted">
 												{item.label}
 											</dt>
-											<dd className="text-sm leading-snug text-foreground break-words">
+											<dd className="break-words text-sm leading-snug text-hh-ink">
 												{item.value}
 											</dd>
 										</div>
@@ -490,24 +562,22 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 							</section>
 						))}
 
-						<section className="rounded-lg border p-3 sm:p-4">
-							<h4 className="text-sm font-semibold text-muted-foreground">
-								技能标签
-							</h4>
+						<section className={HH_PANEL}>
+							<h4 className={HH_CARD_LABEL}>技能标签</h4>
 							<div className="mt-3 min-h-[1.5rem]">
 								{user.skills && user.skills.length > 0 ? (
 									<div className="flex flex-wrap gap-2">
 										{user.skills.map((skill) => (
-											<Badge
+											<span
 												key={skill}
-												variant="outline"
+												className={HH_TAG_MUTED}
 											>
 												{skill}
-											</Badge>
+											</span>
 										))}
 									</div>
 								) : (
-									<p className="text-sm text-muted-foreground">
+									<p className={HH_MUTED_TEXT}>
 										暂无技能信息
 									</p>
 								)}
@@ -553,34 +623,23 @@ function formatDateTimeValue(value?: string | null, fallback = "—") {
 }
 
 function renderAdminRoleBadge(role?: string | null) {
-	const roleConfig: Record<
-		string,
-		{ label: string; variant: ComponentProps<typeof Badge>["variant"] }
-	> = {
-		super_admin: { label: "超级管理员", variant: "destructive" },
-		admin: { label: "管理员", variant: "secondary" },
-		operation_admin: { label: "运营管理员", variant: "secondary" },
-		user: { label: "普通用户", variant: "outline" },
-	};
-
-	const fallback = role
-		? { label: role, variant: "outline" as const }
-		: roleConfig.user;
-	const resolved = role ? (roleConfig[role] ?? fallback) : roleConfig.user;
-	return <Badge variant={resolved.variant}>{resolved.label}</Badge>;
+	const resolvedLabel = role ? (ROLE_LABELS[role] ?? role) : ROLE_LABELS.user;
+	return (
+		<span className={getRoleTagClass(role || "user")}>{resolvedLabel}</span>
+	);
 }
 
 function renderBanStatus(user: AdminUser) {
 	if (user.isBanned) {
 		const until = formatDateTimeValue(user.bannedUntil, "");
 		return (
-			<Badge variant="destructive">
+			<span className={HH_TAG_WARN}>
 				已封禁
 				{until ? ` · 至 ${until}` : ""}
-			</Badge>
+			</span>
 		);
 	}
-	return <Badge variant="outline">正常</Badge>;
+	return <span className={HH_TAG_MUTED}>正常</span>;
 }
 
 export function UserManagementCenter() {
@@ -785,16 +844,16 @@ export function UserManagementCenter() {
 
 		return (
 			<div className="flex items-center gap-2">
-				{/* 解封按钮 - 单独显示 */}
+				{/* 解封按钮 - 单独显示（写动作，零点击） */}
 				{member.isBanned && (
 					<Button
 						size="sm"
 						variant="outline"
 						onClick={() => handleUnbanUser(member.id)}
 						disabled={actionLoading === member.id}
-						className="text-xs"
+						className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
 					>
-						<UnlockKeyhole className="w-3 h-3 mr-1" />
+						<UnlockKeyhole className="mr-1 h-3 w-3" />
 						{actionLoading === member.id ? "处理中..." : "解封"}
 					</Button>
 				)}
@@ -804,10 +863,10 @@ export function UserManagementCenter() {
 						<Button
 							size="sm"
 							variant="outline"
-							className="text-xs px-2"
+							className={`${HH_BTN_GHOST} ${HH_BTN_SM} px-2`}
 						>
 							操作
-							<MoreVerticalIcon className="w-3 h-3 ml-1" />
+							<MoreVerticalIcon className="ml-1 h-3 w-3" />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" className="w-52">
@@ -818,9 +877,9 @@ export function UserManagementCenter() {
 									<Button
 										variant="ghost"
 										size="sm"
-										className="w-full justify-start px-2 py-1.5 h-auto font-normal"
+										className="h-auto w-full justify-start px-2 py-1.5 font-normal"
 									>
-										<IdCard className="mr-2 w-4 h-4" />
+										<IdCard className="mr-2 h-4 w-4" />
 										查看用户资料
 									</Button>
 								}
@@ -838,9 +897,9 @@ export function UserManagementCenter() {
 									<Button
 										variant="ghost"
 										size="sm"
-										className="w-full justify-start px-2 py-1.5 h-auto font-normal"
+										className="h-auto w-full justify-start px-2 py-1.5 font-normal"
 									>
-										<Briefcase className="mr-2 w-4 h-4" />
+										<Briefcase className="mr-2 h-4 w-4" />
 										调整职能角色
 									</Button>
 								}
@@ -856,9 +915,9 @@ export function UserManagementCenter() {
 									<Button
 										variant="ghost"
 										size="sm"
-										className="w-full justify-start px-2 py-1.5 h-auto font-normal"
+										className="h-auto w-full justify-start px-2 py-1.5 font-normal"
 									>
-										<ShieldCheck className="mr-2 w-4 h-4" />
+										<ShieldCheck className="mr-2 h-4 w-4" />
 										设置角色
 									</Button>
 								}
@@ -877,9 +936,9 @@ export function UserManagementCenter() {
 										<Button
 											variant="ghost"
 											size="sm"
-											className="w-full justify-start px-2 py-1.5 h-auto font-normal text-destructive hover:text-destructive"
+											className="h-auto w-full justify-start px-2 py-1.5 font-normal text-hh-orange-d hover:text-hh-orange-d"
 										>
-											<Ban className="mr-2 w-4 h-4" />
+											<Ban className="mr-2 h-4 w-4" />
 											封禁用户
 										</Button>
 									}
@@ -895,9 +954,9 @@ export function UserManagementCenter() {
 									<Button
 										variant="ghost"
 										size="sm"
-										className="w-full justify-start px-2 py-1.5 h-auto font-normal"
+										className="h-auto w-full justify-start px-2 py-1.5 font-normal"
 									>
-										<Award className="mr-2 w-4 h-4" />
+										<Award className="mr-2 h-4 w-4" />
 										授予勋章
 									</Button>
 								}
@@ -917,9 +976,9 @@ export function UserManagementCenter() {
 									<Button
 										variant="ghost"
 										size="sm"
-										className="w-full justify-start px-2 py-1.5 h-auto font-normal"
+										className="h-auto w-full justify-start px-2 py-1.5 font-normal"
 									>
-										<TrendingUp className="mr-2 w-4 h-4" />
+										<TrendingUp className="mr-2 h-4 w-4" />
 										调整CP
 									</Button>
 								}
@@ -931,100 +990,78 @@ export function UserManagementCenter() {
 		);
 	};
 
+	const statCards = [
+		{
+			label: "总用户数",
+			value: totalUserCount,
+			icon: User,
+			box: HH_ICON_BOX_INK,
+		},
+		{
+			label: "管理员",
+			value: users.filter((u) =>
+				[
+					"admin",
+					"super_admin",
+					"operation_admin",
+					"reviewer",
+				].includes(u.role || ""),
+			).length,
+			icon: ShieldCheck,
+			box: HH_ICON_BOX_HOT,
+		},
+		{
+			label: "被封禁",
+			value: users.filter((u) => u.isBanned).length,
+			icon: Ban,
+			box: HH_ICON_BOX_WARN,
+		},
+		{
+			label: "活跃用户",
+			value: users.filter((u) => (u.cpValue || 0) >= 100).length,
+			icon: TrendingUp,
+			box: HH_ICON_BOX_SOFT,
+		},
+	];
+
 	return (
-		<div className="p-4 sm:p-6 space-y-6">
+		<div className={`${HH_CANVAS} space-y-6 p-4 sm:p-6`}>
 			{/* 页面标题 */}
 			<div>
-				<h1 className="text-2xl sm:text-3xl font-bold">用户管理</h1>
-				<p className="text-muted-foreground mt-2">管理社区用户和权限</p>
+				<h1 className={HH_PAGE_TITLE}>用户管理</h1>
+				<p className={`mt-2 ${HH_PAGE_SUB}`}>管理社区用户和权限</p>
 			</div>
 
 			{/* 统计卡片 */}
-			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<User className="h-4 w-4 text-blue-600 flex-shrink-0" />
-							<div className="min-w-0">
-								<div className="text-xl lg:text-2xl font-bold">
-									{totalUserCount}
-								</div>
-								<div className="text-xs lg:text-sm text-muted-foreground truncate">
-									总用户数
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<ShieldCheck className="h-4 w-4 text-green-600 flex-shrink-0" />
-							<div className="min-w-0">
-								<div className="text-xl lg:text-2xl font-bold">
-									{
-										users.filter((u) =>
-											[
-												"admin",
-												"super_admin",
-												"operation_admin",
-												"reviewer",
-											].includes(u.role || ""),
-										).length
-									}
-								</div>
-								<div className="text-xs lg:text-sm text-muted-foreground truncate">
-									管理员
+			<div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+				{statCards.map((stat) => {
+					const Icon = stat.icon;
+					return (
+						<div key={stat.label} className={HH_CARD}>
+							<div className="flex items-center space-x-3">
+								<span className={stat.box}>
+									<Icon className="h-5 w-5" />
+								</span>
+								<div className="min-w-0">
+									<div className="text-xl font-extrabold tracking-[-0.02em] text-hh-ink lg:text-2xl">
+										{stat.value}
+									</div>
+									<div
+										className={`truncate text-xs lg:text-sm ${HH_MUTED_TEXT}`}
+									>
+										{stat.label}
+									</div>
 								</div>
 							</div>
 						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<Ban className="h-4 w-4 text-red-600 flex-shrink-0" />
-							<div className="min-w-0">
-								<div className="text-xl lg:text-2xl font-bold">
-									{users.filter((u) => u.isBanned).length}
-								</div>
-								<div className="text-xs lg:text-sm text-muted-foreground truncate">
-									被封禁
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<TrendingUp className="h-4 w-4 text-purple-600 flex-shrink-0" />
-							<div className="min-w-0">
-								<div className="text-xl lg:text-2xl font-bold">
-									{
-										users.filter(
-											(u) => (u.cpValue || 0) >= 100,
-										).length
-									}
-								</div>
-								<div className="text-xs lg:text-sm text-muted-foreground truncate">
-									活跃用户
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
+					);
+				})}
 			</div>
 
-			{/* 用户列表 */}
-			<Card>
-				<CardHeader>
-					<CardTitle>用户列表</CardTitle>
-				</CardHeader>
-				<CardContent>
+			{/* 用户列表（MemberList 为 packages/ui 共享组件，域外只消费） */}
+			<div className={HH_CARD}>
+				<h2 className={HH_H3}>用户列表</h2>
+				<div className="mt-4">
 					<MemberList
 						members={users}
 						loading={loading}
@@ -1055,8 +1092,8 @@ export function UserManagementCenter() {
 						customActionsRenderer={renderCustomActions}
 						onSearch={debouncedSearch}
 					/>
-				</CardContent>
-			</Card>
+				</div>
+			</div>
 		</div>
 	);
 }

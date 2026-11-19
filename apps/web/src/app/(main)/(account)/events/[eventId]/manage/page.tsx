@@ -1,12 +1,14 @@
 "use client";
 
-import { Skeleton } from "@community/ui/ui/skeleton";
+import { HH_BTN_PRIMARY } from "@/modules/account/auth/components/huahuo-form";
 import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_PAGE_SHELL,
+	HH_PAGE_TITLE,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { EventAdminManager } from "@/modules/account/events/components/EventAdminManager";
 import { EventCheckIn } from "@/modules/account/events/components/EventCheckIn";
 import EventCommunicationsPage from "@/modules/account/events/components/EventCommunicationsPage";
@@ -17,7 +19,6 @@ import { EventOverviewTab } from "@/modules/account/events/components/EventOverv
 import { EventQRGeneratorModal } from "@/modules/account/events/components/EventQRGeneratorModal";
 import { EventQuickStats } from "@/modules/account/events/components/EventQuickStats";
 import { EventRegistrationsTab } from "@/modules/account/events/components/EventRegistrationsTab";
-import { EventShareModal } from "@shared/events/components/EventShareModal";
 import { EventStatusBanner } from "@/modules/account/events/components/EventStatusBanner";
 import { HackathonManagement } from "@/modules/account/events/components/HackathonManagement";
 import { QRScanner } from "@/modules/account/events/components/QRScanner";
@@ -25,18 +26,32 @@ import { SaveTemplateModal } from "@/modules/account/events/components/SaveTempl
 import { VolunteerManagement } from "@/modules/account/events/components/VolunteerManagement";
 import { EventSubmissionsManager } from "@/modules/account/events/components/submissions/EventSubmissionsManager";
 import { useEventManagement } from "@/modules/account/events/hooks/useEventManagement";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { cn } from "@community/lib-shared/utils";
+import { Skeleton } from "@community/ui/ui/skeleton";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import { EventShareModal } from "@shared/events/components/EventShareModal";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function EventManagePage() {
 	const t = useTranslations("events.manage");
 	const searchParams = useSearchParams();
-	const tabTriggerClass =
-		"!flex-none min-w-[76px] px-3 py-2 text-xs font-medium touch-manipulation lg:min-w-0 lg:px-2.5 lg:py-2 lg:text-sm";
+	// 值表 §10.4 `.seg`/`.tabs` 语言：项 13px/600 muted、圆角 999px；
+	// 选中 ink 底白字（C-05：selected=ink），hover 底 fill；无边框无卡片底。
+	const tabTriggerClass = cn(
+		"!flex-none min-w-[76px] rounded-full border-transparent px-3 py-2 text-xs font-semibold text-hh-muted touch-manipulation",
+		"hover:bg-hh-fill hover:text-hh-ink",
+		"data-[state=active]:border-transparent data-[state=active]:bg-hh-selected data-[state=active]:text-hh-white data-[state=active]:font-semibold data-[state=active]:shadow-none data-[state=active]:hover:bg-hh-ink-2",
+		"outline-none focus-visible:shadow-[var(--hh-focus-ring)] lg:min-w-0 lg:px-3.5 lg:py-2 lg:text-[13px]",
+	);
 	const {
 		event,
 		registrations,
@@ -84,18 +99,23 @@ export default function EventManagePage() {
 
 	if (loading) {
 		return (
-			<div className="container mx-auto px-4 py-8">
-				<div className="max-w-6xl mx-auto">
-					<Skeleton className="h-8 w-1/3 mb-2" />
-					<Skeleton className="h-4 w-2/3 mb-8" />
-					<div className="space-y-4">
-						{[...Array(3)].map((_, i) => (
-							<div key={i} className="border rounded-lg p-6">
-								<Skeleton className="h-6 w-1/2 mb-4" />
-								<Skeleton className="h-4 w-full mb-2" />
-								<Skeleton className="h-4 w-3/4" />
-							</div>
-						))}
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-6xl">
+						<Skeleton className="mb-2 h-8 w-1/3 rounded-full bg-hh-fill" />
+						<Skeleton className="mb-8 h-4 w-2/3 rounded-full bg-hh-fill" />
+						<div className="space-y-4">
+							{[...Array(3)].map((_, i) => (
+								<div
+									key={i}
+									className="rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh"
+								>
+									<Skeleton className="mb-4 h-6 w-1/2 rounded-full bg-hh-fill" />
+									<Skeleton className="mb-2 h-4 w-full rounded-full bg-hh-fill" />
+									<Skeleton className="h-4 w-3/4 rounded-full bg-hh-fill" />
+								</div>
+							))}
+						</div>
 					</div>
 				</div>
 			</div>
@@ -104,15 +124,23 @@ export default function EventManagePage() {
 
 	if (!event) {
 		return (
-			<div className="container mx-auto px-4 py-8">
-				<div className="max-w-6xl mx-auto text-center">
-					<h1 className="text-2xl font-bold mb-4">Event not found</h1>
-					<Link
-						href="/events"
-						className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-					>
-						Back to My Events
-					</Link>
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-6xl text-center">
+						<h1 className={cn("mb-4", HH_PAGE_TITLE)}>
+							Event not found
+						</h1>
+						<Link
+							href="/events"
+							className={cn(
+								HH_BTN_PRIMARY,
+								HH_BTN_SM,
+								"inline-flex items-center",
+							)}
+						>
+							Back to My Events
+						</Link>
+					</div>
 				</div>
 			</div>
 		);
@@ -124,9 +152,9 @@ export default function EventManagePage() {
 		8 + Number(hasHackathonTab) + Number(hasSubmissionTab);
 
 	return (
-		<>
+		<div className={HH_CANVAS}>
 			<MobilePageHeader title={t("title")} />
-			<div className="container mx-auto px-3 py-3 lg:px-4 lg:py-8">
+			<div className={HH_PAGE_SHELL}>
 				<div className="mx-auto max-w-6xl">
 					<EventManageHeader
 						event={event}
@@ -163,7 +191,7 @@ export default function EventManagePage() {
 						}}
 					>
 						<TabsList
-							className="-mx-1 h-auto w-[calc(100%+8px)] flex-nowrap gap-1 overflow-x-auto rounded-xl border border-border/60 bg-muted/40 p-1.5 no-scrollbar lg:mx-0 lg:w-full lg:grid lg:gap-1"
+							className="-mx-1 h-auto w-[calc(100%+8px)] flex-nowrap gap-1 overflow-x-auto rounded-full border-0 bg-hh-surface p-1 shadow-hh no-scrollbar lg:mx-0 lg:w-full lg:gap-1 lg:rounded-full lg:bg-hh-surface"
 							style={{
 								gridTemplateColumns: `repeat(${desktopTabCount}, minmax(0, 1fr))`,
 							}}
@@ -411,6 +439,6 @@ export default function EventManagePage() {
 					eventId={eventId}
 				/>
 			</div>
-		</>
+		</div>
 	);
 }

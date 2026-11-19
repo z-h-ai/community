@@ -1,5 +1,21 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_HEAD,
+	HH_H3,
+	HH_NOTICE,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import type { EventInviteWithStats } from "@community/lib-server/database";
+import { cn } from "@community/lib-shared/utils";
+import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -24,17 +40,15 @@ import {
 	TableHeader,
 	TableRow,
 } from "@community/ui/ui/table";
-import { Badge } from "@community/ui/ui/badge";
-import type { EventInviteWithStats } from "@community/lib-server/database";
-import { useLocale, useTranslations } from "next-intl";
 import {
 	Copy as CopyIcon,
 	Loader2,
 	QrCode as QrCodeIcon,
 	RefreshCw,
 } from "lucide-react";
-import QRCode from "react-qr-code";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
 interface EventInvitesTabProps {
@@ -49,7 +63,7 @@ type InviteRecord = EventInviteWithStats & {
 	};
 };
 
-const NEW_USER_THRESHOLD_DISPLAY_CLASS = "text-primary";
+const NEW_USER_THRESHOLD_DISPLAY_CLASS = "text-hh-orange-d";
 
 export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 	const t = useTranslations("events.manage.invites");
@@ -213,7 +227,7 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 				<TableRow>
 					<TableCell
 						colSpan={6}
-						className="text-center text-sm text-muted-foreground py-8"
+						className="py-8 text-center text-[13px] leading-[1.6] text-hh-muted"
 					>
 						{t("noData")}
 					</TableCell>
@@ -233,16 +247,18 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 			return (
 				<TableRow key={invite.id} className="align-top">
 					<TableCell>
-						<Badge variant="secondary">
+						<Badge variant="secondary" className={HH_TAG_MUTED}>
 							{t(`type.${invite.type}`)}
 						</Badge>
 					</TableCell>
 					<TableCell>
-						<div className="font-medium">{displayLabel}</div>
-						<div className="text-xs text-muted-foreground">
+						<div className="text-[15px] font-semibold text-hh-ink">
+							{displayLabel}
+						</div>
+						<div className="text-xs text-hh-muted">
 							{createdLabel}
 						</div>
-						<div className="text-xs text-muted-foreground break-all">
+						<div className="text-xs break-all text-hh-muted">
 							{shareUrl}
 						</div>
 					</TableCell>
@@ -255,7 +271,7 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 								})}
 							</span>
 						) : (
-							<span className="text-muted-foreground">0</span>
+							<span className="text-hh-muted">0</span>
 						)}
 					</TableCell>
 					<TableCell>
@@ -264,7 +280,7 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 								invite.stats.lastRegistrationAt,
 							)
 						) : (
-							<span className="text-muted-foreground">
+							<span className="text-hh-muted">
 								{t("noRegistrations")}
 							</span>
 						)}
@@ -298,22 +314,22 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 
 	return (
 		<div className="space-y-6">
-			<Card>
-				<CardHeader className="flex flex-row items-center justify-between">
+			<Card className={HH_CARD}>
+				<CardHeader className={HH_CARD_HEAD}>
 					<div>
-						<CardTitle className="text-lg font-semibold">
-							{t("title")}
-						</CardTitle>
-						<p className="text-sm text-muted-foreground">
+						<CardTitle className={HH_H3}>{t("title")}</CardTitle>
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							{t("description")}
 						</p>
 					</div>
 					<div className="flex gap-2">
 						<Button
-							variant="outline"
-							size="sm"
 							onClick={() => void fetchInvites()}
-							className="flex items-center gap-1"
+							className={cn(
+								HH_BTN_GHOST,
+								HH_BTN_SM,
+								"flex items-center gap-1",
+							)}
 						>
 							{loading ? (
 								<Loader2 className="w-4 h-4 animate-spin" />
@@ -324,12 +340,10 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 						</Button>
 					</div>
 				</CardHeader>
-				<CardContent className="space-y-6">
+				<CardContent className="space-y-6 px-4 py-6 md:px-6">
 					<div className="space-y-2">
-						<h3 className="text-sm font-semibold">
-							{t("channelSectionTitle")}
-						</h3>
-						<p className="text-sm text-muted-foreground">
+						<h3 className={HH_H3}>{t("channelSectionTitle")}</h3>
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							{t("channelSectionDescription")}
 						</p>
 						<div className="flex flex-col sm:flex-row gap-2">
@@ -343,7 +357,10 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 							<Button
 								onClick={() => void handleCreateChannelInvite()}
 								disabled={creating}
-								className="flex items-center gap-1"
+								className={cn(
+									HH_BTN_PRIMARY,
+									"flex items-center gap-1",
+								)}
 							>
 								{creating && (
 									<Loader2 className="w-4 h-4 animate-spin" />
@@ -353,16 +370,12 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 						</div>
 					</div>
 
-					{error && (
-						<div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-							{error}
-						</div>
-					)}
+					{error && <div className={HH_NOTICE}>{error}</div>}
 
 					<div className="space-y-4">
-						<Card>
+						<Card className={HH_CARD}>
 							<CardHeader>
-								<CardTitle className="text-base">
+								<CardTitle className={HH_H3}>
 									{t("channelSectionTitle")}
 								</CardTitle>
 							</CardHeader>
@@ -395,7 +408,7 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 											<TableRow>
 												<TableCell
 													colSpan={6}
-													className="py-6 text-center text-sm text-muted-foreground"
+													className="py-6 text-center text-[13px] leading-[1.6] text-hh-muted"
 												>
 													<Loader2 className="mx-auto mb-2 w-4 h-4 animate-spin" />
 													{t("loading")}
@@ -409,9 +422,9 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 							</CardContent>
 						</Card>
 
-						<Card>
+						<Card className={HH_CARD}>
 							<CardHeader>
-								<CardTitle className="text-base">
+								<CardTitle className={HH_H3}>
 									{t("type.USER_SHARE")}
 								</CardTitle>
 							</CardHeader>
@@ -444,7 +457,7 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 											<TableRow>
 												<TableCell
 													colSpan={6}
-													className="py-6 text-center text-sm text-muted-foreground"
+													className="py-6 text-center text-[13px] leading-[1.6] text-hh-muted"
 												>
 													<Loader2 className="mx-auto mb-2 w-4 h-4 animate-spin" />
 													{t("loading")}
@@ -465,10 +478,12 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 				open={!!qrInvite}
 				onOpenChange={(open) => !open && setQrInvite(null)}
 			>
-				<DialogContent className="max-w-md">
+				<DialogContent className="max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 					<DialogHeader>
-						<DialogTitle>{t("qrTitle")}</DialogTitle>
-						<DialogDescription>
+						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+							{t("qrTitle")}
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							{t("qrDescription")}
 						</DialogDescription>
 					</DialogHeader>
@@ -476,7 +491,7 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 						<div className="flex flex-col items-center gap-4">
 							<div
 								ref={qrRef}
-								className="bg-card p-4 rounded-lg border"
+								className="rounded-[12px] bg-hh-fill p-4"
 							>
 								<QRCode
 									value={buildShareUrl(qrInvite.code)}
@@ -484,25 +499,30 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 									className="max-w-full h-auto"
 								/>
 							</div>
-							<div className="text-sm text-muted-foreground break-all text-center">
+							<div className="text-center text-[13px] leading-[1.6] break-all text-hh-muted">
 								{buildShareUrl(qrInvite.code)}
 							</div>
 						</div>
 					)}
 					<DialogFooter>
 						<Button
-							variant="secondary"
 							onClick={() =>
 								qrInvite && void handleCopyLink(qrInvite)
 							}
-							className="flex items-center gap-1"
+							className={cn(
+								HH_BTN_GHOST,
+								"flex items-center gap-1",
+							)}
 						>
 							<CopyIcon className="w-4 h-4" />
 							复制链接
 						</Button>
 						<Button
 							onClick={() => void handleDownloadQr()}
-							className="flex items-center gap-1"
+							className={cn(
+								HH_BTN_PRIMARY,
+								"flex items-center gap-1",
+							)}
 						>
 							<QrCodeIcon className="w-4 h-4" />
 							{t("downloadQr")}

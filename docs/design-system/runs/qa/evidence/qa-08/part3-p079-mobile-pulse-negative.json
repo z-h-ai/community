@@ -1,0 +1,17 @@
+{
+	"pulse": {
+		"text": "00",
+		"color": "rgb(185, 94, 64)",
+		"size": "46.8px",
+		"pulse": true,
+		"anim": "pulse",
+		"fvn": "tabular-nums"
+	},
+	"negative": {
+		"timeUpScreen": true,
+		"color": "rgb(185, 94, 64)",
+		"pulse": true,
+		"subMuted": "rgb(113, 112, 107)",
+		"resetBtn": true
+	}
+}

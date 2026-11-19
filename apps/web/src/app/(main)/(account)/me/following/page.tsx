@@ -1,6 +1,7 @@
 "use client";
 
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { HH_CANVAS } from "@/modules/account/profile/components/huahuo-profile";
 import { UserCardList } from "@community/ui/shared/UserCardList";
 import { useTranslations } from "next-intl";
 
@@ -8,7 +9,7 @@ export default function FollowingPage() {
 	const t = useTranslations("bookmarks");
 
 	return (
-		<>
+		<div className={HH_CANVAS}>
 			<MobilePageHeader title={t("userFollowing")} />
 			<UserCardList
 				title={t("userFollowing")}
@@ -18,6 +19,6 @@ export default function FollowingPage() {
 				emptyStateMessage="你还没有关注任何用户，去发现一些有趣的创作者吧！"
 				showCommonEvents={true}
 			/>
-		</>
+		</div>
 	);
 }

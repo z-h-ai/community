@@ -22,12 +22,12 @@ import {
 	QrCodeIcon,
 	XCircleIcon,
 } from "@heroicons/react/24/outline";
+import { reportClientLog } from "@shared/debug/report-client-log";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
-import { reportClientLog } from "@shared/debug/report-client-log";
 import type { EventRegistration } from "./types";
 
 export interface PaymentOrderData {

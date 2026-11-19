@@ -1,12 +1,22 @@
 "use client";
 
 import type { RegistrationStatus } from "@community/lib-shared/prisma-enums";
+import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ChevronRight, Loader2, XCircle } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { isActiveRegistrationStatus } from "@/features/event-submissions/constants";
+import {
+	useEventSubmissions,
+	useUnvoteSubmission,
+	useVoteSubmission,
+} from "@/features/event-submissions/hooks";
+import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
+import { useSession } from "@/modules/account/auth/hooks/use-session";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -16,36 +26,78 @@ import {
 	CardTitle,
 } from "@community/ui/ui/card";
 import { Separator } from "@community/ui/ui/separator";
-import { isActiveRegistrationStatus } from "@/features/event-submissions/constants";
 import {
-	useEventSubmissions,
-	useUnvoteSubmission,
-	useVoteSubmission,
-} from "@/features/event-submissions/hooks";
-import type { EventSubmission } from "@/features/event-submissions/types";
-import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
-import { cn } from "@community/lib-shared/utils";
-import { useSession } from "@/modules/account/auth/hooks/use-session";
+	type GallerySubmission,
+	demoSubmissionListToGalleryResponse,
+} from "./demo-view";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_GHOST_SM,
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_TAG,
+	HH_TAG_HOT,
+} from "./hh-style";
 import { useEventRegistrationStatus } from "./useEventRegistrationStatus";
+
+/**
+ * 值表 §10.3 `.vote.on` 语言：已投态橙浅底 + 深橙字（与 P084 详情页一致）。
+ * 花火无红色系：撤销等「危险」动作走 orange-d 文字，不用红。
+ */
+const HH_VOTE_UNDO =
+	"!h-10 !rounded-full !border-hh-line !bg-hh-orange-soft !text-hh-orange-d hover:!bg-hh-fill hover:!text-hh-orange-d";
+const HH_VOTE_UNDO_SM =
+	"!h-8 !rounded-full !border-hh-line !bg-hh-orange-soft !px-3.5 !text-[13px] !text-hh-orange-d hover:!bg-hh-fill hover:!text-hh-orange-d";
 
 export function SubmissionQrVotePage(props: {
 	eventId: string;
 	submissionId: string;
 	eventTitle: string | null;
-	submission: EventSubmission;
+	submission: GallerySubmission;
 	isVotingOpen: boolean;
+	/** demo = DEMO_JSON 投影（/api/demo/...），live = 真实 API（默认） */
+	dataSource?: "demo" | "live";
+	/** demo 数据面：活动报名状态来自 demo 投影（真实报名接口不适用演示身份） */
+	demoRegistration?: "APPROVED" | "PENDING" | "WAITLISTED" | null;
 }) {
-	const { eventId, submissionId, eventTitle, submission, isVotingOpen } =
-		props;
+	const {
+		eventId,
+		submissionId,
+		eventTitle,
+		submission,
+		isVotingOpen,
+		dataSource = "live",
+		demoRegistration = null,
+	} = props;
 
-	const { user } = useSession();
+	const { user: sessionUser } = useSession();
+	const isDemoSource = dataSource === "demo";
+
+	// demo 数据面：身份来自演示投影（/api/demo/session），不是真实会话
+	const { data: demoIdentityUser } = useQuery({
+		queryKey: ["demo-session-user"],
+		enabled: isDemoSource,
+		queryFn: async () => {
+			const response = await fetch("/api/demo/session", {
+				credentials: "include",
+			});
+			if (!response.ok) return null;
+			const payload = await response.json();
+			return (
+				(payload.data?.user as { id: string; name: string } | null) ??
+				null
+			);
+		},
+		staleTime: 60 * 1000,
+	});
+	const user = isDemoSource ? (demoIdentityUser ?? null) : sessionUser;
 	const userId = user?.id;
 	const historyRef = useRef<HTMLDivElement>(null);
 	const t = useTranslations("events.hackathon.voting");
 
 	const [autoVoteState, setAutoVoteState] = useState<
 		"idle" | "running" | "done"
-	>("idle");
+	>(isDemoSource ? "done" : "idle");
 	const [pendingUnvoteId, setPendingUnvoteId] = useState<string | null>(null);
 	const [hasVotedOverride, setHasVotedOverride] = useState<boolean | null>(
 		null,
@@ -56,18 +108,54 @@ export function SubmissionQrVotePage(props: {
 	const voteMutation = useVoteSubmission(eventId);
 	const unvoteMutation = useUnvoteSubmission(eventId);
 
-	const { data: registration, isLoading: isRegistrationLoading } =
-		useEventRegistrationStatus(eventId, userId);
+	// demo：报名状态来自 demo 投影字段；live：走真实报名状态接口（结构不变）
+	const { data: liveRegistration, isLoading: isLiveRegistrationLoading } =
+		useEventRegistrationStatus(
+			eventId,
+			isDemoSource ? undefined : (userId ?? undefined),
+		);
+	const registration = isDemoSource
+		? demoRegistration
+			? { status: demoRegistration }
+			: null
+		: liveRegistration;
+	const isRegistrationLoading = isDemoSource
+		? false
+		: isLiveRegistrationLoading;
 	const hasActiveRegistration = isActiveRegistrationStatus(
 		(registration?.status as RegistrationStatus) ?? null,
 	);
 
-	const { data, isLoading } = useEventSubmissions(eventId, {
-		sort: "createdAt",
-		order: "asc",
-		includeVotes: true,
-		enabled: Boolean(userId),
+	// demo 与 live 同一取数结构，仅端点不同（ISOLATE：demo-on → /api/demo/*）
+	const { data: liveData, isLoading: isLiveLoading } = useEventSubmissions(
+		eventId,
+		{
+			sort: "createdAt",
+			order: "asc",
+			includeVotes: true,
+			enabled: !isDemoSource && Boolean(userId),
+		},
+	);
+	const { data: demoData, isLoading: isDemoLoading } = useQuery({
+		queryKey: ["demo-event-submissions-vote", eventId],
+		enabled: isDemoSource,
+		queryFn: async () => {
+			const response = await fetch(
+				`/api/demo/events/${eventId}/submissions?sort=createdAt&order=asc`,
+				{ credentials: "include" },
+			);
+			if (!response.ok) {
+				throw new Error(
+					`Failed to load demo submissions: ${response.status}`,
+				);
+			}
+			const payload = await response.json();
+			return demoSubmissionListToGalleryResponse(payload.data);
+		},
+		staleTime: 1000,
 	});
+	const data = isDemoSource ? demoData : liveData;
+	const isLoading = isDemoSource ? isDemoLoading : isLiveLoading;
 
 	const userVotes = useMemo(
 		() => new Set(data?.userVotes ?? []),
@@ -98,7 +186,7 @@ export function SubmissionQrVotePage(props: {
 			submission.teamMembers?.some((member) => member.id === userId));
 
 	const votedSubmissions = useMemo(() => {
-		const list = data?.submissions ?? [];
+		const list: GallerySubmission[] = data?.submissions ?? [];
 		return list.filter((s) => userVotes.has(s.id));
 	}, [data?.submissions, userVotes]);
 
@@ -113,7 +201,18 @@ export function SubmissionQrVotePage(props: {
 	const submissionHref = `/events/${eventId}/submissions/${submissionId}`;
 	const submissionsHref = `/events/${eventId}/submissions`;
 
+	// demo 层只读：不发起真实投票写请求（与 P086 画廊同口径）
+	const handleDemoVoteUnavailable = () => {
+		toast.info("演示模式为只读", {
+			description: "演示数据层不执行投票写操作，仅验证权限降级链。",
+		});
+	};
+
 	const handleVote = async () => {
+		if (isDemoSource) {
+			handleDemoVoteUnavailable();
+			return;
+		}
 		if (!userId) {
 			toast.info("请先登录");
 			return;
@@ -168,6 +267,10 @@ export function SubmissionQrVotePage(props: {
 	};
 
 	const handleUnvote = async (targetId: string) => {
+		if (isDemoSource) {
+			handleDemoVoteUnavailable();
+			return;
+		}
 		if (!isVotingOpen) {
 			toast.info("投票未开放或已结束");
 			return;
@@ -207,6 +310,7 @@ export function SubmissionQrVotePage(props: {
 	};
 
 	useEffect(() => {
+		if (isDemoSource) return;
 		if (autoVoteState !== "idle") return;
 		if (!userId) return;
 		if (!isVotingOpen) {
@@ -293,6 +397,7 @@ export function SubmissionQrVotePage(props: {
 		data,
 		hasActiveRegistration,
 		hasVoted,
+		isDemoSource,
 		isOwnTeam,
 		isLoading,
 		isRegistrationLoading,
@@ -306,6 +411,13 @@ export function SubmissionQrVotePage(props: {
 	]);
 
 	const headerStatus = (() => {
+		if (isDemoSource) {
+			return {
+				tone: "muted" as const,
+				title: "演示模式只读",
+				description: "演示数据层不执行投票写操作，可点击查看反馈",
+			};
+		}
 		if (!isVotingOpen) {
 			return {
 				tone: "muted" as const,
@@ -387,51 +499,64 @@ export function SubmissionQrVotePage(props: {
 
 	const statusIcon =
 		autoVoteState === "running" ? (
-			<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+			<Loader2 className="size-5 animate-spin text-hh-muted" />
 		) : headerStatus.tone === "success" ? (
-			<CheckCircle2 className="h-5 w-5 text-emerald-500" />
+			<CheckCircle2 className="size-5 text-hh-orange-d" />
 		) : headerStatus.tone === "warn" ? (
-			<XCircle className="h-5 w-5 text-rose-500" />
+			<XCircle className="size-5 text-hh-warn-text" />
 		) : (
-			<div className="h-5 w-5" />
+			<div className="size-5" />
 		);
 
+	// 值表 §11.4：唯一「警告」色对 #FFF4D6/#8A6400 只作警示；
+	// 成功/信息态用 orange-soft 底 + 深橙字（花火无 success/绿色 token）
 	const statusBorderClass =
 		headerStatus.tone === "success"
-			? "border-emerald-200/60 bg-emerald-50/40"
+			? "border-hh-line bg-hh-orange-soft"
 			: headerStatus.tone === "warn"
-				? "border-rose-200/60 bg-rose-50/40"
-				: "border-border bg-card";
+				? "border-hh-line bg-hh-warn-bg"
+				: "border-hh-line bg-hh-surface";
+	const statusTextClass =
+		headerStatus.tone === "warn"
+			? "text-hh-warn-text"
+			: headerStatus.tone === "success"
+				? "text-hh-orange-d"
+				: "text-hh-ink";
 
 	const actionDisabled =
 		autoVoteState === "running" ||
 		voteMutation.isPending ||
 		unvoteMutation.isPending ||
-		!userId ||
+		(!userId && !isDemoSource) ||
 		(requiresParticipantRegistration && isRegistrationLoading) ||
 		isLoading;
 
 	return (
-		<div className="space-y-4">
-			<div className="flex items-center justify-between gap-3">
-				<div className="min-w-0">
-					<p className="text-xs text-muted-foreground truncate">
+		<div className="space-y-6">
+			<div className="flex items-start justify-between gap-3">
+				<div className="min-w-0 space-y-1.5">
+					<p className="truncate text-xs font-bold uppercase tracking-[0.14em] text-hh-orange">
 						{eventTitle ?? "活动投票"}
 					</p>
-					<h1 className="text-lg font-semibold leading-tight">
+					<h1 className="text-[26px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink lg:text-[30px]">
 						{submission.name}
 					</h1>
 					{submission.tagline ? (
-						<p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+						<p className="mt-1 line-clamp-2 text-sm leading-[1.6] text-hh-muted">
 							{submission.tagline}
 						</p>
 					) : null}
 				</div>
-				<div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
-					<Badge variant={isVotingOpen ? "default" : "secondary"}>
+				<div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+					<Badge className={isVotingOpen ? HH_TAG_HOT : HH_TAG}>
 						{isVotingOpen ? "投票中" : "已结束"}
 					</Badge>
-					<Button variant="outline" size="sm" asChild>
+					<Button
+						variant="ghost"
+						size="sm"
+						className={HH_BTN_GHOST_SM}
+						asChild
+					>
 						<Link href={submissionsHref}>
 							{t("submissions.viewAll")}
 						</Link>
@@ -441,21 +566,25 @@ export function SubmissionQrVotePage(props: {
 
 			<Card className={cn("border", statusBorderClass)}>
 				<CardHeader className="pb-3">
-					<CardTitle className="flex items-center gap-2 text-base">
+					<CardTitle
+						className={cn(
+							"flex items-center gap-2 text-base",
+							statusTextClass,
+						)}
+					>
 						{statusIcon}
 						{headerStatus.title}
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-3">
-					<p className="text-sm text-muted-foreground">
+					<p className="text-sm leading-[1.6] text-hh-muted">
 						{headerStatus.description}
 					</p>
 
-					<Separator />
+					<Separator className="bg-hh-line" />
 
-					<div className="flex gap-2">
+					<div className="flex flex-wrap gap-2 sm:flex-nowrap">
 						<Button
-							className="flex-1"
 							onClick={
 								hasVoted
 									? () => handleUnvote(submissionId)
@@ -472,17 +601,26 @@ export function SubmissionQrVotePage(props: {
 										noVotesLeft))
 							}
 							variant={hasVoted ? "outline" : "default"}
+							className={
+								hasVoted
+									? cn(HH_VOTE_UNDO, "flex-1")
+									: cn(HH_BTN_PRIMARY, "flex-1")
+							}
 						>
 							{(voteMutation.isPending && !hasVoted) ||
 							(unvoteMutation.isPending && hasVoted) ? (
-								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								<Loader2 className="mr-2 size-4 animate-spin" />
 							) : null}
 							{hasVoted ? "撤销投票" : "投一票"}
 						</Button>
 
-						<Button variant="outline" asChild>
+						<Button
+							variant="ghost"
+							className={HH_BTN_GHOST}
+							asChild
+						>
 							<Link href={submissionHref}>
-								详情 <ChevronRight className="ml-1 h-4 w-4" />
+								详情 <ChevronRight className="ml-1 size-4" />
 							</Link>
 						</Button>
 					</div>
@@ -490,7 +628,7 @@ export function SubmissionQrVotePage(props: {
 					{noVotesLeft ? (
 						<Button
 							variant="ghost"
-							className="w-full"
+							className={cn(HH_BTN_GHOST, "w-full")}
 							onClick={scrollToHistory}
 						>
 							查看/取消已投作品
@@ -500,7 +638,11 @@ export function SubmissionQrVotePage(props: {
 					{requiresParticipantRegistration &&
 					!hasActiveRegistration &&
 					isVotingOpen ? (
-						<Button variant="secondary" className="w-full" asChild>
+						<Button
+							variant="default"
+							className={cn(HH_BTN_PRIMARY, "w-full")}
+							asChild
+						>
 							<Link href={registerHref}>去报名活动</Link>
 						</Button>
 					) : null}
@@ -508,12 +650,12 @@ export function SubmissionQrVotePage(props: {
 			</Card>
 
 			<div ref={historyRef} className="pt-2">
-				<Card>
+				<Card className={HH_CARD}>
 					<CardHeader className="pb-3">
-						<CardTitle className="text-base">
+						<CardTitle className={cn("text-base", "text-hh-ink")}>
 							已投票记录
 							{isLoading ? null : (
-								<span className="ml-2 text-sm font-normal text-muted-foreground">
+								<span className="ml-2 text-sm font-normal tabular-nums text-hh-muted">
 									{votedSubmissions.length}
 									{remainingVotes === null
 										? null
@@ -524,12 +666,12 @@ export function SubmissionQrVotePage(props: {
 					</CardHeader>
 					<CardContent className="space-y-3">
 						{isLoading ? (
-							<div className="flex items-center gap-2 text-sm text-muted-foreground">
-								<Loader2 className="h-4 w-4 animate-spin" />
+							<div className="flex items-center gap-2 text-sm text-hh-muted">
+								<Loader2 className="size-4 animate-spin" />
 								加载中…
 							</div>
 						) : votedSubmissions.length === 0 ? (
-							<p className="text-sm text-muted-foreground">
+							<p className="text-[13px] text-hh-muted">
 								你还没有投过票
 							</p>
 						) : (
@@ -542,20 +684,20 @@ export function SubmissionQrVotePage(props: {
 										<div
 											key={item.id}
 											className={cn(
-												"flex items-center justify-between gap-3 rounded-lg border p-3",
+												"flex items-center justify-between gap-3 rounded-[16px] border border-hh-line bg-hh-fill p-3",
 												item.id === submissionId &&
-													"border-emerald-200 bg-emerald-50/40",
+													"border-hh-orange bg-hh-orange-soft",
 											)}
 										>
 											<Link
 												href={itemHref}
 												className="min-w-0"
 											>
-												<p className="font-medium truncate">
+												<p className="truncate text-[13px] font-semibold text-hh-ink">
 													{item.name}
 												</p>
 												{item.tagline ? (
-													<p className="text-xs text-muted-foreground truncate">
+													<p className="truncate text-xs text-hh-muted">
 														{item.tagline}
 													</p>
 												) : null}
@@ -569,10 +711,13 @@ export function SubmissionQrVotePage(props: {
 												disabled={
 													actionDisabled || isPending
 												}
-												className="shrink-0 text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+												className={cn(
+													"shrink-0",
+													HH_VOTE_UNDO_SM,
+												)}
 											>
 												{isPending ? (
-													<Loader2 className="h-4 w-4 animate-spin" />
+													<Loader2 className="size-4 animate-spin" />
 												) : (
 													"撤销投票"
 												)}

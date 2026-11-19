@@ -1,5 +1,9 @@
 "use client";
 
+import type {
+	CustomAnswers,
+	FeedbackConfig,
+} from "@community/lib-server/database/prisma/types/feedback";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -7,12 +11,12 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
+import { Label } from "@community/ui/ui/label";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@community/ui/ui/popover";
-import { Label } from "@community/ui/ui/label";
 import { Textarea } from "@community/ui/ui/textarea";
 import { StarIcon as StarOutlineIcon } from "@heroicons/react/24/outline";
 import { StarIcon } from "@heroicons/react/24/solid";
@@ -22,10 +26,6 @@ import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import { CustomFeedbackField } from "./CustomFeedbackField";
-import type {
-	FeedbackConfig,
-	CustomAnswers,
-} from "@community/lib-server/database/prisma/types/feedback";
 
 interface SimpleEventFeedbackDialogProps {
 	open: boolean;

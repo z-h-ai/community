@@ -18,6 +18,7 @@ import {
 	Trophy,
 } from "lucide-react";
 
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	DropdownMenu,
@@ -26,7 +27,13 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@community/ui/ui/dropdown-menu";
-import { cn } from "@community/lib-shared/utils";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_GHOST_SM,
+	HH_BTN_ICON_SM,
+	HH_BTN_PRIMARY,
+	HH_CARD,
+} from "../hh-style";
 import type { EventData } from "./types";
 
 interface EventActionSidebarProps {
@@ -90,13 +97,13 @@ export function EventActionSidebar({
 	hasImportantInfo,
 }: EventActionSidebarProps) {
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="rounded-lg border border-border bg-card p-4 shadow-subtle">
-				{/* Date & Location */}
+		<div className="flex flex-col gap-4">
+			<div className={`p-5 ${HH_CARD}`}>
+				{/* 时间 & 地点 */}
 				<div className="mb-4 space-y-3">
 					<div className="flex items-start gap-2.5">
-						<Calendar className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-						<div className="text-sm text-foreground">
+						<Calendar className="mt-0.5 h-4 w-4 shrink-0 text-hh-orange-d" />
+						<div className="text-sm leading-[1.6] text-hh-ink">
 							{formatDateRange(
 								event.startTime,
 								event.endTime,
@@ -106,11 +113,11 @@ export function EventActionSidebar({
 					</div>
 					<div className="flex items-start gap-2.5">
 						{event.isOnline ? (
-							<Monitor className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+							<Monitor className="mt-0.5 h-4 w-4 shrink-0 text-hh-orange-d" />
 						) : (
-							<MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+							<MapPin className="mt-0.5 h-4 w-4 shrink-0 text-hh-orange-d" />
 						)}
-						<div className="text-sm text-foreground">
+						<div className="text-sm leading-[1.6] text-hh-ink">
 							{event.isOnline
 								? "线上活动"
 								: event.address || "地点待定"}
@@ -118,12 +125,13 @@ export function EventActionSidebar({
 					</div>
 				</div>
 
-				<div className="h-px bg-border" />
+				<div className="h-px bg-hh-line" />
 
-				{/* Actions */}
-				<div className="mt-4 space-y-2">
+				{/* 报名区 */}
+				<div className="mt-4 space-y-2.5">
 					<Button
-						className="w-full font-bold"
+						variant="ghost"
+						className={`${HH_BTN_PRIMARY} w-full`}
 						onClick={onRegister}
 						disabled={registerDisabled}
 					>
@@ -132,8 +140,8 @@ export function EventActionSidebar({
 
 					{showWorksButton ? (
 						<Button
-							variant="outline"
-							className="w-full"
+							variant="ghost"
+							className={`${HH_BTN_GHOST} w-full`}
 							onClick={() => {
 								if (onSubmitWork) {
 									onSubmitWork();
@@ -149,41 +157,40 @@ export function EventActionSidebar({
 					) : null}
 				</div>
 
-				<div className="my-3 h-px bg-border" />
+				<div className="my-4 h-px bg-hh-line" />
 
 				<div className="flex items-center justify-between">
-					<div className="flex items-center gap-1">
+					<div className="flex items-center gap-0.5">
 						<Button
 							variant="ghost"
 							size="icon"
-							className="h-8 w-8"
+							className={HH_BTN_ICON_SM}
 							onClick={onToggleLike}
 						>
 							<Heart
 								className={cn(
 									"h-4 w-4",
-									isLiked && "fill-current text-foreground",
+									isLiked && "fill-current text-hh-orange-d",
 								)}
 							/>
 						</Button>
 						<Button
 							variant="ghost"
 							size="icon"
-							className="h-8 w-8"
+							className={HH_BTN_ICON_SM}
 							onClick={onToggleBookmark}
 						>
 							<Bookmark
 								className={cn(
 									"h-4 w-4",
-									isBookmarked &&
-										"fill-current text-foreground",
+									isBookmarked && "fill-current text-hh-ink",
 								)}
 							/>
 						</Button>
 						<Button
 							variant="ghost"
 							size="icon"
-							className="h-8 w-8"
+							className={HH_BTN_ICON_SM}
 							onClick={onShare}
 						>
 							<Share2 className="h-4 w-4" />
@@ -195,7 +202,7 @@ export function EventActionSidebar({
 							<Button
 								variant="ghost"
 								size="icon"
-								className="h-8 w-8"
+								className={HH_BTN_ICON_SM}
 							>
 								<MoreHorizontal className="h-4 w-4" />
 							</Button>
@@ -248,16 +255,16 @@ export function EventActionSidebar({
 			</div>
 
 			{isEventAdmin ? (
-				<div className="rounded-lg border border-border bg-card p-3 shadow-subtle">
-					<h4 className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+				<div className={`p-4 ${HH_CARD}`}>
+					<h4 className="mb-2.5 text-[11px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
 						Management
 					</h4>
 					<div className="grid grid-cols-2 gap-2">
 						<Button
-							variant="outline"
+							variant="ghost"
 							size="sm"
 							asChild
-							className="w-full"
+							className={`${HH_BTN_GHOST_SM} w-full`}
 						>
 							<a href={`/events/${eventId || event.id}/manage`}>
 								<LayoutDashboard className="mr-1 h-3.5 w-3.5" />
@@ -265,10 +272,10 @@ export function EventActionSidebar({
 							</a>
 						</Button>
 						<Button
-							variant="outline"
+							variant="ghost"
 							size="sm"
 							asChild
-							className="w-full"
+							className={`${HH_BTN_GHOST_SM} w-full`}
 						>
 							<a
 								href={`/events/${eventId || event.id}/awards-ceremony`}

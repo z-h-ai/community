@@ -1,7 +1,7 @@
 import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 
-import { SectionCard } from "../common/SectionCard";
 import { HostCard } from "../common/HostCard";
+import { SectionCard } from "../common/SectionCard";
 import type { EventData } from "../types";
 
 export function HostsSection({
@@ -52,7 +52,7 @@ export function HostsSection({
 				) : null}
 			</div>
 			{canContactOrganizer ? (
-				<p className="mt-3 text-xs text-muted-foreground">
+				<p className="mt-3 text-xs text-hh-muted">
 					有问题？可直接联系组织者，或在下方提交反馈。
 				</p>
 			) : null}

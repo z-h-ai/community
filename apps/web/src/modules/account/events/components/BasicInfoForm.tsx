@@ -1,3 +1,11 @@
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD_FLUSH,
+	HH_H3,
+	HH_TAG_HOT,
+} from "@/modules/account/events/components/huahuo-events";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
@@ -112,17 +120,17 @@ export function BasicInfoForm({
 	}, [startTime, setValue, isEdit]);
 
 	return (
-		<div className="border rounded-lg shadow-sm">
-			<div className="flex items-center gap-2 border-b px-4 py-3 md:px-6">
-				<CalendarIcon className="w-5 h-5" />
+		<div className={cn(HH_CARD_FLUSH, "bg-hh-surface")}>
+			<div className="flex items-center gap-3 border-b border-hh-line px-4 py-4 md:px-6">
+				<CalendarIcon className="size-5 text-hh-muted" />
 				<div>
-					<h3 className="text-base font-semibold">基本信息</h3>
-					<p className="text-sm text-muted-foreground">
+					<h3 className={HH_H3}>基本信息</h3>
+					<p className="text-[13px] leading-[1.6] text-hh-muted">
 						填写活动的基础信息、时间和地点
 					</p>
 				</div>
 			</div>
-			<div className="space-y-6 px-4 py-4 md:px-6">
+			<div className="space-y-6 px-4 py-6 md:px-6">
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<FormField
 						control={control}
@@ -160,8 +168,8 @@ export function BasicInfoForm({
 													<span className="flex items-center gap-2">
 														黑客马拉松
 														<Badge
-															variant="secondary"
-															className="bg-purple-100 text-purple-800 text-xs"
+															variant="outline"
+															className="inline-flex h-6 shrink-0 items-center rounded-full bg-hh-orange-soft px-2.5 text-xs font-semibold whitespace-nowrap text-hh-orange-d"
 														>
 															Beta功能
 														</Badge>
@@ -176,7 +184,7 @@ export function BasicInfoForm({
 												<div className="font-medium">
 													常规活动
 												</div>
-												<div className="text-xs text-muted-foreground">
+												<div className="text-xs leading-[1.6] text-hh-muted">
 													适用于聚会、研讨会、社交活动等常规线下聚会
 												</div>
 											</div>
@@ -187,12 +195,12 @@ export function BasicInfoForm({
 													黑客马拉松
 													<Badge
 														variant="secondary"
-														className="bg-purple-100 text-purple-800 text-xs"
+														className={HH_TAG_HOT}
 													>
 														Beta功能
 													</Badge>
 												</div>
-												<div className="text-xs text-muted-foreground">
+												<div className="text-xs leading-[1.6] text-hh-muted">
 													创意竞赛活动，通常包含团队组建、作品展示等环节
 												</div>
 											</div>
@@ -255,7 +263,7 @@ export function BasicInfoForm({
 											目前只能以个人身份发起活动。如需代表组织发起活动，请先{" "}
 											<a
 												href="/orgs"
-												className="text-primary underline hover:no-underline"
+												className="text-hh-orange-d underline hover:no-underline"
 												target="_blank"
 												rel="noopener noreferrer"
 											>
@@ -296,7 +304,11 @@ export function BasicInfoForm({
 										type="button"
 										variant="ghost"
 										size="sm"
-										className="h-7 px-2 text-xs"
+										className={cn(
+											HH_BTN_GHOST,
+											HH_BTN_SM,
+											"h-7",
+										)}
 										asChild
 									>
 										<Link href="/events/series/manage">
@@ -410,7 +422,11 @@ export function BasicInfoForm({
 												type="button"
 												variant="ghost"
 												size="sm"
-												className="shrink-0 px-2 h-9"
+												className={cn(
+													HH_BTN_GHOST,
+													HH_BTN_SM,
+													"shrink-0",
+												)}
 											>
 												<ArrowsPointingOutIcon className="w-4 h-4" />
 												<span className="hidden sm:inline">
@@ -418,7 +434,7 @@ export function BasicInfoForm({
 												</span>
 											</Button>
 										</DialogTrigger>
-										<DialogContent className="max-w-5xl w-[min(100vw-2rem,1100px)] max-h-[85vh] overflow-y-auto">
+										<DialogContent className="max-h-[85vh] w-[min(100vw-2rem,1100px)] max-w-5xl overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 											<DialogHeader>
 												<DialogTitle className="flex items-center gap-2">
 													<ArrowsPointingOutIcon className="w-5 h-5" />
@@ -478,10 +494,12 @@ export function BasicInfoForm({
 
 				{/* 时间和地点信息 */}
 				<div className="space-y-4">
-					<Separator />
+					<Separator className="bg-hh-line" />
 					<div className="flex items-center gap-2">
-						<ClockIcon className="w-4 h-4 text-muted-foreground" />
-						<h3 className="text-sm font-medium">时间安排</h3>
+						<ClockIcon className="size-4 text-hh-muted" />
+						<h3 className="text-[13px] font-bold text-hh-ink">
+							时间安排
+						</h3>
 					</div>
 
 					<div className="flex justify-center">
@@ -524,8 +542,10 @@ export function BasicInfoForm({
 
 				<div className="space-y-4">
 					<div className="flex items-center gap-2">
-						<MapPinIcon className="w-4 h-4 text-muted-foreground" />
-						<h3 className="text-sm font-medium">活动地点</h3>
+						<MapPinIcon className="size-4 text-hh-muted" />
+						<h3 className="text-[13px] font-bold text-hh-ink">
+							活动地点
+						</h3>
 					</div>
 
 					<FormField
@@ -558,10 +578,10 @@ export function BasicInfoForm({
 										<Checkbox
 											checked={field.value}
 											onCheckedChange={field.onChange}
-											className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+											className="data-[state=checked]:bg-hh-primary data-[state=checked]:border-hh-primary data-[state=checked]:text-hh-white"
 										/>
 									</FormControl>
-									<FormLabel className="text-sm font-normal cursor-pointer">
+									<FormLabel className="cursor-pointer text-[13px] font-normal leading-[1.6] text-hh-ink">
 										外部平台活动（如 lu.ma /
 										飞书问卷。点击报名将跳转到外部链接而不是在本系统中报名）
 									</FormLabel>
@@ -596,10 +616,12 @@ export function BasicInfoForm({
 				</div>
 
 				<div className="space-y-4">
-					<Separator />
+					<Separator className="bg-hh-line" />
 					<div className="flex items-center gap-2">
-						<UsersIcon className="w-4 h-4 text-muted-foreground" />
-						<h3 className="text-sm font-medium">报名与人数限制</h3>
+						<UsersIcon className="size-4 text-hh-muted" />
+						<h3 className="text-[13px] font-bold text-hh-ink">
+							报名与人数限制
+						</h3>
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -655,11 +677,11 @@ export function BasicInfoForm({
 										<Checkbox
 											checked={field.value}
 											onCheckedChange={field.onChange}
-											className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+											className="data-[state=checked]:bg-hh-primary data-[state=checked]:border-hh-primary data-[state=checked]:text-hh-white"
 										/>
 									</FormControl>
 									<div className="space-y-1">
-										<FormLabel className="text-sm font-medium cursor-pointer">
+										<FormLabel className="cursor-pointer text-[13px] font-semibold text-hh-ink">
 											需要审核报名
 										</FormLabel>
 										<FormDescription className="text-xs">

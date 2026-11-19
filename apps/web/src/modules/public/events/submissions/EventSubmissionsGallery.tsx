@@ -18,9 +18,19 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
+import {
+	useEventSubmissions,
+	useUnvoteSubmission,
+	useVoteSubmission,
+} from "@/features/event-submissions/hooks";
+import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
+import { usePageVisibility } from "@/hooks/use-page-visibility";
+import { useSession } from "@/modules/account/auth/hooks/use-session";
+import type { RegistrationStatus } from "@community/lib-shared/prisma-enums";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import { Card, CardContent } from "@community/ui/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -38,19 +48,29 @@ import {
 } from "@community/ui/ui/select";
 import { Skeleton } from "@community/ui/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@community/ui/ui/toggle-group";
-import {
-	useEventSubmissions,
-	useUnvoteSubmission,
-	useVoteSubmission,
-} from "@/features/event-submissions/hooks";
-import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
-import type { RegistrationStatus } from "@community/lib-shared/prisma-enums";
-import type { EventSubmission } from "@/features/event-submissions/types";
-import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
-import { usePageVisibility } from "@/hooks/use-page-visibility";
-import { cn } from "@community/lib-shared/utils";
-import { useSession } from "@/modules/account/auth/hooks/use-session";
+import { useQuery } from "@tanstack/react-query";
 import { SubmissionsActionButton } from "./SubmissionsActionButton";
+import {
+	type GalleryListResponse,
+	type GallerySubmission,
+	demoSubmissionListToGalleryResponse,
+	hasVoteCount,
+} from "./demo-view";
+import {
+	HH_BTN_GHOST_SM,
+	HH_BTN_PRIMARY,
+	HH_CARD_WORK,
+	HH_MODAL_CONTENT,
+	HH_MODAL_DESC,
+	HH_MODAL_HEADER,
+	HH_MODAL_TITLE,
+	HH_PILL,
+	HH_TAG_HOT,
+	HH_TAG_INK,
+	HH_VOTE,
+	HH_VOTE_MUTED,
+	HH_VOTE_ON,
+} from "./hh-style";
 import { useEventRegistrationStatus } from "./useEventRegistrationStatus";
 // Removed fallback caption track for media preview per product decision
 
@@ -66,6 +86,10 @@ interface EventSubmissionsGalleryProps {
 	isSubmissionOpen?: boolean;
 	// Whether to show the inline submission CTA within the gallery header
 	showInlineSubmissionCta?: boolean;
+	/** demo = DEMO_JSON 投影（/api/demo/...），live = 真实 API（默认） */
+	dataSource?: "demo" | "live";
+	/** demo 数据面：活动报名状态来自 demo 投影（真实 /api/events/:id/registration 不存在） */
+	demoRegistration?: "APPROVED" | "PENDING" | "WAITLISTED" | null;
 }
 
 // Available sort options
@@ -84,6 +108,8 @@ export function EventSubmissionsGallery({
 	showVotesOnGallery = true,
 	isSubmissionOpen = false,
 	showInlineSubmissionCta = true,
+	dataSource = "live",
+	demoRegistration = null,
 }: EventSubmissionsGalleryProps) {
 	// Default to earliest submission order (Oldest -> Newest)
 	const [sortValue, setSortValue] = useState("createdAt:asc");
@@ -143,13 +169,46 @@ export function EventSubmissionsGallery({
 	}, [canShowVotes]);
 
 	const isVisible = usePageVisibility();
-	const { user } = useSession();
+	const { user: sessionUser } = useSession();
+	const isDemoSource = dataSource === "demo";
+
+	// demo 数据面：身份来自演示投影（/api/demo/session），不是真实会话
+	const { data: demoIdentityUser } = useQuery({
+		queryKey: ["demo-session-user"],
+		enabled: isDemoSource,
+		queryFn: async () => {
+			const response = await fetch("/api/demo/session", {
+				credentials: "include",
+			});
+			if (!response.ok) return null;
+			const payload = await response.json();
+			return (
+				(payload.data?.user as { id: string; name: string } | null) ??
+				null
+			);
+		},
+		staleTime: 60 * 1000,
+		refetchInterval: 60 * 1000,
+	});
+	const user = isDemoSource ? (demoIdentityUser ?? null) : sessionUser;
 	const userId = user?.id;
 	const pathname = usePathname();
 	const router = useRouter();
 	const registerHref = `/events/${eventId}/register`;
-	const { data: registration, isLoading: isRegistrationLoading } =
-		useEventRegistrationStatus(eventId, userId);
+	// demo：报名状态来自 demo 投影字段；live：走真实报名状态接口（结构不变）
+	const { data: liveRegistration, isLoading: isLiveRegistrationLoading } =
+		useEventRegistrationStatus(
+			eventId,
+			isDemoSource ? undefined : (userId ?? undefined),
+		);
+	const registration = isDemoSource
+		? demoRegistration
+			? { status: demoRegistration }
+			: null
+		: liveRegistration;
+	const isRegistrationLoading = isDemoSource
+		? false
+		: isLiveRegistrationLoading;
 	const hasActiveRegistration = Boolean(
 		registration?.status &&
 			ACTIVE_REGISTRATION_STATUSES.includes(
@@ -158,15 +217,50 @@ export function EventSubmissionsGallery({
 	);
 	const isRegistrationApproved = registration?.status === "APPROVED";
 
-	const { data, isLoading } = useEventSubmissions(eventId, {
-		sort: sortBy,
-		order: sortOrder as "asc" | "desc",
-		includeVotes: true,
+	// 2s 可见轮询结构保持：demo 与 live 同一节奏，只是端点不同（ISOLATE）
+	const { data: liveData, isLoading: isLiveLoading } = useEventSubmissions(
+		eventId,
+		{
+			sort: sortBy,
+			order: sortOrder as "asc" | "desc",
+			includeVotes: true,
+			refetchInterval: isVisible ? 2000 : false,
+			enabled: !isDemoSource,
+		},
+	);
+	const { data: demoData, isLoading: isDemoLoading } = useQuery({
+		queryKey: ["demo-event-submissions", eventId, sortBy, sortOrder],
+		enabled: isDemoSource,
+		queryFn: async () => {
+			const response = await fetch(
+				`/api/demo/events/${eventId}/submissions?sort=${sortBy}&order=${sortOrder}`,
+				{ credentials: "include" },
+			);
+			if (!response.ok) {
+				throw new Error(
+					`Failed to load demo submissions: ${response.status}`,
+				);
+			}
+			const payload = await response.json();
+			return demoSubmissionListToGalleryResponse(payload.data);
+		},
 		refetchInterval: isVisible ? 2000 : false,
+		staleTime: 1000,
 	});
+
+	const data: GalleryListResponse | undefined = isDemoSource
+		? demoData
+		: liveData;
+	const isLoading = isDemoSource ? isDemoLoading : isLiveLoading;
 
 	const voteMutation = useVoteSubmission(eventId);
 	const unvoteMutation = useUnvoteSubmission(eventId);
+	// demo 层只读：不发起真实投票写请求
+	const handleDemoVoteUnavailable = () => {
+		toast.info("演示模式为只读", {
+			description: "演示数据层不执行投票写操作，仅验证权限降级链。",
+		});
+	};
 
 	const submissions = data?.submissions ?? [];
 
@@ -225,7 +319,7 @@ export function EventSubmissionsGallery({
 	const leaderboardSubmissions = useMemo(() => {
 		if (!canShowVotes) return [];
 
-		const getSubmissionTime = (submission: EventSubmission) => {
+		const getSubmissionTime = (submission: GallerySubmission) => {
 			const dateString =
 				submission.submittedAt ||
 				// Some payloads may include createdAt; fall back to it for tie-breaking
@@ -236,8 +330,8 @@ export function EventSubmissionsGallery({
 		};
 
 		return [...submissions].sort((a, b) => {
-			// Sort by votes desc
-			const voteDiff = b.voteCount - a.voteCount;
+			// Sort by votes desc（票数字段缺席按 0 参与排序，渲染层仍按字段缺席隐藏）
+			const voteDiff = (b.voteCount ?? 0) - (a.voteCount ?? 0);
 			if (voteDiff !== 0) return voteDiff;
 			// Fallback: earlier submission wins when votes tie
 			return getSubmissionTime(a) - getSubmissionTime(b);
@@ -266,7 +360,7 @@ export function EventSubmissionsGallery({
 		router.push(`/auth/login?redirectTo=${redirectTo}`);
 	};
 
-	const handleVote = async (submission: EventSubmission) => {
+	const handleVote = async (submission: GallerySubmission) => {
 		if (!user) {
 			handleRequireAuth();
 			return;
@@ -290,6 +384,10 @@ export function EventSubmissionsGallery({
 				return;
 			}
 		}
+		if (isDemoSource) {
+			handleDemoVoteUnavailable();
+			return;
+		}
 		if (pendingSubmissionIds.has(submission.id)) return;
 		try {
 			markSubmissionPending(submission.id);
@@ -308,7 +406,7 @@ export function EventSubmissionsGallery({
 		}
 	};
 
-	const handleUnvote = async (submission: EventSubmission) => {
+	const handleUnvote = async (submission: GallerySubmission) => {
 		if (!isVotingOpen) {
 			toast.info("投票未开放或已结束");
 			return;
@@ -326,6 +424,10 @@ export function EventSubmissionsGallery({
 				toast.info("报名活动后才可投票");
 				return;
 			}
+		}
+		if (isDemoSource) {
+			handleDemoVoteUnavailable();
+			return;
 		}
 		if (pendingSubmissionIds.has(submission.id)) return;
 		try {
@@ -345,7 +447,7 @@ export function EventSubmissionsGallery({
 		}
 	};
 
-	const renderVoteButton = (submission: EventSubmission) => {
+	const renderVoteButton = (submission: GallerySubmission) => {
 		const hasVoted = votedIds.has(submission.id);
 		const userId = user?.id;
 		// Disable voting for anyone on the submission's team (leader or members)
@@ -356,16 +458,16 @@ export function EventSubmissionsGallery({
 		const noVotesLeft =
 			remainingVotes !== null && remainingVotes <= 0 && !hasVoted;
 		const isPending = pendingSubmissionIds.has(submission.id);
-		const buttonTouchClass = "h-10 px-4 text-sm md:h-8 md:px-3";
+		const buttonTouchClass = "!h-10 !px-4 !text-sm md:!h-8 md:!px-3.5";
 
 		// 投票未开放时禁用所有投票按钮
 		if (!isVotingOpen) {
 			return (
 				<Button
-					variant="outline"
+					variant="ghost"
 					size="sm"
 					disabled
-					className={buttonTouchClass}
+					className={cn(buttonTouchClass, HH_VOTE_MUTED)}
 				>
 					投票已结束
 				</Button>
@@ -375,10 +477,10 @@ export function EventSubmissionsGallery({
 		if (!allowPublicVoting) {
 			return (
 				<Button
-					variant="outline"
+					variant="ghost"
 					size="sm"
 					disabled
-					className={buttonTouchClass}
+					className={cn(buttonTouchClass, HH_VOTE_MUTED)}
 				>
 					未开启投票
 				</Button>
@@ -388,10 +490,10 @@ export function EventSubmissionsGallery({
 		if (!user) {
 			return (
 				<Button
-					variant="outline"
+					variant="ghost"
 					size="sm"
 					onClick={() => handleRequireAuth()}
-					className={buttonTouchClass}
+					className={cn(buttonTouchClass, HH_BTN_GHOST_SM)}
 				>
 					登录后投票
 				</Button>
@@ -402,10 +504,10 @@ export function EventSubmissionsGallery({
 			if (isRegistrationLoading) {
 				return (
 					<Button
-						variant="outline"
+						variant="ghost"
 						size="sm"
 						disabled
-						className={buttonTouchClass}
+						className={cn(buttonTouchClass, HH_VOTE_MUTED)}
 					>
 						确认资格中…
 					</Button>
@@ -414,10 +516,10 @@ export function EventSubmissionsGallery({
 			if (!hasActiveRegistration) {
 				return (
 					<Button
-						variant="outline"
+						variant="ghost"
 						size="sm"
 						onClick={() => router.push(registerHref)}
-						className={buttonTouchClass}
+						className={cn(buttonTouchClass, HH_BTN_GHOST_SM)}
 					>
 						报名后投票
 					</Button>
@@ -428,10 +530,10 @@ export function EventSubmissionsGallery({
 		if (isOwnTeam) {
 			return (
 				<Button
-					variant="outline"
+					variant="ghost"
 					size="sm"
 					asChild
-					className={buttonTouchClass}
+					className={cn(buttonTouchClass, HH_BTN_GHOST_SM)}
 				>
 					<Link
 						href={`/events/${eventId}/submissions/${submission.id}/edit`}
@@ -447,14 +549,11 @@ export function EventSubmissionsGallery({
 		if (hasVoted) {
 			return (
 				<Button
-					variant="outline"
+					variant="ghost"
 					size="sm"
 					onClick={() => handleUnvote(submission)}
 					disabled={isPending}
-					className={cn(
-						buttonTouchClass,
-						"text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700",
-					)}
+					className={cn(buttonTouchClass, HH_VOTE_ON)}
 				>
 					{isPending ? (
 						<Loader2 className="h-4 w-4 animate-spin" />
@@ -468,7 +567,7 @@ export function EventSubmissionsGallery({
 		if (noVotesLeft) {
 			return (
 				<Button
-					variant="outline"
+					variant="ghost"
 					size="sm"
 					disabled={isPending}
 					onClick={() => {
@@ -489,7 +588,7 @@ export function EventSubmissionsGallery({
 							? "可先取消已投作品后再投"
 							: `每人最多 ${voteQuota} 票，可先取消已投作品后再投`
 					}
-					className={cn(buttonTouchClass, "opacity-70")}
+					className={cn(buttonTouchClass, HH_VOTE_MUTED)}
 				>
 					票已用完
 				</Button>
@@ -498,11 +597,11 @@ export function EventSubmissionsGallery({
 
 		return (
 			<Button
-				variant="default"
+				variant="ghost"
 				size="sm"
 				disabled={isPending}
 				onClick={() => handleVote(submission)}
-				className={buttonTouchClass}
+				className={cn(buttonTouchClass, HH_VOTE)}
 			>
 				{isPending ? (
 					<Loader2 className="h-4 w-4 animate-spin" />
@@ -513,7 +612,7 @@ export function EventSubmissionsGallery({
 		);
 	};
 
-	const getPreviewData = (submission: EventSubmission) => {
+	const getPreviewData = (submission: GallerySubmission) => {
 		const firstVideo = submission.attachments?.find(
 			(att) => att.fileType === "video",
 		);
@@ -536,19 +635,19 @@ export function EventSubmissionsGallery({
 			<div className="space-y-3">
 				<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 					<div className="min-w-0">
-						<h2 className="text-2xl font-semibold">
+						<h2 className="font-brand text-[20px] font-extrabold tracking-[-0.01em] text-hh-ink">
 							作品展示与投票
 						</h2>
 						{isVotingOpen ? (
 							!allowPublicVoting ? (
-								<p className="text-sm text-muted-foreground">
+								<p className="text-sm text-hh-muted">
 									本场活动未开启观众投票
 								</p>
 							) : user ? (
 								!requiresParticipantRegistration ||
 								hasActiveRegistration ? (
 									<div className="space-y-1">
-										<p className="text-sm text-muted-foreground">
+										<p className="text-sm text-hh-muted">
 											{isUnlimitedVotes ? (
 												<>
 													逐项点赞（每个作品最多 1
@@ -562,7 +661,7 @@ export function EventSubmissionsGallery({
 															"font-medium",
 															remainingVotes ===
 																0 &&
-																"text-rose-600 font-semibold",
+																"text-hh-orange-d font-semibold",
 														)}
 													>
 														{remainingVotes ?? "—"}
@@ -571,32 +670,32 @@ export function EventSubmissionsGallery({
 												</>
 											)}
 										</p>
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs text-hh-muted">
 											{isUnlimitedVotes
 												? `已投 ${votedIds.size} 个作品；不能投自己的作品`
 												: `每人最多 ${voteQuota ?? "—"} 票，可随时取消已投作品释放票数；不能投自己的作品`}
 										</p>
 									</div>
 								) : isRegistrationLoading ? (
-									<p className="text-sm text-muted-foreground">
+									<p className="text-sm text-hh-muted">
 										正在确认您的报名状态…
 									</p>
 								) : (
-									<p className="text-sm text-muted-foreground">
+									<p className="text-sm text-hh-muted">
 										报名活动后即可参与投票
 									</p>
 								)
 							) : (
-								<p className="text-sm text-muted-foreground">
+								<p className="text-sm text-hh-muted">
 									登录后即可参与投票
 								</p>
 							)
 						) : showResults ? (
-							<p className="text-sm text-muted-foreground">
+							<p className="text-sm text-hh-muted">
 								投票已结束，查看最终结果
 							</p>
 						) : (
-							<p className="text-sm text-muted-foreground">
+							<p className="text-sm text-hh-muted">
 								尚未开放投票，尽请期待
 							</p>
 						)}
@@ -624,11 +723,13 @@ export function EventSubmissionsGallery({
 							}}
 							className="w-full md:w-auto"
 						>
-							<ToggleGroupItem value="all">全部</ToggleGroupItem>
-							<ToggleGroupItem value="mine">
+							<ToggleGroupItem value="all" className={HH_PILL}>
+								全部
+							</ToggleGroupItem>
+							<ToggleGroupItem value="mine" className={HH_PILL}>
 								我的作品
 							</ToggleGroupItem>
-							<ToggleGroupItem value="voted">
+							<ToggleGroupItem value="voted" className={HH_PILL}>
 								已投票
 							</ToggleGroupItem>
 						</ToggleGroup>
@@ -645,10 +746,18 @@ export function EventSubmissionsGallery({
 									setViewMode(value as typeof viewMode);
 							}}
 						>
-							<ToggleGroupItem value="grid" aria-label="网格模式">
+							<ToggleGroupItem
+								value="grid"
+								aria-label="网格模式"
+								className={HH_PILL}
+							>
 								<LayoutGrid className="h-4 w-4" />
 							</ToggleGroupItem>
-							<ToggleGroupItem value="list" aria-label="列表模式">
+							<ToggleGroupItem
+								value="list"
+								aria-label="列表模式"
+								className={HH_PILL}
+							>
 								<List className="h-4 w-4" />
 							</ToggleGroupItem>
 						</ToggleGroup>
@@ -660,31 +769,35 @@ export function EventSubmissionsGallery({
 							>
 								<DialogTrigger asChild>
 									<Button
-										variant="outline"
+										variant="ghost"
 										size="sm"
-										className="gap-1"
+										className={`${HH_BTN_GHOST_SM} gap-1.5`}
 									>
 										<Trophy className="h-4 w-4" />
 										排行榜
 									</Button>
 								</DialogTrigger>
-								<DialogContent className="sm:max-w-md">
-									<DialogHeader>
-										<DialogTitle>
+								<DialogContent
+									className={`${HH_MODAL_CONTENT} sm:max-w-md`}
+								>
+									<DialogHeader className={HH_MODAL_HEADER}>
+										<DialogTitle className={HH_MODAL_TITLE}>
 											{showResults
 												? "最终榜单"
 												: "实时榜单"}
 										</DialogTitle>
-										<DialogDescription>
+										<DialogDescription
+											className={HH_MODAL_DESC}
+										>
 											点击作品可定位到列表中的对应卡片。
 										</DialogDescription>
 									</DialogHeader>
 
 									<div className="max-h-[60vh] overflow-auto pr-1 space-y-2">
 										{leaderboardSubmissions.length === 0 ? (
-											<p className="text-sm text-muted-foreground">
+											<div className="rounded-[16px] border border-dashed border-hh-line bg-hh-fill px-6 py-8 text-center text-[13px] text-hh-muted">
 												暂无榜单数据
-											</p>
+											</div>
 										) : (
 											leaderboardSubmissions
 												.slice(0, 10)
@@ -692,7 +805,7 @@ export function EventSubmissionsGallery({
 													<button
 														key={submission.id}
 														type="button"
-														className="w-full rounded-lg border p-2 text-left transition-colors hover:bg-muted/40"
+														className="w-full rounded-[16px] border border-hh-line bg-hh-surface p-2.5 text-left transition-all duration-200 ease-hh hover:bg-hh-fill"
 														onClick={() => {
 															setIsLeaderboardOpen(
 																false,
@@ -705,16 +818,16 @@ export function EventSubmissionsGallery({
 														<div className="flex items-center gap-3">
 															<div
 																className={cn(
-																	"flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+																	"flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-brand text-xs font-bold",
 																	index === 0
-																		? "bg-amber-400 text-white"
+																		? "bg-hh-primary text-hh-white"
 																		: index ===
 																				1
-																			? "bg-slate-300 text-slate-700"
+																			? "bg-hh-selected text-hh-white"
 																			: index ===
 																					2
-																				? "bg-orange-300 text-orange-800"
-																				: "bg-muted text-muted-foreground",
+																				? "bg-hh-orange-soft text-hh-orange-d"
+																				: "bg-hh-fill text-hh-muted",
 																)}
 															>
 																{index + 1}
@@ -725,7 +838,7 @@ export function EventSubmissionsGallery({
 																		submission.name
 																	}
 																</p>
-																<p className="truncate text-xs text-muted-foreground">
+																<p className="truncate text-xs text-hh-muted">
 																	{submission
 																		.teamLeader
 																		?.name ??
@@ -733,12 +846,20 @@ export function EventSubmissionsGallery({
 																</p>
 															</div>
 															<div className="text-right">
-																<p className="text-sm font-semibold text-rose-600">
-																	{
-																		submission.voteCount
-																	}
-																</p>
-																<p className="text-[10px] text-muted-foreground">
+																{hasVoteCount(
+																	submission,
+																) ? (
+																	<p className="font-brand text-sm font-bold text-hh-orange-d">
+																		{
+																			submission.voteCount
+																		}
+																	</p>
+																) : (
+																	<p className="text-[10px] text-hh-muted">
+																		票数未公开
+																	</p>
+																)}
+																<p className="text-[10px] text-hh-muted">
 																	票
 																</p>
 															</div>
@@ -752,7 +873,7 @@ export function EventSubmissionsGallery({
 						)}
 
 						<Select value={sortValue} onValueChange={setSortValue}>
-							<SelectTrigger className="h-11 w-full sm:max-w-[220px]">
+							<SelectTrigger className="!h-9 !w-full !rounded-full !border-hh-line !bg-hh-surface !shadow-hh sm:max-w-[220px]">
 								<SelectValue placeholder="排序方式" />
 							</SelectTrigger>
 							<SelectContent>
@@ -770,42 +891,52 @@ export function EventSubmissionsGallery({
 				</div>
 			</div>
 			{shouldShowRegistrationNotice ? (
-				<div className="rounded-2xl border border-dashed p-8 text-center space-y-4">
+				<div className="rounded-[24px] border border-dashed border-hh-line bg-hh-fill p-8 text-center space-y-4">
 					<p className="text-base font-semibold">
 						您还未报名参与该活动
 					</p>
-					<Button asChild size="lg" className="w-full sm:w-auto">
+					<Button
+						asChild
+						size="lg"
+						variant="ghost"
+						className={`${HH_BTN_PRIMARY} w-full sm:w-auto`}
+					>
 						<Link href={registerHref}>立即报名</Link>
 					</Button>
 				</div>
 			) : isLoading ? (
 				viewMode === "grid" ? (
-					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{Array.from({ length: 6 }).map((_, index) => (
-							<Skeleton key={index} className="h-72 w-full" />
+							<Skeleton
+								key={index}
+								className="!h-72 w-full rounded-[20px] bg-hh-fill"
+							/>
 						))}
 					</div>
 				) : (
 					<div className="space-y-3">
 						{Array.from({ length: 6 }).map((_, index) => (
-							<Skeleton key={index} className="h-24 w-full" />
+							<Skeleton
+								key={index}
+								className="!h-24 w-full rounded-[20px] bg-hh-fill"
+							/>
 						))}
 					</div>
 				)
 			) : filteredSubmissions.length === 0 ? (
-				<Card>
-					<CardContent className="py-12 text-center text-muted-foreground">
-						<p>
-							{filter === "all"
-								? "还没有作品提交，快来成为第一个吧！"
-								: filter === "mine"
-									? "你还没有提交作品"
-									: "你还没有投票"}
-						</p>
-					</CardContent>
-				</Card>
+				<div className="rounded-[24px] border border-dashed border-hh-line bg-hh-surface px-6 py-10 text-center text-[13px] text-hh-muted">
+					<p>
+						{filter === "all"
+							? "还没有作品提交，快来成为第一个吧！"
+							: filter === "mine"
+								? "你还没有提交作品"
+								: "你还没有投票"}
+					</p>
+				</div>
 			) : (
 				<div
+					data-testid="community-event-gallery"
 					className={cn(
 						viewMode === "grid"
 							? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
@@ -824,16 +955,17 @@ export function EventSubmissionsGallery({
 
 						if (viewMode === "list") {
 							return (
-								<Card
+								<div
 									key={submission.id}
 									id={`submission-${submission.id}`}
-									className="group overflow-hidden scroll-mt-24 transition-all duration-300"
+									data-submission-id={submission.id}
+									className={`group overflow-hidden scroll-mt-24 p-3 transition-all duration-200 ease-hh hover:-translate-y-0.5 hover:shadow-hh-lg ${HH_CARD_WORK}`}
 								>
-									<CardContent className="p-3">
+									<div>
 										<div className="flex items-center gap-3">
 											<Link
 												href={`/events/${submission.eventId}/submissions/${submission.id}`}
-												className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-muted"
+												className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[12px] border border-hh-line bg-hh-fill"
 											>
 												{previewImage ? (
 													<img
@@ -843,7 +975,7 @@ export function EventSubmissionsGallery({
 														className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 													/>
 												) : (
-													<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-muted-foreground">
+													<div className="flex h-full w-full items-center justify-center bg-hh-paper text-hh-muted">
 														{mediaBadge ===
 														"video" ? (
 															<Play className="h-5 w-5 opacity-70" />
@@ -857,7 +989,7 @@ export function EventSubmissionsGallery({
 												)}
 
 												{mediaBadge && (
-													<div className="absolute left-1 top-1 inline-flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+													<div className="absolute left-1 top-1 inline-flex items-center gap-1 rounded-full bg-hh-selected/85 px-1.5 py-0.5 text-[10px] font-semibold text-hh-white">
 														{mediaBadge ===
 														"video" ? (
 															<Play className="h-2.5 w-2.5" />
@@ -872,14 +1004,16 @@ export function EventSubmissionsGallery({
 												<div className="flex items-center gap-2 flex-wrap">
 													<Link
 														href={`/events/${submission.eventId}/submissions/${submission.id}`}
-														className="line-clamp-1 font-semibold leading-tight hover:underline text-sm md:text-base mb-0.5"
+														className="mb-0.5 line-clamp-1 text-sm font-semibold leading-tight text-hh-ink hover:text-hh-orange-d md:text-base"
 													>
 														{submission.name}
 													</Link>
 													{isMine && (
 														<Badge
 															variant="secondary"
-															className="text-[10px] h-5 px-1.5 font-normal"
+															className={
+																HH_TAG_INK
+															}
 														>
 															我的作品
 														</Badge>
@@ -887,7 +1021,7 @@ export function EventSubmissionsGallery({
 													{isMine && isVotingOpen && (
 														<Badge
 															variant="outline"
-															className="text-[10px] h-5 px-1.5 font-normal bg-amber-50 text-amber-700 border-amber-200"
+															className="!h-5 !rounded-full !border-none !bg-hh-warn-bg !px-2 !py-0 text-[10px] !font-semibold !text-hh-warn-text"
 														>
 															不能投自己
 														</Badge>
@@ -898,7 +1032,9 @@ export function EventSubmissionsGallery({
 														) && (
 															<Badge
 																variant="outline"
-																className="text-[10px] h-5 px-1.5 text-rose-500 border-rose-300 font-normal"
+																className={
+																	HH_TAG_HOT
+																}
 															>
 																已投
 															</Badge>
@@ -909,14 +1045,14 @@ export function EventSubmissionsGallery({
 															3 && (
 															<Badge
 																variant="secondary"
-																className="flex items-center gap-1 shrink-0 h-5 px-1.5 bg-amber-100 text-amber-700 border-amber-200 text-[10px]"
+																className="!h-5 shrink-0 items-center gap-1 !rounded-full !border-none !bg-hh-orange-soft px-1.5 text-[10px] !font-semibold !text-hh-orange-d"
 															>
 																<Trophy
 																	className={cn(
 																		"h-3 w-3",
 																		submission.rank ===
 																			1 &&
-																			"text-amber-600",
+																			"text-hh-orange-d",
 																	)}
 																/>
 																<span className="font-semibold">
@@ -929,13 +1065,13 @@ export function EventSubmissionsGallery({
 														)}
 												</div>
 
-												<p className="text-xs text-muted-foreground/80 line-clamp-1">
+												<p className="text-xs text-hh-muted/80 line-clamp-1">
 													{submission.tagline ||
 														submission.description ||
 														"暂未填写简介"}
 												</p>
 
-												<div className="flex items-center gap-3 text-xs text-muted-foreground pt-0.5">
+												<div className="flex items-center gap-3 text-xs text-hh-muted pt-0.5">
 													<div className="flex items-center gap-1.5">
 														<Avatar className="h-4 w-4">
 															<AvatarImage
@@ -968,9 +1104,11 @@ export function EventSubmissionsGallery({
 											</div>
 
 											<div className="flex flex-col items-end gap-1 shrink-0 pl-2">
-												{canShowVotes && (
+												{/* 响应未下发票数（响应级权限）→ 按「字段不存在」呈现，不藏 0 也不藏字 */}
+												{canShowVotes &&
+												hasVoteCount(submission) ? (
 													<div
-														className="inline-flex items-center gap-1 text-xs mb-1"
+														className="mb-1 inline-flex items-center gap-1 text-xs"
 														title={
 															showResults
 																? "最终票数"
@@ -982,15 +1120,15 @@ export function EventSubmissionsGallery({
 																"h-3.5 w-3.5 transition-colors",
 																submission.voteCount >
 																	0
-																	? "text-rose-500 fill-rose-500"
-																	: "text-muted-foreground",
+																	? "text-hh-orange-d fill-hh-orange-d"
+																	: "text-hh-muted",
 															)}
 														/>
 														<span
 															className={cn(
 																"font-medium",
 																showLiveVoteVisuals &&
-																	"text-rose-600",
+																	"text-hh-orange-d",
 															)}
 														>
 															{
@@ -998,6 +1136,10 @@ export function EventSubmissionsGallery({
 															}
 														</span>
 													</div>
+												) : (
+													<span className="mb-1 inline-flex items-center gap-1 text-xs text-hh-muted">
+														票数未公开
+													</span>
 												)}
 												<div className="md:scale-90 md:origin-right">
 													{renderVoteButton(
@@ -1006,20 +1148,21 @@ export function EventSubmissionsGallery({
 												</div>
 											</div>
 										</div>
-									</CardContent>
-								</Card>
+									</div>
+								</div>
 							);
 						}
 
 						return (
-							<Card
+							<div
 								key={submission.id}
 								id={`submission-${submission.id}`}
-								className="group flex flex-col overflow-hidden scroll-mt-24 transition-all duration-300"
+								data-submission-id={submission.id}
+								className={`group flex flex-col overflow-hidden scroll-mt-24 transition-all duration-200 ease-hh hover:-translate-y-1 hover:shadow-hh-lg ${HH_CARD_WORK}`}
 							>
 								<Link
 									href={`/events/${submission.eventId}/submissions/${submission.id}`}
-									className="relative block aspect-[4/3] w-full bg-muted overflow-hidden transition-opacity group-hover:opacity-90"
+									className="relative block aspect-[16/10] w-full overflow-hidden bg-hh-fill"
 								>
 									{previewImage ? (
 										<img
@@ -1029,8 +1172,8 @@ export function EventSubmissionsGallery({
 											className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 										/>
 									) : (
-										<div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-muted-foreground">
-											<div className="rounded-full bg-white/70 p-2 shadow-sm">
+										<div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-hh-paper text-hh-muted">
+											<div className="rounded-full bg-hh-surface p-2 shadow-sm">
 												{mediaBadge === "video" ? (
 													<Play className="h-5 w-5" />
 												) : mediaBadge === "audio" ? (
@@ -1046,14 +1189,14 @@ export function EventSubmissionsGallery({
 														? "音频作品"
 														: "暂无封面"}
 											</div>
-											<div className="text-xs text-muted-foreground/80">
+											<div className="text-xs text-hh-muted/80">
 												点开查看详情
 											</div>
 										</div>
 									)}
 
 									{mediaBadge && (
-										<div className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[11px] font-medium text-white">
+										<div className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-hh-selected/85 px-2 py-1 text-[11px] font-semibold text-hh-white">
 											{mediaBadge === "video" ? (
 												<Play className="h-3.5 w-3.5" />
 											) : (
@@ -1068,11 +1211,11 @@ export function EventSubmissionsGallery({
 									)}
 								</Link>
 
-								<CardContent className="flex flex-col flex-1 space-y-4 p-5 md:p-4">
+								<div className="flex flex-1 flex-col space-y-4 p-5 md:p-4">
 									<div className="flex items-start justify-between gap-3">
 										<div className="flex-1 min-w-0 space-y-1">
 											<div className="flex items-center gap-2 flex-wrap">
-												<h3 className="font-semibold text-lg md:text-lg line-clamp-1 tracking-tight">
+												<h3 className="line-clamp-1 font-brand text-[16px] font-bold tracking-[-0.01em] text-hh-ink">
 													{submission.name}
 												</h3>
 												{isMine && (
@@ -1086,7 +1229,7 @@ export function EventSubmissionsGallery({
 												{isMine && isVotingOpen && (
 													<Badge
 														variant="outline"
-														className="text-[10px] h-5 px-1.5 font-normal bg-amber-50 text-amber-700 border-amber-200"
+														className="!h-5 !rounded-full !border-none !bg-hh-warn-bg !px-2 !py-0 text-[10px] !font-semibold !text-hh-warn-text"
 													>
 														不能投自己
 													</Badge>
@@ -1097,13 +1240,15 @@ export function EventSubmissionsGallery({
 													) && (
 														<Badge
 															variant="outline"
-															className="text-[10px] h-5 px-1.5 text-rose-500 border-rose-300 font-normal"
+															className={
+																HH_TAG_HOT
+															}
 														>
 															已投票
 														</Badge>
 													)}
 											</div>
-											<p className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
+											<p className="text-xs text-hh-muted truncate flex items-center gap-1.5">
 												<Avatar className="h-4 w-4">
 													<AvatarImage
 														src={
@@ -1128,14 +1273,14 @@ export function EventSubmissionsGallery({
 											submission.rank <= 3 && (
 												<Badge
 													variant="secondary"
-													className="flex items-center gap-1 shrink-0 h-7 px-2 bg-amber-100 text-amber-700 border-amber-200"
+													className="!h-7 shrink-0 items-center gap-1 !rounded-full !border-none !bg-hh-orange-soft px-2 !font-semibold !text-hh-orange-d"
 												>
 													<Trophy
 														className={cn(
 															"h-3.5 w-3.5",
 															submission.rank ===
 																1 &&
-																"text-amber-600",
+																"text-hh-orange-d",
 														)}
 													/>
 													<span className="font-semibold">
@@ -1144,14 +1289,15 @@ export function EventSubmissionsGallery({
 												</Badge>
 											)}
 									</div>
-									<p className="text-sm text-muted-foreground/80 line-clamp-2 leading-relaxed">
+									<p className="text-sm text-hh-muted/80 line-clamp-2 leading-relaxed">
 										{submission.tagline ||
 											submission.description ||
 											"暂未填写简介"}
 									</p>
 									<div className="flex items-center justify-between text-sm pt-2">
 										<div className="flex items-center gap-1">
-											{canShowVotes ? (
+											{canShowVotes &&
+											hasVoteCount(submission) ? (
 												<div
 													className="flex items-center gap-1"
 													title={
@@ -1165,28 +1311,27 @@ export function EventSubmissionsGallery({
 															"h-4 w-4 transition-colors",
 															submission.voteCount >
 																0
-																? "text-rose-500 fill-rose-500"
-																: "text-muted-foreground",
+																? "text-hh-orange-d fill-hh-orange-d"
+																: "text-hh-muted",
 														)}
 													/>
 													<span
 														className={cn(
 															"font-medium",
 															showLiveVoteVisuals &&
-																"text-rose-600",
+																"text-hh-orange-d",
 														)}
 													>
 														{submission.voteCount}
 													</span>
 												</div>
 											) : (
-												<span className="invisible inline-flex items-center gap-1">
-													<Heart className="h-4 w-4" />
-													0
+												<span className="inline-flex items-center gap-1 text-xs text-hh-muted">
+													票数未公开
 												</span>
 											)}
 										</div>
-										<div className="flex items-center gap-1 text-muted-foreground">
+										<div className="flex items-center gap-1 text-hh-muted">
 											<UserRound className="h-4 w-4" />
 											<span>
 												{submission.teamSize} 人团队
@@ -1198,7 +1343,7 @@ export function EventSubmissionsGallery({
 										<Button
 											variant="link"
 											asChild
-											className="px-0"
+											className={`${HH_BTN_GHOST_SM} !bg-transparent !shadow-none !px-2`}
 										>
 											<Link
 												href={`/events/${submission.eventId}/submissions/${submission.id}`}
@@ -1208,8 +1353,8 @@ export function EventSubmissionsGallery({
 										</Button>
 										{renderVoteButton(submission)}
 									</div>
-								</CardContent>
-							</Card>
+								</div>
+							</div>
 						);
 					})}
 				</div>

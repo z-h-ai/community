@@ -1,11 +1,11 @@
+import type { TaskCategory, TaskPriority, TaskStatus } from "@prisma/client";
 import { db } from "../client";
-import type { TaskCategory, TaskStatus, TaskPriority } from "@prisma/client";
 
 // 任务查询选项
 export interface TaskQueryOptions {
-	category?: TaskCategory;
-	status?: TaskStatus;
-	priority?: TaskPriority;
+	category?: TaskCategory | TaskCategory[];
+	status?: TaskStatus | TaskStatus[];
+	priority?: TaskPriority | TaskPriority[];
 	organizationId?: string;
 	publisherId?: string;
 	assigneeId?: string;
@@ -33,13 +33,15 @@ export async function getTasks(options: TaskQueryOptions = {}) {
 	const where: any = {};
 
 	if (category) {
-		where.category = category;
+		where.category = Array.isArray(category) ? { in: category } : category;
 	}
 	if (status) {
-		where.status = status;
+		// 前端 tab 会把多选状态用逗号拼接（如 "COMPLETED,PUBLISHED"），
+		// 支持数组形式用 IN 查询，避免整串当枚举值触发 Prisma 校验错误
+		where.status = Array.isArray(status) ? { in: status } : status;
 	}
 	if (priority) {
-		where.priority = priority;
+		where.priority = Array.isArray(priority) ? { in: priority } : priority;
 	}
 
 	// 处理组织ID：null表示全局任务，"null"字符串也应该被视为null

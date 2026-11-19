@@ -1,5 +1,9 @@
 "use client";
 
+import { useRouter } from "@/hooks/router";
+import { OrganizationInvitationAlert } from "@account/organizations/components/OrganizationInvitationAlert";
+import { config } from "@community/config";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
 import {
@@ -17,9 +21,6 @@ import {
 	FormItem,
 	FormLabel,
 } from "@community/ui/ui/form";
-import { config } from "@community/config";
-import { useRouter } from "@/hooks/router";
-import { OrganizationInvitationAlert } from "@account/organizations/components/OrganizationInvitationAlert";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -33,8 +34,9 @@ import {
 	type OAuthProvider,
 	oAuthProviders,
 } from "../constants/oauth-providers";
-import { MobileLoginHomeButton } from "./mobile-login-home-button";
 import { SocialSigninButton } from "./SocialSigninButton";
+import { HH_BTN_GHOST, HH_BTN_LG, HH_BTN_PRIMARY } from "./huahuo-form";
+import { MobileLoginHomeButton } from "./mobile-login-home-button";
 
 const formSchema = z.object({
 	acceptAgreements: z.boolean().optional(),
@@ -141,10 +143,10 @@ export function LoginMethodSelector() {
 		<div>
 			<MobileLoginHomeButton />
 
-			<h1 className="font-brand font-bold text-2xl tracking-tight text-foreground">
+			<h1 className="text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
 				{t("auth.login.title")}
 			</h1>
-			<p className="mt-1 mb-6 text-sm text-muted-foreground">
+			<p className="mt-1.5 mb-5 text-[13px] text-hh-muted">
 				{t("auth.login.subtitle")}
 			</p>
 
@@ -156,7 +158,11 @@ export function LoginMethodSelector() {
 					{config.auth.enableSocialLogin && oAuthProviders.wechat && (
 						<SocialSigninButton
 							provider="wechat"
-							className="w-full h-12 bg-card border border-border text-foreground hover:bg-muted hover:border-[#07c160] transition-colors text-sm font-bold shadow-sm"
+							className={cn(
+								HH_BTN_GHOST,
+								HH_BTN_LG,
+								"justify-start gap-2 px-4",
+							)}
 							acceptedAgreements={agreementsAccepted}
 							onAgreementRequired={handleSocialAgreementRequired}
 						/>
@@ -166,13 +172,17 @@ export function LoginMethodSelector() {
 					{config.auth.enablePhoneLogin && (
 						<Button
 							type="button"
-							variant="outline"
-							className="w-full h-12 bg-card border border-border text-foreground hover:bg-muted transition-colors text-sm font-bold shadow-sm"
+							variant="ghost"
+							className={cn(
+								HH_BTN_GHOST,
+								HH_BTN_LG,
+								"justify-start px-4",
+							)}
 							onClick={() => {
 								void ensureAgreementsBefore(handlePhoneLogin);
 							}}
 						>
-							<PhoneIcon className="mr-2 size-5" />
+							<PhoneIcon className="size-5 text-hh-orange" />
 							{t("auth.login.phoneLogin")}
 						</Button>
 					)}
@@ -181,13 +191,17 @@ export function LoginMethodSelector() {
 					{config.auth.enablePasswordLogin && (
 						<Button
 							type="button"
-							variant="outline"
-							className="w-full h-12 bg-card border border-border text-foreground hover:bg-muted transition-colors text-sm font-bold shadow-sm"
+							variant="ghost"
+							className={cn(
+								HH_BTN_GHOST,
+								HH_BTN_LG,
+								"justify-start px-4",
+							)}
 							onClick={() => {
 								void ensureAgreementsBefore(handleEmailLogin);
 							}}
 						>
-							<MailIcon className="mr-2 size-5" />
+							<MailIcon className="size-5 text-hh-orange" />
 							{t("auth.login.emailLogin")}
 						</Button>
 					)}
@@ -197,23 +211,24 @@ export function LoginMethodSelector() {
 						control={form.control}
 						name="acceptAgreements"
 						render={({ field }) => (
-							<FormItem className="flex flex-row items-start space-x-3 space-y-0 pt-2">
+							<FormItem className="flex flex-row items-start space-x-2.5 space-y-0 pt-2">
 								<FormControl>
 									<Checkbox
 										checked={!!field.value}
 										onCheckedChange={(checked) =>
 											field.onChange(checked === true)
 										}
+										className="mt-0.5 size-4 rounded-[4px] border-hh-line data-[state=checked]:border-hh-primary data-[state=checked]:bg-hh-primary data-[state=checked]:text-hh-white"
 									/>
 								</FormControl>
 								<div className="space-y-1 leading-none text-left">
-									<FormLabel className="text-sm font-normal text-foreground">
+									<FormLabel className="text-[13px] font-normal leading-[1.6] text-hh-ink">
 										{t("auth.login.acceptAgreements.label")}{" "}
 										<Link
 											href="/legal/privacy-policy"
 											target="_blank"
 											rel="noopener noreferrer"
-											className="text-primary underline hover:no-underline"
+											className="text-hh-orange-d underline hover:no-underline"
 										>
 											{t(
 												"auth.login.acceptAgreements.privacyPolicy",
@@ -224,7 +239,7 @@ export function LoginMethodSelector() {
 											href="/legal/terms"
 											target="_blank"
 											rel="noopener noreferrer"
-											className="text-primary underline hover:no-underline"
+											className="text-hh-orange-d underline hover:no-underline"
 										>
 											{t(
 												"auth.login.acceptAgreements.terms",
@@ -240,8 +255,8 @@ export function LoginMethodSelector() {
 
 			{/* 注册链接 */}
 			{config.auth.enableSignup && (
-				<div className="mt-6 text-center text-sm">
-					<span className="text-muted-foreground">
+				<div className="mt-6 text-center text-[13px]">
+					<span className="text-hh-muted">
 						{t("auth.login.dontHaveAnAccount")}{" "}
 					</span>
 					<Link
@@ -249,7 +264,7 @@ export function LoginMethodSelector() {
 							"/auth/signup",
 							Object.fromEntries(searchParams.entries()),
 						)}
-						className="font-bold text-foreground hover:underline"
+						className="text-sm font-semibold text-hh-ink hover:underline"
 					>
 						{t("auth.login.createAnAccount")}
 					</Link>
@@ -291,14 +306,18 @@ export function LoginMethodSelector() {
 							</Link>
 						</DialogDescription>
 					</DialogHeader>
-					<DialogFooter>
+					<DialogFooter className="gap-2">
 						<Button
-							variant="outline"
+							variant="ghost"
 							onClick={handleAgreementCancel}
+							className={HH_BTN_GHOST}
 						>
 							{t("auth.agreementDialog.cancel")}
 						</Button>
-						<Button onClick={handleAgreementConfirm}>
+						<Button
+							onClick={handleAgreementConfirm}
+							className={HH_BTN_PRIMARY}
+						>
 							{t("auth.agreementDialog.confirm")}
 						</Button>
 					</DialogFooter>

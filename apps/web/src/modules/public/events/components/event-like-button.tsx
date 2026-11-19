@@ -1,13 +1,13 @@
 "use client";
 
+import { requestDeduplicator } from "@community/lib-client/cache-config";
 import { Button } from "@community/ui/ui/button";
 import { HeartIcon } from "@heroicons/react/24/outline";
 import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { eventKeys } from "../detail/hooks/useEventQueries";
-import { requestDeduplicator } from "@community/lib-client/cache-config";
-import { useTranslations } from "next-intl";
 
 interface EventLikeButtonProps {
 	eventId: string;

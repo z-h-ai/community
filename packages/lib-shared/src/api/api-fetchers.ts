@@ -72,6 +72,8 @@ export interface EventListParams {
 	seriesId?: string;
 	seriesSlug?: string;
 	tags?: string;
+	/** 页大小（服务端默认 20；列表页时间线需一次取全量时传更大值） */
+	limit?: number;
 }
 
 export interface EventSeriesSummary {
@@ -108,6 +110,8 @@ export interface EventListItem {
 	shortId?: string;
 	title: string;
 	description: string;
+	/** 服务端实际返回 shortDescription/richContent，description 键运行时恒缺省 */
+	shortDescription?: string;
 	type: string;
 	status: string;
 	startTime: string;
@@ -121,6 +125,11 @@ export interface EventListItem {
 	featured: boolean;
 	viewCount: number;
 	createdAt: string;
+	/** 席位上限；null = 不限席（「剩 N 席」降级为不显示） */
+	maxAttendees?: number | null;
+	/** 报名截止时刻；null = 开放到开始 */
+	registrationDeadline?: string | null;
+	timezone?: string | null;
 	organizer: {
 		id: string;
 		name: string;
@@ -155,6 +164,7 @@ export async function fetchEventsList(
 	if (params.seriesId) searchParams.set("seriesId", params.seriesId);
 	if (params.seriesSlug) searchParams.set("seriesSlug", params.seriesSlug);
 	if (params.tags) searchParams.set("tags", params.tags);
+	if (params.limit) searchParams.set("limit", String(params.limit));
 
 	const response = await fetch(
 		buildApiUrl("/api/events", searchParams),

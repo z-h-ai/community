@@ -6,11 +6,12 @@ import {
 	oAuthProviders,
 } from "@account/auth/constants/oauth-providers";
 import { useUserAccountsQuery } from "@account/auth/lib/api";
-import { SettingsItem } from "@shared/components/SettingsItem";
 import { Button } from "@community/ui/ui/button";
 import { Skeleton } from "@community/ui/ui/skeleton";
+import { SettingsItem } from "@shared/components/SettingsItem";
 import { CheckCircle2Icon, LinkIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { HH_BTN_GHOST, HH_BTN_SM, HH_TAG_HOT } from "./huahuo-settings";
 
 export function ConnectedAccountsBlock() {
 	const t = useTranslations();
@@ -78,33 +79,35 @@ export function ConnectedAccountsBlock() {
 		<SettingsItem
 			title={t("settings.account.security.connectedAccounts.title")}
 		>
-			<div className="grid grid-cols-1 divide-y">
+			<div className="grid grid-cols-1 divide-y divide-hh-line">
 				{Object.entries(oAuthProviders).map(
 					([provider, providerData]) => {
 						const isLinked = isProviderLinked(
 							provider as OAuthProvider,
 						);
 
+						// 值表 §10.5 `.tag.hot`：orange-soft/orange-d（花火无 success 绿）
 						return (
 							<div
 								key={provider}
 								className="flex h-14 items-center justify-between gap-2 py-2"
 							>
 								<div className="flex items-center gap-2">
-									<providerData.icon className="size-4 text-primary/50" />
-									<span className="text-sm">
+									<providerData.icon className="size-4 text-hh-muted" />
+									<span className="text-sm text-hh-ink">
 										{providerData.name}
 									</span>
 								</div>
 								{isPending ? (
 									<Skeleton className="h-10 w-28" />
 								) : isLinked ? (
-									<CheckCircle2Icon className="size-6 text-success" />
+									<span className={HH_TAG_HOT}>
+										<CheckCircle2Icon className="h-3.5 w-3.5" />
+									</span>
 								) : (
 									<Button
-										variant={
-											isLinked ? "outline" : "outline"
-										}
+										variant="outline"
+										className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
 										onClick={() =>
 											linkProvider(
 												provider as OAuthProvider,

@@ -1,10 +1,10 @@
+import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
 import { db } from "@community/lib-server/database";
 import { resolveProjectIdentifier } from "@community/lib-server/database/prisma/queries/projects";
 import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
 import { getLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
 
 // Enable ISR: Revalidate every 30 minutes for projects
 // dynamicParams: 允许运行时生成未预渲染的项目页面

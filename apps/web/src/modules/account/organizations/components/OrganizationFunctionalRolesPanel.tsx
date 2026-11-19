@@ -20,6 +20,24 @@ import {
 	SelectValue,
 } from "@community/ui/ui/select";
 import { Switch } from "@community/ui/ui/switch";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_H3,
+	HH_ICON_BTN,
+	HH_INPUT,
+	HH_META,
+	HH_PANEL,
+	HH_SELECT_TRIGGER,
+	HH_SWITCH,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+	HH_TEXTAREA,
+} from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Dialog,
@@ -535,16 +553,16 @@ export function OrganizationFunctionalRolesPanel({
 
 	return (
 		<div className="space-y-6">
-			<Card>
+			<Card className={HH_CARD}>
 				<CardHeader>
-					<CardTitle>职能角色模板</CardTitle>
-					<CardDescription>
+					<CardTitle className={HH_H3}>职能角色模板</CardTitle>
+					<CardDescription className={HH_META}>
 						管理系统预设角色及本组织的自定义职能角色
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-5">
-					<div className="space-y-3 rounded-lg border p-4">
-						<h4 className="text-sm font-semibold text-muted-foreground">
+					<div className={HH_PANEL}>
+						<h4 className="text-sm font-semibold text-hh-muted">
 							创建组织自定义角色
 						</h4>
 						<div className="grid gap-3 md:grid-cols-2">
@@ -560,6 +578,7 @@ export function OrganizationFunctionalRolesPanel({
 									disabled={
 										createRoleLoading || !organizationId
 									}
+									className={HH_INPUT}
 								/>
 							</div>
 							<div className="space-y-2">
@@ -576,6 +595,7 @@ export function OrganizationFunctionalRolesPanel({
 									disabled={
 										createRoleLoading || !organizationId
 									}
+									className={HH_INPUT}
 								/>
 							</div>
 						</div>
@@ -590,10 +610,12 @@ export function OrganizationFunctionalRolesPanel({
 								}
 								disabled={createRoleLoading || !organizationId}
 								rows={3}
+								className={HH_TEXTAREA}
 							/>
 						</div>
 						<div className="flex justify-end">
 							<Button
+								className={HH_BTN_PRIMARY}
 								onClick={() => void handleCreateRole()}
 								disabled={createRoleLoading || !organizationId}
 							>
@@ -609,7 +631,7 @@ export function OrganizationFunctionalRolesPanel({
 
 					<div className="space-y-3">
 						<div className="flex items-center justify-between">
-							<h4 className="text-sm font-semibold text-muted-foreground">
+							<h4 className="text-sm font-semibold text-hh-muted">
 								角色列表
 							</h4>
 							<Button
@@ -617,7 +639,7 @@ export function OrganizationFunctionalRolesPanel({
 								size="icon"
 								onClick={() => void fetchRoles()}
 								disabled={rolesLoading}
-								className="h-8 w-8"
+								className={cn(HH_ICON_BTN, "h-8 w-8")}
 							>
 								{rolesLoading ? (
 									<Loader2 className="h-4 w-4 animate-spin" />
@@ -634,10 +656,10 @@ export function OrganizationFunctionalRolesPanel({
 							</div>
 						) : rolesLoading ? (
 							<div className="flex items-center justify-center py-6">
-								<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+								<Loader2 className="h-5 w-5 animate-spin text-hh-muted" />
 							</div>
 						) : roles.length === 0 ? (
-							<p className="text-sm text-muted-foreground">
+							<p className="text-sm text-hh-muted">
 								暂无职能角色，请先创建自定义角色
 							</p>
 						) : (
@@ -661,6 +683,11 @@ export function OrganizationFunctionalRolesPanel({
 																? "secondary"
 																: "outline"
 														}
+														className={
+															role.organizationId
+																? HH_TAG_SOFT
+																: HH_TAG_MUTED
+														}
 													>
 														{role.organizationId
 															? "自定义"
@@ -672,6 +699,11 @@ export function OrganizationFunctionalRolesPanel({
 																? "default"
 																: "destructive"
 														}
+														className={
+															role.isActive
+																? HH_TAG_HOT
+																: HH_TAG_MUTED
+														}
 													>
 														{role.isActive
 															? "启用中"
@@ -679,7 +711,7 @@ export function OrganizationFunctionalRolesPanel({
 													</Badge>
 												</div>
 												{role.description && (
-													<p className="text-xs text-muted-foreground">
+													<p className="text-xs text-hh-muted">
 														{role.description}
 													</p>
 												)}
@@ -687,6 +719,7 @@ export function OrganizationFunctionalRolesPanel({
 											<div className="flex items-center gap-3">
 												{role.organizationId ? (
 													<Switch
+														className={HH_SWITCH}
 														checked={role.isActive}
 														onCheckedChange={(
 															checked,
@@ -698,7 +731,7 @@ export function OrganizationFunctionalRolesPanel({
 														}
 													/>
 												) : (
-													<ToggleLeft className="h-4 w-4 text-muted-foreground" />
+													<ToggleLeft className="h-4 w-4 text-hh-muted" />
 												)}
 
 												{role.organizationId && (
@@ -723,16 +756,16 @@ export function OrganizationFunctionalRolesPanel({
 				</CardContent>
 			</Card>
 
-			<Card>
+			<Card className={HH_CARD}>
 				<CardHeader>
-					<CardTitle>职能角色任期</CardTitle>
-					<CardDescription>
+					<CardTitle className={HH_H3}>职能角色任期</CardTitle>
+					<CardDescription className={HH_META}>
 						分配成员职能角色并管理任期，避免时间冲突
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">
-					<div className="space-y-3 rounded-lg border p-4">
-						<h4 className="text-sm font-semibold text-muted-foreground">
+					<div className={HH_PANEL}>
+						<h4 className="text-sm font-semibold text-hh-muted">
 							新增任期
 						</h4>
 						<div className="grid gap-3 md:grid-cols-2">
@@ -743,7 +776,12 @@ export function OrganizationFunctionalRolesPanel({
 									onValueChange={setSelectedMemberId}
 									disabled={memberOptions.length === 0}
 								>
-									<SelectTrigger className="w-full">
+									<SelectTrigger
+										className={cn(
+											HH_SELECT_TRIGGER,
+											"w-full",
+										)}
+									>
 										<SelectValue
 											placeholder={
 												memberOptions.length === 0
@@ -773,7 +811,12 @@ export function OrganizationFunctionalRolesPanel({
 									onValueChange={setSelectedRoleId}
 									disabled={activeRoleOptions.length === 0}
 								>
-									<SelectTrigger className="w-full">
+									<SelectTrigger
+										className={cn(
+											HH_SELECT_TRIGGER,
+											"w-full",
+										)}
+									>
 										<SelectValue
 											placeholder={
 												activeRoleOptions.length === 0
@@ -795,7 +838,11 @@ export function OrganizationFunctionalRolesPanel({
 															? "secondary"
 															: "outline"
 													}
-													className="ml-2"
+													className={
+														role.organizationId
+															? HH_TAG_SOFT
+															: HH_TAG_MUTED
+													}
 												>
 													{role.organizationId
 														? "自定义"
@@ -821,8 +868,9 @@ export function OrganizationFunctionalRolesPanel({
 												event.target.value,
 											)
 										}
+										className={HH_INPUT}
 									/>
-									<CalendarIcon className="h-4 w-4 text-muted-foreground" />
+									<CalendarIcon className="h-4 w-4 text-hh-muted" />
 								</div>
 							</div>
 
@@ -840,13 +888,15 @@ export function OrganizationFunctionalRolesPanel({
 												event.target.value,
 											)
 										}
+										className={HH_INPUT}
 									/>
-									<CalendarIcon className="h-4 w-4 text-muted-foreground" />
+									<CalendarIcon className="h-4 w-4 text-hh-muted" />
 								</div>
 							</div>
 						</div>
 						<div className="flex items-center gap-2">
 							<Switch
+								className={HH_SWITCH}
 								checked={assignmentActive}
 								onCheckedChange={setAssignmentActive}
 							/>
@@ -854,6 +904,7 @@ export function OrganizationFunctionalRolesPanel({
 						</div>
 						<div className="flex justify-end">
 							<Button
+								className={HH_BTN_PRIMARY}
 								onClick={() => void handleCreateAssignment()}
 								disabled={createAssignmentLoading}
 							>
@@ -869,7 +920,7 @@ export function OrganizationFunctionalRolesPanel({
 
 					<div className="space-y-3">
 						<div className="flex items-center justify-between">
-							<h4 className="text-sm font-semibold text-muted-foreground">
+							<h4 className="text-sm font-semibold text-hh-muted">
 								现有任期
 							</h4>
 							<Button
@@ -877,7 +928,7 @@ export function OrganizationFunctionalRolesPanel({
 								size="icon"
 								onClick={() => void fetchAssignments()}
 								disabled={assignmentsLoading}
-								className="h-8 w-8"
+								className={cn(HH_ICON_BTN, "h-8 w-8")}
 							>
 								{assignmentsLoading ? (
 									<Loader2 className="h-4 w-4 animate-spin" />
@@ -894,10 +945,10 @@ export function OrganizationFunctionalRolesPanel({
 							</div>
 						) : assignmentsLoading ? (
 							<div className="flex items-center justify-center py-6">
-								<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+								<Loader2 className="h-5 w-5 animate-spin text-hh-muted" />
 							</div>
 						) : assignments.length === 0 ? (
-							<p className="text-sm text-muted-foreground">
+							<p className="text-sm text-hh-muted">
 								暂无职能角色任期记录
 							</p>
 						) : (
@@ -1015,7 +1066,7 @@ export function OrganizationFunctionalRolesPanel({
 							{editingRole &&
 								!editingRole.organizationId &&
 								editingRole.name && (
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										系统标识：{editingRole.name}
 									</p>
 								)}
@@ -1031,6 +1082,7 @@ export function OrganizationFunctionalRolesPanel({
 									setEditRoleDescription(event.target.value)
 								}
 								rows={3}
+								className={HH_TEXTAREA}
 							/>
 						</div>
 						<div className="space-y-2">
@@ -1043,18 +1095,21 @@ export function OrganizationFunctionalRolesPanel({
 								onChange={(event) =>
 									setEditRoleScope(event.target.value)
 								}
+								className={HH_INPUT}
 							/>
 						</div>
 					</div>
 					<DialogFooter className="mt-4">
 						<Button
 							variant="secondary"
+							className={HH_BTN_GHOST}
 							onClick={() => setEditingRole(null)}
 							disabled={editRoleLoading}
 						>
 							取消
 						</Button>
 						<Button
+							className={HH_BTN_PRIMARY}
 							onClick={() => void handleUpdateRole()}
 							disabled={editRoleLoading}
 						>
@@ -1113,8 +1168,8 @@ function AssignmentSection({
 
 	return (
 		<div className="space-y-2">
-			<div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-				<span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted">
+			<div className="flex items-center gap-2 text-sm font-medium text-hh-muted">
+				<span className="flex h-6 w-6 items-center justify-center rounded-full bg-hh-fill">
 					{icon}
 				</span>
 				<span>{title}</span>
@@ -1139,6 +1194,9 @@ function AssignmentSection({
 											variant={statusBadgeVariant(
 												assignment.status,
 											)}
+											className={statusBadgeClass(
+												assignment.status,
+											)}
 										>
 											{STATUS_LABEL[assignment.status]}
 										</Badge>
@@ -1148,6 +1206,11 @@ function AssignmentSection({
 													? "outline"
 													: "secondary"
 											}
+											className={
+												assignment.roleType === "system"
+													? HH_TAG_MUTED
+													: HH_TAG_SOFT
+											}
 										>
 											{
 												ROLE_TYPE_LABEL[
@@ -1156,12 +1219,12 @@ function AssignmentSection({
 											}
 										</Badge>
 									</div>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										{assignment.user?.name ||
 											assignment.user?.username ||
 											assignment.user?.email}
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										任期：
 										{formatDateDisplay(
 											assignment.startDate,
@@ -1185,7 +1248,10 @@ function AssignmentSection({
 															event.target.value,
 														)
 													}
-													className="h-8 w-32"
+													className={cn(
+														HH_INPUT,
+														"h-8 w-32",
+													)}
 												/>
 											</div>
 											<div className="flex items-center gap-2">
@@ -1200,11 +1266,15 @@ function AssignmentSection({
 															event.target.value,
 														)
 													}
-													className="h-8 w-32"
+													className={cn(
+														HH_INPUT,
+														"h-8 w-32",
+													)}
 												/>
 											</div>
 											<div className="flex items-center gap-2">
 												<Switch
+													className={HH_SWITCH}
 													checked={editIsActive}
 													onCheckedChange={
 														onEditIsActiveChange
@@ -1218,6 +1288,10 @@ function AssignmentSection({
 												<Button
 													variant="secondary"
 													size="sm"
+													className={cn(
+														HH_BTN_GHOST,
+														HH_BTN_SM,
+													)}
 													onClick={onCancelEdit}
 													disabled={updateLoading}
 												>
@@ -1243,6 +1317,10 @@ function AssignmentSection({
 										<Button
 											variant="ghost"
 											size="sm"
+											className={cn(
+												HH_BTN_GHOST,
+												HH_BTN_SM,
+											)}
 											onClick={() => onEdit(assignment)}
 										>
 											<PenSquare className="mr-2 h-4 w-4" />
@@ -1257,6 +1335,18 @@ function AssignmentSection({
 			</div>
 		</div>
 	);
+}
+
+function statusBadgeClass(status: RoleAssignmentItem["status"]) {
+	// 值表 §10.5：在任 hot / 即将生效 soft / 历史/停用 muted（零红）
+	switch (status) {
+		case "ACTIVE":
+			return HH_TAG_HOT;
+		case "UPCOMING":
+			return HH_TAG_SOFT;
+		default:
+			return HH_TAG_MUTED;
+	}
 }
 
 function statusBadgeVariant(status: RoleAssignmentItem["status"]) {

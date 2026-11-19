@@ -1,13 +1,24 @@
 "use client";
-import { authClient } from "@community/lib-client/auth/client";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "@/hooks/router";
+import {
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_INPUT,
+} from "@account/organizations/components/huahuo-org-settings";
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
 import { organizationListQueryKey } from "@account/organizations/lib/api";
-import { SettingsItem } from "@shared/components/SettingsItem";
-import { useRouter } from "@/hooks/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
 import { Input } from "@community/ui/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -68,28 +79,41 @@ export function ChangeOrganizationNameForm() {
 		}
 	});
 
+	// 值表 §11.4 设置页推导：区块 = .card（24px 圆角/1px line）+ §10.3 `.input`
+	// （44px/圆角 14/focus 橙边橙环）；保存动作 = `.btn-primary .btn-sm`（B12
+	// ChangeEmailForm 同族先例）。zod schema/organization.update 调用链零改动。
 	return (
-		<SettingsItem title={t("organizations.settings.changeName.title")}>
-			<form onSubmit={onSubmit} className="w-full">
-				<Input {...form.register("name")} className="w-full" />
+		<Card className={HH_CARD}>
+			<CardHeader>
+				<CardTitle className="text-base leading-[1.4] font-bold text-hh-ink">
+					{t("organizations.settings.changeName.title")}
+				</CardTitle>
+			</CardHeader>
+			<CardContent>
+				<form onSubmit={onSubmit} className="w-full">
+					<Input
+						{...form.register("name")}
+						className={`w-full ${HH_INPUT}`}
+					/>
 
-				<div className="mt-4 flex justify-end">
-					<Button
-						type="submit"
-						size="sm"
-						className="w-full sm:w-auto"
-						disabled={
-							form.formState.isSubmitting ||
-							!(
-								form.formState.isValid &&
-								form.formState.dirtyFields.name
-							)
-						}
-					>
-						{t("settings.save")}
-					</Button>
-				</div>
-			</form>
-		</SettingsItem>
+					<div className="mt-4 flex justify-end">
+						<Button
+							type="submit"
+							size="sm"
+							className={`${HH_BTN_PRIMARY} ${HH_BTN_SM} w-full sm:w-auto`}
+							disabled={
+								form.formState.isSubmitting ||
+								!(
+									form.formState.isValid &&
+									form.formState.dirtyFields.name
+								)
+							}
+						>
+							{t("settings.save")}
+						</Button>
+					</div>
+				</form>
+			</CardContent>
+		</Card>
 	);
 }

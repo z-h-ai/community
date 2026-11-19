@@ -104,3 +104,6 @@ apps/web/public/*.txt
 !apps/web/public/robots.txt
 !apps/web/public/MP_verify_*.txt
 !apps/web/public/WW_verify_*.txt
+
+# design migration QA 截图（体量大，仅本地保留，报告归档在 ~/reports/）
+docs/design-system/runs/**/shots/

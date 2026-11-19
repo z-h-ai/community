@@ -18,11 +18,6 @@ import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
-import { AudioPlayer } from "@community/ui/ui/audio-player";
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import { Dialog, DialogClose, DialogContent } from "@community/ui/ui/dialog";
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import {
 	useEventSubmissions,
@@ -30,23 +25,50 @@ import {
 	useVoteSubmission,
 } from "@/features/event-submissions/hooks";
 import type { EventSubmission } from "@/features/event-submissions/types";
-import type { HackathonVoting } from "@/features/hackathon/config";
 import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
-import { cn } from "@community/lib-shared/utils";
+import type { HackathonVoting } from "@/features/hackathon/config";
 import { useSession } from "@/modules/account/auth/hooks/use-session";
+import type { DemoSubmissionList } from "@/server/demo/types";
+import { cn } from "@community/lib-shared/utils";
+import { AudioPlayer } from "@community/ui/ui/audio-player";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import { Dialog, DialogClose, DialogContent } from "@community/ui/ui/dialog";
+import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { ShareSubmissionDialog } from "./ShareSubmissionDialog";
+import {
+	type GallerySubmission,
+	demoSubmissionListToGalleryResponse,
+	hasVoteCount,
+} from "./demo-view";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_GHOST_SM,
+	HH_BTN_ICON_SM,
+	HH_BTN_PRIMARY,
+	HH_CARD_SOFT,
+	HH_MODAL_CONTENT,
+	HH_TAG,
+	HH_TAG_HOT,
+} from "./hh-style";
 import { getSubmissionAudio, getSubmissionMediaForDetail } from "./types";
 import { useEventRegistrationStatus } from "./useEventRegistrationStatus";
 import { createFallbackCaptionSrc } from "./utils";
 
 interface SubmissionDetailProps {
-	submission: EventSubmission;
+	/** 票数字段可缺席的作品视图（votes-hidden 时响应整体不带 voteCount 等） */
+	submission: GallerySubmission;
 	showResults?: boolean;
 	isVotingOpen?: boolean;
 	votingConfig?: HackathonVoting | null;
 	submissionUrl: string;
 	eventTitle?: string | null;
+	/** demo = DEMO_JSON 投影数据面（身份/报名来自演示层，写操作只读） */
+	dataSource?: "demo" | "live";
+	/** demo 数据面：报名状态来自 demo 投影 */
+	demoRegistration?: "APPROVED" | "PENDING" | "WAITLISTED" | null;
 }
 
 const statusLabels: Record<string, string> = {
@@ -88,20 +110,71 @@ export function SubmissionDetail({
 	votingConfig,
 	submissionUrl,
 	eventTitle,
+	dataSource = "live",
+	demoRegistration = null,
 }: SubmissionDetailProps) {
-	const { user } = useSession();
+	const { user: sessionUser } = useSession();
+	const isDemoSource = dataSource === "demo";
+	// demo 身份与画廊共用同一 query key（React Query 去重）
+	const { data: demoUser } = useQuery({
+		queryKey: ["demo-session-user"],
+		enabled: isDemoSource,
+		queryFn: async () => {
+			const response = await fetch("/api/demo/session", {
+				credentials: "include",
+			});
+			if (!response.ok) return null;
+			const payload = await response.json();
+			return (
+				(payload.data?.user as { id: string; name: string } | null) ??
+				null
+			);
+		},
+		staleTime: 60 * 1000,
+	});
+	const user = isDemoSource ? (demoUser ?? null) : sessionUser;
 	const locale = useLocale();
 	const userId = user?.id;
 	const router = useRouter();
 	const pathname = usePathname();
 	const voteMutation = useVoteSubmission(submission.eventId);
 	const unvoteMutation = useUnvoteSubmission(submission.eventId);
-	const { data } = useEventSubmissions(submission.eventId, {
+	// demo 走投影端点；live 走真实列表接口（两者只消费 userVotes/remainingVotes）
+	const { data: liveList } = useEventSubmissions(submission.eventId, {
 		includeVotes: true,
-		enabled: Boolean(user),
+		enabled: !isDemoSource && Boolean(user),
 	});
-	const { data: registration, isLoading: isRegistrationLoading } =
-		useEventRegistrationStatus(submission.eventId, userId);
+	const { data: demoList } = useQuery({
+		queryKey: ["demo-event-submissions", submission.eventId],
+		enabled: isDemoSource,
+		queryFn: async () => {
+			const response = await fetch(
+				`/api/demo/events/${submission.eventId}/submissions?sort=voteCount&order=desc`,
+				{ credentials: "include" },
+			);
+			if (!response.ok) return null;
+			const payload = await response.json();
+			return demoSubmissionListToGalleryResponse(
+				payload.data as DemoSubmissionList,
+			);
+		},
+		staleTime: 1000,
+	});
+	const data = isDemoSource ? demoList : liveList;
+	// demo：报名状态来自投影；live：走真实报名状态接口
+	const { data: liveRegistration, isLoading: isLiveRegistrationLoading } =
+		useEventRegistrationStatus(
+			submission.eventId,
+			isDemoSource ? undefined : (userId ?? undefined),
+		);
+	const registration = isDemoSource
+		? demoRegistration
+			? { status: demoRegistration }
+			: null
+		: liveRegistration;
+	const isRegistrationLoading = isDemoSource
+		? false
+		: isLiveRegistrationLoading;
 	const hasActiveRegistration = Boolean(
 		registration?.status &&
 			ACTIVE_REGISTRATION_STATUSES.includes(
@@ -204,6 +277,13 @@ export function SubmissionDetail({
 	};
 
 	const handleVote = async () => {
+		if (isDemoSource) {
+			// demo 数据面只读：投票写操作不落库
+			toast.info("演示模式为只读", {
+				description: "投票需在真实活动中进行",
+			});
+			return;
+		}
 		if (!user) {
 			handleRequireAuth();
 			return;
@@ -264,6 +344,11 @@ export function SubmissionDetail({
 	};
 
 	const handleUnvote = async () => {
+		if (isDemoSource) {
+			// demo 数据面只读
+			toast.info("演示模式为只读");
+			return;
+		}
 		if (!isVotingCurrentlyOpen) {
 			toast.info("投票未开放");
 			return;
@@ -289,13 +374,15 @@ export function SubmissionDetail({
 		await copyText(voteUrl);
 	};
 
+	// GallerySubmission 与 EventSubmission 在媒体/附件字段上同构（票数字段可选）
+	const mediaSource = submission as EventSubmission;
 	const primaryMedia = useMemo(
-		() => getSubmissionMediaForDetail(submission),
-		[submission],
+		() => getSubmissionMediaForDetail(mediaSource),
+		[mediaSource],
 	);
 	const primaryAudio = useMemo(
-		() => getSubmissionAudio(submission),
-		[submission],
+		() => getSubmissionAudio(mediaSource),
+		[mediaSource],
 	);
 	const otherAttachments = submission.attachments.filter(
 		(a) => a.fileUrl !== primaryMedia?.url,
@@ -309,31 +396,57 @@ export function SubmissionDetail({
 	);
 
 	return (
-		<div className="min-h-[calc(100vh-80px)] w-full rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 text-slate-100 shadow-2xl">
-			{/* Background Ambient */}
-			<div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black z-0" />
-
-			<div className="relative z-10 flex flex-col h-full">
+		<div className="relative min-h-[600px] w-full overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface text-hh-ink shadow-hh">
+			<div className="relative z-10 flex h-full flex-col">
 				{/* Header */}
-				<div className="flex items-center justify-between p-4 md:p-6 border-b border-white/5 bg-white/5 backdrop-blur-md">
-					<Button
-						variant="ghost"
-						asChild
-						className="text-slate-300 hover:text-white hover:bg-white/10"
-					>
-						<Link
-							href={`/events/${submission.eventId}/submissions`}
+				<div className="flex flex-wrap items-center justify-between gap-3 border-b border-hh-line p-4 md:p-6">
+					<div className="flex flex-wrap items-center gap-2">
+						<Button
+							variant="ghost"
+							asChild
+							className={HH_BTN_GHOST}
 						>
-							<ArrowLeft className="h-4 w-4 mr-2" /> 返回列表
-						</Link>
-					</Button>
+							<Link
+								href={`/events/${submission.eventId}/submissions`}
+							>
+								<ArrowLeft className="h-4 w-4 mr-2" /> 返回列表
+							</Link>
+						</Button>
+						{/* qa 合同标识：投稿详情上的真实项目/活动返回链接 */}
+						{submission.projectId ? (
+							<Button
+								variant="ghost"
+								asChild
+								className={HH_BTN_GHOST_SM}
+							>
+								<Link
+									href={`/projects/${submission.projectId}`}
+									data-testid="community-origin-project"
+								>
+									来源项目
+								</Link>
+							</Button>
+						) : null}
+						<Button
+							variant="ghost"
+							asChild
+							className={HH_BTN_GHOST_SM}
+						>
+							<Link
+								href={`/events/${submission.eventId}`}
+								data-testid="community-origin-event"
+							>
+								来源活动
+							</Link>
+						</Button>
+					</div>
 					<div className="flex items-center gap-2">
 						{isLeader && (
 							<Button
 								asChild
 								variant="outline"
 								size="sm"
-								className="border-white/10 bg-white/5 text-slate-200 hover:bg-white/10 hover:text-white"
+								className={HH_BTN_GHOST}
 							>
 								<Link
 									href={`/events/${submission.eventId}/submissions/${submission.id}/edit`}
@@ -344,7 +457,7 @@ export function SubmissionDetail({
 						)}
 						<Button
 							variant="default"
-							className="bg-emerald-600 hover:bg-emerald-500 text-white border-0 shadow-lg shadow-emerald-500/20 hidden md:inline-flex"
+							className={`${HH_BTN_PRIMARY} hidden md:inline-flex`}
 							onClick={() =>
 								router.push(
 									`/events/${submission.eventId}/submissions/slides?start=${submission.id}`,
@@ -359,63 +472,66 @@ export function SubmissionDetail({
 
 				<div className="flex-1 grid lg:grid-cols-12 min-h-[600px]">
 					{/* Left Column: Info & Details (Scrollable) */}
-					<div className="lg:col-span-4 p-6 md:p-8 lg:p-10 space-y-8 overflow-y-auto max-h-[calc(100vh-140px)] scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20 border-r border-white/5 bg-slate-950/50">
+					<div className="lg:col-span-4 space-y-8 overflow-y-auto border-r border-hh-line bg-hh-bg p-6 md:p-8 lg:max-h-[calc(100vh-140px)] lg:p-10">
 						<div className="space-y-6">
 							<div className="space-y-4">
 								<div className="flex flex-wrap items-center gap-2">
 									<Badge
 										variant="secondary"
-										className="bg-white/10 text-slate-200 hover:bg-white/20 border-0"
+										className={HH_TAG}
 									>
 										{statusLabels[submission.status] ??
 											submission.status}
 									</Badge>
-									{showResults && (
-										<Badge
-											variant="outline"
-											className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10"
-										>
+									{showResults && hasVoteCount(submission) ? (
+										<Badge className={HH_TAG_HOT}>
 											{submission.voteCount} 票
 										</Badge>
-									)}
+									) : showResults ? (
+										// 响应未下发票数（响应级权限）→ 按「字段不存在」呈现
+										<Badge className={HH_TAG}>
+											票数未公开
+										</Badge>
+									) : null}
 									{submission.communityUseAuthorization && (
 										<Badge
-											variant="outline"
-											className="border-blue-500/30 text-blue-400 bg-blue-500/10 gap-1 pl-1"
+											className={`${HH_TAG} gap-1 pl-1`}
 										>
-											<ShieldCheck className="h-3 w-3" />
+											<ShieldCheck className="h-3 w-3 text-hh-orange-d" />
 											已授权
 										</Badge>
 									)}
 								</div>
 
-								<h1 className="text-3xl md:text-4xl font-bold leading-tight tracking-tight text-white drop-shadow-sm">
+								<h1 className="font-brand text-[26px] font-extrabold leading-[1.25] tracking-[-0.01em] text-hh-ink md:text-[30px]">
 									{submission.name}
 								</h1>
 
 								{submission.tagline && (
-									<p className="text-lg md:text-xl text-slate-400 font-light leading-relaxed">
+									<p className="text-[15px] leading-[1.7] text-hh-muted">
 										{submission.tagline}
 									</p>
 								)}
 							</div>
 
 							{/* Voting Card */}
-							<div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-5 space-y-4 backdrop-blur-sm shadow-xl">
+							<div
+								className={`${HH_CARD_SOFT} space-y-4 p-5 shadow-none`}
+							>
 								<div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-									<h3 className="text-base font-semibold text-white flex items-center gap-2">
+									<h3 className="flex items-center gap-2 text-[15px] font-bold text-hh-ink">
 										<Heart
 											className={cn(
 												"h-5 w-5",
 												hasVoted
-													? "fill-rose-500 text-rose-500"
-													: "text-slate-400",
+													? "fill-hh-orange-d text-hh-orange-d"
+													: "text-hh-muted",
 											)}
 										/>
 										给作品投票
 									</h3>
 									{votingHint && (
-										<span className="text-xs text-slate-400 leading-snug sm:max-w-[60%] sm:text-right">
+										<span className="text-xs leading-snug text-hh-muted sm:max-w-[60%] sm:text-right">
 											{votingHint}
 										</span>
 									)}
@@ -424,7 +540,7 @@ export function SubmissionDetail({
 								<div className="grid grid-cols-2 gap-3">
 									{!user ? (
 										<Button
-											className="w-full col-span-2"
+											className={`w-full col-span-2 ${HH_BTN_PRIMARY}`}
 											onClick={handleRequireAuth}
 										>
 											登录后投票
@@ -435,14 +551,14 @@ export function SubmissionDetail({
 										hasVoted ? (
 											<Button
 												variant="secondary"
-												className="w-full col-span-2 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20"
+												className="w-full col-span-2 !h-10 !rounded-full !border-hh-line !bg-hh-orange-soft !text-hh-orange-d hover:!bg-hh-orange-soft/80"
 												onClick={handleUnvote}
 											>
 												已投票 (点击取消)
 											</Button>
 										) : (
 											<Button
-												className="w-full col-span-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white shadow-lg shadow-emerald-900/20 border-0"
+												className={`w-full col-span-2 ${HH_BTN_PRIMARY}`}
 												onClick={handleVote}
 												disabled={
 													voteMutation.isPending ||
@@ -460,15 +576,15 @@ export function SubmissionDetail({
 										<Button
 											disabled
 											variant="outline"
-											className="w-full col-span-2 border-white/10 text-slate-500"
+											className="w-full col-span-2 !h-10 !rounded-full !border-hh-line !bg-hh-fill !text-hh-muted"
 										>
 											暂无法投票
 										</Button>
 									)}
 								</div>
 
-								<div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
-									<p className="text-xs text-slate-500">
+								<div className="flex items-center justify-between gap-2 border-t border-hh-line pt-3">
+									<p className="text-xs text-hh-muted">
 										{isVotingCurrentlyOpen
 											? "适合现场大屏展示，扫码即可直接投票"
 											: "扫码查看作品详情"}
@@ -477,7 +593,7 @@ export function SubmissionDetail({
 										<Button
 											variant="ghost"
 											size="icon"
-											className="h-8 w-8 hover:bg-white/10 text-slate-400 hover:text-white"
+											className={HH_BTN_ICON_SM}
 											onClick={handleCopyLink}
 										>
 											<Copy className="h-4 w-4" />
@@ -490,14 +606,14 @@ export function SubmissionDetail({
 											iconOnly
 											triggerVariant="ghost"
 											triggerSize="icon"
-											triggerClassName="h-8 w-8 hover:bg-white/10 text-slate-400 hover:text-white"
+											triggerClassName={HH_BTN_ICON_SM}
 										/>
 									</div>
 								</div>
 
 								<button
 									type="button"
-									className="bg-white p-3 rounded-xl w-full flex justify-center shadow-inner cursor-zoom-in"
+									className="flex w-full cursor-zoom-in justify-center rounded-[16px] bg-white p-3 shadow-hh"
 									onClick={() => setIsQrZoomOpen(true)}
 									aria-label="放大二维码"
 								>
@@ -514,10 +630,10 @@ export function SubmissionDetail({
 								>
 									<DialogContent
 										showCloseButton={false}
-										className="max-w-none sm:max-w-none w-[calc(min(92vw,70vh)+40px)] max-h-[calc(100vh-2rem)] rounded-3xl border-white/10 bg-slate-950 p-5 text-white"
+										className={`max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-none text-hh-ink sm:max-w-none ${HH_MODAL_CONTENT}`}
 									>
 										<div className="flex items-start justify-between gap-3">
-											<h2 className="min-w-0 text-4xl lg:text-5xl font-semibold leading-tight text-white/90">
+											<h2 className="min-w-0 font-brand text-[24px] font-extrabold leading-[1.3] tracking-[-0.01em] text-hh-ink lg:text-[28px]">
 												<span className="block truncate">
 													{submission.name ??
 														"作品二维码"}
@@ -526,7 +642,7 @@ export function SubmissionDetail({
 											<DialogClose asChild>
 												<button
 													type="button"
-													className="shrink-0 rounded-full bg-white/5 p-2 text-white/70 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
+													className="shrink-0 rounded-full bg-hh-fill p-2 text-hh-muted ring-1 ring-hh-line transition-colors hover:bg-hh-orange-soft hover:text-hh-orange-d focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hh-primary/40"
 													aria-label="关闭"
 												>
 													<X className="h-4 w-4" />
@@ -536,7 +652,7 @@ export function SubmissionDetail({
 
 										<button
 											type="button"
-											className="mt-4 w-full aspect-square rounded-3xl bg-white p-4 shadow-xl ring-1 ring-black/5 cursor-copy"
+											className="mt-4 aspect-square w-full cursor-copy rounded-[24px] bg-white p-4 shadow-hh ring-1 ring-hh-line"
 											onClick={() =>
 												void copyText(voteUrl)
 											}
@@ -557,12 +673,12 @@ export function SubmissionDetail({
 							</div>
 
 							{/* Description */}
-							<div className="space-y-3 pt-4 border-t border-white/5">
-								<h3 className="text-lg font-medium text-white">
+							<div className="space-y-3 border-t border-hh-line pt-4">
+								<h3 className="text-[16px] font-bold text-hh-ink">
 									关于作品
 								</h3>
 								<div
-									className="prose prose-invert prose-p:text-slate-300 prose-a:text-blue-400 max-w-none text-sm leading-relaxed"
+									className="prose prose-p:text-hh-muted prose-a:text-hh-orange-d max-w-none text-sm leading-relaxed"
 									dangerouslySetInnerHTML={{
 										__html:
 											submission.description ||
@@ -575,14 +691,14 @@ export function SubmissionDetail({
 							{(submission.teamLeader ||
 								(submission.teamMembers &&
 									submission.teamMembers.length > 0)) && (
-								<div className="space-y-3 pt-4 border-t border-white/5">
-									<h3 className="text-lg font-medium text-white">
+								<div className="space-y-3 border-t border-hh-line pt-4">
+									<h3 className="text-[16px] font-bold text-hh-ink">
 										团队成员
 									</h3>
 									<div className="flex flex-wrap gap-4">
 										{submission.teamLeader && (
 											<div className="flex items-center gap-2">
-												<Avatar className="h-8 w-8 border border-white/10">
+												<Avatar className="h-8 w-8 border border-hh-line">
 													<AvatarImage
 														src={
 															submission
@@ -599,13 +715,13 @@ export function SubmissionDetail({
 													</AvatarFallback>
 												</Avatar>
 												<div className="text-sm">
-													<p className="text-slate-200">
+													<p className="text-hh-ink">
 														{
 															submission
 																.teamLeader.name
 														}
 													</p>
-													<p className="text-xs text-slate-500">
+													<p className="text-xs text-hh-muted">
 														队长
 													</p>
 												</div>
@@ -617,7 +733,7 @@ export function SubmissionDetail({
 													key={member.id}
 													className="flex items-center gap-2"
 												>
-													<Avatar className="h-8 w-8 border border-white/10">
+													<Avatar className="h-8 w-8 border border-hh-line">
 														<AvatarImage
 															src={
 																member.avatar ??
@@ -632,10 +748,10 @@ export function SubmissionDetail({
 														</AvatarFallback>
 													</Avatar>
 													<div className="text-sm">
-														<p className="text-slate-200">
+														<p className="text-hh-ink">
 															{member.name}
 														</p>
-														<p className="text-xs text-slate-500">
+														<p className="text-xs text-hh-muted">
 															成员
 														</p>
 													</div>
@@ -648,20 +764,20 @@ export function SubmissionDetail({
 
 							{/* Custom Fields */}
 							{customFieldAnswers.length > 0 && (
-								<div className="space-y-4 pt-4 border-t border-white/5">
-									<h3 className="text-lg font-medium text-white">
+								<div className="space-y-4 border-t border-hh-line pt-4">
+									<h3 className="text-[16px] font-bold text-hh-ink">
 										补充信息
 									</h3>
 									<div className="grid gap-3">
 										{customFieldAnswers.map((answer) => (
 											<div
 												key={answer.key}
-												className="rounded-lg bg-white/5 p-3 space-y-1"
+												className="space-y-1 rounded-[12px] bg-hh-fill p-3"
 											>
-												<p className="text-xs text-slate-500">
+												<p className="text-xs text-hh-muted">
 													{answer.label}
 												</p>
-												<p className="text-sm text-slate-200 break-words">
+												<p className="text-sm text-hh-ink break-words">
 													{String(
 														answer.value ??
 															"未填写",
@@ -676,10 +792,10 @@ export function SubmissionDetail({
 					</div>
 
 					{/* Right Column: Media Display */}
-					<div className="lg:col-span-8 flex flex-col h-full bg-slate-900/30">
+					<div className="flex h-full flex-col bg-hh-bg lg:col-span-8">
 						<div className="flex-1 p-6 flex flex-col gap-6 overflow-y-auto">
 							{/* Primary Media */}
-							<div className="w-full aspect-video rounded-2xl bg-black border border-white/10 overflow-hidden shadow-2xl relative group">
+							<div className="group relative aspect-video w-full overflow-hidden rounded-[20px] border border-hh-line bg-hh-paper shadow-hh">
 								{primaryMedia?.type === "video" ? (
 									<video
 										controls
@@ -705,7 +821,7 @@ export function SubmissionDetail({
 									/>
 								) : primaryAudio ? (
 									<div className="w-full h-full flex flex-col items-center justify-center gap-4 p-8">
-										<div className="w-full max-w-lg rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-4">
+										<div className="w-full max-w-lg rounded-[16px] border border-hh-line bg-hh-surface p-4 shadow-hh">
 											<AudioPlayer
 												src={primaryAudio.fileUrl}
 												mimeType={primaryAudio.mimeType}
@@ -719,8 +835,8 @@ export function SubmissionDetail({
 										</div>
 									</div>
 								) : (
-									<div className="w-full h-full flex flex-col items-center justify-center text-slate-600 gap-4">
-										<div className="p-4 rounded-full bg-white/5">
+									<div className="flex h-full w-full flex-col items-center justify-center gap-4 text-hh-muted">
+										<div className="rounded-full bg-hh-fill p-4">
 											<Play className="h-10 w-10 opacity-50" />
 										</div>
 										<p>暂无主媒体内容</p>
@@ -729,8 +845,8 @@ export function SubmissionDetail({
 
 								{primaryAudio &&
 								primaryMedia?.type === "image" ? (
-									<div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-										<div className="rounded-xl border border-white/10 bg-black/40 backdrop-blur-md p-3">
+									<div className="absolute inset-x-0 bottom-0 p-4">
+										<div className="rounded-[16px] border border-hh-line bg-hh-surface/90 p-3 shadow-hh">
 											<AudioPlayer
 												src={primaryAudio.fileUrl}
 												mimeType={primaryAudio.mimeType}
@@ -750,7 +866,7 @@ export function SubmissionDetail({
 										<Button
 											size="sm"
 											variant="secondary"
-											className="shadow-lg backdrop-blur-md bg-white/10 hover:bg-white/20 text-white border-0"
+											className={HH_BTN_GHOST_SM}
 											asChild
 										>
 											<Link
@@ -771,7 +887,7 @@ export function SubmissionDetail({
 									{otherAttachments.map((att) => (
 										<div
 											key={att.id}
-											className="aspect-video rounded-xl border border-white/10 bg-black/40 overflow-hidden relative group hover:ring-2 hover:ring-emerald-500/50 transition-all"
+											className="group relative aspect-video overflow-hidden rounded-[16px] border border-hh-line bg-hh-paper transition-all hover:ring-2 hover:ring-hh-primary/40"
 										>
 											{att.fileType === "image" ? (
 												<img
@@ -780,11 +896,11 @@ export function SubmissionDetail({
 													className="w-full h-full object-cover"
 												/>
 											) : att.fileType === "video" ? (
-												<div className="w-full h-full flex items-center justify-center bg-slate-900 group-hover:bg-slate-800 transition-colors">
-													<Play className="h-8 w-8 text-white/50" />
+												<div className="flex h-full w-full items-center justify-center bg-hh-fill transition-colors group-hover:bg-hh-orange-soft">
+													<Play className="h-8 w-8 text-hh-muted" />
 												</div>
 											) : (
-												<div className="w-full h-full flex items-center justify-center bg-slate-900 text-xs text-slate-500 p-2 text-center">
+												<div className="flex h-full w-full items-center justify-center bg-hh-fill p-2 text-center text-xs text-hh-muted">
 													{att.fileName}
 												</div>
 											)}

@@ -1,6 +1,23 @@
 "use client";
 
 import {
+	HH_BTN,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_DANGER,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_BODY,
+	HH_CARD_DASHED,
+	HH_CARD_HEAD,
+	HH_DANGER_TEXT,
+	HH_H3,
+	hhStatusTagClass,
+} from "@/modules/account/events/components/huahuo-events";
+
+import {
 	FileDown,
 	Pencil,
 	RefreshCw,
@@ -11,6 +28,16 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import {
+	useAdjustSubmissionVotes,
+	useDeleteSubmission,
+	useEventSubmissions,
+} from "@/features/event-submissions/hooks";
+import type {
+	EventSubmission,
+	SubmissionFormConfig,
+} from "@/features/event-submissions/types";
+import { cn } from "@community/lib-shared/utils";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -54,15 +81,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "@community/ui/ui/table";
-import {
-	useAdjustSubmissionVotes,
-	useDeleteSubmission,
-	useEventSubmissions,
-} from "@/features/event-submissions/hooks";
-import type {
-	EventSubmission,
-	SubmissionFormConfig,
-} from "@/features/event-submissions/types";
 
 interface EventSubmissionsManagerProps {
 	eventId: string;
@@ -216,7 +234,12 @@ export function EventSubmissionsManager({
 				<Button
 					size="sm"
 					variant="ghost"
-					className={`text-destructive hover:text-destructive ${buttonClasses ?? ""}`}
+					className={cn(
+						HH_BTN_GHOST,
+						HH_DANGER_TEXT,
+						HH_BTN_SM,
+						buttonClasses,
+					)}
 					onClick={() => setSubmissionToDelete(submission)}
 				>
 					<Trash2 className="mr-1 h-4 w-4" />
@@ -335,22 +358,27 @@ export function EventSubmissionsManager({
 					key={index}
 					className="grid grid-cols-6 items-center gap-4"
 				>
-					<Skeleton className="col-span-2 h-10" />
-					<Skeleton className="h-10" />
-					<Skeleton className="h-10" />
-					<Skeleton className="h-10" />
-					<Skeleton className="h-10" />
+					<Skeleton className="col-span-2 h-10 rounded-[14px] bg-hh-fill" />
+					<Skeleton className="h-10 rounded-[14px] bg-hh-fill" />
+					<Skeleton className="h-10 rounded-[14px] bg-hh-fill" />
+					<Skeleton className="h-10 rounded-[14px] bg-hh-fill" />
+					<Skeleton className="h-10 rounded-[14px] bg-hh-fill" />
 				</div>
 			))}
 		</div>
 	);
 
 	return (
-		<Card>
-			<CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+		<Card className={cn(HH_CARD, "p-0")}>
+			<CardHeader
+				className={cn(
+					HH_CARD_HEAD,
+					"flex-col gap-2 md:flex-row md:items-center md:justify-between",
+				)}
+			>
 				<div className="space-y-1">
-					<CardTitle>作品管理</CardTitle>
-					<CardDescription>
+					<CardTitle className={HH_H3}>作品管理</CardTitle>
+					<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						导出、删除或手动调整作品票数。
 					</CardDescription>
 				</div>
@@ -400,13 +428,17 @@ export function EventSubmissionsManager({
 					</Select>
 				</div>
 			</CardHeader>
-			<CardContent>
+			<CardContent className={HH_CARD_BODY}>
 				{isLoading ? (
 					renderSkeleton()
 				) : filteredSubmissions.length === 0 ? (
-					<div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-						<p>暂时还没有作品提交</p>
-						<p className="mt-1">有人提交后会显示在这里。</p>
+					<div className={HH_CARD_DASHED}>
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
+							暂时还没有作品提交
+						</p>
+						<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
+							有人提交后会显示在这里。
+						</p>
 					</div>
 				) : (
 					<>
@@ -414,16 +446,16 @@ export function EventSubmissionsManager({
 							{filteredSubmissions.map((submission) => (
 								<div
 									key={submission.id}
-									className="rounded-lg border p-4 shadow-sm"
+									className="rounded-[14px] border border-hh-line bg-hh-surface p-4 shadow-hh"
 								>
 									<div className="flex items-start justify-between gap-3">
 										<div className="flex-1">
-											<p className="text-base font-semibold">
+											<p className="text-[15px] font-semibold text-hh-ink">
 												{submission.name}
 											</p>
 											{submission.tagline ||
 											submission.description ? (
-												<p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+												<p className="mt-1 line-clamp-2 text-[13px] leading-[1.6] text-hh-muted">
 													{submission.tagline ||
 														submission.description}
 												</p>
@@ -431,7 +463,12 @@ export function EventSubmissionsManager({
 										</div>
 										<Badge
 											variant="outline"
-											className="flex-shrink-0"
+											className={cn(
+												hhStatusTagClass(
+													submission.status,
+												),
+												"flex-shrink-0",
+											)}
 										>
 											{STATUS_LABELS[submission.status] ??
 												submission.status}
@@ -440,13 +477,13 @@ export function EventSubmissionsManager({
 
 									<div className="mt-4 space-y-3 text-sm">
 										<div>
-											<p className="text-xs text-muted-foreground">
+											<p className="text-xs leading-[1.6] text-hh-muted">
 												票数
 											</p>
-											<p className="font-semibold">
+											<p className="text-[15px] font-semibold text-hh-ink tabular-nums">
 												{submission.voteCount ?? 0}
 											</p>
-											<p className="text-xs text-muted-foreground">
+											<p className="text-xs leading-[1.6] text-hh-muted">
 												基础{" "}
 												{submission.baseVoteCount ?? 0}
 												{submission.manualVoteAdjustment
@@ -460,24 +497,24 @@ export function EventSubmissionsManager({
 											</p>
 										</div>
 										<div>
-											<p className="text-xs text-muted-foreground">
+											<p className="text-xs leading-[1.6] text-hh-muted">
 												提交人
 											</p>
-											<p className="font-medium">
+											<p className="text-sm font-semibold text-hh-ink">
 												{submission.teamLeader?.name ||
 													submission.submitter
 														?.name ||
 													"-"}
 											</p>
 											{submission.teamSize ? (
-												<p className="text-xs text-muted-foreground">
+												<p className="text-xs leading-[1.6] text-hh-muted">
 													团队人数：
 													{submission.teamSize}
 												</p>
 											) : null}
 										</div>
 										<div>
-											<p className="text-xs text-muted-foreground">
+											<p className="text-xs leading-[1.6] text-hh-muted">
 												提交时间
 											</p>
 											<p>
@@ -519,10 +556,10 @@ export function EventSubmissionsManager({
 									{filteredSubmissions.map((submission) => (
 										<TableRow key={submission.id}>
 											<TableCell className="space-y-1">
-												<div className="font-semibold">
+												<div className="text-[15px] font-semibold text-hh-ink">
 													{submission.name}
 												</div>
-												<div className="text-xs text-muted-foreground">
+												<div className="text-xs leading-[1.6] text-hh-muted">
 													{submission.tagline ||
 														submission.description}
 												</div>
@@ -535,10 +572,10 @@ export function EventSubmissionsManager({
 												</Badge>
 											</TableCell>
 											<TableCell>
-												<div className="font-semibold">
+												<div className="text-[15px] font-semibold text-hh-ink">
 													{submission.voteCount ?? 0}
 												</div>
-												<div className="text-xs text-muted-foreground">
+												<div className="text-xs leading-[1.6] text-hh-muted">
 													基础{" "}
 													{submission.baseVoteCount ??
 														0}
@@ -556,7 +593,7 @@ export function EventSubmissionsManager({
 											</TableCell>
 											<TableCell>
 												<div className="flex flex-col text-sm">
-													<span className="font-medium">
+													<span className="text-sm font-semibold text-hh-ink">
 														{submission.teamLeader
 															?.name ||
 															submission.submitter
@@ -564,7 +601,7 @@ export function EventSubmissionsManager({
 															"-"}
 													</span>
 													{submission.teamSize ? (
-														<span className="text-muted-foreground">
+														<span className="text-[13px] leading-[1.6] text-hh-muted">
 															团队人数：
 															{
 																submission.teamSize
@@ -573,7 +610,7 @@ export function EventSubmissionsManager({
 													) : null}
 												</div>
 											</TableCell>
-											<TableCell className="hidden text-sm text-muted-foreground md:table-cell">
+											<TableCell className="hidden text-[13px] leading-[1.6] text-hh-muted md:table-cell">
 												{formatSubmissionDate(
 													submission.submittedAt,
 												)}
@@ -598,19 +635,21 @@ export function EventSubmissionsManager({
 					if (!open) setSubmissionToAdjust(null);
 				}}
 			>
-				<DialogContent className="sm:max-w-md">
+				<DialogContent className="sm:max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 					<DialogHeader>
-						<DialogTitle>调整票数</DialogTitle>
-						<DialogDescription>
+						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+							调整票数
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							{submissionToAdjust?.name}
 						</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-3">
-						<p className="text-sm text-muted-foreground">
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							设定最终显示的票数（不会影响真实投票记录）。
 						</p>
 						<div className="grid gap-2">
-							<label className="text-sm font-medium">
+							<label className="text-[13px] font-bold text-hh-ink">
 								目标票数
 							</label>
 							<Input
@@ -622,7 +661,7 @@ export function EventSubmissionsManager({
 								}
 							/>
 							{submissionToAdjust ? (
-								<p className="text-xs text-muted-foreground">
+								<p className="text-xs leading-[1.6] text-hh-muted">
 									基础 {submissionToAdjust.baseVoteCount ?? 0}{" "}
 									/ 手动{" "}
 									{submissionToAdjust.manualVoteAdjustment ??
@@ -633,6 +672,7 @@ export function EventSubmissionsManager({
 						<div className="flex justify-end gap-2">
 							<Button
 								variant="outline"
+								className={cn(HH_BTN_GHOST)}
 								onClick={() => setSubmissionToAdjust(null)}
 							>
 								取消
@@ -640,6 +680,7 @@ export function EventSubmissionsManager({
 							<Button
 								onClick={handleSaveAdjust}
 								disabled={adjustMutation.isPending}
+								className={cn(HH_BTN_PRIMARY)}
 							>
 								<SlidersHorizontal className="mr-2 h-4 w-4" />
 								保存
@@ -666,7 +707,7 @@ export function EventSubmissionsManager({
 						<AlertDialogCancel>取消</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={handleConfirmDelete}
-							className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+							className={cn(HH_BTN, HH_BTN_DANGER)}
 							disabled={deleteMutation.isPending}
 						>
 							删除

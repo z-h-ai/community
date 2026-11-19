@@ -29,6 +29,18 @@ import {
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
 import { Textarea } from "@community/ui/ui/textarea";
+import { cn } from "@community/lib-shared/utils";
+import {
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_TAG_HOT,
+	HH_TAG_INK,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+} from "@account/events/components/huahuo-events";
 import { format, formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import {
@@ -46,6 +58,66 @@ import {
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+
+/**
+ * P041 我的贡献 · ContributionDashboard 花火化（工单 IMPL-R1-08，
+ * 取值 docs/design-system/rules/huahuo-derived-v1.md）
+ *
+ * - 统计卡：§10.2 `.card`（surface/1px line/24px）+ `.num` 30px/800（§2.2，
+ *   数字走 Manrope font-brand）；标签 12px muted。
+ * - 状态映射：PENDING → `.tag.warn`（#FFF4D6/#8A6400，唯一警示对）、APPROVED →
+ *   `.tag.hot`（orange-soft/orange-d）、REJECTED → `.tag` muted——花火无红色系，
+ *   旧 yellow/green/red 调色板零保留（零红红线）。
+ * - 页头/申报按钮：.h1 + `.btn-primary` 橙胶囊（旧黑色 pill → 主 CTA 橙）。
+ * - 内测提示：§10.3 `.notice` 橙浅底（D-7 橙，非红）。
+ * - 标签页：§10.4 `.seg`（选中 ink 底白字）；空态 `.card.dashed`；进度条
+ *   `.progress`（6px 槽 fill、橙填充，经 data-slot 作用域覆写，packages/ui 禁碰）。
+ * - 行为零变化：取数/申报/表单校验/翻译键全部原样，统计仅当前用户口径不变。
+ */
+
+/** 值表 §10.7 `.work`：列表行卡 20px 圆角 + 可点卡 hover 抬升 */
+const HH_LIST_ITEM =
+	"overflow-hidden rounded-[20px] border border-hh-line bg-hh-surface shadow-hh transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg";
+
+/** 值表 §10.5 `.tag` 基类（页内复用声明） */
+const HH_TAG_BASE =
+	"inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap";
+
+/** 值表 §2.2 12px muted（meta 行） */
+const HH_META = "text-xs leading-[1.6] font-brand text-hh-muted";
+
+/** 值表 §10.3 `.field`：13px/700 label + 12px muted 说明 */
+const HH_LABEL = "text-[13px] font-bold text-hh-ink";
+const HH_HELP = "mb-2 text-xs leading-[1.6] text-hh-muted";
+
+/** 值表 §10.3 输入控件：44px、圆角 14px、1px line、底 --bg；focus 橙边 + 橙环 */
+const HH_FIELD_CONTROL =
+	"h-11 rounded-[14px] border-hh-line bg-hh-bg text-sm text-hh-ink focus-visible:border-hh-orange focus-visible:bg-hh-surface focus-visible:ring-hh-orange/15";
+const HH_TEXTAREA_CONTROL =
+	"rounded-[14px] border-hh-line bg-hh-bg text-sm leading-[1.6] text-hh-ink focus-visible:border-hh-orange focus-visible:bg-hh-surface focus-visible:ring-hh-orange/15";
+
+/** 值表 §10.4 `.seg`：容器 + 触发器（选中 ink 底白字） */
+const HH_TABS_LIST =
+	"w-full overflow-x-auto rounded-full border-0 bg-hh-surface p-1 shadow-hh sm:w-fit";
+const HH_TABS_TRIGGER =
+	"flex-1 rounded-full border-transparent px-3.5 py-1.5 text-xs font-bold text-hh-muted shadow-none data-[state=active]:border-transparent data-[state=active]:bg-hh-selected data-[state=active]:text-hh-white data-[state=active]:shadow-none sm:flex-none";
+
+/** 值表 §10.1 `.btn-primary`：橙胶囊主 CTA（申报入口/提交） */
+const HH_BTN_PRIMARY =
+	"rounded-full border-transparent bg-none bg-hh-orange px-[18px] text-sm font-semibold text-hh-white shadow-hh-primary hover:bg-hh-orange-d hover:text-hh-white hover:shadow-[var(--hh-shadow-primary-hover)]";
+const HH_BTN_PRIMARY_SM =
+	"h-8 rounded-full border-transparent bg-none bg-hh-orange px-3.5 text-[13px] font-bold text-hh-white shadow-hh-primary hover:bg-hh-orange-d hover:text-hh-white hover:shadow-[var(--hh-shadow-primary-hover)]";
+
+/** 值表 §10.1 `.btn-ghost`：取消/次操作 */
+const HH_BTN_GHOST =
+	"rounded-full border-transparent bg-hh-surface px-[18px] text-sm font-semibold text-hh-ink shadow-hh hover:bg-hh-fill hover:text-hh-ink hover:shadow-hh-lg";
+
+/** 值表 §10.3 `.notice` + D-7：内测提示橙浅底 */
+const HH_NOTICE_CARD = "rounded-[14px] border-hh-line bg-hh-orange-soft";
+
+/** 值表 §10.2 `.num`：统计大数字（30px/800/Manrope） */
+const HH_STAT_NUM =
+	"font-brand text-3xl leading-[1.1] font-extrabold tracking-[-0.01em] text-hh-ink";
 
 interface Contribution {
 	id: string;
@@ -89,20 +161,21 @@ interface LevelInfo {
 	nextLevelName: string;
 }
 
+/** 状态 → 花火三色标签（值表 §10.5，零红） */
 const getStatusInfo = (t: any) => ({
 	PENDING: {
 		label: t("status.pending"),
-		color: "bg-yellow-100 text-yellow-800",
+		color: HH_TAG_WARN,
 		icon: Clock,
 	},
 	APPROVED: {
 		label: t("status.approved"),
-		color: "bg-green-100 text-green-800",
+		color: HH_TAG_HOT,
 		icon: CheckCircle,
 	},
 	REJECTED: {
 		label: t("status.rejected"),
-		color: "bg-red-100 text-red-800",
+		color: HH_TAG_MUTED,
 		icon: XCircle,
 	},
 });
@@ -235,43 +308,53 @@ export function ContributionDashboard() {
 		);
 
 		return (
-			<div className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 dark:bg-card dark:border-border">
+			<div className={HH_LIST_ITEM}>
 				<div className="p-3">
-					<div className="flex items-start justify-between mb-2">
-						<div className="flex-1 min-w-0">
-							<div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
+					<div className="mb-2 flex items-start justify-between">
+						<div className="min-w-0 flex-1">
+							<div className="mb-1.5 flex flex-wrap items-center gap-1.5">
 								<span
-									className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-tight ${statusInfo?.color || "bg-gray-100 text-gray-800 dark:bg-[#1F1F1F] dark:text-muted-foreground"}`}
+									className={cn(
+										HH_TAG_BASE,
+										statusInfo?.color || HH_TAG_MUTED,
+									)}
 								>
-									<StatusIcon className="w-3 h-3" />
+									<StatusIcon className="size-3" />
 									{statusInfo?.label || contribution.status}
 								</span>
 								{contribution.isAutomatic && (
-									<span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded-md text-[10px] font-bold uppercase tracking-tight border border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800">
+									<span
+										className={cn(HH_TAG_BASE, HH_TAG_INK)}
+									>
 										{t("autoRecord")}
 									</span>
 								)}
-								<span className="px-1.5 py-0.5 bg-gray-50 text-gray-600 rounded-md text-[10px] font-bold uppercase tracking-tight border border-gray-200 dark:bg-[#1F1F1F] dark:text-muted-foreground dark:border-border">
+								<span className={cn(HH_TAG_BASE, HH_TAG_MUTED)}>
 									{contribution.category}
 								</span>
 							</div>
-							<h3 className="font-brand text-sm font-bold leading-tight text-foreground line-clamp-1 mb-1">
+							<h3 className="mb-1 line-clamp-1 text-[15px] leading-[1.4] font-bold text-hh-ink">
 								{typeInfo?.name || contribution.type}
 							</h3>
-							<p className="text-xs text-gray-600 dark:text-muted-foreground leading-relaxed line-clamp-2">
+							<p className="line-clamp-2 text-[13px] leading-[1.6] text-hh-muted">
 								{contribution.description}
 							</p>
 						</div>
-						<div className="flex flex-col items-end gap-1 ml-3 shrink-0">
-							<div className="flex items-center gap-1 text-foreground font-bold text-sm">
-								<Coins className="w-3.5 h-3.5" />
+						<div className="ml-3 flex shrink-0 flex-col items-end gap-1">
+							<div className="flex items-center gap-1 font-brand text-sm font-extrabold text-hh-ink">
+								<Coins className="size-3.5 text-hh-orange" />
 								<span>+{contribution.cpValue}</span>
 							</div>
 						</div>
 					</div>
 
 					{/* Meta info */}
-					<div className="text-[11px] text-muted-foreground font-mono mt-2 pt-2 border-t border-gray-50 dark:border-border">
+					<div
+						className={cn(
+							HH_META,
+							"mt-2 border-t border-hh-line pt-2",
+						)}
+					>
 						{format(
 							new Date(contribution.createdAt),
 							"yyyy-MM-dd HH:mm",
@@ -289,15 +372,15 @@ export function ContributionDashboard() {
 
 					{/* 证据链接 */}
 					{contribution.evidence && (
-						<div className="mt-2 pt-2 border-t border-gray-50 dark:border-border">
-							<div className="text-[10px] text-gray-400 dark:text-muted-foreground mb-1">
+						<div className="mt-2 border-t border-hh-line pt-2">
+							<div className="mb-1 text-[10px] text-hh-muted">
 								证据链接
 							</div>
 							<a
 								href={contribution.evidence}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-xs text-blue-600 dark:text-blue-400 hover:underline break-all"
+								className="break-all text-xs text-hh-orange-d hover:underline"
 							>
 								{contribution.evidence}
 							</a>
@@ -306,11 +389,11 @@ export function ContributionDashboard() {
 
 					{/* 审核反馈 */}
 					{contribution.reviewNote && (
-						<div className="mt-2 pt-2 border-t border-gray-50 dark:border-border">
-							<div className="text-[10px] text-gray-400 dark:text-muted-foreground mb-1">
+						<div className="mt-2 border-t border-hh-line pt-2">
+							<div className="mb-1 text-[10px] text-hh-muted">
 								审核反馈
 							</div>
-							<div className="text-xs bg-gray-50 dark:bg-[#1F1F1F] p-2 rounded border border-gray-100 dark:border-border text-gray-700 dark:text-muted-foreground">
+							<div className="rounded-[14px] border border-hh-line bg-hh-fill p-2 text-xs leading-[1.6] text-hh-muted">
 								{contribution.reviewNote}
 							</div>
 						</div>
@@ -322,18 +405,14 @@ export function ContributionDashboard() {
 
 	if (!session?.user) {
 		return (
-			<div className="container mx-auto py-8">
-				<div className="text-center">
-					<h1 className="text-2xl font-bold text-foreground mb-2">
-						请先登录
-					</h1>
-					<p className="text-muted-foreground mb-4">
-						您需要登录后才能查看{t("contributionRecords")}
-					</p>
-					<Button asChild>
-						<a href="/auth/signin">立即登录</a>
-					</Button>
-				</div>
+			<div className={cn(HH_CARD_DASHED, "py-14")}>
+				<h1 className={cn(HH_H3, "mb-1")}>请先登录</h1>
+				<p className={cn(HH_PAGE_SUB, "mx-auto max-w-md")}>
+					您需要登录后才能查看{t("contributionRecords")}
+				</p>
+				<Button asChild className={cn(HH_BTN_PRIMARY, "mt-4")}>
+					<a href="/auth/login">立即登录</a>
+				</Button>
 			</div>
 		);
 	}
@@ -341,51 +420,57 @@ export function ContributionDashboard() {
 	return (
 		<div className="space-y-5">
 			{/* 页头 */}
-			<div className="flex flex-col gap-3 md:flex-row md:justify-between md:items-end">
-				<h1 className="font-brand text-2xl lg:text-3xl font-bold tracking-tight leading-none text-foreground">
-					{t("title")}
-				</h1>
+			<div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+				<h1 className={HH_PAGE_TITLE}>{t("title")}</h1>
 				<Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
 					<DialogTrigger asChild>
-						<Button className="w-full md:w-auto bg-black text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-gray-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-gray-200">
-							<Plus className="w-3.5 h-3.5 mr-1.5" />
+						<Button
+							className={cn(HH_BTN_PRIMARY, "w-full md:w-auto")}
+						>
+							<Plus className="size-3.5" />
 							{t("declareContribution")}
 						</Button>
 					</DialogTrigger>
-					<DialogContent className="sm:max-w-[600px]">
+					<DialogContent className="max-h-[90vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-6 shadow-hh-lg sm:max-w-[600px]">
 						<DialogHeader>
-							<DialogTitle>
+							<DialogTitle className="text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
 								{t("declareContribution")}
 							</DialogTitle>
-							<DialogDescription>
+							<DialogDescription className={HH_PAGE_SUB}>
 								{t("dialogDescription")}
 							</DialogDescription>
 						</DialogHeader>
 						<div className="space-y-4">
 							<div>
-								<Label htmlFor="type">
+								<Label htmlFor="type" className={HH_LABEL}>
 									{t("contributionType")}
 								</Label>
 								<Select
 									value={formData.type}
 									onValueChange={handleTypeChange}
 								>
-									<SelectTrigger>
+									<SelectTrigger
+										className={cn(
+											HH_FIELD_CONTROL,
+											"mt-2 w-full",
+										)}
+									>
 										<SelectValue
 											placeholder={t("selectType")}
 										/>
 									</SelectTrigger>
-									<SelectContent>
+									<SelectContent className="rounded-[14px] border-hh-line bg-hh-surface shadow-hh-lg">
 										{contributionTypes.map((type) => (
 											<SelectItem
 												key={type.type}
 												value={type.type}
+												className="rounded-[10px] text-sm text-hh-ink data-[highlighted]:bg-hh-fill"
 											>
 												<div>
-													<div className="font-medium">
+													<div className="font-semibold">
 														{type.name}
 													</div>
-													<div className="text-xs text-muted-foreground">
+													<div className="text-xs text-hh-muted">
 														{type.description}{" "}
 														(参考CP: {type.cpRange},
 														默认: {type.defaultCp})
@@ -397,7 +482,12 @@ export function ContributionDashboard() {
 								</Select>
 							</div>
 							<div>
-								<Label htmlFor="description">详细描述</Label>
+								<Label
+									htmlFor="description"
+									className={HH_LABEL}
+								>
+									详细描述
+								</Label>
 								<Textarea
 									id="description"
 									placeholder="详细描述您的贡献内容（至少10个字符）"
@@ -409,11 +499,20 @@ export function ContributionDashboard() {
 										})
 									}
 									rows={4}
+									className={cn(
+										HH_TEXTAREA_CONTROL,
+										"mt-2 min-h-24 resize-y",
+									)}
 								/>
 							</div>
 							<div>
-								<Label htmlFor="requestedCp">申请积分</Label>
-								<div className="text-xs text-muted-foreground mb-2">
+								<Label
+									htmlFor="requestedCp"
+									className={HH_LABEL}
+								>
+									申请积分
+								</Label>
+								<div className={cn(HH_HELP, "mt-1")}>
 									系统已根据贡献类型设置默认值，您可以根据实际贡献价值调整
 								</div>
 								<Input
@@ -432,10 +531,11 @@ export function ContributionDashboard() {
 												) || 0,
 										})
 									}
+									className={cn(HH_FIELD_CONTROL, "mt-2")}
 								/>
 							</div>
 							<div>
-								<Label htmlFor="evidence">
+								<Label htmlFor="evidence" className={HH_LABEL}>
 									证据链接（可选）
 								</Label>
 								<Input
@@ -448,6 +548,7 @@ export function ContributionDashboard() {
 											evidence: e.target.value,
 										})
 									}
+									className={cn(HH_FIELD_CONTROL, "mt-2")}
 								/>
 							</div>
 						</div>
@@ -455,77 +556,80 @@ export function ContributionDashboard() {
 							<Button
 								variant="outline"
 								onClick={() => setIsDialogOpen(false)}
+								className={HH_BTN_GHOST}
 							>
 								取消
 							</Button>
-							<Button onClick={handleSubmit}>提交申报</Button>
+							<Button
+								onClick={handleSubmit}
+								className={HH_BTN_PRIMARY}
+							>
+								提交申报
+							</Button>
 						</DialogFooter>
 					</DialogContent>
 				</Dialog>
 			</div>
 
 			{/* 内测提示 */}
-			<Alert className="border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-900/20">
-				<Info className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-				<AlertTitle className="text-orange-800 dark:text-orange-400">
+			<Alert className={HH_NOTICE_CARD}>
+				<Info className="size-4 text-hh-orange-d" />
+				<AlertTitle className="text-[13px] font-bold text-hh-orange-d">
 					内测阶段
 				</AlertTitle>
-				<AlertDescription className="text-orange-700 dark:text-orange-300">
+				<AlertDescription className="text-[13px] leading-[1.6] text-hh-orange-d/90">
 					贡献积分系统目前处于内测阶段，功能仍在完善中。内测期间的积分数据将不会保留，正式上线后将重置所有积分记录。感谢您的参与和反馈！
 				</AlertDescription>
 			</Alert>
 
 			{/* 统计卡片 */}
-			<div className="grid grid-cols-3 gap-2 sm:gap-4">
-				<div className="bg-white rounded-lg border border-gray-200 p-2 sm:p-3 dark:bg-card dark:border-border">
-					<div className="flex items-center justify-between mb-1 sm:mb-2">
-						<span className="text-[9px] sm:text-xs font-bold uppercase tracking-wide text-gray-400 dark:text-muted-foreground">
+			<div className="grid grid-cols-3 gap-3 sm:gap-4">
+				<div className={cn(HH_CARD, "p-3 sm:p-6")}>
+					<div className="mb-2 flex items-center justify-between">
+						<span className="text-xs font-bold tracking-wide text-hh-muted uppercase">
 							{t("totalPoints")}
 						</span>
-						<Coins className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400 dark:text-muted-foreground" />
+						<Coins className="size-4 text-hh-muted" />
 					</div>
-					<div className="font-brand text-xl sm:text-2xl font-bold text-foreground">
-						{totalCp}
-					</div>
+					<div className={HH_STAT_NUM}>{totalCp}</div>
 					{levelInfo && (
-						<p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 truncate">
+						<p className={cn(HH_META, "mt-1 truncate")}>
 							{t("currentLevel", {
 								level: levelInfo.levelName,
 							})}
 						</p>
 					)}
 				</div>
-				<div className="bg-white rounded-lg border border-gray-200 p-2 sm:p-3 dark:bg-card dark:border-border">
-					<div className="flex items-center justify-between mb-1 sm:mb-2">
-						<span className="text-[9px] sm:text-xs font-bold uppercase tracking-wide text-gray-400 dark:text-muted-foreground">
+				<div className={cn(HH_CARD, "p-3 sm:p-6")}>
+					<div className="mb-2 flex items-center justify-between">
+						<span className="text-xs font-bold tracking-wide text-hh-muted uppercase">
 							{t("contributionRecords")}
 						</span>
-						<History className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400 dark:text-muted-foreground" />
+						<History className="size-4 text-hh-muted" />
 					</div>
-					<div className="font-brand text-xl sm:text-2xl font-bold text-foreground">
-						{contributions.length}
-					</div>
-					<p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 truncate">
+					<div className={HH_STAT_NUM}>{contributions.length}</div>
+					<p className={cn(HH_META, "mt-1 truncate")}>
 						{t("totalContributions")}
 					</p>
 				</div>
-				<div className="bg-white rounded-lg border border-gray-200 p-2 sm:p-3 dark:bg-card dark:border-border">
-					<div className="flex items-center justify-between mb-1 sm:mb-2">
-						<span className="text-[9px] sm:text-xs font-bold uppercase tracking-wide text-gray-400 dark:text-muted-foreground">
+				<div className={cn(HH_CARD, "p-3 sm:p-6")}>
+					<div className="mb-2 flex items-center justify-between">
+						<span className="text-xs font-bold tracking-wide text-hh-muted uppercase">
 							{t("levelProgress")}
 						</span>
-						<Award className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400 dark:text-muted-foreground" />
+						<Award className="size-4 text-hh-muted" />
 					</div>
 					{levelInfo ? (
 						<div>
-							<div className="font-brand text-s sm:text-2xl font-bold text-foreground">
+							<div className={HH_STAT_NUM}>
 								L{levelInfo.currentLevel}
 							</div>
+							{/* 值表 §10.9 `.progress`：6px 槽 fill、橙填充（data-slot 作用域覆写，共享件禁碰） */}
 							<Progress
 								value={levelInfo.progressPercent}
-								className="h-1 sm:h-1.5 mt-1.5 sm:mt-2"
+								className="mt-2 h-1.5 rounded-full bg-hh-fill [&_[data-slot=progress-indicator]]:bg-hh-orange"
 							/>
-							<p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 truncate">
+							<p className={cn(HH_META, "mt-1 truncate")}>
 								<span className="hidden sm:inline">
 									距离{levelInfo.nextLevelName}还需{" "}
 								</span>
@@ -536,59 +640,43 @@ export function ContributionDashboard() {
 							</p>
 						</div>
 					) : (
-						<div className="font-brand text-xl sm:text-2xl font-bold text-foreground">
-							--
-						</div>
+						<div className={HH_STAT_NUM}>--</div>
 					)}
 				</div>
 			</div>
 
 			{/* {t("contributionRecords")}列表 */}
 			<Tabs defaultValue="all" className="space-y-4">
-				<div className="flex gap-1 overflow-x-auto no-scrollbar pb-1 text-sm bg-gray-100/50 dark:bg-[#1F1F1F] p-1 rounded-lg w-full sm:w-fit touch-manipulation">
-					<TabsList className="bg-transparent p-0 h-auto w-full sm:w-auto flex">
-						<TabsTrigger
-							value="all"
-							className="flex-1 sm:flex-none px-3 py-1.5 sm:py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414] text-muted-foreground data-[state=active]:text-black dark:data-[state=active]:text-white rounded-md font-bold text-xs data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-gray-200 dark:data-[state=active]:border-[#262626]"
-						>
-							{t("tabs.all")}
-						</TabsTrigger>
-						<TabsTrigger
-							value="PENDING"
-							className="flex-1 sm:flex-none px-3 py-1.5 sm:py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414] text-muted-foreground data-[state=active]:text-black dark:data-[state=active]:text-white rounded-md font-bold text-xs data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-gray-200 dark:data-[state=active]:border-[#262626]"
-						>
-							{t("tabs.pending")}
-						</TabsTrigger>
-						<TabsTrigger
-							value="APPROVED"
-							className="flex-1 sm:flex-none px-3 py-1.5 sm:py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414] text-muted-foreground data-[state=active]:text-black dark:data-[state=active]:text-white rounded-md font-bold text-xs data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-gray-200 dark:data-[state=active]:border-[#262626]"
-						>
-							{t("tabs.approved")}
-						</TabsTrigger>
-						<TabsTrigger
-							value="REJECTED"
-							className="flex-1 sm:flex-none px-3 py-1.5 sm:py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414] text-muted-foreground data-[state=active]:text-black dark:data-[state=active]:text-white rounded-md font-bold text-xs data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-gray-200 dark:data-[state=active]:border-[#262626]"
-						>
-							{t("tabs.rejected")}
-						</TabsTrigger>
-					</TabsList>
-				</div>
+				<TabsList className={HH_TABS_LIST}>
+					<TabsTrigger value="all" className={HH_TABS_TRIGGER}>
+						{t("tabs.all")}
+					</TabsTrigger>
+					<TabsTrigger value="PENDING" className={HH_TABS_TRIGGER}>
+						{t("tabs.pending")}
+					</TabsTrigger>
+					<TabsTrigger value="APPROVED" className={HH_TABS_TRIGGER}>
+						{t("tabs.approved")}
+					</TabsTrigger>
+					<TabsTrigger value="REJECTED" className={HH_TABS_TRIGGER}>
+						{t("tabs.rejected")}
+					</TabsTrigger>
+				</TabsList>
 
-				<TabsContent value="all" className="space-y-3 mt-0">
+				<TabsContent value="all" className="mt-0 space-y-3">
 					{loading ? (
 						<div className="space-y-3">
 							{[1, 2, 3].map((i) => (
 								<div
 									key={i}
-									className="bg-card rounded-lg border border-border p-3"
+									className="rounded-[20px] border border-hh-line bg-hh-surface p-3"
 								>
-									<div className="animate-pulse">
-										<div className="flex justify-between items-start mb-2">
-											<div className="space-y-2 flex-1">
-												<div className="h-4 bg-accent rounded w-24" />
-												<div className="h-3 bg-accent rounded w-48" />
+									<div className="animate-pulse space-y-2">
+										<div className="flex items-start justify-between">
+											<div className="flex-1 space-y-2">
+												<div className="h-4 w-24 rounded bg-hh-fill" />
+												<div className="h-3 w-48 rounded bg-hh-fill" />
 											</div>
-											<div className="h-5 bg-accent rounded w-12" />
+											<div className="h-5 w-12 rounded bg-hh-fill" />
 										</div>
 									</div>
 								</div>
@@ -604,19 +692,19 @@ export function ContributionDashboard() {
 							))}
 						</div>
 					) : (
-						<div className="text-center py-8 bg-card rounded-lg border border-border">
-							<History className="w-12 h-12 text-gray-400 dark:text-muted-foreground mx-auto mb-3" />
-							<h3 className="text-sm font-bold text-foreground mb-1">
+						<div className={HH_CARD_DASHED}>
+							<History className="mx-auto mb-3 size-10 text-hh-muted" />
+							<h3 className={cn(HH_H3, "mb-1")}>
 								还没有{t("contributionRecords")}
 							</h3>
-							<p className="text-xs text-muted-foreground mb-3">
+							<p className={cn(HH_PAGE_SUB, "mx-auto max-w-md")}>
 								开始为社区贡献，获取您的第一个贡献点吧
 							</p>
 							<Button
 								onClick={() => setIsDialogOpen(true)}
-								className="bg-black text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-gray-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-gray-200"
+								className={cn(HH_BTN_PRIMARY, "mt-4")}
 							>
-								<Plus className="w-3.5 h-3.5 mr-1.5" />
+								<Plus className="size-3.5" />
 								{t("declareContribution")}
 							</Button>
 						</div>
@@ -627,7 +715,7 @@ export function ContributionDashboard() {
 					<TabsContent
 						key={status}
 						value={status}
-						className="space-y-3 mt-0"
+						className="mt-0 space-y-3"
 					>
 						{contributions.filter((c) => c.status === status)
 							.length > 0 ? (
@@ -642,12 +730,12 @@ export function ContributionDashboard() {
 									))}
 							</div>
 						) : (
-							<div className="text-center py-8 bg-card rounded-lg border border-border">
-								<FileText className="w-12 h-12 text-gray-400 dark:text-muted-foreground mx-auto mb-3" />
-								<h3 className="text-sm font-bold text-foreground mb-1">
+							<div className={HH_CARD_DASHED}>
+								<FileText className="mx-auto mb-3 size-10 text-hh-muted" />
+								<h3 className={cn(HH_H3, "mb-1")}>
 									{t("noRecordsInStatus")}
 								</h3>
-								<p className="text-xs text-muted-foreground">
+								<p className={HH_PAGE_SUB}>
 									此状态下还没有贡献记录
 								</p>
 							</div>

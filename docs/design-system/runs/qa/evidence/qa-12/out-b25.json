@@ -1,0 +1,121 @@
+[
+	{
+		"id": "P027",
+		"path": "/admin/templates",
+		"asserts": [
+			{
+				"name": "统计四卡（30/800 大数字 × 4 + 标签全在）",
+				"pass": true,
+				"detail": "{\"nums\":[\"3\",\"1\",\"1\",\"2\"],\"labels\":[true,true,true,true]}"
+			},
+			{
+				"name": "表格语言（表头 12px/600 muted、表体 14px、行下边 hh-line）",
+				"pass": true,
+				"detail": "{\"thSize\":\"12px\",\"thWeight\":\"600\",\"thColor\":\"rgb(113, 112, 107)\",\"tdSize\":\"14px\",\"trBorder\":\"rgba(20, 20, 19, 0.08)\"}"
+			},
+			{
+				"name": "精选行（社区夜谈）菜单=取消精选（状态绑定正确）",
+				"pass": true,
+				"detail": "{\"row\":1,\"name\":\"常规活动模板：社区夜谈QA-\",\"menuItems\":[\"取消精选\",\"停用模板\"]}"
+			},
+			{
+				"name": "非精选行（迷你黑客松）菜单=设为精选",
+				"pass": true,
+				"detail": "{\"row\":2,\"name\":\"迷你黑客松模板：48 小时共\",\"menuItems\":[\"设为精选\",\"停用模板\"]}"
+			},
+			{
+				"name": "动作弹窗 HH_DIALOG 打开（圆角+surface 底）",
+				"pass": true,
+				"detail": "{\"radius\":\"24px\",\"bg\":\"rgb(255, 255, 255)\",\"width\":512,\"text\":\"设为精选模板将此模板设为精选，会在模板选择页面优先显示迷你黑客松模板：48 小时共创QA-12 后台模板管理页取证样例模板。取消确认Close\",\"confirmBg\":\"rgb(217, 119, 87)\"}"
+			},
+			{
+				"name": "弹窗内文绑定行模板名（selectedTemplate.name=迷你黑客松）",
+				"pass": true,
+				"detail": "设为精选模板将此模板设为精选，会在模板选择页面优先显示迷你黑客松模板：48 小时共创QA-12 后台模板管理页取证样例模"
+			},
+			{
+				"name": "确认钮橙底（bg-hh-primary）",
+				"pass": true,
+				"detail": "confirmBg=rgb(217, 119, 87)"
+			},
+			{
+				"name": "精选页签空态（dashed 卡 + 空态文案）",
+				"pass": true,
+				"detail": "{\"emptyText\":true,\"dashed\":true}"
+			},
+			{
+				"name": "页签切换恢复（dashed → 全部页签列表行回归）",
+				"pass": true,
+				"detail": "restored=true"
+			},
+			{
+				"name": "fixture featured 状态还原",
+				"pass": true,
+				"detail": "featured=1"
+			},
+			{
+				"name": "全程 PATCH 0（精选/停用确认钮零点击）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0 legacy=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"dialogs": [],
+		"stats": {
+			"nums": ["3", "1", "1", "2"],
+			"labels": [true, true, true, true]
+		},
+		"tableLang": {
+			"thSize": "12px",
+			"thWeight": "600",
+			"thColor": "rgb(113, 112, 107)",
+			"tdSize": "14px",
+			"trBorder": "rgba(20, 20, 19, 0.08)"
+		},
+		"rowCount": 3,
+		"binding": [
+			{
+				"row": 1,
+				"name": "常规活动模板：社区夜谈QA-",
+				"menuItems": ["取消精选", "停用模板"]
+			},
+			{
+				"row": 2,
+				"name": "迷你黑客松模板：48 小时共",
+				"menuItems": ["设为精选", "停用模板"]
+			},
+			{
+				"row": 3,
+				"name": "自定义模板：旧物改造（已停用",
+				"menuItems": ["设为精选", "激活模板"]
+			}
+		],
+		"actionDialog": {
+			"radius": "24px",
+			"bg": "rgb(255, 255, 255)",
+			"width": 512,
+			"text": "设为精选模板将此模板设为精选，会在模板选择页面优先显示迷你黑客松模板：48 小时共创QA-12 后台模板管理页取证样例模板。取消确认Close",
+			"confirmBg": "rgb(217, 119, 87)"
+		},
+		"emptyState": {
+			"emptyText": true,
+			"dashed": true
+		},
+		"featuredRestored": "1",
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	}
+]

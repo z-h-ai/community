@@ -1,9 +1,7 @@
 "use client";
-import { authClient } from "@community/lib-client/auth/client";
 import { useSession } from "@account/auth/hooks/use-session";
 import { useUserAccountsQuery } from "@account/auth/lib/api";
-import { SettingsItem } from "@shared/components/SettingsItem";
-import { useMutation } from "@tanstack/react-query";
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
 import { Card } from "@community/ui/ui/card";
 import {
@@ -16,6 +14,8 @@ import { FormItem } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import { PasswordInput } from "@community/ui/ui/password-input";
+import { SettingsItem } from "@shared/components/SettingsItem";
+import { useMutation } from "@tanstack/react-query";
 import {
 	ArrowRightIcon,
 	CheckIcon,
@@ -27,6 +27,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
+import { HH_BTN_GHOST, HH_BTN_SM, HH_CARD_SOFT } from "./huahuo-settings";
 
 export function TwoFactorBlock() {
 	const t = useTranslations();
@@ -168,19 +169,27 @@ export function TwoFactorBlock() {
 			{user?.twoFactorEnabled ? (
 				<div className="flex items-start flex-col gap-4">
 					<div className="flex items-center gap-1.5">
-						<ShieldCheckIcon className="size-6 text-green-500" />
-						<p className="text-sm text-foreground">
+						<ShieldCheckIcon className="size-6 text-hh-orange-d" />
+						<p className="text-sm text-hh-ink">
 							{t("settings.account.security.twoFactor.enabled")}
 						</p>
 					</div>
-					<Button variant="outline" onClick={verifyPassword}>
+					<Button
+						variant="outline"
+						className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+						onClick={verifyPassword}
+					>
 						<XIcon className="mr-1.5 size-4" />
 						{t("settings.account.security.twoFactor.disable")}
 					</Button>
 				</div>
 			) : (
 				<div className="flex justify-start">
-					<Button variant="outline" onClick={verifyPassword}>
+					<Button
+						variant="outline"
+						className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+						onClick={verifyPassword}
+					>
 						<TabletSmartphoneIcon className="mr-1.5 size-4" />
 						{t("settings.account.security.twoFactor.enable")}
 					</Button>
@@ -204,7 +213,7 @@ export function TwoFactorBlock() {
 					{dialogView === "password" ? (
 						<form onSubmit={handleSubmit}>
 							<div className="grid grid-cols-1 gap-4">
-								<p className="text-sm text-foreground/60">
+								<p className="text-sm text-hh-muted">
 									{t(
 										"settings.account.security.twoFactor.dialog.password.description",
 									)}
@@ -240,22 +249,24 @@ export function TwoFactorBlock() {
 					) : (
 						<form onSubmit={handleSubmit}>
 							<div className="grid grid-cols-1 gap-4">
-								<p className="text-sm text-foreground/60">
+								<p className="text-sm text-hh-muted">
 									{t(
 										"settings.account.security.twoFactor.dialog.totpUrl.description",
 									)}
 								</p>
-								<Card className="flex flex-col items-center gap-4 p-6">
+								<Card
+									className={`flex flex-col items-center gap-4 ${HH_CARD_SOFT}`}
+								>
 									<QRCode value={totpURI} />
 
 									{totpURISecret && (
-										<p className="text-xs text-muted-foreground text-center">
+										<p className="text-center text-xs text-hh-muted">
 											{totpURISecret}
 										</p>
 									)}
 								</Card>
 
-								<hr />
+								<hr className="border-hh-line" />
 
 								<div className="grid grid-cols-1 gap-4">
 									<FormItem>

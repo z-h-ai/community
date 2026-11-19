@@ -1,5 +1,11 @@
 "use client";
 import { ProfileCompletionNotice } from "@/modules/account/profile/components/ProfileCompletionNotice";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import { HH_BTN_SM } from "@/modules/account/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Form } from "@community/ui/ui/form";
 import { useToast } from "@/hooks/use-toast";
@@ -1105,8 +1111,8 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 						onManageIdentity={handleOpenIdentityDialog}
 					/>
 
-					{/* 全局保存按钮 */}
-					<div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4 dark:border-border">
+					{/* 全局保存按钮（值表 §10.1：ghost sm + primary sm；分隔线 1px line） */}
+					<div className="flex flex-wrap justify-end gap-3 border-t border-hh-line pt-4">
 						<Button
 							type="button"
 							variant="outline"
@@ -1114,7 +1120,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 							disabled={Object.values(sectionStates).some(
 								(state) => state.isLoading,
 							)}
-							className="h-8 rounded-full border-border bg-card px-4 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							{t("profile.form.reset")}
 						</Button>
@@ -1124,7 +1130,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 							disabled={Object.values(sectionStates).some(
 								(state) => state.isLoading,
 							)}
-							className="h-8 rounded-full bg-black px-4 text-xs font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-muted"
+							className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
 						>
 							{Object.values(sectionStates).some(
 								(state) => state.isLoading,

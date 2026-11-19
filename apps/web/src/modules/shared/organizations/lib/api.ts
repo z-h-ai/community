@@ -1,5 +1,5 @@
-import type { ActiveOrganization } from "@community/lib-server/auth";
 import { authClient } from "@community/lib-client/auth/client";
+import type { ActiveOrganization } from "@community/lib-server/auth";
 import { useQuery } from "@tanstack/react-query";
 
 // Helper function to transform null to undefined for optional fields
@@ -75,6 +75,14 @@ export const useActiveOrganizationQuery = (
 				});
 
 			if (error) {
+				// 未登录访问组织上下文是常态（匿名游客），401 静默返回 null，
+				// 不抛错污染控制台；页面按「无组织上下文」降级
+				if (
+					error.status === 401 ||
+					error.statusText === "UNAUTHORIZED"
+				) {
+					return null;
+				}
 				throw new Error(
 					error.message || "Failed to fetch active organization",
 				);

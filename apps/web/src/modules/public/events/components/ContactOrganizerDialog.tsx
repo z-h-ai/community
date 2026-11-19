@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -10,10 +9,11 @@ import {
 	DialogTitle,
 } from "@community/ui/ui/dialog";
 import { Label } from "@community/ui/ui/label";
-import { Mail, Copy, Check, MessageCircle } from "lucide-react";
-import Image from "next/image";
-import { toast } from "sonner";
+import { Check, Copy, Mail, MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface ContactOrganizerDialogProps {
 	open: boolean;

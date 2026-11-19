@@ -117,6 +117,12 @@ const nextConfig: NextConfig = {
 				destination: "/orgs/:path*",
 				permanent: true,
 			},
+			// 旧登录路由兜底（历史代码里存在 /auth/signin 死链，真实路由是 /auth/login）
+			{
+				source: "/auth/signin",
+				destination: "/auth/login",
+				permanent: true,
+			},
 		];
 	},
 	typescript: {

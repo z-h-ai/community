@@ -1,5 +1,21 @@
 "use client";
 
+import { EmailComposerForm } from "@/modules/account/emails/components/EmailComposerForm";
+import type { EmailTemplateOption } from "@/modules/account/emails/components/EmailComposerForm";
+import {
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_GROUP_TITLE,
+	HH_H3,
+	HH_META,
+	HH_MUTED_TEXT,
+	HH_NOTICE_WARN,
+	HH_PAGE_SUB,
+	HH_SEC_TITLE,
+	HH_SELECT_TRIGGER,
+	HH_STAT_NUM,
+} from "@account/organizations/components/huahuo-org-settings";
+import { Button } from "@community/ui/ui/button";
 import {
 	Card,
 	CardContent,
@@ -7,7 +23,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Button } from "@community/ui/ui/button";
 import { Label } from "@community/ui/ui/label";
 import {
 	Select,
@@ -16,11 +31,9 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
-import { EmailComposerForm } from "@/modules/account/emails/components/EmailComposerForm";
-import type { EmailTemplateOption } from "@/modules/account/emails/components/EmailComposerForm";
 import { Mail, Send, Users } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 interface OrganizationMember {
 	id: string;
@@ -233,82 +246,75 @@ export function OrganizationEmailDashboard() {
 
 	if (loading) {
 		return (
-			<div className="p-6">
-				<div className="animate-pulse space-y-6">
-					<div className="h-8 bg-muted rounded w-64" />
-					<div className="h-96 bg-muted rounded" />
-				</div>
+			<div className="animate-pulse space-y-6">
+				<div className="h-8 w-64 rounded-[14px] bg-hh-fill" />
+				<div className="h-96 rounded-[24px] bg-hh-fill" />
 			</div>
 		);
 	}
 
 	return (
-		<div className="p-6 space-y-6">
-			{/* 页面标题 */}
+		<div className="space-y-4 sm:space-y-6">
+			{/* 页内区块标题（壳层 layout 持有 .h1，此处为 .sec-title 20/800） */}
 			<div>
-				<h1 className="text-3xl font-bold">邮件发送</h1>
-				<p className="text-muted-foreground mt-2">
-					向组织成员发送通知邮件
-				</p>
+				<h2 className={HH_SEC_TITLE}>邮件发送</h2>
+				<p className={HH_PAGE_SUB}>向组织成员发送通知邮件</p>
 			</div>
 
-			{/* 成员统计 */}
-			<Card>
+			{/* 成员统计（值表 §10.2 .card + §2.2 .num：大数字一律 ink，不再 blue/green 三色） */}
+			<Card className={HH_CARD}>
 				<CardHeader>
-					<CardTitle className="flex items-center">
-						<Users className="w-5 h-5 mr-2" />
+					<CardTitle className={HH_H3}>
+						<Users className="mr-2 inline h-5 w-5 align-[-3px] text-hh-muted" />
 						收件人统计
 					</CardTitle>
 				</CardHeader>
 				<CardContent>
 					<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 						<div className="text-center">
-							<div className="text-2xl font-bold text-blue-600">
+							<div className={HH_STAT_NUM}>
 								{filteredMembers.length}
 							</div>
-							<p className="text-sm text-muted-foreground">
-								符合筛选条件的成员
-							</p>
+							<p className={HH_MUTED_TEXT}>符合筛选条件的成员</p>
 						</div>
 						<div className="text-center">
-							<div className="text-2xl font-bold text-green-600">
+							<div className={HH_STAT_NUM}>
 								{filteredAdminCount}
 							</div>
-							<p className="text-sm text-muted-foreground">
-								管理员 / 拥有者
-							</p>
+							<p className={HH_MUTED_TEXT}>管理员 / 拥有者</p>
 						</div>
 						<div className="text-center">
-							<div className="text-2xl font-bold text-muted-foreground">
+							<div className={HH_STAT_NUM}>
 								{filteredMemberCount}
 							</div>
-							<p className="text-sm text-muted-foreground">
-								普通成员
-							</p>
+							<p className={HH_MUTED_TEXT}>普通成员</p>
 						</div>
 					</div>
-					<p className="mt-4 text-center text-sm text-muted-foreground">
+					<p className={`${HH_MUTED_TEXT} mt-4 text-center`}>
 						共有 {members.length} 名成员填写了邮箱地址。
 					</p>
 				</CardContent>
 			</Card>
 
-			<Card>
+			{/* 筛选条件（值表 §10.3/§10.4 token 版 `.select`，组题 .group-title） */}
+			<Card className={HH_CARD}>
 				<CardHeader>
-					<CardTitle>筛选条件</CardTitle>
-					<CardDescription>
+					<CardTitle className={HH_H3}>筛选条件</CardTitle>
+					<CardDescription className={HH_META}>
 						根据角色或成员身份筛选收件人，未选择时默认发送给所有有邮箱的成员。
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<div className="grid gap-4 md:grid-cols-2">
 						<div>
-							<Label className="mb-1 block">组织角色</Label>
+							<Label className={`mb-1 block ${HH_GROUP_TITLE}`}>
+								组织角色
+							</Label>
 							<Select
 								value={roleFilter}
 								onValueChange={setRoleFilter}
 							>
-								<SelectTrigger>
+								<SelectTrigger className={HH_SELECT_TRIGGER}>
 									<SelectValue placeholder="选择角色" />
 								</SelectTrigger>
 								<SelectContent>
@@ -324,13 +330,15 @@ export function OrganizationEmailDashboard() {
 							</Select>
 						</div>
 						<div>
-							<Label className="mb-1 block">成员身份</Label>
+							<Label className={`mb-1 block ${HH_GROUP_TITLE}`}>
+								成员身份
+							</Label>
 							<Select
 								value={membershipFilter}
 								onValueChange={setMembershipFilter}
 								disabled={membershipOptions.length === 0}
 							>
-								<SelectTrigger>
+								<SelectTrigger className={HH_SELECT_TRIGGER}>
 									<SelectValue
 										placeholder={
 											membershipOptions.length === 0
@@ -355,10 +363,13 @@ export function OrganizationEmailDashboard() {
 				</CardContent>
 			</Card>
 
+			{/* 撰写表单：组件本体在白名单外不改，经 className prop 注入 .card 皮肤；
+			    extraHeader 的 yellow 警示条 → 值表 §11.4 唯一警告色对 #FFF4D6/#8A6400 */}
 			<EmailComposerForm
+				className={HH_CARD}
 				title="发送邮件"
 				description="选择模板并编辑内容，系统会自动跳过无法发送的邮箱"
-				icon={<Mail className="w-5 h-5" />}
+				icon={<Mail className="h-5 w-5" />}
 				templates={emailTemplates}
 				selectedTemplate={emailType}
 				onTemplateSelect={handleTemplateSelect}
@@ -369,13 +380,14 @@ export function OrganizationEmailDashboard() {
 				disabled={members.length === 0 || !emailType}
 				extraHeader={
 					members.length === 0 ? (
-						<div className="rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+						<div className={HH_NOTICE_WARN}>
 							组织中没有填写邮箱地址的成员，暂时无法发送邮件。
 						</div>
 					) : null
 				}
 			/>
 
+			{/* 发送动作（写动作链路零改动：仅视觉迁移为 .btn-primary） */}
 			<div className="mt-4">
 				<Button
 					onClick={sendEmail}
@@ -386,9 +398,9 @@ export function OrganizationEmailDashboard() {
 						!content.trim() ||
 						filteredMembers.length === 0
 					}
-					className="w-full"
+					className={`${HH_BTN_PRIMARY} w-full`}
 				>
-					<Send className="w-4 h-4 mr-2" />
+					<Send className="mr-2 h-4 w-4" />
 					{sending
 						? "发送中..."
 						: `发送给 ${filteredMembers.length} 位成员`}

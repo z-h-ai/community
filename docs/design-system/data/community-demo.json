@@ -1,0 +1,274 @@
+{
+	"scene": "full",
+	"clock": "2026-11-17T12:00:00+08:00",
+	"users": [
+		{
+			"id": "user-1",
+			"username": "lin",
+			"name": "林川"
+		},
+		{
+			"id": "user-2",
+			"username": "he",
+			"name": "何雨"
+		},
+		{
+			"id": "user-3",
+			"username": "qiu",
+			"name": "秋实"
+		},
+		{
+			"id": "user-4",
+			"username": "lu",
+			"name": "陆青"
+		},
+		{
+			"id": "user-5",
+			"username": "zhou",
+			"name": "周原"
+		},
+		{
+			"id": "user-6",
+			"username": "mo",
+			"name": "莫文"
+		}
+	],
+	"organizations": [
+		{
+			"id": "org-1",
+			"slug": "makers",
+			"name": "城市共创社"
+		}
+	],
+	"events": [
+		{
+			"id": "ev-lab",
+			"title": "城市开源共创日",
+			"organizationId": "org-1",
+			"type": "HACKATHON",
+			"submissionsEnabled": true,
+			"showVotesOnGallery": true,
+			"votingOpen": false,
+			"startTime": "2026-11-16T09:00:00+08:00",
+			"endTime": "2026-11-18T18:00:00+08:00"
+		},
+		{
+			"id": "ev-next",
+			"title": "街区数据工作坊",
+			"organizationId": "org-1",
+			"type": "HACKATHON",
+			"submissionsEnabled": true,
+			"showVotesOnGallery": true,
+			"votingOpen": false,
+			"startTime": "2026-12-06T09:00:00+08:00",
+			"endTime": "2026-12-06T18:00:00+08:00"
+		},
+		{
+			"id": "ev-past",
+			"title": "邻里观察分享会",
+			"organizationId": "org-1",
+			"type": "HACKATHON",
+			"submissionsEnabled": true,
+			"showVotesOnGallery": true,
+			"votingOpen": false,
+			"startTime": "2026-10-10T09:00:00+08:00",
+			"endTime": "2026-10-10T18:00:00+08:00"
+		}
+	],
+	"projects": [
+		{
+			"id": "proj-map",
+			"title": "无障碍地图",
+			"ownerId": "user-1",
+			"memberIds": ["user-1", "user-2"]
+		},
+		{
+			"id": "proj-swap",
+			"title": "旧物交换站",
+			"ownerId": "user-2",
+			"memberIds": ["user-2", "user-3"]
+		},
+		{
+			"id": "proj-voices",
+			"title": "社区口述史",
+			"ownerId": "user-3",
+			"memberIds": ["user-3", "user-4"]
+		},
+		{
+			"id": "proj-river",
+			"title": "河岸观察手册",
+			"ownerId": "user-4",
+			"memberIds": ["user-4", "user-5"]
+		},
+		{
+			"id": "proj-caption",
+			"title": "活动字幕助手",
+			"ownerId": "user-5",
+			"memberIds": ["user-5", "user-6"]
+		},
+		{
+			"id": "proj-shifts",
+			"title": "志愿者排班台",
+			"ownerId": "user-6",
+			"memberIds": ["user-6", "user-1"]
+		},
+		{
+			"id": "proj-library",
+			"title": "共享书架",
+			"ownerId": "user-1",
+			"memberIds": ["user-1"]
+		}
+	],
+	"submissions": [
+		{
+			"id": "sub-map",
+			"title": "无障碍地图",
+			"eventId": "ev-lab",
+			"projectId": "proj-map",
+			"userId": "user-1",
+			"status": "APPROVED",
+			"submissionType": "HACKATHON_PROJECT",
+			"description": "标记坡道、电梯与无台阶入口，供街坊复核。",
+			"projectSnapshot": {
+				"title": "无障碍地图"
+			},
+			"demoScore": 18
+		},
+		{
+			"id": "sub-swap",
+			"title": "旧物交换站",
+			"eventId": "ev-lab",
+			"projectId": "proj-swap",
+			"userId": "user-2",
+			"status": "APPROVED",
+			"submissionType": "HACKATHON_PROJECT",
+			"description": "按街区交换闲置物品。",
+			"projectSnapshot": {
+				"title": "旧物交换站"
+			},
+			"demoScore": 15
+		},
+		{
+			"id": "sub-voices",
+			"title": "社区口述史",
+			"eventId": "ev-lab",
+			"projectId": "proj-voices",
+			"userId": "user-3",
+			"status": "APPROVED",
+			"submissionType": "HACKATHON_PROJECT",
+			"description": "把采访编成可检索的故事。",
+			"projectSnapshot": {
+				"title": "社区口述史"
+			},
+			"demoScore": 12
+		},
+		{
+			"id": "sub-river",
+			"title": "河岸观察手册",
+			"eventId": "ev-lab",
+			"projectId": "proj-river",
+			"userId": "user-4",
+			"status": "APPROVED",
+			"submissionType": "HACKATHON_PROJECT",
+			"description": "记录河岸物种与观测点。",
+			"projectSnapshot": {
+				"title": "河岸观察手册"
+			},
+			"demoScore": 10
+		},
+		{
+			"id": "sub-caption",
+			"title": "活动字幕助手",
+			"eventId": "ev-lab",
+			"projectId": "proj-caption",
+			"userId": "user-5",
+			"status": "APPROVED",
+			"submissionType": "HACKATHON_PROJECT",
+			"description": "为现场分享生成字幕。",
+			"projectSnapshot": {
+				"title": "活动字幕助手"
+			},
+			"demoScore": 7
+		},
+		{
+			"id": "sub-shifts",
+			"title": "志愿者排班台",
+			"eventId": "ev-lab",
+			"projectId": "proj-shifts",
+			"userId": "user-6",
+			"status": "APPROVED",
+			"submissionType": "HACKATHON_PROJECT",
+			"description": "在一个日历里协调志愿服务。",
+			"projectSnapshot": {
+				"title": "志愿者排班台"
+			},
+			"demoScore": 5
+		}
+	],
+	"memberships": [
+		{
+			"organizationId": "org-1",
+			"userId": "user-1"
+		},
+		{
+			"organizationId": "org-1",
+			"userId": "user-2"
+		},
+		{
+			"organizationId": "org-1",
+			"userId": "user-3"
+		},
+		{
+			"organizationId": "org-1",
+			"userId": "user-4"
+		},
+		{
+			"organizationId": "org-1",
+			"userId": "user-5"
+		},
+		{
+			"organizationId": "org-1",
+			"userId": "user-6"
+		}
+	],
+	"registrations": [
+		{
+			"eventId": "ev-lab",
+			"userId": "user-1"
+		},
+		{
+			"eventId": "ev-lab",
+			"userId": "user-2"
+		},
+		{
+			"eventId": "ev-lab",
+			"userId": "user-3"
+		},
+		{
+			"eventId": "ev-lab",
+			"userId": "user-4"
+		},
+		{
+			"eventId": "ev-lab",
+			"userId": "user-5"
+		},
+		{
+			"eventId": "ev-lab",
+			"userId": "user-6"
+		}
+	],
+	"posts": [
+		{
+			"id": "post-lab",
+			"title": "我们怎样标注街口的坡道",
+			"authorId": "user-1"
+		}
+	],
+	"tasks": [
+		{
+			"id": "task-field",
+			"title": "复核三条无障碍路线",
+			"assigneeId": "user-2"
+		}
+	]
+}

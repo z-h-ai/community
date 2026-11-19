@@ -1,13 +1,16 @@
-import {
-	CATEGORY_COLORS,
-	getMilestoneCategory,
-	getMilestoneLabel,
-} from "@community/config/milestones";
+import { getMilestoneLabel } from "@community/config/milestones";
+import { cn } from "@community/lib-shared/utils";
+import { HH_SEC_TITLE, HH_TAG_MUTED } from "../../components/huahuo-projects";
 
 interface ProjectMilestonesProps {
 	milestones: string[];
 }
 
+/**
+ * P102 里程碑区块：§2.2 `.sec-title` 区块头 + §10.5 `.tag` 默认（fill 底
+ * muted 字）。里程碑彩色分类（CATEGORY_COLORS 旧彩虹含红）不进花火——只保留
+ * `getMilestoneLabel` 文案（数据零改动），视觉统一走标签语言。
+ */
 export function ProjectMilestones({ milestones }: ProjectMilestonesProps) {
 	if (!milestones || milestones.length === 0) {
 		return null;
@@ -16,29 +19,16 @@ export function ProjectMilestones({ milestones }: ProjectMilestonesProps) {
 	return (
 		<div>
 			{/* Section Divider */}
-			<div className="flex items-center gap-3 mb-4">
-				<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-gray-400">
-					里程碑
-				</h3>
-				<div className="h-px bg-gray-100 flex-1" />
+			<div className="mb-4 flex items-center gap-3">
+				<h3 className={cn(HH_SEC_TITLE, "text-[17px]")}>里程碑</h3>
+				<div className="h-px flex-1 bg-hh-line" />
 			</div>
 			<div className="flex flex-wrap gap-2">
-				{milestones.map((milestone, index) => {
-					const category = getMilestoneCategory(milestone);
-					const categoryColor =
-						CATEGORY_COLORS[
-							category as keyof typeof CATEGORY_COLORS
-						] || CATEGORY_COLORS.自定义;
-
-					return (
-						<span
-							key={index}
-							className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${categoryColor}`}
-						>
-							{getMilestoneLabel(milestone)}
-						</span>
-					);
-				})}
+				{milestones.map((milestone, index) => (
+					<span key={index} className={HH_TAG_MUTED}>
+						{getMilestoneLabel(milestone)}
+					</span>
+				))}
 			</div>
 		</div>
 	);

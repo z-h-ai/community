@@ -1,12 +1,19 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { FileUp, X, Loader2, FileText } from "lucide-react";
-import { toast } from "sonner";
 import { config } from "@community/config";
 import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import { Input } from "@community/ui/ui/input";
+import { FileText, FileUp, Loader2, X } from "lucide-react";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
+
+import { HH_CARD_SOFT } from "@/modules/account/events/components/huahuo-events";
+import {
+	HH_BTN_GHOST_SM,
+	HH_BTN_ICON_SM,
+} from "@/modules/public/events/submissions/hh-style";
 
 interface FileUploaderProps {
 	eventId: string;
@@ -99,10 +106,15 @@ export function FileUploader({
 
 	if (value) {
 		return (
-			<div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/30">
-				<FileText className="h-5 w-5 text-muted-foreground" />
+			<div
+				className={cn(
+					HH_CARD_SOFT,
+					"flex items-center gap-2 rounded-[16px] px-3 py-2.5",
+				)}
+			>
+				<FileText className="size-5 shrink-0 text-hh-muted" />
 				<span
-					className="flex-1 text-sm truncate"
+					className="flex-1 truncate text-[13px] text-hh-ink"
 					title={fileName || "已上传文件"}
 				>
 					{fileName
@@ -113,10 +125,10 @@ export function FileUploader({
 					type="button"
 					variant="ghost"
 					size="icon"
-					className="h-6 w-6"
+					className={HH_BTN_ICON_SM}
 					onClick={handleRemove}
 				>
-					<X className="h-4 w-4" />
+					<X className="size-4" />
 				</Button>
 			</div>
 		);
@@ -134,19 +146,21 @@ export function FileUploader({
 			<label htmlFor={`file-upload-${eventId}`}>
 				<Button
 					type="button"
-					variant="outline"
+					variant="ghost"
+					size="sm"
 					disabled={isUploading}
+					className={HH_BTN_GHOST_SM}
 					asChild
 				>
 					<span className="cursor-pointer">
 						{isUploading ? (
 							<>
-								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								<Loader2 className="mr-2 size-4 animate-spin" />
 								上传中...
 							</>
 						) : (
 							<>
-								<FileUp className="mr-2 h-4 w-4" />
+								<FileUp className="mr-2 size-4" />
 								{placeholder || "上传文件"}
 							</>
 						)}

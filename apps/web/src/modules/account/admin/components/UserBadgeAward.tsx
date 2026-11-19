@@ -1,5 +1,14 @@
 "use client";
 
+/**
+ * P028 授予勋章弹窗花火迁移（IMPL-R1-15）。
+ * 视觉层：HH 对话框语言 + 稀有度标签四族（HH_RARITY_TAG，零彩虹）+ 选中态 =
+ * 橙描边 + 橙浅底（单选语义，非分段选中，故用主色而非 ink）。
+ * 写动作红线：「确认颁发」零点击；弹窗开→取消可取证。逻辑/数据流零变化。
+ */
+
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -7,12 +16,21 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
 import { Textarea } from "@community/ui/ui/textarea";
-import { Award, Trophy, Star, Crown } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Award, Crown, Star, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import {
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_TITLE,
+	HH_FIELD,
+	HH_MUTED_TEXT,
+	HH_RARITY_TAG,
+	HH_TAG_MUTED,
+	HH_TEXTAREA,
+} from "./huahuo-admin-people";
 
 interface BadgeData {
 	id: string;
@@ -28,6 +46,22 @@ interface UserBadgeAwardProps {
 	userName: string;
 	trigger?: React.ReactNode;
 }
+
+const RARITY_ICON: Record<string, typeof Trophy> = {
+	COMMON: Trophy,
+	UNCOMMON: Star,
+	RARE: Award,
+	EPIC: Crown,
+	LEGENDARY: Crown,
+};
+
+const RARITY_LABEL: Record<string, string> = {
+	COMMON: "普通",
+	UNCOMMON: "不凡",
+	RARE: "稀有",
+	EPIC: "史诗",
+	LEGENDARY: "传说",
+};
 
 export function UserBadgeAward({
 	userId,
@@ -119,37 +153,11 @@ export function UserBadgeAward({
 	};
 
 	const getRarityInfo = (rarity: string) => {
-		const rarityMap: Record<
-			string,
-			{ label: string; className: string; icon: any }
-		> = {
-			COMMON: {
-				label: "普通",
-				className: "bg-gray-500 text-white",
-				icon: Trophy,
-			},
-			UNCOMMON: {
-				label: "不凡",
-				className: "bg-green-500 text-white",
-				icon: Star,
-			},
-			RARE: {
-				label: "稀有",
-				className: "bg-blue-500 text-white",
-				icon: Award,
-			},
-			EPIC: {
-				label: "史诗",
-				className: "bg-purple-500 text-white",
-				icon: Crown,
-			},
-			LEGENDARY: {
-				label: "传说",
-				className: "bg-yellow-500 text-white",
-				icon: Crown,
-			},
+		return {
+			label: RARITY_LABEL[rarity] || RARITY_LABEL.COMMON,
+			className: HH_RARITY_TAG[rarity] || HH_RARITY_TAG.COMMON,
+			icon: RARITY_ICON[rarity] || Trophy,
 		};
-		return rarityMap[rarity] || rarityMap.COMMON;
 	};
 
 	// 获取用户已拥有的勋章ID列表
@@ -159,22 +167,24 @@ export function UserBadgeAward({
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger asChild>
 				{trigger || (
-					<Button size="sm">
-						<Award className="w-4 h-4 mr-1" />
+					<Button size="sm" className={HH_DIALOG_ACTION}>
+						<Award className="mr-1 h-4 w-4" />
 						颁发勋章
 					</Button>
 				)}
 			</DialogTrigger>
-			<DialogContent className="max-w-2xl">
+			<DialogContent className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}>
 				<DialogHeader>
-					<DialogTitle>为 {userName} 颁发勋章</DialogTitle>
+					<DialogTitle className={HH_DIALOG_TITLE}>
+						为 {userName} 颁发勋章
+					</DialogTitle>
 				</DialogHeader>
 
 				<div className="space-y-6">
 					{/* 用户已拥有的勋章 */}
 					{userBadges.length > 0 && (
 						<div>
-							<h4 className="font-medium mb-3">已拥有的勋章</h4>
+							<h4 className={`mb-3 ${HH_FIELD}`}>已拥有的勋章</h4>
 							<div className="flex flex-wrap gap-2">
 								{userBadges.map((userBadge) => {
 									const badge = userBadge.badge;
@@ -183,13 +193,13 @@ export function UserBadgeAward({
 									);
 									const Icon = rarityInfo.icon;
 									return (
-										<Badge
+										<span
 											key={userBadge.id}
 											className={rarityInfo.className}
 										>
-											<Icon className="w-3 h-3 mr-1" />
+											<Icon className="h-3 w-3" />
 											{badge.name}
-										</Badge>
+										</span>
 									);
 								})}
 							</div>
@@ -198,8 +208,8 @@ export function UserBadgeAward({
 
 					{/* 选择勋章 */}
 					<div>
-						<h4 className="font-medium mb-3">选择要颁发的勋章</h4>
-						<div className="grid grid-cols-1 gap-3 max-h-64 overflow-y-auto">
+						<h4 className={`mb-3 ${HH_FIELD}`}>选择要颁发的勋章</h4>
+						<div className="grid max-h-64 grid-cols-1 gap-3 overflow-y-auto">
 							{badges.map((badge) => {
 								const rarityInfo = getRarityInfo(badge.rarity);
 								const Icon = rarityInfo.icon;
@@ -210,11 +220,14 @@ export function UserBadgeAward({
 								return (
 									<div
 										key={badge.id}
-										className={`p-3 border rounded-lg cursor-pointer transition-colors ${
+										className={cn(
+											"cursor-pointer rounded-[14px] border p-3 transition-colors ease-hh",
 											selectedBadgeId === badge.id
-												? "border-primary bg-primary/5"
-												: "border-border hover:border-border"
-										} ${isAwarded ? "opacity-50 cursor-not-allowed" : ""}`}
+												? "border-hh-orange bg-hh-orange-soft"
+												: "border-hh-line bg-hh-surface hover:bg-hh-fill",
+											isAwarded &&
+												"cursor-not-allowed opacity-50",
+										)}
 										onClick={() => {
 											if (!isAwarded) {
 												setSelectedBadgeId(badge.id);
@@ -223,36 +236,42 @@ export function UserBadgeAward({
 									>
 										<div className="flex items-center justify-between">
 											<div className="flex items-center space-x-3">
-												<div className="flex-shrink-0">
-													<Icon className="w-6 h-6 text-muted-foreground" />
+												<div className="shrink-0">
+													<Icon className="h-6 w-6 text-hh-orange-d" />
 												</div>
 												<div>
 													<div className="flex items-center space-x-2">
-														<h5 className="font-medium">
+														<h5 className="text-sm font-semibold text-hh-ink">
 															{badge.name}
 														</h5>
-														<Badge
+														<span
 															className={
 																rarityInfo.className
 															}
 														>
 															{rarityInfo.label}
-														</Badge>
+														</span>
 														{isAwarded && (
-															<Badge variant="secondary">
+															<span
+																className={
+																	HH_TAG_MUTED
+																}
+															>
 																已拥有
-															</Badge>
+															</span>
 														)}
 													</div>
-													<p className="text-sm text-muted-foreground mt-1">
+													<p
+														className={`mt-1 ${HH_MUTED_TEXT}`}
+													>
 														{badge.description}
 													</p>
 												</div>
 											</div>
 											{selectedBadgeId === badge.id &&
 												!isAwarded && (
-													<div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-														<div className="w-2 h-2 rounded-full bg-white" />
+													<div className="flex h-4 w-4 items-center justify-center rounded-full bg-hh-orange">
+														<div className="h-2 w-2 rounded-full bg-hh-white" />
 													</div>
 												)}
 										</div>
@@ -264,10 +283,11 @@ export function UserBadgeAward({
 
 					{/* 颁发原因 */}
 					<div>
-						<label className="block text-sm font-medium mb-2">
+						<label className={`mb-2 block ${HH_FIELD}`}>
 							颁发原因 (可选)
 						</label>
 						<Textarea
+							className={HH_TEXTAREA}
 							value={reason}
 							onChange={(e) => setReason(e.target.value)}
 							placeholder="例如：在技术分享活动中表现突出"
@@ -275,9 +295,10 @@ export function UserBadgeAward({
 						/>
 					</div>
 
-					{/* 操作按钮 */}
+					{/* 操作按钮（确认颁发 = 写动作，零点击） */}
 					<div className="flex justify-end space-x-2">
 						<Button
+							className={HH_DIALOG_CANCEL}
 							variant="outline"
 							onClick={() => {
 								setIsOpen(false);
@@ -288,6 +309,7 @@ export function UserBadgeAward({
 							取消
 						</Button>
 						<Button
+							className={HH_DIALOG_ACTION}
 							onClick={handleAward}
 							disabled={loading || !selectedBadgeId}
 						>

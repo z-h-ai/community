@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@community/ui/ui/button";
+import { cn } from "@community/lib-shared/utils";
 import {
 	Dialog,
 	DialogContent,
@@ -9,7 +8,6 @@ import {
 	DialogTitle,
 } from "@community/ui/ui/dialog";
 import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Select,
 	SelectContent,
@@ -17,9 +15,20 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
+import { Textarea } from "@community/ui/ui/textarea";
 import type { PostChannel } from "@prisma/client";
+import { useState } from "react";
 import { useCreatePost } from "../hooks/use-posts";
 import { POST_CHANNELS, type PostChannelKey } from "../lib/post-channels";
+import {
+	HH_BTN_GHOST,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_TITLE,
+	HH_INPUT,
+	HH_SELECT_TRIGGER,
+	HH_TEXTAREA,
+} from "./huahuo-posts";
 
 interface PostCreateFormProps {
 	open: boolean;
@@ -49,9 +58,12 @@ export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-lg">
+			{/* 值表 §10.6 `.box`：surface/圆角 24/padding 30/--shadow-lg（HH_DIALOG_CONTENT 作用域覆盖，原 bg-background 玻璃盒退出） */}
+			<DialogContent className={cn(HH_DIALOG_CONTENT, "sm:max-w-lg")}>
 				<DialogHeader>
-					<DialogTitle>发布帖子</DialogTitle>
+					<DialogTitle className={HH_DIALOG_TITLE}>
+						发布帖子
+					</DialogTitle>
 				</DialogHeader>
 
 				<div className="space-y-4">
@@ -59,7 +71,8 @@ export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
 						value={channel}
 						onValueChange={(v) => setChannel(v as PostChannel)}
 					>
-						<SelectTrigger>
+						{/* 值表 §10.3 `.select` token 档：44px/圆角 14/带边/底 bg */}
+						<SelectTrigger className={HH_SELECT_TRIGGER}>
 							<SelectValue placeholder="选择频道" />
 						</SelectTrigger>
 						<SelectContent>
@@ -87,6 +100,7 @@ export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
 						value={title}
 						onChange={(e) => setTitle(e.target.value)}
 						maxLength={200}
+						className={HH_INPUT}
 					/>
 
 					<Textarea
@@ -95,21 +109,25 @@ export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
 						onChange={(e) => setContent(e.target.value)}
 						rows={6}
 						maxLength={10000}
+						className={HH_TEXTAREA}
 					/>
 
 					<div className="flex justify-end gap-2">
-						<Button
-							variant="outline"
+						<button
+							type="button"
 							onClick={() => onOpenChange(false)}
+							className={HH_BTN_GHOST}
 						>
 							取消
-						</Button>
-						<Button
+						</button>
+						<button
+							type="button"
 							onClick={handleSubmit}
 							disabled={!content.trim() || createPost.isPending}
+							className={HH_DIALOG_ACTION}
 						>
 							{createPost.isPending ? "发布中..." : "发布"}
-						</Button>
+						</button>
 					</div>
 				</div>
 			</DialogContent>

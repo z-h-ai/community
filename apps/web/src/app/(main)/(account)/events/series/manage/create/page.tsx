@@ -1,17 +1,37 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD_DASHED,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+} from "@/modules/account/events/components/huahuo-events";
 import {
 	EventSeriesForm,
 	type EventSeriesSubmitPayload,
 } from "@/modules/account/events/series/components/EventSeriesForm";
+import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
-import { Card, CardContent } from "@community/ui/ui/card";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
+/**
+ * P038 创建系列（花火形态）· 工单 IMPL-R1-05
+ *
+ * 视觉真值：值表 + B06 已签收管理页语言（P036 同构）：
+ * - 壳：HH_CANVAS + MobilePageHeader + HH_PAGE_SHELL；页头 `.h1` +
+ *   14px muted 副文；桌面返回链接 `.crumb`/ghost sm 语言。
+ * - 表单本体走 EventSeriesForm（本批私有，HH 字段语言 + useFormField 接线）。
+ * - 加载态（§10.2 .card.dashed）。
+ * - 取数（useUserOrganizations）与提交 POST /api/event-series 零改动。
+ */
 export default function CreateEventSeriesPage() {
 	const router = useRouter();
 	const { organizations, isLoading } = useUserOrganizations();
@@ -55,36 +75,38 @@ export default function CreateEventSeriesPage() {
 	};
 
 	return (
-		<>
+		<div className={HH_CANVAS}>
 			<MobilePageHeader
 				title="创建系列"
 				onBack={() => router.push("/events/series/manage")}
 			/>
-			<div className="mx-auto max-w-7xl px-4 py-5 lg:px-8 lg:py-6">
-				<div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-					<div>
-						<h1 className="font-brand text-2xl font-bold tracking-tight md:text-3xl">
-							创建系列活动
-						</h1>
-						<p className="mt-1 text-sm text-muted-foreground">
+			<div className={HH_PAGE_SHELL}>
+				<div className="mx-auto max-w-4xl">
+					<div className="mb-8">
+						<div className="mb-2 hidden lg:flex">
+							<Button
+								variant="ghost"
+								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+								asChild
+							>
+								<Link href="/events/series/manage">
+									返回系列管理
+								</Link>
+							</Button>
+						</div>
+						<h1 className={HH_PAGE_TITLE}>创建系列活动</h1>
+						<p className={HH_PAGE_SUB}>
 							设置系列标题、介绍与归属，后续可绑定多个活动场次。
 						</p>
 					</div>
-					<Link
-						href="/events/series/manage"
-						className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-					>
-						返回系列管理
-					</Link>
-				</div>
-				{isLoading ? (
-					<Card className="max-w-5xl rounded-lg border border-border shadow-subtle">
-						<CardContent className="py-10 text-center text-sm text-muted-foreground">
-							正在加载组织信息...
-						</CardContent>
-					</Card>
-				) : (
-					<div className="max-w-5xl">
+					{isLoading ? (
+						<div className={HH_CARD_DASHED}>
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
+								正在加载组织信息...
+							</p>
+						</div>
+					) : (
 						<EventSeriesForm
 							mode="create"
 							organizations={organizationOptions}
@@ -94,9 +116,9 @@ export default function CreateEventSeriesPage() {
 								router.push("/events/series/manage")
 							}
 						/>
-					</div>
-				)}
+					)}
+				</div>
 			</div>
-		</>
+		</div>
 	);
 }

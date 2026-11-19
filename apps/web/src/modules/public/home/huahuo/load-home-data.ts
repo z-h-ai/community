@@ -1,0 +1,512 @@
+import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
+import { createDemoReader } from "@/server/demo";
+import { db } from "@community/lib-server/database/prisma";
+import { getEvents } from "@community/lib-server/database/prisma/queries/events";
+
+/**
+ * P070 首页数据面 · 工单 IMPL-R1-01 任务 2（A 合同 A-01 近期活动 / A-02 作品墙）
+ *
+ * 数据接线（demo 开/关两态共用同一视图模型，渲染组件不感知数据来源）：
+ * - DEMO_JSON 开启：`createDemoReader()`（只读消费 server/demo 公共 API）——
+ *   近期活动 `listEvents({status:"active"})`、往期 `listEvents({status:"completed"})`、
+ *   社区指标 `getStats()`、作品墙 `listSubmissions(eventId)`（默认 sort=voteCount
+ *   desc，与真实画廊接口同语义）取前五。
+ * - DEMO_JSON 关闭：走真实读取路径——活动列表复用 lib-server `getEvents`
+ *   （GET /api/events 同一查询）；作品墙镜像 `GET /api/events/:eventId/submissions`
+ *   的公开可见三重门（status ∈ {SUBMITTED,UNDER_REVIEW,APPROVED,AWARDED} ∧
+ *   project.communityUseAuth ∧ 提交人有有效报名），票数口径与 `serializeSubmission`
+ *   的 getVoteStats 一致（project._count.votes + manualVoteAdjustment）。
+ * - 真实路径失败（库不可达等）返回 `available:false`，页面呈现首个业务引导而非把
+ *   异常抛进错误边界（QA-01 基线中 `/` 真实态为 200，不得回归）。
+ *
+ * 几何契约（qa/oracle.json + browse.spec.cjs geometry）：作品墙按票数降序取前五，
+ * 顺序即 oracle `wall` 数组；testid 与 1.3:1:1 / 两列几何在渲染端落实。
+ */
+
+export interface HomeEventItem {
+	/** 实体 ID（demo 用 ev-lab 等演示 ID，真实用 event.id，同一渲染路径兼容） */
+	id: string;
+	/** 详情路由 `/events/{shortId || id}` */
+	href: string;
+	title: string;
+	/** 已格式化的开始时间（formatEventDateShort 口径） */
+	startLabel: string;
+	venue: string | null;
+	coverImage: string | null;
+	hostName: string | null;
+	/** 活动类型标签（MEETUP/HACKATHON） */
+	typeLabel: string;
+	isEnded: boolean;
+}
+
+export interface HomeWorkItem {
+	/** 投稿 ID（demo sub-map 等 / 真实 submission.id） */
+	id: string;
+	/** 详情路由 `/events/{eventId}/submissions/{submissionId}`（A-02） */
+	href: string;
+	title: string;
+	tagline: string | null;
+	coverImage: string | null;
+	/** 票数（场景隐藏票数时为 null，UI 不渲染票数件） */
+	voteCount: number | null;
+	/** 票数名次（1 起；隐藏票数时为 null） */
+	rank: number | null;
+	authorName: string | null;
+}
+
+export interface HomeStats {
+	members: number;
+	projects: number;
+	events: number;
+}
+
+export interface HomeWall {
+	eventId: string;
+	eventTitle: string;
+	eventHref: string;
+	items: HomeWorkItem[];
+	showVotes: boolean;
+}
+
+export interface HomeFeaturedSubmission {
+	id: string;
+	href: string;
+	title: string;
+	eventTitle: string;
+	coverImage: string | null;
+}
+
+export interface HomeIdentitySample {
+	name: string;
+	image: string | null;
+}
+
+export interface HomeOrganizationSample {
+	id: string;
+	name: string;
+	slug: string;
+}
+
+export interface HomeData {
+	/** demo=DEMO_JSON 开启；real=真实读取路径 */
+	mode: "demo" | "real";
+	/** false = 数据不可用，页面走业务引导壳 */
+	available: boolean;
+	/** 演示场景名（full/empty/…；仅 demo 存在） */
+	sceneName: string | null;
+	stats: HomeStats | null;
+	recentEvents: HomeEventItem[];
+	pastEvents: HomeEventItem[];
+	wall: HomeWall | null;
+	featuredSubmission: HomeFeaturedSubmission | null;
+	members: HomeIdentitySample[];
+	organizations: HomeOrganizationSample[];
+}
+
+const RECENT_EVENT_LIMIT = 3;
+const PAST_EVENT_LIMIT = 2;
+const WALL_SIZE = 5;
+const WALL_EVENT_CANDIDATES = 10;
+
+function eventHref(id: string, shortId?: string | null): string {
+	return `/events/${shortId || id}`;
+}
+
+function submissionHref(eventId: string, submissionId: string): string {
+	return `/events/${eventId}/submissions/${submissionId}`;
+}
+
+/* ------------------------------------------------------------------ *
+ * Demo 分支（DEMO_JSON 开启；只读消费 server/demo）
+ * ------------------------------------------------------------------ */
+
+function loadFromDemo(
+	language: "zh" | "en",
+	formatDate: (value: string) => string,
+	typeLabel: (value: string) => string,
+): HomeData {
+	const reader = createDemoReader();
+	if (!reader) {
+		throw new Error("demo mode is off");
+	}
+
+	const onlineLabel = language === "zh" ? "线上活动" : "Online";
+	const scene = reader.context.scene;
+	const active = reader.listEvents({ status: "active" }).events;
+	const completed = reader.listEvents({ status: "completed" }).events;
+
+	const toEventItem = (
+		summary: ReturnType<typeof reader.listEvents>["events"][number],
+	): HomeEventItem => {
+		// 详情投影补齐地点/主办方（列表投影不含这两个字段）
+		const detail = reader.getEvent(summary.id);
+		return {
+			id: summary.id,
+			href: eventHref(summary.id, summary.shortId),
+			title: summary.title,
+			startLabel: formatDate(summary.startTime),
+			venue: detail.isOnline ? onlineLabel : (detail.location ?? null),
+			coverImage: summary.coverImage,
+			hostName: detail.organization?.name ?? null,
+			typeLabel: typeLabel(summary.type),
+			isEnded: summary.isEnded,
+		};
+	};
+
+	const recentEvents = active.slice(0, RECENT_EVENT_LIMIT).map(toEventItem);
+	const pastEvents = completed.slice(0, PAST_EVENT_LIMIT).map(toEventItem);
+
+	// 作品墙载体：第一场开放投稿且有公开投稿的未结束活动（oracle: ev-lab）
+	let wall: HomeWall | null = null;
+	let featuredSubmission: HomeFeaturedSubmission | null = null;
+	const wallEvent = active.find(
+		(event) => event.submissionsEnabled && event.submissionCount > 0,
+	);
+
+	if (wallEvent) {
+		const list = reader.listSubmissions(wallEvent.id);
+		const items: HomeWorkItem[] = list.submissions
+			.slice(0, WALL_SIZE)
+			.map((submission) => ({
+				id: submission.id,
+				href: submissionHref(
+					wallEvent.shortId || submission.eventId,
+					submission.id,
+				),
+				title: submission.name,
+				tagline: submission.tagline,
+				coverImage: submission.coverImage,
+				voteCount:
+					typeof submission.voteCount === "number"
+						? submission.voteCount
+						: null,
+				rank:
+					typeof submission.rank === "number"
+						? submission.rank
+						: null,
+				authorName: submission.teamLeader?.name ?? null,
+			}));
+
+		wall = {
+			eventId: wallEvent.id,
+			eventTitle: wallEvent.title,
+			eventHref: eventHref(wallEvent.id, wallEvent.shortId),
+			items,
+			showVotes: list.canShowVotes,
+		};
+
+		const first = list.submissions[0];
+		if (first) {
+			featuredSubmission = {
+				id: first.id,
+				href: submissionHref(
+					wallEvent.shortId || first.eventId,
+					first.id,
+				),
+				title: first.name,
+				eventTitle: wallEvent.title,
+				coverImage: first.coverImage,
+			};
+		}
+	}
+
+	const stats = reader.getStats();
+	const organizations = scene.organizations
+		.filter((organization) => organization.isPublic !== false)
+		.slice(0, 3)
+		.map((organization) => ({
+			id: organization.id,
+			name: organization.name,
+			slug: organization.slug,
+		}));
+
+	return {
+		mode: "demo",
+		available: true,
+		sceneName: reader.sceneName,
+		stats: {
+			members: stats.totalMembers,
+			projects: stats.totalProjects,
+			events: stats.totalEvents,
+		},
+		recentEvents,
+		pastEvents,
+		wall,
+		featuredSubmission,
+		members: scene.users.slice(0, 8).map((user) => ({
+			name: user.name,
+			image: user.image ?? null,
+		})),
+		organizations,
+	};
+}
+
+/* ------------------------------------------------------------------ *
+ * 真实分支（DEMO_JSON 关闭；与 /api/events、/api/events/:id/submissions 同口径）
+ * ------------------------------------------------------------------ */
+
+interface RealWallEvent {
+	id: string;
+	shortId: string | null;
+	title: string;
+	type: string;
+	showVotesOnGallery: boolean | null;
+}
+
+async function loadRealWall(): Promise<{
+	event: RealWallEvent | null;
+	items: HomeWorkItem[];
+}> {
+	const now = new Date();
+	const candidates = await db.event.findMany({
+		where: { status: "PUBLISHED", endTime: { gte: now } },
+		orderBy: [{ startTime: "asc" }],
+		take: WALL_EVENT_CANDIDATES,
+		select: {
+			id: true,
+			// 详情路由 /events/{shortId || id}：seed id 非 cuid 时 resolveEventIdentifier
+			// 只按 shortId 查，缺 shortId 的 href 必 404
+			shortId: true,
+			title: true,
+			startTime: true,
+			type: true,
+			submissionsEnabled: true,
+			requireProjectSubmission: true,
+			showVotesOnGallery: true,
+		},
+	});
+
+	const event = candidates.find((candidate) =>
+		isEventSubmissionsEnabled(candidate),
+	);
+	if (!event) return { event: null, items: [] };
+
+	const submissions = await db.eventProjectSubmission.findMany({
+		where: {
+			eventId: event.id,
+			status: {
+				in: ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "AWARDED"],
+			},
+			project: { communityUseAuth: true },
+			user: {
+				eventRegistrations: {
+					some: {
+						eventId: event.id,
+						status: { in: [...ACTIVE_REGISTRATION_STATUSES] },
+					},
+				},
+			},
+		},
+		select: {
+			id: true,
+			project: {
+				select: {
+					title: true,
+					tagline: true,
+					screenshots: true,
+					customFields: true,
+					attachments: {
+						select: { fileUrl: true, fileType: true, order: true },
+						orderBy: { order: "asc" },
+					},
+					_count: { select: { votes: true } },
+				},
+			},
+			user: { select: { name: true } },
+		},
+		take: 30,
+	});
+
+	const ranked: HomeWorkItem[] = submissions
+		.map((submission) => {
+			const customFields = submission.project.customFields;
+			const rawAdjustment =
+				customFields &&
+				typeof customFields === "object" &&
+				!Array.isArray(customFields)
+					? (customFields as Record<string, unknown>)
+							.manualVoteAdjustment
+					: undefined;
+			const manualVoteAdjustment =
+				typeof rawAdjustment === "number" &&
+				Number.isFinite(rawAdjustment)
+					? rawAdjustment
+					: 0;
+			const coverImage =
+				submission.project.attachments.find(
+					(attachment) => attachment.fileType === "image",
+				)?.fileUrl ??
+				submission.project.screenshots?.[0] ??
+				null;
+			return {
+				id: submission.id,
+				href: submissionHref(event.shortId || event.id, submission.id),
+				title: submission.project.title,
+				tagline: submission.project.tagline,
+				coverImage,
+				voteCount: Math.max(
+					0,
+					Math.round(
+						submission.project._count.votes + manualVoteAdjustment,
+					),
+				),
+				rank: null,
+				authorName: submission.user?.name ?? null,
+			} satisfies HomeWorkItem;
+		})
+		.sort((a, b) => (b.voteCount ?? 0) - (a.voteCount ?? 0))
+		.slice(0, WALL_SIZE)
+		.map((item, index) => ({ ...item, rank: index + 1 }));
+
+	return {
+		event: {
+			id: event.id,
+			shortId: event.shortId,
+			title: event.title,
+			type: event.type,
+			showVotesOnGallery: event.showVotesOnGallery,
+		},
+		items: ranked,
+	};
+}
+
+async function loadFromReal(
+	formatDate: (value: string) => string,
+	typeLabel: (value: string) => string,
+): Promise<HomeData> {
+	const [upcoming, completed, memberCount, projectCount, eventCount, wall] =
+		await Promise.all([
+			getEvents({ status: "PUBLISHED", limit: RECENT_EVENT_LIMIT }),
+			getEvents({
+				status: "COMPLETED",
+				showExpired: true,
+				limit: PAST_EVENT_LIMIT,
+			}),
+			db.user.count(),
+			db.project.count(),
+			db.event.count({ where: { status: "PUBLISHED" } }),
+			loadRealWall(),
+		]);
+
+	const toEventItem = (row: {
+		id: string;
+		shortId: string | null;
+		title: string;
+		type: string;
+		status: string;
+		startTime: string | Date;
+		coverImage: string | null;
+		isOnline?: boolean;
+		address?: string | null;
+		organization?: { name: string } | null;
+		organizer?: { name: string } | null;
+	}): HomeEventItem => ({
+		id: row.id,
+		href: eventHref(row.id, row.shortId),
+		title: row.title,
+		startLabel: formatDate(
+			typeof row.startTime === "string"
+				? row.startTime
+				: row.startTime.toISOString(),
+		),
+		venue: row.isOnline ? "线上活动" : (row.address ?? null),
+		coverImage: row.coverImage,
+		hostName: row.organization?.name ?? row.organizer?.name ?? null,
+		typeLabel: typeLabel(row.type),
+		isEnded: row.status === "COMPLETED",
+	});
+
+	const recentEvents = upcoming.events
+		.map(toEventItem)
+		.slice(0, RECENT_EVENT_LIMIT);
+	const pastEvents = completed.events
+		.map(toEventItem)
+		.slice(0, PAST_EVENT_LIMIT);
+
+	const wallData: HomeWall | null =
+		wall.event && wall.items.length > 0
+			? {
+					eventId: wall.event.id,
+					eventTitle: wall.event.title,
+					eventHref: eventHref(wall.event.id, wall.event.shortId),
+					items: wall.items,
+					showVotes:
+						wall.event.type === "HACKATHON"
+							? (wall.event.showVotesOnGallery ?? true)
+							: true,
+				}
+			: null;
+
+	const featured = wall.items[0];
+
+	return {
+		mode: "real",
+		available: true,
+		sceneName: null,
+		stats: {
+			members: memberCount,
+			projects: projectCount,
+			events: eventCount,
+		},
+		recentEvents,
+		pastEvents,
+		wall: wallData,
+		featuredSubmission: featured
+			? {
+					id: featured.id,
+					href: featured.href,
+					title: featured.title,
+					eventTitle: wallData?.eventTitle ?? "",
+					coverImage: featured.coverImage,
+				}
+			: null,
+		members: [],
+		organizations: [],
+	};
+}
+
+/**
+ * 首页数据入口。两态返回同一视图模型；真实路径抛错时降级为 `available:false`。
+ */
+export async function loadHomeData(locale: string): Promise<HomeData> {
+	const language: "zh" | "en" = locale.toLowerCase().startsWith("zh")
+		? "zh"
+		: "en";
+	const formatDate = (value: string) => {
+		try {
+			return formatEventDateShort(value, language);
+		} catch {
+			return value;
+		}
+	};
+	const typeLabel = (value: string) => {
+		if (value === "HACKATHON")
+			return language === "zh" ? "黑客松" : "Hackathon";
+		if (value === "MEETUP") return language === "zh" ? "聚会" : "Meetup";
+		return value;
+	};
+
+	if (createDemoReader()) {
+		return loadFromDemo(language, formatDate, typeLabel);
+	}
+
+	try {
+		return await loadFromReal(formatDate, typeLabel);
+	} catch (error) {
+		console.error("[P070] home real data load failed:", error);
+		return {
+			mode: "real",
+			available: false,
+			sceneName: null,
+			stats: null,
+			recentEvents: [],
+			pastEvents: [],
+			wall: null,
+			featuredSubmission: null,
+			members: [],
+			organizations: [],
+		};
+	}
+}

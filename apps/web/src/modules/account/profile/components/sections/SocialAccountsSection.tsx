@@ -1,5 +1,17 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_FIELD_ERROR,
+	HH_H3,
+	HH_INPUT,
+} from "@/modules/account/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -26,6 +38,10 @@ import {
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Control } from "react-hook-form";
+
+/** 值表 §2.1 `.meta dt`（12px muted 小标）+ --en 数字/拉丁（font-brand） */
+const HH_META_LABEL =
+	"font-brand text-[11px] uppercase tracking-wide text-hh-muted";
 
 interface SocialAccountsSectionProps {
 	control: Control<any>;
@@ -55,14 +71,14 @@ export function SocialAccountsSection({
 	};
 
 	return (
-		<Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card">
-			<CardHeader className="border-b border-border pb-3 dark:border-border">
+		<Card className={cn(HH_CARD, "gap-4")}>
+			<CardHeader className="border-b border-hh-line pb-3">
 				<div className="flex items-center justify-between">
 					<div>
-						<CardTitle className="text-base font-bold">
+						<CardTitle className={HH_H3}>
 							{t("profile.tabs.socialAccounts")}
 						</CardTitle>
-						<CardDescription className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
+						<CardDescription className="mt-1 text-sm leading-[1.6] text-hh-muted">
 							{t("profile.socialAccounts.description")}
 						</CardDescription>
 					</div>
@@ -71,7 +87,7 @@ export function SocialAccountsSection({
 							variant="outline"
 							size="sm"
 							onClick={() => setIsEditing(true)}
-							className="h-8 rounded-full border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<PencilIcon className="mr-1 h-3 w-3" />
 							编辑
@@ -97,17 +113,17 @@ export function SocialAccountsSection({
 											: field.value
 										: "";
 									return (
-										<div className="flex items-start gap-3 rounded-md border border-border bg-muted p-3 dark:border-border dark:bg-secondary">
-											<Github className="mt-0.5 h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
+										<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-fill p-3">
+											<Github className="mt-0.5 h-4 w-4 shrink-0 text-hh-muted" />
 											<div>
-												<div className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+												<div className={HH_META_LABEL}>
 													{t(
 														"profile.social.githubUsername",
 													)}
 												</div>
-												<div className="text-sm font-medium text-foreground">
+												<div className="font-brand text-sm font-semibold text-hh-ink">
 													{extractedValue ? (
-														<span className="text-foreground">
+														<span className="text-hh-ink">
 															github.com/
 															{extractedValue}
 														</span>
@@ -135,17 +151,17 @@ export function SocialAccountsSection({
 											: field.value
 										: "";
 									return (
-										<div className="flex items-start gap-3 rounded-md border border-border bg-muted p-3 dark:border-border dark:bg-secondary">
-											<Twitter className="mt-0.5 h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
+										<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-fill p-3">
+											<Twitter className="mt-0.5 h-4 w-4 shrink-0 text-hh-muted" />
 											<div>
-												<div className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+												<div className={HH_META_LABEL}>
 													{t(
 														"profile.social.twitterUsername",
 													)}
 												</div>
-												<div className="text-sm font-medium text-foreground">
+												<div className="font-brand text-sm font-semibold text-hh-ink">
 													{extractedValue ? (
-														<span className="text-foreground">
+														<span className="text-hh-ink">
 															x.com/
 															{extractedValue}
 														</span>
@@ -165,15 +181,15 @@ export function SocialAccountsSection({
 								control={control}
 								name="websiteUrl"
 								render={({ field }) => (
-									<div className="flex items-start gap-3 rounded-md border border-border bg-muted p-3 dark:border-border dark:bg-secondary">
-										<Globe className="mt-0.5 h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
+									<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-fill p-3">
+										<Globe className="mt-0.5 h-4 w-4 shrink-0 text-hh-muted" />
 										<div>
-											<div className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+											<div className={HH_META_LABEL}>
 												{t("profile.social.website")}
 											</div>
-											<div className="text-sm font-medium text-foreground">
+											<div className="font-brand text-sm font-semibold text-hh-ink">
 												{field.value ? (
-													<span className="text-foreground">
+													<span className="text-hh-ink">
 														{field.value}
 													</span>
 												) : (
@@ -189,13 +205,13 @@ export function SocialAccountsSection({
 								control={control}
 								name="wechatId"
 								render={({ field }) => (
-									<div className="flex items-start gap-3 rounded-md border border-border bg-muted p-3 dark:border-border dark:bg-secondary">
-										<MessageCircle className="mt-0.5 h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
+									<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-fill p-3">
+										<MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-hh-muted" />
 										<div>
-											<div className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+											<div className={HH_META_LABEL}>
 												{t("profile.social.wechat")}
 											</div>
-											<div className="text-sm font-medium text-foreground">
+											<div className="font-brand text-sm font-semibold text-hh-ink">
 												{field.value || "未填写"}
 											</div>
 										</div>
@@ -224,14 +240,16 @@ export function SocialAccountsSection({
 
 									return (
 										<FormItem>
-											<FormLabel className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+											<FormLabel
+												className={HH_META_LABEL}
+											>
 												{t(
 													"profile.social.githubUsername",
 												)}
 											</FormLabel>
 											<FormControl>
 												<div className="relative">
-													<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground dark:text-muted-foreground">
+													<span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-brand text-sm text-hh-muted">
 														github.com/
 													</span>
 													<Input
@@ -247,11 +265,16 @@ export function SocialAccountsSection({
 															);
 														}}
 														placeholder="username"
-														className="h-9 rounded-md border-border bg-card pl-24 text-sm text-black dark:border-border dark:bg-card dark:text-white"
+														className={cn(
+															HH_INPUT,
+															"pl-24",
+														)}
 													/>
 												</div>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									);
 								}}
@@ -274,14 +297,16 @@ export function SocialAccountsSection({
 
 									return (
 										<FormItem>
-											<FormLabel className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+											<FormLabel
+												className={HH_META_LABEL}
+											>
 												{t(
 													"profile.social.twitterUsername",
 												)}
 											</FormLabel>
 											<FormControl>
 												<div className="relative">
-													<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground dark:text-muted-foreground">
+													<span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-brand text-sm text-hh-muted">
 														x.com/
 													</span>
 													<Input
@@ -297,11 +322,16 @@ export function SocialAccountsSection({
 															);
 														}}
 														placeholder="username"
-														className="h-9 rounded-md border-border bg-card pl-16 text-sm text-black dark:border-border dark:bg-card dark:text-white"
+														className={cn(
+															HH_INPUT,
+															"pl-16",
+														)}
 													/>
 												</div>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									);
 								}}
@@ -313,17 +343,17 @@ export function SocialAccountsSection({
 							name="websiteUrl"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+									<FormLabel className={HH_META_LABEL}>
 										{t("profile.social.website")}
 									</FormLabel>
 									<FormControl>
 										<Input
 											{...field}
 											placeholder="https://yourwebsite.com"
-											className="h-9 rounded-md border-border bg-card text-sm text-black dark:border-border dark:bg-card dark:text-white"
+											className={HH_INPUT}
 										/>
 									</FormControl>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -333,7 +363,7 @@ export function SocialAccountsSection({
 							name="wechatId"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+									<FormLabel className={HH_META_LABEL}>
 										{t("profile.social.wechat")}
 									</FormLabel>
 									<FormControl>
@@ -342,22 +372,22 @@ export function SocialAccountsSection({
 											placeholder={t(
 												"profile.social.wechatPlaceholder",
 											)}
-											className="h-9 rounded-md border-border bg-card text-sm text-black dark:border-border dark:bg-card dark:text-white"
+											className={HH_INPUT}
 										/>
 									</FormControl>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
 
 						{/* 操作按钮 */}
-						<div className="flex justify-end gap-3 border-t border-border pt-4 dark:border-border">
+						<div className="flex justify-end gap-3 border-t border-hh-line pt-4">
 							<Button
 								type="button"
 								variant="outline"
 								onClick={handleCancel}
 								disabled={isLoading}
-								className="h-8 rounded-full border-border bg-card px-4 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 							>
 								取消
 							</Button>
@@ -365,7 +395,7 @@ export function SocialAccountsSection({
 								type="button"
 								onClick={handleSave}
 								disabled={isLoading}
-								className="h-8 rounded-full bg-black px-4 text-xs font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-muted"
+								className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
 							>
 								{isLoading
 									? t("profile.social.saving")

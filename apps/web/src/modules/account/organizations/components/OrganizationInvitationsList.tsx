@@ -39,6 +39,16 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_H3,
+	HH_ICON_BTN,
+	HH_TABLE_CELL,
+	HH_TABLE_CONTAINER,
+	HH_TABLE_HEAD,
+} from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 
 const statusIconMap: Record<string, typeof ClockIcon> = {
 	pending: ClockIcon,
@@ -185,7 +195,7 @@ export function OrganizationInvitationsList({
 							) &&
 								invitation.metadata.pendingProfileMissing
 									.length > 0 && (
-									<div className="text-xs text-amber-600">
+									<div className="text-xs text-hh-warn-text">
 										待完善：
 										{invitation.metadata.pendingProfileMissing.join(
 											"、",
@@ -217,6 +227,7 @@ export function OrganizationInvitationsList({
 							<Button
 								variant="outline"
 								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 								onClick={() => handleCopy(invitation.shareUrl)}
 							>
 								<Copy className="mr-1 h-4 w-4" />
@@ -225,7 +236,11 @@ export function OrganizationInvitationsList({
 							{canUserEditInvitations && isPending && (
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
-										<Button size="icon" variant="ghost">
+										<Button
+											size="icon"
+											variant="ghost"
+											className={HH_ICON_BTN}
+										>
 											<MoreVerticalIcon className="h-4 w-4" />
 										</Button>
 									</DropdownMenuTrigger>
@@ -271,12 +286,12 @@ export function OrganizationInvitationsList({
 	return (
 		<div className="space-y-3">
 			<div className="flex items-center justify-between">
-				<h3 className="text-base font-medium">
+				<h3 className={HH_H3}>
 					{t("organizations.settings.members.invitations.title")}
 				</h3>
 			</div>
 
-			<div className="overflow-hidden rounded-md border">
+			<div className={HH_TABLE_CONTAINER}>
 				<Table>
 					<thead className="bg-muted/60 text-xs uppercase text-muted-foreground">
 						{table.getHeaderGroups().map((headerGroup) => (
@@ -284,7 +299,10 @@ export function OrganizationInvitationsList({
 								{headerGroup.headers.map((header) => (
 									<th
 										key={header.id}
-										className="px-4 py-2 text-left font-medium"
+										className={cn(
+											HH_TABLE_HEAD,
+											"text-left uppercase",
+										)}
 									>
 										{header.isPlaceholder
 											? null
@@ -314,7 +332,10 @@ export function OrganizationInvitationsList({
 									{row.getVisibleCells().map((cell) => (
 										<TableCell
 											key={cell.id}
-											className="px-4 py-3 align-middle"
+											className={cn(
+												HH_TABLE_CELL,
+												"align-middle",
+											)}
 										>
 											{flexRender(
 												cell.column.columnDef.cell,

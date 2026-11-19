@@ -1,0 +1,191 @@
+
+> community@ build /Users/haizhao/project/haizhao/workCtree
+> turbo run build --filter=web "--force"
+
+• turbo 2.8.3
+• Packages in scope: web
+• Running build in 1 packages
+• Remote caching disabled, using shared worktree cache
+web:db:generate: cache bypass, force executing 8ebeacbfd50ac20b
+web:db:generate: 
+web:db:generate: > web@1.0.0 db:generate /Users/haizhao/project/haizhao/workCtree/apps/web
+web:db:generate: > prisma generate --no-hints --config=./prisma.config.ts
+web:db:generate: 
+web:db:generate: Loaded Prisma config from prisma.config.ts.
+web:db:generate: 
+web:db:generate: Prisma schema loaded from ../../packages/lib-server/src/database/prisma/schema.prisma.
+web:db:generate: 
+web:db:generate: ✔ Generated Prisma Client (v7.3.0) to ./../../node_modules/.pnpm/@prisma+client@7.3.0_prisma@7.3.0_@types+react@19.1.3_react-dom@19.2.4_react@19.2.4__react@19_q7tw3bsivdzgd6t5eyntax4uaq/node_modules/@prisma/client in 254ms
+web:db:generate: 
+web:db:generate: ✔ Generated Zod Prisma Types to ./../../packages/lib-server/src/database/prisma/zod in 786ms
+web:db:generate: 
+web:db:generate: ✔ Generated Prisma Json Types Generator (4.1.1) to ./../../packages/lib-server/src/database/prisma in 463ms
+web:db:generate: 
+web:build: cache bypass, force executing 3e1039f1da5d86f6
+web:build: 
+web:build: > web@1.0.0 build /Users/haizhao/project/haizhao/workCtree/apps/web
+web:build: > next build
+web:build: 
+web:build: Starting content-collections content-collections.ts
+web:build: build started ...
+web:build: ... finished build of 4 collections and 50 documents in 163ms
+web:build: ▲ Next.js 16.1.6 (Turbopack)
+web:build: - Experiments (use with caution):
+web:build:   · optimizePackageImports
+web:build: 
+web:build:   Creating an optimized production build ...
+web:build: ✓ Compiled successfully in 8.5s
+web:build:   Running TypeScript ...
+web:build:   Collecting page data using 9 workers ...
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build:   Generating static pages using 9 workers (0/9) ...
+web:build:   Generating static pages using 9 workers (2/9) 
+web:build: [Error [BetterAuthError]: You are using the default secret. Please set `BETTER_AUTH_SECRET` in your environment variables or pass `secret` in your auth config.]
+web:build:   Generating static pages using 9 workers (4/9) 
+web:build:   Generating static pages using 9 workers (6/9) 
+web:build: [sitemap] Generating fresh sitemap...
+web:build: [sitemap] Generated sitemap with 45 entries
+web:build: ✓ Generating static pages using 9 workers (9/9) in 193.2ms
+web:build:   Finalizing page optimization ...
+web:build: 
+web:build: Route (app)
+web:build: ┌ ƒ /
+web:build: ├ ○ /_not-found
+web:build: ├ ƒ /[...rest]
+web:build: ├ ƒ /about
+web:build: ├ ƒ /admin/badges
+web:build: ├ ƒ /admin/certificates
+web:build: ├ ƒ /admin/comments
+web:build: ├ ƒ /admin/config
+web:build: ├ ƒ /admin/contributions
+web:build: ├ ƒ /admin/dashboard
+web:build: ├ ƒ /admin/debug
+web:build: ├ ƒ /admin/emails/analytics
+web:build: ├ ƒ /admin/emails/campaigns
+web:build: ├ ƒ /admin/emails/dashboard
+web:build: ├ ƒ /admin/events
+web:build: ├ ƒ /admin/functional-roles
+web:build: ├ ƒ /admin/organizations
+web:build: ├ ƒ /admin/organizations/[id]
+web:build: ├ ƒ /admin/projects
+web:build: ├ ƒ /admin/tasks
+web:build: ├ ƒ /admin/templates
+web:build: ├ ƒ /admin/users
+web:build: ├ ƒ /admin/volunteer-roles
+web:build: ├ ƒ /api/[[...rest]]
+web:build: ├ ƒ /api/docs-search
+web:build: ├ ƒ /api/projects/my-projects
+web:build: ├ ƒ /api/site-config/contact-form
+web:build: ├ ƒ /auth/bind-phone
+web:build: ├ ƒ /auth/email-verified
+web:build: ├ ƒ /auth/forgot-password
+web:build: ├ ƒ /auth/login
+web:build: ├ ƒ /auth/login/email
+web:build: ├ ƒ /auth/login/phone
+web:build: ├ ƒ /auth/login/phone/verify
+web:build: ├ ƒ /auth/reset-password
+web:build: ├ ƒ /auth/signup
+web:build: ├ ƒ /auth/verify
+web:build: ├ ƒ /blog
+web:build: ├ ƒ /blog/[...path]
+web:build: ├ ƒ /changelog
+web:build: ├ ƒ /chatbot
+web:build: ├ ƒ /contact
+web:build: ├ ƒ /docs/[[...path]]
+web:build: ├ ƒ /events
+web:build: ├ ƒ /events/[eventId]
+web:build: ├ ƒ /events/[eventId]/awards-ceremony
+web:build: ├ ƒ /events/[eventId]/checkin
+web:build: ├ ƒ /events/[eventId]/communications
+web:build: ├ ƒ /events/[eventId]/countdown
+web:build: ├ ƒ /events/[eventId]/edit
+web:build: ├ ƒ /events/[eventId]/layout-preview
+web:build: ├ ƒ /events/[eventId]/manage
+web:build: ├ ƒ /events/[eventId]/photos
+web:build: ├ ƒ /events/[eventId]/register
+web:build: ├ ƒ /events/[eventId]/submissions
+web:build: ├ ƒ /events/[eventId]/submissions/[submissionId]
+web:build: ├ ƒ /events/[eventId]/submissions/[submissionId]/edit
+web:build: ├ ƒ /events/[eventId]/submissions/[submissionId]/vote
+web:build: ├ ƒ /events/[eventId]/submissions/new
+web:build: ├ ƒ /events/[eventId]/submissions/slides
+web:build: ├ ƒ /events/create
+web:build: ├ ƒ /events/series
+web:build: ├ ƒ /events/series/[slug]
+web:build: ├ ƒ /events/series/manage
+web:build: ├ ƒ /events/series/manage/[seriesId]/edit
+web:build: ├ ƒ /events/series/manage/create
+web:build: ├ ○ /icon.png
+web:build: ├ ƒ /image-proxy/[...path]
+web:build: ├ ƒ /insights
+web:build: ├ ƒ /leaderboard
+web:build: ├ ƒ /legal/[...path]
+web:build: ├ ƒ /me
+web:build: ├ ƒ /me/bookmarks
+web:build: ├ ƒ /me/contributions
+web:build: ├ ƒ /me/edit
+web:build: ├ ƒ /me/followers
+web:build: ├ ƒ /me/following
+web:build: ├ ƒ /me/interactive-users
+web:build: ├ ƒ /members
+web:build: ├ ƒ /notifications
+web:build: ├ ƒ /onboarding
+web:build: ├ ƒ /orgs
+web:build: ├ ƒ /orgs/[slug]
+web:build: ├ ƒ /orgs/[slug]/apply
+web:build: ├ ƒ /orgs/[slug]/invite-member
+web:build: ├ ƒ /orgs/[slug]/members
+web:build: ├ ƒ /orgs/[slug]/settings/analytics
+web:build: ├ ƒ /orgs/[slug]/settings/contributions
+web:build: ├ ƒ /orgs/[slug]/settings/danger-zone
+web:build: ├ ƒ /orgs/[slug]/settings/emails/analytics
+web:build: ├ ƒ /orgs/[slug]/settings/emails/campaigns
+web:build: ├ ƒ /orgs/[slug]/settings/emails/dashboard
+web:build: ├ ƒ /orgs/[slug]/settings/events
+web:build: ├ ƒ /orgs/[slug]/settings/general
+web:build: ├ ƒ /orgs/[slug]/settings/members
+web:build: ├ ƒ /orgs/new-organization
+web:build: ├ ƒ /orgs/organization-invitation/[invitationId]
+web:build: ├ ƒ /orgs/organization-invitation/[invitationId]/complete-profile
+web:build: ├ ƒ /posts
+web:build: ├ ƒ /posts/[postId]
+web:build: ├ ƒ /projects
+web:build: ├ ƒ /projects/[projectId]
+web:build: ├ ƒ /projects/[projectId]/edit
+web:build: ├ ƒ /projects/create
+web:build: ├ ○ /robots.txt
+web:build: ├ ƒ /roles
+web:build: ├ ƒ /settings/danger-zone
+web:build: ├ ƒ /settings/general
+web:build: ├ ƒ /settings/notifications
+web:build: ├ ƒ /settings/privacy
+web:build: ├ ƒ /settings/security
+web:build: ├ ○ /sitemap.xml
+web:build: ├ ƒ /tasks
+web:build: ├ ƒ /tasks/[id]
+web:build: ├ ƒ /tasks/create
+web:build: ├ ƒ /tasks/mine
+web:build: ├ ƒ /templates/[templateId]/edit
+web:build: ├ ƒ /tools/agenda-generator
+web:build: └ ƒ /u/[username]
+web:build: 
+web:build: 
+web:build: ƒ Proxy (Middleware)
+web:build: 
+web:build: ○  (Static)   prerendered as static content
+web:build: ƒ  (Dynamic)  server-rendered on demand
+web:build: 
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    27.411s 
+

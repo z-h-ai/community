@@ -143,10 +143,10 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
 									"focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
 									// 特定样式：右边不圆角，右边无边框
 									"rounded-r-none border-r-0 justify-between",
-									// 验证错误时的边框颜色
+									// 验证错误时的边框颜色（值表 §10.3 .input.err 橙边）
 									!validationResult.isValid &&
 										showValidation &&
-										"border-destructive",
+										"border-hh-orange",
 								)}
 							>
 								<div className="flex items-center gap-1 md:gap-2 min-w-0">
@@ -221,10 +221,10 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
 						onChange={handlePhoneNumberChange}
 						className={cn(
 							"rounded-l-none border-l-0 flex-1",
-							// 验证错误时的边框颜色
+							// 验证错误时的边框颜色（值表 §10.3 .input.err 橙边）
 							!validationResult.isValid &&
 								showValidation &&
-								"border-destructive",
+								"border-hh-orange",
 							className,
 						)}
 						placeholder={
@@ -241,7 +241,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
 				{showValidation &&
 					!validationResult.isValid &&
 					validationResult.errorMessage && (
-						<div className="flex items-center gap-1 text-sm text-destructive">
+						<div className="flex items-center gap-1 text-sm text-hh-orange-d">
 							<AlertCircle className="h-3 w-3" />
 							<span>{validationResult.errorMessage}</span>
 						</div>

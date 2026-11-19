@@ -2,8 +2,10 @@
 
 import { EventListWithFilters } from "@/modules/public/events/components/EventListWithFilters";
 import { MyEventsListContent } from "@/modules/public/events/components/MyEventsListContent";
+import type { DemoEventsListPayload } from "@/modules/public/events/components/demo-list-view";
 import { VisitorLoginBanner } from "@/modules/public/shared/components/VisitorLoginBanner";
 import { shouldShowVisitorLoginBanner } from "@/modules/public/shared/lib/mobile-entry-policy";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Tabs,
@@ -17,11 +19,41 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+/**
+ * P088 活动发现 · 页签与页头（工单 IMPL-R1-01 任务 4–7）
+ *
+ * 视觉真值：值表 §2.2 `.page-head`（.h1 30px/800 + 14px muted 副文）、§10.4 分段器
+ * `.seg`（容器 surface 圆角 999 p-1 + --shadow；按钮 28px 高、13px/600 muted；
+ * 选中底 `--ink` 字白 —— d-conflicts C-05：内容区页签选中 ≠ orange）。
+ * 断点：lg=901px（C-03）；移动端页签不再隐藏，同一 `.seg` 语言全端可用，
+ * 取消原「当前筛选」替代条（信息重复）。
+ *
+ * 行为保持（任务 6）：游客不渲染页签，仅 VisitorLoginBanner + 全部活动列表；
+ * tab=my/manage 经 `?tab=` 同步 URL，未登录时自然降级为游客分支。
+ * 列表内容与错误重试态见 EventListWithFilters（F-06）。
+ *
+ * demo 数据面（工单 FIX-R1-02）：`demo` 由页面（server 投影）传入，DEMO_JSON
+ * 关闭时为 undefined，列表走真实 /api/events（demo-off 零变化）。tab=my/manage
+ * 仍走真实会话查询——demo 身份（DEMO_USER）不是真实会话，本页在 demo 下恒为
+ * 游客分支，不会发起这两类请求。
+ */
+
 interface EventsTabsProps {
 	isAuthenticated: boolean;
+	/** demo 源投影（DEMO_JSON 开启时由 events/page.tsx 传入；undefined = live） */
+	demo?: DemoEventsListPayload;
 }
 
-export function EventsTabs({ isAuthenticated }: EventsTabsProps) {
+const TAB_TRIGGER_CLASS = cn(
+	"inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5",
+	"text-[13px] font-semibold text-hh-muted whitespace-nowrap",
+	"outline-none transition-colors duration-200 ease-hh",
+	"hover:text-hh-ink focus-visible:ring-[3px] focus-visible:ring-hh-primary/40",
+	"data-[state=active]:bg-hh-selected data-[state=active]:text-hh-white data-[state=active]:hover:text-hh-white",
+	"disabled:pointer-events-none disabled:opacity-40",
+);
+
+export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 	const t = useTranslations();
 	const searchParams = useSearchParams();
 	const router = useRouter();
@@ -64,17 +96,22 @@ export function EventsTabs({ isAuthenticated }: EventsTabsProps) {
 
 		return (
 			<div className="w-full">
-				<div className="mb-5 hidden lg:block">
-					<h1 className="font-brand text-2xl font-bold tracking-tight text-foreground lg:text-3xl">
+				<div className="mb-5">
+					<h1 className="text-3xl leading-tight font-extrabold tracking-[-0.01em] text-hh-ink">
 						{t("tab_nav.events")}
 					</h1>
+					<p className="mt-1.5 text-sm text-hh-muted">
+						{t("events.filters.description")}
+					</p>
 				</div>
 				{shouldShowVisitorLoginBanner(isAuthenticated) ? (
-					<VisitorLoginBanner
-						href={`/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`}
-					/>
+					<div className="mb-4">
+						<VisitorLoginBanner
+							href={`/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`}
+						/>
+					</div>
 				) : null}
-				<EventListWithFilters />
+				<EventListWithFilters demo={demo} />
 			</div>
 		);
 	}
@@ -85,55 +122,53 @@ export function EventsTabs({ isAuthenticated }: EventsTabsProps) {
 			onValueChange={handleTabChange}
 			className="w-full"
 		>
-			<div className="mb-5 hidden lg:flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+			<div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
 				<div className="flex items-center gap-3">
-					<h1 className="font-brand text-2xl font-bold tracking-tight text-foreground lg:text-3xl">
-						{t("tab_nav.events")}
-					</h1>
+					<div>
+						<h1 className="text-3xl leading-tight font-extrabold tracking-[-0.01em] text-hh-ink">
+							{t("tab_nav.events")}
+						</h1>
+						<p className="mt-1.5 text-sm text-hh-muted">
+							{t("events.filters.description")}
+						</p>
+					</div>
+				</div>
+				<div className="flex flex-col gap-3 md:flex-row md:items-center">
 					<Button
 						asChild
 						size="sm"
 						variant="pill"
-						className="hidden md:inline-flex"
+						className={cn(
+							"h-10 rounded-full bg-hh-primary px-[18px] text-sm font-semibold text-hh-white",
+							"shadow-hh-primary transition-shadow duration-200 ease-hh hover:shadow-[var(--hh-shadow-primary-hover)]",
+							"hidden md:inline-flex",
+						)}
 					>
 						<Link href="/events/create">
 							<PlusIcon className="mr-1 h-3.5 w-3.5" />
 							{t("eventManagement.createEvent")}
 						</Link>
 					</Button>
+					{/* 分段器（.seg 语言，选中 ink；移动/桌面同一控件） */}
+					<TabsList className="grid w-full grid-cols-3 rounded-full border border-hh-line bg-hh-surface p-1 shadow-hh md:w-auto">
+						<TabsTrigger value="all" className={TAB_TRIGGER_CLASS}>
+							{t("eventManagement.allEvents")}
+						</TabsTrigger>
+						<TabsTrigger value="my" className={TAB_TRIGGER_CLASS}>
+							{t("eventManagement.registeredEvents")}
+						</TabsTrigger>
+						<TabsTrigger
+							value="manage"
+							className={TAB_TRIGGER_CLASS}
+						>
+							{t("eventManagement.organizedEvents")}
+						</TabsTrigger>
+					</TabsList>
 				</div>
-				<TabsList className="w-full max-w-sm md:w-auto">
-					<TabsTrigger value="all">
-						{t("eventManagement.allEvents")}
-					</TabsTrigger>
-					<TabsTrigger value="my">
-						{t("eventManagement.registeredEvents")}
-					</TabsTrigger>
-					<TabsTrigger value="manage">
-						{t("eventManagement.organizedEvents")}
-					</TabsTrigger>
-				</TabsList>
 			</div>
 
-			{activeTab !== "all" && (
-				<div className="mb-3 flex items-center justify-between rounded-full bg-muted/60 px-3 py-1.5 lg:hidden">
-					<span className="text-sm font-medium text-foreground">
-						{activeTab === "my"
-							? t("eventManagement.registeredEvents")
-							: t("eventManagement.organizedEvents")}
-					</span>
-					<button
-						type="button"
-						onClick={() => handleTabChange("all")}
-						className="text-sm font-medium text-primary"
-					>
-						{t("mePage.viewAll")}
-					</button>
-				</div>
-			)}
-
 			<TabsContent value="all" className="mt-0">
-				<EventListWithFilters />
+				<EventListWithFilters demo={demo} />
 			</TabsContent>
 
 			<TabsContent value="my" className="mt-0">

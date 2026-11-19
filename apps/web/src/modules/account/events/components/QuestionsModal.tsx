@@ -1,9 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD_DASHED,
+	HH_DANGER_TEXT,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
+import { Checkbox } from "@community/ui/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -12,6 +18,8 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
+import { Input } from "@community/ui/ui/input";
+import { Label } from "@community/ui/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -19,22 +27,21 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
-import { Checkbox } from "@community/ui/ui/checkbox";
 import { Textarea } from "@community/ui/ui/textarea";
 import {
-	PlusIcon,
-	TrashIcon,
-	QuestionMarkCircleIcon,
 	Bars3Icon,
+	PlusIcon,
+	QuestionMarkCircleIcon,
+	TrashIcon,
 } from "@heroicons/react/24/outline";
+import { useState } from "react";
 import {
+	type Control,
+	type FieldArrayWithId,
 	useFieldArray,
 	useFormContext,
 	useWatch,
-	type FieldArrayWithId,
-	type Control,
 } from "react-hook-form";
-import { cn } from "@community/lib-shared/utils";
 
 import type { EventFormData, Question } from "./types";
 
@@ -227,23 +234,25 @@ export function QuestionsModal({
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto focus:outline-none">
+			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg focus:outline-none">
 				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
+					<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 						<QuestionMarkCircleIcon className="w-5 h-5" />
 						自定义报名问题
 					</DialogTitle>
-					<DialogDescription>
+					<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						收集报名者的额外信息，帮助更好了解参与者
 					</DialogDescription>
 				</DialogHeader>
 
 				<div className="space-y-4 py-4">
 					{questionsToRender.length === 0 && (
-						<div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-lg">
-							<QuestionMarkCircleIcon className="w-12 h-12 mx-auto mb-4 opacity-40" />
-							<p className="text-sm">还没有自定义问题</p>
-							<p className="text-xs mt-1">
+						<div className={HH_CARD_DASHED}>
+							<QuestionMarkCircleIcon className="mx-auto mb-4 h-12 w-12 text-hh-muted opacity-40" />
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
+								还没有自定义问题
+							</p>
+							<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 								添加问题来收集参与者的额外信息
 							</p>
 						</div>
@@ -259,12 +268,11 @@ export function QuestionsModal({
 								<div
 									key={question.id || `question-${index}`}
 									className={cn(
-										"border rounded-lg p-4 space-y-4 transition-all",
+										"space-y-4 rounded-[14px] border border-hh-line bg-hh-surface p-4 transition-all",
 										{
 											"opacity-50": isDragging,
-											"border-primary bg-muted":
+											"border-hh-orange shadow-hh":
 												isDragOver && !isDragging,
-											"hover:border-border": !isDragging,
 										},
 									)}
 									draggable
@@ -279,10 +287,10 @@ export function QuestionsModal({
 									<div className="flex items-center justify-between">
 										<div className="flex items-center gap-2">
 											<Bars3Icon
-												className="w-5 h-5 text-muted-foreground cursor-grab active:cursor-grabbing"
+												className="w-5 h-5 cursor-grab text-hh-muted active:cursor-grabbing"
 												title="拖拽排序"
 											/>
-											<span className="text-sm font-medium text-muted-foreground">
+											<span className="text-[13px] leading-[1.6] font-semibold text-hh-muted">
 												问题 {index + 1}
 											</span>
 										</div>
@@ -293,7 +301,12 @@ export function QuestionsModal({
 											onClick={() =>
 												removeQuestion(index)
 											}
-											className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
+											className={cn(
+												HH_BTN_GHOST,
+												HH_DANGER_TEXT,
+												HH_BTN_SM,
+												"h-8 w-8 p-0",
+											)}
 										>
 											<TrashIcon className="w-4 h-4" />
 										</Button>
@@ -301,9 +314,7 @@ export function QuestionsModal({
 
 									<div className="space-y-2">
 										<div className="flex items-center justify-between">
-											<Label className="text-sm font-medium">
-												问题标题
-											</Label>
+											<Label>问题标题</Label>
 											<div className="flex items-center gap-2">
 												<Checkbox
 													checked={
@@ -319,9 +330,7 @@ export function QuestionsModal({
 														)
 													}
 												/>
-												<Label className="text-sm">
-													必填
-												</Label>
+												<Label>必填</Label>
 											</div>
 										</div>
 										<Input
@@ -338,9 +347,7 @@ export function QuestionsModal({
 									</div>
 
 									<div className="space-y-2">
-										<Label className="text-sm font-medium">
-											问题描述（可选）
-										</Label>
+										<Label>问题描述（可选）</Label>
 										<Textarea
 											placeholder="为参与者提供更详细的问题说明..."
 											rows={2}
@@ -356,9 +363,7 @@ export function QuestionsModal({
 									</div>
 
 									<div className="space-y-2">
-										<Label className="text-sm font-medium">
-											问题类型
-										</Label>
+										<Label>问题类型</Label>
 										<Select
 											value={question.type || "TEXT"}
 											onValueChange={(value) =>
@@ -397,9 +402,7 @@ export function QuestionsModal({
 											"TEXT") as Question["type"],
 									) && (
 										<div className="space-y-2">
-											<Label className="text-sm font-medium">
-												选项设置
-											</Label>
+											<Label>选项设置</Label>
 											<div className="space-y-2">
 												{options.map(
 													(
@@ -431,7 +434,11 @@ export function QuestionsModal({
 																		optionIndex,
 																	)
 																}
-																className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10 p-0 flex-shrink-0"
+																className={cn(
+																	HH_BTN_GHOST,
+																	HH_DANGER_TEXT,
+																	"h-10 w-10 p-0 flex-shrink-0",
+																)}
 															>
 																<TrashIcon className="w-4 h-4" />
 															</Button>
@@ -460,7 +467,7 @@ export function QuestionsModal({
 					<Button
 						variant="outline"
 						onClick={addNewQuestion}
-						className="w-full border-dashed hover:bg-muted hover:border-border"
+						className={cn(HH_BTN_GHOST, "w-full border-dashed")}
 					>
 						<PlusIcon className="w-4 h-4 mr-2" />
 						添加问题
@@ -483,7 +490,7 @@ export function QuestionsModal({
 export function QuestionsSummary({ questions }: { questions: Question[] }) {
 	if (questions.length === 0) {
 		return (
-			<div className="text-sm text-muted-foreground flex items-center gap-2">
+			<div className="flex items-center gap-2 text-sm leading-[1.6] text-hh-muted">
 				<QuestionMarkCircleIcon className="w-4 h-4 opacity-50" />
 				仅收集基本信息
 			</div>
@@ -496,31 +503,31 @@ export function QuestionsSummary({ questions }: { questions: Question[] }) {
 
 	return (
 		<div className="space-y-2">
-			<div className="text-sm font-medium flex items-center gap-2">
-				<QuestionMarkCircleIcon className="w-4 h-4 text-blue-500" />
+			<div className="flex items-center gap-2 text-[15px] font-semibold text-hh-ink">
+				<QuestionMarkCircleIcon className="w-4 h-4 text-hh-orange-d" />
 				{questions.length} 个自定义问题
 			</div>
 			<div className="space-y-1">
 				{sortedQuestions.slice(0, 3).map((question, index) => (
 					<div
 						key={index}
-						className="text-sm text-muted-foreground flex items-center gap-2"
+						className="flex items-center gap-2 text-sm leading-[1.6] text-hh-muted"
 					>
-						<span className="text-xs text-muted-foreground">
+						<span className="text-xs font-semibold text-hh-muted">
 							{index + 1}.
 						</span>
 						<span className="truncate">
 							{question.question || `问题 ${index + 1}`}
 						</span>
 						{question.required && (
-							<span className="text-xs text-red-500 flex-shrink-0">
+							<span className="text-xs text-hh-orange-d flex-shrink-0">
 								*
 							</span>
 						)}
 					</div>
 				))}
 				{questions.length > 3 && (
-					<div className="text-xs text-muted-foreground pl-5">
+					<div className="pl-5 text-[13px] leading-[1.6] text-hh-muted">
 						... 还有 {questions.length - 3} 个问题
 					</div>
 				)}

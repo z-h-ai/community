@@ -1,0 +1,348 @@
+[
+	{
+		"id": "P011",
+		"path": "/admin/badges",
+		"asserts": [
+			{
+				"name": "创建勋章表单展开（内联 form）",
+				"pass": true,
+				"detail": "{\"visible\":true,\"inputs\":7,\"submitText\":\"创建勋章\"}"
+			},
+			{
+				"name": "删除 confirm 弹出",
+				"pass": true,
+				"detail": "[\"确定要删除这个勋章吗？已颁发的勋章将保留。\"]"
+			},
+			{
+				"name": "全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"dialogs": [
+			{
+				"type": "confirm",
+				"message": "确定要删除这个勋章吗？已颁发的勋章将保留。"
+			}
+		],
+		"form": {
+			"visible": true,
+			"inputs": 7,
+			"submitText": "创建勋章"
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P012",
+		"path": "/admin/certificates",
+		"asserts": [
+			{
+				"name": "颁发证书弹窗 HH_DIALOG 打开",
+				"pass": true,
+				"detail": "{\"title\":\"颁发获奖证书\",\"radius\":\"24px\",\"bg\":\"rgb(255, 255, 255)\",\"w\":512}"
+			},
+			{
+				"name": "弹窗可关闭（取消/Escape）",
+				"pass": true,
+				"detail": "closed=true"
+			},
+			{
+				"name": "证书删除 confirm 弹出（Trash 图标钮）",
+				"pass": true,
+				"detail": "[\"确定要删除这个获奖证书吗？\"]"
+			},
+			{
+				"name": "全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"dialogs": [
+			{
+				"type": "confirm",
+				"message": "确定要删除这个获奖证书吗？"
+			}
+		],
+		"dialog": {
+			"title": "颁发获奖证书",
+			"radius": "24px",
+			"bg": "rgb(255, 255, 255)",
+			"w": 512
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P015",
+		"path": "/admin/contributions",
+		"asserts": [
+			{
+				"name": "状态 pill 选中 ink 底白字（C-05）",
+				"pass": true,
+				"detail": "[{\"text\":\"待审核\",\"bg\":\"rgb(20, 20, 19)\",\"fg\":\"rgb(255, 255, 255)\"}]"
+			},
+			{
+				"name": "通过/拒绝审核钮在位（零点击）",
+				"pass": true,
+				"detail": "[{\"text\":\"已通过\",\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"已拒绝\",\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"通过\",\"bg\":\"rgb(217, 119, 87)\"},{\"text\":\"拒绝\",\"bg\":\"rgb(255, 255, 255)\"}]"
+			},
+			{
+				"name": "全程 0 写请求（审核直发接口零触发）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"pills": {
+			"ink": [
+				{
+					"text": "待审核",
+					"bg": "rgb(20, 20, 19)",
+					"fg": "rgb(255, 255, 255)"
+				}
+			],
+			"reviewBtns": [
+				{
+					"text": "已通过",
+					"bg": "rgba(0, 0, 0, 0)"
+				},
+				{
+					"text": "已拒绝",
+					"bg": "rgba(0, 0, 0, 0)"
+				},
+				{
+					"text": "通过",
+					"bg": "rgb(217, 119, 87)"
+				},
+				{
+					"text": "拒绝",
+					"bg": "rgb(255, 255, 255)"
+				}
+			]
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P022",
+		"path": "/admin/functional-roles",
+		"asserts": [
+			{
+				"name": "编辑弹窗打开 + Switch 在位",
+				"pass": true,
+				"detail": "{\"w\":512,\"radius\":\"24px\",\"hasSwitch\":true,\"switchChecked\":\"true\",\"cancelBtn\":true}"
+			},
+			{
+				"name": "Switch 可切换（本地态）",
+				"pass": true,
+				"detail": "true→false"
+			},
+			{
+				"name": "取消关闭弹窗",
+				"pass": true,
+				"detail": "closed=true"
+			},
+			{
+				"name": "全程 0 写请求（保存/停用直发 PATCH 零触发）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"dialog": {
+			"w": 512,
+			"radius": "24px",
+			"hasSwitch": true,
+			"switchChecked": "true",
+			"cancelBtn": true
+		},
+		"switchToggle": {
+			"before": "true",
+			"after": "false"
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P028",
+		"path": "/admin/users",
+		"asserts": [
+			{
+				"name": "用户行 DropdownMenu 打开（≥3 项）",
+				"pass": true,
+				"detail": "{\"items\":[\"查看用户资料\",\"调整职能角色\",\"设置角色\",\"封禁用户\",\"授予勋章\",\"调整CP\"]}"
+			},
+			{
+				"name": "五弹窗族至少 3 个成功打开（职能角色/封禁/勋章/CP）",
+				"pass": true,
+				"detail": "[{\"label\":\"职能角色\",\"dialog\":{\"title\":\"管理职能角色\",\"radius\":\"24px\"}},{\"label\":\"封禁\",\"dialog\":{\"title\":\"封禁用户 林川QA12\",\"radius\":\"24px\"}},{\"label\":\"CP\",\"dialog\":{\"title\":\"调整 林川QA12 的积分\",\"radius\":\"24px\"}}]"
+			},
+			{
+				"name": "弹窗 HH_DIALOG 圆角一致",
+				"pass": true,
+				"detail": "[\"24px\",\"24px\",\"24px\"]"
+			},
+			{
+				"name": "全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"openedDialogs": [
+			{
+				"label": "职能角色",
+				"dialog": {
+					"title": "管理职能角色",
+					"radius": "24px"
+				}
+			},
+			{
+				"label": "封禁",
+				"dialog": {
+					"title": "封禁用户 林川QA12",
+					"radius": "24px"
+				}
+			},
+			{
+				"label": "CP",
+				"dialog": {
+					"title": "调整 林川QA12 的积分",
+					"radius": "24px"
+				}
+			}
+		],
+		"menu": {
+			"items": [
+				"查看用户资料",
+				"调整职能角色",
+				"设置角色",
+				"封禁用户",
+				"授予勋章",
+				"调整CP"
+			]
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P029",
+		"path": "/admin/volunteer-roles",
+		"asserts": [
+			{
+				"name": "DropdownMenu 打开",
+				"pass": true,
+				"detail": "[{\"text\":\"编辑\",\"color\":\"rgb(24, 24, 27)\"},{\"text\":\"删除\",\"color\":\"rgb(185, 94, 64)\"}]"
+			},
+			{
+				"name": "删除项橙深字（D-7 零红）",
+				"pass": true,
+				"detail": "color=rgb(185, 94, 64)"
+			},
+			{
+				"name": "删除 confirm 弹出（dismiss）",
+				"pass": true,
+				"detail": "[\"确定要删除这个志愿者角色吗？\"]"
+			},
+			{
+				"name": "全程 0 写请求（初始化 batch POST 零触发）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"dialogs": [
+			{
+				"type": "confirm",
+				"message": "确定要删除这个志愿者角色吗？"
+			}
+		],
+		"menu": [
+			{
+				"text": "编辑",
+				"color": "rgb(24, 24, 27)"
+			},
+			{
+				"text": "删除",
+				"color": "rgb(185, 94, 64)"
+			}
+		],
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	}
+]

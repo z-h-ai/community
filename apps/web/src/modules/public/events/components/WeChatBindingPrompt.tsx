@@ -1,5 +1,6 @@
 "use client";
 
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -9,7 +10,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
-import { authClient } from "@community/lib-client/auth/client";
 import "@community/lib-client/auth/plugins/wechat-oauth-client";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

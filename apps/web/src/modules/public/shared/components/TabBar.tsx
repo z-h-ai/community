@@ -1,7 +1,13 @@
 "use client";
 
-import { useKeyboardDetection } from "@community/lib-client/hooks/use-keyboard-detection";
+import {
+	CATEGORY_PREFIXES,
+	getGuestTabKeys,
+	getMobileHomeHref,
+	getUserTabKeys,
+} from "@/modules/public/shared/lib/mobile-entry-policy";
 import { useUnreadNotificationsCountQuery } from "@community/lib-client/api/api-hooks";
+import { useKeyboardDetection } from "@community/lib-client/hooks/use-keyboard-detection";
 import { cn } from "@community/lib-shared/utils";
 import { isWeChatBrowser } from "@community/lib-shared/utils/browser-detect";
 import { Drawer, DrawerContent } from "@community/ui/ui/drawer";
@@ -20,14 +26,33 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import {
-	CATEGORY_PREFIXES,
-	getGuestTabKeys,
-	getMobileHomeHref,
-	getUserTabKeys,
-} from "@/modules/public/shared/lib/mobile-entry-policy";
+
+/**
+ * 移动端底部悬浮导航（花火形态）· 工单 IMPL-S-01 任务 5
+ *
+ * 视觉真值：docs/design-system/rules/huahuo-derived-v1.md
+ * - §9.3/.tabbar（style.css:190）：fixed 左右 12px、下 calc(12px + safe-area)、
+ *   z-50、surface 底、圆角 24px、--shadow-lg、内距 8px 6px、栅格等分、items:end。
+ * - 单项（style.css:191-193）：纵向 flex、gap 2px、11px/600、muted、padding
+ *   4px 0、圆角 16px；图标位高 24px 居中（图标本体 20px，style.css:21）；
+ *   选中 = 字/图标 orange + 底 orange-soft（§1.3/C-04，工单明确「选中橙/橙浅底」）。
+ * - 主行动「创建」：花火无底栏 CTA 参考，按值表 §1.3 主按钮语言推导
+ *   （orange 底白字 + --shadow-primary，36px 圆），无源参考·推导值。
+ * - 未读提醒点：花火无红色系，按 orange 提醒语言推导，无源参考·推导值。
+ * - C-10：未登录「登录」入口用真实路由 /auth/login，不用 javascript: 伪链接。
+ *
+ * 页签集合对齐原版 community TabBar（5 项，mobile-entry-policy 驱动）：
+ * 发现/文档/创建/消息 + 我的（登录态）或 登录（访客）。原 TabBar 内并入的
+ * 栏目入口（events/projects/orgs/tasks/posts）移回 MobileCategoryNav 承接
+ * （顶部栏目导航，CLAUDE.md 移动导航规则），底部不再重复。
+ *
+ * 行为保留（不误删）：键盘弹出隐藏、WeChat 兜底、visualViewport 底部偏移、
+ * 创建抽屉、未读数、详情/个人主页/创建页隐藏。
+ * 桌面不渲染（lg:hidden，lg=901px，C-03）。
+ */
 
 interface Tab {
+	key: string;
 	name: string;
 	href: string;
 	icon: React.ComponentType<{ className?: string }>;
@@ -164,83 +189,101 @@ export function TabBar() {
 		return null;
 	}
 
-	const tabKeys = user ? getUserTabKeys() : getGuestTabKeys();
+	/* 页签集合 = mobile-entry-policy（登录态 5 项 / 访客 5 项），与原版一致 */
+	const policyTabKeys = user ? getUserTabKeys() : getGuestTabKeys();
 
 	const tabConfig: Record<TabKey, Tab> = {
 		home: {
+			key: "home",
 			name: t("tab_nav.discover"),
 			href: getMobileHomeHref(Boolean(user)),
 			icon: HomeIcon,
 		},
 		docs: {
+			key: "docs",
 			name: t("tab_nav.docs"),
 			href: "/docs",
 			icon: DocumentTextIcon,
 		},
 		create: {
+			key: "create",
 			name: t("tab_nav.create"),
 			href: "#create",
 			icon: PlusIcon,
 			isAction: true,
 		},
 		notifications: {
+			key: "notifications",
 			name: t("tab_nav.notifications"),
 			href: "/notifications",
 			icon: BellIcon,
 		},
 		me: {
+			key: "me",
 			name: t("tab_nav.me"),
 			href: "/me",
 			icon: UserCircleIcon,
 		},
 		login: {
+			key: "login",
 			name: t("tab_nav.login"),
 			href: "/auth/login",
 			icon: UserCircleIcon,
 		},
 	};
 
-	const tabItems = tabKeys.map((tabKey) => tabConfig[tabKey]);
+	const tabs: Tab[] = policyTabKeys.map((tabKey) => tabConfig[tabKey]);
 
-	const isTabActive = (href: string) => {
-		if (href === "/events") {
-			return CATEGORY_PREFIXES.some((p) =>
-				normalizedPathname.startsWith(p),
+	const isTabActive = (tab: Tab) => {
+		if (tab.isAction) {
+			return isCreateOpen;
+		}
+		// 「发现」页签在任一栏目列表页（含偏好组织直达）都保持当前态（原版口径）
+		if (tab.key === "home") {
+			return (
+				normalizedPathname === "/" ||
+				CATEGORY_PREFIXES.some((prefix) =>
+					normalizedPathname.startsWith(prefix),
+				)
 			);
 		}
-		if (href === "/") {
-			return normalizedPathname === "/";
-		}
-		return normalizedPathname.startsWith(href);
+		return (
+			tab.href !== "#create" && normalizedPathname.startsWith(tab.href)
+		);
 	};
 
 	return (
 		<>
 			<nav
+				aria-label={t("tab_nav.groupCommunity")}
 				className={cn(
-					"fixed inset-x-0 bottom-0 z-50 px-3 lg:hidden transition-transform duration-300",
+					"fixed inset-x-3 bottom-0 z-50 transition-transform duration-300 ease-hh lg:hidden",
 					isKeyboardVisible ? "translate-y-full" : "translate-y-0",
 				)}
 				style={{
 					bottom: isKeyboardVisible
 						? `${viewportBottomOffset}px`
-						: "0px",
-					paddingBottom: isWeChat
-						? "1rem"
-						: "max(0.75rem, env(safe-area-inset-bottom, 0px))",
+						: isWeChat
+							? "1rem"
+							: "calc(12px + env(safe-area-inset-bottom, 0px))",
 				}}
 			>
-				<div className="glass-panel mx-auto flex h-[4.75rem] max-w-md items-center justify-around rounded-[1.75rem] px-2 py-2 shadow-lift">
-					{tabItems.map((tab) => {
-						const isActive = tab.isAction
-							? isCreateOpen
-							: isTabActive(tab.href);
+				<div
+					className="grid items-end rounded-[24px] bg-hh-surface px-[6px] py-2 shadow-hh-lg"
+					style={{
+						/* 值表 §9.3 栅格等分；列数随策略（登录态/访客）实际页签数变化 */
+						gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`,
+					}}
+				>
+					{tabs.map((tab) => {
+						const isActive = isTabActive(tab);
 
 						if (tab.isAction) {
 							return (
 								<button
-									key={tab.name}
+									key={tab.key}
 									type="button"
+									aria-expanded={isCreateOpen}
 									onClick={() => {
 										if (!user) {
 											router.push("/auth/login");
@@ -248,12 +291,19 @@ export function TabBar() {
 										}
 										setIsCreateOpen(true);
 									}}
-									className="spring-press flex min-h-[56px] min-w-[60px] flex-col items-center justify-center gap-1.5"
+									className="spring-press flex min-w-0 flex-col items-center justify-end gap-[2px] rounded-[16px] py-1"
 								>
-									<div className="flex h-11 w-11 items-center justify-center rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle">
+									<span
+										className={cn(
+											"flex h-9 w-9 items-center justify-center rounded-full text-hh-white transition-colors duration-200 ease-hh",
+											isActive
+												? "bg-hh-orange-d"
+												: "bg-hh-primary shadow-hh-primary",
+										)}
+									>
 										<tab.icon className="h-5 w-5" />
-									</div>
-									<span className="text-[10px] font-semibold text-foreground">
+									</span>
+									<span className="text-[11px] leading-none font-semibold text-hh-muted">
 										{tab.name}
 									</span>
 								</button>
@@ -262,42 +312,29 @@ export function TabBar() {
 
 						return (
 							<Link
-								key={tab.name}
+								key={tab.key}
 								href={tab.href}
+								aria-current={isActive ? "page" : undefined}
 								className={cn(
-									"spring-press relative flex min-h-[56px] min-w-[60px] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-1.5 transition-all",
+									"spring-press flex min-w-0 flex-col items-center justify-end gap-[2px] rounded-[16px] py-1 text-[11px] leading-none font-semibold transition-colors duration-200 ease-hh",
 									isActive
-										? "bg-accent/85"
-										: "bg-transparent",
+										? "bg-hh-orange-soft text-hh-orange"
+										: "text-hh-muted",
 								)}
 							>
-								<div
-									className={cn(
-										"relative flex h-9 w-9 items-center justify-center rounded-full transition-all",
-										isActive
-											? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
-											: "text-muted-foreground",
-									)}
-								>
+								<span className="relative flex h-6 w-6 items-center justify-center">
 									<tab.icon className="h-5 w-5" />
 									{tab.href === "/notifications" &&
 									user &&
 									unreadNotificationsCount > 0 ? (
-										<span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold leading-none text-destructive-foreground shadow-subtle">
+										<span className="absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-hh-primary px-1 text-[10px] leading-none font-semibold text-hh-white">
 											{unreadNotificationsCount > 99
 												? "99+"
 												: unreadNotificationsCount}
 										</span>
 									) : null}
-								</div>
-								<span
-									className={cn(
-										"text-[10px] transition-colors",
-										isActive
-											? "font-semibold text-foreground"
-											: "font-medium text-muted-foreground",
-									)}
-								>
+								</span>
+								<span className="w-full truncate text-center">
 									{tab.name}
 								</span>
 							</Link>
@@ -307,33 +344,34 @@ export function TabBar() {
 			</nav>
 
 			<Drawer open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-				<DrawerContent className="glass-panel rounded-t-[2rem] border-0 px-4 pb-5 pt-4">
-					<div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-muted" />
-					<div className="mb-4 text-center">
-						<p className="section-kicker">Quick Create</p>
-						<h3 className="mt-2 font-brand text-lg font-bold text-foreground">
+				<DrawerContent className="max-h-[92vh] rounded-t-[24px] border-hh-line bg-hh-surface px-5 pt-3 pb-[calc(2rem_+_env(safe-area-inset-bottom,0px))]">
+					<div className="mb-4">
+						<p className="text-xs leading-none font-bold tracking-[0.14em] text-hh-orange uppercase">
+							Quick Create
+						</p>
+						<h3 className="mt-2 text-base font-bold text-hh-ink">
 							发布新的社区动作
 						</h3>
 					</div>
-					<div className="space-y-2.5">
+					<div className="space-y-2">
 						{createActions.map((action) => (
 							<Link
 								key={action.href}
 								href={action.href}
 								onClick={() => setIsCreateOpen(false)}
-								className="glass-panel glass-panel-hover flex items-start gap-3 rounded-[1.5rem] px-3 py-3"
+								className="flex items-center gap-3 rounded-[14px] px-3 py-3 transition-colors duration-200 ease-hh hover:bg-hh-fill"
 							>
-								<div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-accent/80 text-foreground">
+								<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-hh-orange-soft text-hh-orange-d">
 									<action.icon className="h-4 w-4" />
-								</div>
-								<div className="flex-1">
-									<div className="text-sm font-semibold text-foreground">
+								</span>
+								<span className="min-w-0 flex-1">
+									<span className="block text-sm font-semibold text-hh-ink">
 										{action.title}
-									</div>
-									<div className="text-xs text-muted-foreground line-clamp-2">
+									</span>
+									<span className="line-clamp-2 block text-xs text-hh-muted">
 										{action.description}
-									</div>
-								</div>
+									</span>
+								</span>
 							</Link>
 						))}
 					</div>

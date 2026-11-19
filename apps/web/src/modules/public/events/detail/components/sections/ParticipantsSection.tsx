@@ -1,9 +1,9 @@
 "use client";
 
+import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
-import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import { Search, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -136,7 +136,7 @@ export function ParticipantsSection({
 
 					{filteredParticipants.length > 0 ? (
 						<div className="space-y-3">
-							<div className="overflow-hidden rounded-xl border border-slate-100 bg-white">
+							<div className="overflow-hidden rounded-xl border border-hh-line bg-white">
 								{pagedParticipants.map((reg) => {
 									const displayName =
 										reg.user.name ||
@@ -162,7 +162,7 @@ export function ParticipantsSection({
 										<Link
 											key={reg.id}
 											href={`/u/${reg.user.username || reg.user.id}?returnTo=${pathname}`}
-											className="flex items-start gap-3 border-b border-slate-100 px-4 py-3 last:border-b-0 transition-colors hover:bg-muted/30"
+											className="flex items-start gap-3 border-b border-hh-line px-4 py-3 last:border-b-0 transition-colors hover:bg-hh-fill"
 										>
 											<Avatar className="h-10 w-10 border border-white shadow-sm">
 												<AvatarImage
@@ -248,7 +248,7 @@ export function ParticipantsSection({
 								})}
 							</div>
 							{totalPages > 1 && (
-								<div className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-white/80 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+								<div className="flex flex-col gap-2 rounded-xl border border-hh-line bg-white/80 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
 									<span>
 										第 {currentPage} 页，共 {totalPages} 页
 									</span>

@@ -1,0 +1,320 @@
+{
+	"p030-chatbot-1440": {
+		"path": "/chatbot",
+		"viewport": "1440x900",
+		"httpStatus": 500,
+		"finalUrl": "http://localhost:9600/chatbot",
+		"followedRedirect": null,
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": false
+		},
+		"demoApiCalls": 0,
+		"requestCount": 38,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+		],
+		"pageErrors": ["Error: Failed to fetch chats"]
+	},
+	"p030-chatbot-390": {
+		"path": "/chatbot",
+		"viewport": "390x844",
+		"httpStatus": 500,
+		"finalUrl": "http://localhost:9600/chatbot",
+		"followedRedirect": null,
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": false
+		},
+		"demoApiCalls": 0,
+		"requestCount": 38,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+		],
+		"pageErrors": ["Error: Failed to fetch chats"]
+	},
+	"p040-bookmarks-1440": {
+		"path": "/me/bookmarks",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/signin",
+		"followedRedirect": {
+			"from": "/me/bookmarks",
+			"to": "/auth/signin"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 969
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 91,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 404 (Not Found)"
+		],
+		"pageErrors": []
+	},
+	"p040-bookmarks-390": {
+		"path": "/me/bookmarks",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/signin",
+		"followedRedirect": {
+			"from": "/me/bookmarks",
+			"to": "/auth/signin"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 997
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 91,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 404 (Not Found)"
+		],
+		"pageErrors": []
+	},
+	"p041-contributions-1440": {
+		"path": "/me/contributions",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/me/contributions",
+		"followedRedirect": null,
+		"gateCard": {
+			"dashedPresent": true,
+			"dashed": {
+				"borderStyle": "dashed",
+				"borderColor": "rgba(20, 20, 19, 0.08)",
+				"borderRadius": "24px",
+				"backgroundColor": "rgb(255, 255, 255)",
+				"text": "请先登录您需要登录后才能查看贡献记录立即登录"
+			},
+			"cta": {
+				"text": "立即登录",
+				"backgroundColor": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"borderRadius": "3.35544e+07px",
+				"height": 40,
+				"href": "/auth/signin"
+			}
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 41,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p041-contributions-390": {
+		"path": "/me/contributions",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/me/contributions",
+		"followedRedirect": null,
+		"gateCard": {
+			"dashedPresent": true,
+			"dashed": {
+				"borderStyle": "dashed",
+				"borderColor": "rgba(20, 20, 19, 0.08)",
+				"borderRadius": "24px",
+				"backgroundColor": "rgb(255, 255, 255)",
+				"text": "请先登录您需要登录后才能查看贡献记录立即登录"
+			},
+			"cta": {
+				"text": "立即登录",
+				"backgroundColor": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"borderRadius": "3.35544e+07px",
+				"height": 40,
+				"href": "/auth/signin"
+			}
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 41,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p047-notifications-1440": {
+		"path": "/notifications",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/notifications",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p047-notifications-390": {
+		"path": "/notifications",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/notifications",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	}
+}

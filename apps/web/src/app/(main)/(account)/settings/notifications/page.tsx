@@ -1,7 +1,7 @@
 import { db } from "@community/lib-server/database";
 import { getSession } from "@shared/auth/lib/server";
-import { SettingsList } from "@shared/components/SettingsList";
 import { SettingsItem } from "@shared/components/SettingsItem";
+import { SettingsList } from "@shared/components/SettingsList";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { NotificationPreferencesForm } from "./NotificationPreferencesForm";
@@ -47,12 +47,12 @@ export default async function NotificationSettingsPage() {
 			>
 				<div className="space-y-6">
 					<div>
-						<h4 className="font-brand text-sm font-bold mb-2 text-foreground">
+						<h4 className="mb-2 text-[13px] font-bold text-hh-ink">
 							{t(
 								"app.notifications.settings.categories.project.title",
 							)}
 						</h4>
-						<p className="text-xs text-muted-foreground mb-3">
+						<p className="mb-3 text-xs leading-[1.6] text-hh-muted">
 							{t(
 								"app.notifications.settings.categories.project.description",
 							)}
@@ -64,12 +64,12 @@ export default async function NotificationSettingsPage() {
 					</div>
 
 					<div>
-						<h4 className="font-brand text-sm font-bold mb-2 text-foreground">
+						<h4 className="mb-2 text-[13px] font-bold text-hh-ink">
 							{t(
 								"app.notifications.settings.categories.organization.title",
 							)}
 						</h4>
-						<p className="text-xs text-muted-foreground mb-3">
+						<p className="mb-3 text-xs leading-[1.6] text-hh-muted">
 							{t(
 								"app.notifications.settings.categories.organization.description",
 							)}
@@ -81,12 +81,12 @@ export default async function NotificationSettingsPage() {
 					</div>
 
 					<div>
-						<h4 className="font-brand text-sm font-bold mb-2 text-foreground">
+						<h4 className="mb-2 text-[13px] font-bold text-hh-ink">
 							{t(
 								"app.notifications.settings.categories.event.title",
 							)}
 						</h4>
-						<p className="text-xs text-muted-foreground mb-3">
+						<p className="mb-3 text-xs leading-[1.6] text-hh-muted">
 							{t(
 								"app.notifications.settings.categories.event.description",
 							)}
@@ -98,12 +98,12 @@ export default async function NotificationSettingsPage() {
 					</div>
 
 					<div>
-						<h4 className="font-brand text-sm font-bold mb-2 text-foreground">
+						<h4 className="mb-2 text-[13px] font-bold text-hh-ink">
 							{t(
 								"app.notifications.settings.categories.system.title",
 							)}
 						</h4>
-						<p className="text-xs text-muted-foreground mb-3">
+						<p className="mb-3 text-xs leading-[1.6] text-hh-muted">
 							{t(
 								"app.notifications.settings.categories.system.description",
 							)}
@@ -115,12 +115,12 @@ export default async function NotificationSettingsPage() {
 					</div>
 
 					<div>
-						<h4 className="font-brand text-sm font-bold mb-2 text-foreground">
+						<h4 className="mb-2 text-[13px] font-bold text-hh-ink">
 							{t(
 								"app.notifications.settings.categories.social.title",
 							)}
 						</h4>
-						<p className="text-xs text-muted-foreground mb-3">
+						<p className="mb-3 text-xs leading-[1.6] text-hh-muted">
 							{t(
 								"app.notifications.settings.categories.social.description",
 							)}

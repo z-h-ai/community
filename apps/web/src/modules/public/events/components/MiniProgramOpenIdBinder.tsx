@@ -1,7 +1,7 @@
 "use client";
 
-import { reportClientLog } from "@shared/debug/report-client-log";
 import { useSession } from "@shared/auth/hooks/use-session";
+import { reportClientLog } from "@shared/debug/report-client-log";
 import { useEffect, useRef } from "react";
 import { buildWechatPaymentClientContext } from "./wechat-payment-client-context";
 

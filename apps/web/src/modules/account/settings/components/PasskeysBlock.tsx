@@ -1,13 +1,14 @@
 "use client";
-import { authClient } from "@community/lib-client/auth/client";
 import { useUserPasskeysQuery } from "@account/auth/lib/api";
-import { SettingsItem } from "@shared/components/SettingsItem";
-import { useQueryClient } from "@tanstack/react-query";
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
 import { Skeleton } from "@community/ui/ui/skeleton";
+import { SettingsItem } from "@shared/components/SettingsItem";
+import { useQueryClient } from "@tanstack/react-query";
 import { KeyIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { HH_BTN_GHOST, HH_BTN_SM, HH_ICON_BTN } from "./huahuo-settings";
 
 export function PasskeysBlock() {
 	const t = useTranslations();
@@ -85,12 +86,12 @@ export function PasskeysBlock() {
 				) : (
 					passkeysList.map((passkey) => (
 						<div key={passkey.id} className="flex gap-2">
-							<KeyIcon className="size-6 shrink-0 text-primary/50" />
+							<KeyIcon className="size-6 shrink-0 text-hh-muted" />
 							<div className="flex-1">
-								<strong className="block text-sm">
+								<strong className="block text-sm text-hh-ink">
 									{passkey.deviceType} {passkey.name}
 								</strong>
-								<small className="block text-foreground/60 text-xs leading-tight">
+								<small className="block text-xs leading-tight text-hh-muted">
 									{formatter.dateTime(
 										new Date(passkey.createdAt),
 									)}
@@ -99,7 +100,7 @@ export function PasskeysBlock() {
 							<Button
 								variant="outline"
 								size="icon"
-								className="shrink-0"
+								className={HH_ICON_BTN}
 								onClick={() => deletePasskey(passkey.id)}
 							>
 								<TrashIcon className="size-4" />
@@ -109,7 +110,11 @@ export function PasskeysBlock() {
 				)}
 
 				<div className="flex justify-start">
-					<Button variant="outline" onClick={addPasskey}>
+					<Button
+						variant="outline"
+						className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+						onClick={addPasskey}
+					>
 						<PlusIcon className="mr-1.5 size-4" />
 						Add passkey
 					</Button>

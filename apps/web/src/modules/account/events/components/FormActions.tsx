@@ -1,7 +1,11 @@
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
 import { Button } from "@community/ui/ui/button";
 import type { UseFormHandleSubmit } from "react-hook-form";
-import type { EventFormData } from "./types";
 import { toast } from "sonner";
+import type { EventFormData } from "./types";
 
 interface FormActionsProps {
 	onSubmit: (data: any, status?: "DRAFT" | "PUBLISHED") => void;
@@ -82,13 +86,14 @@ export function FormActions({
 	};
 
 	return (
-		<div className="flex justify-end gap-4">
+		<div className="flex flex-wrap justify-end gap-3">
 			{onSaveAsTemplate && !hideTemplateAction && (
 				<Button
 					type="button"
 					variant="secondary"
 					disabled={isLoading}
 					onClick={handleSaveAsTemplate}
+					className={HH_BTN_GHOST}
 				>
 					保存为模板
 				</Button>
@@ -98,10 +103,15 @@ export function FormActions({
 				variant="outline"
 				disabled={isLoading}
 				onClick={handleSaveDraft}
+				className={HH_BTN_GHOST}
 			>
 				{isLoading ? "保存中..." : "保存草稿"}
 			</Button>
-			<Button type="submit" disabled={isLoading}>
+			<Button
+				type="submit"
+				disabled={isLoading}
+				className={HH_BTN_PRIMARY}
+			>
 				{isLoading
 					? isEditMode
 						? "更新中..."

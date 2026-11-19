@@ -1,5 +1,10 @@
 "use client";
-import { useTranslations } from "next-intl";
+
+import {
+	HH_H3,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
 import {
 	FormControl,
 	FormDescription,
@@ -9,7 +14,6 @@ import {
 	FormMessage,
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
-import { Switch } from "@community/ui/ui/switch";
 import {
 	Select,
 	SelectContent,
@@ -18,8 +22,9 @@ import {
 	SelectValue,
 } from "@community/ui/ui/select";
 import { Separator } from "@community/ui/ui/separator";
-import { Badge } from "@community/ui/ui/badge";
-import { Code, Users, Trophy } from "lucide-react";
+import { Switch } from "@community/ui/ui/switch";
+import { Code, Trophy, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { Control, UseFormWatch } from "react-hook-form";
 import type { EventFormData } from "./types";
 
@@ -42,24 +47,21 @@ export function HackathonSettings({ control, watch }: HackathonSettingsProps) {
 	return (
 		<div className="space-y-6">
 			<div className="flex items-center gap-2">
-				<Code className="w-5 h-5" />
-				<p className="font-semibold">黑客松设置</p>
-				<Badge
-					variant="secondary"
-					className="bg-purple-100 text-purple-800 text-xs"
-				>
-					Beta功能
-				</Badge>
+				<Code className="size-5 text-hh-muted" />
+				<p className={HH_H3}>黑客松设置</p>
+				<span className={HH_TAG_MUTED}>Beta功能</span>
 			</div>
-			<p className="text-sm text-muted-foreground">
+			<p className="text-[13px] leading-[1.6] text-hh-muted">
 				配置黑客松活动的特殊设置，包括团队规模、投票规则等
 			</p>
 
 			{/* 团队设置 */}
 			<div className="space-y-4">
 				<div className="flex items-center gap-2">
-					<Users className="w-4 h-4 text-muted-foreground" />
-					<h3 className="text-sm font-medium">团队设置</h3>
+					<Users className="size-4 text-hh-muted" />
+					<h3 className="text-[13px] font-bold text-hh-ink">
+						团队设置
+					</h3>
 				</div>
 
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -107,6 +109,7 @@ export function HackathonSettings({ control, watch }: HackathonSettingsProps) {
 									</div>
 									<FormControl>
 										<Switch
+											className="data-[state=checked]:bg-hh-primary"
 											checked={field.value ?? true}
 											onCheckedChange={field.onChange}
 										/>
@@ -118,13 +121,15 @@ export function HackathonSettings({ control, watch }: HackathonSettingsProps) {
 				</div>
 			</div>
 
-			<Separator />
+			<Separator className="bg-hh-line" />
 
 			{/* 投票设置 */}
 			<div className="space-y-4">
 				<div className="flex items-center gap-2">
-					<Trophy className="w-4 h-4 text-muted-foreground" />
-					<h3 className="text-sm font-medium">投票与评审设置</h3>
+					<Trophy className="size-4 text-hh-muted" />
+					<h3 className="text-[13px] font-bold text-hh-ink">
+						投票与评审设置
+					</h3>
 				</div>
 
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -141,6 +146,7 @@ export function HackathonSettings({ control, watch }: HackathonSettingsProps) {
 								</div>
 								<FormControl>
 									<Switch
+										className="data-[state=checked]:bg-hh-primary"
 										checked={field.value ?? true}
 										onCheckedChange={field.onChange}
 									/>

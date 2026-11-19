@@ -1,17 +1,17 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
-import { Card } from "@community/ui/ui/card";
-import { Skeleton } from "@community/ui/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@community/ui/ui/alert";
-import { Badge } from "@community/ui/ui/badge";
-import { SettingsItem } from "@shared/components/SettingsItem";
 import {
 	eventsTokenQueryKey,
 	generateEventsToken,
 	revokeEventsTokenRequest,
 	useEventsTokenQuery,
 } from "@account/settings/lib/events-token";
+import { Alert, AlertDescription, AlertTitle } from "@community/ui/ui/alert";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import { Card } from "@community/ui/ui/card";
+import { Skeleton } from "@community/ui/ui/skeleton";
+import { SettingsItem } from "@shared/components/SettingsItem";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
 	AlertCircleIcon,
@@ -25,6 +25,16 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import {
+	HH_BTN_DANGER_TEXT,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD_SOFT,
+	HH_GROUP_HELP,
+	HH_NOTICE_WARN,
+	HH_TAG_HOT,
+} from "./huahuo-settings";
 
 function formatTimestamp(
 	formatter: ReturnType<typeof useFormatter>,
@@ -162,7 +172,7 @@ export function EventsTokenBlock() {
 			return (
 				<div className="space-y-3">
 					<div className="flex flex-wrap items-center gap-2">
-						<Badge variant="default">
+						<Badge variant="default" className={HH_TAG_HOT}>
 							{t(
 								"settings.account.security.eventsToken.status.active",
 								{
@@ -171,13 +181,13 @@ export function EventsTokenBlock() {
 							)}
 						</Badge>
 						{lastUsedLabel && (
-							<span className="text-sm text-muted-foreground">
+							<span className="text-sm text-hh-muted">
 								{lastUsedLabel}
 							</span>
 						)}
 					</div>
-					<Card className="border-muted bg-muted/40 p-4 text-sm">
-						<ul className="space-y-1 text-muted-foreground">
+					<Card className={`${HH_CARD_SOFT} text-sm`}>
+						<ul className="space-y-1 text-hh-muted">
 							{createdLabel && <li>{createdLabel}</li>}
 							{summary?.lastUsedIp && (
 								<li>
@@ -194,13 +204,13 @@ export function EventsTokenBlock() {
 		}
 
 		return (
-			<div className="flex items-start gap-3 rounded-md border border-dashed border-muted-foreground/40 bg-muted/30 p-4">
-				<InfoIcon className="mt-1 size-4 text-primary" />
+			<div className="flex items-start gap-3 rounded-[14px] border border-dashed border-hh-line bg-hh-bg p-4">
+				<InfoIcon className="mt-1 size-4 text-hh-orange" />
 				<div>
-					<p className="text-sm font-semibold">
+					<p className="text-[13px] font-bold text-hh-ink">
 						{t("settings.account.security.eventsToken.empty.title")}
 					</p>
-					<p className="text-sm text-muted-foreground">
+					<p className={HH_GROUP_HELP}>
 						{t(
 							"settings.account.security.eventsToken.empty.description",
 						)}
@@ -216,22 +226,22 @@ export function EventsTokenBlock() {
 		}
 
 		return (
-			<Alert className="bg-amber-50">
+			<Alert className={HH_NOTICE_WARN}>
 				<div className="flex items-start">
 					<div className="flex-1 space-y-1">
-						<AlertTitle className="flex items-center gap-2 text-amber-900">
+						<AlertTitle className="flex items-center gap-2 font-bold text-hh-warn-text">
 							<ShieldAlertIcon className="size-4" />
 							{t(
 								"settings.account.security.eventsToken.tokenReveal.title",
 							)}
 						</AlertTitle>
 						<AlertDescription className="space-y-3">
-							<p className="text-sm text-amber-900">
+							<p className="text-[13px] text-hh-warn-text">
 								{t(
 									"settings.account.security.eventsToken.tokenReveal.description",
 								)}
 							</p>
-							<div className="flex items-center justify-between rounded-md border border-dashed border-amber-500 bg-white px-3 py-2 font-mono text-sm text-amber-900">
+							<div className="flex items-center justify-between rounded-[14px] border border-dashed border-hh-warn-text/50 bg-hh-surface px-3 py-2 font-mono text-[13px] text-hh-warn-text">
 								<span className="truncate">
 									{revealedToken}
 								</span>
@@ -251,16 +261,16 @@ export function EventsTokenBlock() {
 	};
 
 	const renderUsageDocs = () => (
-		<Card className="space-y-3 border-muted bg-muted/30 p-4 text-sm">
+		<Card className={`space-y-3 ${HH_CARD_SOFT} text-sm`}>
 			<div className="flex items-center gap-2 font-medium">
-				<AlertCircleIcon className="size-4 text-primary" />
+				<AlertCircleIcon className="size-4 text-hh-orange" />
 				<span>
 					{t(
 						"settings.account.security.eventsToken.actions.usageHeading",
 					)}
 				</span>
 			</div>
-			<ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+			<ul className="list-disc space-y-1 pl-5 text-hh-muted">
 				<li>
 					{t(
 						"settings.account.security.eventsToken.actions.usageSteps.post",
@@ -282,7 +292,7 @@ export function EventsTokenBlock() {
 					)}
 				</li>
 			</ul>
-			<pre className="rounded-md bg-background p-3 font-mono text-xs">
+			<pre className="rounded-[14px] bg-hh-fill p-3 font-mono text-xs text-hh-ink">
 				{`curl -X POST https://your-domain/api/events \\
   -H "Authorization: EventsToken <token>" \\
   -H "Content-Type: application/json" \\
@@ -300,7 +310,9 @@ export function EventsTokenBlock() {
 				{renderStatus()}
 
 				{!eligibility.allowed && (
-					<Card className="flex items-start gap-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+					<Card
+						className={`flex items-start gap-2 ${HH_NOTICE_WARN} p-4 text-sm`}
+					>
 						<ShieldAlertIcon className="size-4 shrink-0" />
 						<p>
 							{eligibility.reason ??
@@ -314,6 +326,7 @@ export function EventsTokenBlock() {
 				<div className="flex flex-wrap gap-2">
 					<Button
 						variant="default"
+						className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
 						onClick={() => generateMutation.mutate()}
 						disabled={
 							generateMutation.isPending || !eligibility.allowed
@@ -337,6 +350,7 @@ export function EventsTokenBlock() {
 					</Button>
 					<Button
 						variant="outline"
+						className={`${HH_BTN_GHOST} ${HH_BTN_SM} ${HH_BTN_DANGER_TEXT}`}
 						onClick={() => revokeMutation.mutate()}
 						disabled={
 							revokeMutation.isPending ||

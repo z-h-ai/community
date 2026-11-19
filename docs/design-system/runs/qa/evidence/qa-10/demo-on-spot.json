@@ -1,0 +1,5648 @@
+{
+	"demoHits": 15,
+	"demoHitSample": [
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=active"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=completed"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-lab"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-next"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-past"
+		}
+	],
+	"cmp": {
+		"demoon-p049-form": {
+			"offFound": true,
+			"probeIdentical": false,
+			"commonIdentical": true
+		},
+		"demoon-p050-missing-profile": {
+			"offFound": true,
+			"probeIdentical": true,
+			"commonIdentical": true
+		},
+		"demoon-p052-analytics": {
+			"offFound": true,
+			"probeIdentical": true,
+			"commonIdentical": true
+		},
+		"demoon-p053-contributions": {
+			"offFound": true,
+			"probeIdentical": true,
+			"commonIdentical": true
+		},
+		"demoon-p058-events": {
+			"offFound": true,
+			"probeIdentical": false,
+			"commonIdentical": true
+		},
+		"demoon-p060-members": {
+			"offFound": true,
+			"probeIdentical": false,
+			"commonIdentical": true
+		},
+		"demoon-p095-apply": {
+			"offFound": true,
+			"probeIdentical": false,
+			"commonIdentical": true
+		},
+		"demoon-p096-invite": {
+			"offFound": true,
+			"probeIdentical": true,
+			"commonIdentical": true
+		}
+	},
+	"results": [
+		{
+			"tag": "demoon-p049-form",
+			"user": "lin",
+			"viewport": 1440,
+			"url": "/orgs/new-organization",
+			"finalUrl": "/orgs/new-organization",
+			"probe": {
+				"stagebar": [
+					{
+						"text": "1",
+						"bg": "rgb(217, 119, 87)",
+						"color": "rgb(255, 255, 255)",
+						"size": "32px"
+					},
+					{
+						"text": "2",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"size": "32px"
+					},
+					{
+						"text": "3",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"size": "32px"
+					},
+					{
+						"text": "4",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"size": "32px"
+					},
+					{
+						"text": "1",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"size": "24px"
+					},
+					{
+						"text": "2",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"size": "24px"
+					},
+					{
+						"text": "3",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"size": "24px"
+					},
+					{
+						"text": "4",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"size": "24px"
+					}
+				],
+				"chips": [
+					{
+						"text": "",
+						"bg": "rgb(255, 255, 255)",
+						"color": "rgb(20, 20, 19)",
+						"height": "40px",
+						"radius": "3.35544e+07px",
+						"fontSize": "14px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "",
+						"bg": "rgb(255, 255, 255)",
+						"color": "rgb(20, 20, 19)",
+						"height": "40px",
+						"radius": "3.35544e+07px",
+						"fontSize": "14px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "AI",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "Web3",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "硬件",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "独立开发",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "设计",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "出海",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "开源",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "黑客松",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "线下聚会",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "线上分享",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "工作坊",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "Demo Day",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "技术沙龙",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					},
+					{
+						"text": "教育",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"height": "36px",
+						"radius": "3.35544e+07px",
+						"fontSize": "13px",
+						"fontWeight": "600"
+					}
+				],
+				"slugPreview": null,
+				"submit": {
+					"text": "创建组织",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "46px",
+					"radius": "3.35544e+07px",
+					"disabled": false
+				},
+				"card": {
+					"radius": "24px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgba(0, 0, 0, 0)"
+				},
+				"stepTitles": []
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p049-form-1440",
+				"technique": "raised-viewport",
+				"pageHeight": 3037
+			}
+		},
+		{
+			"tag": "demoon-p050-missing-profile",
+			"user": "inv",
+			"viewport": 1440,
+			"url": "/orgs/organization-invitation/inv_qa10_pending/complete-profile",
+			"finalUrl": "/orgs/organization-invitation/inv_qa10_pending/complete-profile",
+			"probe": {
+				"warnNotice": {
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"radius": "14px",
+					"text": "完善以下信息即可完成加入手机号主要角色个人简介当前在做人生状态"
+				},
+				"warnChips": [
+					{
+						"text": "手机号",
+						"bg": "rgb(255, 244, 214)",
+						"color": "rgb(138, 100, 0)",
+						"height": "24px",
+						"radius": "3.35544e+07px"
+					},
+					{
+						"text": "主要角色",
+						"bg": "rgb(255, 244, 214)",
+						"color": "rgb(138, 100, 0)",
+						"height": "24px",
+						"radius": "3.35544e+07px"
+					},
+					{
+						"text": "个人简介",
+						"bg": "rgb(255, 244, 214)",
+						"color": "rgb(138, 100, 0)",
+						"height": "24px",
+						"radius": "3.35544e+07px"
+					},
+					{
+						"text": "当前在做",
+						"bg": "rgb(255, 244, 214)",
+						"color": "rgb(138, 100, 0)",
+						"height": "24px",
+						"radius": "3.35544e+07px"
+					},
+					{
+						"text": "人生状态",
+						"bg": "rgb(255, 244, 214)",
+						"color": "rgb(138, 100, 0)",
+						"height": "24px",
+						"radius": "3.35544e+07px"
+					}
+				],
+				"labels": [
+					{
+						"text": "邮箱 *",
+						"size": "13px",
+						"weight": "700",
+						"color": "rgb(20, 20, 19)"
+					}
+				],
+				"input": {
+					"height": "44px",
+					"radius": "14px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(250, 250, 248)"
+				},
+				"submit": {
+					"text": "保存并加入组织",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "46px",
+					"disabled": false
+				},
+				"form": {
+					"present": true
+				}
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p050-missing-profile-1440",
+				"technique": "raised-viewport",
+				"pageHeight": 1639
+			}
+		},
+		{
+			"tag": "demoon-p052-analytics",
+			"user": "lin",
+			"viewport": 1440,
+			"url": "/orgs/qa10-makers/settings/analytics",
+			"finalUrl": "/orgs/qa10-makers/settings/analytics",
+			"probe": {
+				"charts": 4,
+				"line": [
+					{
+						"stroke": "#D97757",
+						"width": "2"
+					},
+					{
+						"stroke": "#71706B",
+						"width": "2"
+					},
+					{
+						"stroke": "#D97757",
+						"width": "2"
+					}
+				],
+				"bar": ["#D97757", "#D97757", "#D97757", "#71706B", "#71706B"],
+				"pie": ["#D97757", "#B95E40", "#71706B", "#E89878"],
+				"grid": {
+					"stroke": "rgba(20, 20, 19, 0.08)"
+				},
+				"axis": [
+					{
+						"fill": "#71706B",
+						"size": "12px"
+					},
+					{
+						"fill": "#71706B",
+						"size": "12px"
+					},
+					{
+						"fill": "#71706B",
+						"size": "12px"
+					}
+				],
+				"kpi": [
+					{
+						"text": "4",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)",
+						"ls": "normal",
+						"family": "Manrope, \"PingFang SC\", \"Noto "
+					},
+					{
+						"text": "10.0%",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)",
+						"ls": "normal",
+						"family": "Manrope, \"PingFang SC\", \"Noto "
+					},
+					{
+						"text": "175",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)",
+						"ls": "normal",
+						"family": "Manrope, \"PingFang SC\", \"Noto "
+					},
+					{
+						"text": "100.0%",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)",
+						"ls": "normal",
+						"family": "Manrope, \"PingFang SC\", \"Noto "
+					},
+					{
+						"text": "80积分",
+						"size": "18px",
+						"weight": "700",
+						"color": "rgb(185, 94, 64)",
+						"ls": "normal",
+						"family": "Manrope, \"PingFang SC\", \"Noto "
+					},
+					{
+						"text": "45积分",
+						"size": "18px",
+						"weight": "700",
+						"color": "rgb(185, 94, 64)",
+						"ls": "normal",
+						"family": "Manrope, \"PingFang SC\", \"Noto "
+					}
+				],
+				"rank": [],
+				"tooltip": null
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p052-analytics-1440",
+				"technique": "raised-viewport",
+				"pageHeight": 1949
+			}
+		},
+		{
+			"tag": "demoon-p053-contributions",
+			"user": "lin",
+			"viewport": 1440,
+			"url": "/orgs/qa10-makers/settings/contributions",
+			"finalUrl": "/orgs/qa10-makers/settings/contributions",
+			"probe": {
+				"tabs": [
+					{
+						"text": "待审核 (0)",
+						"state": "active",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "组织已批准 (0)",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "已批准 (0)",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "已拒绝 (0)",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					}
+				],
+				"badges": [],
+				"table": {
+					"radius": "24px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(255, 255, 255)",
+					"head": {
+						"text": "申请人",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"size": "12px",
+						"weight": "600"
+					}
+				},
+				"empty": [
+					{
+						"text": "暂无贡献申请当前筛选下没有可展示的记录",
+						"style": "dashed",
+						"border": "rgba(20, 20, 19, 0.08)",
+						"radius": "24px",
+						"align": "center"
+					}
+				],
+				"buttons": [],
+				"stats": [
+					{
+						"text": "0",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					},
+					{
+						"text": "0",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					},
+					{
+						"text": "0",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					},
+					{
+						"text": "0%",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					}
+				]
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p053-contributions-1440",
+				"technique": "fullPage",
+				"pageHeight": 901
+			}
+		},
+		{
+			"tag": "demoon-p058-events",
+			"user": "lin",
+			"viewport": 1440,
+			"url": "/orgs/qa10-makers/settings/events",
+			"finalUrl": "/orgs/qa10-makers/settings/events",
+			"probe": {
+				"tabs": [
+					{
+						"text": "全部 (1)",
+						"state": "active",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "草稿 (0)",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "已发布 (1)",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "已取消 (0)",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					}
+				],
+				"badges": [
+					{
+						"text": "已发布",
+						"bg": "rgb(251, 239, 233)",
+						"color": "rgb(185, 94, 64)",
+						"height": "24px",
+						"radius": "3.35544e+07px",
+						"size": "12px",
+						"weight": "600"
+					}
+				],
+				"table": {
+					"radius": "24px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(255, 255, 255)",
+					"head": {
+						"text": "活动名称",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(113, 112, 107)",
+						"size": "12px",
+						"weight": "600"
+					}
+				},
+				"empty": [],
+				"buttons": [
+					{
+						"text": "创建活动",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(24, 24, 27)",
+						"height": "40px",
+						"radius": "0px"
+					},
+					{
+						"text": "创建活动",
+						"bg": "rgb(217, 119, 87)",
+						"color": "rgb(255, 255, 255)",
+						"height": "40px",
+						"radius": "3.35544e+07px"
+					}
+				],
+				"stats": [
+					{
+						"text": "1",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					},
+					{
+						"text": "1",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					},
+					{
+						"text": "30",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					},
+					{
+						"text": "100",
+						"size": "30px",
+						"weight": "800",
+						"color": "rgb(20, 20, 19)"
+					}
+				]
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p058-events-1440",
+				"technique": "fullPage",
+				"pageHeight": 901
+			}
+		},
+		{
+			"tag": "demoon-p060-members",
+			"user": "lin",
+			"viewport": 1440,
+			"url": "/orgs/qa10-makers/settings/members",
+			"finalUrl": "/orgs/qa10-makers/settings/members",
+			"probe": {
+				"tabs": [
+					{
+						"text": "成员列表",
+						"state": "active",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "申请审批1",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					},
+					{
+						"text": "职能角色",
+						"state": "inactive",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(113, 112, 107)",
+						"height": "32px",
+						"radius": "3.35544e+07px",
+						"size": "13px"
+					}
+				],
+				"badges": [
+					{
+						"text": "组织者",
+						"bg": "rgb(251, 239, 233)",
+						"color": "rgb(185, 94, 64)",
+						"height": "24px",
+						"radius": "3.35544e+07px",
+						"size": "12px",
+						"weight": "600"
+					},
+					{
+						"text": "管理员",
+						"bg": "rgb(20, 20, 19)",
+						"color": "rgb(255, 255, 255)",
+						"height": "24px",
+						"radius": "3.35544e+07px",
+						"size": "12px",
+						"weight": "600"
+					},
+					{
+						"text": "核心成员",
+						"bg": "rgb(244, 243, 239)",
+						"color": "rgb(20, 20, 19)",
+						"height": "24px",
+						"radius": "3.35544e+07px",
+						"size": "12px",
+						"weight": "600"
+					}
+				],
+				"table": {
+					"radius": "24px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(255, 255, 255)",
+					"head": {
+						"text": "",
+						"bg": "rgba(0, 0, 0, 0)",
+						"color": "rgb(24, 24, 27)",
+						"size": "14px",
+						"weight": "500"
+					}
+				},
+				"empty": [
+					{
+						"text": "暂无待处理的成员推荐",
+						"style": "dashed",
+						"border": "rgba(20, 20, 19, 0.08)",
+						"radius": "24px",
+						"align": "center"
+					}
+				],
+				"buttons": [
+					{
+						"text": "群发消息",
+						"bg": "rgb(255, 255, 255)",
+						"color": "rgb(20, 20, 19)",
+						"height": "40px",
+						"radius": "3.35544e+07px"
+					},
+					{
+						"text": "邀请成员",
+						"bg": "rgb(217, 119, 87)",
+						"color": "rgb(255, 255, 255)",
+						"height": "40px",
+						"radius": "3.35544e+07px"
+					}
+				],
+				"stats": []
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p060-members-1440",
+				"technique": "raised-viewport",
+				"pageHeight": 1127
+			}
+		},
+		{
+			"tag": "demoon-p095-apply",
+			"user": "wu",
+			"viewport": 1440,
+			"url": "/orgs/qa10-makers/apply",
+			"finalUrl": "/orgs/qa10-makers/apply",
+			"probe": {
+				"title": {
+					"text": "申请加入 千机工坊",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				"card": {
+					"radius": "24px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(255, 255, 255)"
+				},
+				"combobox": {
+					"text": "请选择邀请人",
+					"height": "44px",
+					"radius": "14px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(250, 250, 248)"
+				},
+				"submit": {
+					"text": "提交申请",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "46px",
+					"disabled": true,
+					"opacity": "0.4",
+					"width": "496.656px"
+				},
+				"heading": {
+					"text": "申请表",
+					"size": "20px",
+					"weight": "800"
+				},
+				"qrcode": null
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p095-apply-1440",
+				"technique": "raised-viewport",
+				"pageHeight": 1810
+			}
+		},
+		{
+			"tag": "demoon-p096-invite",
+			"user": "lin",
+			"viewport": 1440,
+			"url": "/orgs/qa10-makers/invite-member",
+			"finalUrl": "/orgs/qa10-makers/invite-member",
+			"probe": {
+				"readonly": null,
+				"generate": {
+					"text": "生成邀请链接",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "46px",
+					"radius": "3.35544e+07px"
+				},
+				"notice": null,
+				"title": {
+					"text": "邀请成员加入 千机工坊",
+					"size": "30px",
+					"weight": "800"
+				}
+			},
+			"common": {
+				"bodyBg": "rgb(250, 250, 249)",
+				"redCount": 0,
+				"indigoCount": 0,
+				"redSample": [],
+				"indigoSample": [],
+				"horizOverflow": false
+			},
+			"shot": {
+				"name": "demoon-p096-invite-1440",
+				"technique": "fullPage",
+				"pageHeight": 900
+			}
+		}
+	],
+	"network": [
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/auth/login/email"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_f1d13c82._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_0692fc97._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_f9a496d1._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3ab65880._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_a6f5d709._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_layout_tsx_775866fb._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_b0b85b2d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_4af4b701._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_login_email_page_tsx_ad2140c2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "POST",
+			"url": "http://localhost:9900/api/auth/sign-in/email"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/events?_rsc=199hj"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/events?_rsc=199hj"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_8e70bb54._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_error_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_modules_public_shared_components_StatusState_tsx_ba67f49a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_not-found_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4e3924a2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_d411cac2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_events_page_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4e3924a2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_d411cac2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_events_page_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=active"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=completed"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/images/events/ai00001.webp"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/images/events/ai00003.webp"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-lab"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-next"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-past"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/new-organization"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f1283ea._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/37f04_src_app_(main)_(account)_orgs_(without-organization-slug)_layout_tsx_ad565080._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_bccd1e67._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_d762b804._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/3bbe7_(account)_orgs_(without-organization-slug)_new-organization_page_tsx_b6fcb51e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/auth/login/email"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_f1d13c82._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_0692fc97._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_f9a496d1._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3ab65880._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_a6f5d709._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_layout_tsx_775866fb._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_b0b85b2d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_4af4b701._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_login_email_page_tsx_ad2140c2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "POST",
+			"url": "http://localhost:9900/api/auth/sign-in/email"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/events?_rsc=199hj"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_8e70bb54._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_error_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_modules_public_shared_components_StatusState_tsx_ba67f49a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_not-found_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/events?_rsc=199hj"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4e3924a2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_d411cac2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_events_page_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4e3924a2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_d411cac2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_events_page_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=active"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=completed"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/images/events/ai00001.webp"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/images/events/ai00003.webp"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-lab"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-next"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-past"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/organization-invitation/inv_qa10_pending/complete-profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f1283ea._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/37f04_src_app_(main)_(account)_orgs_(without-organization-slug)_layout_tsx_ad565080._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_fafd9896._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_b7eda991._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/1d469_organization-invitation_%5BinvitationId%5D_complete-profile_page_tsx_b6fcb51e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/__nextjs_font/geist-latin.woff2"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "POST",
+			"url": "http://localhost:9900/__nextjs_original-stack-frames"
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/qa10-makers/settings/analytics"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f9b572f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_layout_tsx_ad565080._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6bb774c6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/88efd_lodash_20c47866._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f55c7_recharts_es6_util_e026df66._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f55c7_recharts_es6_component_acab19eb._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f55c7_recharts_es6_cartesian_9247a133._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f55c7_recharts_es6_chart_c90d8808._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f55c7_recharts_es6_eed94288._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_ed4536ff._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/0da96_web_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_analytics_page_tsx_46c93764._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/qa10-makers/analytics"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p052-analytics",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/qa10-makers/settings/contributions"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f9b572f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_layout_tsx_ad565080._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_12dc14ff._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_85ac58ec._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/37f04_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_contributions_page_tsx_46c93764._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/qa10-makers/contributions"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/qa10-makers/contributions",
+			"status": 404
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/qa10-makers/settings/events"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f9b572f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_layout_tsx_ad565080._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_a20d50b3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_1f7039a9._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_events_page_tsx_46c93764._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/api/events?organizationId=org_qa10_makers&limit=100"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p058-events",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/qa10-makers/settings/members"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f9b572f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_layout_tsx_ad565080._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_e3cb7645._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_1af6e59a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/275fa_%40tanstack_table-core_build_lib_index_mjs_6f1bc5e2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/922a5_%40radix-ui_react-select_dist_index_mjs_17463092._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_b2828d2d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/949a4_react-hook-form_dist_index_esm_mjs_3fecb454._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_7e34f71e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_orgs_%5Bslug%5D_settings_members_page_tsx_46c93764._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/qa10-makers/members"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/qa10-makers/invitations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/org_qa10_makers/applications?status=PENDING"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p060-members",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/auth/login/email"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_f1d13c82._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_0692fc97._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_f9a496d1._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3ab65880._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_a6f5d709._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_layout_tsx_775866fb._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_b0b85b2d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_4af4b701._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_login_email_page_tsx_ad2140c2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "POST",
+			"url": "http://localhost:9900/api/auth/sign-in/email"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/events?_rsc=199hj"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_8e70bb54._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_error_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_modules_public_shared_components_StatusState_tsx_ba67f49a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_not-found_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/events?_rsc=199hj"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4e3924a2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_d411cac2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_events_page_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4e3924a2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_d411cac2._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_events_page_tsx_baf0a781._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=active"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events?status=completed"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/images/events/ai00001.webp"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/images/events/ai00003.webp"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-lab"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-next"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/demo/events/ev-past"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/qa10-makers/apply"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_8e70bb54._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_error_tsx_e0e1d627._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_modules_public_shared_components_StatusState_tsx_ba67f49a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_not-found_tsx_e0e1d627._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_94b7bbc8._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/949a4_react-hook-form_dist_index_esm_mjs_3fecb454._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_3b234736._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/922a5_%40radix-ui_react-select_dist_index_mjs_17463092._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_f3e41173._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_orgs_%5Bslug%5D_apply_page_tsx_e0e1d627._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/__nextjs_font/geist-latin.woff2"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "POST",
+			"url": "http://localhost:9900/__nextjs_original-stack-frames"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers",
+			"status": 403
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/media/jetbrains-mono-latin-400-normal.7d81c911.woff2"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers",
+			"status": 403
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/qa10-makers/invite-member"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_d40ad9d7._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_8e70bb54._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_error_tsx_e0e1d627._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_modules_public_shared_components_StatusState_tsx_ba67f49a._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_not-found_tsx_e0e1d627._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_76fdd330._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(public)_orgs_%5Bslug%5D_invite-member_page_tsx_e0e1d627._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/organization/get-full-organization?organizationSlug=qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/__nextjs_font/geist-latin.woff2"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "POST",
+			"url": "http://localhost:9900/__nextjs_original-stack-frames"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/organizations/by-slug/qa10-makers"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		}
+	],
+	"consoles": [
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "login",
+			"type": "warning",
+			"text": "Image with src \"/images/logo-black.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the aspect ratio."
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p049-form",
+			"type": "warning",
+			"text": "Image with src \"/images/logo-black.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the aspect ratio."
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "login",
+			"type": "warning",
+			"text": "Image with src \"/images/logo-black.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the aspect ratio."
+		},
+		{
+			"mode": "demoon",
+			"user": "inv",
+			"page": "demoon-p050-missing-profile",
+			"type": "warning",
+			"text": "Image with src \"/images/logo-black.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the aspect ratio."
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p053-contributions",
+			"type": "error",
+			"text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "login",
+			"type": "warning",
+			"text": "Image with src \"/images/logo-black.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the aspect ratio."
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"type": "error",
+			"text": "%c%s%c Missing NEXT_PUBLIC_SITE_URL or NEXT_PUBLIC_APP_URL environment variable background: #e6e6e6;background: light-dark(rgba(0,0,0,0.1), rgba(255,255,255,0.25));color: #000000;color: light-dark(#000000, #ffffff);border-radius: 2px  Server  "
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"type": "error",
+			"text": "Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+		},
+		{
+			"mode": "demoon",
+			"user": "wu",
+			"page": "demoon-p095-apply",
+			"type": "error",
+			"text": "Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+		},
+		{
+			"mode": "demoon",
+			"user": "lin",
+			"page": "demoon-p096-invite",
+			"type": "error",
+			"text": "%c%s%c Missing NEXT_PUBLIC_SITE_URL or NEXT_PUBLIC_APP_URL environment variable background: #e6e6e6;background: light-dark(rgba(0,0,0,0.1), rgba(255,255,255,0.25));color: #000000;color: light-dark(#000000, #ffffff);border-radius: 2px  Server  "
+		}
+	]
+}

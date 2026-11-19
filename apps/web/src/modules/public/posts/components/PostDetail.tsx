@@ -1,16 +1,27 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Badge } from "@community/ui/ui/badge";
+import { useSession } from "@community/lib-client/auth/client";
+import { cn } from "@community/lib-shared/utils";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { CommentSection } from "@community/ui/ui/comments";
 import { useQueryClient } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useCallback, useState } from "react";
+import { usePostDetail } from "../hooks/use-posts";
 import { POST_CHANNELS, type PostChannelKey } from "../lib/post-channels";
 import { PostInteractions } from "./PostInteractions";
-import { usePostDetail } from "../hooks/use-posts";
-import { useSession } from "@community/lib-client/auth/client";
-import { Loader2 } from "lucide-react";
+import {
+	HH_CARD,
+	HH_CARD_INTERACTIVE,
+	HH_CARD_LABEL,
+	HH_CARD_SOFT,
+	HH_H3,
+	HH_META,
+	HH_MUTED_TEXT,
+	HH_PAGE_TITLE,
+	HH_TAG_MUTED,
+} from "./huahuo-posts";
 
 interface PostDetailProps {
 	postId: string;
@@ -49,14 +60,15 @@ export function PostDetail({ postId }: PostDetailProps) {
 	if (isLoading) {
 		return (
 			<div className="flex justify-center py-12">
-				<Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+				<Loader2 className="h-6 w-6 animate-spin text-hh-muted" />
 			</div>
 		);
 	}
 
 	if (!post) {
+		// 未知 ID 空态：行为与基线一致（页内兜底文案，无路由变更）
 		return (
-			<div className="py-12 text-center text-muted-foreground">
+			<div className={cn(HH_MUTED_TEXT, "py-12 text-center")}>
 				帖子不存在或已被删除
 			</div>
 		);
@@ -66,8 +78,10 @@ export function PostDetail({ postId }: PostDetailProps) {
 	const ChannelIcon = channel?.icon;
 
 	return (
-		<div className="mx-auto max-w-3xl space-y-6">
-			<div className="glass-panel rounded-[2rem] p-5 sm:p-6">
+		// 值表 §11.2 长文阅读列推导：版心内收窄 720px 居中（原 max-w-3xl 同族收窄）
+		<div className="mx-auto w-full max-w-[720px] space-y-6">
+			{/* 正文卡：值表 §10.2 `.card`（HH_CARD，原 glass-panel rounded-[2rem] p-5 sm:p-6 退出） */}
+			<div className={HH_CARD}>
 				<div className="flex items-start gap-3">
 					<Link
 						href={
@@ -84,39 +98,41 @@ export function PostDetail({ postId }: PostDetailProps) {
 					</Link>
 					<div className="min-w-0 flex-1">
 						<div className="flex flex-wrap items-center gap-2">
-							<span className="font-semibold text-foreground">
+							<span className="text-sm font-semibold text-hh-ink">
 								{post.user.name}
 							</span>
 							{channel ? (
-								<Badge
-									variant="secondary"
-									className="gap-1 rounded-full px-2 py-0.5 text-[10px]"
-								>
+								<span className={HH_TAG_MUTED}>
 									{ChannelIcon ? (
 										<ChannelIcon
 											className={`h-3 w-3 ${channel.color}`}
 										/>
 									) : null}
 									{channel.label}
-								</Badge>
+								</span>
 							) : null}
 						</div>
-						<p className="mt-1 font-mono text-[11px] text-muted-foreground">
+						<p
+							className={cn(
+								HH_META,
+								"mt-1 font-brand tabular-nums",
+							)}
+						>
 							{new Date(post.createdAt).toLocaleString("zh-CN")}
 						</p>
 					</div>
 				</div>
 
+				{/* 帖题 = §2.2 `.h1`（HH_PAGE_TITLE 30/800，原 3xl/4xl 退出） */}
 				{post.title ? (
-					<h1 className="mt-5 font-brand text-3xl font-bold leading-tight text-foreground sm:text-4xl">
-						{post.title}
-					</h1>
+					<h1 className={cn(HH_PAGE_TITLE, "mt-5")}>{post.title}</h1>
 				) : null}
 
-				<div className="mt-5 whitespace-pre-wrap text-base leading-8 text-foreground/90">
+				<div className="mt-5 text-base leading-8 whitespace-pre-wrap text-hh-ink/90">
 					{post.content}
 				</div>
 
+				{/* 配图：值表 §10.3 `.drop`/媒体 16px 圆角语言（原 glass-panel rounded-[1.5rem] 退出） */}
 				{post.images?.length > 0 ? (
 					<div className="mt-6 grid gap-3">
 						{post.images.map((img: string, i: number) => (
@@ -124,28 +140,31 @@ export function PostDetail({ postId }: PostDetailProps) {
 								key={i}
 								src={img}
 								alt=""
-								className="glass-panel w-full rounded-[1.5rem]"
+								className="w-full rounded-[16px] border border-hh-line bg-hh-fill"
 								loading="lazy"
 							/>
 						))}
 					</div>
 				) : null}
 
+				{/* 关联项目卡：§10.2 `.card.soft` + `a.card` hover（原 glass-panel glass-panel-hover rounded-[1.5rem] 退出） */}
 				{post.linkedProject ? (
 					<Link
 						href={`/projects/${post.linkedProject.shortId || post.linkedProject.id}`}
-						className="glass-panel glass-panel-hover mt-6 block rounded-[1.5rem] px-4 py-4 text-sm text-muted-foreground"
+						className={cn(
+							HH_CARD_SOFT,
+							HH_CARD_INTERACTIVE,
+							"mt-6 block",
+						)}
 					>
-						<span className="section-kicker text-foreground/70">
-							Linked project
-						</span>
-						<p className="mt-2 text-base font-semibold text-foreground">
+						<span className={HH_CARD_LABEL}>Linked project</span>
+						<p className={cn(HH_H3, "mt-2")}>
 							{post.linkedProject.title}
 						</p>
 					</Link>
 				) : null}
 
-				<div className="mt-6 border-t border-border/70 pt-4">
+				<div className="mt-6 border-t border-hh-line pt-4">
 					<PostInteractions
 						postId={post.id}
 						likeCount={post.likeCount}
@@ -156,7 +175,8 @@ export function PostDetail({ postId }: PostDetailProps) {
 				</div>
 			</div>
 
-			<div className="glass-panel rounded-[2rem] p-5 sm:p-6">
+			{/* 评论区卡：值表 §10.2 `.card`（原 glass-panel rounded-[2rem] p-5 sm:p-6 退出；CommentSection 共享件本体消费不改） */}
+			<div className={HH_CARD}>
 				<CommentSection
 					entityType="POST"
 					entityId={post.id}

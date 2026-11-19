@@ -1,16 +1,24 @@
 "use client";
 
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	hhStatusTagClass,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { getProjectStageLabel } from "@community/lib-shared/project-stage";
+import { cn } from "@community/lib-shared/utils";
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Dialog, DialogTrigger } from "@community/ui/ui/dialog";
-import { getProjectStageLabel } from "@community/lib-shared/project-stage";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
+	BanknotesIcon,
 	CheckCircleIcon,
 	ClockIcon,
-	XCircleIcon,
 	ExclamationTriangleIcon,
-	BanknotesIcon,
+	XCircleIcon,
 } from "@heroicons/react/24/outline";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -45,28 +53,14 @@ interface RegistrationMobileCardProps {
 	setCurrentIndex?: (index: number | null) => void;
 }
 
-const registrationStatusColors: Record<
-	string,
-	{ bg: string; text: string; icon: any }
-> = {
-	APPROVED: {
-		bg: "bg-green-100",
-		text: "text-green-800",
-		icon: CheckCircleIcon,
-	},
-	PENDING_PAYMENT: {
-		bg: "bg-orange-100",
-		text: "text-orange-800",
-		icon: BanknotesIcon,
-	},
-	PENDING: { bg: "bg-yellow-100", text: "text-yellow-800", icon: ClockIcon },
-	WAITLISTED: {
-		bg: "bg-blue-100",
-		text: "text-blue-800",
-		icon: ExclamationTriangleIcon,
-	},
-	REJECTED: { bg: "bg-red-100", text: "text-red-800", icon: XCircleIcon },
-	CANCELLED: { bg: "bg-muted", text: "text-foreground", icon: XCircleIcon },
+// 仅保留图标；颜色统一走 hhStatusTagClass（花火三色标签，值表 §10.5）
+const registrationStatusColors: Record<string, { icon: any }> = {
+	APPROVED: { icon: CheckCircleIcon },
+	PENDING_PAYMENT: { icon: BanknotesIcon },
+	PENDING: { icon: ClockIcon },
+	WAITLISTED: { icon: ExclamationTriangleIcon },
+	REJECTED: { icon: XCircleIcon },
+	CANCELLED: { icon: XCircleIcon },
 };
 
 export function RegistrationMobileCard({
@@ -95,7 +89,7 @@ export function RegistrationMobileCard({
 	const StatusIcon = statusInfo.icon;
 
 	return (
-		<div className="p-3 border-b last:border-b-0 hover:bg-muted/50 transition-colors">
+		<div className={cn(HH_CARD, "p-4")}>
 			<div className="flex items-start gap-3">
 				<UserAvatar
 					name={registration.user.name}
@@ -107,17 +101,20 @@ export function RegistrationMobileCard({
 						<div className="flex-1 min-w-0">
 							<Link
 								href={`/u/${registration.user.username || registration.user.id}`}
-								className="font-medium hover:text-primary hover:underline block truncate"
+								className="text-[15px] font-semibold text-hh-ink hover:text-hh-orange-d hover:underline block truncate"
 							>
 								{registration.user.name}
 							</Link>
-							<p className="text-sm text-muted-foreground truncate">
+							<p className="text-[13px] leading-[1.6] text-hh-muted truncate">
 								{registration.user.email}
 							</p>
 						</div>
 						<Badge
 							variant="outline"
-							className={`${statusInfo.bg} ${statusInfo.text} flex items-center gap-1 ml-2 flex-shrink-0`}
+							className={cn(
+								hhStatusTagClass(registration.status),
+								"ml-2 flex-shrink-0",
+							)}
 						>
 							<StatusIcon className="w-3 h-3" />
 							<span className="text-xs">
@@ -130,15 +127,15 @@ export function RegistrationMobileCard({
 					<div className="mt-2 space-y-1">
 						{registration.ticketType && (
 							<div className="text-sm">
-								<span className="text-muted-foreground">
+								<span className="text-[13px] leading-[1.6] text-hh-muted">
 									票种：
 								</span>
-								<span className="font-medium">
+								<span className="font-semibold text-hh-ink">
 									{registration.ticketType.name}
 								</span>
 								{typeof registration.ticketType.price ===
 									"number" && (
-									<span className="text-muted-foreground ml-1">
+									<span className="text-[13px] leading-[1.6] text-hh-muted ml-1">
 										{currencyFormatter.format(
 											registration.ticketType.price,
 										)}
@@ -149,7 +146,7 @@ export function RegistrationMobileCard({
 
 						{requireProjectSubmission && (
 							<div className="text-sm">
-								<span className="text-muted-foreground">
+								<span className="text-[13px] leading-[1.6] text-hh-muted">
 									关联作品：
 								</span>
 								{registration.projectSubmission ? (
@@ -170,8 +167,8 @@ export function RegistrationMobileCard({
 												className="w-6 h-6 rounded object-cover flex-shrink-0"
 											/>
 										) : (
-											<div className="w-6 h-6 rounded bg-blue-100 flex items-center justify-center flex-shrink-0">
-												<span className="text-blue-600 text-xs">
+											<div className="w-6 h-6 rounded-[12px] bg-hh-fill flex items-center justify-center flex-shrink-0">
+												<span className="text-hh-muted text-xs">
 													📁
 												</span>
 											</div>
@@ -179,7 +176,7 @@ export function RegistrationMobileCard({
 										<div className="flex-1 min-w-0">
 											<Link
 												href={`/projects/${registration.projectSubmission.project.shortId || registration.projectSubmission.project.id}`}
-												className="font-medium text-foreground hover:text-primary text-sm truncate block"
+												className="font-semibold text-hh-ink hover:text-hh-orange-d text-sm truncate block"
 											>
 												{
 													registration
@@ -189,7 +186,7 @@ export function RegistrationMobileCard({
 											</Link>
 											{registration.projectSubmission
 												.project.stage && (
-												<div className="text-xs text-muted-foreground truncate">
+												<div className="text-[13px] leading-[1.6] text-hh-muted truncate">
 													{getProjectStageLabel(
 														registration
 															.projectSubmission
@@ -202,14 +199,14 @@ export function RegistrationMobileCard({
 										</div>
 									</div>
 								) : (
-									<span className="text-muted-foreground">
+									<span className="text-[13px] leading-[1.6] text-hh-muted">
 										无关联作品
 									</span>
 								)}
 							</div>
 						)}
 
-						<div className="text-sm text-muted-foreground">
+						<div className="text-[13px] leading-[1.6] text-hh-muted">
 							注册时间：
 							{format(
 								new Date(registration.registeredAt),
@@ -225,7 +222,11 @@ export function RegistrationMobileCard({
 								<Button
 									size="sm"
 									variant="ghost"
-									className="text-xs px-2"
+									className={cn(
+										HH_BTN_GHOST,
+										HH_BTN_SM,
+										"px-2",
+									)}
 									onClick={() =>
 										setCurrentIndex?.(
 											allRegistrations?.findIndex(
@@ -262,7 +263,11 @@ export function RegistrationMobileCard({
 								<Button
 									size="sm"
 									variant="outline"
-									className="flex-1 text-xs"
+									className={cn(
+										HH_BTN_GHOST,
+										HH_BTN_SM,
+										"flex-1",
+									)}
 									onClick={() =>
 										onUpdateStatus(
 											registration.user.id,

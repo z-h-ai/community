@@ -1,11 +1,9 @@
 "use client";
 
+import { cn } from "@community/lib-shared/utils";
 import { EventAdminInvitations } from "@/modules/account/events/components/EventAdminInvitations";
 import { useSession } from "@community/lib-client/auth/client";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { Button } from "@community/ui/ui/button";
-import { Card } from "@community/ui/ui/card";
-import { Progress } from "@community/ui/ui/progress";
 import {
 	Tabs,
 	TabsContent,
@@ -27,6 +25,27 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD_DASHED,
+	HH_CARD_FLUSH,
+	HH_CARD_INTERACTIVE,
+	HH_CARD_LABEL,
+	HH_H3,
+	HH_MUTED_TEXT,
+	HH_PROGRESS_BAR,
+	HH_PROGRESS_TRACK,
+	HH_SKELETON_BAR,
+	HH_SKELETON_CARD,
+	HH_STAT_NUM_SM,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
+	HH_TAG_MUTED,
+	HH_TASK_PRIORITY_TAG,
+	HH_TASK_STATUS_TAG,
+} from "./huahuo-tasks";
 
 interface Task {
 	id: string;
@@ -73,60 +92,27 @@ const TASK_CATEGORIES: Record<string, string> = {
 	OTHER: "其他",
 };
 
-const TASK_STATUS: Record<
-	string,
-	{ label: string; className: string; icon: typeof AlertCircle }
-> = {
-	PUBLISHED: {
-		label: "待认领",
-		className: "text-foreground bg-muted border-border",
-		icon: AlertCircle,
-	},
-	CLAIMED: {
-		label: "进行中",
-		className: "text-blue-600 bg-blue-50 border-blue-100",
-		icon: Clock,
-	},
-	SUBMITTED: {
-		label: "已提交",
-		className: "text-orange-600 bg-orange-50 border-orange-100",
-		icon: FileText,
-	},
-	COMPLETED: {
-		label: "已完成",
-		className: "text-green-700 bg-green-50 border-green-100",
-		icon: CheckCircle,
-	},
-	REJECTED: {
-		label: "已驳回",
-		className: "text-red-700 bg-red-50 border-red-100",
-		icon: XCircle,
-	},
-	CANCELLED: {
-		label: "已取消",
-		className: "text-muted-foreground bg-muted border-border",
-		icon: XCircle,
-	},
+const TASK_STATUS: Record<string, { label: string; icon: typeof AlertCircle }> =
+	{
+		PUBLISHED: { label: "待认领", icon: AlertCircle },
+		CLAIMED: { label: "进行中", icon: Clock },
+		SUBMITTED: { label: "已提交", icon: FileText },
+		COMPLETED: { label: "已完成", icon: CheckCircle },
+		REJECTED: { label: "已驳回", icon: XCircle },
+		CANCELLED: { label: "已取消", icon: XCircle },
+	};
+
+const TASK_PRIORITY: Record<string, string> = {
+	LOW: "低",
+	NORMAL: "普通",
+	HIGH: "高",
+	URGENT: "紧急",
 };
 
-const TASK_PRIORITY: Record<string, { label: string; className: string }> = {
-	LOW: {
-		label: "低",
-		className: "text-muted-foreground bg-muted border-border",
-	},
-	NORMAL: {
-		label: "普通",
-		className: "text-foreground bg-muted border-border",
-	},
-	HIGH: {
-		label: "高",
-		className: "text-orange-600 bg-orange-50 border-orange-100",
-	},
-	URGENT: {
-		label: "紧急",
-		className: "text-red-700 bg-red-50 border-red-100",
-	},
-};
+/** 优先级标签展示口径（与原实现一致：仅 HIGH/URGENT 出标签，NORMAL 不出） */
+function showPriorityTag(priority: string): boolean {
+	return priority === "HIGH" || priority === "URGENT";
+}
 
 function MyTaskCard({
 	task,
@@ -134,8 +120,10 @@ function MyTaskCard({
 }: { task: Task; type: "published" | "assigned" }) {
 	const categoryLabel = TASK_CATEGORIES[task.category] || task.category;
 	const statusInfo = TASK_STATUS[task.status];
-	const priorityInfo = TASK_PRIORITY[task.priority];
+	const statusTag = HH_TASK_STATUS_TAG[task.status] || HH_TAG_MUTED;
 	const StatusIcon = statusInfo?.icon || AlertCircle;
+	const priorityTag = HH_TASK_PRIORITY_TAG[task.priority];
+	const priorityLabel = TASK_PRIORITY[task.priority];
 
 	const isExpired = task.deadline && new Date(task.deadline) < new Date();
 	const isExpiringSoon =
@@ -145,136 +133,136 @@ function MyTaskCard({
 			new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
 
 	return (
-		<Card className="group w-full cursor-pointer overflow-hidden rounded-lg border border-border bg-card p-0 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift">
-			<Link
-				href={`/tasks/${task.id}`}
-				className="flex min-h-[44px] flex-col"
-			>
-				{/* Badges row */}
-				<div className="flex flex-wrap items-center gap-1 sm:gap-1.5 border-b border-border/50 px-2.5 pt-2.5 pb-1.5 sm:px-3 sm:pt-3 sm:pb-2">
-					<span className="rounded border border-border bg-white/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-tight text-foreground/80">
-						{categoryLabel}
+		<Link
+			href={`/tasks/${task.id}`}
+			className={cn(
+				HH_CARD_FLUSH,
+				HH_CARD_INTERACTIVE,
+				"group flex min-h-[44px] flex-col",
+			)}
+		>
+			{/* Badges row */}
+			<div className="flex flex-wrap items-center gap-1 border-b border-hh-line px-2.5 pt-2.5 pb-1.5 sm:gap-1.5 sm:px-3 sm:pt-3 sm:pb-2">
+				<span className={HH_TAG_MUTED}>{categoryLabel}</span>
+				{statusInfo && (
+					<span className={statusTag}>
+						<StatusIcon className="h-3 w-3" />
+						{statusInfo.label}
 					</span>
-					{statusInfo && (
-						<span
-							className={`flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-bold ${statusInfo.className}`}
-						>
-							<StatusIcon className="h-3 w-3" />
-							{statusInfo.label}
-						</span>
+				)}
+				{showPriorityTag(task.priority) && (
+					<span className={priorityTag}>{priorityLabel}</span>
+				)}
+				<span className="ml-auto flex items-center gap-1 font-brand text-xs font-bold tabular-nums text-hh-orange-d">
+					<Coins className="h-3 w-3" />
+					{task.cpReward}积分
+				</span>
+			</div>
+
+			{/* Content */}
+			<div className="flex flex-1 flex-col p-2.5 sm:p-3">
+				<h3
+					className={cn(
+						HH_H3,
+						"mb-1 line-clamp-1 transition-colors duration-200 group-hover:text-hh-ink/70",
 					)}
-					{priorityInfo && task.priority !== "NORMAL" && (
-						<span
-							className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${priorityInfo.className}`}
-						>
-							{priorityInfo.label}
+				>
+					{task.title}
+				</h3>
+
+				<p className="mb-2 line-clamp-2 text-[13px] leading-[1.6] text-hh-muted">
+					{task.description}
+				</p>
+
+				{/* Time info */}
+				<div className="mb-2 space-y-1 font-brand text-xs tabular-nums text-hh-muted">
+					<div className="flex items-center gap-1">
+						<Calendar className="h-3 w-3" />
+						<span>
+							创建于{" "}
+							{formatDistanceToNow(new Date(task.createdAt), {
+								addSuffix: true,
+								locale: zhCN,
+							})}
 						</span>
-					)}
-					<span className="ml-auto flex items-center gap-1 font-mono text-xs font-bold text-foreground">
-						<Coins className="h-3 w-3" />
-						{task.cpReward}积分
-					</span>
-				</div>
-
-				{/* Content */}
-				<div className="flex flex-1 flex-col p-2.5 sm:p-3">
-					<h3 className="mb-1 line-clamp-1 font-brand text-base font-bold leading-tight text-foreground transition-colors group-hover:text-foreground/70">
-						{task.title}
-					</h3>
-
-					<p className="mb-2 line-clamp-2 text-xs text-muted-foreground">
-						{task.description}
-					</p>
-
-					{/* Time info */}
-					<div className="mb-2 space-y-1 font-mono text-[11px] text-muted-foreground">
-						<div className="flex items-center gap-1">
-							<Calendar className="h-3 w-3" />
+					</div>
+					{task.deadline && (
+						<div
+							className={cn(
+								"flex items-center gap-1",
+								isExpired
+									? "text-hh-orange-d"
+									: isExpiringSoon
+										? "text-hh-orange-d"
+										: "",
+							)}
+						>
+							<Clock className="h-3 w-3" />
 							<span>
-								创建于{" "}
-								{formatDistanceToNow(new Date(task.createdAt), {
+								截止{" "}
+								{formatDistanceToNow(new Date(task.deadline), {
 									addSuffix: true,
 									locale: zhCN,
 								})}
+								{isExpired && " (已过期)"}
 							</span>
 						</div>
-						{task.deadline && (
-							<div
-								className={`flex items-center gap-1 ${isExpired ? "text-red-600" : isExpiringSoon ? "text-orange-600" : ""}`}
-							>
-								<Clock className="h-3 w-3" />
-								<span>
-									截止{" "}
-									{formatDistanceToNow(
-										new Date(task.deadline),
-										{
-											addSuffix: true,
-											locale: zhCN,
-										},
-									)}
-									{isExpired && " (已过期)"}
-								</span>
-							</div>
-						)}
-					</div>
+					)}
+				</div>
 
-					{/* Review note */}
-					{task.reviewNote &&
-						(task.status === "COMPLETED" ||
-							task.status === "REJECTED") && (
-							<div className="mb-2 rounded-md bg-muted/60 p-2 text-xs text-muted-foreground">
-								<span className="font-bold">审核反馈：</span>
-								{task.reviewNote}
-							</div>
-						)}
+				{/* Review note */}
+				{task.reviewNote &&
+					(task.status === "COMPLETED" ||
+						task.status === "REJECTED") && (
+						<div className="mb-2 rounded-[14px] bg-hh-fill p-2 text-xs text-hh-muted">
+							<span className="font-bold">审核反馈：</span>
+							{task.reviewNote}
+						</div>
+					)}
 
-					{/* Footer */}
-					<div className="mt-auto flex items-center justify-between border-t border-border/50 pt-2">
-						{type === "published" && task.assignee ? (
-							<div className="flex items-center gap-2 truncate">
-								<UserAvatar
-									name={task.assignee.name}
-									avatarUrl={task.assignee.image}
-									className="h-5 w-5"
-								/>
-								<span className="truncate text-[10px] font-medium text-muted-foreground">
-									认领者：{task.assignee.name}
-								</span>
-							</div>
-						) : type === "assigned" ? (
-							<div className="flex items-center gap-2 truncate">
-								<UserAvatar
-									name={task.publisher.name}
-									avatarUrl={task.publisher.image}
-									className="h-5 w-5"
-								/>
-								<span className="truncate text-[10px] font-medium text-muted-foreground">
-									发布者：{task.publisher.name}
-								</span>
-							</div>
-						) : (
-							<span />
-						)}
-						<span className="text-[10px] font-mono text-muted-foreground">
-							{task.reviewedAt
+				{/* Footer */}
+				<div className="mt-auto flex items-center justify-between border-t border-hh-line pt-2">
+					{type === "published" && task.assignee ? (
+						<div className="flex items-center gap-2 truncate">
+							<UserAvatar
+								name={task.assignee.name}
+								avatarUrl={task.assignee.image}
+								className="h-5 w-5"
+							/>
+							<span className="truncate text-xs font-medium text-hh-muted">
+								认领者：{task.assignee.name}
+							</span>
+						</div>
+					) : type === "assigned" ? (
+						<div className="flex items-center gap-2 truncate">
+							<UserAvatar
+								name={task.publisher.name}
+								avatarUrl={task.publisher.image}
+								className="h-5 w-5"
+							/>
+							<span className="truncate text-xs font-medium text-hh-muted">
+								发布者：{task.publisher.name}
+							</span>
+						</div>
+					) : (
+						<span />
+					)}
+					<span className="font-brand text-xs tabular-nums text-hh-muted">
+						{task.reviewedAt
+							? format(new Date(task.reviewedAt), "MM-dd HH:mm")
+							: task.submittedAt
 								? format(
-										new Date(task.reviewedAt),
+										new Date(task.submittedAt),
 										"MM-dd HH:mm",
 									)
-								: task.submittedAt
-									? format(
-											new Date(task.submittedAt),
-											"MM-dd HH:mm",
-										)
-									: format(
-											new Date(task.createdAt),
-											"MM-dd HH:mm",
-										)}
-						</span>
-					</div>
+								: format(
+										new Date(task.createdAt),
+										"MM-dd HH:mm",
+									)}
+					</span>
 				</div>
-			</Link>
-		</Card>
+			</div>
+		</Link>
 	);
 }
 
@@ -282,18 +270,15 @@ function LoadingSkeleton() {
 	return (
 		<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
 			{[1, 2, 3].map((i) => (
-				<div
-					key={i}
-					className="h-48 rounded-lg border border-border bg-card p-3 shadow-subtle"
-				>
+				<div key={i} className={cn(HH_SKELETON_CARD, "h-48")}>
 					<div className="animate-pulse space-y-3">
 						<div className="flex gap-1.5">
-							<div className="h-4 w-12 rounded bg-muted" />
-							<div className="h-4 w-16 rounded bg-muted" />
+							<div className={cn(HH_SKELETON_BAR, "h-4 w-12")} />
+							<div className={cn(HH_SKELETON_BAR, "h-4 w-16")} />
 						</div>
-						<div className="h-5 w-3/4 rounded bg-muted" />
-						<div className="h-3 w-full rounded bg-muted" />
-						<div className="h-3 w-2/3 rounded bg-muted" />
+						<div className={cn(HH_SKELETON_BAR, "h-5 w-3/4")} />
+						<div className={HH_SKELETON_BAR} />
+						<div className={cn(HH_SKELETON_BAR, "w-2/3")} />
 					</div>
 				</div>
 			))}
@@ -346,55 +331,62 @@ export function MyTasks() {
 	if (!session?.user) {
 		return (
 			<div className="py-12 text-center">
-				<h2 className="mb-2 font-brand text-xl font-bold text-foreground">
+				<h2 className={cn(HH_H3, "mb-2 text-xl")}>
 					{t("tasks.myTasks.pleaseLogin")}
 				</h2>
-				<p className="mb-4 text-sm text-muted-foreground">
+				<p className={cn(HH_MUTED_TEXT, "mb-6")}>
 					{t("tasks.myTasks.loginRequired")}
 				</p>
-				<Button asChild variant="pill">
-					<Link href="/auth/signin">
-						{t("tasks.myTasks.loginNow")}
-					</Link>
-				</Button>
+				<Link href="/auth/login" className={HH_BTN_PRIMARY}>
+					{t("tasks.myTasks.loginNow")}
+				</Link>
 			</div>
 		);
 	}
 
 	return (
 		<div className="space-y-3 sm:space-y-4">
-			{/* Stats row */}
+			{/* Stats row（§10.2 `.card` + §2.2 `.num` 30/800 tabular） */}
 			<div className="grid grid-cols-3 gap-1.5 sm:gap-3">
-				<div className="rounded-lg border border-border bg-card p-2 sm:p-3 shadow-subtle">
-					<div className="mb-0.5 sm:mb-1 text-[10px] sm:text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+				<div className="rounded-[24px] border border-hh-line bg-hh-surface p-2 shadow-hh sm:p-3">
+					<div className={cn(HH_CARD_LABEL, "mb-0.5 sm:mb-1")}>
 						{t("tasks.myTasks.stats.publishedTasks")}
 					</div>
-					<div className="font-mono text-lg sm:text-2xl font-bold text-foreground">
+					<div className={cn(HH_STAT_NUM_SM, "sm:text-[30px]")}>
 						{stats.published}
 					</div>
 				</div>
-				<div className="rounded-lg border border-border bg-card p-2 sm:p-3 shadow-subtle">
-					<div className="mb-0.5 sm:mb-1 text-[10px] sm:text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+				<div className="rounded-[24px] border border-hh-line bg-hh-surface p-2 shadow-hh sm:p-3">
+					<div className={cn(HH_CARD_LABEL, "mb-0.5 sm:mb-1")}>
 						{t("tasks.myTasks.stats.claimedTasks")}
 					</div>
-					<div className="font-mono text-lg sm:text-2xl font-bold text-foreground">
+					<div className={cn(HH_STAT_NUM_SM, "sm:text-[30px]")}>
 						{stats.assigned}
 					</div>
 				</div>
-				<div className="rounded-lg border border-border bg-card p-2 sm:p-3 shadow-subtle">
-					<div className="mb-0.5 sm:mb-1 text-[10px] sm:text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+				<div className="rounded-[24px] border border-hh-line bg-hh-surface p-2 shadow-hh sm:p-3">
+					<div className={cn(HH_CARD_LABEL, "mb-0.5 sm:mb-1")}>
 						{t("tasks.myTasks.stats.completedTasks")}
 					</div>
-					<div className="font-mono text-lg sm:text-2xl font-bold text-foreground">
+					<div className={cn(HH_STAT_NUM_SM, "sm:text-[30px]")}>
 						{stats.completed}
 					</div>
 					{stats.assigned > 0 && (
 						<div className="mt-1.5">
-							<Progress
-								value={(stats.completed / stats.assigned) * 100}
-								className="h-1"
-							/>
-							<p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+							{/* 值表 §10.9 `.progress`：fill 底 + orange 填充（替换共享 Progress 的 bg-primary 靛蓝） */}
+							<div className={HH_PROGRESS_TRACK}>
+								<div
+									className={HH_PROGRESS_BAR}
+									style={{
+										width: `${Math.min(
+											100,
+											(stats.completed / stats.assigned) *
+												100,
+										)}%`,
+									}}
+								/>
+							</div>
+							<p className="mt-0.5 font-brand text-xs tabular-nums text-hh-muted">
 								{Math.round(
 									(stats.completed / stats.assigned) * 100,
 								)}
@@ -405,40 +397,54 @@ export function MyTasks() {
 				</div>
 			</div>
 
-			{/* Task tabs */}
+			{/* Task tabs（§10.4 分段器选中语言：选中 ink 底白字 C-05） */}
 			<Tabs defaultValue="assigned" className="space-y-3 sm:space-y-4">
 				<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-					<TabsList className="grid h-10 w-full grid-cols-3 sm:w-fit">
+					<TabsList
+						className={cn(
+							HH_TABS_LIST,
+							"grid h-10 w-full grid-cols-3 sm:w-fit",
+						)}
+					>
 						<TabsTrigger
 							value="assigned"
-							className="text-xs sm:text-sm"
+							className={cn(
+								HH_TABS_TRIGGER,
+								"text-xs sm:text-sm",
+							)}
 						>
 							{t("tasks.myTasks.claimedTasks")}
 						</TabsTrigger>
 						<TabsTrigger
 							value="published"
-							className="text-xs sm:text-sm"
+							className={cn(
+								HH_TABS_TRIGGER,
+								"text-xs sm:text-sm",
+							)}
 						>
 							{t("tasks.myTasks.publishedTasks")}
 						</TabsTrigger>
 						<TabsTrigger
 							value="invitations"
-							className="whitespace-nowrap text-xs sm:text-sm"
+							className={cn(
+								HH_TABS_TRIGGER,
+								"text-xs whitespace-nowrap sm:text-sm",
+							)}
 						>
 							活动邀请
 						</TabsTrigger>
 					</TabsList>
-					<Button
-						asChild
-						size="sm"
-						variant="pill"
-						className="hidden sm:inline-flex sm:w-auto"
+					<Link
+						href="/tasks/create"
+						className={cn(
+							HH_BTN_PRIMARY,
+							HH_BTN_SM,
+							"hidden sm:inline-flex sm:w-auto",
+						)}
 					>
-						<Link href="/tasks/create">
-							<Plus className="mr-1 h-3.5 w-3.5" />
-							{t("tasks.myTasks.publishNewTask")}
-						</Link>
-					</Button>
+						<Plus className="h-3.5 w-3.5" />
+						{t("tasks.myTasks.publishNewTask")}
+					</Link>
 				</div>
 
 				<TabsContent
@@ -458,23 +464,18 @@ export function MyTasks() {
 							))}
 						</div>
 					) : (
-						<div className="py-12 text-center">
-							<Clock className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
-							<h3 className="mb-2 font-brand text-base font-medium text-foreground">
+						/* 空列表 = §10.2 `.card.dashed` */
+						<div className={cn(HH_CARD_DASHED, "py-12")}>
+							<Clock className="mx-auto mb-4 h-10 w-10 text-hh-muted" />
+							<h3 className={cn(HH_H3, "mb-2")}>
 								{t("tasks.myTasks.emptyStates.noClaimedTasks")}
 							</h3>
-							<p className="mb-4 text-sm text-muted-foreground">
+							<p className={cn(HH_MUTED_TEXT, "mb-6")}>
 								{t("tasks.myTasks.emptyStates.goToTaskHall")}
 							</p>
-							<Button
-								asChild
-								variant="outline"
-								className="rounded-full"
-							>
-								<Link href="/tasks">
-									{t("tasks.myTasks.emptyStates.browseTasks")}
-								</Link>
-							</Button>
+							<Link href="/tasks" className={HH_BTN_GHOST}>
+								{t("tasks.myTasks.emptyStates.browseTasks")}
+							</Link>
 						</div>
 					)}
 				</TabsContent>
@@ -496,29 +497,23 @@ export function MyTasks() {
 							))}
 						</div>
 					) : (
-						<div className="py-12 text-center">
-							<Plus className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
-							<h3 className="mb-2 font-brand text-base font-medium text-foreground">
+						<div className={cn(HH_CARD_DASHED, "py-12")}>
+							<Plus className="mx-auto mb-4 h-10 w-10 text-hh-muted" />
+							<h3 className={cn(HH_H3, "mb-2")}>
 								{t(
 									"tasks.myTasks.emptyStates.noPublishedTasks",
 								)}
 							</h3>
-							<p className="mb-4 text-sm text-muted-foreground">
+							<p className={cn(HH_MUTED_TEXT, "mb-6")}>
 								{t(
 									"tasks.myTasks.emptyStates.publishTasksDesc",
 								)}
 							</p>
-							<Button
-								asChild
-								variant="outline"
-								className="rounded-full"
-							>
-								<Link href="/tasks/create">
-									{t(
-										"tasks.myTasks.emptyStates.publishFirstTask",
-									)}
-								</Link>
-							</Button>
+							<Link href="/tasks/create" className={HH_BTN_GHOST}>
+								{t(
+									"tasks.myTasks.emptyStates.publishFirstTask",
+								)}
+							</Link>
 						</div>
 					)}
 				</TabsContent>

@@ -217,7 +217,7 @@ export function useProjectBookmarksQuery() {
 }
 
 // User Events API Hooks
-export function useUserRegistrationsQuery() {
+export function useUserRegistrationsQuery(options?: { enabled?: boolean }) {
 	return useQuery({
 		queryKey: queryKeys.user.registrations(),
 		queryFn: async () => {
@@ -229,6 +229,8 @@ export function useUserRegistrationsQuery() {
 			return data?.data?.registrations || [];
 		},
 		...cacheConfig.realtime, // 用户注册状态需要实时更新
+		// 匿名游客无报名数据（端点 401），调用侧按会话状态关停
+		enabled: options?.enabled ?? true,
 	});
 }
 
@@ -397,6 +399,7 @@ export function useEventsListQuery(
 		hostType?: "organization" | "individual";
 		seriesId?: string;
 		seriesSlug?: string;
+		limit?: number;
 	},
 	options?: { enabled?: boolean },
 ) {

@@ -1,10 +1,10 @@
 "use client";
 
-import { Form } from "@community/ui/ui/form";
-import { getRandomTemplate } from "@community/config/image-templates";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { DEFAULT_HACKATHON_SETTINGS } from "@/features/hackathon/config";
+import { getRandomTemplate } from "@community/config/image-templates";
 import { getPresetRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
+import { Form } from "@community/ui/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -742,7 +742,7 @@ export function EventCreateForm({
 					/>
 
 					{/* Submit Buttons */}
-					<div className="sticky bottom-0 z-10 pb-2 pt-4 border-t bg-background/95 backdrop-blur-sm">
+					<div className="sticky bottom-0 z-10 border-t border-hh-line bg-hh-glass-tabs pb-2 pt-4 backdrop-blur-sm">
 						<FormActions
 							onSubmit={onSubmit}
 							onSaveAsTemplate={onSaveAsTemplate}

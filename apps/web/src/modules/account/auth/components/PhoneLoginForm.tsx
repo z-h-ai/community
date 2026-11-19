@@ -6,7 +6,8 @@ import {
 	AppErrorHandler,
 	ErrorType,
 } from "@community/lib-client/error/handler";
-import { Alert } from "@community/ui/ui/alert";
+import { cn } from "@community/lib-shared/utils";
+import { validateFullPhoneNumber } from "@community/lib-shared/utils/phone-validation";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -26,17 +27,44 @@ import { useEffect } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
+import {
+	HH_BTN_LG,
+	HH_BTN_PRIMARY,
+	HH_FIELD_ERROR,
+	HH_FIELD_LABEL,
+	HH_PHONE_FIELD,
+	HhNotice,
+} from "./huahuo-form";
 
-const formSchema = z.object({
-	phoneNumber: z.string().min(1, "手机号不能为空"),
-});
+type FormValues = {
+	phoneNumber: string;
+};
 
-type FormValues = z.infer<typeof formSchema>;
-
+/**
+ * P006 手机号登录 · 工单 IMPL-R1-02 任务 3/5
+ *
+ * 视觉迁移（值表 §10.3）：输入 44px/圆角 14/1px line、focus 橙边橙环、
+ * 字段错误橙系（不引入红色）、主按钮 46px orange（§11.3 推导）、
+ * 整页错误 `.notice` 橙浅底。
+ *
+ * 认证边界（ISOLATE）：`sendPhoneOTP`、回跳参数传递、跳转路由零改动；
+ * 仅把手机号格式校验前移到 UI 层（复用共享 validateFullPhoneNumber，
+ * 与 packages/ui PhoneInput 内建规则同一套），错误呈现走橙系字段错误。
+ * 真实短信服务本环境不可用，提交成功路径未验（见交付登记）。
+ */
 export function PhoneLoginForm() {
 	const t = useTranslations();
 	const router = useRouter();
 	const searchParams = useSearchParams();
+
+	const formSchema = z.object({
+		phoneNumber: z
+			.string()
+			.min(1, t("auth.login.errors.phoneRequired"))
+			.refine((value) => validateFullPhoneNumber(value).isValid, {
+				message: t("auth.login.errors.invalidPhoneNumber"),
+			}),
+	});
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(formSchema),
@@ -113,35 +141,36 @@ export function PhoneLoginForm() {
 
 	return (
 		<div>
-			<div className="mb-6">
+			<div className="mb-5">
 				<Link
 					href={`/auth/login${searchParams.toString() ? `?${searchParams.toString()}` : ""}`}
-					className="inline-flex items-center text-sm text-muted-foreground hover:text-black dark:hover:text-white transition-colors"
+					className="inline-flex items-center gap-1 text-[13px] font-semibold text-hh-muted transition-colors duration-150 hover:text-hh-ink"
 				>
-					<ArrowLeftIcon className="mr-1 size-4" />
+					<ArrowLeftIcon className="size-4" />
 					{t("auth.login.backToLoginMethods")}
 				</Link>
 			</div>
 
-			<h1 className="font-brand font-bold text-2xl tracking-tight text-foreground">
+			<h1 className="text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
 				{t("auth.login.phoneLogin")}
 			</h1>
-			<p className="mt-1 mb-6 text-sm text-muted-foreground">
+			<p className="mt-1.5 mb-5 text-[13px] text-hh-muted">
 				{t("auth.login.phoneLoginSubtitle")}
 			</p>
 
 			<Form {...form}>
 				<form
-					className="space-y-4"
+					className="space-y-[18px]"
 					onSubmit={form.handleSubmit(onSubmit)}
 				>
 					{form.formState.errors.root?.message && (
-						<Alert variant="destructive">
-							<AlertTriangleIcon />
-							<div className="text-sm font-medium">
+						<HhNotice
+							icon={<AlertTriangleIcon className="size-4" />}
+						>
+							<span className="font-medium">
 								{form.formState.errors.root.message}
-							</div>
-						</Alert>
+							</span>
+						</HhNotice>
 					)}
 
 					<FormField
@@ -149,30 +178,37 @@ export function PhoneLoginForm() {
 						name="phoneNumber"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel>
+								<FormLabel className={HH_FIELD_LABEL}>
 									{t("auth.login.phoneNumber")}
 								</FormLabel>
 								<FormControl>
-									<PhoneInput
-										{...field}
-										defaultCountry="+86"
-										placeholder={t(
-											"auth.login.phoneInputPlaceholder",
-										)}
-									/>
+									<div className={HH_PHONE_FIELD}>
+										<PhoneInput
+											{...field}
+											aria-invalid={Boolean(
+												form.formState.errors
+													.phoneNumber,
+											)}
+											defaultCountry="+86"
+											showValidation={false}
+											placeholder={t(
+												"auth.login.phoneInputPlaceholder",
+											)}
+										/>
+									</div>
 								</FormControl>
-								<FormMessage />
+								<FormMessage className={HH_FIELD_ERROR} />
 							</FormItem>
 						)}
 					/>
 
 					<Button
-						className="w-full bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 font-bold text-sm shadow-sm transition-colors"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_LG)}
 						type="submit"
 						disabled={form.formState.isSubmitting}
 					>
 						{form.formState.isSubmitting && (
-							<Loader2Icon className="mr-2 size-4 animate-spin" />
+							<Loader2Icon className="mr-1 size-4 animate-spin" />
 						)}
 						{t("auth.login.sendVerificationCode")}
 					</Button>

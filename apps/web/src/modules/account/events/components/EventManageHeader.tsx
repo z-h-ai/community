@@ -1,5 +1,17 @@
 "use client";
 
+import {
+	HH_BTN,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_DANGER,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	DropdownMenu,
@@ -8,17 +20,17 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@community/ui/ui/dropdown-menu";
-import { useConfirmationAlert } from "@shared/components/ConfirmationAlertProvider";
 import {
 	ArrowPathIcon,
+	EllipsisVerticalIcon,
 	PencilIcon,
+	PlayIcon,
 	QrCodeIcon,
 	ShareIcon,
-	TrashIcon,
 	StopIcon,
-	PlayIcon,
-	EllipsisVerticalIcon,
+	TrashIcon,
 } from "@heroicons/react/24/outline";
+import { useConfirmationAlert } from "@shared/components/ConfirmationAlertProvider";
 import { MessageSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -80,20 +92,23 @@ export function EventManageHeader({
 		<div className="mb-5 md:mb-8">
 			<div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
 				<div className="flex-1 min-w-0">
-					<h1 className="text-2xl md:text-3xl font-bold tracking-tight break-words">
+					<h1 className={cn(HH_PAGE_TITLE, "break-words")}>
 						{event.title}
 					</h1>
-					<p className="mt-1.5 text-sm text-muted-foreground md:mt-2 md:text-base">
+					<p className={cn(HH_PAGE_SUB, "md:mt-2")}>
 						{t("manageEvent")}
 					</p>
 				</div>
 				<div className="flex flex-col gap-2 md:shrink-0">
 					{/* Mobile layout: simplified with dropdown */}
-					<div className="grid grid-cols-[1.15fr_1fr_auto] items-center gap-2 rounded-xl bg-muted/35 p-1.5 lg:hidden">
+					<div className="grid grid-cols-[1.15fr_1fr_auto] items-center gap-2 rounded-[14px] bg-hh-fill p-1.5 lg:hidden">
 						<Button
 							size="sm"
 							onClick={onEventQRGeneratorOpen}
-							className="h-9 touch-manipulation"
+							className={cn(
+								HH_BTN_PRIMARY,
+								"h-9 touch-manipulation",
+							)}
 						>
 							<QrCodeIcon className="w-4 h-4 mr-1" />
 							签到二维码
@@ -102,7 +117,10 @@ export function EventManageHeader({
 							variant="secondary"
 							size="sm"
 							asChild
-							className="h-9 touch-manipulation shadow-none"
+							className={cn(
+								HH_BTN_GHOST,
+								"h-9 touch-manipulation shadow-none",
+							)}
 						>
 							<Link
 								href={`/events/${event.shortId || event.id}/edit`}
@@ -116,7 +134,10 @@ export function EventManageHeader({
 								<Button
 									variant="outline"
 									size="icon"
-									className="h-9 w-9 touch-manipulation"
+									className={cn(
+										HH_BTN_GHOST,
+										"h-9 w-9 touch-manipulation",
+									)}
 								>
 									<EllipsisVerticalIcon className="w-5 h-5" />
 								</Button>
@@ -166,7 +187,7 @@ export function EventManageHeader({
 								<DropdownMenuSeparator />
 								<DropdownMenuItem
 									onClick={handleDelete}
-									className="text-destructive focus:text-destructive"
+									className="text-hh-orange-d focus:text-hh-orange-d"
 								>
 									<TrashIcon className="w-4 h-4 mr-2" />
 									删除活动
@@ -182,7 +203,7 @@ export function EventManageHeader({
 							<Button
 								size="sm"
 								onClick={onEventQRGeneratorOpen}
-								className="h-9 px-3"
+								className={cn(HH_BTN_PRIMARY, "h-9 px-3")}
 							>
 								<QrCodeIcon className="w-4 h-4" />
 								<span>签到二维码</span>
@@ -191,7 +212,7 @@ export function EventManageHeader({
 								variant="outline"
 								size="sm"
 								onClick={onRefresh}
-								className="h-9 px-3"
+								className={cn(HH_BTN_GHOST, "h-9 px-3")}
 							>
 								<ArrowPathIcon className="w-4 h-4" />
 								<span>{t("refresh")}</span>
@@ -200,7 +221,7 @@ export function EventManageHeader({
 								variant="outline"
 								size="sm"
 								onClick={onShareOpen}
-								className="h-9 px-3"
+								className={cn(HH_BTN_GHOST, "h-9 px-3")}
 							>
 								<ShareIcon className="w-4 h-4" />
 								<span>{t("share")}</span>
@@ -209,7 +230,7 @@ export function EventManageHeader({
 								variant="outline"
 								size="sm"
 								onClick={onQRScannerOpen}
-								className="h-9 px-3"
+								className={cn(HH_BTN_GHOST, "h-9 px-3")}
 							>
 								<QrCodeIcon className="w-4 h-4" />
 								<span>{t("scanUserQR")}</span>
@@ -226,7 +247,11 @@ export function EventManageHeader({
 								}
 								size="sm"
 								onClick={handleToggleRegistration}
-								className="h-9 px-3"
+								className={cn(
+									HH_BTN,
+									HH_BTN_DANGER,
+									"h-9 px-3",
+								)}
 							>
 								{event.status === "REGISTRATION_CLOSED" ? (
 									<PlayIcon className="w-4 h-4" />
@@ -245,7 +270,7 @@ export function EventManageHeader({
 									variant="outline"
 									size="sm"
 									asChild
-									className="h-9 px-3"
+									className={cn(HH_BTN_GHOST, "h-9 px-3")}
 								>
 									<Link
 										href={`/events/${event.shortId || event.id}/communications`}
@@ -259,7 +284,7 @@ export function EventManageHeader({
 								variant="outline"
 								size="sm"
 								asChild
-								className="h-9 px-3"
+								className={cn(HH_BTN_GHOST, "h-9 px-3")}
 							>
 								<Link
 									href={`/events/${event.shortId || event.id}`}
@@ -267,7 +292,11 @@ export function EventManageHeader({
 									<span>{t("viewPublicPage")}</span>
 								</Link>
 							</Button>
-							<Button size="sm" asChild className="h-9 px-3">
+							<Button
+								size="sm"
+								asChild
+								className={cn(HH_BTN_PRIMARY, "h-9 px-3")}
+							>
 								<Link
 									href={`/events/${event.shortId || event.id}/edit`}
 								>
@@ -279,7 +308,11 @@ export function EventManageHeader({
 								variant="destructive"
 								size="sm"
 								onClick={handleDelete}
-								className="h-9 px-3"
+								className={cn(
+									HH_BTN,
+									HH_BTN_DANGER,
+									"h-9 px-3",
+								)}
 							>
 								<TrashIcon className="w-4 h-4" />
 								<span>删除活动</span>

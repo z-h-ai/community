@@ -16,19 +16,19 @@ export function AwardsSection({
 		<SectionCard id="awards" title="奖项 & 资源">
 			<div className="grid gap-4 md:grid-cols-2">
 				{awards.length > 0 ? (
-					<div className="rounded-lg border border-border bg-card p-4">
+					<div className="rounded-lg border border-hh-line bg-hh-surface p-4">
 						<p className="font-bold text-sm mb-3">奖项设置</p>
 						<div className="space-y-3">
 							{awards.map((award, idx) => (
 								<div
 									key={`${award.name}-${idx}`}
-									className="rounded-md border border-border/50 bg-muted/40 p-3"
+									className="rounded-md border border-hh-line bg-hh-fill p-3"
 								>
 									<p className="font-medium text-sm">
 										{award.name}
 									</p>
 									{award.description ? (
-										<p className="text-xs text-muted-foreground mt-0.5">
+										<p className="text-xs text-hh-muted mt-0.5">
 											{award.description}
 										</p>
 									) : null}
@@ -39,7 +39,7 @@ export function AwardsSection({
 				) : null}
 
 				{resourcesGroups.length > 0 ? (
-					<div className="rounded-lg border border-border bg-card p-4">
+					<div className="rounded-lg border border-hh-line bg-hh-surface p-4">
 						<p className="font-bold text-sm mb-3">准备资源</p>
 						<div className="space-y-4">
 							{resourcesGroups.map((group) => (
@@ -47,7 +47,7 @@ export function AwardsSection({
 									<p className="font-medium text-sm">
 										{group.title}
 									</p>
-									<ul className="text-xs text-muted-foreground list-disc pl-4 space-y-1">
+									<ul className="text-xs text-hh-muted list-disc pl-4 space-y-1">
 										{group.items.map(
 											(item: any, idx: number) => (
 												<li key={idx}>

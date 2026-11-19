@@ -1,12 +1,21 @@
 "use client";
 
+import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
+import { cn } from "@community/lib-shared/utils";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { Calendar, Users, Eye } from "lucide-react";
 import { format } from "date-fns";
+import { Calendar, Eye, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
+import {
+	HH_CARD_DASHED,
+	HH_MUTED_TEXT,
+	HH_PILL,
+	HH_TAB_ITEM_SELECTED,
+	HH_TAB_ITEM_UNSELECTED,
+	HH_TAG_INK,
+} from "./huahuo-organizations";
 
 interface Event {
 	id: string;
@@ -39,31 +48,31 @@ interface OrganizationEventsProps {
 	organizationSlug: string;
 }
 
+/**
+ * 活动状态标签（值表 §10.5 三色口径，与已签收 B01 EventCard 同映射：
+ * 花火无 green/red 色板，开放/进行中 → .tag.hot；已关闭/已结束 → 默认 .tag；
+ * 已取消 → .tag.warn 唯一警告色对；文案保持原 label 零变化）。
+ */
 const statusStyles: Record<string, { label: string; className: string }> = {
 	PUBLISHED: {
 		label: "Open",
-		className:
-			"text-green-600 bg-green-50 border-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800/30",
+		className: "bg-hh-orange-soft text-hh-orange-d",
 	},
 	ONGOING: {
 		label: "Live",
-		className:
-			"text-green-600 bg-green-50 border-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800/30",
+		className: "bg-hh-orange-soft text-hh-orange-d",
 	},
 	REGISTRATION_CLOSED: {
 		label: "Closed",
-		className:
-			"text-orange-600 bg-orange-50 border-orange-100 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800/30",
+		className: "bg-hh-fill text-hh-muted",
 	},
 	COMPLETED: {
 		label: "Ended",
-		className:
-			"text-gray-500 bg-gray-100 border-gray-200 dark:bg-[#1F1F1F] dark:text-muted-foreground dark:border-border",
+		className: "bg-hh-fill text-hh-muted",
 	},
 	CANCELLED: {
 		label: "Cancelled",
-		className:
-			"text-red-600 bg-red-50 border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800/30",
+		className: "bg-hh-warn-bg text-hh-warn-text",
 	},
 };
 
@@ -78,6 +87,20 @@ function getEventTypeLabel(
 	return typeLabels[value] || value;
 }
 
+const TAG_BASE =
+	"inline-flex h-6 shrink-0 items-center rounded-full px-2 text-[10px] font-bold whitespace-nowrap";
+
+/**
+ * P098 events tab · 工单 IMPL-R1-09（花火形态）
+ *
+ * 视觉：活动行卡 = §10.2 作品卡语言（20px 圆角 / 1px line / surface /
+ * shadow-hh）+ 可点卡 hover（-2px / shadow-lg）；日期块 = fill 底 + 月份
+ * 10px muted var(--en) + 日 18px/800 var(--en)（.num 缩档）；Featured =
+ * §10.5 `.tag.ink`；筛选开关 = 页签选中语言（选中 ink 底白字，C-05）；
+ * 空态 = §10.2 `.card.dashed`；骨架 = fill 底 shimmer。
+ * 行为零变化：fetchEvents/toggleExpiredEvents/分页状态机与 /api/events 参数、
+ * 链接去向全部保持原实现。
+ */
 export function OrganizationEvents({
 	organizationId,
 	organizationSlug,
@@ -131,22 +154,23 @@ export function OrganizationEvents({
 	const formatEventDate = (dateString: string) =>
 		formatEventDateShort(dateString, locale);
 
+	const skeletonRow = (
+		<div className="rounded-[20px] border border-hh-line bg-hh-surface p-3 shadow-hh">
+			<div className="flex gap-3">
+				<div className="size-14 shrink-0 animate-pulse rounded-[12px] bg-hh-fill" />
+				<div className="flex-1 space-y-2">
+					<div className="h-4 w-3/4 animate-pulse rounded-full bg-hh-fill" />
+					<div className="h-3 w-1/2 animate-pulse rounded-full bg-hh-fill" />
+				</div>
+			</div>
+		</div>
+	);
+
 	if (loading && currentPage === 1) {
 		return (
 			<div className="space-y-3">
 				{[1, 2, 3].map((i) => (
-					<div
-						key={i}
-						className="animate-pulse bg-card rounded-lg border border-border p-3"
-					>
-						<div className="flex gap-3">
-							<div className="w-20 h-14 bg-accent rounded-md shrink-0" />
-							<div className="flex-1 space-y-2">
-								<div className="h-4 bg-accent rounded w-3/4" />
-								<div className="h-3 bg-gray-50 dark:bg-secondary rounded w-1/2" />
-							</div>
-						</div>
-					</div>
+					<div key={i}>{skeletonRow}</div>
 				))}
 			</div>
 		);
@@ -154,15 +178,13 @@ export function OrganizationEvents({
 
 	if (!loading && events.length === 0 && currentPage === 1 && !showExpired) {
 		return (
-			<div className="text-center py-8">
-				<Calendar className="h-8 w-8 mx-auto mb-3 text-gray-300 dark:text-muted-foreground" />
-				<p className="text-xs text-muted-foreground mb-3">
-					暂无即将到来的活动
-				</p>
+			<div className={cn(HH_CARD_DASHED, "py-8")}>
+				<Calendar className="mx-auto mb-3 h-8 w-8 text-hh-muted" />
+				<p className="mb-3 text-xs text-hh-muted">暂无即将到来的活动</p>
 				<button
 					type="button"
 					onClick={toggleExpiredEvents}
-					className="bg-card border border-border text-foreground px-4 py-1.5 rounded-full text-xs font-bold hover:bg-muted transition-colors"
+					className={cn(HH_PILL, "mx-auto")}
 				>
 					查看所有活动
 				</button>
@@ -172,16 +194,20 @@ export function OrganizationEvents({
 
 	return (
 		<div className="space-y-3">
-			{/* Filter toggle */}
-			<div className="flex items-center gap-2 mb-3">
+			{/* Filter toggle（选中语言 = ink 底白字，值表 §1.3 seg/页签） */}
+			<div className="mb-3 flex items-center gap-2">
 				<button
 					type="button"
 					onClick={toggleExpiredEvents}
-					className={`px-3 py-1 rounded-md text-xs font-bold transition-colors ${
+					className={cn(
+						"inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)] active:scale-[0.97]",
 						showExpired
-							? "bg-black dark:bg-white text-white dark:text-black"
-							: "bg-card text-muted-foreground border border-border hover:bg-muted"
-					}`}
+							? HH_TAB_ITEM_SELECTED
+							: cn(
+									HH_TAB_ITEM_UNSELECTED,
+									"bg-hh-surface shadow-hh",
+								),
+					)}
 				>
 					{showExpired ? "仅显示未来活动" : "显示所有活动"}
 				</button>
@@ -191,26 +217,13 @@ export function OrganizationEvents({
 			{loading ? (
 				<div className="space-y-3">
 					{[1, 2, 3].map((i) => (
-						<div
-							key={i}
-							className="animate-pulse bg-card rounded-lg border border-border p-3"
-						>
-							<div className="flex gap-3">
-								<div className="w-20 h-14 bg-accent rounded-md shrink-0" />
-								<div className="flex-1 space-y-2">
-									<div className="h-4 bg-accent rounded w-3/4" />
-									<div className="h-3 bg-gray-50 dark:bg-secondary rounded w-1/2" />
-								</div>
-							</div>
-						</div>
+						<div key={i}>{skeletonRow}</div>
 					))}
 				</div>
 			) : events.length === 0 ? (
-				<div className="text-center py-8">
-					<Calendar className="h-8 w-8 mx-auto mb-3 text-gray-300 dark:text-muted-foreground" />
-					<p className="text-xs text-muted-foreground">
-						没有找到活动
-					</p>
+				<div className={cn(HH_CARD_DASHED, "py-8")}>
+					<Calendar className="mx-auto mb-3 h-8 w-8 text-hh-muted" />
+					<p className={cn(HH_MUTED_TEXT, "text-xs")}>没有找到活动</p>
 				</div>
 			) : (
 				<div className="space-y-2">
@@ -224,19 +237,19 @@ export function OrganizationEvents({
 							<Link
 								key={event.id}
 								href={`/events/${event.shortId || event.id}`}
-								className="block group"
+								className="group block"
 							>
-								<div className="bg-card rounded-lg border border-border p-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
+								<div className="cursor-pointer rounded-[20px] border border-hh-line bg-hh-surface p-3 shadow-hh transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg">
 									<div className="flex items-start gap-3">
-										{/* Date block */}
-										<div className="w-14 h-14 bg-gray-50 dark:bg-secondary rounded-md flex flex-col items-center justify-center shrink-0 border border-gray-100 dark:border-border">
-											<span className="text-[10px] font-mono text-gray-400 dark:text-muted-foreground uppercase">
+										{/* Date block（fill 底 + var(--en) 数字语言） */}
+										<div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[12px] border border-hh-line bg-hh-fill">
+											<span className="font-brand text-[10px] tracking-wide text-hh-muted uppercase">
 												{format(
 													new Date(event.startTime),
 													"MMM",
 												)}
 											</span>
-											<span className="font-brand text-lg font-bold leading-none text-foreground">
+											<span className="font-brand text-lg leading-none font-extrabold text-hh-ink">
 												{format(
 													new Date(event.startTime),
 													"d",
@@ -245,20 +258,28 @@ export function OrganizationEvents({
 										</div>
 
 										{/* Content */}
-										<div className="flex-1 min-w-0">
-											<div className="flex items-start justify-between gap-2 mb-1">
-												<h4 className="font-brand text-sm font-bold leading-tight text-foreground group-hover:text-gray-600 dark:group-hover:text-[#A3A3A3] transition-colors line-clamp-1">
+										<div className="min-w-0 flex-1">
+											<div className="mb-1 flex items-start justify-between gap-2">
+												<h4 className="line-clamp-1 text-sm leading-[1.4] font-bold text-hh-ink">
 													{event.title}
 												</h4>
-												<div className="flex items-center gap-1.5 shrink-0">
+												<div className="flex shrink-0 items-center gap-1.5">
 													{event.featured && (
-														<span className="px-2 py-0.5 bg-black/80 text-white rounded-md text-[10px] font-bold uppercase tracking-tight">
+														<span
+															className={cn(
+																TAG_BASE,
+																HH_TAG_INK,
+															)}
+														>
 															Featured
 														</span>
 													)}
 													{status && (
 														<span
-															className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${status.className}`}
+															className={cn(
+																TAG_BASE,
+																status.className,
+															)}
 														>
 															{status.label}
 														</span>
@@ -267,7 +288,7 @@ export function OrganizationEvents({
 											</div>
 
 											{/* Meta */}
-											<div className="text-[11px] font-mono text-muted-foreground mb-1.5">
+											<div className="mb-1.5 font-brand text-[11px] tabular-nums text-hh-muted">
 												{formatEventDate(
 													event.startTime,
 												)}{" "}
@@ -275,7 +296,7 @@ export function OrganizationEvents({
 											</div>
 
 											{/* Footer stats */}
-											<div className="flex items-center gap-3 text-[10px] text-gray-400 dark:text-muted-foreground">
+											<div className="flex items-center gap-3 text-[10px] text-hh-muted">
 												<span className="flex items-center gap-1 font-bold">
 													<Users className="h-3 w-3" />
 													{event._count.registrations}
@@ -295,7 +316,7 @@ export function OrganizationEvents({
 														}
 														className="h-3.5 w-3.5"
 													/>
-													<span className="truncate max-w-[80px]">
+													<span className="max-w-[80px] truncate">
 														{event.organizer.name}
 													</span>
 												</span>
@@ -309,25 +330,25 @@ export function OrganizationEvents({
 				</div>
 			)}
 
-			{/* Pagination */}
+			{/* Pagination（§10.4 .pill 胶囊 + disabled opacity .4） */}
 			{totalPages > 1 && (
-				<div className="flex justify-center items-center gap-2 pt-3">
+				<div className="flex items-center justify-center gap-2 pt-3">
 					<button
 						type="button"
 						disabled={currentPage === 1}
 						onClick={() => setCurrentPage(currentPage - 1)}
-						className="bg-card border border-border text-foreground px-3 py-1 rounded-full text-xs font-bold hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+						className={HH_PILL}
 					>
 						上一页
 					</button>
-					<span className="text-[11px] font-mono text-muted-foreground">
+					<span className="font-brand text-[11px] tabular-nums text-hh-muted">
 						{currentPage} / {totalPages}
 					</span>
 					<button
 						type="button"
 						disabled={currentPage === totalPages}
 						onClick={() => setCurrentPage(currentPage + 1)}
-						className="bg-card border border-border text-foreground px-3 py-1 rounded-full text-xs font-bold hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+						className={HH_PILL}
 					>
 						下一页
 					</button>

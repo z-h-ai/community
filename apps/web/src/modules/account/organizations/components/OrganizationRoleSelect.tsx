@@ -7,6 +7,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
+import { HH_SELECT_TRIGGER } from "@account/organizations/components/huahuo-org-settings";
 
 export function OrganizationRoleSelect({
 	value,
@@ -34,7 +35,7 @@ export function OrganizationRoleSelect({
 
 	return (
 		<Select value={value} onValueChange={onSelect} disabled={disabled}>
-			<SelectTrigger>
+			<SelectTrigger className={HH_SELECT_TRIGGER}>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>

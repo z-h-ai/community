@@ -18,7 +18,7 @@ import {
 	PlusIcon,
 } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ProjectCard } from "./ProjectCard";
 import type { Project } from "./types";
 

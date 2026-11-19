@@ -1,0 +1,952 @@
+{
+	"p040-bookmarks-auth-1440": {
+		"path": "/me/bookmarks",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/me/bookmarks",
+		"followedRedirect": null,
+		"contentProbe": {
+			"snippet": "我的收藏我的收藏管理您收藏的内容和链接收藏的项目 (0)收藏的活动 (0)暂无收藏的项目发现项目",
+			"hasLoginWall": false,
+			"tabs": [
+				{
+					"text": "收藏的项目 (0)",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"active": "active"
+				},
+				{
+					"text": "收藏的活动 (0)",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"active": "inactive"
+				}
+			]
+		},
+		"header": {
+			"present": true,
+			"display": "none",
+			"rect": {
+				"x": 0,
+				"y": 0,
+				"w": 0,
+				"h": 0
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 0
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "我的收藏",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 #0000",
+			"boxShadow": "none",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 46,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p040-bookmarks-auth-390": {
+		"path": "/me/bookmarks",
+		"viewport": "390x844",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/me/bookmarks",
+		"followedRedirect": null,
+		"contentProbe": {
+			"snippet": "我的收藏我的收藏管理您收藏的内容和链接收藏的项目 (0)收藏的活动 (0)暂无收藏的项目发现项目",
+			"hasLoginWall": false,
+			"tabs": [
+				{
+					"text": "收藏的项目 (0)",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"active": "active"
+				},
+				{
+					"text": "收藏的活动 (0)",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"active": "inactive"
+				}
+			]
+		},
+		"header": {
+			"present": true,
+			"display": "block",
+			"rect": {
+				"x": 0,
+				"y": 57,
+				"w": 390,
+				"h": 48
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 16,
+					"y": 64.5,
+					"w": 32,
+					"h": 32
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "我的收藏",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 46,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p041-contributions-auth-1440": {
+		"path": "/me/contributions",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/me/contributions",
+		"followedRedirect": null,
+		"statsProbe": {
+			"snippet": "我的积分申报贡献内测阶段贡献积分系统目前处于内测阶段，功能仍在完善中。内测期间的积分数据将不会保留，正式上线后将重置所有积分记录。感谢您的参与和反馈！总积分0当前等级：新朋友贡献记录0历史贡献次数等级进度LVISITOR距离新人还需 还需 1 积分全部记录待审核已通过已拒绝还没有贡献记录开始为社区贡献，获取您的第一个贡献点吧申报贡献",
+			"hasLoginWall": false
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 46,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p041-contributions-auth-390": {
+		"path": "/me/contributions",
+		"viewport": "390x844",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/me/contributions",
+		"followedRedirect": null,
+		"statsProbe": {
+			"snippet": "我的积分申报贡献内测阶段贡献积分系统目前处于内测阶段，功能仍在完善中。内测期间的积分数据将不会保留，正式上线后将重置所有积分记录。感谢您的参与和反馈！总积分0当前等级：新朋友贡献记录0历史贡献次数等级进度LVISITOR距离新人还需 还需 1 积分全部记录待审核已通过已拒绝还没有贡献记录开始为社区贡献，获取您的第一个贡献点吧申报贡献",
+			"hasLoginWall": false
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 46,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p047-notifications-auth-1440": {
+		"path": "/notifications",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/notifications",
+		"followedRedirect": null,
+		"notifProbe": {
+			"snippet": "消息中心全部已读通知互动系统暂无通知活动提醒、组织动态等消息会显示在这里。",
+			"softChips": [
+				{
+					"text": "",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(185, 94, 64)"
+				},
+				{
+					"text": "消息",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(217, 119, 87)"
+				}
+			]
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p047-notifications-auth-390": {
+		"path": "/notifications",
+		"viewport": "390x844",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/notifications",
+		"followedRedirect": null,
+		"notifProbe": {
+			"snippet": "消息中心全部已读通知互动系统暂无通知活动提醒、组织动态等消息会显示在这里。",
+			"softChips": [
+				{
+					"text": "",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(185, 94, 64)"
+				},
+				{
+					"text": "消息",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(217, 119, 87)"
+				}
+			]
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 43,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p030-chatbot-auth-1440": {
+		"path": "/chatbot",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/chatbot?chatId=cmwmfzgdo0000n200glo4dgup",
+		"followedRedirect": null,
+		"chatProbe": {
+			"snippet": "AI ChatbotThis is an example chatbot built with the OpenAI APINew chatNew Chat2026/11/18 10:15",
+			"hasAppError": false,
+			"inputCount": 1
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 896
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 49,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p030-chatbot-auth-390": {
+		"path": "/chatbot",
+		"viewport": "390x844",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/chatbot?chatId=cmwmfzgdo0000n200glo4dgup",
+		"followedRedirect": null,
+		"chatProbe": {
+			"snippet": "AI ChatbotThis is an example chatbot built with the OpenAI APINew chatNew Chat2026/11/18 10:15",
+			"hasAppError": false,
+			"inputCount": 1
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 960
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 46,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p064-general-auth-1440": {
+		"path": "/settings/general",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/settings/general",
+		"followedRedirect": null,
+		"settingsProbe": {
+			"selectedNav": {
+				"text": "常规",
+				"bg": "rgb(20, 20, 19)",
+				"color": "rgb(255, 255, 255)"
+			},
+			"snippet": "账户设置账户设置管理您个人账户的设置。常规安全隐私设置通知设置危险区域个人资料设置管理您的个人资料信息和偏好设置前往个人资料您的语言要更改应用程序的语言，请从列表中选择一种语言并点击保存。简体中文您的邮箱输入新的邮箱并点击保存，我们会向该地址发送确认邮件；完成验证后新邮箱才会生效。保存常规安全隐私设置通知设置危险区域社",
+			"inputs": [
+				{
+					"value": "lin-qa09@example.test",
+					"h": 44,
+					"bg": "rgb(250, 250, 248)",
+					"radius": "14px"
+				}
+			]
+		},
+		"header": {
+			"present": true,
+			"display": "none",
+			"rect": {
+				"x": 0,
+				"y": 0,
+				"w": 0,
+				"h": 0
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 0
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "账户设置",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 #0000",
+			"boxShadow": "none",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 45,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p064-general-auth-390": {
+		"path": "/settings/general",
+		"viewport": "390x844",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/settings/general",
+		"followedRedirect": null,
+		"settingsProbe": {
+			"selectedNav": {
+				"text": "常规",
+				"bg": "rgb(20, 20, 19)",
+				"color": "rgb(255, 255, 255)"
+			},
+			"snippet": "账户设置账户设置管理您个人账户的设置。常规安全隐私设置通知设置危险区域个人资料设置管理您的个人资料信息和偏好设置前往个人资料您的语言要更改应用程序的语言，请从列表中选择一种语言并点击保存。简体中文您的邮箱输入新的邮箱并点击保存，我们会向该地址发送确认邮件；完成验证后新邮箱才会生效。保存常规安全隐私设置通知设置危险区域社",
+			"inputs": [
+				{
+					"value": "lin-qa09@example.test",
+					"h": 44,
+					"bg": "rgb(250, 250, 248)",
+					"radius": "14px"
+				}
+			]
+		},
+		"header": {
+			"present": true,
+			"display": "block",
+			"rect": {
+				"x": 0,
+				"y": 57,
+				"w": 390,
+				"h": 48
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 16,
+					"y": 64.5,
+					"w": 32,
+					"h": 32
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "账户设置",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 45,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p063-danger-auth-1440": {
+		"path": "/settings/danger-zone",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/settings/danger-zone",
+		"followedRedirect": null,
+		"dangerProbe": {
+			"warnCards": [
+				{
+					"cls": "inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap bg-hh-warn-bg te",
+					"bg": "rgb(255, 244, 214)",
+					"text": "危险区域"
+				}
+			],
+			"destructiveButtons": [
+				{
+					"text": "删除账户",
+					"cls": "spring-press [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4 [&_svg]:shrink-0 focus-visible:border-ring focus-visible:ring-ri"
+				}
+			]
+		},
+		"header": {
+			"present": true,
+			"display": "none",
+			"rect": {
+				"x": 0,
+				"y": 0,
+				"w": 0,
+				"h": 0
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 0
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "账户设置",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 #0000",
+			"boxShadow": "none",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p066-privacy-auth-1440": {
+		"path": "/settings/privacy",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/settings/privacy",
+		"followedRedirect": null,
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 #0000",
+			"boxShadow": "none",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 45,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p065-notifsettings-auth-390": {
+		"path": "/settings/notifications",
+		"viewport": "390x844",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/settings/notifications",
+		"followedRedirect": null,
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 1963
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p067-security-auth-1440": {
+		"path": "/settings/security",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/settings/security",
+		"followedRedirect": null,
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 #0000",
+			"boxShadow": "none",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 1984
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 49,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p098-members-auth-1440": {
+		"path": "/orgs/makers?tab=members",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/orgs/makers?tab=members",
+		"followedRedirect": {
+			"from": "/orgs/makers?tab=members",
+			"to": "/orgs/makers?tab=members"
+		},
+		"memberListAuthProbe": {
+			"lin": true,
+			"he": true,
+			"rows": [],
+			"snippet": "Makers 社区工坊发现组织Makers 社区工坊开源硬件与城市创客的共建社区概览活动成员概览活动成员成员列表共 2 位成员邀请成员管理成员加入时间共 2 位成员林林川负责人邀请人: —QA-09 fixture 用户 · 林川新朋友何何雨成员邀请人: —新朋友"
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 53,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p094-members-auth-390": {
+		"path": "/members",
+		"viewport": "390x844",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/orgs/makers?tab=members",
+		"followedRedirect": {
+			"from": "/members",
+			"to": "/orgs/makers?tab=members"
+		},
+		"redirectProbe": {
+			"landedAt": "http://127.0.0.1:9600/orgs/makers?tab=members",
+			"memberVisible": true
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 949
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 60,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p099-orgs-auth-1440": {
+		"path": "/orgs",
+		"viewport": "1440x900",
+		"loginStatus": 200,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/orgs",
+		"followedRedirect": null,
+		"authCreateOrgProbe": {
+			"createOrgBtn": {
+				"present": false
+			}
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 47,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	}
+}

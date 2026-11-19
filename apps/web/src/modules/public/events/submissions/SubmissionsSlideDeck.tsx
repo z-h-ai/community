@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import {
 	ChevronDown,
 	ChevronLeft,
@@ -10,12 +11,16 @@ import {
 	Play,
 	X,
 } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
+import { useEventSubmissions } from "@/features/event-submissions/hooks";
+import type { EventSubmission } from "@/features/event-submissions/types";
+import type { HackathonVoting } from "@/features/hackathon/config";
+import { cn } from "@community/lib-shared/utils";
 import { AudioPlayer } from "@community/ui/ui/audio-player";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
@@ -26,11 +31,22 @@ import {
 } from "@community/ui/ui/collapsible";
 import { Dialog, DialogClose, DialogContent } from "@community/ui/ui/dialog";
 import { Switch } from "@community/ui/ui/switch";
-import { useEventSubmissions } from "@/features/event-submissions/hooks";
-import type { HackathonVoting } from "@/features/hackathon/config";
-import { cn } from "@community/lib-shared/utils";
+import {
+	type GallerySubmission,
+	demoSubmissionListToGalleryResponse,
+} from "./demo-view";
 import { getSubmissionMedia } from "./types";
 import { createFallbackCaptionSrc } from "./utils";
+
+/**
+ * 值表 §10.8/§10.9 深底（ink 画布）语言：P087 放映页为花火「大屏」投影域，
+ * 深底文字一律用 on-ink-* 透明度 token，进度/指示条用 on-ink-track 与
+ * track-cnav 槽色，强调用 --orange；花火无绿/紫/蓝系 token。
+ */
+const HH_STAGE =
+	"group relative w-full aspect-video overflow-hidden rounded-[28px] border border-hh-on-ink-chip bg-hh-ink-2 shadow-[var(--hh-shadow-poster)]";
+const HH_GHOST_ICON =
+	"flex size-10 items-center justify-center rounded-full bg-hh-glass-arrow text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
 
 function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
@@ -132,6 +148,8 @@ export interface SubmissionsSlideDeckProps {
 	isVotingOpen: boolean;
 	showResults: boolean;
 	votingConfig?: HackathonVoting | null;
+	/** demo = DEMO_JSON 投影（/api/demo/...），live = 真实 API（默认） */
+	dataSource?: "demo" | "live";
 }
 
 export function SubmissionsSlideDeck({
@@ -140,7 +158,9 @@ export function SubmissionsSlideDeck({
 	baseUrl,
 	isVotingOpen,
 	showResults,
+	dataSource = "live",
 }: SubmissionsSlideDeckProps) {
+	const isDemoSource = dataSource === "demo";
 	const router = useRouter();
 	const locale = useLocale();
 	const searchParams = useSearchParams();
@@ -153,14 +173,39 @@ export function SubmissionsSlideDeck({
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [isFullscreen, setIsFullscreen] = useState(false);
 
-	const { data, isLoading } = useEventSubmissions(eventId, {
-		sort: "createdAt",
-		order: "asc",
-		includeVotes: false,
+	// demo 与 live 同一取数结构，仅端点不同（ISOLATE：demo-on → /api/demo/*）
+	const { data: liveData, isLoading: isLiveLoading } = useEventSubmissions(
+		eventId,
+		{
+			sort: "createdAt",
+			order: "asc",
+			includeVotes: false,
+			enabled: !isDemoSource,
+		},
+	);
+	const { data: demoData, isLoading: isDemoLoading } = useQuery({
+		queryKey: ["demo-event-submissions-slides", eventId],
+		enabled: isDemoSource,
+		queryFn: async () => {
+			const response = await fetch(
+				`/api/demo/events/${eventId}/submissions?sort=createdAt&order=asc`,
+				{ credentials: "include" },
+			);
+			if (!response.ok) {
+				throw new Error(
+					`Failed to load demo submissions: ${response.status}`,
+				);
+			}
+			const payload = await response.json();
+			return demoSubmissionListToGalleryResponse(payload.data);
+		},
+		staleTime: 1000,
 	});
+	const data = isDemoSource ? demoData : liveData;
+	const isLoading = isDemoSource ? isDemoLoading : isLiveLoading;
 
 	const submissions = useMemo(() => {
-		const list = data?.submissions ?? [];
+		const list: GallerySubmission[] = data?.submissions ?? [];
 		if (!onlyApproved) return list;
 		return list.filter(
 			(s) => s.status === "APPROVED" || s.status === "AWARDED",
@@ -259,34 +304,30 @@ export function SubmissionsSlideDeck({
 		setCurrentIndex((prev) => clamp(prev + 1, 0, Math.max(total - 1, 0)));
 	}, [total]);
 
-	useEffect(() => {
-		const handleKey = (event: KeyboardEvent) => {
-			if (isQrZoomOpen) return;
-			if (event.key === "ArrowRight" || event.key === " ") {
-				event.preventDefault();
-				handleNext();
-			}
-			if (event.key === "ArrowLeft") {
-				event.preventDefault();
-				handlePrev();
-			}
-			if (event.key.toLowerCase() === "f") {
-				event.preventDefault();
-				void toggleFullscreen();
-			}
-			if (event.key.toLowerCase() === "q") {
-				event.preventDefault();
-				setIsQrCollapsed((prev) => !prev);
-			}
-			if (event.key === "Escape" && document.fullscreenElement) {
-				event.preventDefault();
-				void document.exitFullscreen();
-			}
-		};
-
-		window.addEventListener("keydown", handleKey);
-		return () => window.removeEventListener("keydown", handleKey);
-	}, [handleNext, handlePrev, isQrZoomOpen, toggleFullscreen]);
+	// RWD-04 / C-09：键盘只在本容器持有焦点时生效，禁止全局 window 捕获
+	const handleStageKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+		if (isQrZoomOpen) return;
+		if (event.key === "ArrowRight" || event.key === " ") {
+			event.preventDefault();
+			handleNext();
+		}
+		if (event.key === "ArrowLeft") {
+			event.preventDefault();
+			handlePrev();
+		}
+		if (event.key.toLowerCase() === "f") {
+			event.preventDefault();
+			void toggleFullscreen();
+		}
+		if (event.key.toLowerCase() === "q") {
+			event.preventDefault();
+			setIsQrCollapsed((prev) => !prev);
+		}
+		if (event.key === "Escape" && document.fullscreenElement) {
+			event.preventDefault();
+			void document.exitFullscreen();
+		}
+	};
 
 	const descriptionText = useMemo(() => {
 		if (!currentSubmission) return "";
@@ -303,10 +344,13 @@ export function SubmissionsSlideDeck({
 		return [currentSubmission.tagline];
 	}, [descriptionText, currentSubmission?.tagline]);
 
+	// GallerySubmission 与 EventSubmission 在媒体/附件字段上同构（票数字段可选），
+	// 与已签收 SubmissionDetail 的 mediaSource 桥接方式一致
+	const mediaSource = currentSubmission as EventSubmission | null;
 	const media = useMemo(() => {
-		if (!currentSubmission) return { visual: null, audio: null };
-		return getSubmissionMedia(currentSubmission);
-	}, [currentSubmission]);
+		if (!mediaSource) return { visual: null, audio: null };
+		return getSubmissionMedia(mediaSource);
+	}, [mediaSource]);
 	const visual = media.visual;
 	const audio = media.audio;
 
@@ -327,7 +371,11 @@ export function SubmissionsSlideDeck({
 	return (
 		<div
 			ref={containerRef}
-			className="w-screen h-[100svh] bg-slate-950 text-white overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#0a0f1e] to-black"
+			// biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA 轮播容器需要可聚焦，键盘翻页只在本容器作用域内生效（C-09 禁全局 window 捕获）
+			tabIndex={0}
+			aria-roledescription="carousel"
+			onKeyDown={handleStageKeyDown}
+			className="h-[calc(100svh-152px)] w-full overflow-hidden bg-hh-ink text-hh-white outline-none lg:h-[calc(100svh-68px)]"
 		>
 			<div className="mx-auto flex h-full w-full flex-col gap-4 p-4 sm:p-6 relative z-10">
 				<div className="flex items-start justify-between gap-4">
@@ -335,28 +383,28 @@ export function SubmissionsSlideDeck({
 						<div className="flex items-center gap-2">
 							<Badge
 								variant="outline"
-								className="border-white/20 text-white/70 bg-white/5 backdrop-blur-sm"
+								className="border-hh-on-ink-chip bg-hh-on-ink-chip text-hh-on-ink-label"
 							>
-								Slide Mode
+								放映模式
 							</Badge>
-							<div className="text-xs font-medium uppercase tracking-wide text-white/50">
+							<div className="text-xs font-bold uppercase tracking-[0.12em] text-hh-on-ink-faint">
 								{eventTitle}
 							</div>
 						</div>
-						<p className="mt-1 text-sm text-white/40 font-light tracking-wide">
+						<p className="mt-1 text-[13px] tracking-wide text-hh-on-ink-muted">
 							← / → / 空格切换作品，F 进入全屏
 						</p>
 					</div>
 
 					<div className="flex items-center gap-2">
-						<div className="hidden sm:flex items-center gap-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md px-3 py-1.5 transition-colors hover:bg-white/10">
-							<span className="text-xs text-white/70">
+						<div className="hidden items-center gap-2 rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip px-3 py-1.5 transition-colors hover:bg-hh-on-ink-track sm:flex">
+							<span className="text-xs text-hh-on-ink-label">
 								仅展示已通过
 							</span>
 							<Switch
 								checked={onlyApproved}
 								onCheckedChange={setOnlyApproved}
-								className="scale-75 data-[state=checked]:bg-emerald-500"
+								className="scale-75 data-[state=checked]:bg-hh-primary data-[state=checked]:text-hh-white"
 							/>
 						</div>
 
@@ -364,13 +412,13 @@ export function SubmissionsSlideDeck({
 							variant="outline"
 							size="icon"
 							onClick={() => void toggleFullscreen()}
-							className="rounded-full border-white/10 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+							className="rounded-full border-transparent bg-hh-on-ink-chip text-hh-on-ink-label shadow-none hover:bg-hh-on-ink-track hover:text-hh-white"
 							aria-label={isFullscreen ? "退出全屏" : "进入全屏"}
 						>
 							{isFullscreen ? (
-								<Minimize2 className="h-4 w-4" />
+								<Minimize2 className="size-4" />
 							) : (
-								<Maximize2 className="h-4 w-4" />
+								<Maximize2 className="size-4" />
 							)}
 						</Button>
 
@@ -378,10 +426,10 @@ export function SubmissionsSlideDeck({
 							variant="ghost"
 							size="icon"
 							onClick={handleExit}
-							className="rounded-full text-white/50 hover:text-white hover:bg-white/10"
+							className="rounded-full bg-transparent text-hh-on-ink-muted shadow-none hover:bg-hh-on-ink-chip hover:text-hh-white"
 							aria-label="退出"
 						>
-							<X className="h-4 w-4" />
+							<X className="size-4" />
 						</Button>
 					</div>
 				</div>
@@ -391,27 +439,24 @@ export function SubmissionsSlideDeck({
 						className="w-full transition-all duration-500 ease-in-out"
 						style={{ maxWidth: slideMaxWidth }}
 					>
-						<div className="relative w-full aspect-video rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm shadow-2xl overflow-hidden ring-1 ring-white/5 group">
-							{/* Background shine effect */}
-							<div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 via-purple-500/5 to-emerald-500/10 opacity-50 group-hover:opacity-100 transition-opacity duration-1000" />
-
+						<div className={HH_STAGE}>
 							{isLoading ? (
-								<div className="flex h-full items-center justify-center text-white/60">
+								<div className="flex h-full items-center justify-center text-hh-on-ink-muted">
 									<div className="animate-pulse flex flex-col items-center gap-4">
-										<div className="h-8 w-8 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+										<div className="size-8 animate-spin rounded-full border-2 border-hh-on-ink-track border-t-hh-white" />
 										<p>正在加载作品…</p>
 									</div>
 								</div>
 							) : !currentSubmission ? (
-								<div className="relative z-10 flex h-full flex-col items-center justify-center gap-4 text-white/60">
-									<div className="p-4 rounded-full bg-white/5 border border-white/10">
-										<Play className="h-8 w-8 text-white/40 ml-1" />
+								<div className="relative z-10 flex h-full flex-col items-center justify-center gap-4 text-hh-on-ink-muted">
+									<div className="rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip p-4">
+										<Play className="ml-1 size-8 text-hh-on-ink-faint" />
 									</div>
 									<div className="text-center">
-										<p className="text-xl font-semibold text-white/80">
+										<p className="text-xl font-semibold text-hh-on-ink-label">
 											暂无可展示的作品
 										</p>
-										<p className="text-sm mt-1 text-white/40">
+										<p className="mt-1 text-sm text-hh-on-ink-faint">
 											{onlyApproved
 												? "当前列表为空，可尝试关闭「仅已通过」过滤"
 												: "还没有人提交作品"}
@@ -422,39 +467,41 @@ export function SubmissionsSlideDeck({
 								<div className="relative z-10 w-full h-full flex">
 									{/* Navigation Buttons */}
 									<div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0">
-										<Button
-											variant="ghost"
-											size="icon"
+										<button
+											type="button"
 											disabled={!hasPrev}
 											onClick={handlePrev}
+											aria-label="上一个作品"
 											className={cn(
-												"h-12 w-12 rounded-full border border-white/10 bg-black/40 text-white backdrop-blur-md hover:bg-white/10 hover:text-white disabled:opacity-0 shadow-lg",
+												HH_GHOST_ICON,
+												"disabled:pointer-events-none disabled:opacity-40",
 											)}
 										>
-											<ChevronLeft className="h-6 w-6" />
-										</Button>
+											<ChevronLeft className="size-5" />
+										</button>
 									</div>
 									<div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
-										<Button
-											variant="ghost"
-											size="icon"
+										<button
+											type="button"
 											disabled={!hasNext}
 											onClick={handleNext}
+											aria-label="下一个作品"
 											className={cn(
-												"h-12 w-12 rounded-full border border-white/10 bg-black/40 text-white backdrop-blur-md hover:bg-white/10 hover:text-white disabled:opacity-0 shadow-lg",
+												HH_GHOST_ICON,
+												"disabled:pointer-events-none disabled:opacity-40",
 											)}
 										>
-											<ChevronRight className="h-6 w-6" />
-										</Button>
+											<ChevronRight className="size-5" />
+										</button>
 									</div>
 
 									<div className="w-full h-full min-h-0 grid grid-cols-12">
 										{/* Left Column: Media */}
-										<div className="col-span-8 h-full min-h-0 bg-black/20 border-r border-white/5 p-5 flex flex-col backdrop-blur-[2px]">
+										<div className="col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip bg-hh-on-ink-track/60 p-5">
 											{/* Media Box */}
 											<div
 												key={currentSubmission.id}
-												className="flex-1 min-h-0 rounded-2xl border border-white/10 bg-black/40 overflow-hidden shadow-inner relative group/media"
+												className="relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-hh-on-ink-chip bg-hh-on-ink-track/60"
 											>
 												{visual &&
 												visual.type === "image" ? (
@@ -473,7 +520,7 @@ export function SubmissionsSlideDeck({
 														controls
 														preload="metadata"
 														playsInline
-														className="block h-full w-full bg-black object-contain"
+														className="block h-full w-full bg-hh-ink-2 object-contain"
 													>
 														<source
 															src={visual.url}
@@ -492,9 +539,9 @@ export function SubmissionsSlideDeck({
 														您的浏览器不支持视频播放
 													</video>
 												) : (
-													<div className="flex h-full flex-col items-center justify-center gap-3 text-white/30 p-8">
+													<div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-hh-on-ink-faint">
 														{audio ? (
-															<div className="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-4">
+															<div className="w-full max-w-md rounded-[16px] border border-hh-on-ink-chip bg-hh-on-ink-track/60 p-4">
 																<AudioPlayer
 																	src={
 																		audio.fileUrl
@@ -514,7 +561,7 @@ export function SubmissionsSlideDeck({
 															</div>
 														) : (
 															<>
-																<div className="p-4 rounded-full bg-white/5">
+																<div className="rounded-full bg-hh-on-ink-chip p-4">
 																	<Maximize2 className="h-6 w-6" />
 																</div>
 																<p>
@@ -528,8 +575,8 @@ export function SubmissionsSlideDeck({
 												{audio &&
 												visual &&
 												visual.type === "image" ? (
-													<div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-														<div className="rounded-xl border border-white/10 bg-black/40 backdrop-blur-md p-3">
+													<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hh-ink via-hh-ink/70 to-transparent p-4">
+														<div className="rounded-[14px] border border-hh-on-ink-chip bg-hh-on-ink-track/60 p-3">
 															<AudioPlayer
 																src={
 																	audio.fileUrl
@@ -576,44 +623,44 @@ export function SubmissionsSlideDeck({
 										<div className="col-span-4 h-full min-h-0 flex flex-col p-8 lg:p-10 relative overflow-hidden">
 											{/* Subtle decorative elements */}
 											<div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
-											<div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
+											<div className="pointer-events-none absolute bottom-0 left-0 h-32 w-full bg-gradient-to-t from-hh-ink to-transparent" />
 
 											<div className="relative z-10 flex flex-col h-full">
 												<div className="flex items-center gap-3 animate-in fade-in slide-in-from-left-4 duration-500">
 													<Badge
 														variant="secondary"
-														className="bg-white/10 text-white border-none px-3 py-1"
+														className="border-hh-on-ink-chip bg-hh-on-ink-chip px-2.5 py-1 text-hh-on-ink-label tabular-nums"
 													>
 														#{currentIndex + 1}
 													</Badge>
 													{showResults && (
 														<Badge
 															variant="outline"
-															className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10 px-3 py-1"
+															className="border-transparent bg-hh-primary px-2.5 py-1 text-hh-white tabular-nums"
 														>
+															▲{" "}
 															{
 																currentSubmission.voteCount
-															}{" "}
-															票
+															}
 														</Badge>
 													)}
 													{currentSubmission.status ===
 														"AWARDED" && (
-														<Badge className="bg-amber-500 text-black hover:bg-amber-400 border-none px-3 py-1">
-															🏆 获奖作品
+														<Badge className="border-transparent bg-hh-orange-soft px-2.5 py-1 text-hh-orange-d hover:bg-hh-orange-soft">
+															获奖作品
 														</Badge>
 													)}
 												</div>
 
 												<div className="mt-8 flex-1 min-h-0 space-y-6 overflow-hidden">
 													<div>
-														<h1 className="text-4xl lg:text-5xl font-bold leading-tight tracking-tight text-white drop-shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
+														<h1 className="animate-in fade-in slide-in-from-bottom-4 text-3xl leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-white duration-500 delay-100 lg:text-5xl">
 															{
 																currentSubmission.name
 															}
 														</h1>
 														{currentSubmission.tagline && (
-															<p className="mt-4 text-xl lg:text-2xl text-white/70 font-light leading-relaxed break-words whitespace-normal animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
+															<p className="mt-4 animate-in fade-in slide-in-from-bottom-4 text-lg leading-relaxed break-words whitespace-normal text-hh-on-ink-muted duration-500 delay-200 lg:text-2xl">
 																{
 																	currentSubmission.tagline
 																}
@@ -622,7 +669,7 @@ export function SubmissionsSlideDeck({
 													</div>
 
 													<div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-300">
-														<div className="h-px w-20 bg-gradient-to-r from-white/30 to-transparent" />
+														<div className="h-px w-20 bg-gradient-to-r from-hh-on-ink-chip to-transparent" />
 														{highlights.length >
 														0 ? (
 															<ul className="grid gap-3">
@@ -637,8 +684,8 @@ export function SubmissionsSlideDeck({
 																			}
 																			className="flex min-w-0 items-start gap-3 group/item"
 																		>
-																			<span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)] group-hover/item:scale-125 transition-transform" />
-																			<span className="min-w-0 text-lg text-white/80 leading-relaxed font-light break-words whitespace-normal">
+																			<span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-hh-primary transition-transform group-hover/item:scale-125" />
+																			<span className="min-w-0 break-words whitespace-normal text-base leading-relaxed text-hh-on-ink-label lg:text-lg">
 																				{
 																					item
 																				}
@@ -648,7 +695,7 @@ export function SubmissionsSlideDeck({
 																)}
 															</ul>
 														) : (
-															<p className="text-lg text-white/50 italic font-light">
+															<p className="text-base text-hh-on-ink-faint italic">
 																这个作品很神秘，没有提供详细介绍...
 															</p>
 														)}
@@ -658,11 +705,11 @@ export function SubmissionsSlideDeck({
 														{currentSubmission
 															.teamLeader
 															?.name && (
-															<div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm">
-																<span className="text-white/40">
+															<div className="flex items-center gap-2 rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip px-3 py-1.5 text-[13px]">
+																<span className="text-hh-on-ink-faint">
 																	队长
 																</span>
-																<span className="font-medium text-white/90">
+																<span className="font-semibold text-hh-on-ink-label">
 																	{
 																		currentSubmission
 																			.teamLeader
@@ -675,11 +722,11 @@ export function SubmissionsSlideDeck({
 															currentSubmission
 																.teamMembers
 																.length > 0 && (
-																<div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm">
-																	<span className="text-white/40">
+																<div className="flex items-center gap-2 rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip px-3 py-1.5 text-[13px]">
+																	<span className="text-hh-on-ink-faint">
 																		团队
 																	</span>
-																	<span className="font-medium text-white/90">
+																	<span className="font-semibold text-hh-on-ink-label">
 																		{
 																			currentSubmission
 																				.teamMembers
@@ -701,7 +748,7 @@ export function SubmissionsSlideDeck({
 																!open,
 															)
 														}
-														className="shrink-0 rounded-2xl border border-white/10 bg-white/5 overflow-hidden transition-all hover:bg-white/10"
+														className="shrink-0 overflow-hidden rounded-[16px] border border-hh-on-ink-chip bg-hh-on-ink-chip transition-colors duration-200 ease-hh hover:bg-hh-on-ink-track"
 													>
 														<div
 															className="flex items-center justify-between p-4 cursor-pointer"
@@ -713,12 +760,12 @@ export function SubmissionsSlideDeck({
 															}
 														>
 															<div>
-																<p className="text-sm font-semibold text-white/90 flex items-center gap-2">
+																<p className="flex items-center gap-2 text-sm font-semibold text-hh-on-ink-label">
 																	{voteLabel}
 																	{isVotingOpen && (
 																		<span className="relative flex h-2 w-2">
-																			<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-																			<span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+																			<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-hh-primary opacity-60" />
+																			<span className="relative inline-flex h-2 w-2 rounded-full bg-hh-primary" />
 																		</span>
 																	)}
 																</p>
@@ -729,7 +776,7 @@ export function SubmissionsSlideDeck({
 																<Button
 																	variant="ghost"
 																	size="icon"
-																	className="h-6 w-6 text-white/50 hover:text-white"
+																	className="size-6 text-hh-on-ink-muted hover:text-hh-white"
 																>
 																	{isQrCollapsed ? (
 																		<ChevronDown className="h-4 w-4" />
@@ -744,7 +791,7 @@ export function SubmissionsSlideDeck({
 																<div className="flex gap-4">
 																	<button
 																		type="button"
-																		className="shrink-0 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-black/5 transition-transform hover:scale-[1.01] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-zoom-in w-[clamp(180px,15vw,260px)]"
+																		className="w-[clamp(180px,15vw,260px)] shrink-0 cursor-zoom-in rounded-[16px] bg-hh-white p-3 shadow-hh transition-transform duration-200 ease-hh hover:scale-[1.01] focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
 																		onClick={() =>
 																			setIsQrZoomOpen(
 																				true,
@@ -768,7 +815,7 @@ export function SubmissionsSlideDeck({
 																		/>
 																	</button>
 																	<div className="flex flex-col justify-center gap-2 min-w-0">
-																		<p className="text-xs text-white/50 leading-relaxed">
+																		<p className="text-xs leading-relaxed text-hh-on-ink-muted">
 																			{isVotingOpen
 																				? "手机扫码即可投票"
 																				: "手机扫码即可查看作品详情"}
@@ -777,7 +824,7 @@ export function SubmissionsSlideDeck({
 																			<Button
 																				variant="outline"
 																				size="sm"
-																				className="h-7 text-xs border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white justify-start"
+																				className="h-7 justify-start rounded-full border-transparent bg-hh-on-ink-track px-3 text-xs text-hh-on-ink-muted hover:bg-hh-on-ink-chip hover:text-hh-white"
 																				onClick={() =>
 																					void copyText(
 																						qrUrl,
@@ -789,7 +836,7 @@ export function SubmissionsSlideDeck({
 																			<Button
 																				variant="outline"
 																				size="sm"
-																				className="h-7 text-xs border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white justify-start"
+																				className="h-7 justify-start rounded-full border-transparent bg-hh-on-ink-track px-3 text-xs text-hh-on-ink-muted hover:bg-hh-on-ink-chip hover:text-hh-white"
 																				onClick={() =>
 																					setIsQrZoomOpen(
 																						true,
@@ -800,12 +847,12 @@ export function SubmissionsSlideDeck({
 																			</Button>
 																		</div>
 																		{isVotingOpen ? (
-																			<div className="text-emerald-400 text-xs flex items-center gap-1.5">
+																			<div className="flex items-center gap-1.5 text-xs text-hh-orange">
 																				<CheckCircle2 className="h-3 w-3" />
 																				投票进行中
 																			</div>
 																		) : (
-																			<div className="text-white/30 text-xs">
+																			<div className="text-xs text-hh-on-ink-faint">
 																				投票已结束
 																			</div>
 																		)}
@@ -827,10 +874,10 @@ export function SubmissionsSlideDeck({
 				<Dialog open={isQrZoomOpen} onOpenChange={setIsQrZoomOpen}>
 					<DialogContent
 						showCloseButton={false}
-						className="max-w-none sm:max-w-none w-[calc(min(92vw,70vh)+40px)] max-h-[calc(100vh-2rem)] rounded-3xl border-white/10 bg-slate-950 p-5 text-white"
+						className="max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-none rounded-[24px] border-hh-on-ink-chip bg-hh-ink p-5 text-hh-white sm:max-w-none"
 					>
 						<div className="flex items-start justify-between gap-3">
-							<h2 className="text-4xl lg:text-5xl min-w-0 font-semibold leading-tight text-white/90">
+							<h2 className="min-w-0 text-2xl leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-white lg:text-4xl">
 								<span className="block truncate">
 									{currentSubmission?.name ?? voteLabel}
 								</span>
@@ -838,7 +885,7 @@ export function SubmissionsSlideDeck({
 							<DialogClose asChild>
 								<button
 									type="button"
-									className="shrink-0 rounded-full bg-white/5 p-2 text-white/70 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
+									className="shrink-0 rounded-full bg-hh-on-ink-chip p-2 text-hh-on-ink-muted ring-1 ring-hh-on-ink-chip transition-colors duration-200 ease-hh hover:bg-hh-on-ink-track hover:text-hh-white focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
 									aria-label="关闭"
 								>
 									<X className="h-4 w-4" />
@@ -848,7 +895,7 @@ export function SubmissionsSlideDeck({
 
 						<button
 							type="button"
-							className="mt-4 w-full aspect-square rounded-3xl bg-white p-4 shadow-xl ring-1 ring-black/5 cursor-copy"
+							className="mt-4 aspect-square w-full cursor-copy rounded-[20px] bg-hh-white p-4 shadow-hh-lg"
 							onClick={() => void copyText(qrUrl)}
 							aria-label="点击复制链接"
 						>
@@ -866,7 +913,7 @@ export function SubmissionsSlideDeck({
 				</Dialog>
 
 				{/* Footer Controls */}
-				<div className="flex items-center justify-between text-sm text-white/30 px-2">
+				<div className="flex items-center justify-between px-2 text-sm text-hh-on-ink-muted">
 					<div className="flex items-center gap-4">
 						<span>
 							{isLoading
@@ -876,9 +923,9 @@ export function SubmissionsSlideDeck({
 									: "暂无作品"}
 						</span>
 						{!isLoading && total > 0 && (
-							<div className="h-1 w-24 bg-white/10 rounded-full overflow-hidden">
+							<div className="h-1.5 w-24 overflow-hidden rounded-full bg-hh-on-ink-track">
 								<div
-									className="h-full bg-white/40 transition-all duration-300"
+									className="h-full bg-hh-primary transition-all duration-300 ease-hh"
 									style={{
 										width: `${((currentIndex + 1) / total) * 100}%`,
 									}}
@@ -891,13 +938,13 @@ export function SubmissionsSlideDeck({
 						<span className="hidden sm:inline">
 							Tip: 按空格键切换下一个
 						</span>
-						<div className="h-4 w-px bg-white/10 mx-2" />
+						<div className="mx-2 h-4 w-px bg-hh-on-ink-chip" />
 						<Button
 							variant="ghost"
 							size="sm"
 							disabled={!hasPrev}
 							onClick={handlePrev}
-							className="h-8 px-3 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20"
+							className="h-8 rounded-full px-3 text-hh-on-ink-muted hover:bg-hh-on-ink-chip hover:text-hh-white disabled:opacity-40"
 						>
 							上一个
 						</Button>
@@ -906,7 +953,7 @@ export function SubmissionsSlideDeck({
 							size="sm"
 							disabled={!hasNext}
 							onClick={handleNext}
-							className="h-8 px-3 text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20"
+							className="h-8 rounded-full px-3 text-hh-on-ink-muted hover:bg-hh-on-ink-chip hover:text-hh-white disabled:opacity-40"
 						>
 							下一个
 						</Button>

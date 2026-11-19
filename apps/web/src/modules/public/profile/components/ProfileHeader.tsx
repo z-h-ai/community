@@ -53,7 +53,7 @@ export function ProfileHeader({
 				{returnTo && (
 					<a
 						href={returnTo}
-						className="flex items-center justify-center w-12 h-12 rounded-full bg-card border border-border hover:bg-muted transition-colors shadow-md"
+						className="flex size-12 items-center justify-center rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg"
 						aria-label={backLabel}
 						title={backLabel}
 					>
@@ -63,7 +63,7 @@ export function ProfileHeader({
 				)}
 				<a
 					href="/"
-					className="flex items-center justify-center w-12 h-12 rounded-full bg-card border border-border hover:bg-muted transition-colors shadow-md"
+					className="flex size-12 items-center justify-center rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg"
 					aria-label="返回首页"
 					title="返回首页"
 				>
@@ -79,7 +79,7 @@ export function ProfileHeader({
 			{returnTo && (
 				<a
 					href={returnTo}
-					className="hidden lg:inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
+					className="mb-4 hidden items-center gap-1.5 text-sm text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-ink lg:inline-flex"
 				>
 					<ArrowLeft className="h-4 w-4" />
 					{backLabel}

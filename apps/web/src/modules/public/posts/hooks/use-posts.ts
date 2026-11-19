@@ -1,12 +1,12 @@
 "use client";
 
+import type { PostChannel } from "@prisma/client";
 import {
 	useInfiniteQuery,
 	useMutation,
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import type { PostChannel } from "@prisma/client";
 
 interface PostFeedParams {
 	channel?: PostChannel;

@@ -1,0 +1,398 @@
+[
+	{
+		"id": "P108-hall",
+		"viewport": "1440",
+		"path": "/tasks",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P108 页内 .glass-panel 活节点=0",
+				"pass": true,
+				"detail": "{\"count\":0,\"hits\":[]}"
+			},
+			{
+				"name": "筛选 pill 选中 ink(C-05)",
+				"pass": true,
+				"detail": "ink 底元素=2"
+			},
+			{
+				"name": "搜索框 44px 橙 focus(值表 .search)",
+				"pass": true,
+				"detail": "{\"h\":44,\"border\":\"rgb(217, 119, 87)\",\"shadow\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px\",\"radius\":\"16px\"}"
+			},
+			{
+				"name": "任务卡渲染(fixture 2+)",
+				"pass": true,
+				"detail": "titles=[\"整理花火值表术语对照\",\"组件库无障碍走查\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P108-hall",
+		"viewport": "390",
+		"path": "/tasks",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P108 页内 .glass-panel 活节点=0",
+				"pass": true,
+				"detail": "{\"count\":0,\"hits\":[]}"
+			},
+			{
+				"name": "筛选 pill 选中 ink(C-05)",
+				"pass": true,
+				"detail": "ink 底元素=2"
+			},
+			{
+				"name": "搜索框 44px 橙 focus(值表 .search)",
+				"pass": true,
+				"detail": "{\"h\":44,\"border\":\"rgb(217, 119, 87)\",\"shadow\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px\",\"radius\":\"16px\"}"
+			},
+			{
+				"name": "任务卡渲染(fixture 2+)",
+				"pass": true,
+				"detail": "titles=[\"整理花火值表术语对照\",\"组件库无障碍走查\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P105-404",
+		"viewport": "1440",
+		"path": "/tasks/not-exist-qa11-xyz",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P105 未知 ID 404→toast→redirect",
+				"pass": true,
+				"detail": "finalUrl=http://localhost:9800/tasks toast=true body=\"活动\\n作品\\n动态\\n任务\\n排行榜\\n更多\\n登录\\n社区贡献任务\\n进行中\\n已完成\\n全部\\n社区服务\\n内容创作\\n产品技术\\n运营推广\\n其他\\n精选任务\\n精选\\n内容创作\\n20积分\""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 8,
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p105-404"
+	},
+	{
+		"id": "P105-detail",
+		"viewport": "1440",
+		"path": "/tasks/tsk_qa11_01",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P105 任务详情渲染",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks/tsk_qa11_01",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P105-detail",
+		"viewport": "390",
+		"path": "/tasks/tsk_qa11_01",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P105 任务详情渲染",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks/tsk_qa11_01",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P106-validate",
+		"viewport": "1440",
+		"path": "/tasks/create",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P106 校验错误态橙(D-7)",
+				"pass": true,
+				"detail": "[{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"},{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"},{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"}]"
+			},
+			{
+				"name": "P106 校验拦截(弹窗未开)",
+				"pass": true,
+				"detail": "校验错误字段=3"
+			},
+			{
+				"name": "P106 零发布(任务数恒等)",
+				"pass": true,
+				"detail": "before=4 after=4"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks/create",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p106-validate"
+	},
+	{
+		"id": "P106-dialog",
+		"viewport": "1440",
+		"path": "/tasks/create",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P106 确认发布任务弹窗可开",
+				"pass": true,
+				"detail": "open=true"
+			},
+			{
+				"name": "P106 开→取消 零发布(任务数恒等)",
+				"pass": true,
+				"detail": "before=4 after=4"
+			},
+			{
+				"name": "P106 取消后零 POST",
+				"pass": true,
+				"detail": "POST=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks/create",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p106-dialog"
+	},
+	{
+		"id": "P107-mine",
+		"viewport": "1440",
+		"path": "/tasks/mine",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P107 页面花火样式就绪(空列表态)",
+				"pass": true,
+				"detail": "mineApi=fired(基线截胡 404 登记)"
+			},
+			{
+				"name": "P107 空列表文案存在",
+				"pass": true,
+				"detail": "state=empty-state"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks/mine",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P107-mine",
+		"viewport": "390",
+		"path": "/tasks/mine",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P107 页面花火样式就绪(空列表态)",
+				"pass": true,
+				"detail": "mineApi=fired(基线截胡 404 登记)"
+			},
+			{
+				"name": "P107 空列表文案存在",
+				"pass": true,
+				"detail": "state=empty-state"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/tasks/mine",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	}
+]

@@ -1,0 +1,49 @@
+{
+	"total": 7,
+	"pass": 7,
+	"fail": 0,
+	"results": [
+		{
+			"tag": "prod-p112-1440",
+			"name": "P112(注入未捕获 throw) 边界渲染+两钮",
+			"pass": true,
+			"detail": "http=500 retry=true refresh=true"
+		},
+		{
+			"tag": "prod-p112-1440",
+			"name": "P112 重试·故障持续保持错误态不白屏(URL 保持)",
+			"pass": true,
+			"detail": "clicked=true still=true bodyLen=163324 url=http://127.0.0.1:9970/events/ev-lab"
+		},
+		{
+			"tag": "prod-p112-1440",
+			"name": "fault 服务进程精杀",
+			"pass": true,
+			"detail": "SIGTERM"
+		},
+		{
+			"tag": "prod-p112-1440",
+			"name": "无 fault 服务重启就绪",
+			"pass": true,
+			"detail": "port 9970 accept"
+		},
+		{
+			"tag": "prod-p112-1440",
+			"name": "P112 重试·故障解除恢复原内容(等价路径)",
+			"pass": true,
+			"detail": "p112OnScreenBeforeRetry=true recovered=true p112Gone=true url=http://127.0.0.1:9970/events/ev-lab"
+		},
+		{
+			"tag": "prod-p112-1440",
+			"name": "P112 重试后零边界/应用层 console 异常",
+			"pass": true,
+			"detail": "pageerror=0 appError=0"
+		},
+		{
+			"tag": "prod-p112-1440",
+			"name": "环境观察·无DB探针环境 /api/* 500（基线直访同样存在）",
+			"pass": true,
+			"detail": "[{\"t\":1795070955234,\"type\":\"error\",\"text\":\"Failed to load resource: the server responded with a status of 500 (Internal Server Error)\"},{\"t\":1795070955235,\"type\":\"error\",\"text\":\"Failed to load resource: the server responded with a status of 500 (Internal Server Error)\"}]"
+		}
+	]
+}

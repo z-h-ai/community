@@ -1,0 +1,744 @@
+[
+	{
+		"id": "P059",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/settings/general",
+		"label": "组织设置首页",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=3 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 3 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "主 CTA 橙",
+				"pass": true,
+				"detail": "bg=rgb(217, 119, 87)"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/general",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 3,
+			"scanned": 484,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P059",
+		"viewport": "390",
+		"path": "/orgs/qa11-huahuo/settings/general",
+		"label": "组织设置首页",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=3 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 3 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "主 CTA 橙",
+				"pass": true,
+				"detail": "bg=rgb(217, 119, 87)"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/general",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 3,
+			"scanned": 488,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P054",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/settings/danger-zone",
+		"label": "危险域·删除确认链",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "AlertDialog 开→可取消",
+				"pass": true,
+				"detail": "删除组织按钮点击后 dialog=true"
+			},
+			{
+				"name": "开→取消 0 DELETE",
+				"pass": true,
+				"detail": "DELETE=0"
+			},
+			{
+				"name": "写动作红线 DELETE=0/非鉴权写=0/发送POST=0",
+				"pass": true,
+				"detail": "nonAuthWrites=[]"
+			},
+			{
+				"name": "危险动作文字 orange-d #B95E40",
+				"pass": true,
+				"detail": "color=rgb(185, 94, 64)"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/danger-zone",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 306,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P054",
+		"viewport": "390",
+		"path": "/orgs/qa11-huahuo/settings/danger-zone",
+		"label": "危险域·删除确认链",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "AlertDialog 开→可取消",
+				"pass": true,
+				"detail": "删除组织按钮点击后 dialog=true"
+			},
+			{
+				"name": "开→取消 0 DELETE",
+				"pass": true,
+				"detail": "DELETE=0"
+			},
+			{
+				"name": "写动作红线 DELETE=0/非鉴权写=0/发送POST=0",
+				"pass": true,
+				"detail": "nonAuthWrites=[]"
+			},
+			{
+				"name": "危险动作文字 orange-d #B95E40",
+				"pass": true,
+				"detail": "color=rgb(185, 94, 64)"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/danger-zone",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 306,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P055",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/settings/emails/analytics",
+		"label": "邮件数据分析(图表)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "图表五色=B15 CHART_SERIES",
+				"pass": true,
+				"detail": "series=[\"#71706B\",\"#D97757\",\"#B95E40\",\"#E89878\"] grid-line=true"
+			},
+			{
+				"name": "图表网格 line rgba(20,20,19,.08)",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/emails/analytics",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 696,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P055",
+		"viewport": "390",
+		"path": "/orgs/qa11-huahuo/settings/emails/analytics",
+		"label": "邮件数据分析(图表)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "图表五色=B15 CHART_SERIES",
+				"pass": true,
+				"detail": "series=[\"#71706B\",\"#D97757\",\"#B95E40\",\"#E89878\"] grid-line=true"
+			},
+			{
+				"name": "图表网格 line rgba(20,20,19,.08)",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/emails/analytics",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 694,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P056",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/settings/emails/campaigns",
+		"label": "邮件活动管理(眼钮)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "眼钮 0 请求",
+				"pass": true,
+				"detail": "点击前 api=6 点击后=6"
+			},
+			{
+				"name": "眼钮无 onClick(仅图标)",
+				"pass": true,
+				"detail": "aria-label=查看活动 outline Button"
+			},
+			{
+				"name": "写动作红线 DELETE=0/非鉴权写=0/发送POST=0",
+				"pass": true,
+				"detail": "DELETE=0 nonAuth=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/emails/campaigns",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 530,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P056",
+		"viewport": "390",
+		"path": "/orgs/qa11-huahuo/settings/emails/campaigns",
+		"label": "邮件活动管理(眼钮)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "眼钮 0 请求",
+				"pass": true,
+				"detail": "点击前 api=6 点击后=6"
+			},
+			{
+				"name": "眼钮无 onClick(仅图标)",
+				"pass": true,
+				"detail": "aria-label=查看活动 outline Button"
+			},
+			{
+				"name": "写动作红线 DELETE=0/非鉴权写=0/发送POST=0",
+				"pass": true,
+				"detail": "DELETE=0 nonAuth=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/emails/campaigns",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 530,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P057",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/settings/emails/dashboard",
+		"label": "邮件发送总览",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "统计大数字 ink(≤3 个样本全 ink)",
+				"pass": true,
+				"detail": "[\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\"]"
+			},
+			{
+				"name": "写动作红线 DELETE=0/非鉴权写=0",
+				"pass": true,
+				"detail": "DELETE=0 nonAuth=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/emails/dashboard",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 358,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P057",
+		"viewport": "390",
+		"path": "/orgs/qa11-huahuo/settings/emails/dashboard",
+		"label": "邮件发送总览",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "统计大数字 ink(≤3 个样本全 ink)",
+				"pass": true,
+				"detail": "[\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\"]"
+			},
+			{
+				"name": "写动作红线 DELETE=0/非鉴权写=0",
+				"pass": true,
+				"detail": "DELETE=0 nonAuth=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/emails/dashboard",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 358,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P054S",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/settings/members",
+		"label": "成员管理/邀请(工单标签补盲)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "成员管理页渲染(邀请入口)",
+				"pass": true,
+				"detail": "无移除按钮可点（列表态/空态）"
+			},
+			{
+				"name": "邀请入口存在",
+				"pass": true,
+				"detail": "邀请文本可见=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/members",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 454,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P054S",
+		"viewport": "390",
+		"path": "/orgs/qa11-huahuo/settings/members",
+		"label": "成员管理/邀请(工单标签补盲)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			},
+			{
+				"name": "成员管理页渲染(邀请入口)",
+				"pass": true,
+				"detail": "无移除按钮可点（列表态/空态）"
+			},
+			{
+				"name": "邀请入口存在",
+				"pass": true,
+				"detail": "邀请文本可见=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/members",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 456,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P055S",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/settings/events",
+		"label": "活动管理(工单标签补盲)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/events",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 440,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P055S",
+		"viewport": "390",
+		"path": "/orgs/qa11-huahuo/settings/events",
+		"label": "活动管理(工单标签补盲)",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(残留白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "已登记残留无新增",
+				"pass": true,
+				"detail": "shadow-color 族命中 0 处（S-07 白名单 --shadow-color）"
+			},
+			{
+				"name": "OrgSettingsNav 渲染(登录态)",
+				"pass": true,
+				"detail": "nav 可见标签数=7"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/orgs/qa11-huahuo/settings/events",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"scanned": 439,
+			"red": [],
+			"indigo": []
+		}
+	}
+]

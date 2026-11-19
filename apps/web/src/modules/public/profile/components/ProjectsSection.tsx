@@ -1,8 +1,18 @@
 import { Button } from "@community/ui/ui/button";
 import {
-	projectStageColors,
-	projectStageLabels,
-} from "@community/lib-shared/project-stage";
+	HH_BTN_SM,
+	HH_BTN_GHOST,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_CARD_INTERACTIVE,
+	HH_H3,
+	HH_SEC_TITLE,
+	HH_STAT_LABEL,
+	HH_TAG_INK,
+	HH_TAG_MUTED,
+} from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
+import { projectStageLabels } from "@community/lib-shared/project-stage";
 import { ProjectStage } from "@prisma/client";
 import {
 	ExternalLinkIcon,
@@ -56,11 +66,11 @@ export function ProjectsSection({
 	return (
 		<div>
 			{/* Section divider */}
-			<div className="flex items-center gap-3 mb-4">
-				<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-gray-400">
+			<div className="mb-4 flex items-center gap-4">
+				<h3 className={HH_SEC_TITLE}>
 					{t("userProfile.projects")} ({user.projects.length})
 				</h3>
-				<div className="h-px bg-gray-100 flex-1" />
+				<span aria-hidden className="h-px flex-1 bg-hh-line" />
 			</div>
 
 			{user.projects.length > 0 ? (
@@ -77,32 +87,36 @@ export function ProjectsSection({
 							return (
 								<div
 									key={project.id}
-									className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group"
+									className={cn(
+										HH_CARD,
+										HH_CARD_INTERACTIVE,
+										"group p-6",
+									)}
 								>
 									<Link
 										href={`/projects/${project.shortId || project.id}`}
 										className="block"
 									>
 										<div className="flex items-start justify-between mb-1">
-											<h3 className="font-brand text-base font-bold leading-tight group-hover:text-gray-600 transition-colors line-clamp-1">
+											<h3
+												className={cn(
+													HH_H3,
+													"line-clamp-1 transition-colors duration-200 ease-hh group-hover:text-hh-orange-d",
+												)}
+											>
 												{project.title}
 											</h3>
 											<div className="flex gap-1.5 shrink-0 ml-2">
 												{project.featured && (
-													<span className="px-2 py-0.5 bg-black text-white rounded-md text-[10px] font-bold uppercase tracking-wider">
+													<span
+														className={HH_TAG_INK}
+													>
 														{t(
 															"userProfile.featured",
 														)}
 													</span>
 												)}
-												<span
-													className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
-														projectStageColors[
-															safeStage
-														] ||
-														"bg-gray-100 text-gray-800 border-gray-200"
-													}`}
-												>
+												<span className={HH_TAG_MUTED}>
 													{t(
 														`userProfile.projectStages.${safeStage}`,
 													) ||
@@ -113,7 +127,7 @@ export function ProjectsSection({
 											</div>
 										</div>
 										{project.description && (
-											<p className="text-sm text-muted-foreground mb-2 line-clamp-2">
+											<p className="mb-2 line-clamp-2 text-sm leading-[1.6] text-hh-muted">
 												{project.description}
 											</p>
 										)}
@@ -128,20 +142,29 @@ export function ProjectsSection({
 														) => (
 															<span
 																key={index}
-																className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold uppercase tracking-wider border border-gray-200"
+																className={
+																	HH_TAG_MUTED
+																}
 															>
 																{tag}
 															</span>
 														),
 													)}
 												{safeTags.length > 3 && (
-													<span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold border border-gray-200">
+													<span
+														className={HH_TAG_MUTED}
+													>
 														+{safeTags.length - 3}
 													</span>
 												)}
 											</div>
 										)}
-										<div className="flex items-center gap-4 text-[11px] text-gray-500 font-mono">
+										<div
+											className={cn(
+												"flex items-center gap-4 tabular-nums",
+												HH_STAT_LABEL,
+											)}
+										>
 											<span className="flex items-center gap-1">
 												<EyeIcon className="h-3 w-3" />
 												{project.viewCount}
@@ -161,7 +184,7 @@ export function ProjectsSection({
 											href={project.url}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="inline-flex items-center text-sm text-primary hover:underline z-10 relative mt-2"
+											className="relative z-10 mt-2 inline-flex items-center text-sm text-hh-orange-d hover:underline"
 										>
 											{t("userProfile.viewProject")}
 											<ExternalLinkIcon className="h-3 w-3 ml-1" />
@@ -173,7 +196,12 @@ export function ProjectsSection({
 					</div>
 					{user.projects.length > 6 && (
 						<div className="mt-4 text-center">
-							<Button variant="outline" size="sm" asChild>
+							<Button
+								variant="outline"
+								size="sm"
+								asChild
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							>
 								<Link href={isSelf ? "/projects?tab=my" : "#"}>
 									查看全部 {user.projects.length} 个作品
 								</Link>
@@ -182,14 +210,19 @@ export function ProjectsSection({
 					)}
 				</>
 			) : (
-				<div className="flex flex-col items-center justify-center py-16 text-center">
-					<div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
-						<FolderOpen className="w-6 h-6 text-muted-foreground" />
+				<div className={HH_CARD_DASHED}>
+					<div className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange">
+						<FolderOpen className="size-[18px]" />
 					</div>
-					<p className="text-sm text-muted-foreground mb-4">
+					<p className="mb-4 text-sm leading-[1.6] text-hh-muted">
 						你还没有发布任何作品
 					</p>
-					<Button variant="outline" size="sm" asChild>
+					<Button
+						variant="outline"
+						size="sm"
+						asChild
+						className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+					>
 						<Link href="/projects/create">创建第一个作品</Link>
 					</Button>
 				</div>

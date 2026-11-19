@@ -1,0 +1,112 @@
+{
+	"p090-series-list": {
+		"httpStatus": 500,
+		"finalUrl": "/events/series",
+		"terminal": {
+			"serverError": true,
+			"retry": true,
+			"demoArtifacts": true,
+			"demoMarker": true
+		},
+		"demoRequests": 0,
+		"seriesApi": [],
+		"api": ["200 GET http://localhost:9100/api/version"],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "%o\n\n%s Error: Failed to fetch event series\n    at fetchEventSeriesList (about://React/Server/file:///Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/server/chunks/ssr/%5Broot-of-the-server%5D__1b4bbbae._.js?20:1546:15)\n    at  EventSeriesListPage (about://React/Server/file:///Users/haizha"
+			},
+			{
+				"type": "error",
+				"text": "Error: Failed to fetch event series\n    at fetchEventSeriesList (about://React/Server/file:///Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/server/chunks/ssr/%5Broot-of-the-server%5D__1b4bbbae._.js?20:1546:15)\n    at  EventSeriesListPage (about://React/Server/file:///Users/haizhao/proje"
+			}
+		],
+		"mob": {
+			"httpStatus": 500,
+			"demoRequests": 0
+		}
+	},
+	"p089-series-detail-lab": {
+		"httpStatus": 500,
+		"finalUrl": "/events/series/accessibility-lab",
+		"terminal": {
+			"serverError": true,
+			"retry": true,
+			"demoArtifacts": true,
+			"demoMarker": true
+		},
+		"demoRequests": 0,
+		"seriesApi": [],
+		"api": [
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab"
+		],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "%o\n\n%s Error: Failed to fetch event series detail\n    at fetchEventSeriesDetail (about://React/Server/file:///Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/server/chunks/ssr/%5Broot-of-the-server%5D__1b4bbbae._.js?20:1565:15)\n    at  EventSeriesDetailPage (about://React/Server/file:///U"
+			},
+			{
+				"type": "error",
+				"text": "Error: Failed to fetch event series detail\n    at fetchEventSeriesDetail (about://React/Server/file:///Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/server/chunks/ssr/%5Broot-of-the-server%5D__1b4bbbae._.js?20:1565:15)\n    at  EventSeriesDetailPage (about://React/Server/file:///Users/ha"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			}
+		],
+		"mob": {
+			"httpStatus": 500,
+			"demoRequests": 0
+		}
+	},
+	"p089-unknown-slug": {
+		"httpStatus": 500,
+		"finalUrl": "/events/series/does-not-exist",
+		"terminal": {
+			"serverError": true,
+			"retry": true,
+			"demoArtifacts": true,
+			"demoMarker": true
+		},
+		"demoRequests": 0,
+		"seriesApi": [],
+		"api": [
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=does-not-exist",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=does-not-exist"
+		],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "%o\n\n%s Error: Failed to fetch event series detail\n    at fetchEventSeriesDetail (about://React/Server/file:///Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/server/chunks/ssr/%5Broot-of-the-server%5D__1b4bbbae._.js?20:1565:15)\n    at  EventSeriesDetailPage (about://React/Server/file:///U"
+			},
+			{
+				"type": "error",
+				"text": "Error: Failed to fetch event series detail\n    at fetchEventSeriesDetail (about://React/Server/file:///Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/server/chunks/ssr/%5Broot-of-the-server%5D__1b4bbbae._.js?20:1565:15)\n    at  EventSeriesDetailPage (about://React/Server/file:///Users/ha"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			}
+		],
+		"mob": {
+			"httpStatus": 500,
+			"demoRequests": 0
+		}
+	}
+}

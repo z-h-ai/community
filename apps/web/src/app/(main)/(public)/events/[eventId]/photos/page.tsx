@@ -1,5 +1,14 @@
 "use client";
 
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD_DASHED,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+} from "@/modules/account/events/components/huahuo-events";
+import { HH_TAB_TRIGGER } from "@/modules/public/events/detail/hh-style";
 import {
 	PHOTO_ALBUM_SHARE_OPTIONS,
 	buildPhotoAlbumShareText,
@@ -36,6 +45,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import {
+	ArrowLeft,
 	Download,
 	Grid3x3,
 	Link2,
@@ -51,6 +61,49 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
+
+/**
+ * P082 活动相册（花火形态）· 工单 IMPL-R1-06
+ *
+ * 视觉真值：docs/design-system/rules/huahuo-derived-v1.md（值表）+
+ * huahuo-events.ts / hh-style.ts 已签收常量（只 import 不改）：
+ * - 画布（§1.1 --bg）HH_CANVAS；顶栏（§9.2 glass-tabs）sticky 玻璃吸顶条
+ *   （1px line 下边 + blur），返回为 .btn-ghost sm、标题 15px/700。
+ * - Tab（§9.3 .tabs）：pill 触发器 HH_TAB_TRIGGER（选中 ink 底白字），
+ *   不保留旧下划线 tab。
+ * - 视图切换（最新/最早/网格/列表/按拍摄者/批量管理）：§9.3 .seg 分段
+ *   胶囊（28px、fill 轨道、选中 ink 底白字）。
+ * - 照片瓦片（§10.2 卡片推导）：16px 圆角 + 1px line + fill 底，
+ *   选中 ring-2 --primary（§10.3 focus 同源）；时间角标 ink/70 玻璃 chip。
+ * - 删除（值表无红色系）：ghost 壳 + --orange-d 文字（HH_DANGER 语言），
+ *   禁 destructive 红底。
+ * - 空态（§10.2 .card.dashed）HH_CARD_DASHED；上传拖拽区 .drop 语言
+ *   （1.5px 虚线 + 16px 圆角 + --bg 底 + hover 橙）；进度条（§10.9）
+ *   6px、fill 轨道 + --primary 填充。
+ * - 权限引导卡（§10.2 .card）+ 主操作橙胶囊；灯箱（预览/下载）逻辑
+ *   零改动，仅下载胶囊改 glass-arrow 玻璃底 + ink 字（B01 口径）。
+ * - 取数/上传/删除/批量/分享/权限判定逻辑零改动。
+ */
+
+/** §9.3 .seg 分段胶囊轨道 + 项（视图/排序/分组切换） */
+const HH_SEG_TRACK =
+	"inline-flex items-center gap-1 rounded-full bg-hh-fill p-1";
+const HH_SEG_ITEM =
+	"h-7 rounded-full px-3 text-[13px] font-medium transition-colors duration-200 ease-hh";
+const HH_SEG_ON = "bg-hh-ink font-semibold text-hh-white shadow-none";
+const HH_SEG_OFF = "text-hh-muted hover:bg-hh-surface hover:text-hh-ink";
+
+/** 照片删除（值表无红色系）：ghost 壳 + orange-d（§11.1 危险动作推导） */
+const HH_BTN_DELETE =
+	"bg-transparent text-hh-orange-d shadow-none hover:bg-hh-orange-soft hover:text-hh-orange-d";
+
+/** 照片瓦片（§10.2 卡片推导：16px 圆角 + line + fill 底） */
+const HH_PHOTO_TILE =
+	"relative group aspect-square overflow-hidden rounded-[16px] border border-hh-line bg-hh-fill";
+
+/** 瓦片时间角标（ink/70 玻璃 chip） */
+const HH_PHOTO_TIME_CHIP =
+	"absolute bottom-1 left-1 rounded-[8px] bg-hh-ink/70 px-2 py-0.5 text-[11px] text-hh-white backdrop-blur-sm";
 
 interface Photo {
 	id: string;
@@ -805,11 +858,11 @@ export default function EventPhotosPage() {
 							loadMoreRef.current = node;
 						}
 					}}
-					className="flex flex-col items-center justify-center gap-3 py-6 text-sm text-muted-foreground"
+					className="flex flex-col items-center justify-center gap-3 py-6 text-sm text-hh-muted"
 				>
 					{isFetchingMore ? (
 						<>
-							<Loader2 className="h-4 w-4 animate-spin" />
+							<Loader2 className="size-4 animate-spin" />
 							<span>加载更多照片...</span>
 						</>
 					) : (
@@ -818,6 +871,7 @@ export default function EventPhotosPage() {
 							<Button
 								variant="outline"
 								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 								onClick={onManualLoadMore}
 								disabled={!hasMore || isFetchingMore}
 							>
@@ -832,7 +886,7 @@ export default function EventPhotosPage() {
 		if (loading) {
 			return (
 				<div className="flex justify-center py-12">
-					<Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+					<Loader2 className="size-8 animate-spin text-hh-muted" />
 				</div>
 			);
 		}
@@ -840,9 +894,9 @@ export default function EventPhotosPage() {
 		if (error) {
 			return (
 				<div className="flex flex-col items-center justify-center py-12 text-center">
-					<div className="text-destructive mb-4">
+					<div className="mb-4 text-hh-orange-d">
 						<svg
-							className="h-12 w-12 mx-auto"
+							className="mx-auto size-12"
 							fill="none"
 							stroke="currentColor"
 							viewBox="0 0 24 24"
@@ -855,12 +909,13 @@ export default function EventPhotosPage() {
 							/>
 						</svg>
 					</div>
-					<p className="text-muted-foreground mb-2">
+					<p className="mb-2 text-[13px] leading-[1.6] text-hh-muted">
 						{error.message || "加载照片失败"}
 					</p>
 					<Button
 						variant="outline"
 						size="sm"
+						className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						onClick={() => {
 							queryClient.invalidateQueries({
 								queryKey: ["event-photos", eventId],
@@ -878,14 +933,17 @@ export default function EventPhotosPage() {
 
 		if (photos.length === 0) {
 			return (
-				<div className="flex flex-col items-center justify-center py-12 text-center">
-					<div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
-						<Grid3x3 className="h-6 w-6 text-muted-foreground" />
+				<div
+					className={cn(
+						HH_CARD_DASHED,
+						"mx-auto flex max-w-md flex-col items-center py-10 text-center",
+					)}
+				>
+					<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-hh-fill">
+						<Grid3x3 className="size-6 text-hh-muted" />
 					</div>
-					<p className="font-brand text-lg font-bold text-foreground">
-						还没有照片
-					</p>
-					<p className="text-sm text-muted-foreground mt-2">
+					<p className={cn(HH_PAGE_TITLE, "text-base")}>还没有照片</p>
+					<p className={cn(HH_PAGE_SUB, "mt-1")}>
 						成为第一个上传照片的人！
 					</p>
 				</div>
@@ -943,16 +1001,16 @@ export default function EventPhotosPage() {
 										alt={group.user.name}
 										width={32}
 										height={32}
-										className="rounded-full object-cover border"
+										className="rounded-full border border-hh-line object-cover"
 									/>
 								) : (
-									<div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-										<User className="h-4 w-4" />
+									<div className="flex size-8 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange-d">
+										<User className="size-4" />
 									</div>
 								)}
-								<h3 className="font-medium text-foreground">
+								<h3 className="text-sm font-bold text-hh-ink">
 									{group.user.name}
-									<span className="text-sm text-muted-foreground ml-2">
+									<span className="ml-2 text-[13px] font-medium text-hh-muted tabular-nums">
 										({group.photos.length} 张)
 									</span>
 								</h3>
@@ -966,7 +1024,7 @@ export default function EventPhotosPage() {
 									return (
 										<div
 											key={photo.id}
-											className="relative group aspect-square overflow-hidden rounded-lg border bg-muted"
+											className={HH_PHOTO_TILE}
 										>
 											<Image
 												src={thumbnailUrl}
@@ -975,7 +1033,7 @@ export default function EventPhotosPage() {
 												}
 												fill
 												sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-												className="object-cover cursor-pointer transition-transform hover:scale-105"
+												className="object-cover transition-transform duration-200 ease-hh group-hover:scale-[1.04]"
 												onClick={() =>
 													setSelectedImage(displayUrl)
 												}
@@ -983,19 +1041,23 @@ export default function EventPhotosPage() {
 											/>
 											{canDelete && (
 												<Button
-													variant="destructive"
+													variant="ghost"
 													size="sm"
-													className="absolute top-1 right-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+													className={cn(
+														HH_BTN_DELETE,
+														"absolute top-1 right-1 bg-hh-surface/85 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100",
+													)}
 													onClick={() =>
 														handleDeletePhoto(
 															photo.id,
 														)
 													}
+													aria-label="删除照片"
 												>
 													×
 												</Button>
 											)}
-											<div className="absolute bottom-1 left-1 bg-black/60 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">
+											<div className={HH_PHOTO_TIME_CHIP}>
 												{formatRelativeTime(
 													photo.createdAt,
 												)}
@@ -1027,36 +1089,36 @@ export default function EventPhotosPage() {
 								<div
 									key={photo.id}
 									className={cn(
-										"flex items-center gap-3 rounded-lg border bg-muted/40 p-2 pr-3",
+										"flex items-center gap-3 rounded-[16px] border border-hh-line bg-hh-surface p-2 pr-3 shadow-hh",
 										isSelected
-											? "ring-2 ring-primary/70"
+											? "ring-2 ring-hh-primary"
 											: "",
 									)}
 								>
-									<div className="relative h-20 w-20 overflow-hidden rounded-md bg-muted">
+									<div className="relative size-20 overflow-hidden rounded-[10px] bg-hh-fill">
 										<Image
 											src={thumbnailUrl}
 											alt={photo.caption || "活动照片"}
 											fill
 											sizes="80px"
-											className="object-cover cursor-pointer"
+											className="object-cover"
 											onClick={() =>
 												setSelectedImage(displayUrl)
 											}
 										/>
 									</div>
-									<div className="flex-1 min-w-0">
+									<div className="min-w-0 flex-1">
 										<div className="flex items-center gap-2">
-											<p className="text-sm font-medium truncate">
+											<p className="truncate text-sm font-semibold text-hh-ink">
 												{photo.caption || "未添加描述"}
 											</p>
-											<span className="text-xs text-muted-foreground">
+											<span className="text-xs text-hh-muted">
 												{formatRelativeTime(
 													photo.createdAt,
 												)}
 											</span>
 										</div>
-										<p className="text-xs text-muted-foreground truncate">
+										<p className="truncate text-xs text-hh-muted">
 											{photo.user?.name}
 										</p>
 									</div>
@@ -1070,8 +1132,9 @@ export default function EventPhotosPage() {
 									) : null}
 									{canDelete && !selectionModeProp && (
 										<Button
-											variant="destructive"
+											variant="ghost"
 											size="sm"
+											className={HH_BTN_DELETE}
 											onClick={() =>
 												handleDeletePhoto(photo.id)
 											}
@@ -1103,8 +1166,8 @@ export default function EventPhotosPage() {
 							<div
 								key={photo.id}
 								className={cn(
-									"relative group aspect-square overflow-hidden rounded-lg border bg-muted",
-									isSelected ? "ring-2 ring-primary/70" : "",
+									HH_PHOTO_TILE,
+									isSelected ? "ring-2 ring-hh-primary" : "",
 								)}
 							>
 								<Image
@@ -1112,7 +1175,7 @@ export default function EventPhotosPage() {
 									alt={photo.caption || "活动照片"}
 									fill
 									sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-									className="object-cover cursor-pointer transition-transform hover:scale-105"
+									className="object-cover transition-transform duration-200 ease-hh group-hover:scale-[1.04]"
 									onClick={() => setSelectedImage(displayUrl)}
 									loading="lazy"
 								/>
@@ -1123,24 +1186,28 @@ export default function EventPhotosPage() {
 											onCheckedChange={() =>
 												onToggleSelect(photo.id)
 											}
-											className="bg-white/80 shadow"
+											className="bg-hh-surface/90 shadow-none"
 										/>
 									</div>
 								) : null}
 								{canDelete && !selectionModeProp && (
 									<Button
-										variant="destructive"
+										variant="ghost"
 										size="sm"
-										className="absolute top-1 right-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+										className={cn(
+											HH_BTN_DELETE,
+											"absolute top-1 right-1 bg-hh-surface/85 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100",
+										)}
 										onClick={() =>
 											handleDeletePhoto(photo.id)
 										}
+										aria-label="删除照片"
 									>
 										×
 									</Button>
 								)}
 								{/* Time label */}
-								<div className="absolute bottom-1 left-1 bg-black/60 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">
+								<div className={HH_PHOTO_TIME_CHIP}>
 									{formatRelativeTime(photo.createdAt)}
 								</div>
 							</div>
@@ -1153,27 +1220,35 @@ export default function EventPhotosPage() {
 	};
 
 	return (
-		<div className="min-h-screen bg-background pb-20 lg:pb-6">
-			{/* Header */}
-			<div className="sticky top-0 z-40 w-full border-b border-border bg-card/95 backdrop-blur">
-				<div className="flex items-center justify-between h-14 px-4">
+		<div className={cn(HH_CANVAS, "pb-24 lg:pb-6")}>
+			{/* Header（§9.2 glass-tabs 吸顶玻璃条） */}
+			<div className="sticky top-0 z-40 w-full border-b border-hh-line bg-hh-glass-tabs backdrop-blur-xl">
+				<div className="flex h-14 items-center justify-between px-4 lg:px-6">
 					<Button
 						variant="ghost"
 						size="sm"
+						className={cn(HH_BTN_GHOST, HH_BTN_SM, "shadow-none")}
 						onClick={() => router.push(`/events/${eventId}`)}
 					>
-						← 返回活动
+						<ArrowLeft className="size-4" />
+						返回活动
 					</Button>
-					<h1 className="font-semibold">活动相册</h1>
+					<h1 className="text-[15px] font-bold tracking-[-0.01em] text-hh-ink">
+						活动相册
+					</h1>
 					<div className="flex items-center gap-2">
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
 								<Button
 									variant="ghost"
 									size="icon"
+									className={cn(
+										HH_BTN_GHOST,
+										"size-9 shadow-none",
+									)}
 									title="分享"
 								>
-									<Share2 className="h-4 w-4" />
+									<Share2 className="size-4" />
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end" className="w-40">
@@ -1216,21 +1291,18 @@ export default function EventPhotosPage() {
 						}
 					}}
 				>
-					<div className="border-b border-border/30 mb-4">
-						<TabsList className="w-full justify-start bg-transparent p-0 border-none gap-6 h-auto">
-							<TabsTrigger
-								value="all"
-								className="relative flex-none !rounded-none !border-none !bg-transparent !shadow-none px-2 py-3 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold transition-colors after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-foreground after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform after:origin-center"
-							>
-								<Grid3x3 className="h-4 w-4 mr-2" />
+					<div className="mb-4">
+						<TabsList className="h-auto w-full justify-start gap-2 border-none bg-transparent p-0">
+							<TabsTrigger value="all" className={HH_TAB_TRIGGER}>
+								<Grid3x3 className="mr-2 size-4" />
 								所有照片
 							</TabsTrigger>
 							<TabsTrigger
 								value="my"
 								disabled={!session?.user}
-								className="relative flex-none !rounded-none !border-none !bg-transparent !shadow-none px-2 py-3 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold transition-colors after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-foreground after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform after:origin-center disabled:opacity-50"
+								className={HH_TAB_TRIGGER}
 							>
-								<User className="h-4 w-4 mr-2" />
+								<User className="mr-2 size-4" />
 								我的照片
 							</TabsTrigger>
 						</TabsList>
@@ -1239,15 +1311,15 @@ export default function EventPhotosPage() {
 					<div className="mb-4">
 						<TabsContent value="all">
 							{/* Controls for all photos */}
-							<div className="flex flex-wrap items-center gap-2 mb-4">
-								<div className="bg-muted/50 p-1 rounded-lg border border-border">
+							<div className="mb-4 flex flex-wrap items-center gap-2">
+								<div className={HH_SEG_TRACK}>
 									<button
 										onClick={() => setSortBy("newest")}
 										className={cn(
-											"px-3 py-1.5 text-xs rounded-md transition-colors",
+											HH_SEG_ITEM,
 											sortBy === "newest"
-												? "bg-card text-foreground font-bold shadow-sm border border-border"
-												: "text-muted-foreground font-medium hover:bg-muted/70",
+												? HH_SEG_ON
+												: HH_SEG_OFF,
 										)}
 									>
 										最新上传
@@ -1255,24 +1327,24 @@ export default function EventPhotosPage() {
 									<button
 										onClick={() => setSortBy("oldest")}
 										className={cn(
-											"px-3 py-1.5 text-xs rounded-md transition-colors",
+											HH_SEG_ITEM,
 											sortBy === "oldest"
-												? "bg-card text-foreground font-bold shadow-sm border border-border"
-												: "text-muted-foreground font-medium hover:bg-muted/70",
+												? HH_SEG_ON
+												: HH_SEG_OFF,
 										)}
 									>
 										最早上传
 									</button>
 								</div>
 
-								<div className="bg-muted/50 p-1 rounded-lg border border-border">
+								<div className={HH_SEG_TRACK}>
 									<button
 										onClick={() => setGroupBy("none")}
 										className={cn(
-											"px-3 py-1.5 text-xs rounded-md transition-colors",
+											HH_SEG_ITEM,
 											groupBy === "none"
-												? "bg-card text-foreground font-bold shadow-sm border border-border"
-												: "text-muted-foreground font-medium hover:bg-muted/70",
+												? HH_SEG_ON
+												: HH_SEG_OFF,
 										)}
 									>
 										网格视图
@@ -1282,10 +1354,10 @@ export default function EventPhotosPage() {
 											setGroupBy("photographer")
 										}
 										className={cn(
-											"px-3 py-1.5 text-xs rounded-md transition-colors",
+											HH_SEG_ITEM,
 											groupBy === "photographer"
-												? "bg-card text-foreground font-bold shadow-sm border border-border"
-												: "text-muted-foreground font-medium hover:bg-muted/70",
+												? HH_SEG_ON
+												: HH_SEG_OFF,
 										)}
 									>
 										按拍摄者分组
@@ -1313,15 +1385,15 @@ export default function EventPhotosPage() {
 						</TabsContent>
 
 						<TabsContent value="my">
-							<div className="flex flex-wrap items-center gap-2 mb-4">
-								<div className="bg-muted/50 p-1 rounded-lg border border-border">
+							<div className="mb-4 flex flex-wrap items-center gap-2">
+								<div className={HH_SEG_TRACK}>
 									<button
 										onClick={() => setViewMode("grid")}
 										className={cn(
-											"px-3 py-1.5 text-xs rounded-md transition-colors",
+											HH_SEG_ITEM,
 											viewMode === "grid"
-												? "bg-card text-foreground font-bold shadow-sm border border-border"
-												: "text-muted-foreground font-medium hover:bg-muted/70",
+												? HH_SEG_ON
+												: HH_SEG_OFF,
 										)}
 									>
 										网格视图
@@ -1329,17 +1401,17 @@ export default function EventPhotosPage() {
 									<button
 										onClick={() => setViewMode("list")}
 										className={cn(
-											"px-3 py-1.5 text-xs rounded-md transition-colors",
+											HH_SEG_ITEM,
 											viewMode === "list"
-												? "bg-card text-foreground font-bold shadow-sm border border-border"
-												: "text-muted-foreground font-medium hover:bg-muted/70",
+												? HH_SEG_ON
+												: HH_SEG_OFF,
 										)}
 									>
 										列表视图
 									</button>
 								</div>
 
-								<div className="bg-muted/50 p-1 rounded-lg border border-border">
+								<div className={HH_SEG_TRACK}>
 									<button
 										onClick={() => {
 											const next = !selectionMode;
@@ -1349,10 +1421,10 @@ export default function EventPhotosPage() {
 											}
 										}}
 										className={cn(
-											"px-3 py-1.5 text-xs rounded-md transition-colors",
+											HH_SEG_ITEM,
 											selectionMode
-												? "bg-card text-foreground font-bold shadow-sm border border-border"
-												: "text-muted-foreground font-medium hover:bg-muted/70",
+												? HH_SEG_ON
+												: HH_SEG_OFF,
 										)}
 									>
 										批量管理
@@ -1365,7 +1437,11 @@ export default function EventPhotosPage() {
 											isBatchDeleting
 										}
 										onClick={handleBatchDelete}
-										className="text-xs font-bold"
+										className={cn(
+											HH_BTN_DELETE,
+											HH_BTN_SM,
+											"text-xs font-bold tabular-nums",
+										)}
 									>
 										{isBatchDeleting
 											? "删除中..."
@@ -1420,19 +1496,19 @@ export default function EventPhotosPage() {
 						<DialogTitle>分享二维码</DialogTitle>
 					</DialogHeader>
 					<div className="flex flex-col items-center gap-4 py-2">
-						<div className="rounded-xl border border-border bg-white p-3 shadow-sm">
+						<div className="rounded-[16px] border border-hh-line bg-hh-surface p-3 shadow-hh">
 							<QRCode value={shareQrCodeValue} size={200} />
 						</div>
-						<p className="text-xs text-center text-muted-foreground">
+						<p className="text-center text-xs leading-[1.6] text-hh-muted">
 							扫码即可查看当前活动相册
 						</p>
 						<Button
 							variant="outline"
 							size="sm"
-							className="w-full"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM, "w-full")}
 							onClick={handleCopyShareLink}
 						>
-							<Link2 className="mr-2 h-4 w-4" />
+							<Link2 className="mr-2 size-4" />
 							复制链接
 						</Button>
 					</div>
@@ -1440,27 +1516,28 @@ export default function EventPhotosPage() {
 			</Dialog>
 
 			{isUploading && (
-				<div className="fixed bottom-24 lg:bottom-20 left-0 right-0 z-40 px-4">
-					<div className="mx-auto max-w-lg rounded-xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
-						<div className="flex items-center justify-between text-sm font-medium">
-							<span>
+				<div className="fixed bottom-24 left-0 right-0 z-40 px-4 lg:bottom-20">
+					<div className="mx-auto max-w-lg rounded-[16px] border border-hh-line bg-hh-surface/95 p-4 shadow-hh-lg backdrop-blur-xl">
+						<div className="flex items-center justify-between text-sm font-semibold text-hh-ink">
+							<span className="tabular-nums">
 								正在上传照片
 								{uploadingTotalFiles > 0
 									? ` (${uploadingFileIndex}/${uploadingTotalFiles})`
 									: ""}
 							</span>
-							<span className="text-primary">
+							<span className="text-hh-orange-d tabular-nums">
 								{uploadProgress}%
 							</span>
 						</div>
-						<p className="mt-1 truncate text-xs text-muted-foreground">
+						<p className="mt-1 truncate text-xs text-hh-muted">
 							{uploadingFileName
 								? `当前：${uploadingFileName}`
 								: "准备上传..."}
 						</p>
-						<div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+						{/* §10.9 进度条：6px、fill 轨道 + --primary 填充 */}
+						<div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-hh-fill">
 							<div
-								className="h-full bg-primary transition-[width] duration-200"
+								className="h-full bg-hh-primary transition-[width] duration-200"
 								style={{ width: `${uploadProgress}%` }}
 							/>
 						</div>
@@ -1482,10 +1559,10 @@ export default function EventPhotosPage() {
 					>
 						<DialogTrigger asChild>
 							<Button
-								className="rounded-full px-6 h-12 text-sm font-bold shadow-lg bg-primary text-primary-foreground"
+								className="h-12 rounded-full bg-none bg-hh-primary px-6 text-sm font-bold text-hh-white shadow-hh-primary hover:shadow-[var(--hh-shadow-primary-hover)]"
 								disabled={isUploading}
 							>
-								<Upload className="h-5 w-5 mr-2" />
+								<Upload className="mr-2 size-5" />
 								{isUploading ? "上传中..." : "上传照片"}
 							</Button>
 						</DialogTrigger>
@@ -1494,13 +1571,14 @@ export default function EventPhotosPage() {
 								<DialogTitle>从相册上传</DialogTitle>
 							</DialogHeader>
 							<div className="py-4">
-								<label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted/70 transition-colors">
+								{/* §10.2 .drop 语言：1.5px 虚线 + 16px 圆角 + hover 橙 */}
+								<label className="flex h-44 w-full cursor-pointer flex-col items-center justify-center rounded-[16px] border-[1.5px] border-dashed border-hh-line bg-hh-bg transition-colors duration-200 ease-hh hover:border-hh-orange hover:bg-hh-orange-soft/40">
 									<div className="flex flex-col items-center justify-center pt-5 pb-6">
-										<Upload className="w-10 h-10 text-muted-foreground mb-4" />
-										<p className="text-sm font-medium text-foreground">
+										<Upload className="mb-4 size-10 text-hh-muted" />
+										<p className="text-sm font-semibold text-hh-ink">
 											点击选择图片或拖拽到此处
 										</p>
-										<p className="text-xs text-muted-foreground mt-1">
+										<p className="mt-1 text-xs text-hh-muted">
 											支持 JPG、PNG、WEBP
 											格式，单个文件最大 10MB
 										</p>
@@ -1516,9 +1594,9 @@ export default function EventPhotosPage() {
 								</label>
 							</div>
 							{isUploading && (
-								<div className="w-full h-1 bg-muted rounded-full overflow-hidden">
+								<div className="h-1.5 w-full overflow-hidden rounded-full bg-hh-fill">
 									<div
-										className="h-full bg-primary transition-[width] duration-200"
+										className="h-full bg-hh-primary transition-[width] duration-200"
 										style={{ width: `${uploadProgress}%` }}
 									/>
 								</div>
@@ -1527,20 +1605,20 @@ export default function EventPhotosPage() {
 					</Dialog>
 				</div>
 			) : (
-				<div className="fixed bottom-20 lg:bottom-4 left-0 right-0 flex justify-center px-4 z-30">
-					<div className="rounded-xl border border-border bg-card p-4 shadow-lg max-w-md mx-auto">
-						<p className="text-sm font-bold text-foreground mb-2">
+				<div className="fixed bottom-20 left-0 right-0 z-30 flex justify-center px-4 lg:bottom-4">
+					<div className="mx-auto max-w-md rounded-[16px] border border-hh-line bg-hh-surface p-4 shadow-hh-lg">
+						<p className="mb-2 text-sm font-bold text-hh-ink">
 							{!session?.user
 								? "需要登录并报名"
 								: "需要报名参加活动"}
 						</p>
-						<p className="text-xs text-muted-foreground mb-3">
+						<p className="mb-3 text-xs leading-[1.6] text-hh-muted">
 							{!session?.user
 								? "您需要登录并报名参加活动后才能上传照片"
 								: "您需要报名参加活动后才能上传照片"}
 						</p>
 						<Button
-							className="rounded-full px-4 py-1.5 text-xs font-bold w-full"
+							className="h-9 w-full rounded-full bg-none bg-hh-primary px-4 text-[13px] font-bold text-hh-white shadow-hh-primary hover:shadow-[var(--hh-shadow-primary-hover)]"
 							onClick={() => {
 								if (!session?.user) {
 									router.push(
@@ -1557,24 +1635,24 @@ export default function EventPhotosPage() {
 				</div>
 			)}
 
-			{/* Image Preview Modal */}
+			{/* Image Preview Modal（灯箱逻辑零改动，仅玻璃下载胶囊换 B01 口径） */}
 			{selectedImage && (
 				<div
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+					className="fixed inset-0 z-50 flex items-center justify-center bg-hh-ink/95"
 					onClick={() => setSelectedImage(null)}
 				>
 					<img
 						src={selectedImage}
 						alt="Preview"
-						className="max-w-full max-h-full object-contain"
+						className="max-h-full max-w-full object-contain"
 					/>
 					<a
 						href={selectedImage}
 						download
 						onClick={(e) => e.stopPropagation()}
-						className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium transition-colors"
+						className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-hh-glass-arrow px-4 py-2 text-sm font-semibold text-hh-ink shadow-hh transition-colors hover:bg-hh-surface"
 					>
-						<Download className="h-4 w-4" />
+						<Download className="size-4" />
 						下载照片
 					</a>
 				</div>

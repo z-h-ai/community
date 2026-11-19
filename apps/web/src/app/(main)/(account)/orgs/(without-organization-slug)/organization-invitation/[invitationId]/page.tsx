@@ -1,6 +1,12 @@
 import { db } from "@community/lib-server/database/prisma/client";
 import { OrganizationInvitationModal } from "@account/organizations/components/OrganizationInvitationModal";
 import { getInvitation, getSession } from "@shared/auth/lib/server";
+import {
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_MUTED_TEXT,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import { cn } from "@community/lib-shared/utils";
 import { redirect } from "next/navigation";
 import { withQuery } from "ufo";
 
@@ -15,11 +21,13 @@ export default async function OrganizationInvitationPage({
 
 	if (!invitation) {
 		return (
-			<div className="mx-auto max-w-lg py-12">
-				<h1 className="text-2xl font-semibold">邀请已失效</h1>
-				<p className="mt-4 text-muted-foreground">
-					我们无法找到该组织邀请，可能是链接有误或邀请已被撤回。
-				</p>
+			<div className="mx-auto w-full max-w-2xl px-4 pt-3 pb-16 lg:pt-9">
+				<div className={cn(HH_CARD_DASHED, "space-y-3")}>
+					<h1 className={HH_H3}>邀请已失效</h1>
+					<p className={HH_MUTED_TEXT}>
+						我们无法找到该组织邀请，可能是链接有误或邀请已被撤回。
+					</p>
+				</div>
 			</div>
 		);
 	}
@@ -86,7 +94,7 @@ export default async function OrganizationInvitationPage({
 	}
 
 	return (
-		<div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
+		<div className="mx-auto w-full max-w-2xl px-4 pt-3 pb-16 lg:pt-9">
 			<OrganizationInvitationModal
 				invitationId={invitationId}
 				organizationName={invitation.organization.name}

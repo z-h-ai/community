@@ -1,6 +1,6 @@
+import { PrivacySettingsForm } from "@account/settings/components/PrivacySettingsForm";
 import { db } from "@community/lib-server/database";
 import { getSession } from "@shared/auth/lib/server";
-import { PrivacySettingsForm } from "@account/settings/components/PrivacySettingsForm";
 import { SettingsList } from "@shared/components/SettingsList";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";

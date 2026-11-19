@@ -18,11 +18,15 @@ import { v4 as uuid } from "uuid";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 
-import { Progress } from "@community/ui/ui/progress";
-import { config } from "@community/config";
 import type { SubmissionAttachmentInput } from "@/features/event-submissions/types";
+import { config } from "@community/config";
 import { buildPublicUrl } from "@community/lib-client/uploads/client";
 import { cn } from "@community/lib-shared/utils";
+import { Progress } from "@community/ui/ui/progress";
+
+import { HH_CARD_SOFT } from "@/modules/account/events/components/huahuo-events";
+import { HH_BTN_ICON_SM } from "@/modules/public/events/submissions/hh-style";
+import { HH_DROP_ZONE, HH_DROP_ZONE_ACTIVE } from "./huahuo-submissions";
 
 const MAX_ATTACHMENT_SIZE = 200 * 1024 * 1024; // 200MB
 const MAX_ATTACHMENTS = 20;
@@ -139,13 +143,13 @@ async function generateServerFileName(
 const getFileIcon = (fileType: string) => {
 	switch (fileType) {
 		case "image":
-			return <ImageIcon className="h-4 w-4" />;
+			return <ImageIcon className="size-4 text-hh-orange-d" />;
 		case "video":
-			return <Video className="h-4 w-4" />;
+			return <Video className="size-4 text-hh-orange-d" />;
 		case "audio":
-			return <Music2 className="h-4 w-4" />;
+			return <Music2 className="size-4 text-hh-orange-d" />;
 		default:
-			return <FileIcon className="h-4 w-4" />;
+			return <FileIcon className="size-4 text-hh-muted" />;
 	}
 };
 
@@ -394,20 +398,21 @@ export function AttachmentUploader({
 			<div
 				{...getRootProps({
 					className: cn(
-						"border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition",
-						isDragging
-							? "border-primary bg-primary/5"
-							: "border-muted-foreground/30 hover:border-primary/60",
+						HH_DROP_ZONE,
+						"py-8",
+						isDragging && HH_DROP_ZONE_ACTIVE,
 					),
 				})}
 			>
 				<input {...getInputProps()} />
 				<div className="flex flex-col items-center justify-center space-y-2">
-					<div className="rounded-full bg-primary/10 p-2">
-						<Upload className="h-4 w-4 text-primary" />
+					<div className="rounded-full bg-hh-orange-soft p-2.5">
+						<Upload className="size-4 text-hh-orange-d" />
 					</div>
-					<p className="text-sm font-medium">拖拽或点击上传附件</p>
-					<p className="text-xs text-muted-foreground">
+					<p className="text-sm font-semibold text-hh-ink">
+						拖拽或点击上传附件
+					</p>
+					<p className="text-xs text-hh-muted">
 						≤ 200MB，最多 {MAX_ATTACHMENTS} 个
 					</p>
 				</div>
@@ -415,23 +420,23 @@ export function AttachmentUploader({
 
 			<div className="grid gap-3">
 				{attachments.length === 0 && (
-					<p className="text-sm text-muted-foreground">
+					<p className="text-[13px] text-hh-muted">
 						暂未上传任何附件
 					</p>
 				)}
 				{attachments.map((attachment, index) => (
 					<div
 						key={attachment.tempId}
-						className="rounded-lg border p-3 bg-muted/30"
+						className={cn(HH_CARD_SOFT, "rounded-[16px] px-3 py-3")}
 					>
 						<div className="flex items-start justify-between gap-4">
 							<div className="flex items-start gap-3 min-w-0 flex-1">
-								<div className="w-10 h-10 rounded bg-muted flex items-center justify-center shrink-0">
+								<div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-hh-surface">
 									{getFileIcon(attachment.fileType)}
 								</div>
 								<div className="min-w-0 flex-1">
 									<p
-										className="font-medium text-sm truncate"
+										className="truncate text-[13px] font-semibold text-hh-ink"
 										title={attachment.fileName}
 									>
 										{truncateFileNameMiddle(
@@ -439,7 +444,7 @@ export function AttachmentUploader({
 											32,
 										)}
 									</p>
-									<div className="flex items-center gap-2 text-xs text-muted-foreground">
+									<div className="flex items-center gap-2 text-xs text-hh-muted">
 										<span>
 											{(
 												attachment.fileSize /
@@ -447,7 +452,7 @@ export function AttachmentUploader({
 											).toFixed(2)}{" "}
 											MB
 										</span>
-										<Badge variant="secondary">
+										<Badge className="h-6 rounded-full border-none bg-hh-surface px-2.5 text-xs font-semibold text-hh-muted">
 											{attachment.fileType}
 										</Badge>
 									</div>
@@ -459,7 +464,7 @@ export function AttachmentUploader({
 													0
 												}
 											/>
-											<p className="text-xs text-muted-foreground mt-1">
+											<p className="mt-1 text-xs text-hh-muted">
 												正在上传{" "}
 												{attachment.uploadProgress ?? 0}
 												%
@@ -477,11 +482,12 @@ export function AttachmentUploader({
 										moveAttachment(attachment.tempId, "up")
 									}
 								>
-									<MoveUp className="h-4 w-4" />
+									<MoveUp className="size-4" />
 								</Button>
 								<Button
 									variant="ghost"
 									size="icon"
+									className={HH_BTN_ICON_SM}
 									disabled={index === attachments.length - 1}
 									onClick={() =>
 										moveAttachment(
@@ -490,16 +496,20 @@ export function AttachmentUploader({
 										)
 									}
 								>
-									<MoveDown className="h-4 w-4" />
+									<MoveDown className="size-4" />
 								</Button>
 								<Button
 									variant="ghost"
 									size="icon"
+									className={cn(
+										HH_BTN_ICON_SM,
+										"hover:!text-hh-orange-d",
+									)}
 									onClick={() =>
 										removeAttachment(attachment.tempId)
 									}
 								>
-									<Trash2 className="h-4 w-4" />
+									<Trash2 className="size-4" />
 								</Button>
 							</div>
 						</div>

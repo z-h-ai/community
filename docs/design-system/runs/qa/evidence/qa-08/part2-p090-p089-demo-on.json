@@ -1,0 +1,290 @@
+{
+	"full": {
+		"p090": {
+			"cardLinks": [
+				"http://localhost:9100/events/series/accessibility-lab",
+				"http://localhost:9100/events/series/neighborhood-talks"
+			],
+			"hasLab": true,
+			"hasTalk": true,
+			"hasArchivedCard": false,
+			"talkFallbackCopy": true,
+			"talkPersonalBadge": true,
+			"talkOrgBadge": true,
+			"paperBgEls": 1,
+			"talkCoverPlaceholderBg": {
+				"upLevel": 2,
+				"bg": "rgb(255, 255, 255)"
+			},
+			"labCounts": "活动 2",
+			"talkCounts": "活动 1",
+			"subscribeCounts": true,
+			"title": "系列活动 | 智回",
+			"canvasBg": "rgba(0, 0, 0, 0)"
+		},
+		"p089lab": {
+			"title": "无障碍城市实验室 · 系列活动 | 智回",
+			"badgeSeries": true,
+			"slugChip": true,
+			"tags": ["无障碍", "共创", "长期系列"],
+			"richContent": true,
+			"upcomingGroup": true,
+			"pastGroup": true,
+			"upcomingEvent": true,
+			"pastEvent": true,
+			"startTime": true,
+			"address": true,
+			"regCounts": true,
+			"sidebarCounts": true,
+			"subscribeCta": true,
+			"ctaText": "登录后订阅",
+			"emptyStates": []
+		},
+		"p089Subscribe": {
+			"found": 1,
+			"toast": "演示模式为只读演示数据层不执行订阅写操作（405 DEMO_READ_ONLY）。",
+			"urlAfterClick": "http://localhost:9100/events/series/accessibility-lab",
+			"toastKeyboard": "演示模式为只读演示数据层不执行订阅写操作（405 DEMO_READ_ONLY）。",
+			"urlAfterKeyboard": "http://localhost:9100/events/series/accessibility-lab"
+		},
+		"p089WriteRequests": [
+			"POST http://localhost:9100/__nextjs_original-stack-frames"
+		],
+		"p089ClientSeriesApi": [],
+		"p089ClientDemoApi": [
+			"200 GET http://localhost:9100/api/version",
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab"
+		],
+		"p089talk": {
+			"title": "邻里分享会 · 系列活动 | 智回",
+			"emptyDetail": true,
+			"emptyUpcoming": true,
+			"emptyPast": true,
+			"totalEventsZero": true,
+			"fallbackDesc": false
+		},
+		"archived404": {
+			"notFoundText": true,
+			"communityNotFound": true,
+			"goHome": true,
+			"leakSeriesTitle": false,
+			"httpStatus": 404
+		},
+		"unknown404": {
+			"notFoundText": true,
+			"communityNotFound": true,
+			"goHome": true,
+			"leakSeriesTitle": false,
+			"httpStatus": 404
+		},
+		"red": {
+			"p090": null
+		},
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Query error: Error: Failed to fetch active organization\n    at useActiveOrganizationQuery.useQuery (http://localhost:9100/_next/static/chunks/_6c07228c._.js:3451:27)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			}
+		],
+		"pageerror": []
+	},
+	"mob": {
+		"p090": {
+			"cardLinks": [
+				"http://localhost:9100/events/series/accessibility-lab",
+				"http://localhost:9100/events/series/neighborhood-talks"
+			],
+			"hasLab": true,
+			"hasTalk": true,
+			"hasArchivedCard": false,
+			"talkFallbackCopy": true,
+			"talkPersonalBadge": true,
+			"talkOrgBadge": true,
+			"paperBgEls": 1,
+			"talkCoverPlaceholderBg": {
+				"upLevel": 2,
+				"bg": "rgb(255, 255, 255)"
+			},
+			"labCounts": "活动 2",
+			"talkCounts": "活动 1",
+			"subscribeCounts": true,
+			"title": "系列活动 | 智回",
+			"canvasBg": "rgba(0, 0, 0, 0)"
+		},
+		"p089lab": {
+			"title": "无障碍城市实验室 · 系列活动 | 智回",
+			"badgeSeries": true,
+			"slugChip": true,
+			"tags": ["无障碍", "共创", "长期系列"],
+			"richContent": true,
+			"upcomingGroup": true,
+			"pastGroup": true,
+			"upcomingEvent": true,
+			"pastEvent": true,
+			"startTime": true,
+			"address": true,
+			"regCounts": true,
+			"sidebarCounts": true,
+			"subscribeCta": true,
+			"ctaText": "登录后订阅",
+			"emptyStates": []
+		},
+		"p089Subscribe": {
+			"found": 1,
+			"toast": "演示模式为只读演示数据层不执行订阅写操作（405 DEMO_READ_ONLY）。",
+			"urlAfterClick": "http://localhost:9100/events/series/accessibility-lab",
+			"toastKeyboard": "演示模式为只读演示数据层不执行订阅写操作（405 DEMO_READ_ONLY）。",
+			"urlAfterKeyboard": "http://localhost:9100/events/series/accessibility-lab"
+		},
+		"p089WriteRequests": [
+			"POST http://localhost:9100/__nextjs_original-stack-frames"
+		],
+		"p089ClientSeriesApi": [],
+		"p089ClientDemoApi": [
+			"200 GET http://localhost:9100/api/version",
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab",
+			"401 GET http://localhost:9100/api/auth/organization/get-full-organization?organizationSlug=accessibility-lab"
+		],
+		"p089talk": {
+			"title": "邻里分享会 · 系列活动 | 智回",
+			"emptyDetail": true,
+			"emptyUpcoming": true,
+			"emptyPast": true,
+			"totalEventsZero": true,
+			"fallbackDesc": false
+		},
+		"archived404": {
+			"notFoundText": true,
+			"communityNotFound": true,
+			"goHome": true,
+			"leakSeriesTitle": false,
+			"httpStatus": 404
+		},
+		"unknown404": {
+			"notFoundText": true,
+			"communityNotFound": true,
+			"goHome": true,
+			"leakSeriesTitle": false,
+			"httpStatus": 404
+		},
+		"red": {
+			"p090": null
+		},
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Query error: Error: Failed to fetch active organization\n    at useActiveOrganizationQuery.useQuery (http://localhost:9100/_next/static/chunks/_6c07228c._.js:3451:27)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+			}
+		],
+		"pageerror": []
+	}
+}

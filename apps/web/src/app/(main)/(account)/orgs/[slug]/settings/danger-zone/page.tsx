@@ -1,5 +1,5 @@
 import { DeleteOrganizationForm } from "@account/organizations/components/DeleteOrganizationForm";
-import { SettingsList } from "@shared/components/SettingsList";
+import { HH_SEC_TITLE } from "@account/organizations/components/huahuo-org-settings";
 import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata() {
@@ -10,10 +10,20 @@ export async function generateMetadata() {
 	};
 }
 
-export default function OrganizationSettingsDangerZonePage() {
+export default async function OrganizationSettingsDangerZonePage() {
+	const t = await getTranslations();
+
+	// 值表 §11.4 危险区推导：区块标题 .sec-title（20px/800）+ 危险卡独立成卡
+	// （DeleteOrganizationForm warn 色对 + orange-d 动作文字，零红）；
+	// 删除确认链（useConfirmationAlert destructive）零改动，仅视觉迁移。
 	return (
-		<SettingsList>
+		<div className="space-y-4 sm:space-y-6">
+			<div>
+				<h2 className={HH_SEC_TITLE}>
+					{t("organizations.settings.dangerZone.title")}
+				</h2>
+			</div>
 			<DeleteOrganizationForm />
-		</SettingsList>
+		</div>
 	);
 }

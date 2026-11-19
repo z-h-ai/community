@@ -1,9 +1,38 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD,
+	HH_DANGER_TEXT,
+	HH_H3,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_TAG,
+	hhStatusTagClass,
+} from "@/modules/account/events/components/huahuo-events";
+
+import type { SubmissionFormConfig } from "@/features/event-submissions/types";
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { EventCreateForm } from "@/modules/account/events/components/EventCreateForm";
+import type {
+	EventFormData,
+	EventSeriesOption,
+} from "@/modules/account/events/components/types";
+import { formatForDatetimeLocal } from "@/modules/account/events/utils/date-utils";
+import { normalizeSubmissionFormConfig } from "@/modules/account/events/utils/submission-form";
+import { extractErrorMessage as extractTemplateErrorMessage } from "@/modules/account/events/utils/template-helpers";
+import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
+import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
-import type { SubmissionFormConfig } from "@/features/event-submissions/types";
 import {
 	Dialog,
 	DialogContent,
@@ -14,19 +43,8 @@ import {
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
 import { Skeleton } from "@community/ui/ui/skeleton";
-import { EventCreateForm } from "@/modules/account/events/components/EventCreateForm";
-import type {
-	EventFormData,
-	EventSeriesOption,
-} from "@/modules/account/events/components/types";
-import { extractErrorMessage as extractTemplateErrorMessage } from "@/modules/account/events/utils/template-helpers";
-import { formatForDatetimeLocal } from "@/modules/account/events/utils/date-utils";
-import { normalizeSubmissionFormConfig } from "@/modules/account/events/utils/submission-form";
-import { useSession } from "@shared/auth/hooks/use-session";
-import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { TrashIcon } from "@heroicons/react/24/outline";
-import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { useSession } from "@shared/auth/hooks/use-session";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -361,26 +379,28 @@ export default function EventEditPage() {
 
 	if (loading || organizationsLoading || eventSeriesLoading) {
 		return (
-			<div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-				<div className="max-w-4xl mx-auto">
-					<Skeleton className="h-8 w-1/3 mb-2" />
-					<Skeleton className="h-4 w-2/3 mb-8" />
-					<div className="space-y-6">
-						{[...Array(4)].map((_, i) => (
-							<Card key={i}>
-								<CardContent className="p-6">
-									<Skeleton className="h-6 w-1/2 mb-4" />
-									<div className="space-y-3">
-										<Skeleton className="h-10 w-full" />
-										<Skeleton className="h-20 w-full" />
-										<div className="grid grid-cols-2 gap-4">
-											<Skeleton className="h-10 w-full" />
-											<Skeleton className="h-10 w-full" />
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-4xl">
+						<Skeleton className="mb-2 h-8 w-1/3 rounded-full bg-hh-fill" />
+						<Skeleton className="mb-8 h-4 w-2/3 rounded-full bg-hh-fill" />
+						<div className="space-y-6">
+							{[...Array(4)].map((_, i) => (
+								<Card key={i} className={HH_CARD}>
+									<CardContent>
+										<Skeleton className="mb-4 h-6 w-1/2 rounded-full bg-hh-fill" />
+										<div className="space-y-3">
+											<Skeleton className="h-11 w-full rounded-[14px] bg-hh-fill" />
+											<Skeleton className="h-24 w-full rounded-[14px] bg-hh-fill" />
+											<div className="grid grid-cols-2 gap-4">
+												<Skeleton className="h-11 w-full rounded-[14px] bg-hh-fill" />
+												<Skeleton className="h-11 w-full rounded-[14px] bg-hh-fill" />
+											</div>
 										</div>
-									</div>
-								</CardContent>
-							</Card>
-						))}
+									</CardContent>
+								</Card>
+							))}
+						</div>
 					</div>
 				</div>
 			</div>
@@ -389,12 +409,19 @@ export default function EventEditPage() {
 
 	if (!event) {
 		return (
-			<div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-				<div className="max-w-4xl mx-auto text-center">
-					<h1 className="text-2xl font-bold mb-4">Event not found</h1>
-					<Button asChild>
-						<Link href="/events">Back to My Events</Link>
-					</Button>
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-4xl text-center">
+						<h1 className={cn("mb-4", HH_PAGE_TITLE)}>
+							Event not found
+						</h1>
+						<Button
+							asChild
+							className={cn(HH_BTN_PRIMARY, "mx-auto")}
+						>
+							<Link href="/events">Back to My Events</Link>
+						</Button>
+					</div>
 				</div>
 			</div>
 		);
@@ -503,25 +530,25 @@ export default function EventEditPage() {
 	};
 
 	return (
-		<>
+		<div className={HH_CANVAS}>
 			<MobilePageHeader
 				title={t("editEvent")}
 				onBack={() => router.push(`/events/${eventId}/manage`)}
 				rightAction={
 					<div className="flex items-center gap-1.5">
 						<Badge
-							variant={
-								event.status === "PUBLISHED"
-									? "default"
-									: "secondary"
-							}
+							variant="outline"
+							className={cn(
+								HH_TAG,
+								hhStatusTagClass(event.status),
+							)}
 						>
 							{event.status}
 						</Badge>
 						<Button
 							variant="outline"
 							size="sm"
-							className="h-7 text-xs"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM, "h-7")}
 							asChild
 						>
 							<Link href={`/events/${event.id}`}>
@@ -531,48 +558,37 @@ export default function EventEditPage() {
 					</div>
 				}
 			/>
-			<div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-				<div className="max-w-4xl mx-auto">
+			<div className={HH_PAGE_SHELL}>
+				<div className="mx-auto max-w-4xl">
 					{/* Header */}
-					<div className="flex justify-between items-start mb-8">
+					<div className="mb-8 flex items-start justify-between">
 						<div>
-							<h1 className="text-3xl font-bold tracking-tight">
-								{t("editEvent")}
-							</h1>
-							<p className="text-muted-foreground mt-2">
+							<h1 className={HH_PAGE_TITLE}>{t("editEvent")}</h1>
+							<p className={HH_PAGE_SUB}>
 								{t("updateDescription")}
 							</p>
 						</div>
-						{/* <div className="flex items-center gap-2">
-							<Badge
-								variant={
-									event.status === "PUBLISHED"
-										? "default"
-										: "secondary"
-								}
-							>
-								{event.status}
-							</Badge>
-							<Button variant="outline" asChild>
-								<Link href={`/events/${event.id}`}>
-									{t("viewPublicPage")}
-								</Link>
-							</Button>
-						</div> */}
 					</div>
 
 					{/* Event Status Banner */}
 					{event.status !== "PUBLISHED" && (
-						<Card className="mb-6 border-yellow-200 bg-yellow-50">
-							<CardContent className="p-4">
-								<div className="flex items-center gap-2">
-									<span className="font-medium text-yellow-800">
+						<Card className="mb-6 rounded-[14px] border-hh-warn-bg bg-hh-warn-bg p-0 shadow-none">
+							<CardContent className="px-4 py-3">
+								<div className="flex items-center gap-2 text-hh-warn-text">
+									<span className="text-[13px] font-semibold">
 										{t("eventNotVisible", {
 											status: event.status.toLowerCase(),
 										})}
 									</span>
 									{event.status === "DRAFT" && (
-										<Button size="sm" className="ml-auto">
+										<Button
+											size="sm"
+											className={cn(
+												HH_BTN_PRIMARY,
+												HH_BTN_SM,
+												"ml-auto",
+											)}
+										>
 											{t("publishEvent")}
 										</Button>
 									)}
@@ -596,40 +612,60 @@ export default function EventEditPage() {
 					/>
 
 					{/* Delete Event Section */}
-					<Card className="mt-8 border-red-200">
-						<CardContent className="p-6">
-							<div className="flex items-center justify-between">
+					<Card className={cn(HH_CARD, "mt-8 border-hh-orange/25")}>
+						<CardContent>
+							<div className="flex flex-wrap items-center justify-between gap-4">
 								<div>
-									<h3 className="text-lg font-medium text-red-600">
+									<h3 className={cn(HH_H3, HH_DANGER_TEXT)}>
 										删除活动
 									</h3>
-									<p className="text-sm text-muted-foreground mt-1">
+									<p className="mt-1 text-sm leading-[1.6] text-hh-muted">
 										此操作无法撤销。活动和所有相关数据将被永久删除。
 									</p>
 								</div>
 								<Dialog>
 									<DialogTrigger asChild>
-										<Button variant="destructive" size="sm">
+										<Button
+											variant="outline"
+											size="sm"
+											className={cn(
+												HH_BTN_GHOST,
+												HH_BTN_SM,
+												HH_DANGER_TEXT,
+											)}
+										>
 											<TrashIcon className="w-4 h-4 mr-2" />
 											删除活动
 										</Button>
 									</DialogTrigger>
-									<DialogContent>
+									<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 										<DialogHeader>
-											<DialogTitle>
+											<DialogTitle
+												className={cn(
+													HH_H3,
+													"text-hh-ink",
+												)}
+											>
 												确认删除活动
 											</DialogTitle>
-											<DialogDescription>
+											<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 												您确定要删除活动 "{event.title}"
 												吗？此操作无法撤销，所有注册信息和活动数据都将被永久删除。
 											</DialogDescription>
 										</DialogHeader>
 										<DialogFooter>
-											<Button variant="outline">
+											<Button
+												variant="outline"
+												className={HH_BTN_GHOST}
+											>
 												取消
 											</Button>
 											<Button
 												variant="destructive"
+												className={cn(
+													HH_BTN_GHOST,
+													HH_DANGER_TEXT,
+												)}
 												onClick={handleDelete}
 												disabled={isDeleting}
 											>
@@ -645,6 +681,6 @@ export default function EventEditPage() {
 					</Card>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

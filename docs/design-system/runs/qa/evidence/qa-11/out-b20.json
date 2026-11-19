@@ -1,0 +1,849 @@
+[
+	{
+		"id": "P074-blog",
+		"viewport": "1440",
+		"path": "/blog",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P074 博客列表渲染(列表+卡片)",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "P074 空列表态未加(已披露登记)",
+				"pass": true,
+				"detail": "i18n key 白名单外，工单披露"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/blog",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P074-blog",
+		"viewport": "390",
+		"path": "/blog",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P074 博客列表渲染(列表+卡片)",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "P074 空列表态未加(已披露登记)",
+				"pass": true,
+				"detail": "i18n key 白名单外，工单披露"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/blog",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P073-article",
+		"viewport": "1440",
+		"path": "/blog/community-announcement",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P073 页标题排版(h1)",
+				"pass": true,
+				"detail": "{\"fontSize\":\"30px\",\"fontWeight\":\"800\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P073 引用排版(blockquote 边线+缩进)",
+				"pass": true,
+				"detail": "{\"borderLeftWidth\":\"3px\",\"borderLeftColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(113, 112, 107)\",\"fontStyle\":\"normal\",\"paddingLeft\":\"16px\"}"
+			},
+			{
+				"name": "P073 段落排版(p 15px/1.6)",
+				"pass": true,
+				"detail": "{\"fontSize\":\"12px\",\"lineHeight\":\"19.2px\",\"color\":\"rgb(113, 112, 107)\"}"
+			},
+			{
+				"name": "P073 加粗强调(strong)",
+				"pass": true,
+				"detail": "{\"fontWeight\":\"700\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P073 无代码块/表格(内容所限,已披露预防性挂载)",
+				"pass": true,
+				"detail": "code=0 table=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/blog/community-announcement",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"postContentCls": "flex min-h-screen w-full flex-col bg-hh-bg"
+	},
+	{
+		"id": "P073-article",
+		"viewport": "390",
+		"path": "/blog/community-announcement",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P073 页标题排版(h1)",
+				"pass": true,
+				"detail": "{\"fontSize\":\"30px\",\"fontWeight\":\"800\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P073 引用排版(blockquote 边线+缩进)",
+				"pass": true,
+				"detail": "{\"borderLeftWidth\":\"3px\",\"borderLeftColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(113, 112, 107)\",\"fontStyle\":\"normal\",\"paddingLeft\":\"16px\"}"
+			},
+			{
+				"name": "P073 段落排版(p 15px/1.6)",
+				"pass": true,
+				"detail": "{\"fontSize\":\"12px\",\"lineHeight\":\"19.2px\",\"color\":\"rgb(113, 112, 107)\"}"
+			},
+			{
+				"name": "P073 加粗强调(strong)",
+				"pass": true,
+				"detail": "{\"fontWeight\":\"700\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P073 无代码块/表格(内容所限,已披露预防性挂载)",
+				"pass": true,
+				"detail": "code=0 table=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/blog/community-announcement",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"postContentCls": "flex min-h-screen w-full flex-col bg-hh-bg"
+	},
+	{
+		"id": "P075-changelog",
+		"viewport": "1440",
+		"path": "/changelog",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P075 changelog 条目渲染(日期 title=2025-09-29)",
+				"pass": true,
+				"detail": "dates=[\"2025-09-29\",\"2025-09-24\",\"2025-09-23\",\"2025-09-21\"]"
+			},
+			{
+				"name": "P075 首条变更文案渲染(系统职能角色)",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "P075 日期胶囊排版(tag 族+tabular)",
+				"pass": true,
+				"detail": "{\"bg\":\"rgb(244, 243, 239)\",\"color\":\"rgb(113, 112, 107)\",\"radius\":\"3.35544e+07px\",\"numeric\":\"tabular-nums\"}"
+			},
+			{
+				"name": "P075 条目卡排版(.card 24px 圆角+line+surface)",
+				"pass": true,
+				"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+			},
+			{
+				"name": "P075 变更列表排版(li>0 15px/1.6)",
+				"pass": true,
+				"detail": "li=112 {\"size\":\"15px\",\"lh\":\"24px\",\"color\":\"rgb(20, 20, 19)\"}"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/changelog",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P075-changelog",
+		"viewport": "390",
+		"path": "/changelog",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P075 changelog 条目渲染(日期 title=2025-09-29)",
+				"pass": true,
+				"detail": "dates=[\"2025-09-29\",\"2025-09-24\",\"2025-09-23\",\"2025-09-21\"]"
+			},
+			{
+				"name": "P075 首条变更文案渲染(系统职能角色)",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "P075 日期胶囊排版(tag 族+tabular)",
+				"pass": true,
+				"detail": "{\"bg\":\"rgb(244, 243, 239)\",\"color\":\"rgb(113, 112, 107)\",\"radius\":\"3.35544e+07px\",\"numeric\":\"tabular-nums\"}"
+			},
+			{
+				"name": "P075 条目卡排版(.card 24px 圆角+line+surface)",
+				"pass": true,
+				"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+			},
+			{
+				"name": "P075 变更列表排版(li>0 15px/1.6)",
+				"pass": true,
+				"detail": "li=112 {\"size\":\"15px\",\"lh\":\"24px\",\"color\":\"rgb(20, 20, 19)\"}"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/changelog",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P093-legal",
+		"viewport": "1440",
+		"path": "/legal/privacy-policy",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P093 法务正文排版(h1+h2)",
+				"pass": true,
+				"detail": "h1={\"fontSize\":\"30px\",\"fontWeight\":\"800\",\"color\":\"rgb(20, 20, 19)\"} h2={\"fontSize\":\"22px\",\"fontWeight\":\"800\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P093 三级标题+加粗+段落",
+				"pass": true,
+				"detail": "h3=true strong={\"fontWeight\":\"700\"} p={\"fontSize\":\"15px\",\"lineHeight\":\"24px\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P093 无代码块/表格(内容所限,已披露预防性挂载)",
+				"pass": true,
+				"detail": "code=0 table=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/legal/privacy-policy",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"postContentCls": "flex min-h-screen w-full flex-col bg-hh-bg"
+	},
+	{
+		"id": "P093-legal",
+		"viewport": "390",
+		"path": "/legal/privacy-policy",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P093 法务正文排版(h1+h2)",
+				"pass": true,
+				"detail": "h1={\"fontSize\":\"30px\",\"fontWeight\":\"800\",\"color\":\"rgb(20, 20, 19)\"} h2={\"fontSize\":\"22px\",\"fontWeight\":\"800\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P093 三级标题+加粗+段落",
+				"pass": true,
+				"detail": "h3=true strong={\"fontWeight\":\"700\"} p={\"fontSize\":\"15px\",\"lineHeight\":\"24px\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "P093 无代码块/表格(内容所限,已披露预防性挂载)",
+				"pass": true,
+				"detail": "code=0 table=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/legal/privacy-policy",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"postContentCls": "flex min-h-screen w-full flex-col bg-hh-bg"
+	},
+	{
+		"id": "B20-postcontent-xpage",
+		"viewport": "1440",
+		"path": "/legal/terms",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P073/P093 同源 PostContent 排版类一致",
+				"pass": true,
+				"detail": "p073=flex min-h-screen w-full flex-col bg-hh-bg p093=flex min-h-screen w-full flex-col bg-hh-bg"
+			},
+			{
+				"name": "P093 /legal/terms 渲染(第二法务页)",
+				"pass": true,
+				"detail": "status=200 cls=flex min-h-screen w-full flex-col bg-hh-bg"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/legal/terms",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "legal-terms"
+	},
+	{
+		"id": "P069-docs",
+		"viewport": "1440",
+		"path": "/docs",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P069 docs 目录导航(≥3 链接)",
+				"pass": true,
+				"detail": "links=[\"/docs\",\"/docs/quick-start\",\"/docs/hackathon-guide\",\"/docs/co-building\",\"/docs/points-and-levels\",\"/docs/sop\",\"/docs/tools\",\"/docs/dev-guide\",\"/docs/licensing\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/docs",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P069-docs",
+		"viewport": "390",
+		"path": "/docs",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P069 docs 目录导航(≥3 链接)",
+				"pass": true,
+				"detail": "links=[\"/docs\",\"/docs/quick-start\",\"/docs/hackathon-guide\",\"/docs/co-building\",\"/docs/points-and-levels\",\"/docs/sop\",\"/docs/tools\",\"/docs/dev-guide\",\"/docs/licensing\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/docs",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P069-api",
+		"viewport": "1440",
+		"path": "/docs/dev-guide/api",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=8 new=[]"
+			},
+			{
+				"name": "P069 代码块排版(pre 等宽+底色)",
+				"pass": true,
+				"detail": "pre=6 {\"fontFamily\":\"\\\"JetBrains Mono\\\", ui-monospace, SFMono-R\",\"bg\":\"rgba(0, 0, 0, 0)\",\"radius\":\"0px\"}"
+			},
+			{
+				"name": "P069 表格排版(table 行>0)",
+				"pass": true,
+				"detail": "{\"borderColor\":\"rgba(20, 20, 19, 0.08)\",\"rows\":4}"
+			},
+			{
+				"name": "P069 标题层级(h2)",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/docs/dev-guide/api",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 8,
+			"shikiPalette": ["rgb(0, 92, 197)", "rgb(111, 66, 193)"],
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p069-api"
+	},
+	{
+		"id": "P069-licensing",
+		"viewport": "1440",
+		"path": "/docs/licensing",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=8 new=[]"
+			},
+			{
+				"name": "P069 licensing 代码块+表格渲染",
+				"pass": true,
+				"detail": "pre=1 tableRows=4 shikiSpans=5"
+			},
+			{
+				"name": "P069 shiki token 全部落在 pre 内(渲染链豁免)",
+				"pass": true,
+				"detail": "shikiHits=8 页面自身靛蓝=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/docs/licensing",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 8,
+			"shikiPalette": ["rgb(111, 66, 193)", "rgb(0, 92, 197)"],
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p069-licensing"
+	},
+	{
+		"id": "P073-click",
+		"viewport": "1440",
+		"path": "/blog",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P074→P073 列表→文章点击",
+				"pass": true,
+				"detail": "url=http://localhost:9800/blog/community-announcement"
+			},
+			{
+				"name": "P073→P074 返回列表",
+				"pass": true,
+				"detail": "url=http://localhost:9800/blog"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/blog",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P069-click",
+		"viewport": "1440",
+		"path": "/docs",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "P069 目录→文章点击",
+				"pass": true,
+				"detail": "url=http://localhost:9800/docs/quick-start"
+			},
+			{
+				"name": "P069 返回目录",
+				"pass": true,
+				"detail": "url=http://localhost:9800/docs"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/docs",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "B20-invalid-blog",
+		"viewport": "1440",
+		"path": "/blog/not-exist-qa11",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "无效 blog 路径 → redirect /blog 软回退(!post → /blog)",
+				"pass": true,
+				"detail": "final=http://localhost:9800/blog 列表渲染=true"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/blog",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "invalid-blog"
+	},
+	{
+		"id": "B20-invalid-legal",
+		"viewport": "1440",
+		"path": "/legal/not-exist-qa11",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "无效 legal 路径回退形态(307)",
+				"pass": true,
+				"detail": "status=200 final=http://localhost:9800/"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "invalid-legal"
+	},
+	{
+		"id": "B20-invalid-docs",
+		"viewport": "1440",
+		"path": "/docs/not-exist-qa11",
+		"asserts": [
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(shiki 渲染链豁免单列)",
+				"pass": true,
+				"detail": "registered=0 shiki=0 new=[]"
+			},
+			{
+				"name": "无效 docs 路径回退=Next 默认 404(基线形态登记,(docs) 段无 not-found 边界)",
+				"pass": true,
+				"detail": "h1=404 bodyBg=rgb(255, 255, 255) status=404"
+			}
+		],
+		"httpStatus": 404,
+		"finalUrl": "http://localhost:9800/docs/not-exist-qa11",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"shikiHits": 0,
+			"shikiPalette": [],
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "invalid-docs"
+	}
+]

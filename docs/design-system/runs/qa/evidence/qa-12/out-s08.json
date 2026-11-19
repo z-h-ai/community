@@ -1,0 +1,2281 @@
+{
+	"pages": [
+		{
+			"id": "s08-admin-dashboard",
+			"path": "/admin/dashboard",
+			"label": "P016 admin 仪表盘",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=1 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": ["rgba(0, 0, 0, 0)"],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 260,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-config",
+			"path": "/admin/config",
+			"label": "P014 admin 配置",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=12 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [
+					"rgba(0, 0, 0, 0)",
+					"rgb(217, 119, 87)",
+					"rgba(255, 255, 255, 0.92)",
+					"rgb(217, 119, 87)",
+					"rgb(217, 119, 87)",
+					"rgb(217, 119, 87)",
+					"rgba(255, 255, 255, 0.92)",
+					"rgba(255, 255, 255, 0.92)",
+					"rgba(255, 255, 255, 0.92)",
+					"rgb(217, 119, 87)",
+					"rgb(217, 119, 87)",
+					"rgba(255, 255, 255, 0.92)"
+				],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 491,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-templates",
+			"path": "/admin/templates",
+			"label": "P027 admin 模板",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 260,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-badges",
+			"path": "/admin/badges",
+			"label": "P011 admin 勋章",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 457,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-users",
+			"path": "/admin/users",
+			"label": "P028 admin 用户",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=7 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": [
+					"rgb(24, 24, 27)",
+					"rgb(24, 24, 27)",
+					"rgb(24, 24, 27)",
+					"rgb(24, 24, 27)",
+					"rgb(24, 24, 27)",
+					"rgb(24, 24, 27)",
+					"rgb(24, 24, 27)"
+				]
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 443,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-projects",
+			"path": "/admin/projects",
+			"label": "P025 admin 作品",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "registeredRed=3（ProjectsManagement 删除钮，R2-14 §4.1 已登记禁改域缺口）"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "registeredIndigo=8（R2-14 §4.1 M-03 禁改域旧语言登记）"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 3,
+				"indigoCount": 8,
+				"legacyIndigoCount": 0,
+				"scanned": 352,
+				"red": [
+					{
+						"prop": "background-color",
+						"value": "rgb(220, 38, 38)",
+						"tag": "BUTTON",
+						"cls": "spring-press inline-flex items-center justify-center whitespace-nowrap border border-trans",
+						"text": "删除",
+						"inToast": false
+					}
+				],
+				"indigo": [
+					{
+						"prop": "svgc:stroke",
+						"value": "lab(44.0605 29.0279 -86.0352)",
+						"tag": "svg",
+						"cls": "[object SVGAnimatedString]",
+						"text": "",
+						"inToast": false
+					},
+					{
+						"prop": "color",
+						"value": "lab(44.0605 29.0279 -86.0352)",
+						"tag": "P",
+						"cls": "text-xl sm:text-2xl font-bold text-blue-600",
+						"text": "0",
+						"inToast": false
+					},
+					{
+						"prop": "color",
+						"value": "lab(26.6645 37.9804 -68.6402)",
+						"tag": "SPAN",
+						"cls": "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md ",
+						"text": "💼 融资扩张",
+						"inToast": false
+					},
+					{
+						"prop": "color",
+						"value": "lab(30.2514 27.7853 -70.2699)",
+						"tag": "SPAN",
+						"cls": "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md ",
+						"text": "付费",
+						"inToast": false
+					}
+				],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-comments",
+			"path": "/admin/comments",
+			"label": "P013 admin 评论",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 336,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-emails-analytics",
+			"path": "/admin/emails/analytics",
+			"label": "P018 admin 邮件分析",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=1 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "registeredIndigo=1（R2-14 §4.1 M-03 禁改域旧语言登记）"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": ["rgba(0, 0, 0, 0)"],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 1,
+				"legacyIndigoCount": 0,
+				"scanned": 473,
+				"red": [],
+				"indigo": [
+					{
+						"prop": "svg:fill",
+						"value": "#0088FE",
+						"tag": "path",
+						"cls": "[object SVGAnimatedString]",
+						"text": "",
+						"inToast": false
+					}
+				],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-admin-contributions",
+			"path": "/admin/contributions",
+			"label": "P015 admin 贡献审核",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 277,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-contact",
+			"path": "/contact",
+			"label": "P076 联系页",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 42,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-agenda",
+			"path": "/tools/agenda-generator",
+			"label": "P109 议程生成器",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 280,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-layout-preview",
+			"path": "/events/qa12ev-pub/layout-preview",
+			"label": "P080 布局预览",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 245,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-home",
+			"path": "/",
+			"label": "P070 首页（已签收页）",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 216,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-events",
+			"path": "/events",
+			"label": "P088 活动列表（已签收页）",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 74,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-tasks",
+			"path": "/tasks",
+			"label": "P108 任务大厅（已签收页）",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 54,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-bind-phone",
+			"path": "/auth/bind-phone",
+			"label": "P001 绑定手机",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 50,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		},
+		{
+			"id": "s08-me-edit",
+			"path": "/me/edit",
+			"label": "/me/edit 编辑档案",
+			"asserts": [
+				{
+					"name": "bg-primary=橙 rgb(217,119,87)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"rgb(217, 119, 87)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(217, 119, 87)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "text-primary-foreground=白(不变)",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(255, 255, 255)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "border-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgb(217, 119, 87)\"}"
+				},
+				{
+					"name": "ring-primary=橙",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\",\"ringColor\":\"#d97757\"}"
+				},
+				{
+					"name": "shadow-primary 零靛蓝",
+					"pass": true,
+					"detail": "{\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "bg-primary/10 橙系(oklab A≈0.1)",
+					"pass": true,
+					"detail": "{\"backgroundColor\":\"oklab(0.672423 0.102059 0.0819193 / 0.1)\",\"color\":\"rgb(24, 24, 27)\",\"borderColor\":\"rgba(15, 23, 42, 0.08)\"}"
+				},
+				{
+					"name": "真实 bg-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "真实 text-primary 消费点零靛蓝",
+					"pass": true,
+					"detail": "n=0 bad=[]"
+				},
+				{
+					"name": "paint-real 零红",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "paint-real 白名单外靛蓝=0",
+					"pass": true,
+					"detail": "[]"
+				},
+				{
+					"name": "S-08 语义链靛蓝零复活(registered=0)",
+					"pass": true,
+					"detail": "legacyIndigo=0"
+				},
+				{
+					"name": "画布 #FAFAF8 族",
+					"pass": true,
+					"detail": "body=rgb(250, 250, 249)"
+				}
+			],
+			"httpStatus": 200,
+			"utilChain": {
+				"bg-primary": {
+					"backgroundColor": "rgb(217, 119, 87)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary": {
+					"color": "rgb(217, 119, 87)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"text-primary-foreground": {
+					"color": "rgb(255, 255, 255)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"border-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgb(217, 119, 87)"
+				},
+				"bg-primary/10": {
+					"backgroundColor": "oklab(0.672423 0.102059 0.0819193 / 0.1)",
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"ring-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)",
+					"ringColor": "#d97757"
+				},
+				"shadow-primary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				},
+				"bg-secondary": {
+					"color": "rgb(24, 24, 27)",
+					"borderColor": "rgba(15, 23, 42, 0.08)"
+				}
+			},
+			"realConsumers": {
+				"bgPrimary": [],
+				"textPrimary": []
+			},
+			"scan": {
+				"redCount": 0,
+				"indigoCount": 0,
+				"legacyIndigoCount": 0,
+				"scanned": 260,
+				"red": [],
+				"indigo": [],
+				"legacyIndigo": []
+			}
+		}
+	],
+	"interactions": {
+		"asserts": [
+			{
+				"name": "P014 保存钮 default 档橙底",
+				"pass": true,
+				"detail": "{\"text\":\"保存全部\",\"bg\":\"rgb(217, 119, 87)\",\"bgImage\":\"none\",\"color\":\"rgb(255, 255, 255)\",\"cls\":\"spring-press inline-flex items-center justify-center whitespace-nowrap border border-transparent font-semibold transitio\"}"
+			},
+			{
+				"name": "P014 保存钮 background-image=none（R1-15 根因闭环）",
+				"pass": true,
+				"detail": "bgImage=none"
+			},
+			{
+				"name": "P014 保存钮白字",
+				"pass": true,
+				"detail": "color=rgb(255, 255, 255)"
+			},
+			{
+				"name": "O-1 白字on橙对比度≈3.12:1（与花火源站 .btn-primary 同值）",
+				"pass": true,
+				"detail": "ratio=3.12"
+			},
+			{
+				"name": "P011 创建勋章 CTA 橙底(bg-none 压渐变闭环复测)",
+				"pass": true,
+				"detail": "{\"text\":\"创建勋章\",\"bg\":\"rgb(217, 119, 87)\",\"bgImage\":\"none\",\"color\":\"rgb(255, 255, 255)\"}"
+			},
+			{
+				"name": "outline hover 橙边（--border-hover S-07 链零回归）",
+				"pass": true,
+				"detail": "before=rgba(0, 0, 0, 0) after=rgb(217, 119, 87)"
+			},
+			{
+				"name": "P015 选中 pill ink≠橙（C-05）",
+				"pass": true,
+				"detail": "[{\"text\":\"待审核\",\"bg\":\"rgb(20, 20, 19)\",\"fg\":\"rgb(255, 255, 255)\"},{\"text\":\"贡献\",\"bg\":\"rgb(20, 20, 19)\",\"fg\":\"rgb(255, 255, 255)\"}]"
+			},
+			{
+				"name": "P015 主 CTA（通过）橙",
+				"pass": true,
+				"detail": "[{\"text\":\"通过\",\"bg\":\"rgb(217, 119, 87)\",\"fg\":\"rgb(255, 255, 255)\"},{\"text\":\"通过\",\"bg\":\"rgb(217, 119, 87)\",\"fg\":\"rgb(255, 255, 255)\"}]"
+			},
+			{
+				"name": "P011 LEGENDARY ink 反白标签（选中/ink 语言≠橙，C-05）",
+				"pass": true,
+				"detail": "[{\"text\":\"传说\",\"bg\":\"rgb(20, 20, 19)\",\"fg\":\"rgb(255, 255, 255)\"}]"
+			},
+			{
+				"name": "P011 创建勋章 CTA 橙",
+				"pass": true,
+				"detail": "[{\"text\":\"创建勋章\",\"bg\":\"rgb(217, 119, 87)\",\"fg\":\"rgb(255, 255, 255)\"}]"
+			}
+		],
+		"configSaveBtn": {
+			"text": "保存全部",
+			"bg": "rgb(217, 119, 87)",
+			"bgImage": "none",
+			"color": "rgb(255, 255, 255)",
+			"cls": "spring-press inline-flex items-center justify-center whitespace-nowrap border border-transparent font-semibold transitio"
+		},
+		"o1Contrast": 3.12,
+		"badgesCta": {
+			"text": "创建勋章",
+			"bg": "rgb(217, 119, 87)",
+			"bgImage": "none",
+			"color": "rgb(255, 255, 255)"
+		},
+		"outlineHover": {
+			"before": "rgba(0, 0, 0, 0)",
+			"after": "rgb(217, 119, 87)"
+		},
+		"c05Contributions": {
+			"inkSelected": [
+				{
+					"text": "待审核",
+					"bg": "rgb(20, 20, 19)",
+					"fg": "rgb(255, 255, 255)"
+				},
+				{
+					"text": "贡献",
+					"bg": "rgb(20, 20, 19)",
+					"fg": "rgb(255, 255, 255)"
+				}
+			],
+			"orangeCta": [
+				{
+					"text": "通过",
+					"bg": "rgb(217, 119, 87)",
+					"fg": "rgb(255, 255, 255)"
+				},
+				{
+					"text": "通过",
+					"bg": "rgb(217, 119, 87)",
+					"fg": "rgb(255, 255, 255)"
+				}
+			]
+		},
+		"c05Badges": {
+			"inkTags": [
+				{
+					"text": "传说",
+					"bg": "rgb(20, 20, 19)",
+					"fg": "rgb(255, 255, 255)"
+				}
+			],
+			"orangeCta": [
+				{
+					"text": "创建勋章",
+					"bg": "rgb(217, 119, 87)",
+					"fg": "rgb(255, 255, 255)"
+				}
+			]
+		}
+	}
+}

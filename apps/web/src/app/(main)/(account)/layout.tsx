@@ -1,11 +1,20 @@
 "use client";
 
-import { AppSidebar } from "@/modules/public/shared/components/AppSidebar";
 import { TabBar } from "@/modules/public/shared/components/TabBar";
-import { SidebarProvider } from "@community/ui/ui/sidebar";
-import type { PropsWithChildren } from "react";
+import { TopBar } from "@/modules/public/shared/components/TopBar";
 import { usePathname } from "next/navigation";
+import type { PropsWithChildren } from "react";
 
+/**
+ * 登录态壳（花火形态）· 工单 IMPL-S-02 任务 3
+ *
+ * - AppSidebar/SidebarProvider 移除，改挂 <TopBar />（design.md D-3）；TabBar 保留。
+ *   业务权限逻辑零删减：投稿编辑页（/events/:eventId/submissions/**）剥壳分支
+ *   原样保留（a-mapping §2 #6——专注编辑态无全局导航，属既有边界语义）。
+ * - 导航重复检查：桌面 TopBar 单导航；移动 TabBar 单导航；管理/设置/组织设置
+ *   子壳的业务侧导航（AdminNav/SettingsNav/OrgSettingsNav）按值表 §11.1
+ *   管理版型推导规则保留，不与本壳全局导航互斥。
+ */
 export default function UserLayout({ children }: PropsWithChildren) {
 	const pathname = usePathname();
 	const isSubmissionPage =
@@ -17,10 +26,10 @@ export default function UserLayout({ children }: PropsWithChildren) {
 	}
 
 	return (
-		<SidebarProvider>
-			<AppSidebar />
-			<main className="flex-1 min-h-screen min-w-0">{children}</main>
+		<div className="flex min-h-screen w-full flex-col">
+			<TopBar />
+			<main className="min-w-0 flex-1">{children}</main>
 			<TabBar />
-		</SidebarProvider>
+		</div>
 	);
 }

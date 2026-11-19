@@ -1,0 +1,380 @@
+{
+	"rec": {
+		"tag": "p050-redirect-chain",
+		"invitationIdOnLoginUrl": true,
+		"redirectToPreserved": true,
+		"agreementDialogSeen": true,
+		"invitationIdOnEmailFormUrl": true,
+		"landedBackOnCompleteProfile": false,
+		"invitationIdPreservedEndToEnd": true,
+		"probe": {
+			"warnNotice": null,
+			"warnChips": [
+				{
+					"text": "待处理",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px",
+					"size": "12px"
+				}
+			],
+			"labels": [],
+			"input": null,
+			"submit": null
+		},
+		"steps": [
+			{
+				"step": "1-anon-p050",
+				"url": "http://localhost:9900/auth/login?invitationId=inv_qa10_pending&redirectTo=%2Forgs%2Forganization-invitation%2Finv_qa10_pending%2Fcomplete-profile"
+			},
+			{
+				"step": "2-email-method",
+				"url": "http://localhost:9900/auth/login/email?invitationId=inv_qa10_pending&redirectTo=%2Forgs%2Forganization-invitation%2Finv_qa10_pending%2Fcomplete-profile"
+			},
+			{
+				"step": "3-after-login",
+				"url": "http://localhost:9900/orgs/organization-invitation/inv_qa10_pending"
+			}
+		]
+	},
+	"network": [
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/organization-invitation/inv_qa10_pending/complete-profile"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/auth/login?invitationId=inv_qa10_pending&redirectTo=%2Forgs%2Forganization-invitation%2Finv_qa10_pending%2Fcomplete-profile"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3d1db77a._.css"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-black.png&w=128&q=75"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/image?url=%2Fimages%2Flogo-white.png&w=128&q=75"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1e8308bc._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-dom_a490d96f._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_react-server-dom-turbopack_d69df1d3._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_next-devtools_index_0ff50e0a.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_compiled_8f617216._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_80914a84._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_213325ef._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/69652_%40swc_helpers_cjs_679851cc._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_a0ff3932._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/turbopack-apps_web_7873411f._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_cef21632._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_favicon_ico_mjs_c3cc009a._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/packages_a11c7c2a._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_layout_tsx_ff403850._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_f1d13c82._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_0692fc97._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a94f9_tailwind-merge_dist_bundle-mjs_mjs_f110c13e._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_f9a496d1._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_3ab65880._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/a8d7e_zod_v4_6214072d._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_a6f5d709._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_layout_tsx_775866fb._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_1aa45294._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_b7c8356c._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_login_page_tsx_ad2140c2._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_dist_client_components_builtin_global-error_ff403850.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/fonts/Manrope.ttf"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/images/wechat_btn.svg"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_c8c997ce._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_95598fde._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/version"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/auth/login/email?invitationId=inv_qa10_pending&redirectTo=%2Forgs%2Forganization-invitation%2Finv_qa10_pending%2Fcomplete-profile&_rsc=10msk"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_b0b85b2d._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_4af4b701._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_login_email_page_tsx_ad2140c2._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_b0b85b2d._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_4af4b701._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(app)_auth_login_email_page_tsx_ad2140c2._.js"
+		},
+		{
+			"method": "POST",
+			"url": "http://localhost:9900/api/auth/sign-in/email"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/organization-invitation/inv_qa10_pending?_rsc=199hj"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/auth/get-session?disableCookieCache=true"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f1283ea._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/37f04_src_app_(main)_(account)_orgs_(without-organization-slug)_layout_tsx_ad565080._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/orgs/organization-invitation/inv_qa10_pending?_rsc=199hj"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4100353e._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/93af8_hout-organization-slug)_organization-invitation_%5BinvitationId%5D_page_tsx_b6fcb51e._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/9580c_fumadocs-core_dist_64340705._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_22ed602d._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_0d337ed2.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/072fb_fumadocs-ui_dist_components_dialog_search-default_8970ecce.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_6c07228c._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/73ac3_next_2c30a690._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/f2b82_%40tanstack_query-core_build_modern_481dfa79._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_044ded51._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_layout_tsx_c2bc19d6._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_cebd948b._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/node_modules__pnpm_07d12921._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/apps_web_src_app_(main)_(account)_layout_tsx_3c6cac2b._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_0f1283ea._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/37f04_src_app_(main)_(account)_orgs_(without-organization-slug)_layout_tsx_ad565080._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/_4100353e._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/_next/static/chunks/93af8_hout-organization-slug)_organization-invitation_%5BinvitationId%5D_page_tsx_b6fcb51e._.js"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/notifications/unread-count"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/user/organizations"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/site-config/contact-form"
+		},
+		{
+			"method": "GET",
+			"url": "http://localhost:9900/api/profile"
+		}
+	],
+	"consoles": []
+}

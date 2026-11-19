@@ -1,5 +1,11 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
 import {
@@ -82,10 +88,12 @@ export function SaveTemplateModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleClose}>
-			<DialogContent className="max-w-md">
+			<DialogContent className="max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
-					<DialogTitle>保存为模板</DialogTitle>
-					<DialogDescription>
+					<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+						保存为模板
+					</DialogTitle>
+					<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						将此活动保存为模板，方便以后快速创建类似活动
 					</DialogDescription>
 				</DialogHeader>
@@ -132,12 +140,14 @@ export function SaveTemplateModal({
 						variant="outline"
 						onClick={handleClose}
 						disabled={isSaving}
+						className={cn(HH_BTN_GHOST)}
 					>
 						取消
 					</Button>
 					<Button
 						onClick={handleSave}
 						disabled={isSaving || !templateName.trim()}
+						className={cn(HH_BTN_PRIMARY)}
 					>
 						{isSaving ? "保存中..." : "保存模板"}
 					</Button>

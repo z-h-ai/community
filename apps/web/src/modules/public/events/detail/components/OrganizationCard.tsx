@@ -1,4 +1,5 @@
 "use client";
+import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 import {
 	Card,
 	CardContent,
@@ -6,7 +7,6 @@ import {
 	CardTitle,
 } from "@community/ui/ui/card";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
-import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 import Link from "next/link";
 
 type Organization = {
@@ -25,14 +25,16 @@ export function OrganizationCard({
 }) {
 	if (!organization) return null;
 	return (
-		<Card>
+		<Card className="rounded-[24px] border-hh-line bg-hh-surface shadow-hh">
 			<CardHeader>
-				<CardTitle>{title}</CardTitle>
+				<CardTitle className="font-brand text-base font-bold tracking-[-0.01em] text-hh-ink">
+					{title}
+				</CardTitle>
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<Link
 					href={`/orgs/${organization.slug}`}
-					className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-gray-50"
+					className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-hh-fill"
 				>
 					<OrganizationLogo
 						name={organization.name}
@@ -42,7 +44,7 @@ export function OrganizationCard({
 					<div>
 						<div className="font-medium">{organization.name}</div>
 						{organization.slug && (
-							<div className="text-sm text-muted-foreground">
+							<div className="text-sm text-hh-muted">
 								@{organization.slug}
 							</div>
 						)}

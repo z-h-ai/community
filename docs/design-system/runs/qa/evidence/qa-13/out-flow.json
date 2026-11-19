@@ -1,0 +1,262 @@
+{
+	"total": 51,
+	"pass": 51,
+	"fail": 0,
+	"results": [
+		{
+			"name": "[1440] P070 wall 5 直接子卡",
+			"pass": true,
+			"detail": "count=5"
+		},
+		{
+			"name": "[1440] P070 wall 顺序 == o.wall",
+			"pass": true,
+			"detail": "[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\"]"
+		},
+		{
+			"name": "[1440] P070 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth vs 1440"
+		},
+		{
+			"name": "wall-row1-3col",
+			"pass": true,
+			"detail": "tops=1609,1609,1609"
+		},
+		{
+			"name": "wall-col-order",
+			"pass": true,
+			"detail": "lefts=232,620,922"
+		},
+		{
+			"name": "wall-d-row2",
+			"pass": true,
+			"detail": "d.top=1954 b.top=1609"
+		},
+		{
+			"name": "wall-a-crossrow",
+			"pass": true,
+			"detail": "a.bottom=2283 b.bottom=1938"
+		},
+		{
+			"name": "wall-ad-bottom-align",
+			"pass": true,
+			"detail": "a=2283 d=2283"
+		},
+		{
+			"name": "wall-1.3-ratio",
+			"pass": true,
+			"detail": "a/b=1.300 a=372 b=286"
+		},
+		{
+			"name": "[1440] FLOW / → P088 /events 真实点击",
+			"pass": true,
+			"detail": "http://localhost:9970/events"
+		},
+		{
+			"name": "[1440] P088→P081 点击进入活动页",
+			"pass": true,
+			"detail": "h1=城市开源共创日"
+		},
+		{
+			"name": "[1440] P081→P086 列表 6 条集合 == o.gallery",
+			"pass": true,
+			"detail": "[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\",\"sub-shifts\"]"
+		},
+		{
+			"name": "[1440] P086 刷新后关联保持（6 条不变）",
+			"pass": true,
+			"detail": "[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\",\"sub-shifts\"]"
+		},
+		{
+			"name": "[1440] P086→P084 reload 后标题",
+			"pass": true,
+			"detail": "h1=无障碍地图"
+		},
+		{
+			"name": "[1440] P084 成员 林川 可见",
+			"pass": true,
+			"detail": "林川"
+		},
+		{
+			"name": "[1440] P084 成员 何雨 可见",
+			"pass": true,
+			"detail": "何雨"
+		},
+		{
+			"name": "[1440] community-origin-project href",
+			"pass": true,
+			"detail": "/projects/proj-map"
+		},
+		{
+			"name": "[1440] P084→P105 途经点 URL",
+			"pass": true,
+			"detail": "http://localhost:9970/projects/proj-map"
+		},
+		{
+			"name": "[1440] goBack 回投稿详情保持",
+			"pass": true,
+			"detail": "http://localhost:9970/events/ev-lab/submissions/sub-map"
+		},
+		{
+			"name": "[1440] community-origin-event → 活动页",
+			"pass": true,
+			"detail": "http://localhost:9970/events/ev-lab"
+		},
+		{
+			"name": "[1440] NEG 错eventId×对submissionId（oracle NEG）",
+			"pass": true,
+			"detail": "community-not-found=true 无「无障碍地图」=true"
+		},
+		{
+			"name": "[1440] NEG 对eventId×不存在submissionId",
+			"pass": true,
+			"detail": "community-not-found=true 无「无障碍地图」=true"
+		},
+		{
+			"name": "[1440] NEG 错eventId 单独访问 P081 → P113",
+			"pass": true,
+			"detail": "community-not-found=true 无「城市开源共创日」=true"
+		},
+		{
+			"name": "[1440] 区分断言：错 eventId 落 P113 不落 P112",
+			"pass": true,
+			"detail": "P112 标题出现=false"
+		},
+		{
+			"name": "[1440] NEG 未知顶层路径 P071 catch-all → P113",
+			"pass": true,
+			"detail": "community-not-found=true 无「花火」=true"
+		},
+		{
+			"name": "[1440] NEG P114 保留用户名",
+			"pass": true,
+			"detail": "community-not-found=true 无「林川」=true"
+		},
+		{
+			"name": "[1440] NEG P114 不存在用户名",
+			"pass": true,
+			"detail": "community-not-found=true 无「林川」=true"
+		},
+		{
+			"name": "[390] P070 wall 5 直接子卡",
+			"pass": true,
+			"detail": "count=5"
+		},
+		{
+			"name": "[390] P070 wall 顺序 == o.wall",
+			"pass": true,
+			"detail": "[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\"]"
+		},
+		{
+			"name": "[390] P070 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth vs 390"
+		},
+		{
+			"name": "wall-stacked",
+			"pass": true,
+			"detail": "tops=2231,2602,2602"
+		},
+		{
+			"name": "wall-same-col",
+			"pass": true,
+			"detail": "lefts=16,16"
+		},
+		{
+			"name": "[390] TabBar 活动页签存在",
+			"pass": true,
+			"detail": "fixed bottom nav /events link"
+		},
+		{
+			"name": "[390] FLOW / → P088 /events 真实点击",
+			"pass": true,
+			"detail": "http://localhost:9970/events"
+		},
+		{
+			"name": "[390] P088→P081 点击进入活动页",
+			"pass": true,
+			"detail": "h1=城市开源共创日"
+		},
+		{
+			"name": "[390] P081→P086 列表 6 条集合 == o.gallery",
+			"pass": true,
+			"detail": "[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\",\"sub-shifts\"]"
+		},
+		{
+			"name": "[390] P086 刷新后关联保持（6 条不变）",
+			"pass": true,
+			"detail": "[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\",\"sub-shifts\"]"
+		},
+		{
+			"name": "[390] P086→P084 reload 后标题",
+			"pass": true,
+			"detail": "h1=无障碍地图"
+		},
+		{
+			"name": "[390] P084 成员 林川 可见",
+			"pass": true,
+			"detail": "林川"
+		},
+		{
+			"name": "[390] P084 成员 何雨 可见",
+			"pass": true,
+			"detail": "何雨"
+		},
+		{
+			"name": "[390] community-origin-project href",
+			"pass": true,
+			"detail": "/projects/proj-map"
+		},
+		{
+			"name": "[390] P084→P105 途经点 URL",
+			"pass": true,
+			"detail": "http://localhost:9970/projects/proj-map"
+		},
+		{
+			"name": "[390] goBack 回投稿详情保持",
+			"pass": true,
+			"detail": "http://localhost:9970/events/ev-lab/submissions/sub-map"
+		},
+		{
+			"name": "[390] community-origin-event → 活动页",
+			"pass": true,
+			"detail": "http://localhost:9970/events/ev-lab"
+		},
+		{
+			"name": "[390] NEG 错eventId×对submissionId（oracle NEG）",
+			"pass": true,
+			"detail": "community-not-found=true 无「无障碍地图」=true"
+		},
+		{
+			"name": "[390] NEG 对eventId×不存在submissionId",
+			"pass": true,
+			"detail": "community-not-found=true 无「无障碍地图」=true"
+		},
+		{
+			"name": "[390] NEG 错eventId 单独访问 P081 → P113",
+			"pass": true,
+			"detail": "community-not-found=true 无「城市开源共创日」=true"
+		},
+		{
+			"name": "[390] 区分断言：错 eventId 落 P113 不落 P112",
+			"pass": true,
+			"detail": "P112 标题出现=false"
+		},
+		{
+			"name": "[390] NEG 未知顶层路径 P071 catch-all → P113",
+			"pass": true,
+			"detail": "community-not-found=true 无「花火」=true"
+		},
+		{
+			"name": "[390] NEG P114 保留用户名",
+			"pass": true,
+			"detail": "community-not-found=true 无「林川」=true"
+		},
+		{
+			"name": "[390] NEG P114 不存在用户名",
+			"pass": true,
+			"detail": "community-not-found=true 无「林川」=true"
+		}
+	]
+}

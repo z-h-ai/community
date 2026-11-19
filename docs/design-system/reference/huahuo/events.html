@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>活动 · 花火 Collective</title>
+<link rel="icon" href="assets/spark.svg"><link rel="stylesheet" href="assets/style.css">
+<style>
+  /* 推荐活动：海报轮播 */
+  .feat { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: center; padding: 28px; }
+  .feat .poster { box-shadow: 0 14px 32px rgba(20,20,19,.16); }
+  .dots { display: flex; gap: 6px; margin-top: 18px; }
+  .dots button { width: 8px; height: 8px; border-radius: 8px; border: 0; background: var(--line); cursor: pointer; padding: 0; transition: width .2s; }
+  .dots button.on { width: 24px; background: var(--orange); }
+  /* 工具栏 */
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .bar .search { flex: 1; min-width: 200px; margin: 0; }
+  .seg { display: inline-flex; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; padding: 3px; }
+  .seg button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .bar select { height: 34px; border-radius: 999px; border: 0; box-shadow: var(--shadow); padding: 0 12px; font: inherit; font-size: 13px; background: var(--surface); }
+  /* 时间线 */
+  .tl { position: relative; padding-left: 28px; display: grid; gap: 14px; }
+  .tl::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .tl .ev { position: relative; display: grid; grid-template-columns: 84px 1fr auto; gap: 22px; align-items: center; padding: 16px 20px 16px 16px; }
+  .tl .ev::before { content: ""; position: absolute; left: -26px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--surface); border: 2px solid var(--muted); }
+  .tl .ev.live::before { border-color: var(--orange); background: var(--orange); }
+  .tl .poster { border-radius: 12px; }
+  .ev .meta-l { font-size: 13px; color: var(--muted); }
+  /* 网格 */
+  .gcard { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .gcard .poster { border-radius: 0; aspect-ratio: 4 / 3; }
+  .gcard .body { padding: 16px 18px 18px; display: grid; gap: 8px; }
+  @media (max-width: 900px) {
+    .feat { grid-template-columns: 110px 1fr; gap: 16px; padding: 18px; }
+    .feat .h2 { font-size: 18px; } .feat .hide-m { display: none; }
+    .tl .ev { grid-template-columns: 64px 1fr; gap: 14px; } .tl .ev > .btn { grid-column: 1 / -1; }
+  }
+</style>
+</head><body>
+<div class="page-head"><h1 class="h1">社群活动</h1><p>花火每月办 4 场线下活动。现在主要是 Build Hour：1 小时 AI 黑客松，现场组队做出作品。</p></div>
+<div id="featTitle"></div>
+<div class="card feat" id="feat"></div>
+<div id="listTitle"></div>
+<div class="bar">
+  <label class="search"><span id="sic"></span><input id="q" placeholder="搜索活动、题目、地点…" oninput="render()"></label>
+  <select id="type" onchange="render()"><option value="">全部类型</option></select>
+  <select id="sort" onchange="render()"><option value="near">按时间 · 最近的在前</option><option value="hot">按报名人数</option></select>
+  <div class="seg" id="view"></div>
+</div>
+<div class="pills" id="filter" style="margin:12px 0 8px"></div>
+<div id="list"></div>
+<script src="assets/app.js"></script>
+<script>
+shell('events');
+document.getElementById('sic').innerHTML = icon('search');
+document.getElementById('featTitle').outerHTML = secTitle('推荐活动');
+document.getElementById('listTitle').outerHTML = secTitle('全部活动');
+document.getElementById('type').innerHTML += [...new Set(EVENTS.map(e => e.type))].map(t => `<option>${esc(t)}</option>`).join('');
+
+const btnOf = (e) => { const st = stageOf(e), n = regCount(e);
+  if (isRegistered(e.id)) return `<a class="btn btn-ghost btn-sm" href="event.html?id=${e.id}">✓ ${REG_TEXT[regState(myReg(e.id))]}</a>`;
+  return st === 'signup' ? `<a class="btn btn-primary btn-sm" href="event.html?id=${e.id}#signup">报名 · 剩 ${Math.max(0, e.cap - n)} 席</a>`
+    : `<a class="btn btn-ghost btn-sm" href="event.html?id=${e.id}">${{ soon: '看详情', confirm: '看详情', live: '进行中', vote: '去投票', result: '看回顾' }[st]}</a>`; };
+const tags = (e) => `<span class="tag ${stageOf(e) === 'result' ? '' : 'hot'}">${STAGE_TAG[stageOf(e)]}</span><span class="tag">${esc(e.type === e.vol ? e.type : e.type + ' · ' + e.vol)}</span>${e.demo ? '<span class="tag warn">示例</span>' : ''}`;
+const countLine = (e) => stageOf(e) === 'soon' ? '题目定下来就开放报名'
+  : regCount(e) ? `已有 <b>${regCount(e)}</b> 人报名` : stageOf(e) === 'result' ? '邀请制' : '还没人报名';
+
+/* 推荐活动：没结束的场次，自动轮播 */
+const FEAT = EVENTS.filter(e => stageOf(e) !== 'result').sort((a, b) => a.date.localeCompare(b.date));
+let fi = 0, timer;
+function feat(i) {
+  fi = (i + FEAT.length) % FEAT.length; const e = FEAT[fi]; fade(document.getElementById('feat'));
+  document.getElementById('feat').innerHTML = `${posterImg(e)}<div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tags(e)}</div>
+    <h3 class="h2" style="margin-bottom:6px">${esc(e.short)}</h3>
+    <p class="muted" style="font-size:14px;margin-bottom:14px">${esc(e.dateText)} ${esc(e.time)} · ${esc(e.place.split(' · ').pop())} · ${countLine(e)}</p>
+    <div class="hide-m" style="margin-bottom:18px">${sponsorHTML(e, true)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${btnOf(e)}<a class="btn btn-ghost btn-sm" href="event.html?id=${e.id}">活动详情</a></div>
+    <div class="dots">${FEAT.map((_, j) => `<button class="${j === fi ? 'on' : ''}" aria-label="第 ${j + 1} 场" onclick="feat(${j});auto()"></button>`).join('')}</div></div>`;
+}
+const auto = () => { clearInterval(timer); timer = setInterval(() => feat(fi + 1), 5000); };
+feat(0); auto();
+
+/* 列表：按月分组，时间线 / 网格两种看法 */
+let cur = 'all', view = 'tl';
+const FILTERS = [['all', '全部'], ['signup', '报名中'], ['soon', '即将开放'], ['ing', '进行中'], ['result', '已结束']];
+function render() {
+  document.getElementById('filter').innerHTML = FILTERS.map(([k, t]) => `<button class="pill ${cur === k ? 'on' : ''}" onclick="cur='${k}';render()">${t}</button>`).join('');
+  document.getElementById('view').innerHTML = [['tl', '时间线'], ['grid', '网格']].map(([k, t]) => `<button class="${view === k ? 'on' : ''}" onclick="view='${k}';render()">${t}</button>`).join('');
+  const q = document.getElementById('q').value.trim(), type = document.getElementById('type').value, sort = document.getElementById('sort').value;
+  const hit = (e) => { const st = stageOf(e); return cur === 'all' || cur === st || (cur === 'ing' && ['confirm', 'live', 'vote'].includes(st)); };
+  const list = EVENTS.filter(e => hit(e) && (!type || e.type === type) && (!q || [e.short, e.kw, e.place, e.type, e.vol].join(' ').includes(q)));
+  // 没结束的按时间正序，结束的放后面倒序
+  list.sort(sort === 'hot' ? (a, b) => regCount(b) - regCount(a)
+    : (a, b) => (stageOf(a) === 'result') - (stageOf(b) === 'result') || (stageOf(a) === 'result' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+  fade(document.getElementById('list'));
+  if (!list.length) return document.getElementById('list').innerHTML = `<div class="card dashed"><h3 class="h3">没有找到活动</h3><p class="muted" style="font-size:14px">换个筛选看看。</p></div>`;
+  const groups = sort === 'hot' ? [['', list]] : Object.entries(list.reduce((g, e) => { const k = `${e.date.slice(0, 4)} 年 ${+e.date.slice(5, 7)} 月`; (g[k] = g[k] || []).push(e); return g; }, {}));
+  document.getElementById('list').innerHTML = groups.map(([m, es]) => `
+    ${m ? `<h3 class="h3" style="margin:28px 0 14px">${m} <span class="muted" style="font-size:13px;font-weight:500">· ${es.length} 场</span></h3>` : '<div style="height:20px"></div>'}
+    ${view === 'tl' ? `<div class="tl">${es.map(e => `
+      <div class="card ev ${['signup', 'live', 'vote'].includes(stageOf(e)) ? 'live' : ''}">
+        <a href="event.html?id=${e.id}">${posterImg(e)}</a>
+        <a href="event.html?id=${e.id}" style="min-width:0;display:block"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${tags(e)}</div>
+          <h3 class="h3">${esc(e.short)}</h3>
+          <p class="meta-l">${esc(e.dateText)} ${esc(e.time)} · ${esc(e.place.split(' · ').pop())} · ${countLine(e)}${e.prize ? ` · 🏆 ${esc(e.prize[0])}` : ''}</p></a>
+        ${btnOf(e)}</div>`).join('')}</div>`
+    : `<div class="grid g3">${es.map(e => `
+      <div class="card gcard"><a href="event.html?id=${e.id}">${posterImg(e)}</a>
+        <div class="body"><div style="display:flex;gap:6px;flex-wrap:wrap">${tags(e)}</div>
+          <a href="event.html?id=${e.id}"><h3 class="h3">${esc(e.short)}</h3></a>
+          <p class="meta-l">${esc(e.dateText)} · ${countLine(e)}</p>
+          ${e.prize ? `<p class="meta-l">🏆 ${esc(e.prize[0])}${e.sponsors && !e.sponsors.length ? ' · <span class="orange">赞助位招募中</span>' : ''}</p>` : ''}
+          <div>${btnOf(e)}</div></div></div>`).join('')}</div>`}`).join('');
+}
+render();
+</script>
+</body></html>

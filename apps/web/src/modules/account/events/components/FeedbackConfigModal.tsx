@@ -1,6 +1,25 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD_DASHED,
+	HH_DANGER_TEXT,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import type {
+	FeedbackConfig,
+	QuestionType,
+} from "@community/lib-server/database/prisma/types/feedback";
+import { cn } from "@community/lib-shared/utils";
+import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
+import { Card, CardContent } from "@community/ui/ui/card";
+import { Checkbox } from "@community/ui/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -18,17 +37,10 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
-import { Checkbox } from "@community/ui/ui/checkbox";
 import { Textarea } from "@community/ui/ui/textarea";
-import { Badge } from "@community/ui/ui/badge";
-import { Card, CardContent } from "@community/ui/ui/card";
-import type {
-	FeedbackConfig,
-	QuestionType,
-} from "@community/lib-server/database/prisma/types/feedback";
-import { PlusIcon, TrashIcon, GripVertical } from "lucide-react";
-import { useState } from "react";
+import { GripVertical, PlusIcon, TrashIcon } from "lucide-react";
 import { nanoid } from "nanoid";
+import { useState } from "react";
 import type { Control, UseFormSetValue } from "react-hook-form";
 import type { EventFormData } from "./types";
 
@@ -107,9 +119,11 @@ export function FeedbackConfigModal({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+			<DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
-					<DialogTitle>配置反馈问卷</DialogTitle>
+					<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+						配置反馈问卷
+					</DialogTitle>
 					<DialogDescription>
 						为活动添加自定义反馈问题，收集参与者的意见和建议
 					</DialogDescription>
@@ -117,20 +131,27 @@ export function FeedbackConfigModal({
 
 				<div className="space-y-4 py-4">
 					{questions.length === 0 ? (
-						<div className="text-center py-8 text-muted-foreground">
-							<p>还没有添加自定义问题</p>
-							<p className="text-sm mt-1">点击下方按钮添加问题</p>
+						<div className={HH_CARD_DASHED}>
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
+								还没有添加自定义问题
+							</p>
+							<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
+								点击下方按钮添加问题
+							</p>
 						</div>
 					) : (
 						<div className="space-y-3">
 							{questions.map((question, index) => (
-								<Card key={question.id} className="border-2">
-									<CardContent className="p-3 sm:p-4 space-y-3 sm:space-y-4">
+								<Card
+									key={question.id}
+									className="rounded-[14px] border border-hh-line bg-hh-surface shadow-hh"
+								>
+									<CardContent className="space-y-3 p-0 sm:space-y-4 sm:p-4">
 										{/* Header: number + delete */}
 										<div className="flex items-center justify-between">
 											<div className="flex items-center gap-2">
-												<GripVertical className="w-4 h-4 text-muted-foreground cursor-move" />
-												<span className="text-sm font-medium text-muted-foreground">
+												<GripVertical className="w-4 h-4 cursor-move text-hh-muted" />
+												<span className="text-[13px] font-semibold leading-[1.6] text-hh-muted">
 													#{index + 1}
 												</span>
 											</div>
@@ -141,15 +162,20 @@ export function FeedbackConfigModal({
 												onClick={() =>
 													removeQuestion(index)
 												}
+												className={cn(
+													HH_BTN_GHOST,
+													HH_DANGER_TEXT,
+													HH_BTN_SM,
+												)}
 											>
-												<TrashIcon className="w-4 h-4 text-destructive" />
+												<TrashIcon className="w-4 h-4 text-hh-orange-d" />
 											</Button>
 										</div>
 
 										{/* Question Type + Required */}
 										<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 											<div>
-												<label className="text-sm font-medium">
+												<label className="text-[13px] font-bold text-hh-ink">
 													问题类型
 												</label>
 												<Select
@@ -175,12 +201,12 @@ export function FeedbackConfigModal({
 																	}
 																>
 																	<div>
-																		<div className="font-medium">
+																		<div className="text-sm font-semibold text-hh-ink">
 																			{
 																				type.label
 																			}
 																		</div>
-																		<div className="text-xs text-muted-foreground">
+																		<div className="text-xs leading-[1.6] text-hh-muted">
 																			{
 																				type.description
 																			}
@@ -217,7 +243,7 @@ export function FeedbackConfigModal({
 
 										{/* Question Label */}
 										<div>
-											<label className="text-sm font-medium">
+											<label className="text-[13px] font-bold text-hh-ink">
 												问题标题
 											</label>
 											<Input
@@ -235,7 +261,7 @@ export function FeedbackConfigModal({
 										{(question.type === "text" ||
 											question.type === "textarea") && (
 											<div>
-												<label className="text-sm font-medium">
+												<label className="text-[13px] font-bold text-hh-ink">
 													输入提示
 												</label>
 												<Input
@@ -258,7 +284,7 @@ export function FeedbackConfigModal({
 										{(question.type === "text" ||
 											question.type === "textarea") && (
 											<div>
-												<label className="text-sm font-medium">
+												<label className="text-[13px] font-bold text-hh-ink">
 													最大长度（可选）
 												</label>
 												<Input
@@ -287,7 +313,7 @@ export function FeedbackConfigModal({
 											question.type ===
 												"multiple_choice") && (
 											<div>
-												<label className="text-sm font-medium">
+												<label className="text-[13px] font-bold text-hh-ink">
 													选项（每行一个）
 												</label>
 												<Textarea
@@ -321,7 +347,7 @@ export function FeedbackConfigModal({
 						type="button"
 						variant="outline"
 						onClick={addQuestion}
-						className="w-full"
+						className={cn(HH_BTN_GHOST, "w-full")}
 					>
 						<PlusIcon className="w-4 h-4 mr-2" />
 						添加问题
@@ -333,10 +359,15 @@ export function FeedbackConfigModal({
 						type="button"
 						variant="outline"
 						onClick={handleCancel}
+						className={cn(HH_BTN_GHOST)}
 					>
 						取消
 					</Button>
-					<Button type="button" onClick={handleSave}>
+					<Button
+						type="button"
+						onClick={handleSave}
+						className={cn(HH_BTN_PRIMARY)}
+					>
 						保存配置
 					</Button>
 				</DialogFooter>
@@ -355,7 +386,7 @@ export function FeedbackConfigSummary({
 }) {
 	if (!feedbackConfig || feedbackConfig.questions.length === 0) {
 		return (
-			<p className="text-xs text-muted-foreground mt-1">
+			<p className="mt-1 text-xs leading-[1.6] text-hh-muted">
 				使用默认反馈问题（评分、评论、建议、推荐意愿）
 			</p>
 		);
@@ -363,18 +394,22 @@ export function FeedbackConfigSummary({
 
 	return (
 		<div className="mt-1 space-y-1">
-			<p className="text-xs text-muted-foreground">
+			<p className="text-xs leading-[1.6] text-hh-muted">
 				已配置 {feedbackConfig.questions.length} 个自定义问题
 			</p>
 			<div className="flex flex-wrap gap-1">
 				{feedbackConfig.questions.slice(0, 3).map((q) => (
-					<Badge key={q.id} variant="secondary" className="text-xs">
+					<Badge
+						key={q.id}
+						variant="secondary"
+						className={cn(HH_TAG_MUTED)}
+					>
 						{QUESTION_TYPES.find((t) => t.value === q.type)?.label}
 						{q.required && " *"}
 					</Badge>
 				))}
 				{feedbackConfig.questions.length > 3 && (
-					<Badge variant="outline" className="text-xs">
+					<Badge variant="outline" className={cn(HH_TAG_MUTED)}>
 						+{feedbackConfig.questions.length - 3}
 					</Badge>
 				)}

@@ -1,0 +1,506 @@
+[
+	{
+		"id": "P071",
+		"viewport": "1440",
+		"path": "/this-path-does-not-exist-qa12",
+		"asserts": [
+			{
+				"name": "HTTP 404 形态",
+				"pass": true,
+				"detail": "status=404"
+			},
+			{
+				"name": "not-found 边界挂载(testid)",
+				"pass": true,
+				"detail": "testid=true"
+			},
+			{
+				"name": "404 卡 24px 圆角 + 白底",
+				"pass": true,
+				"detail": "{\"radius\":\"24px\",\"bg\":\"rgb(255, 255, 255)\",\"border\":\"rgba(20, 20, 19, 0.08)\"}"
+			},
+			{
+				"name": "页面含 404 kicker",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0 legacy=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			},
+			{
+				"name": "点击「返回首页」落地 /",
+				"pass": true,
+				"detail": "http://localhost:9960/"
+			}
+		],
+		"httpStatus": 404,
+		"nf": {
+			"testid": true,
+			"card24": true,
+			"cardInfo": {
+				"radius": "24px",
+				"bg": "rgb(255, 255, 255)",
+				"border": "rgba(20, 20, 19, 0.08)"
+			},
+			"backHref": "/",
+			"kickerText": true
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		},
+		"afterClickUrl": "http://localhost:9960/"
+	},
+	{
+		"id": "P071",
+		"viewport": "390",
+		"path": "/this-path-does-not-exist-qa12",
+		"asserts": [
+			{
+				"name": "HTTP 404 形态",
+				"pass": true,
+				"detail": "status=404"
+			},
+			{
+				"name": "not-found 边界挂载(testid)",
+				"pass": true,
+				"detail": "testid=true"
+			},
+			{
+				"name": "404 卡 24px 圆角 + 白底",
+				"pass": true,
+				"detail": "{\"radius\":\"24px\",\"bg\":\"rgb(255, 255, 255)\",\"border\":\"rgba(20, 20, 19, 0.08)\"}"
+			},
+			{
+				"name": "页面含 404 kicker",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0 legacy=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			},
+			{
+				"name": "点击「返回首页」落地 /",
+				"pass": true,
+				"detail": "http://localhost:9960/"
+			}
+		],
+		"httpStatus": 404,
+		"nf": {
+			"testid": true,
+			"card24": true,
+			"cardInfo": {
+				"radius": "24px",
+				"bg": "rgb(255, 255, 255)",
+				"border": "rgba(20, 20, 19, 0.08)"
+			},
+			"backHref": "/",
+			"kickerText": true
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		},
+		"afterClickUrl": "http://localhost:9960/"
+	},
+	{
+		"id": "P076",
+		"viewport": "1440",
+		"path": "/contact",
+		"asserts": [
+			{
+				"name": "开态 200",
+				"pass": true,
+				"detail": "status=200"
+			},
+			{
+				"name": "页头 h1 30/800 ink",
+				"pass": true,
+				"detail": "{\"text\":\"联系我们\",\"size\":\"30px\",\"weight\":\"800\",\"ls\":\"-0.3px\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "表单字段 HH_FIELD 44px/圆角14/fill 底",
+				"pass": true,
+				"detail": "{\"fieldCount\":3,\"h\":\"44px\",\"radius\":\"14px\",\"bg\":\"rgb(250, 250, 248)\",\"cardRadius\":\"24px\",\"cardBorder\":\"rgba(20, 20, 19, 0.08)\"}"
+			},
+			{
+				"name": "作用域卡 24px/1px line",
+				"pass": true,
+				"detail": "{\"cardRadius\":\"24px\",\"cardBorder\":\"rgba(20, 20, 19, 0.08)\"}"
+			},
+			{
+				"name": "focus 橙边+橙环",
+				"pass": true,
+				"detail": "{\"border\":\"rgb(217, 119, 87)\",\"ring\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 0px, oklab(0.672423 0\"}"
+			},
+			{
+				"name": "空提交 zod 拦截：aria-invalid 字段橙边+orange-soft 底",
+				"pass": true,
+				"detail": "{\"invalidCount\":3,\"invStyle\":{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"},\"orangeMsgs\":3}"
+			},
+			{
+				"name": "错误文案橙 D-7（#B95E40）",
+				"pass": true,
+				"detail": "orangeMsgs=3"
+			},
+			{
+				"name": "POST /api/contact = 0（写动作红线）",
+				"pass": true,
+				"detail": "posts=0"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "{\"red\":[],\"indigo\":[]}"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"formScope": {
+			"fieldCount": 3,
+			"h": "44px",
+			"radius": "14px",
+			"bg": "rgb(250, 250, 248)",
+			"cardRadius": "24px",
+			"cardBorder": "rgba(20, 20, 19, 0.08)"
+		},
+		"validation": {
+			"invalidCount": 3,
+			"invStyle": {
+				"border": "rgb(217, 119, 87)",
+				"bg": "rgb(251, 239, 233)"
+			},
+			"orangeMsgs": 3
+		},
+		"contactPostCount": 0,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0,
+			"red": []
+		}
+	},
+	{
+		"id": "P076",
+		"viewport": "390",
+		"path": "/contact",
+		"asserts": [
+			{
+				"name": "开态 200",
+				"pass": true,
+				"detail": "status=200"
+			},
+			{
+				"name": "页头 h1 30/800 ink",
+				"pass": true,
+				"detail": "{\"text\":\"联系我们\",\"size\":\"30px\",\"weight\":\"800\",\"ls\":\"-0.3px\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "表单字段 HH_FIELD 44px/圆角14/fill 底",
+				"pass": true,
+				"detail": "{\"fieldCount\":3,\"h\":\"44px\",\"radius\":\"14px\",\"bg\":\"rgb(250, 250, 248)\",\"cardRadius\":\"24px\",\"cardBorder\":\"rgba(20, 20, 19, 0.08)\"}"
+			},
+			{
+				"name": "作用域卡 24px/1px line",
+				"pass": true,
+				"detail": "{\"cardRadius\":\"24px\",\"cardBorder\":\"rgba(20, 20, 19, 0.08)\"}"
+			},
+			{
+				"name": "focus 橙边+橙环",
+				"pass": true,
+				"detail": "{\"border\":\"rgb(217, 119, 87)\",\"ring\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 0px, oklab(0.672423 0\"}"
+			},
+			{
+				"name": "空提交 zod 拦截：aria-invalid 字段橙边+orange-soft 底",
+				"pass": true,
+				"detail": "{\"invalidCount\":3,\"invStyle\":{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"},\"orangeMsgs\":3}"
+			},
+			{
+				"name": "错误文案橙 D-7（#B95E40）",
+				"pass": true,
+				"detail": "orangeMsgs=3"
+			},
+			{
+				"name": "POST /api/contact = 0（写动作红线）",
+				"pass": true,
+				"detail": "posts=0"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "{\"red\":[],\"indigo\":[]}"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"formScope": {
+			"fieldCount": 3,
+			"h": "44px",
+			"radius": "14px",
+			"bg": "rgb(250, 250, 248)",
+			"cardRadius": "24px",
+			"cardBorder": "rgba(20, 20, 19, 0.08)"
+		},
+		"validation": {
+			"invalidCount": 3,
+			"invStyle": {
+				"border": "rgb(217, 119, 87)",
+				"bg": "rgb(251, 239, 233)"
+			},
+			"orangeMsgs": 3
+		},
+		"contactPostCount": 0,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0,
+			"red": []
+		}
+	},
+	{
+		"id": "P076-off",
+		"viewport": "1440",
+		"path": "/contact",
+		"asserts": [
+			{
+				"name": "关态 307 → /（响应链取证）",
+				"pass": true,
+				"detail": "final=/ statuses=[{\"status\":307,\"path\":\"/contact\"},{\"status\":200,\"path\":\"/api/site-config/contact-form\"}]"
+			},
+			{
+				"name": "system_config 还原 0 行",
+				"pass": true,
+				"detail": "remain=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalPath": "/",
+		"contactStatuses": [
+			{
+				"status": 307,
+				"path": "/contact"
+			},
+			{
+				"status": 200,
+				"path": "/api/site-config/contact-form"
+			}
+		],
+		"has307": true,
+		"systemConfigRemain": "0"
+	},
+	{
+		"id": "P080",
+		"viewport": "1440",
+		"path": "/events/qa12ev-pub/layout-preview",
+		"asserts": [
+			{
+				"name": "mockEvent 墨底 hero（bg-hh-ink 上屏）",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "hero h1 大字 ink/白",
+				"pass": true,
+				"detail": "{\"size\":\"48px\",\"weight\":\"800\",\"color\":\"rgb(255, 255, 255)\"}"
+			},
+			{
+				"name": "锚点「流程」真实滚动",
+				"pass": true,
+				"detail": "scrollY 0→625"
+			},
+			{
+				"name": "main 内 0 onClick handler（全局 chrome 导航除外）",
+				"pass": true,
+				"detail": "onclick=0"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0 legacy=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"hero": {
+			"inkHero": true,
+			"h1": {
+				"size": "48px",
+				"weight": "800",
+				"color": "rgb(255, 255, 255)"
+			}
+		},
+		"anchorScroll": {
+			"before": 0,
+			"after": 625
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	},
+	{
+		"id": "P080",
+		"viewport": "390",
+		"path": "/events/qa12ev-pub/layout-preview",
+		"asserts": [
+			{
+				"name": "mockEvent 墨底 hero（bg-hh-ink 上屏）",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "hero h1 大字 ink/白",
+				"pass": true,
+				"detail": "{\"size\":\"32px\",\"weight\":\"800\",\"color\":\"rgb(255, 255, 255)\"}"
+			},
+			{
+				"name": "main 内 0 onClick handler（全局 chrome 导航除外）",
+				"pass": true,
+				"detail": "onclick=0"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0 legacy=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"hero": {
+			"inkHero": true,
+			"h1": {
+				"size": "32px",
+				"weight": "800",
+				"color": "rgb(255, 255, 255)"
+			}
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	},
+	{
+		"id": "P109",
+		"viewport": "1440",
+		"path": "/tools/agenda-generator",
+		"asserts": [
+			{
+				"name": "页头 h1 30/800 ink",
+				"pass": true,
+				"detail": "{\"text\":\"活动议程生成器\",\"size\":\"30px\",\"weight\":\"800\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "「添加」流程行 +2（本地 state 零网络）",
+				"pass": true,
+				"detail": "{\"inputsBefore\":34,\"inputsAfter\":37,\"netDelta\":0}"
+			},
+			{
+				"name": "预览缺输入态渲染（无崩溃）",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "外部 fetch 0（qrserver 等）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"addRow": {
+			"inputsBefore": 34,
+			"inputsAfter": 37,
+			"netDelta": 0
+		},
+		"previewMissing": true,
+		"externalRequests": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	},
+	{
+		"id": "P109",
+		"viewport": "390",
+		"path": "/tools/agenda-generator",
+		"asserts": [
+			{
+				"name": "390 渲染 + 零红零靛蓝",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	},
+	{
+		"asserts": [
+			{
+				"name": "P080 源码 onClick 仅注释（0 个实际 handler）",
+				"pass": true,
+				"detail": "grep -c onClick=1（唯一命中=注释行）"
+			},
+			{
+				"name": "P109 生成链函数在位（零改动线索）",
+				"pass": true,
+				"detail": "42: * - `generateAgendaHTML`/`downloadHTML` 生成与下载链路逐字零改动（离线 Blob，\n315:\tconst downloadHTML = () => {\n316:\t\tconst htmlCont"
+			}
+		],
+		"p080OnClickCount": "1",
+		"p080MockSample": "10: * mockEvent 视觉样本（B21 页卡口径：复用其样本，不作全站真实活动读取入口）。\n18: * - 行为零变化：mockEvent 与全部数据数组、锚点跳转、按钮（全部示意无 onClick）\n90:const mockEvent = {",
+		"p109ChainSample": "42: * - `generateAgendaHTML`/`downloadHTML` 生成与下载链路逐字零改动（离线 Blob，\n315:\tconst downloadHTML = () => {\n316:\t\tconst htmlContent = generateAgendaHTML();\n330:\tconst generateAgendaHTML = () => {"
+	}
+]

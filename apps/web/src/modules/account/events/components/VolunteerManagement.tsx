@@ -1,7 +1,22 @@
 "use client";
 
+import {
+	HH_BTN,
+	HH_BTN_GHOST,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_DANGER,
+	HH_CARD,
+	HH_H3,
+	HH_NOTICE,
+	HH_TAG_INK,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+	hhStatusTagClass,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -205,31 +220,33 @@ export function VolunteerManagement({
 	) => {
 		if (status === "APPROVED" && completed) {
 			return (
-				<Badge className="bg-green-600">
+				<span className={hhStatusTagClass("APPROVED")}>
 					已完成 {cpAwarded && "✨"}
-				</Badge>
+				</span>
 			);
 		}
 
 		switch (status) {
 			case "APPLIED":
 				return (
-					<Badge variant="outline" className="text-yellow-600">
-						待审核
-					</Badge>
+					<span className={hhStatusTagClass("PENDING")}>待审核</span>
 				);
 			case "APPROVED":
 				return (
-					<Badge variant="default" className="bg-blue-600">
-						已通过
-					</Badge>
+					<span className={hhStatusTagClass("APPROVED")}>已通过</span>
 				);
 			case "REJECTED":
-				return <Badge variant="destructive">已拒绝</Badge>;
+				return (
+					<span className={hhStatusTagClass("REJECTED")}>已拒绝</span>
+				);
 			case "CANCELLED":
-				return <Badge variant="secondary">已取消</Badge>;
+				return (
+					<span className={hhStatusTagClass("CANCELLED")}>
+						已取消
+					</span>
+				);
 			default:
-				return <Badge variant="outline">{status}</Badge>;
+				return <span className={HH_TAG_MUTED}>{status}</span>;
 		}
 	};
 
@@ -249,15 +266,15 @@ export function VolunteerManagement({
 
 	if (!isOrganizer) {
 		return (
-			<Card>
-				<CardHeader>
-					<CardTitle className="flex items-center gap-2">
-						<UserGroupIcon className="w-5 h-5" />
+			<Card className={HH_CARD}>
+				<CardHeader className="p-0 pb-4">
+					<CardTitle className={cn(HH_H3, "flex items-center gap-2")}>
+						<UserGroupIcon className="size-5 text-hh-muted" />
 						志愿者管理
 					</CardTitle>
 				</CardHeader>
-				<CardContent>
-					<p className="text-muted-foreground">
+				<CardContent className="p-0">
+					<p className="text-[13px] leading-[1.6] text-hh-muted">
 						只有活动组织者才能管理志愿者申请。
 					</p>
 				</CardContent>
@@ -267,19 +284,19 @@ export function VolunteerManagement({
 
 	return (
 		<div className="space-y-6">
-			<Card>
-				<CardHeader>
-					<CardTitle className="flex items-center gap-2">
-						<UserGroupIcon className="w-5 h-5" />
+			<Card className={HH_CARD}>
+				<CardHeader className="p-0 pb-6">
+					<CardTitle className={cn(HH_H3, "flex items-center gap-2")}>
+						<UserGroupIcon className="size-5 text-hh-muted" />
 						志愿者管理 ({volunteerRoles.length} 个角色)
 					</CardTitle>
-					<CardDescription>
+					<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						审核志愿者申请并管理工作完成情况
 					</CardDescription>
 				</CardHeader>
-				<CardContent>
+				<CardContent className="p-0">
 					{volunteerRoles.length === 0 ? (
-						<p className="text-muted-foreground">
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							此活动暂无志愿者角色招募。
 						</p>
 					) : (
@@ -304,56 +321,64 @@ export function VolunteerManagement({
 								return (
 									<Card
 										key={eventVolunteerRole.id}
-										className="border-l-4 border-l-blue-500"
+										className="rounded-[14px] border border-hh-line bg-hh-bg p-0 shadow-none"
 									>
-										<CardHeader>
+										<CardHeader className="p-4 pb-3 md:p-5 md:pb-3">
 											<div className="flex items-start justify-between">
 												<div className="flex items-start gap-3">
-													<div className="w-8 h-8 mt-1 flex items-center justify-center text-lg">
+													<div className="mt-1 flex size-8 items-center justify-center rounded-[12px] bg-hh-fill text-lg">
 														{getIconForRole(
 															volunteerRole.name,
 														)}
 													</div>
 													<div>
-														<div className="flex items-center gap-2 mb-1">
-															<h4 className="font-medium">
+														<div className="mb-1 flex items-center gap-2">
+															<h4 className="text-[15px] font-semibold text-hh-ink">
 																{
 																	volunteerRole.name
 																}
 															</h4>
 															{approvalRequired && (
-																<Badge
-																	variant="outline"
-																	className="text-xs"
+																<span
+																	className={
+																		HH_TAG_INK
+																	}
 																>
 																	需审批
-																</Badge>
+																</span>
 															)}
 															{!approvalRequired && (
-																<Badge
-																	variant="secondary"
-																	className="text-xs"
+																<span
+																	className={
+																		HH_TAG_MUTED
+																	}
 																>
 																	免审批
-																</Badge>
+																</span>
 															)}
-															<Badge
-																variant="outline"
-																className="text-xs"
+															<span
+																className={
+																	HH_TAG_MUTED
+																}
 															>
 																{
 																	volunteerRole.cpPoints
 																}{" "}
 																积分
-															</Badge>
+															</span>
 														</div>
-														<p className="text-sm text-muted-foreground">
+														<p className="text-[13px] leading-[1.6] text-hh-muted">
 															{
 																volunteerRole.description
 															}
 														</p>
 														{eventVolunteerRole.description && (
-															<p className="text-xs text-blue-600 bg-blue-50 p-2 rounded mt-1">
+															<p
+																className={cn(
+																	HH_NOTICE,
+																	"mt-1",
+																)}
+															>
 																📝{" "}
 																{
 																	eventVolunteerRole.description
@@ -363,28 +388,30 @@ export function VolunteerManagement({
 													</div>
 												</div>
 												<div className="text-right">
-													<div className="text-sm font-medium">
+													<div className="text-[13px] font-semibold leading-[1.6] text-hh-ink">
 														{approvedCount} /{" "}
 														{recruitCount} 已确认
 													</div>
-													<div className="text-xs text-muted-foreground">
+													<div className="text-xs leading-[1.6] text-hh-muted">
 														{completedCount} 已完成
 													</div>
 													{pendingCount > 0 && (
-														<Badge
-															variant="outline"
-															className="text-yellow-600 mt-1"
+														<span
+															className={cn(
+																HH_TAG_WARN,
+																"mt-1",
+															)}
 														>
 															{pendingCount}{" "}
 															待审核
-														</Badge>
+														</span>
 													)}
 												</div>
 											</div>
 										</CardHeader>
 
 										{registrations.length > 0 && (
-											<CardContent>
+											<CardContent className="p-4 pt-0 md:p-5 md:pt-0">
 												<div className="space-y-3">
 													{registrations.map(
 														(registration) => (
@@ -392,10 +419,10 @@ export function VolunteerManagement({
 																key={
 																	registration.id
 																}
-																className="flex items-center justify-between p-3 border rounded-lg"
+																className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-hh-line bg-hh-surface p-3"
 															>
 																<div className="flex items-center gap-3">
-																	<Avatar className="w-10 h-10">
+																	<Avatar className="size-10">
 																		<AvatarImage
 																			src={
 																				registration
@@ -410,7 +437,7 @@ export function VolunteerManagement({
 																		</AvatarFallback>
 																	</Avatar>
 																	<div>
-																		<div className="font-medium">
+																		<div className="text-[15px] font-semibold text-hh-ink">
 																			{
 																				registration
 																					.user
@@ -420,7 +447,7 @@ export function VolunteerManagement({
 																		{registration
 																			.user
 																			.userRoleString && (
-																			<div className="text-sm text-muted-foreground">
+																			<div className="text-[13px] leading-[1.6] text-hh-muted">
 																				{
 																					registration
 																						.user
@@ -428,13 +455,13 @@ export function VolunteerManagement({
 																				}
 																			</div>
 																		)}
-																		<div className="flex items-center gap-2 mt-1">
+																		<div className="mt-1 flex items-center gap-2">
 																			{getStatusBadge(
 																				registration.status,
 																				registration.completed,
 																				registration.cpAwarded,
 																			)}
-																			<span className="text-xs text-muted-foreground">
+																			<span className="text-xs text-hh-muted">
 																				申请时间：
 																				{new Date(
 																					registration.appliedAt,
@@ -442,7 +469,7 @@ export function VolunteerManagement({
 																			</span>
 																		</div>
 																		{registration.note && (
-																			<div className="text-sm text-muted-foreground mt-1">
+																			<div className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 																				申请备注：
 																				{
 																					registration.note
@@ -462,8 +489,9 @@ export function VolunteerManagement({
 																			disabled={
 																				isLoading
 																			}
+																			className="text-hh-muted"
 																		>
-																			<EllipsisVerticalIcon className="w-4 h-4" />
+																			<EllipsisVerticalIcon className="size-4" />
 																		</Button>
 																	</DropdownMenuTrigger>
 																	<DropdownMenuContent align="end">
@@ -477,9 +505,9 @@ export function VolunteerManagement({
 																							true,
 																						)
 																					}
-																					className="text-green-600"
+																					className="text-hh-orange-d"
 																				>
-																					<CheckIcon className="w-4 h-4 mr-2" />
+																					<CheckIcon className="mr-2 size-4" />
 																					通过申请
 																				</DropdownMenuItem>
 																				<DropdownMenuItem
@@ -489,9 +517,9 @@ export function VolunteerManagement({
 																							false,
 																						)
 																					}
-																					className="text-red-600"
+																					className="text-hh-orange-d"
 																				>
-																					<XMarkIcon className="w-4 h-4 mr-2" />
+																					<XMarkIcon className="mr-2 size-4" />
 																					拒绝申请
 																				</DropdownMenuItem>
 																			</>
@@ -507,18 +535,18 @@ export function VolunteerManagement({
 																				}
 																				className={
 																					registration.completed
-																						? "text-orange-600"
-																						: "text-green-600"
+																						? "text-hh-orange-d"
+																						: "text-hh-orange-d"
 																				}
 																			>
 																				{registration.completed ? (
 																					<>
-																						<ClockIcon className="w-4 h-4 mr-2" />
+																						<ClockIcon className="mr-2 size-4" />
 																						取消完成
 																					</>
 																				) : (
 																					<>
-																						<StarIcon className="w-4 h-4 mr-2" />
+																						<StarIcon className="mr-2 size-4" />
 																						标记完成
 																					</>
 																				)}
@@ -545,10 +573,12 @@ export function VolunteerManagement({
 				open={isApprovalDialogOpen}
 				onOpenChange={setIsApprovalDialogOpen}
 			>
-				<DialogContent>
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 					<DialogHeader>
-						<DialogTitle>拒绝志愿者申请</DialogTitle>
-						<DialogDescription>
+						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+							拒绝志愿者申请
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							您确定要拒绝 {selectedRegistration?.user.name}{" "}
 							的志愿者申请吗？
 						</DialogDescription>
@@ -563,13 +593,13 @@ export function VolunteerManagement({
 								onChange={(e) =>
 									setApprovalNote(e.target.value)
 								}
-								className="mt-1"
 							/>
 						</div>
 					</div>
 					<DialogFooter>
 						<Button
 							variant="outline"
+							className={cn(HH_BTN_GHOST)}
 							onClick={() => setIsApprovalDialogOpen(false)}
 							disabled={isLoading}
 						>
@@ -577,6 +607,7 @@ export function VolunteerManagement({
 						</Button>
 						<Button
 							variant="destructive"
+							className={cn(HH_BTN, HH_BTN_DANGER)}
 							onClick={() =>
 								selectedRegistration &&
 								submitApproval(
