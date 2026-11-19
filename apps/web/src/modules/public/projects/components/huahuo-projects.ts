@@ -128,7 +128,7 @@ export const HH_FILTER_PILL =
 
 /** 值表 §10.4 pill 选中：ink 底白字 */
 export const HH_FILTER_PILL_SELECTED =
-	"bg-hh-selected text-hh-white hover:bg-hh-ink-2";
+	"bg-hh-selected text-hh-white hover:bg-hh-ink";
 
 /** 值表 §10.4 pill 未选中：surface 底 + --shadow、hover 底 fill */
 export const HH_FILTER_PILL_DEFAULT =
