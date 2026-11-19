@@ -296,7 +296,7 @@ export function EventActionSidebar({
 
 			{isEventAdmin ? (
 				<div className={`p-4 ${HH_CARD}`}>
-					<h4 className="mb-2.5 text-[11px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
+					<h4 className="mb-2.5 text-[12px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
 						Management
 					</h4>
 					<div className="grid grid-cols-2 gap-2">

@@ -370,7 +370,7 @@ export function EventDetailsClient({
 							<div className={`${SOFT_CARD_CLASS} p-4`}>
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 									<div className="min-w-0">
-										<p className="text-[11px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
+										<p className="text-[12px] font-bold tracking-[0.14em] text-hh-orange-d uppercase">
 											系列活动
 										</p>
 										<Link
@@ -413,7 +413,7 @@ export function EventDetailsClient({
 									{event.organization?.name ||
 										event.organizer?.name}
 								</div>
-								<div className="text-[11px] font-semibold tracking-[0.08em] text-hh-muted uppercase">
+								<div className="text-[12px] font-semibold tracking-[0.08em] text-hh-muted uppercase">
 									{t("events.organizer")}
 								</div>
 							</div>
