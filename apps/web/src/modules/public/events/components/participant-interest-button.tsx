@@ -92,7 +92,7 @@ export function ParticipantInterestButton({
 			className="flex items-center gap-1"
 		>
 			{isInterested ? (
-				<HeartSolidIcon className="w-4 h-4 text-red-500" />
+				<HeartSolidIcon className="w-4 h-4 text-hh-orange-d" />
 			) : (
 				<HeartIcon className="w-4 h-4" />
 			)}

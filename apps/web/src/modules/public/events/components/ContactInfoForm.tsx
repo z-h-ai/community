@@ -47,7 +47,7 @@ export function ContactInfoForm({
 						<Label className="text-xs text-muted-foreground">
 							手机号
 							{isPhoneRequired && (
-								<span className="text-red-500"> *</span>
+								<span className="text-hh-orange-d"> *</span>
 							)}
 						</Label>
 						<PhoneInput
@@ -68,7 +68,7 @@ export function ContactInfoForm({
 						<Label className="text-xs text-muted-foreground">
 							邮箱
 							{isEmailRequired && (
-								<span className="text-red-500"> *</span>
+								<span className="text-hh-orange-d"> *</span>
 							)}
 						</Label>
 						<Input
@@ -79,7 +79,9 @@ export function ContactInfoForm({
 							className="w-full"
 						/>
 						{emailError && (
-							<p className="text-xs text-red-500">{emailError}</p>
+							<p className="text-xs text-hh-orange-d">
+								{emailError}
+							</p>
 						)}
 					</div>
 				)}

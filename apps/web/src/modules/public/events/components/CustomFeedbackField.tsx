@@ -76,9 +76,9 @@ export function CustomFeedbackField({
 									className="p-0.5 hover:scale-110 transition-transform"
 								>
 									{isFilled ? (
-										<StarIcon className="w-6 h-6 text-yellow-400" />
+										<StarIcon className="w-6 h-6 text-hh-orange" />
 									) : (
-										<StarOutlineIcon className="w-6 h-6 text-gray-300" />
+										<StarOutlineIcon className="w-6 h-6 text-hh-muted" />
 									)}
 								</button>
 							);
@@ -186,11 +186,11 @@ export function CustomFeedbackField({
 			<Label className="text-sm font-medium">
 				{question.label}
 				{question.required && (
-					<span className="text-red-500 ml-1">*</span>
+					<span className="text-hh-orange-d ml-1">*</span>
 				)}
 			</Label>
 			{renderField()}
-			{error && <p className="text-xs text-red-500">{error}</p>}
+			{error && <p className="text-xs text-hh-orange-d">{error}</p>}
 		</div>
 	);
 }

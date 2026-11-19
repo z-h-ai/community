@@ -111,7 +111,7 @@ export function ParticipantInterests({
 				users.map((interest) => (
 					<div
 						key={interest.user.id}
-						className="flex items-center gap-3 p-3 rounded-lg border hover:bg-gray-50 transition-colors"
+						className="flex items-center gap-3 p-3 rounded-lg border hover:bg-hh-fill transition-colors"
 					>
 						<div
 							className="cursor-pointer flex-shrink-0"
@@ -125,12 +125,12 @@ export function ParticipantInterests({
 							<UserAvatar
 								name={interest.user.name}
 								avatarUrl={interest.user.image}
-								className="w-10 h-10 ring-2 ring-transparent hover:ring-blue-200 transition-all"
+								className="w-10 h-10 ring-2 ring-transparent hover:ring-hh-orange-d transition-all"
 							/>
 						</div>
 						<div className="flex-1 min-w-0">
 							<h4
-								className="font-medium text-sm truncate cursor-pointer hover:text-blue-600"
+								className="font-medium text-sm truncate cursor-pointer hover:text-hh-orange-d"
 								onClick={() => {
 									window.open(
 										`/u/${interest.user.username || interest.user.id}`,
@@ -194,12 +194,12 @@ export function ParticipantInterests({
 							size="sm"
 							className="flex items-center gap-2"
 						>
-							<HeartSolidIcon className="w-4 h-4 text-red-500" />
+							<HeartSolidIcon className="w-4 h-4 text-hh-orange-d" />
 							<span>
 								{t("events.participantsSection.myInterests")}
 							</span>
 							{interestedInUsers.length > 0 && (
-								<span className="bg-red-100 text-red-700 text-xs px-1.5 py-0.5 rounded-full">
+								<span className="bg-hh-orange-soft text-hh-orange-d text-xs px-1.5 py-0.5 rounded-full">
 									{interestedInUsers.length}
 								</span>
 							)}
@@ -208,7 +208,7 @@ export function ParticipantInterests({
 					<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
 						<DialogHeader>
 							<DialogTitle className="flex items-center gap-2">
-								<HeartSolidIcon className="w-5 h-5 text-red-500" />
+								<HeartSolidIcon className="w-5 h-5 text-hh-orange-d" />
 								{t("events.participantsSection.myInterests")} (
 								{interestedInUsers.length})
 							</DialogTitle>
@@ -230,12 +230,12 @@ export function ParticipantInterests({
 							size="sm"
 							className="flex items-center gap-2"
 						>
-							<HeartIcon className="w-4 h-4 text-blue-500" />
+							<HeartIcon className="w-4 h-4 text-hh-orange-d" />
 							<span>
 								{t("events.participantsSection.interestedInMe")}
 							</span>
 							{interestedByUsers.length > 0 && (
-								<span className="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded-full">
+								<span className="bg-hh-orange-soft text-hh-orange-d text-xs px-1.5 py-0.5 rounded-full">
 									{interestedByUsers.length}
 								</span>
 							)}
@@ -244,7 +244,7 @@ export function ParticipantInterests({
 					<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
 						<DialogHeader>
 							<DialogTitle className="flex items-center gap-2">
-								<HeartIcon className="w-5 h-5 text-blue-500" />
+								<HeartIcon className="w-5 h-5 text-hh-orange-d" />
 								{t("events.participantsSection.interestedInMe")}{" "}
 								({interestedByUsers.length})
 							</DialogTitle>

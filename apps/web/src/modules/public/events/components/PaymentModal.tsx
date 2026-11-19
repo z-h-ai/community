@@ -535,9 +535,9 @@ export function PaymentModal({
 								<>
 									{resolvedChannel ===
 									WECHAT_PAYMENT_CHANNELS.WECHAT_NATIVE ? (
-										<QrCodeIcon className="w-5 h-5 text-blue-500" />
+										<QrCodeIcon className="w-5 h-5 text-hh-orange-d" />
 									) : (
-										<Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
+										<Loader2 className="w-5 h-5 text-hh-orange-d animate-spin" />
 									)}
 									<span className="text-muted-foreground">
 										{resolvedChannel ===
@@ -552,32 +552,32 @@ export function PaymentModal({
 							)}
 							{paymentPhase === "polling" && (
 								<>
-									<Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
-									<span className="text-blue-600">
+									<Loader2 className="w-5 h-5 text-hh-orange-d animate-spin" />
+									<span className="text-hh-orange-d">
 										{t("polling")}
 									</span>
 								</>
 							)}
 							{paymentPhase === "success" && (
 								<>
-									<CheckCircleIcon className="w-5 h-5 text-green-500" />
-									<span className="text-green-600 font-medium">
+									<CheckCircleIcon className="w-5 h-5 text-hh-orange-d" />
+									<span className="text-hh-orange-d font-medium">
 										{t("paidSuccess")}
 									</span>
 								</>
 							)}
 							{paymentPhase === "failed" && (
 								<>
-									<XCircleIcon className="w-5 h-5 text-red-500" />
-									<span className="text-red-600">
+									<XCircleIcon className="w-5 h-5 text-hh-orange-d" />
+									<span className="text-hh-orange-d">
 										{t("orderCancelled")}
 									</span>
 								</>
 							)}
 							{paymentPhase === "expired" && (
 								<>
-									<ExclamationTriangleIcon className="w-5 h-5 text-red-500" />
-									<span className="text-red-600">
+									<ExclamationTriangleIcon className="w-5 h-5 text-hh-orange-d" />
+									<span className="text-hh-orange-d">
 										{t("orderExpired")}
 									</span>
 								</>
@@ -612,7 +612,7 @@ export function PaymentModal({
 						<div
 							className={cn(
 								"flex items-center justify-between text-sm",
-								remainingSeconds < 300 && "text-red-600",
+								remainingSeconds < 300 && "text-hh-orange-d",
 							)}
 						>
 							<span>{t("remainingTime")}</span>
@@ -625,7 +625,7 @@ export function PaymentModal({
 					{status === "PENDING" &&
 						remainingSeconds < 300 &&
 						remainingSeconds > 0 && (
-							<div className="text-xs text-red-500">
+							<div className="text-xs text-hh-orange-d">
 								{t("expiringWarning")}
 							</div>
 						)}
@@ -648,7 +648,7 @@ export function PaymentModal({
 					)}
 
 					{pollingError && status === "PENDING" && (
-						<div className="text-xs text-amber-600">
+						<div className="text-xs text-hh-warn-text">
 							{pollingError}
 						</div>
 					)}

@@ -66,11 +66,11 @@ export function RegistrationSuccessModal({
 	const renderHeader = (withDialogSemantics: boolean) => (
 		<div className="flex items-center gap-2 sm:gap-3 mb-2">
 			{isPendingState ? (
-				<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-yellow-500 flex items-center justify-center flex-shrink-0">
+				<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-hh-orange flex items-center justify-center flex-shrink-0">
 					<span className="text-white text-sm font-bold">⏳</span>
 				</div>
 			) : (
-				<CheckCircleIcon className="h-7 w-7 sm:h-8 sm:w-8 text-green-600 flex-shrink-0" />
+				<CheckCircleIcon className="h-7 w-7 sm:h-8 sm:w-8 text-hh-orange-d flex-shrink-0" />
 			)}
 			<div className="flex-1 min-w-0">
 				{withDialogSemantics ? (
@@ -78,8 +78,8 @@ export function RegistrationSuccessModal({
 						<DialogTitle
 							className={`text-base sm:text-lg font-semibold ${
 								isPendingState
-									? "text-yellow-800"
-									: "text-green-800"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{titleText}
@@ -87,8 +87,8 @@ export function RegistrationSuccessModal({
 						<DialogDescription
 							className={`text-xs sm:text-sm ${
 								isPendingState
-									? "text-yellow-600"
-									: "text-green-600"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{descriptionText}
@@ -99,8 +99,8 @@ export function RegistrationSuccessModal({
 						<p
 							className={`text-base sm:text-lg font-semibold ${
 								isPendingState
-									? "text-yellow-800"
-									: "text-green-800"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{titleText}
@@ -108,8 +108,8 @@ export function RegistrationSuccessModal({
 						<p
 							className={`text-xs sm:text-sm ${
 								isPendingState
-									? "text-yellow-600"
-									: "text-green-600"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{descriptionText}
@@ -123,19 +123,19 @@ export function RegistrationSuccessModal({
 	const importantInfoCard = (
 		<div
 			className={`border rounded-lg overflow-hidden ${
-				isPendingState ? "border-yellow-200" : "border-gray-200"
+				isPendingState ? "border-hh-warn-text" : "border-hh-line"
 			}`}
 		>
 			<div
 				className={`px-3 sm:px-4 py-2 sm:py-3 border-b ${
 					isPendingState
-						? "bg-yellow-100 border-yellow-200"
-						: "bg-gray-100 border-gray-200"
+						? "bg-hh-warn-bg border-hh-warn-text"
+						: "bg-hh-fill border-hh-line"
 				}`}
 			>
 				<h4
 					className={`text-sm sm:text-base font-semibold flex items-center gap-2 ${
-						isPendingState ? "text-yellow-900" : "text-gray-900"
+						isPendingState ? "text-hh-warn-text" : "text-hh-ink"
 					}`}
 				>
 					<span className="text-base sm:text-lg">
@@ -148,16 +148,16 @@ export function RegistrationSuccessModal({
 			</div>
 			<div
 				className={`p-3 sm:p-4 space-y-3 sm:space-y-4 ${
-					isPendingState ? "bg-yellow-50" : "bg-gray-50"
+					isPendingState ? "bg-hh-warn-bg" : "bg-hh-fill"
 				}`}
 			>
 				{/* 文字信息 */}
 				{displayInfo?.trim() ? (
-					<div className="text-xs sm:text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+					<div className="text-xs sm:text-sm text-hh-ink leading-relaxed whitespace-pre-wrap">
 						{displayInfo}
 					</div>
 				) : (
-					<div className="text-xs sm:text-sm text-gray-700 space-y-2">
+					<div className="text-xs sm:text-sm text-hh-muted space-y-2">
 						{isPendingState ? (
 							<>
 								<p>⏳ 您的报名申请正在审核中</p>
@@ -225,7 +225,7 @@ export function RegistrationSuccessModal({
 						onShowQR();
 					}}
 					variant="outline"
-					className="px-6 sm:px-8 py-2 font-medium w-full sm:w-auto border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+					className="px-6 sm:px-8 py-2 font-medium w-full sm:w-auto border-hh-line text-hh-muted hover:bg-hh-fill hover:text-hh-ink"
 					size="lg"
 				>
 					查看电子票
@@ -235,8 +235,8 @@ export function RegistrationSuccessModal({
 				onClick={onClose}
 				className={`px-6 sm:px-8 py-2 text-white font-medium w-full sm:w-auto ${
 					isPendingState
-						? "bg-yellow-600 hover:bg-yellow-700"
-						: "bg-black hover:bg-gray-800"
+						? "bg-hh-orange hover:bg-hh-orange"
+						: "bg-hh-ink hover:bg-hh-ink-2"
 				}`}
 				size="lg"
 			>
