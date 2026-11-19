@@ -1,5 +1,6 @@
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { getSession } from "@/modules/shared/auth/lib/server";
 import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { createDemoReader } from "@/server/demo";
 import { db } from "@community/lib-server/database/prisma";
@@ -41,9 +42,10 @@ export interface HomeEventItem {
 	isEnded: boolean;
 	/**
 	 * GAP-07 报名面：已通过报名数 / 名额上限 / 当前用户报名态。
-	 * demo 从详情投影取数（approvedRegistrationCount/registration）；名额上限
-	 * demo 场景未配置（Event.maxAttendees 可空），为 null 时 UI 不渲染进度条与
-	 * 「还剩 M 个名额」；真实路径首页列表不含这些字段，为 null 不造假数据。
+	 * demo 从详情投影取数（approvedRegistrationCount/registration）；real 路径
+	 * 由 DB 聚合接线（返工）：registeredCount = EventRegistration(APPROVED) 计数、
+	 * capacity = Event.maxAttendees（可空，null 时不渲染进度条与剩余名额）、
+	 * myRegistration = 当前会话用户在该场的报名态（未登录为 null）。
 	 */
 	registeredCount: number | null;
 	capacity: number | null;
@@ -405,6 +407,76 @@ async function loadFromReal(
 			loadRealWall(),
 		]);
 
+	// GAP-07/08 数据接线返工（QV FAIL#1/#2）：真实报名面 + 成员头像，全部
+	// 只读 DB 聚合，不建第二数据源、不改 API/权限。列表页只挂近期+往期共
+	// RECENT_EVENT_LIMIT+PAST_EVENT_LIMIT 场的报名聚合。
+	const listedIds = [...upcoming.events, ...completed.events].map(
+		(event) => event.id,
+	);
+	const session = await getSession();
+	const currentUserId = session?.user?.id ?? null;
+
+	const [registrationCounts, capacities, myRegistrations, memberRows] =
+		await Promise.all([
+			// 已通过报名数：EventRegistration(APPROVED) 按场聚合
+			db.eventRegistration.groupBy({
+				by: ["eventId"],
+				where: {
+					eventId: { in: listedIds },
+					status: "APPROVED",
+				},
+				_count: { _all: true },
+			}),
+			// 名额上限：Event.maxAttendees（可空 → capacity null）
+			db.event.findMany({
+				where: { id: { in: listedIds } },
+				select: { id: true, maxAttendees: true },
+			}),
+			// 当前会话用户在列表场次的有效报名态（未登录跳过查询）
+			currentUserId
+				? db.eventRegistration.findMany({
+						where: {
+							userId: currentUserId,
+							eventId: { in: listedIds },
+							status: {
+								in: ["APPROVED", "PENDING", "WAITLISTED"],
+							},
+						},
+						select: { eventId: true, status: true },
+					})
+				: Promise.resolve(
+						[] as Array<{
+							eventId: string;
+							status: "APPROVED" | "PENDING" | "WAITLISTED";
+						}>,
+					),
+			// 帧4 faces2 成员头像：新注册用户前 12（User.name/image 公开档案字段）
+			db.user.findMany({
+				select: { name: true, image: true },
+				orderBy: { createdAt: "desc" },
+				take: 12,
+			}),
+		]);
+
+	const countByEvent = new Map(
+		registrationCounts.map((row) => [row.eventId, row._count._all]),
+	);
+	const capacityByEvent = new Map(
+		capacities.map((row) => [row.id, row.maxAttendees]),
+	);
+	// where 已限定三种有效态，但 Prisma 返回类型仍是全枚举——此处显式收窄
+	const myRegistrationByEvent = new Map<
+		string,
+		"APPROVED" | "PENDING" | "WAITLISTED"
+	>(
+		myRegistrations.map(
+			(row): [string, "APPROVED" | "PENDING" | "WAITLISTED"] => [
+				row.eventId,
+				row.status as "APPROVED" | "PENDING" | "WAITLISTED",
+			],
+		),
+	);
+
 	const toEventItem = (row: {
 		id: string;
 		shortId: string | null;
@@ -431,9 +503,9 @@ async function loadFromReal(
 		hostName: row.organization?.name ?? row.organizer?.name ?? null,
 		typeLabel: typeLabel(row.type),
 		isEnded: row.status === "COMPLETED",
-		registeredCount: null,
-		capacity: null,
-		myRegistration: null,
+		registeredCount: countByEvent.get(row.id) ?? 0,
+		capacity: capacityByEvent.get(row.id) ?? null,
+		myRegistration: myRegistrationByEvent.get(row.id) ?? null,
 	});
 
 	const recentEvents = upcoming.events
@@ -481,7 +553,11 @@ async function loadFromReal(
 					coverImage: featured.coverImage,
 				}
 			: null,
-		members: [],
+		// 帧4 faces2（GAP-08 返工）：真实成员头像（新注册前 12），无成员则该帧不 build
+		members: memberRows.map((row) => ({
+			name: row.name,
+			image: row.image ?? null,
+		})),
 		organizations: [],
 	};
 }
