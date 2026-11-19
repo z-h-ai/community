@@ -2,12 +2,14 @@
 
 import { cn } from "@community/lib-shared/utils";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { Building, Clock, Coins, Search, Star } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
 	HH_CARD_DASHED,
 	HH_CARD_FLUSH,
 	HH_CARD_INTERACTIVE,
@@ -19,8 +21,6 @@ import {
 	HH_SEC_TITLE,
 	HH_SKELETON_BAR,
 	HH_SKELETON_CARD,
-	HH_BTN_PRIMARY,
-	HH_BTN_SM,
 	HH_TAG_INK,
 	HH_TAG_MUTED,
 	HH_TASK_PRIORITY_TAG,
@@ -327,8 +327,8 @@ export function TaskHall() {
 
 	return (
 		<div className="space-y-4">
-			{/* Status / category filter pills（值表 §10.4 `.pills`：筛选 pill 直排在版心，选中 ink 底白字 C-05；原 glass-panel 白玻璃容器退出） */}
-			<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+			{/* Status / category filter pills（值表 §10.4 `.pills`：筛选 pill 直排在版心 flex-wrap 换行（GAP-15），选中 ink 底白字 C-05；原 glass-panel 白玻璃容器退出） */}
+			<div className="flex flex-wrap items-center gap-2">
 				{statusOptions.map((option) => (
 					<button
 						key={option.value}
