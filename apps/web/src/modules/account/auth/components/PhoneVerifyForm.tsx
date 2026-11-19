@@ -273,7 +273,8 @@ export function PhoneVerifyForm() {
 			</div>
 
 			<div className="mb-7 text-center">
-				<h1 className="mb-2 text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
+				{/* 值表 §2.2 .h1：30px/800/1.2/-.01em（AC-03） */}
+				<h1 className="mb-2 font-brand text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink">
 					{t("auth.login.enterVerificationCode")}
 				</h1>
 				<p className="text-[13px] text-hh-muted">
