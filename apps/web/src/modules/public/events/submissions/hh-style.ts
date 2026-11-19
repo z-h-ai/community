@@ -29,13 +29,18 @@ export const HH_BTN_ICON_SM =
 export const HH_PILL =
 	"!h-8 !rounded-full !border-transparent !bg-hh-surface !px-3.5 !text-[13px] !font-semibold !text-hh-muted !shadow-hh hover:!bg-hh-fill hover:!text-hh-ink data-[state=on]:!bg-hh-selected data-[state=on]:!text-hh-white data-[state=active]:!bg-hh-selected data-[state=active]:!text-hh-white";
 
-/** 投票按钮（§10.5 .vote）：32px，fill 底，hover orange-soft，已投 = orange 底白字 */
+/** 投票按钮（§10.5 .vote）：32px gap 4px、13px/800 en 字、fill 底，hover orange-soft/orange-d，已投 = orange 底白字 */
 export const HH_VOTE =
-	"!h-8 !rounded-full !border-transparent !bg-hh-fill !px-3.5 !text-[13px] !font-extrabold !text-hh-ink !shadow-none hover:!bg-hh-orange-soft hover:!text-hh-orange-d";
+	"!h-8 !rounded-full !border-transparent !bg-hh-fill !px-3.5 !text-[13px] !font-brand !font-extrabold !text-hh-ink !shadow-none hover:!bg-hh-orange-soft hover:!text-hh-orange-d";
 export const HH_VOTE_ON =
-	"!h-8 !rounded-full !border-transparent !bg-hh-primary !px-3.5 !text-[13px] !font-extrabold !text-hh-white !shadow-hh-primary hover:!bg-hh-orange-d hover:!text-hh-white";
+	"!h-8 !rounded-full !border-transparent !bg-hh-primary !px-3.5 !text-[13px] !font-brand !font-extrabold !text-hh-white !shadow-hh-primary hover:!bg-hh-orange-d hover:!text-hh-white";
 export const HH_VOTE_MUTED =
-	"!h-8 !rounded-full !border-transparent !bg-hh-fill !px-3.5 !text-[13px] !font-extrabold !text-hh-muted !shadow-none";
+	"!h-8 !rounded-full !border-transparent !bg-hh-fill !px-3.5 !text-[13px] !font-brand !font-extrabold !text-hh-muted !shadow-none";
+/** 大投票按钮（§10.5 .vote.big）：48px、padding 0 24px、16px 字（详情投票卡用） */
+export const HH_VOTE_BIG =
+	"!h-12 !rounded-full !border-transparent !bg-hh-fill !px-6 !text-base !font-brand !font-extrabold !text-hh-ink !shadow-none hover:!bg-hh-orange-soft hover:!text-hh-orange-d";
+export const HH_VOTE_ON_BIG =
+	"!h-12 !rounded-full !border-transparent !bg-hh-primary !px-6 !text-base !font-brand !font-extrabold !text-hh-white !shadow-hh-primary hover:!bg-hh-orange-d hover:!text-hh-white";
 
 /** 标签（§10.2 .tag） */
 export const HH_TAG =
