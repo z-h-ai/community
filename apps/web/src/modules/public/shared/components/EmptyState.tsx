@@ -14,17 +14,23 @@ export function EmptyState({
 	action,
 }: EmptyStateProps) {
 	return (
-		<div className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center">
+		/*
+		 * T-SHARED-01 SH-04（PUBLIC GAP-13，值表 §10.2 .card.dashed 空态标准容器，
+		 * me.html 虚线卡形态）：rounded-[24px] + 1px dashed border-hh-line +
+		 * bg-hh-surface + padding 40px 24px；图标 fill 底 muted 字；标题 ink 700
+		 * 16px；说明 muted 14px。props 接口零改动（向后兼容）。
+		 */
+		<div className="rounded-[24px] border border-dashed border-hh-line bg-hh-surface px-6 py-10 text-center shadow-none">
 			{icon ? (
-				<div className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-muted text-muted-foreground">
+				<div className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-hh-fill text-hh-muted">
 					{icon}
 				</div>
 			) : null}
-			<h3 className="font-brand text-lg font-bold tracking-tight text-foreground">
+			<h3 className="font-brand text-base font-bold tracking-tight text-hh-ink">
 				{title}
 			</h3>
 			{description ? (
-				<p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
+				<p className="mx-auto mt-2 max-w-xl text-sm text-hh-muted">
 					{description}
 				</p>
 			) : null}
