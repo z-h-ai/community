@@ -203,6 +203,94 @@ function Avatar({
 	);
 }
 
+/**
+ * 花火 spark 水印（reference assets/spark-light.svg 的内联 12 芒简化版）：
+ * 放射芒用同一 userSpaceOnUse 径向渐变（中心透明 → 芒尖实色）表达「根部渐隐」，
+ * 中心保留墨色四角星。纯确定性几何（无随机、无时钟），SSR 稳定。
+ */
+function SparkMark({ className }: { className?: string }) {
+	const rays = Array.from({ length: 12 }, (_, k) => {
+		const angle = (k * Math.PI) / 6;
+		const dx = Math.cos(angle);
+		const dy = Math.sin(angle);
+		const px = -dy;
+		const py = dx;
+		const point = (radius: number, halfWidth: number, side: number) =>
+			`${(256 + dx * radius + px * halfWidth * side).toFixed(1)},${(256 + dy * radius + py * halfWidth * side).toFixed(1)}`;
+		return `M${point(84, 6.5, 1)} L${point(205, 9.5, 1)} L${point(205, 9.5, -1)} L${point(84, 6.5, -1)} Z`;
+	});
+	const dots = Array.from({ length: 8 }, (_, k) => {
+		const angle = ((k * 45 + 22) * Math.PI) / 180;
+		const color = ["#C46246", "#E18D69", "#EDAF86"][k % 3];
+		return { angle, color };
+	});
+
+	return (
+		<svg
+			viewBox="0 0 512 512"
+			aria-hidden="true"
+			focusable="false"
+			className={className}
+		>
+			<defs>
+				<radialGradient
+					cx="256"
+					cy="256"
+					r="215"
+					gradientUnits="userSpaceOnUse"
+					id="hh-spark-deep"
+				>
+					<stop offset="0" stopColor="#B45238" stopOpacity="0" />
+					<stop
+						offset="0.55"
+						stopColor="#B45238"
+						stopOpacity="0.55"
+					/>
+					<stop offset="1" stopColor="#B45238" />
+				</radialGradient>
+				<radialGradient
+					cx="256"
+					cy="256"
+					r="215"
+					gradientUnits="userSpaceOnUse"
+					id="hh-spark-light"
+				>
+					<stop offset="0" stopColor="#DF8664" stopOpacity="0" />
+					<stop
+						offset="0.55"
+						stopColor="#DF8664"
+						stopOpacity="0.55"
+					/>
+					<stop offset="1" stopColor="#DF8664" />
+				</radialGradient>
+			</defs>
+			{rays.map((d, k) => (
+				<path
+					key={d.slice(0, 24)}
+					d={d}
+					fill={
+						k % 2 ? "url(#hh-spark-light)" : "url(#hh-spark-deep)"
+					}
+				/>
+			))}
+			{dots.map(({ angle, color }, k) => (
+				<circle
+					key={`${color}-${k}`}
+					cx={(256 + Math.cos(angle) * 242).toFixed(1)}
+					cy={(256 + Math.sin(angle) * 242).toFixed(1)}
+					r={k % 3 === 0 ? 7 : 5}
+					fill={color}
+					opacity="0.7"
+				/>
+			))}
+			<path
+				d="M256,216 Q262,250 296,256 Q262,262 256,296 Q250,262 216,256 Q250,250 256,216Z"
+				fill="var(--hh-ink)"
+			/>
+		</svg>
+	);
+}
+
 interface SlideSpec {
 	key: string;
 	/** 帧底（值表 §10.8 s-paper/s-ink/s-orange/s-white） */
@@ -210,7 +298,17 @@ interface SlideSpec {
 	mutedClass: string;
 	kickerClass: string;
 	content: React.ReactNode;
+	/** 帧级装饰（spark 水印等，绝对定位于 section 内、不占栅格） */
+	watermark?: React.ReactNode;
 }
+
+/** 指示器随帧 tone 切色（reference index.html:119 `['var(--ink)','#fff','#fff','var(--ink)']`） */
+const CNAV_COLOR: Record<SlideSpec["tone"], string> = {
+	paper: "var(--hh-ink)",
+	ink: "#ffffff",
+	orange: "#ffffff",
+	white: "var(--hh-ink)",
+};
 
 export function HeroCarousel({
 	recentEvents,
@@ -297,15 +395,26 @@ export function HeroCarousel({
 		tone: "paper",
 		mutedClass: "text-hh-muted",
 		kickerClass: "text-hh-orange",
+		// spark 水印（值表 §10.8 `.slide .spark-bg`：桌面 420px / right -80 / bottom -150 / .9；
+		// s-paper 移动 180px / right -50 / bottom -60 / .5 —— reference style.css:306,395）
+		watermark: (
+			<SparkMark className="pointer-events-none absolute right-[-80px] bottom-[-150px] w-[420px] opacity-90 max-lg:right-[-50px] max-lg:bottom-[-60px] max-lg:w-[180px] max-lg:opacity-50" />
+		),
 		content: (
-			<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+			<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 				<div>
 					<Kicker className="text-hh-orange">
 						{t("v2.communityTag")}
 					</Kicker>
-					<h1 className="mt-2 text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-ink lg:text-[clamp(40px,5.4vw,68px)]">
-						{t("v2.titlePart1")}
-						{t("v2.titlePart2")}
+					{/* 双层 hero-title（值表 §2.2 index.html:84-85）：首行 EN 档
+						clamp(40px,5.4vw,68px)、次行 CN 档 clamp(24px,3vw,36px) */}
+					<h1 className="mt-2 text-hh-ink">
+						<span className="block text-[clamp(40px,5.4vw,68px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
+							{t("v2.titlePart1")}
+						</span>
+						<span className="mt-1 block text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
+							{t("v2.titlePart2")}
+						</span>
 					</h1>
 					<p
 						className={cn(
@@ -342,7 +451,7 @@ export function HeroCarousel({
 			mutedClass: "text-hh-on-ink-muted",
 			kickerClass: "text-hh-white/80",
 			content: (
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+				<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 					<div>
 						<div className="mb-3.5 flex flex-wrap gap-1.5">
 							<span className="inline-flex h-6 items-center rounded-full bg-hh-primary px-2.5 text-xs font-semibold text-hh-white">
@@ -372,12 +481,47 @@ export function HeroCarousel({
 								? ` · ${primaryEvent.hostName}`
 								: ""}
 						</p>
+						{/* 值表 §10.6 s-ink 报名面（GAP-07）：深底进度条（槽
+							--hh-on-ink-progress、填充橙）+「已有 N 人报名 · 还剩 M 个名额」；
+							名额未配置（capacity null）时只出报名数行，不造数据 */}
+						{primaryEvent.registeredCount !== null && (
+							<div className="mb-4 max-w-[380px]">
+								<div className="h-1.5 overflow-hidden rounded-full bg-[var(--hh-on-ink-progress)]">
+									<i
+										className="block h-full rounded-full bg-hh-primary transition-[width] duration-[600ms] ease-hh"
+										style={{
+											width:
+												primaryEvent.capacity &&
+												primaryEvent.capacity > 0
+													? `${Math.min(100, Math.round((primaryEvent.registeredCount / primaryEvent.capacity) * 100))}%`
+													: "0%",
+										}}
+									/>
+								</div>
+								<p className="mt-2 text-[13px] text-hh-on-ink-muted">
+									已有 {primaryEvent.registeredCount} 人报名
+									{primaryEvent.capacity &&
+									primaryEvent.capacity >
+										primaryEvent.registeredCount
+										? ` · 还剩 ${primaryEvent.capacity - primaryEvent.registeredCount} 个名额`
+										: ""}
+								</p>
+							</div>
+						)}
 						<SlideActions
 							actions={[
 								{
-									label: copy.recentCta,
+									label:
+										primaryEvent.myRegistration ===
+										"APPROVED"
+											? "✓ 已确认"
+											: copy.recentCta,
 									href: primaryEvent.href,
-									variant: "primary",
+									variant:
+										primaryEvent.myRegistration ===
+										"APPROVED"
+											? "light"
+											: "primary",
 								},
 								{
 									label: copy.allEventsCta,
@@ -409,7 +553,7 @@ export function HeroCarousel({
 			mutedClass: "text-hh-on-orange-muted",
 			kickerClass: "text-hh-white/80",
 			content: (
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+				<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 					<div>
 						<Kicker className="text-hh-white/80">
 							{copy.kickerWall}
@@ -455,7 +599,7 @@ export function HeroCarousel({
 								<CoverTile
 									src={item.coverImage}
 									alt={item.title}
-									label=""
+									label={wall.eventLabel ?? ""}
 									sub={item.title}
 									tintIndex={itemIndex}
 									className="aspect-[3/4] w-full shadow-[var(--hh-shadow-poster-mini)]"
@@ -476,7 +620,7 @@ export function HeroCarousel({
 			mutedClass: "text-hh-muted",
 			kickerClass: "text-hh-orange",
 			content: (
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+				<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 					<div>
 						<Kicker className="text-hh-orange">
 							{copy.kickerMembers}
@@ -512,14 +656,15 @@ export function HeroCarousel({
 							]}
 						/>
 					</div>
-					<div className="order-first grid max-w-[200px] grid-cols-4 gap-2 lg:order-none">
-						{members.slice(0, 8).map((member, memberIndex) => (
+					{/* 值表 §7 faces2：桌面 repeat(4,54px) gap10、移动 repeat(6,1fr) 44px 且换到上文（GAP-08） */}
+					<div className="order-first grid grid-cols-6 gap-2.5 lg:order-none lg:grid-cols-[repeat(4,54px)]">
+						{members.slice(0, 12).map((member, memberIndex) => (
 							<Avatar
 								key={`${member.name}-${memberIndex}`}
 								name={member.name}
 								image={member.image}
 								className={cn(
-									"size-11 text-[15px] font-bold",
+									"size-11 text-base font-bold lg:size-[54px] lg:text-xl",
 									memberIndex % 3 === 0 &&
 										"bg-hh-ink text-hh-white",
 									memberIndex % 3 === 1 &&
@@ -541,6 +686,9 @@ export function HeroCarousel({
 		orange: "bg-hh-primary",
 		white: "bg-hh-surface",
 	} as const;
+
+	/** 指示器当前帧颜色（槽固定 --hh-track-cnav，填充 currentColor） */
+	const cnavColor = CNAV_COLOR[slides[index]?.tone ?? "paper"];
 
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 		if (event.key === "ArrowLeft") {
@@ -581,39 +729,62 @@ export function HeroCarousel({
 							toneClass[slide.tone],
 						)}
 					>
+						{slide.watermark}
 						{slide.content}
 					</section>
 				))}
 			</div>
 
-			{/* 指示器（.dot2 22×4px） */}
-			<div className="absolute bottom-[26px] left-[22px] flex items-center gap-1.5 lg:bottom-6 lg:left-12">
-				{slides.map((slide, slideIndex) => (
-					<button
-						key={slide.key}
-						type="button"
-						aria-label={slideLabel(copy.slideLabels.goTo, {
-							n: slideIndex + 1,
-						})}
-						aria-current={slideIndex === index}
-						onClick={() => go(slideIndex)}
-						className={cn(
-							"h-1 w-[22px] rounded-[4px] outline-none transition-colors duration-200 ease-hh focus-visible:ring-[3px] focus-visible:ring-hh-primary/40",
-							slideIndex === index
-								? "bg-hh-white"
-								: "bg-hh-white/35 hover:bg-hh-white/60",
-						)}
-					/>
-				))}
+			{/* 指示器（值表 §10.8 `.cnav .dot2`：22×4px 圆角槽 + 内部 i 用 `prog 6s linear`
+				从 0 宽涨满；暂停/reduced-motion 时 animation-play-state paused；
+				指示器颜色随帧 tone 切 ink/#fff —— reference index.html:119 mark()） */}
+			<div
+				className="absolute bottom-[26px] left-[22px] z-[3] flex items-center gap-2 lg:bottom-6 lg:left-12"
+				style={{ color: cnavColor }}
+			>
+				{slides.map((slide, slideIndex) => {
+					const active = slideIndex === index;
+					return (
+						<button
+							key={slide.key}
+							type="button"
+							aria-label={slideLabel(copy.slideLabels.goTo, {
+								n: slideIndex + 1,
+							})}
+							aria-current={active}
+							onClick={() => go(slideIndex)}
+							className="relative h-1 w-[22px] overflow-hidden rounded-[4px] outline-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
+							style={{ background: "var(--hh-track-cnav)" }}
+						>
+							<i
+								/* key 随当前帧重挂 → 动画重置（reference `void offsetWidth` 重排技巧） */
+								key={active ? `prog-${index}` : "idle"}
+								className="absolute inset-y-0 left-0 block w-0 rounded-[4px] bg-current"
+								style={
+									active
+										? {
+												animation:
+													"prog 6s linear forwards",
+												animationPlayState: autoplay
+													? "running"
+													: "paused",
+											}
+										: undefined
+								}
+							/>
+						</button>
+					);
+				})}
 			</div>
 
-			{/* 箭头（40×40 圆、白 90% 底） */}
-			<div className="absolute top-1/2 right-4 hidden -translate-y-1/2 items-center gap-2 lg:flex">
+			{/* 箭头（值表 §10.8 `.carrows`：右下定位 lg right 24 / bottom 18、40×40 圆白 90% 底；
+				移动 36×36、right 14 / bottom 14 可见 —— reference style.css:372） */}
+			<div className="absolute right-3.5 bottom-3.5 z-[3] flex items-center gap-2 lg:right-6 lg:bottom-[18px]">
 				<button
 					type="button"
 					aria-label={copy.slideLabels.prev}
 					onClick={() => go(index - 1)}
-					className="flex size-10 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
+					className="flex size-9 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40 lg:size-10"
 				>
 					<ChevronLeftIcon className="size-4" />
 				</button>
@@ -621,7 +792,7 @@ export function HeroCarousel({
 					type="button"
 					aria-label={copy.slideLabels.next}
 					onClick={() => go(index + 1)}
-					className="flex size-10 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
+					className="flex size-9 items-center justify-center rounded-full bg-hh-glass-arrow text-lg text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40 lg:size-10"
 				>
 					<ChevronRightIcon className="size-4" />
 				</button>

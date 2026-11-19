@@ -100,16 +100,23 @@ export function ProjectInteractions({
 				disabled={isPending}
 				className={`flex items-center gap-1 ${
 					variant === "overlay"
-						? "rounded-full bg-hh-surface/90 text-hh-muted shadow-hh backdrop-blur-sm hover:bg-hh-surface hover:text-hh-ink"
-						: "p-1 text-hh-muted"
+						? "rounded-full bg-hh-surface/90 text-hh-muted shadow-hh backdrop-blur-sm hover:bg-hh-fill hover:text-hh-ink"
+						: "rounded-full p-1 text-hh-muted hover:bg-hh-fill"
 				}`}
 			>
+				{/* GAP-14：点赞 pop 弹跳（globals.css @keyframes pop；key 换值重放） */}
 				<HeartIcon
+					key={`${isLiked}-${likeCount}`}
 					className={`h-4 w-4 ${
 						isLiked
 							? "fill-hh-primary text-hh-primary"
 							: "text-hh-muted"
 					}`}
+					style={
+						isLiked
+							? { animation: "pop 450ms var(--hh-ease)" }
+							: undefined
+					}
 				/>
 				{variant === "default" && (
 					<span className="text-xs text-hh-muted">{likeCount}</span>
@@ -123,8 +130,8 @@ export function ProjectInteractions({
 				disabled={isPending}
 				className={`${
 					variant === "overlay"
-						? "rounded-full bg-hh-surface/90 text-hh-muted shadow-hh backdrop-blur-sm hover:bg-hh-surface hover:text-hh-ink"
-						: "p-1 text-hh-muted"
+						? "rounded-full bg-hh-surface/90 text-hh-muted shadow-hh backdrop-blur-sm hover:bg-hh-fill hover:text-hh-ink"
+						: "rounded-full p-1 text-hh-muted hover:bg-hh-fill"
 				}`}
 			>
 				<BookmarkIcon

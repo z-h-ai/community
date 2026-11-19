@@ -156,6 +156,67 @@ function HomeEventCard({
 	);
 }
 
+/**
+ * 往期活动行卡（GAP-12，reference index.html 往期模板）：`a.card` 内
+ * grid `72px 1fr` gap 16 垂直居中——左 3:4 海报（.sm-poster 圆角 10px），
+ * 右 tag 行（typeLabel hot 橙系 + 已结束 tag 默认）+ h2 20px + 13px 副文
+ * （日期 · 地点）。
+ */
+function PastEventRowCard({
+	event,
+	statusLabel,
+}: {
+	event: HomeEventItem;
+	statusLabel: string;
+}) {
+	return (
+		<Link
+			href={event.href}
+			aria-label={event.title}
+			className={cn(
+				CARD_BASE,
+				"group grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4 p-4",
+				"transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg",
+			)}
+		>
+			<div className="relative aspect-[3/4] w-[72px] overflow-hidden rounded-[10px] bg-hh-fill">
+				{event.coverImage ? (
+					// eslint-disable-next-line @next/next/no-img-element
+					<img
+						src={event.coverImage}
+						alt=""
+						loading="lazy"
+						className="absolute inset-0 h-full w-full object-cover"
+					/>
+				) : (
+					<div className="absolute inset-0 flex flex-col justify-end bg-hh-orange-soft p-1.5">
+						<span className="relative text-[9px] font-bold whitespace-nowrap text-hh-orange-d">
+							{event.typeLabel}
+						</span>
+					</div>
+				)}
+			</div>
+			<div className="min-w-0">
+				<div className="mb-3 flex flex-wrap items-center gap-1.5">
+					<span className="inline-flex h-6 items-center rounded-full bg-hh-orange-soft px-2.5 text-xs font-semibold text-hh-orange-d">
+						{event.typeLabel}
+					</span>
+					<span className="inline-flex h-6 items-center rounded-full bg-hh-fill px-2.5 text-xs font-semibold text-hh-muted">
+						{statusLabel}
+					</span>
+				</div>
+				<h3 className="mb-1 line-clamp-2 text-xl leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
+					{event.title}
+				</h3>
+				<p className="truncate text-[13px] text-hh-muted">
+					{event.startLabel}
+					{event.venue ? ` · ${event.venue}` : ""}
+				</p>
+			</div>
+		</Link>
+	);
+}
+
 export async function HuahuoHome({ locale }: { locale: string }) {
 	const [copy, data, faq, join, warm] = await Promise.all([
 		Promise.resolve(getHomeCopy(locale)),
@@ -298,19 +359,32 @@ export async function HuahuoHome({ locale }: { locale: string }) {
 			{/* A-02 作品墙（HOME-03 几何契约） */}
 			<WallSection wall={data.wall} copy={copy} />
 
-			{/* 往期活动 */}
+			{/* 往期活动（GAP-12：横向 72px 海报行卡 + 末尾 .card.soft 说明卡） */}
 			{data.pastEvents.length > 0 ? (
 				<section aria-label={copy.pastTitle}>
 					<SectionTitle title={copy.pastTitle} />
 					<div className="grid gap-4 sm:grid-cols-2">
 						{data.pastEvents.map((event) => (
-							<HomeEventCard
+							<PastEventRowCard
 								key={event.id}
 								event={event}
-								isPast
 								statusLabel={copy.endedLabel}
 							/>
 						))}
+						{/* 值表 `.card.soft`（fill 底无边框）尾卡，居中说明 */}
+						<div
+							className={cn(
+								CARD_BASE,
+								"flex flex-col justify-center border-transparent bg-hh-fill p-6",
+							)}
+						>
+							<h4 className="text-base font-bold text-hh-ink">
+								{copy.pastCardTitle}
+							</h4>
+							<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
+								{copy.pastCardDescription}
+							</p>
+						</div>
 					</div>
 				</section>
 			) : null}

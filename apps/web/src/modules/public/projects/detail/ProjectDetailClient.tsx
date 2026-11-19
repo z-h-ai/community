@@ -130,6 +130,28 @@ export function ProjectDetailClient({
 		<div className="min-h-screen bg-hh-bg pb-24 lg:pb-0">
 			<ProjectPageHeader title={project.title} />
 			<div className="mx-auto w-full max-w-[1040px] px-4 pt-3 pb-20 lg:px-8 lg:pt-9 lg:pb-16">
+				{/* 值表 §2.2 `.crumb`（GAP-10）：13px muted、gap 8px、下距 14px、hover ink */}
+				<nav
+					aria-label="面包屑"
+					className="mb-3.5 flex items-center gap-2 text-[13px] text-hh-muted"
+				>
+					<Link
+						href="/"
+						className="shrink-0 transition-colors duration-[180ms] ease-hh hover:text-hh-ink"
+					>
+						首页
+					</Link>
+					<span aria-hidden="true">/</span>
+					<Link
+						href="/projects"
+						className="shrink-0 transition-colors duration-[180ms] ease-hh hover:text-hh-ink"
+					>
+						作品
+					</Link>
+					<span aria-hidden="true">/</span>
+					<span className="min-w-0 truncate">{project.title}</span>
+				</nav>
+
 				{/* Fetching indicator */}
 				{isFetching && project && (
 					<div className="mb-4 rounded-[14px] border border-hh-line bg-hh-fill px-4 py-3">

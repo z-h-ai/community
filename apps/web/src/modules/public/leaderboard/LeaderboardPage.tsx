@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	Tabs,
 	TabsContent,
@@ -9,7 +8,6 @@ import {
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
 import { SparklesIcon, TrophyIcon } from "@heroicons/react/24/outline";
-import { UserLevelBadges } from "@shared/level/components/LevelBadge";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -18,13 +16,18 @@ import {
 	HH_CARD_DASHED,
 	HH_CARD_FLUSH,
 	HH_H3,
+	HH_KICKER,
 	HH_META,
 	HH_MUTED_TEXT,
 	HH_PAGE_CANVAS,
 	HH_PAGE_SHELL,
 	HH_PAGE_SUB,
 	HH_PAGE_TITLE,
-	HH_RANK_CLASS,
+	HH_RANK_BAR,
+	HH_RANK_BAR_FILL,
+	HH_RANK_NUM,
+	HH_RANK_ROW,
+	HH_RANK_ROW_GRID,
 	HH_SKELETON_BAR,
 	HH_TABS_LIST,
 	HH_TABS_TRIGGER,
@@ -35,38 +38,39 @@ export function LeaderboardPage() {
 	const [period, setPeriod] = useState<LeaderboardPeriod>("all");
 	const { data, isLoading } = useLeaderboard(period);
 
+	/** 值表 §10.7 `.rank .bar`：填充条按本期榜首值归一（0 无数据时不渲染条） */
+	const maxRankValue =
+		data?.rankings?.reduce(
+			(max: number, ranking: { cpValue: number; periodCp?: number }) =>
+				Math.max(max, ranking.periodCp ?? ranking.cpValue),
+			0,
+		) ?? 0;
+
 	return (
 		// 值表 §1.1/§3：画布 #FAFAF8 + 版心 1040px（原 container max-w-5xl 玻璃壳退出）
 		<div className={HH_PAGE_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
 				<div className="space-y-4">
-					{/* Header（值表 §2.2 `.page-head`；奖杯 = 主橙，原 text-yellow-500 退出） */}
+					{/* Header（值表 §2.2 `.page-head`：`.kicker` 12px/700/.14em/orange 下距 8px +
+						`.h1` 30/800 + 副文 14px muted 上 6px；原 20px 奖杯图标 + meta 行退出） */}
 					<div>
-						<div className="flex items-center gap-2 text-hh-orange">
-							<TrophyIcon className="h-5 w-5" />
-							<span className={HH_META}>榜单类别 · 社区规则</span>
+						<div className={cn(HH_KICKER, "mb-2")}>
+							榜单类别 · 社区规则
 						</div>
-						<h1 className={cn(HH_PAGE_TITLE, "mt-1")}>
-							社区排行榜
-						</h1>
+						<h1 className={HH_PAGE_TITLE}>社区排行榜</h1>
 						<p className={HH_PAGE_SUB}>
 							展示社区贡献者排名，感谢每一位伙伴的付出
 						</p>
 					</div>
 
 					{/* Period Tabs：共享 Radix Tabs 保留（行为零变化），值表 §10.4 `.seg`
-						选中语言经 HH_TABS_LIST/HH_TABS_TRIGGER 作用域覆盖（ink 底白字 C-05，
-						原 bg-muted/60 容器与 bg-background 触发器退出） */}
+						容器 inline-flex 自适应宽（HH_TABS_LIST surface+--shadow+圆角 999，
+						原 grid w-full grid-cols-3 拉满退出）；选中 = ink 底白字（C-05，HH_TABS_TRIGGER） */}
 					<Tabs
 						value={period}
 						onValueChange={(v) => setPeriod(v as LeaderboardPeriod)}
 					>
-						<TabsList
-							className={cn(
-								HH_TABS_LIST,
-								"grid w-full grid-cols-3",
-							)}
-						>
+						<TabsList className={HH_TABS_LIST}>
 							<TabsTrigger
 								value="all"
 								className={HH_TABS_TRIGGER}
@@ -148,28 +152,29 @@ export function LeaderboardPage() {
 
 								<div className={HH_CARD_FLUSH}>
 									{isLoading ? (
-										<div className="space-y-2 p-6">
+										// 骨架跟随 `.rank` 行三轨（34px 序号 / 1fr 姓名+条 / 70px 数值）
+										<div className="space-y-2.5 p-6">
 											{[...Array(10)].map((_, i) => (
 												<div
 													key={i}
-													className="flex items-center gap-3 py-2"
+													className={HH_RANK_ROW_GRID}
 												>
 													<div
 														className={cn(
 															HH_SKELETON_BAR,
-															"h-10 w-10 rounded-full",
+															"h-5",
 														)}
 													/>
 													<div
 														className={cn(
 															HH_SKELETON_BAR,
-															"h-10 flex-1",
+															"h-5",
 														)}
 													/>
 													<div
 														className={cn(
 															HH_SKELETON_BAR,
-															"h-6 w-20",
+															"h-5",
 														)}
 													/>
 												</div>
@@ -185,6 +190,7 @@ export function LeaderboardPage() {
 													showPeriodCp={
 														period !== "all"
 													}
+													maxValue={maxRankValue}
 												/>
 											))}
 										</div>
@@ -242,75 +248,55 @@ interface LeaderboardRowProps {
 		periodCp?: number;
 	};
 	showPeriodCp?: boolean;
+	/** 本期榜首值（条宽归一分母；≤0 时不出条） */
+	maxValue?: number;
 }
 
-function LeaderboardRow({ ranking, showPeriodCp }: LeaderboardRowProps) {
+/**
+ * 值表 §10.7 `.rank` 行语言（GAP-01 重写）：`li` grid `34px 1fr 70px`、gap 12px、
+ * padding `10px 0`、下边线；`.no`/`.n` var(--en) 18px/800，前三名橙、其余 muted；
+ * 中列姓名 + 6px 积分条（fill 底、橙填充、`transition: width .6s`）。
+ * 原「四档实底圆徽章 + 头像 + LevelBadge」退出（工单 GAP-01）。
+ */
+function LeaderboardRow({
+	ranking,
+	showPeriodCp,
+	maxValue = 0,
+}: LeaderboardRowProps) {
 	const { rank, user, cpValue, periodCp } = ranking;
 	// username 缺失时回退 /u/{id}（/u/[username] 页支持 id 解析），不能拼不存在的 /users/{id}
 	const profileUrl = `/u/${user.username || user.id}`;
 
-	// 排名徽章 = 值表 §10.5 `.rank`/§10.7 `.podium` 四档（HH_RANK_CLASS，对齐 B15 先例）：
-	// 1 主橙 / 2 橙浅 / 3 fill+ink / 其余 fill+muted；原 gold/silver/orange 渐变徽章退出（零渐变零靛蓝）
-	const getRankBadge = (rank: number) => {
-		const tier =
-			rank === 1
-				? HH_RANK_CLASS[0]
-				: rank === 2
-					? HH_RANK_CLASS[1]
-					: rank === 3
-						? HH_RANK_CLASS[2]
-						: HH_RANK_CLASS[3];
-		return (
-			<div
-				className={cn(
-					"flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-brand text-sm font-bold tabular-nums",
-					tier,
-				)}
-			>
-				{rank}
-			</div>
-		);
-	};
+	const value = showPeriodCp ? (periodCp ?? cpValue) : cpValue;
+	const isTop3 = rank <= 3;
+	const numberClass = isTop3 ? "text-hh-orange" : "text-hh-muted";
+	/** 条宽按榜首归一；无榜首值（≤0）或 0 分不出条 */
+	const barWidth =
+		maxValue > 0 && value > 0
+			? `${Math.min(100, Math.round((value / maxValue) * 100))}%`
+			: "0%";
 
 	return (
-		<Link
-			href={profileUrl}
-			className="flex items-center justify-between gap-4 p-4 transition-colors duration-200 ease-hh hover:bg-hh-fill"
-		>
-			<div className="flex min-w-0 items-center gap-4">
-				{getRankBadge(rank)}
-				<UserAvatar
-					name={user.name}
-					avatarUrl={user.image}
-					className="h-12 w-12 shrink-0"
-				/>
-				<div className="min-w-0">
-					<div className="truncate text-sm font-medium text-hh-ink">
-						{user.name}
-					</div>
-					<div className="mt-1 flex items-center gap-2">
-						{/* 共享 LevelBadge（白名单外）消费不改本体；legacy 色档残留登记报告 §残留 */}
-						<UserLevelBadges
-							user={{
-								membershipLevel: user.membershipLevel as any,
-							}}
-							size="sm"
-							showTooltip={false}
-						/>
-					</div>
+		<Link href={profileUrl} className={HH_RANK_ROW}>
+			<span className={cn(HH_RANK_NUM, numberClass)}>{rank}</span>
+			<div className="min-w-0">
+				{/* 姓名按原型 `.rank b`：正文 15px/700 继承（值表 §2.2 body 15px） */}
+				<div className="truncate text-[15px] leading-[1.4] font-bold text-hh-ink">
+					{user.name}
+				</div>
+				<div className={HH_RANK_BAR}>
+					<i
+						className={HH_RANK_BAR_FILL}
+						style={{ width: barWidth }}
+					/>
 				</div>
 			</div>
-			<div className="shrink-0 text-right">
-				{/* 积分 = var(--en) 数字 + 深橙强调（原 text-primary 靛蓝退出） */}
-				<div className="font-brand text-base font-bold tabular-nums text-hh-orange-d">
-					{showPeriodCp ? periodCp : cpValue}积分
-				</div>
-				{showPeriodCp && (
-					<div className={cn(HH_META, "mt-0.5")}>
-						总计 {cpValue}积分
-					</div>
-				)}
-			</div>
+			<span
+				title={`${value} 积分`}
+				className={cn(HH_RANK_NUM, "text-right", numberClass)}
+			>
+				{value}
+			</span>
 		</Link>
 	);
 }

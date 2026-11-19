@@ -74,7 +74,8 @@ export function TasksTabs({ isAuthenticated }: TasksTabsProps) {
 	if (!isAuthenticated) {
 		return (
 			<div className="w-full">
-				<div className="mb-3 hidden lg:block sm:mb-5">
+				{/* GAP-19：页头下距收敛为 .page-head 24px（原 mb-3/sm:mb-5 双档退出） */}
+				<div className="mb-6 hidden lg:block">
 					<h1 className={HH_PAGE_TITLE}>{t("title")}</h1>
 				</div>
 				<TaskHall />
@@ -89,7 +90,8 @@ export function TasksTabs({ isAuthenticated }: TasksTabsProps) {
 			onValueChange={handleTabChange}
 			className="w-full"
 		>
-			<div className="mb-3 hidden lg:flex flex-col gap-2 sm:mb-5 sm:gap-3 md:flex-row md:items-end md:justify-between">
+			{/* GAP-19：页头下距收敛为 .page-head 24px（原 mb-3/sm:mb-5 双档退出） */}
+			<div className="mb-6 hidden flex-col gap-3 lg:flex md:flex-row md:items-end md:justify-between">
 				<div className="flex items-center gap-3">
 					<h1 className={HH_PAGE_TITLE}>{t("title")}</h1>
 					<Link

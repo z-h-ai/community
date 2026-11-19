@@ -235,3 +235,18 @@ input[cmdk-input] {
 		padding-bottom: 5rem !important;
 	}
 }
+
+/* 花火动效（值表 §7 动画清单；T-PUBLIC-FIX-01 GAP-02 追加，不碰既有 token）：
+ * prog — 轮播指示器进度填充，.cnav .dot2 i 从 0 宽涨满（reference style.css:321-323，6s linear）；
+ * pop  — 投票/点赞点击弹跳（reference style.css:134，40% 时 scale 1.18，GAP-14 消费）。 */
+@keyframes prog {
+	to {
+		width: 100%;
+	}
+}
+
+@keyframes pop {
+	40% {
+		transform: scale(1.18);
+	}
+}

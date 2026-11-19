@@ -21,7 +21,7 @@ import { cn } from "@community/lib-shared/utils";
  * 公开域独立维护避免跨批 import（先例：auth 域 huahuo-form.tsx 与 profile 常量各自独立）。
  */
 
-/** 值表 §1.1 画布：页面底 #FAFAF8（(main) 壳 body 走旧 --bg-main #FAFAF9，页内自挂；值同 B17 huahuo-projects.ts HH_PAGE） */
+/** 值表 §1.1 画布：页面底 #FAFAF8（(main) 壳 --bg-main 已随 SHELL BASE-V1 对齐 #FAFAF8，页内自挂；值同 B17 huahuo-projects.ts HH_PAGE） */
 export const HH_PAGE_CANVAS =
 	"min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]";
 
