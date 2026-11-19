@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "@/hooks/router";
+import { HH_FIELD_ERROR } from "@/modules/public/organizations/components/huahuo-org-forms";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -196,9 +197,15 @@ export function OrganizationCommunityForm() {
 							<Input
 								id="summary"
 								{...form.register("summary")}
+								aria-invalid={!!form.formState.errors.summary}
 								placeholder="用一句话简洁地介绍你的组织..."
 								className={cn("mt-1.5 w-full", HH_INPUT)}
 							/>
+							{form.formState.errors.summary && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.summary.message}
+								</p>
+							)}
 							<p className={cn("mt-1.5", HH_META)}>
 								这将在组织列表和首页标题下显示
 							</p>
@@ -215,10 +222,18 @@ export function OrganizationCommunityForm() {
 							<Textarea
 								id="description"
 								{...form.register("description")}
+								aria-invalid={
+									!!form.formState.errors.description
+								}
 								placeholder="描述您的组织，使用 Markdown 格式..."
 								rows={6}
 								className={cn("mt-1.5 w-full", HH_TEXTAREA)}
 							/>
+							{form.formState.errors.description && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.description.message}
+								</p>
+							)}
 						</div>
 
 						{/* Location */}
@@ -232,9 +247,15 @@ export function OrganizationCommunityForm() {
 							<Input
 								id="location"
 								{...form.register("location")}
+								aria-invalid={!!form.formState.errors.location}
 								placeholder="例如：北京市海淀区中关村 或 线上社区"
 								className={cn("mt-1.5 w-full", HH_INPUT)}
 							/>
+							{form.formState.errors.location && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.location.message}
+								</p>
+							)}
 							<p className={cn("mt-1.5", HH_META)}>
 								填写组织的主要活动地点或地区
 							</p>
