@@ -118,3 +118,66 @@ export function HhNotice({
 		</div>
 	);
 }
+
+/**
+ * 值表 §11.3 stagebar（AC-24）：已完成 ink、当前 orange、未到 fill，
+ * 与 EnhancedCreateOrganizationForm:217 同语言（圆点 32px + 0.5 高轨道 +
+ * 标签行两端分列）。仅视觉指示，不承载任何状态逻辑。
+ */
+export const HH_STEP_DONE = "bg-hh-ink text-hh-white";
+export const HH_STEP_CURRENT = "bg-hh-primary text-hh-white shadow-hh-primary";
+export const HH_STEP_TODO = "bg-hh-fill text-hh-muted";
+export const HH_STEP_TRACK_DONE = "bg-hh-ink";
+export const HH_STEP_TRACK_TODO = "bg-hh-fill";
+
+export function HhStagebar({
+	steps,
+	current,
+	className,
+}: {
+	steps: string[];
+	/** 当前步骤（1 起）；小于 current 的步骤呈 ink 完成态 */
+	current: number;
+	className?: string;
+}) {
+	return (
+		<div className={className}>
+			<div className="mb-4 flex items-center justify-between">
+				{steps.map((_, index) => {
+					const step = index + 1;
+					return (
+						<div key={step} className="flex flex-1 items-center">
+							<div
+								className={cn(
+									"flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-200",
+									step < current
+										? HH_STEP_DONE
+										: step === current
+											? HH_STEP_CURRENT
+											: HH_STEP_TODO,
+								)}
+							>
+								{step}
+							</div>
+							{index < steps.length - 1 && (
+								<div
+									className={cn(
+										"mx-2 h-0.5 flex-1 rounded-full transition-colors duration-200",
+										step < current
+											? HH_STEP_TRACK_DONE
+											: HH_STEP_TRACK_TODO,
+									)}
+								/>
+							)}
+						</div>
+					);
+				})}
+			</div>
+			<div className="flex justify-between text-xs text-hh-muted">
+				{steps.map((label) => (
+					<span key={label}>{label}</span>
+				))}
+			</div>
+		</div>
+	);
+}

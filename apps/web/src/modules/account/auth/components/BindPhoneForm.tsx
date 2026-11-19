@@ -48,6 +48,7 @@ import {
 	HH_FIELD_LABEL,
 	HH_PHONE_FIELD,
 	HhNotice,
+	HhStagebar,
 	hhOtpSlotClass,
 } from "./huahuo-form";
 
@@ -304,6 +305,13 @@ export function BindPhoneForm() {
 			<p className="mt-1.5 mb-5 text-[13px] leading-[1.6] text-hh-muted">
 				{t("auth.bindPhone.subtitle")}
 			</p>
+
+			{/* AC-24 stagebar（值表 §11.3）：手机号 → 验证码，isOtpSent 驱动 */}
+			<HhStagebar
+				className="mb-7"
+				steps={[t("auth.bindPhone.phoneNumber"), t("auth.verify.code")]}
+				current={isOtpSent ? 2 : 1}
+			/>
 
 			{/* 绑定成功提示（花火无 success 色，用 .notice 橙浅底承载） */}
 			{bindingSuccess && (

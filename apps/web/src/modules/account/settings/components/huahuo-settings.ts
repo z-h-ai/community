@@ -170,6 +170,8 @@ export const HH_NOTICE =
 export const HH_NOTICE_WARN =
 	"rounded-[14px] border-0 bg-hh-warn-bg px-4 py-3 text-[13px] leading-[1.6] text-hh-warn-text";
 
-/** 值表 §10.3 复选/OTP 槽位：圆角 14、1px line、底 bg、focus 橙边 + 橙环 */
+/** 值表 §10.3 复选/OTP 槽位：圆角 14、1px line、底 bg、focus 橙边 + 橙环。
+ * AC-23 对齐 auth 域 hhOtpSlotClass：data-[active=true] 橙边 + 3px 橙 15% 环、
+ * aria-invalid（hasError）橙边 + orange-soft 底（`.input.err`，仅视觉）。 */
 export const HH_OTP_SLOT =
-	"w-11 h-11 rounded-[14px] border border-hh-line bg-hh-bg text-lg font-bold text-hh-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:shadow-[var(--hh-focus-ring)]";
+	"w-11 h-11 rounded-[14px] border border-hh-line bg-hh-bg text-lg font-bold text-hh-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:shadow-[var(--hh-focus-ring)] data-[active=true]:border-hh-orange data-[active=true]:ring-[3px] data-[active=true]:ring-hh-orange/15 data-[active=true]:shadow-none aria-invalid:border-hh-orange aria-invalid:bg-hh-orange-soft aria-invalid:shadow-none";
