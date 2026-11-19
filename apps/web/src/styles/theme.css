@@ -78,11 +78,18 @@
 
 @layer base {
 	:root {
-		--bg-main: #fafaf9;
+		/*
+		 * T-SHELL-FIX-01（RUN-20261119-HH3A · QV T-SHELL-QV-01 FAIL#2）：
+		 * 浅色根中性色接线花火 token（值表 §1.1），消除「body 底 #FAFAF9≠#FAFAF8、
+		 * zinc 灰系与 --hh-* 双轨分裂」。--background/--foreground/--muted-foreground/
+		 * --border 全链自动对齐；.dark 根不动（花火无暗色规范，FND-05 浅色为直接基准）。
+		 * 多页注释「body 走旧 --bg-main #FAFAF9，本壳自挂 bg-hh-bg」的补偿随之失效可清理。
+		 */
+		--bg-main: var(--hh-bg, #fafaf8);
 		--bg-card: rgba(255, 255, 255, 0.78);
 		--bg-card-strong: rgba(255, 255, 255, 0.92);
 		--bg-elevated: rgba(255, 255, 255, 0.64);
-		--border-color: rgba(15, 23, 42, 0.08);
+		--border-color: var(--hh-line, rgba(20, 20, 19, 0.08));
 		/*
 		 * IMPL-S-07（QA-10 D-1 闭环）：hover 交互边 = 花火 --orange #D97757。
 		 * 值表 §5 唯一 hover 边线语言：.drop:hover 边换橙（style.css:153），
@@ -91,9 +98,10 @@
 		 * 的 hover:border-[var(--border-hover)]；styles/globals.css .glass-panel-hover:hover。
 		 */
 		--border-hover: #d97757;
-		--text-primary: #18181b;
-		--text-secondary: #52525b;
-		--text-muted: #71717a;
+		/* T-SHELL-FIX-01：正文/说明字对齐花火 --ink #141413 / --muted #71706B（值表 §1.1） */
+		--text-primary: var(--hh-ink, #141413);
+		--text-secondary: var(--hh-muted, #71706b);
+		--text-muted: var(--hh-muted, #71706b);
 		/*
 		 * IMPL-S-08（QA-10 D-8 裁决）：品牌语义主色靛蓝 → 花火 --orange #D97757 全站切换。
 		 * 值表 §1.1 --orange；--brand-soft 12% --orange 叠白 ≈ rgb(250,239,235) ≈
