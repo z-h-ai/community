@@ -238,7 +238,7 @@ export function EmailManagementDashboard() {
 	return (
 		<div className="p-6 space-y-6">
 			<div>
-				<h1 className="text-3xl font-bold">邮件发送</h1>
+				<h2 className="text-3xl font-bold">邮件发送</h2>
 				<p className="text-muted-foreground mt-2">
 					选择模板，填写内容，选择收件人并发送邮件
 				</p>

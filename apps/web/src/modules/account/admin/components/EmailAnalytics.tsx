@@ -141,7 +141,7 @@ export function EmailAnalytics() {
 			{/* 页面标题 */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-3xl font-bold">邮件数据分析</h1>
+					<h2 className="text-3xl font-bold">邮件数据分析</h2>
 					<p className="text-muted-foreground mt-2">
 						深入了解邮件发送效果和用户互动
 					</p>

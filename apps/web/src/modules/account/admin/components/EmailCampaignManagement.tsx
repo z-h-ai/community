@@ -213,7 +213,7 @@ export function EmailCampaignManagement() {
 			{/* 页面标题 */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-3xl font-bold">邮件活动管理</h1>
+					<h2 className="text-3xl font-bold">邮件活动管理</h2>
 					<p className="text-muted-foreground mt-2">
 						创建和管理全站邮件发送活动
 					</p>

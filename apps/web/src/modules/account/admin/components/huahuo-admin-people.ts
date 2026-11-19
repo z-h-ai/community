@@ -18,15 +18,16 @@ export const HH_CANVAS = "bg-hh-bg";
 
 /* ---------------------------------------------------------------- 文字（§3） */
 
-/** 页面主标题 30px/800（§3.1 h1 26→30 sm 档）。 */
+/** 页面主标题（值表 §2.2 `.h1`：30px/800/1.2/-.01em，单档无移动双语言）。 */
 export const HH_PAGE_TITLE =
-	"text-[26px] font-extrabold tracking-[-0.02em] text-hh-ink sm:text-[30px]";
+	"text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink";
 
 /** 页面副标题/说明文字 14px muted。 */
 export const HH_PAGE_SUB = "text-sm text-hh-muted";
 
-/** 区块标题（卡片头/分组头）。 */
-export const HH_SEC_TITLE = "text-lg font-bold tracking-[-0.01em] text-hh-ink";
+/** 区块标题（值表 §2.2 `.sec-title h3`：20px/800/-.01em，卡片头/分组头）。 */
+export const HH_SEC_TITLE =
+	"text-xl leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink";
 
 /** 三级标题（卡内标题/列表项标题）。 */
 export const HH_H3 = "text-[15px] font-semibold text-hh-ink";
@@ -46,9 +47,9 @@ export const HH_FIELD = "text-[13px] font-semibold text-hh-ink";
 /** 卡片小标签（ eyebrow，12px/700 muted 全大写间距）。 */
 export const HH_CARD_LABEL = "text-xs font-semibold text-hh-muted";
 
-/** 统计数字（§3.3 数字排版 24px/800）。 */
+/** 统计数字（值表 §2.2 `.num`：30px/800/1.1、var(--en)=font-brand）。 */
 export const HH_STAT_NUM =
-	"text-2xl font-extrabold tracking-[-0.02em] text-hh-ink";
+	"font-brand text-[30px] leading-[1.1] font-extrabold tabular-nums text-hh-ink";
 
 /* ---------------------------------------------------------------- 卡族（§2） */
 
@@ -137,15 +138,17 @@ export const HH_RARITY_TAG: Record<string, string> = {
 export const HH_BTN =
 	"inline-flex items-center justify-center gap-2 rounded-[12px] text-sm font-medium transition-all ease-hh focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--hh-focus-ring)] disabled:pointer-events-none disabled:opacity-50";
 
-/** 主按钮（§4.2 .btn-primary 橙底白字 + 主投影，仅每屏一个主 CTA）。
- *  bg-none 压掉共享 Button default 档的 brand 渐变（D-8 禁改语义链，只在本域覆盖）。 */
-export const HH_BTN_PRIMARY = `${HH_BTN} bg-none bg-hh-orange px-4 py-2 text-hh-white shadow-hh-primary hover:bg-hh-orange-d hover:shadow-hh-primary-hover`;
+/** 主按钮（值表 §4.2 .btn-primary 橙底白字 + 主投影，仅每屏一个主 CTA；
+ *  §1.3 hover 只加深投影不改底色）。bg-none 压掉共享 Button default 档的
+ *  brand 渐变（D-8 禁改语义链，只在本域覆盖）。 */
+export const HH_BTN_PRIMARY = `${HH_BTN} bg-none bg-hh-orange px-4 py-2 text-hh-white shadow-hh-primary hover:shadow-hh-primary-hover`;
 
-/** 幽灵按钮（§4.3 surface 底 + line 描边）。bg-none 同上，压掉渐变底图。 */
-export const HH_BTN_GHOST = `${HH_BTN} bg-none border border-hh-line bg-hh-surface px-4 py-2 text-hh-ink hover:bg-hh-fill`;
+/** 幽灵按钮（值表 §4.3 .btn-ghost surface 底无边框 + --shadow，hover 升 --shadow-lg）。
+ *  bg-none 同上，压掉渐变底图。 */
+export const HH_BTN_GHOST = `${HH_BTN} bg-none bg-hh-surface px-4 py-2 text-hh-ink shadow-hh hover:shadow-hh-lg`;
 
-/** 小尺寸按钮（h-8 + 12px 内距）。 */
-export const HH_BTN_SM = "h-8 px-3 text-xs";
+/** 小尺寸按钮（值表 §4.4 .btn-sm：32px 高、横 14px、13px）。 */
+export const HH_BTN_SM = "h-8 gap-1.5 px-3.5 text-[13px]";
 
 /** 危险文字（§11.4 危险动作 = ghost 壳 + 橙深文字，D-7 零红）。 */
 export const HH_BTN_DANGER_TEXT = "text-hh-orange-d hover:bg-hh-orange-soft";
@@ -216,11 +219,12 @@ export const HH_DIALOG_CONTENT_FIXED =
 /** 对话框说明 muted。 */
 export const HH_DIALOG_DESC = "text-sm text-hh-muted";
 
-/** 对话框确认按钮（主 CTA 橙；写动作本身零点击，仅视觉）。bg-none 压掉共享 Button 渐变。 */
-export const HH_DIALOG_ACTION = `${HH_BTN} bg-none bg-hh-orange px-4 py-2 text-hh-white shadow-hh-primary hover:bg-hh-orange-d hover:shadow-hh-primary-hover`;
+/** 对话框确认按钮（主 CTA 橙，hover 只加深投影；写动作本身零点击，仅视觉）。
+ *  bg-none 压掉共享 Button 渐变。 */
+export const HH_DIALOG_ACTION = `${HH_BTN} bg-none bg-hh-orange px-4 py-2 text-hh-white shadow-hh-primary hover:shadow-hh-primary-hover`;
 
-/** 对话框取消按钮（ghost 壳）。bg-none 同上。 */
-export const HH_DIALOG_CANCEL = `${HH_BTN} bg-none border border-hh-line bg-hh-surface px-4 py-2 text-hh-ink hover:bg-hh-fill`;
+/** 对话框取消按钮（ghost 壳：surface 无边框 + 阴影两档）。bg-none 同上。 */
+export const HH_DIALOG_CANCEL = `${HH_BTN} bg-none bg-hh-surface px-4 py-2 text-hh-ink shadow-hh hover:shadow-hh-lg`;
 
 /* ---------------------------------------------------------------- 表格（§11.1） */
 

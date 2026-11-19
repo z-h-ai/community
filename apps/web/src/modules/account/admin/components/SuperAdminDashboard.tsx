@@ -96,9 +96,9 @@ export function SuperAdminDashboard() {
 			{/* 页面标题 */}
 			<div className="flex flex-col space-y-3 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
 				<div>
-					<h1 className="text-2xl sm:text-3xl font-bold">
+					<h2 className="text-2xl sm:text-3xl font-bold">
 						超级管理员仪表板
-					</h1>
+					</h2>
 					<p className="text-muted-foreground mt-2">
 						社区运营数据总览
 					</p>

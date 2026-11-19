@@ -1279,9 +1279,9 @@ export function SystemConfigCenter() {
 		<div className="space-y-4 p-4 md:p-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h1 className="text-xl font-semibold tracking-tight">
+					<h2 className="text-xl font-semibold tracking-tight">
 						系统配置
-					</h1>
+					</h2>
 					<p className="mt-0.5 text-sm text-muted-foreground">
 						管理系统全局配置参数
 					</p>
