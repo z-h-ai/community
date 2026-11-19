@@ -384,9 +384,25 @@ export function OrganizationMembersAdmin({
 			);
 			if (response.ok) {
 				fetchMembers();
+			} else {
+				// GAP-10：角色变更失败不再静默（判定/请求零改动，仅补反馈）
+				const errorData = await response
+					.json()
+					.catch(() => ({}) as { error?: string });
+				toast({
+					title: "角色变更失败",
+					description:
+						errorData.error || "请稍后重试或检查管理员权限",
+					variant: "destructive",
+				});
 			}
 		} catch (error) {
 			console.error("Failed to update role:", error);
+			toast({
+				title: "操作失败",
+				description: "角色变更请求未完成",
+				variant: "destructive",
+			});
 		}
 	};
 

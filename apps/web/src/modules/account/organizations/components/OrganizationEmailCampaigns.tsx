@@ -189,6 +189,9 @@ export function OrganizationEmailCampaigns() {
 					`活动发送已启动，预计发送给 ${data.recipientCount} 个组织成员`,
 				);
 				fetchCampaigns();
+			} else {
+				// GAP-10：发送失败不再静默（GAP-11 票排除，沿用现有 alert 语言）
+				alert("发送失败，请稍后重试");
 			}
 		} catch (error) {
 			console.error("Failed to send campaign:", error);
@@ -210,6 +213,9 @@ export function OrganizationEmailCampaigns() {
 			);
 			if (response.ok) {
 				fetchCampaigns();
+			} else {
+				// GAP-10：删除失败不再静默（GAP-11 票排除，沿用现有 alert 语言）
+				alert("删除失败，请稍后重试");
 			}
 		} catch (error) {
 			console.error("Failed to delete campaign:", error);

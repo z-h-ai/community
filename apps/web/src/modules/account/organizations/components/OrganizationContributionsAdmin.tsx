@@ -57,6 +57,7 @@ import {
 	XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface OrganizationContribution {
 	id: string;
@@ -125,9 +126,19 @@ export function OrganizationContributionsAdmin() {
 			);
 			if (response.ok) {
 				fetchContributions();
+				toast.success(
+					action === "approve" ? "已批准该贡献" : "已拒绝该贡献",
+				);
+			} else {
+				// GAP-10：审核动作失败不再静默（判定/请求零改动，仅补反馈）
+				const errorData = await response
+					.json()
+					.catch(() => ({}) as { error?: string });
+				toast.error(errorData.error || "贡献审核操作失败，请稍后重试");
 			}
 		} catch (error) {
 			console.error("Failed to handle contribution:", error);
+			toast.error("贡献审核请求未完成");
 		}
 	};
 
