@@ -1,41 +1,6 @@
 "use client";
 
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@community/ui/ui/table";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
-import {
-	Calendar,
-	Users,
-	MapPin,
-	Clock,
-	Plus,
-	Edit,
-	Eye,
-	ExternalLink,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
 	HH_BTN_SM,
@@ -58,6 +23,41 @@ import {
 	HH_TAG_WARN,
 } from "@account/organizations/components/huahuo-org-settings";
 import { cn } from "@community/lib-shared/utils";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@community/ui/ui/table";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import {
+	Calendar,
+	Clock,
+	Edit,
+	ExternalLink,
+	Eye,
+	MapPin,
+	Plus,
+	Users,
+} from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 interface OrganizationEvent {
 	id: string;
@@ -130,24 +130,20 @@ export function OrganizationEventsAdmin() {
 		// 值表 §10.5 三色标签（B13 活动先例）：已发布 hot / 草稿 muted / 已取消 warn（零红）
 		const statusConfig = {
 			DRAFT: {
-				variant: "secondary" as const,
 				className: HH_TAG_MUTED,
 				text: "草稿",
 			},
 			PUBLISHED: {
-				variant: "default" as const,
 				className: HH_TAG_HOT,
 				text: "已发布",
 			},
 			CANCELLED: {
-				variant: "destructive" as const,
 				className: HH_TAG_WARN,
 				text: "已取消",
 			},
 		};
 		return (
 			statusConfig[status as keyof typeof statusConfig] || {
-				variant: "secondary" as const,
 				className: HH_TAG_MUTED,
 				text: status,
 			}
@@ -448,9 +444,6 @@ export function OrganizationEventsAdmin() {
 															}
 														>
 															<Badge
-																variant={
-																	statusConfig.variant
-																}
 																className={
 																	statusConfig.className
 																}

@@ -1,73 +1,8 @@
 "use client";
 
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@community/ui/ui/table";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@community/ui/ui/select";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@community/ui/ui/dialog";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@community/ui/ui/alert-dialog";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
-import {
-	Search,
-	UserCheck,
-	UserX,
-	Crown,
-	Mail,
-	Settings,
-	MessageSquare,
-	Users,
-	Trash2,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 import { InviteMemberForm } from "@account/organizations/components/InviteMemberForm";
 import { OrganizationFunctionalRolesPanel } from "@account/organizations/components/OrganizationFunctionalRolesPanel";
-import { useToast } from "@/hooks/use-toast";
-import Link from "next/link";
-import { Checkbox } from "@community/ui/ui/checkbox";
-import { SendMessageModal } from "./SendMessageModal";
 import {
 	HH_BTN_DANGER_TEXT,
 	HH_BTN_GHOST,
@@ -82,17 +17,82 @@ import {
 	HH_PAGE_SUB,
 	HH_SEC_TITLE,
 	HH_SELECT_TRIGGER,
-	HH_TABS_LIST,
-	HH_TABS_TRIGGER,
 	HH_TABLE_CELL,
 	HH_TABLE_CONTAINER,
 	HH_TABLE_HEAD,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
 	HH_TAG_HOT,
 	HH_TAG_INK,
 	HH_TAG_MUTED,
 	HH_TAG_SOFT,
 } from "@account/organizations/components/huahuo-org-settings";
 import { cn } from "@community/lib-shared/utils";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@community/ui/ui/alert-dialog";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import { Checkbox } from "@community/ui/ui/checkbox";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@community/ui/ui/dialog";
+import { Input } from "@community/ui/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@community/ui/ui/select";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@community/ui/ui/table";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import {
+	Crown,
+	Mail,
+	MessageSquare,
+	Search,
+	Settings,
+	Trash2,
+	UserCheck,
+	UserX,
+	Users,
+} from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { SendMessageModal } from "./SendMessageModal";
 
 interface OrganizationMember {
 	id: string;
@@ -1090,7 +1090,6 @@ export function OrganizationMembersAdmin({
 																			key={
 																				index
 																			}
-																			variant="default"
 																			className={
 																				HH_TAG_SOFT
 																			}
@@ -1104,7 +1103,6 @@ export function OrganizationMembersAdmin({
 														) : member.user
 																?.userRoleString ? (
 															<Badge
-																variant="outline"
 																className={
 																	HH_TAG_MUTED
 																}
@@ -1123,7 +1121,6 @@ export function OrganizationMembersAdmin({
 															member.user.skills
 																.length > 2 && (
 																<Badge
-																	variant="secondary"
 																	className={
 																		HH_TAG_MUTED
 																	}
@@ -1152,18 +1149,6 @@ export function OrganizationMembersAdmin({
 													className={HH_TABLE_CELL}
 												>
 													<Badge
-														variant={
-															member.role ===
-															"owner"
-																? "default"
-																: member.role ===
-																		"admin"
-																	? "destructive"
-																	: member.role ===
-																			"core"
-																		? "secondary"
-																		: "outline"
-														}
 														className={
 															member.role ===
 															"owner"
@@ -1453,12 +1438,6 @@ export function OrganizationMembersAdmin({
 															>
 																{/* 值表 §10.5：已提交 hot / 等待 muted */}
 																<Badge
-																	variant={
-																		request.status ===
-																		"APPLICATION_SUBMITTED"
-																			? "default"
-																			: "secondary"
-																	}
 																	className={
 																		request.status ===
 																		"APPLICATION_SUBMITTED"

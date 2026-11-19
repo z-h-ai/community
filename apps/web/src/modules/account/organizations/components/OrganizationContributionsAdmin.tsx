@@ -1,39 +1,6 @@
 "use client";
 
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@community/ui/ui/table";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
-import {
-	Trophy,
-	Clock,
-	CheckCircle,
-	XCircle,
-	Eye,
-	User,
-	Calendar,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import {
 	HH_BTN_DANGER_TEXT,
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -57,6 +24,39 @@ import {
 	HH_TAG_WARN,
 } from "@account/organizations/components/huahuo-org-settings";
 import { cn } from "@community/lib-shared/utils";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@community/ui/ui/table";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import {
+	Calendar,
+	CheckCircle,
+	Clock,
+	Eye,
+	Trophy,
+	User,
+	XCircle,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface OrganizationContribution {
 	id: string;
@@ -135,25 +135,21 @@ export function OrganizationContributionsAdmin() {
 		// 值表 §10.5 三色标签（P041 先例，零红）：待审核 warn / 已批准 hot / 已拒绝 muted
 		const statusConfig = {
 			pending: {
-				variant: "outline" as const,
 				className: HH_TAG_WARN,
 				text: "待组织审核",
 				icon: Clock,
 			},
 			organization_approved: {
-				variant: "default" as const,
 				className: HH_TAG_HOT,
 				text: "组织已批准",
 				icon: CheckCircle,
 			},
 			approved: {
-				variant: "destructive" as const,
 				className: HH_TAG_HOT,
 				text: "已批准",
 				icon: CheckCircle,
 			},
 			rejected: {
-				variant: "secondary" as const,
 				className: HH_TAG_MUTED,
 				text: "已拒绝",
 				icon: XCircle,
@@ -209,7 +205,7 @@ export function OrganizationContributionsAdmin() {
 				</div>
 				{pendingCount > 0 && (
 					// 值表 §10.5 .tag.warn：待办数唯一警告色对（#FFF4D6/#8A6400，P041 先例）
-					<Badge variant="outline" className={HH_TAG_WARN}>
+					<Badge className={HH_TAG_WARN}>
 						{pendingCount} 个待审核
 					</Badge>
 				)}
@@ -430,7 +426,6 @@ export function OrganizationContributionsAdmin() {
 															}
 														>
 															<Badge
-																variant="outline"
 																className={
 																	HH_TAG_MUTED
 																}
@@ -497,9 +492,6 @@ export function OrganizationContributionsAdmin() {
 														>
 															{/* P041 先例三色（值表 §10.5）：待审核 warn / 已批准 hot / 已拒绝 muted */}
 															<Badge
-																variant={
-																	statusConfig.variant
-																}
 																className={
 																	statusConfig.className
 																}

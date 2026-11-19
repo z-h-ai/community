@@ -79,25 +79,19 @@ export const HH_TAG =
 	"inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap";
 
 /** 值表 §10.5 `.tag`（默认）：fill 底 muted 字 */
-export const HH_TAG_MUTED = cn(HH_TAG, "border-0 bg-hh-fill text-hh-muted");
+export const HH_TAG_MUTED = cn(HH_TAG, "bg-hh-fill text-hh-muted");
 
 /** 值表 §10.5 `.tag` 派生：fill 底 ink 字（同语言内的次级强调档，如「核心成员」） */
-export const HH_TAG_SOFT = cn(HH_TAG, "border-0 bg-hh-fill text-hh-ink");
+export const HH_TAG_SOFT = cn(HH_TAG, "bg-hh-fill text-hh-ink");
 
 /** 值表 §10.5 `.tag.hot`：orange-soft 底 orange-d 字（生效/已批准/PUBLISHED） */
-export const HH_TAG_HOT = cn(
-	HH_TAG,
-	"border-0 bg-hh-orange-soft text-hh-orange-d",
-);
+export const HH_TAG_HOT = cn(HH_TAG, "bg-hh-orange-soft text-hh-orange-d");
 
 /** 值表 §10.5 `.tag.warn`：#FFF4D6 底 #8A6400 字（唯一警告色对，PENDING/CANCELLED） */
-export const HH_TAG_WARN = cn(
-	HH_TAG,
-	"border-0 bg-hh-warn-bg text-hh-warn-text",
-);
+export const HH_TAG_WARN = cn(HH_TAG, "bg-hh-warn-bg text-hh-warn-text");
 
 /** 值表 §10.5 `.tag.ink`：ink 底白字（admin 级身份/精选） */
-export const HH_TAG_INK = cn(HH_TAG, "border-0 bg-hh-ink text-hh-white");
+export const HH_TAG_INK = cn(HH_TAG, "bg-hh-ink text-hh-white");
 
 /** 值表 §10.1 `.btn` 基类：40px 胶囊、横 18px、14px/600、disabled opacity .4、active scale .97 */
 export const HH_BTN = cn(
@@ -115,7 +109,7 @@ export const HH_BTN_PRIMARY = cn(
 /** 值表 §10.1 `.btn-ghost`：surface 底 ink 字 + --shadow，hover 升 --shadow-lg（底色不变） */
 export const HH_BTN_GHOST = cn(
 	HH_BTN,
-	"bg-hh-surface text-hh-ink shadow-hh hover:bg-hh-fill hover:shadow-hh-lg",
+	"bg-hh-surface text-hh-ink shadow-hh hover:shadow-hh-lg",
 );
 
 /** 值表 §10.1 `.btn-sm`：32px 高、横 14px、13px（行内/次要操作标准档） */
@@ -169,11 +163,11 @@ export const HH_TABLE_CONTAINER =
 
 /** 值表 §10.3 `.notice`：橙浅底提示条（区块内错误/警示统一容器，D-7 橙） */
 export const HH_NOTICE =
-	"rounded-[14px] border-0 bg-hh-orange-soft px-4 py-3 text-[13px] leading-[1.6] text-hh-orange-d";
+	"rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] leading-[1.6] text-hh-orange-d";
 
 /** 值表 §11.4 唯一警告色对：#FFF4D6 底 #8A6400 字（高风险提示条） */
 export const HH_NOTICE_WARN =
-	"rounded-[14px] border-0 bg-hh-warn-bg px-4 py-3 text-[13px] leading-[1.6] text-hh-warn-text";
+	"rounded-[14px] bg-hh-warn-bg px-4 py-3 text-[13px] leading-[1.6] text-hh-warn-text";
 
 /** 值表 §11.4 开关推导：选中 = CTA 橙（.chips `:checked + span` 橙底白字同源） */
 export const HH_SWITCH =
