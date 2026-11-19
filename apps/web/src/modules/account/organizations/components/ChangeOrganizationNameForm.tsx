@@ -40,6 +40,11 @@ export function ChangeOrganizationNameForm() {
 
 	const form = useForm<FormSchema>({
 		resolver: zodResolver(formSchema),
+		// GAP-22 返工（QV FAIL）：校验时机 onSubmit → onBlur，zod 规则 min(3) 不变。
+		// 输入 <3 字符失焦即出 errors.name → 橙文案 + aria-invalid 可达（此前保存钮被
+		// disabled 锁死、submit 校验永不可达）；失焦后继续编辑走默认 reValidateMode
+		// onChange 实时刷新。保存 disabled 判定（isValid+dirty）零改动。
+		mode: "onBlur",
 		defaultValues: {
 			name: activeOrganization?.name ?? "",
 		},
@@ -94,7 +99,9 @@ export function ChangeOrganizationNameForm() {
 			<CardContent>
 				<form onSubmit={onSubmit} className="w-full">
 					{/* GAP-22：min(3) 静默失败 → aria-invalid 橙口径 + HH_FIELD_ERROR 文案；
-					zod schema 与保存 disabled 判定（isValid+dirty）零改动 */}
+					zod schema 与保存 disabled 判定（isValid+dirty）零改动。
+					返工（QV FAIL）：mode 改 onBlur 后真实用户路径可达——输入 <3 字符失焦
+					即见橙文案（aria-invalid=true），不等提交。 */}
 					<Input
 						{...form.register("name")}
 						aria-invalid={!!form.formState.errors.name}
