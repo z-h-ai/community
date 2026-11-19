@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "@/hooks/router";
 import { authClient } from "@community/lib-client/auth/client";
 import type { ActiveOrganization } from "@community/lib-server/auth";
 import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
@@ -9,7 +10,6 @@ import {
 	transformOrganization,
 	useActiveOrganizationQuery,
 } from "@shared/organizations/lib/api";
-import { useRouter } from "@/hooks/router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import nProgress from "nprogress";
@@ -32,7 +32,8 @@ export function ActiveOrganizationProvider({
 	const { data: activeOrganization } = useActiveOrganizationQuery(
 		activeOrganizationSlug,
 		{
-			enabled: !!activeOrganizationSlug,
+			// 未登录（匿名游客）无组织上下文，不发请求——避免 get-full-organization 401
+			enabled: !!activeOrganizationSlug && !!session,
 		},
 	);
 

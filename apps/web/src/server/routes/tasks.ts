@@ -1,13 +1,9 @@
+import { auth } from "@community/lib-server/auth";
 import {
 	ContentType,
 	createContentValidator,
 	validateSingleContent,
 } from "@community/lib-server/content-moderation";
-import { auth } from "@community/lib-server/auth";
-import {
-	AdminPermission,
-	hasPermission,
-} from "@community/lib-shared/auth/permissions";
 import { db } from "@community/lib-server/database/prisma/client";
 import {
 	cancelTask,
@@ -24,6 +20,10 @@ import {
 	updateTask,
 } from "@community/lib-server/database/prisma/queries/tasks";
 import { getUserById } from "@community/lib-server/database/prisma/queries/users";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
 import { zValidator } from "@hono/zod-validator";
 import { TaskCategory, TaskPriority, TaskStatus } from "@prisma/client";
 import { Hono } from "hono";
@@ -116,9 +116,19 @@ export const tasksRouter = new Hono()
 			} = c.req.query();
 
 			const tasks = await getTasks({
-				category: category as TaskCategory,
-				status: status as TaskStatus,
-				priority: priority as TaskPriority,
+				category: category
+					? (category
+							.split(",")
+							.map((s) => s.trim()) as TaskCategory[])
+					: undefined,
+				status: status
+					? (status.split(",").map((s) => s.trim()) as TaskStatus[])
+					: undefined,
+				priority: priority
+					? (priority
+							.split(",")
+							.map((s) => s.trim()) as TaskPriority[])
+					: undefined,
 				organizationId,
 				publisherId,
 				assigneeId,
@@ -173,9 +183,19 @@ export const tasksRouter = new Hono()
 			} = c.req.query();
 
 			const tasks = await getTasks({
-				category: category as TaskCategory,
-				status: status as TaskStatus,
-				priority: priority as TaskPriority,
+				category: category
+					? (category
+							.split(",")
+							.map((s) => s.trim()) as TaskCategory[])
+					: undefined,
+				status: status
+					? (status.split(",").map((s) => s.trim()) as TaskStatus[])
+					: undefined,
+				priority: priority
+					? (priority
+							.split(",")
+							.map((s) => s.trim()) as TaskPriority[])
+					: undefined,
 				organizationId,
 				publisherId,
 				assigneeId,
