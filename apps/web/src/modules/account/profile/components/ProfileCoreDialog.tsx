@@ -1,5 +1,8 @@
 "use client";
 
+import { cn } from "@community/lib-shared/utils";
+import { LIFE_STATUS_OPTIONS } from "@community/lib-shared/utils/life-status";
+import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -31,9 +34,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { User } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
-import { cn } from "@community/lib-shared/utils";
-import { LIFE_STATUS_OPTIONS } from "@community/lib-shared/utils/life-status";
-import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 
 /** 值表 §10.3 字段错误口径（D-7 错误橙）：字数超限计数文字（AC-06） */
 const HH_CHAR_COUNTER_DANGER = "text-xs font-medium text-hh-orange-d";
