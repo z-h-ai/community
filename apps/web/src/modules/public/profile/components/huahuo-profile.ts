@@ -58,6 +58,20 @@ export const HH_CARD_SOFT =
 export const HH_CARD_DASHED =
 	"rounded-[24px] border border-hh-line border-dashed bg-hh-surface px-6 py-10 text-center shadow-none";
 
+/**
+ * 值表 §10.2 `.card.hero` / `.hero`（style.css:87-88 + 移动 198）：
+ * 48px 内距（移动 28px 22px）、overflow hidden 承载装饰水印（AC-10 /u 资料头）。
+ */
+export const HH_CARD_HERO =
+	"relative overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface p-[22px] pt-7 shadow-hh lg:p-12";
+
+/**
+ * 值表 §10.2 `.hero .spark-bg`（style.css:88 + 移动 199）装饰水印：
+ * 440px 右上 opacity .25（移动 200px/.3，size 移动值取 profile 块 style.css:224）。
+ */
+export const HH_HERO_SPARK =
+	"pointer-events-none absolute -top-[90px] -right-[90px] w-[200px] opacity-30 lg:-top-[120px] lg:-right-[110px] lg:w-[440px] lg:opacity-25";
+
 /** 值表 §10.2 可点卡 hover：升 --shadow-lg + 上移 2px */
 export const HH_CARD_INTERACTIVE =
 	"cursor-pointer transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg";
