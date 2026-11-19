@@ -10,9 +10,9 @@ import { cn } from "@community/lib-shared/utils";
  * - §10.2 卡片（.card surface/1px line/24px 圆角/24px 内距/--shadow、.card.soft、
  *   .card.dashed 空态标准容器）、§10.2 骨架（推导值 fill 条）。
  * - §10.4 分段器/页签选中语言：选中 = ink 底白字（C-05：selected≠primary）。
- * - §10.7 排行 `.rank`/`.podium` 徽章语言（style.css:252-263）：前三名 `.no` 橙、
- *   `.podium .pd` fill 底、`.p1` orange-soft 底 + orange-d 深字——对应 B15
- *   huahuo-org-settings.ts HH_RANK_CLASS 四档先例（p1 橙/p2 橙浅/p3 fill/ink/p4 fill/muted）。
+ * - §10.7 排行 `.rank` 行语言（style.css:252-258）：`li` grid `34px 1fr 70px`、gap 12px、
+ *   padding `10px 0`、下边线；`.no`/`.n` var(--en) 18px/800、前三名橙其余 muted；
+ *   `.bar` 6px fill 底 + 橙填充 `width .6s`（原四档实底圆徽章 HH_RANK_CLASS 退出本行设计）。
  * 常量族与 B13/B15/B17/B18 同值不同名：榜单域独立维护避免跨批 import。
  * 本文件不带 "use client"：RSC page 与 client 组件均可安全 import。
  */
@@ -62,16 +62,37 @@ export const HH_CARD_FLUSH =
 	"overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface p-0 shadow-hh";
 
 /**
- * 值表 §10.5 `.rank`/§10.7 `.podium` 排行四档（B15 HH_RANK_CLASS 同值复写，
- * 排行榜域私有）：第 1 名主橙底白字、第 2 名 orange-soft 底深橙字、
- * 第 3 名 fill 底 ink 字、其余 fill 底 muted 字。花火唯一徽章语言，零红零靛蓝。
+ * 值表 §2.2 `.kicker`（style.css:24）：12px/700/.14em/uppercase/var(--en)/主橙。
+ * 与 organizations 域 HH_KICKER 同值复写（榜单域私有，避免跨批 import）。
  */
-export const HH_RANK_CLASS = [
-	"bg-hh-primary text-hh-white",
-	"bg-hh-orange-soft text-hh-orange-d",
-	"bg-hh-fill text-hh-ink",
-	"bg-hh-fill text-hh-muted",
-] as const;
+export const HH_KICKER =
+	"font-brand text-xs font-bold tracking-[0.14em] uppercase text-hh-orange";
+
+/**
+ * 值表 §10.7 `.rank` 行（style.css:252）：grid `34px 1fr 70px`、gap 12px、
+ * padding `10px 0`、下边线由容器 `divide-y divide-hh-line` 承担（末行无线）。
+ * 中列 `minmax(0,1fr)` 保证姓名 truncate 不撑破轨道；行内横 24px 对齐
+ * `.gcard` 0 内距卡壳的呼吸。原「四档实底圆徽章」退出本行设计（工单 GAP-01）。
+ */
+export const HH_RANK_ROW_GRID =
+	"grid grid-cols-[34px_minmax(0,1fr)_70px] items-center gap-3";
+
+export const HH_RANK_ROW = cn(
+	HH_RANK_ROW_GRID,
+	"px-6 py-2.5 transition-colors duration-200 ease-hh hover:bg-hh-fill",
+);
+
+/** 值表 §10.7 `.rank .no`/`.n`（style.css:254,258）：var(--en) 18px/800 右对齐数字 */
+export const HH_RANK_NUM =
+	"font-brand text-lg leading-none font-extrabold tabular-nums";
+
+/** 值表 §10.7 `.rank .bar`（style.css:256）：6px 高、圆角 6px、fill 底、overflow hidden */
+export const HH_RANK_BAR =
+	"mt-1.5 h-1.5 overflow-hidden rounded-full bg-hh-fill";
+
+/** 值表 §10.7 `.rank .bar i`（style.css:257）：100% 高、橙填充、`transition: width .6s` */
+export const HH_RANK_BAR_FILL =
+	"block h-full rounded-full bg-hh-primary transition-[width] duration-[600ms] ease-hh";
 
 /** 值表 §10.5 `.tag` 基类：24px、横 10px、12px/600、只读胶囊 */
 export const HH_TAG =
