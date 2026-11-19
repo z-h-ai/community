@@ -1,19 +1,21 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
-import {
-	Briefcase,
-	GraduationCap,
-	Search,
-	UserCheck,
-	Rocket,
-	Compass,
-} from "lucide-react";
-import { useState } from "react";
+import { HH_INPUT } from "@/modules/account/auth/components/huahuo-form";
+import { cn } from "@community/lib-shared/utils";
 import {
 	LIFE_STATUS_OPTIONS,
 	type LifeStatusValue,
 } from "@community/lib-shared/utils/life-status";
+import { Button } from "@community/ui/ui/button";
+import {
+	Briefcase,
+	Compass,
+	GraduationCap,
+	Rocket,
+	Search,
+	UserCheck,
+} from "lucide-react";
+import { useState } from "react";
 
 // 为选项添加图标
 const LIFE_STATUS_OPTIONS_WITH_ICONS = LIFE_STATUS_OPTIONS.map((option) => ({
@@ -109,7 +111,9 @@ export function SimpleLifeStatusSelector({
 							}
 						}}
 						maxLength={10}
-						className="flex h-8 w-full rounded-md border border-input bg-background px-3 py-1 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+						// AC-09：原生 input → 值表 §10.3 .input（44px/圆角 14/
+						// 1px line/focus 橙边橙环）
+						className={cn("w-full border", HH_INPUT)}
 					/>
 					<Button
 						type="button"
