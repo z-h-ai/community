@@ -299,7 +299,9 @@ export function TopBar({ className }: { className?: string }) {
 								"px-3.5 shadow-hh lg:px-3 lg:pl-1.5 lg:shadow-none",
 							)}
 						>
-							<UserCircleIcon className="h-[22px] w-[22px] shrink-0 lg:h-[18px] lg:w-[18px]" />
+							{/* 值表 §9.3（style.css:183-184）：移动登录胶囊只留「登录」文字，
+							 * .ic 隐藏；桌面（§9.2）icon+文字 */}
+							<UserCircleIcon className="hidden h-[18px] w-[18px] shrink-0 lg:block" />
 							<span>{t("common.menu.login")}</span>
 						</NextLink>
 					)}
