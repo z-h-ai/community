@@ -139,8 +139,9 @@ export const HH_PILLS = "flex flex-wrap items-center gap-2";
 export const HH_PILL =
 	"inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border-0 bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh outline-none transition-[background,color,box-shadow] duration-200 ease-hh hover:bg-hh-fill focus-visible:shadow-[var(--hh-focus-ring)]";
 
-/** 值表 §10.4 `.pill.on`：选中 ink 底白字（不是橙） */
-export const HH_PILL_ON = "bg-hh-selected text-hh-white hover:bg-hh-ink-2";
+/** 值表 §10.4 `.pill.on`：选中 ink 底白字（不是橙）；无 hover 语义，自中和基础 .pill 的 hover 换底 */
+export const HH_PILL_ON =
+	"bg-hh-selected text-hh-white hover:bg-hh-selected hover:text-hh-white";
 
 /** 值表 §11.3 长表单推导：分步容器（每步一张 .card）标题行 */
 export const HH_CARD_HEAD =
