@@ -1028,7 +1028,7 @@ export function UserManagementCenter() {
 		<div className={`${HH_CANVAS} space-y-6 p-4 sm:p-6`}>
 			{/* 页面标题 */}
 			<div>
-				<h1 className={HH_PAGE_TITLE}>用户管理</h1>
+				<h2 className={HH_PAGE_TITLE}>用户管理</h2>
 				<p className={`mt-2 ${HH_PAGE_SUB}`}>管理社区用户和权限</p>
 			</div>
 

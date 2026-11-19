@@ -22,7 +22,7 @@ export default function AdminCommentsPage() {
 			<div className={HH_PAGE_SHELL}>
 				<div className="space-y-6">
 					<div className={HH_PAGE_HEAD}>
-						<h1 className={HH_PAGE_TITLE}>评论管理</h1>
+						<h2 className={HH_PAGE_TITLE}>评论管理</h2>
 						<p className={HH_PAGE_SUB}>
 							管理和审核用户评论，配置评论系统设置
 						</p>

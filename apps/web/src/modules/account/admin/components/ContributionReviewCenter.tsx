@@ -264,7 +264,7 @@ export function ContributionReviewCenter() {
 			{/* 页面标题和筛选 */}
 			<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 				<div>
-					<h1 className={HH_PAGE_TITLE}>贡献审核中心</h1>
+					<h2 className={HH_PAGE_TITLE}>贡献审核中心</h2>
 					<p className={`mt-2 ${HH_PAGE_SUB}`}>
 						审核用户提交的贡献申请
 					</p>

@@ -293,7 +293,7 @@ export function SystemFunctionalRolesManagement() {
 	return (
 		<div className={`${HH_CANVAS} space-y-6 p-4 sm:p-6`}>
 			<div className="space-y-2">
-				<h1 className={HH_PAGE_TITLE}>系统职能角色管理</h1>
+				<h2 className={HH_PAGE_TITLE}>系统职能角色管理</h2>
 				<p className={HH_PAGE_SUB}>
 					这里管理所有系统预设的职能角色。角色名称会作为翻译 key
 					使用， 如需调整各语言显示，请同步更新

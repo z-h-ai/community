@@ -292,7 +292,7 @@ export function VolunteerRoleManagement() {
 		<div className={`${HH_CANVAS} space-y-6 p-4 sm:p-6`}>
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
-					<h1 className={HH_PAGE_TITLE}>志愿者角色管理</h1>
+					<h2 className={HH_PAGE_TITLE}>志愿者角色管理</h2>
 					<p className={`mt-1 ${HH_PAGE_SUB}`}>
 						管理活动志愿者角色类型和积分设置
 					</p>
