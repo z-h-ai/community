@@ -1,13 +1,26 @@
 "use client";
+import { HH_TAG_HOT } from "@/modules/account/profile/components/huahuo-profile";
 import { config } from "@community/config";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
 import { Input } from "@community/ui/ui/input";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
-import { X, Image as ImageIcon, Plus, Move } from "lucide-react";
-import { useState, useRef, useCallback, useMemo } from "react";
+import { Image as ImageIcon, Move, Plus, X } from "lucide-react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+
+/**
+ * AC-20 · 值表口径：截图卡（卡）= 24px 圆角 + 1px hh-line + surface 底；
+ * 虚线拖拽区 hover/dragActive 换橙（§10.3 .drop 语言）；主图标签 =
+ * §10.5 .tag.hot（花火无蓝色系）；浮层说明文字 muted。
+ */
+const HH_SCREENSHOT_CARD =
+	"overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface shadow-hh";
+const HH_SCREENSHOT_DROPPER =
+	"cursor-pointer rounded-[24px] border border-dashed border-hh-line bg-hh-surface shadow-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-hh-orange";
+const HH_SCREENSHOT_DROPPER_ACTIVE = "border-hh-orange bg-hh-orange-soft/60";
 
 interface ProjectScreenshotsUploadProps {
 	value: string[];
@@ -191,7 +204,7 @@ export function ProjectScreenshotsUpload({
 		<div className="space-y-4">
 			{showTitle && (
 				<div>
-					<p className="text-xs text-muted-foreground">
+					<p className="text-xs leading-[1.6] text-hh-muted">
 						上传产品截图展示项目效果（最多{maxImages}
 						张，可拖拽调整顺序）
 					</p>
@@ -204,7 +217,10 @@ export function ProjectScreenshotsUpload({
 					{value.map((url, index) => (
 						<Card
 							key={index}
-							className="relative group cursor-move"
+							className={cn(
+								HH_SCREENSHOT_CARD,
+								"group relative cursor-move",
+							)}
 							draggable
 							onDragStart={(e) => handleImageDragStart(e, index)}
 							onDragOver={(e) => handleImageDragOver(e, index)}
@@ -221,16 +237,16 @@ export function ProjectScreenshotsUpload({
 										e.stopPropagation();
 										removeImage(index);
 									}}
-									className="absolute top-2 right-2 z-10 h-6 w-6 p-0 rounded-full shadow-lg"
+									className="absolute top-2 right-2 z-10 h-6 w-6 rounded-full border-0 bg-hh-orange p-0 text-hh-white shadow-hh-lg hover:bg-hh-orange-d"
 									title="删除此图片"
 								>
 									<X className="h-3 w-3" />
 								</Button>
-								<div className="relative aspect-video">
-									{/* 主图标签 */}
+								<div className="relative aspect-video overflow-hidden rounded-[14px]">
+									{/* 主图标签（AC-20：blue-600 → §10.5 .tag.hot） */}
 									{index === 0 && (
 										<div className="absolute top-1 left-1 z-10">
-											<span className="bg-blue-600 text-white text-xs px-2 py-1 rounded">
+											<span className={HH_TAG_HOT}>
 												主图
 											</span>
 										</div>
@@ -239,13 +255,13 @@ export function ProjectScreenshotsUpload({
 									<img
 										src={url}
 										alt={`Screenshot ${index + 1}`}
-										className="w-full h-full object-cover rounded"
+										className="h-full w-full object-cover"
 									/>
 
-									{/* 拖拽提示 - hover 时显示 */}
-									<div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity rounded flex items-center justify-center pointer-events-none">
-										<div className="p-2 bg-white/20 rounded">
-											<Move className="h-4 w-4 text-white" />
+									{/* 拖拽提示 - hover 时显示（浮层：ink 遮罩） */}
+									<div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-hh-ink/30 opacity-0 transition-opacity group-hover:opacity-100">
+										<div className="rounded-[8px] bg-hh-white/20 p-2">
+											<Move className="h-4 w-4 text-hh-white" />
 										</div>
 									</div>
 								</div>
@@ -256,27 +272,28 @@ export function ProjectScreenshotsUpload({
 					{/* Add more button */}
 					{canAddMore && (
 						<Card
-							className={`border-2 border-dashed cursor-pointer transition-colors aspect-video ${
-								dragActive
-									? "border-primary bg-primary/5"
-									: "border-muted-foreground/25 hover:border-primary/50"
-							} ${isUploading ? "pointer-events-none opacity-50" : ""}`}
+							className={cn(
+								HH_SCREENSHOT_DROPPER,
+								"aspect-video",
+								dragActive && HH_SCREENSHOT_DROPPER_ACTIVE,
+								isUploading && "pointer-events-none opacity-50",
+							)}
 							onDragEnter={handleDrag}
 							onDragLeave={handleDrag}
 							onDragOver={handleDrag}
 							onDrop={handleDrop}
 							onClick={openFileDialog}
 						>
-							<CardContent className="p-2 h-full">
-								<div className="flex flex-col items-center justify-center text-center h-full">
+							<CardContent className="h-full p-2">
+								<div className="flex h-full flex-col items-center justify-center text-center">
 									{isUploading ? (
-										<div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+										<div className="h-6 w-6 animate-spin rounded-full border-b-2 border-hh-orange" />
 									) : (
 										<>
-											<div className="rounded-full bg-muted p-2 mb-2">
-												<Plus className="h-4 w-4 text-muted-foreground" />
+											<div className="mb-2 rounded-full bg-hh-fill p-2">
+												<Plus className="h-4 w-4 text-hh-muted" />
 											</div>
-											<p className="text-xs font-medium">
+											<p className="text-xs font-medium text-hh-ink">
 												添加截图
 											</p>
 										</>
@@ -291,11 +308,11 @@ export function ProjectScreenshotsUpload({
 			{/* Upload area for when no images exist */}
 			{value.length === 0 && (
 				<Card
-					className={`border-2 border-dashed cursor-pointer transition-colors ${
-						dragActive
-							? "border-primary bg-primary/5"
-							: "border-muted-foreground/25 hover:border-primary/50"
-					} ${isUploading ? "pointer-events-none opacity-50" : ""}`}
+					className={cn(
+						HH_SCREENSHOT_DROPPER,
+						dragActive && HH_SCREENSHOT_DROPPER_ACTIVE,
+						isUploading && "pointer-events-none opacity-50",
+					)}
 					onDragEnter={handleDrag}
 					onDragLeave={handleDrag}
 					onDragOver={handleDrag}
@@ -306,25 +323,25 @@ export function ProjectScreenshotsUpload({
 						<div className="flex flex-col items-center justify-center text-center">
 							{isUploading ? (
 								<>
-									<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4" />
-									<p className="text-sm text-muted-foreground">
+									<div className="mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-hh-orange" />
+									<p className="text-sm text-hh-muted">
 										上传中...
 									</p>
 								</>
 							) : (
 								<>
-									<div className="rounded-full bg-muted p-4 mb-4">
-										<ImageIcon className="h-8 w-8 text-muted-foreground" />
+									<div className="mb-4 rounded-full bg-hh-fill p-4">
+										<ImageIcon className="h-8 w-8 text-hh-muted" />
 									</div>
 									<div className="space-y-2">
-										<p className="text-sm font-medium">
+										<p className="text-sm font-medium text-hh-ink">
 											点击或拖拽截图到此处上传
 										</p>
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs leading-[1.6] text-hh-muted">
 											支持 JPG、PNG、WebP 格式，最大{" "}
 											{maxSizeInMB}MB，最多 {maxImages} 张
 										</p>
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs leading-[1.6] text-hh-muted">
 											第一张截图将作为项目主图显示
 										</p>
 									</div>
@@ -337,7 +354,7 @@ export function ProjectScreenshotsUpload({
 
 			{/* Display upload count */}
 			{value.length > 0 && (
-				<p className="text-xs text-muted-foreground text-center">
+				<p className="text-center text-xs leading-[1.6] text-hh-muted">
 					已上传 {value.length} / {maxImages} 张截图
 					{value.length > 0 && (
 						<span className="ml-2">• 拖拽调整顺序</span>

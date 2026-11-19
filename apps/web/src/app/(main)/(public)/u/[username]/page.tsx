@@ -1,3 +1,14 @@
+import { AchievementsSection } from "@/modules/public/profile/components/AchievementsSection";
+import { OrganizationsSection } from "@/modules/public/profile/components/OrganizationsSection";
+import { ProfileHeader } from "@/modules/public/profile/components/ProfileHeader";
+import { ProjectsSection } from "@/modules/public/profile/components/ProjectsSection";
+import {
+	HH_CANVAS,
+	HH_CARD_HERO,
+	HH_HERO_SPARK,
+	HH_PAGE_SHELL,
+} from "@/modules/public/profile/components/huahuo-profile";
+import type { UserProfile } from "@/modules/public/profile/types";
 import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
 import { db } from "@community/lib-server/database";
 import { RESERVED_USERNAMES } from "@community/lib-shared/utils";
@@ -5,15 +16,6 @@ import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ProfileHeader } from "@/modules/public/profile/components/ProfileHeader";
-import {
-	HH_CANVAS,
-	HH_PAGE_SHELL,
-} from "@/modules/public/profile/components/huahuo-profile";
-import { ProjectsSection } from "@/modules/public/profile/components/ProjectsSection";
-import { OrganizationsSection } from "@/modules/public/profile/components/OrganizationsSection";
-import { AchievementsSection } from "@/modules/public/profile/components/AchievementsSection";
-import type { UserProfile } from "@/modules/public/profile/types";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -349,12 +351,25 @@ export default async function PublicProfilePage({
 		<div className={HH_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
 				<div className="relative space-y-6">
-					<ProfileHeader
-						user={user}
-						currentUserId={currentUserId}
-						translations={translations}
-						profileUser={profileUser}
-					/>
+					{/* AC-10：资料头 hero 卡（值表 §10.2 .card.hero 48px/移动 28px 22px
+					    + spark-light.svg 水印 440px 右上 opacity .25 / 移动 200px）。
+					    ProfileHeader 内的 fixed 移动返回钮不受 overflow 裁切影响。 */}
+					<div className={HH_CARD_HERO}>
+						<img
+							src="/spark-light.svg"
+							alt=""
+							aria-hidden="true"
+							className={HH_HERO_SPARK}
+						/>
+						<div className="relative">
+							<ProfileHeader
+								user={user}
+								currentUserId={currentUserId}
+								translations={translations}
+								profileUser={profileUser}
+							/>
+						</div>
+					</div>
 
 					<ProjectsSection
 						user={user}

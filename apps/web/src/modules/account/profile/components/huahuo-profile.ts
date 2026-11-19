@@ -1,3 +1,6 @@
+// AC-19 输入单源收敛：§10.3 `.input` 以 auth 域 huahuo-form.tsx 为单源
+// （工单 T-ACCOUNT-FIX-01），本域按原导出名 re-export 保持消费方兼容
+import { HH_INPUT } from "@/modules/account/auth/components/huahuo-form";
 import { cn } from "@community/lib-shared/utils";
 
 /**
@@ -102,9 +105,8 @@ export const HH_PILL =
 export const HH_PILL_ON =
 	"bg-hh-selected text-hh-white shadow-none hover:bg-hh-ink-2";
 
-/** 值表 §10.3 `.input`：44px / 圆角 14 / 1px line / 底 bg；focus 橙边 + 橙环 */
-export const HH_INPUT =
-	"h-11 rounded-[14px] border-hh-line bg-hh-bg px-3.5 text-sm text-hh-ink placeholder:text-hh-muted shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:bg-hh-surface focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:ring-hh-orange/15 aria-invalid:border-hh-orange aria-invalid:bg-hh-orange-soft aria-invalid:shadow-none aria-invalid:ring-hh-orange/15";
+/** 值表 §10.3 `.input`（AC-19 单源 = auth 域 huahuo-form.tsx，原导出名兼容 re-export） */
+export { HH_INPUT };
 
 /** 值表 §10.3 `.textarea`：96px 高、12px 14px 内距 */
 export const HH_TEXTAREA = cn(HH_INPUT, "min-h-24 py-3");

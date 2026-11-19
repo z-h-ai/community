@@ -1,29 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { formatDistanceToNow } from "date-fns";
-import { zhCN } from "date-fns/locale";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-	BellIcon,
-	CheckIcon,
-	ChevronDownIcon,
-	ChevronUpIcon,
-	Clock3Icon,
-	HeartIcon,
-	MailIcon,
-	MegaphoneIcon,
-	MessageCircleIcon,
-	MoreVerticalIcon,
-	ShieldIcon,
-	SlidersHorizontalIcon,
-	StarIcon,
-	TicketIcon,
-	TrashIcon,
-	UserPlusIcon,
-	UsersIcon,
-} from "lucide-react";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -45,7 +22,30 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { cn } from "@community/lib-shared/utils";
+import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
+import {
+	BellIcon,
+	CheckIcon,
+	ChevronDownIcon,
+	ChevronUpIcon,
+	Clock3Icon,
+	HeartIcon,
+	MailIcon,
+	MegaphoneIcon,
+	MessageCircleIcon,
+	MoreVerticalIcon,
+	ShieldIcon,
+	SlidersHorizontalIcon,
+	StarIcon,
+	TicketIcon,
+	TrashIcon,
+	UserPlusIcon,
+	UsersIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import { NotificationActions } from "./NotificationActions";
 
 /**
@@ -72,7 +72,7 @@ import { NotificationActions } from "./NotificationActions";
 const HH_TABS_LIST =
 	"flex gap-1 overflow-x-auto rounded-full border-0 bg-hh-surface p-1 shadow-hh no-scrollbar";
 const HH_TABS_TRIGGER =
-	"h-9 flex-none rounded-full border-transparent px-4 text-sm font-bold text-hh-muted shadow-none transition-[background,color,box-shadow] duration-200 md:px-3 md:text-xs data-[state=active]:border-transparent data-[state=active]:bg-hh-selected data-[state=active]:text-hh-white data-[state=active]:shadow-none hover:bg-hh-fill hover:text-hh-ink data-[state=active]:hover:bg-hh-selected";
+	"h-8 flex-none rounded-full border-transparent px-4 text-sm font-bold text-hh-muted shadow-none transition-[background,color,box-shadow] duration-200 md:px-3 md:text-xs data-[state=active]:border-transparent data-[state=active]:bg-hh-selected data-[state=active]:text-hh-white data-[state=active]:shadow-none hover:bg-hh-fill hover:text-hh-ink data-[state=active]:hover:bg-hh-selected";
 
 /** 值表 §10.2 `.gcard` 语言：去内距 + 圆角裁切（通知列表壳） */
 const HH_LIST_SHELL =

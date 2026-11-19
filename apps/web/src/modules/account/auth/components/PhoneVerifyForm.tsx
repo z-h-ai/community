@@ -42,6 +42,7 @@ import {
 	HH_BTN_PRIMARY,
 	HH_FIELD_ERROR,
 	HhNotice,
+	HhStagebar,
 	hhOtpSlotClass,
 } from "./huahuo-form";
 
@@ -273,7 +274,8 @@ export function PhoneVerifyForm() {
 			</div>
 
 			<div className="mb-7 text-center">
-				<h1 className="mb-2 text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
+				{/* 值表 §2.2 .h1：30px/800/1.2/-.01em（AC-03） */}
+				<h1 className="mb-2 font-brand text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink">
 					{t("auth.login.enterVerificationCode")}
 				</h1>
 				<p className="text-[13px] text-hh-muted">
@@ -283,6 +285,13 @@ export function PhoneVerifyForm() {
 					</span>
 				</p>
 			</div>
+
+			{/* AC-24 stagebar（值表 §11.3）：手机号（已完成）→ 验证码（当前） */}
+			<HhStagebar
+				className="mb-7"
+				steps={[t("auth.login.phoneNumber"), t("auth.verify.code")]}
+				current={2}
+			/>
 
 			<Form {...form}>
 				<form

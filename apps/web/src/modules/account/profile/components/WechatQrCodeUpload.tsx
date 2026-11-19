@@ -1,13 +1,15 @@
 "use client";
 
-import { config } from "@community/config";
-import { Button } from "@community/ui/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { HH_BTN_DANGER } from "@/modules/account/profile/components/huahuo-profile";
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
+import { config } from "@community/config";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { cn } from "@community/lib-shared/utils";
 import { Spinner } from "@community/ui/shared/Spinner";
-import { Upload, X, Image as ImageIcon } from "lucide-react";
-import { useState, useCallback, useEffect } from "react";
+import { Button } from "@community/ui/ui/button";
+import { Image as ImageIcon, Upload, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { v4 as uuid } from "uuid";
 
@@ -157,7 +159,9 @@ export function WechatQrCodeUpload({
 						size="sm"
 						onClick={handleRemove}
 						disabled={disabled}
-						className="text-destructive hover:text-destructive"
+						// AC-17：destructive 红系 → 值表 §11.4 危险动作文字
+						// orange-d（花火无红色系）
+						className={cn(HH_BTN_DANGER, "hover:text-hh-orange-d")}
 					>
 						<X className="h-4 w-4 mr-1" />
 						删除
