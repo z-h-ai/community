@@ -77,7 +77,7 @@ export function Hero({
 
 	return (
 		<nav
-			className={`${HH_GLASS_PANEL} spring-press sticky top-0 z-50 mx-3 mt-3 flex h-14 items-center justify-between rounded-[20px] px-4 lg:mx-auto lg:max-w-[1120px] lg:px-5`}
+			className={`${HH_GLASS_PANEL} spring-press sticky top-0 z-50 mx-3 mt-3 flex h-14 items-center justify-between rounded-[24px] px-4 lg:mx-auto lg:max-w-[1120px] lg:px-5`}
 		>
 			<div className="flex items-center gap-3">
 				<Link
