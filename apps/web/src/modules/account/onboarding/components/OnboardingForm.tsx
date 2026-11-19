@@ -1,17 +1,12 @@
 "use client";
-import { useEffect, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
-import { AlertTriangleIcon, Loader2Icon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { SubmitHandler } from "react-hook-form";
-import { useForm } from "react-hook-form";
-import { z } from "zod/v4";
 import { clearCache } from "@/actions/clear-cache";
 import { useRouter } from "@/hooks/router";
+import { useSession } from "@account/auth/hooks/use-session";
+import { UserRoleInput } from "@account/profile/components/UserRoleInput";
+import { UserAvatarUpload } from "@account/settings/components/UserAvatarUpload";
 import { authClient } from "@community/lib-client/auth/client";
-import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { cn } from "@community/lib-shared/utils";
+import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -24,9 +19,14 @@ import {
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
-import { useSession } from "@account/auth/hooks/use-session";
-import { UserRoleInput } from "@account/profile/components/UserRoleInput";
-import { UserAvatarUpload } from "@account/settings/components/UserAvatarUpload";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertTriangleIcon, Loader2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo } from "react";
+import type { SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { z } from "zod/v4";
 
 const formSchema = z.object({
 	username: z
@@ -74,9 +74,9 @@ const HH_HELP = "mt-1.5 text-xs leading-[1.6] text-hh-muted";
 const HH_NOTICE_ERROR =
 	"flex items-start gap-2 rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] leading-[1.6] text-hh-orange-d";
 const HH_SUBMIT =
-	"h-[46px] w-full rounded-full bg-none bg-hh-orange text-sm font-semibold text-hh-white shadow-hh-primary transition-[box-shadow,transform,opacity] duration-200 ease-hh hover:bg-hh-orange hover:shadow-[var(--hh-shadow-primary-hover)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
+	"h-[46px] w-full rounded-full bg-none bg-hh-orange text-sm font-semibold text-hh-white shadow-hh-primary transition-[box-shadow,transform,opacity] duration-200 ease-hh hover:bg-hh-orange hover:shadow-[var(--hh-shadow-primary-hover)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:shadow-[var(--hh-focus-ring)]";
 const HH_GHOST_SM =
-	"inline-flex h-8 items-center justify-center gap-1 rounded-full bg-hh-surface px-3.5 text-xs font-semibold text-hh-muted shadow-hh transition-[box-shadow,transform,color] duration-200 ease-hh outline-none hover:text-hh-ink hover:shadow-hh-lg active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
+	"inline-flex h-8 items-center justify-center gap-1 rounded-full bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-muted shadow-hh transition-[box-shadow,transform,color] duration-200 ease-hh outline-none hover:text-hh-ink hover:shadow-hh-lg active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
 
 export function OnboardingForm() {
 	const t = useTranslations();

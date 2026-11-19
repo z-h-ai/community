@@ -1,8 +1,8 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	AlertTriangleIcon,
 	ArrowLeftIcon,
@@ -10,8 +10,9 @@ import {
 	MailboxIcon,
 } from "lucide-react";
 
-import { authClient } from "@community/lib-client/auth/client";
 import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
+import { authClient } from "@community/lib-client/auth/client";
+import { cn } from "@community/lib-shared/utils";
 import {
 	Form,
 	FormControl,
@@ -26,7 +27,6 @@ import Link from "next/link";
 import type { ControllerRenderProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import * as z from "zod/v4";
-import { cn } from "@community/lib-shared/utils";
 
 const formSchema = z.object({
 	email: z.string().email("请输入有效的邮箱地址"),
@@ -52,7 +52,7 @@ const HH_NOTICE_ERROR =
 const HH_NOTICE_OK =
 	"flex items-start gap-2 rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] leading-[1.6] text-hh-orange-d";
 const HH_SUBMIT =
-	"h-[46px] w-full rounded-full bg-none bg-hh-orange text-sm font-semibold text-hh-white shadow-hh-primary transition-[box-shadow,transform,opacity] duration-200 ease-hh hover:bg-hh-orange hover:shadow-[var(--hh-shadow-primary-hover)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
+	"h-[46px] w-full rounded-full bg-none bg-hh-orange text-sm font-semibold text-hh-white shadow-hh-primary transition-[box-shadow,transform,opacity] duration-200 ease-hh hover:bg-hh-orange hover:shadow-[var(--hh-shadow-primary-hover)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:shadow-[var(--hh-focus-ring)]";
 
 /**
  * FIX-R2-03（QA-04 缺陷 D1）· aria-invalid 直落 <input> 本体。

@@ -57,6 +57,16 @@ export const HH_FIELD_HELP = "mt-1.5 text-xs leading-[1.6] text-hh-muted";
 /** 值表 §10.3 字段错误：橙系文字（覆盖 FormMessage 默认 destructive） */
 export const HH_FIELD_ERROR = "text-xs font-medium text-hh-orange-d";
 
+/**
+ * 值表 §10.3 `.input`（AC-19 单源）：44px / 圆角 14 / 1px line / 底 bg；
+ * focus 橙边 + 橙环（0 0 0 3px rgba(217,119,87,.15)）+ 底 #fff；
+ * `.input.err`（D-7）：错误橙边 + orange-soft 底（同边色，仅底色区分）。
+ * settings/profile 域由此收敛引用（AC-19），auth 页内 4 个本地 HH_INPUT
+ * 保留页内值不动（已验收视觉）。
+ */
+export const HH_INPUT =
+	"h-11 rounded-[14px] border-hh-line bg-hh-bg px-3.5 text-sm text-hh-ink placeholder:text-hh-muted shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:bg-hh-surface focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:ring-hh-orange/15 aria-invalid:border-hh-orange aria-invalid:bg-hh-orange-soft aria-invalid:shadow-none aria-invalid:ring-hh-orange/15";
+
 /** 值表 §10.3 `.notice`：橙浅底提示条（整页错误/成功共用容器） */
 export const HH_NOTICE =
 	"flex items-start gap-2 rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] leading-[1.6] text-hh-orange-d";
