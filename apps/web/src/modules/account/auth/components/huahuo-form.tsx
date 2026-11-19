@@ -45,6 +45,9 @@ export const HH_BTN_GHOST = cn(
 /** 值表 §11.3 推导大号主操作：46px 高、宽 100% */
 export const HH_BTN_LG = "h-[46px] w-full";
 
+/** 值表 §10.1 `.btn-sm`：32px 高、横 14px、13px（行内/次要操作，AC-13） */
+export const HH_BTN_SM = "h-8 gap-1.5 px-3.5 text-[13px]";
+
 /** 值表 §10.3 `.field label`：13px/700（错误态随 FormLabel data-error 换橙深） */
 export const HH_FIELD_LABEL = cn(
 	"text-[13px] font-bold text-hh-ink",
