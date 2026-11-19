@@ -1,6 +1,20 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_H3,
+} from "@/modules/account/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
 import {
 	CircleDotIcon,
 	MailIcon,
@@ -10,14 +24,7 @@ import {
 	PhoneIcon,
 	UserIcon,
 } from "lucide-react";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Button } from "@community/ui/ui/button";
+import { useTranslations } from "next-intl";
 
 const GENDER_OPTIONS = [
 	{ value: "MALE", label: "男" },
@@ -49,22 +56,25 @@ export function BasicInfoSection({
 		GENDER_OPTIONS.find((option) => option.value === initialData.gender)
 			?.label ?? "未填写";
 
-	const fieldClassName =
-		"rounded-md bg-muted p-3 dark:bg-secondary dark:text-white";
+	// 值表 §10.2 卡内字段格：14px 圆角 fill 底（AC-08，去 dark: 分支）
+	const fieldClassName = "rounded-[14px] bg-hh-fill p-3";
+	// 值表 §10.3 .field label：13px/700 --ink
 	const labelClassName =
-		"mb-1 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground";
-	const valueClassName = "text-sm font-medium text-foreground";
+		"mb-1 flex items-center gap-1.5 text-[13px] font-bold text-hh-ink";
+	const valueClassName = "text-sm font-medium text-hh-ink";
 
 	return (
-		<Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card">
-			<CardHeader className="border-b border-border pb-3 dark:border-border">
+		<Card className={cn(HH_CARD, "gap-4")}>
+			<CardHeader className="border-b border-hh-line pb-3">
 				<div className="flex items-center justify-between">
 					<div>
-						<CardTitle className="flex items-center gap-2 text-base font-bold">
+						<CardTitle
+							className={cn(HH_H3, "flex items-center gap-2")}
+						>
 							<UserIcon className="h-4 w-4" />
 							{t("profile.tabs.basicInfo")}
 						</CardTitle>
-						<CardDescription className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
+						<CardDescription className="mt-1 text-sm leading-[1.6] text-hh-muted">
 							{t("profile.basicInfo.description")}
 						</CardDescription>
 					</div>
@@ -73,7 +83,7 @@ export function BasicInfoSection({
 						size="sm"
 						variant="outline"
 						onClick={onOpenDialog}
-						className="h-8 rounded-full border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+						className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 					>
 						<PencilIcon className="mr-1 h-3.5 w-3.5" />
 						管理
@@ -127,7 +137,7 @@ export function BasicInfoSection({
 						</label>
 						<p className={valueClassName}>
 							{initialData.phoneNumber || "未填写"}
-							<span className="ml-2 text-[10px] font-normal text-muted-foreground dark:text-muted-foreground">
+							<span className="ml-2 text-[10px] font-normal text-hh-muted">
 								（仅互关可见）
 							</span>
 						</p>
@@ -140,7 +150,7 @@ export function BasicInfoSection({
 						</label>
 						<p className={valueClassName}>
 							{initialData.wechatId || "未填写"}
-							<span className="ml-2 text-[10px] font-normal text-muted-foreground dark:text-muted-foreground">
+							<span className="ml-2 text-[10px] font-normal text-hh-muted">
 								（仅互关可见）
 							</span>
 						</p>
