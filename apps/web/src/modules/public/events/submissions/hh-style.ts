@@ -12,15 +12,15 @@ export const HH_CARD_WORK =
 /** 软卡片（§10.1 .card.soft） */
 export const HH_CARD_SOFT = "rounded-[16px] border border-hh-line bg-hh-fill";
 
-/** 主按钮（§10.3 .btn.primary）：40px orange 底白字 + shadow-hh-primary */
+/** 主按钮（§10.3 .btn.primary）：40px orange 底白字 + shadow-hh-primary；hover 只加深投影不换底色（style.css:61） */
 export const HH_BTN_PRIMARY =
-	"!h-10 !rounded-full !border-transparent !bg-none !bg-hh-primary !px-[18px] !text-sm !font-semibold !text-hh-white !shadow-hh hover:!bg-hh-orange-d hover:!text-hh-white hover:!shadow-[var(--hh-shadow-primary-hover)]";
-/** 次按钮（§10.3 .btn.ghost）：40px surface 底 ink 字，hover 抬升 */
+	"!h-10 !rounded-full !border-transparent !bg-none !bg-hh-primary !px-[18px] !text-sm !font-semibold !text-hh-white !shadow-hh hover:!text-hh-white hover:!shadow-[var(--hh-shadow-primary-hover)]";
+/** 次按钮（§10.3 .btn.ghost）：40px surface 底 ink 字；hover 只升 shadow-hh-lg（style.css:65） */
 export const HH_BTN_GHOST =
-	"!h-10 !rounded-full !border-transparent !bg-hh-surface !px-[18px] !text-sm !font-semibold !text-hh-ink !shadow-hh hover:!bg-hh-fill hover:!text-hh-ink hover:!shadow-hh-lg";
-/** 小按钮（§10.3 .btn-sm）：32px */
+	"!h-10 !rounded-full !border-transparent !bg-hh-surface !px-[18px] !text-sm !font-semibold !text-hh-ink !shadow-hh hover:!text-hh-ink hover:!shadow-hh-lg";
+/** 小按钮（§10.3 .btn-sm）：32px；hover 同 ghost 只升投影 */
 export const HH_BTN_GHOST_SM =
-	"!h-8 !rounded-full !border-transparent !bg-hh-surface !px-3.5 !text-[13px] !font-semibold !text-hh-ink !shadow-hh hover:!bg-hh-fill hover:!shadow-hh-lg";
+	"!h-8 !rounded-full !border-transparent !bg-hh-surface !px-3.5 !text-[13px] !font-semibold !text-hh-ink !shadow-hh hover:!shadow-hh-lg";
 /** 图标按钮（32px 圆形 ghost） */
 export const HH_BTN_ICON_SM =
 	"!size-8 !rounded-full !border-transparent !bg-transparent !text-hh-muted !shadow-none hover:!bg-hh-fill hover:!text-hh-ink";
