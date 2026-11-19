@@ -203,6 +203,94 @@ function Avatar({
 	);
 }
 
+/**
+ * 花火 spark 水印（reference assets/spark-light.svg 的内联 12 芒简化版）：
+ * 放射芒用同一 userSpaceOnUse 径向渐变（中心透明 → 芒尖实色）表达「根部渐隐」，
+ * 中心保留墨色四角星。纯确定性几何（无随机、无时钟），SSR 稳定。
+ */
+function SparkMark({ className }: { className?: string }) {
+	const rays = Array.from({ length: 12 }, (_, k) => {
+		const angle = (k * Math.PI) / 6;
+		const dx = Math.cos(angle);
+		const dy = Math.sin(angle);
+		const px = -dy;
+		const py = dx;
+		const point = (radius: number, halfWidth: number, side: number) =>
+			`${(256 + dx * radius + px * halfWidth * side).toFixed(1)},${(256 + dy * radius + py * halfWidth * side).toFixed(1)}`;
+		return `M${point(84, 6.5, 1)} L${point(205, 9.5, 1)} L${point(205, 9.5, -1)} L${point(84, 6.5, -1)} Z`;
+	});
+	const dots = Array.from({ length: 8 }, (_, k) => {
+		const angle = ((k * 45 + 22) * Math.PI) / 180;
+		const color = ["#C46246", "#E18D69", "#EDAF86"][k % 3];
+		return { angle, color };
+	});
+
+	return (
+		<svg
+			viewBox="0 0 512 512"
+			aria-hidden="true"
+			focusable="false"
+			className={className}
+		>
+			<defs>
+				<radialGradient
+					cx="256"
+					cy="256"
+					r="215"
+					gradientUnits="userSpaceOnUse"
+					id="hh-spark-deep"
+				>
+					<stop offset="0" stopColor="#B45238" stopOpacity="0" />
+					<stop
+						offset="0.55"
+						stopColor="#B45238"
+						stopOpacity="0.55"
+					/>
+					<stop offset="1" stopColor="#B45238" />
+				</radialGradient>
+				<radialGradient
+					cx="256"
+					cy="256"
+					r="215"
+					gradientUnits="userSpaceOnUse"
+					id="hh-spark-light"
+				>
+					<stop offset="0" stopColor="#DF8664" stopOpacity="0" />
+					<stop
+						offset="0.55"
+						stopColor="#DF8664"
+						stopOpacity="0.55"
+					/>
+					<stop offset="1" stopColor="#DF8664" />
+				</radialGradient>
+			</defs>
+			{rays.map((d, k) => (
+				<path
+					key={d.slice(0, 24)}
+					d={d}
+					fill={
+						k % 2 ? "url(#hh-spark-light)" : "url(#hh-spark-deep)"
+					}
+				/>
+			))}
+			{dots.map(({ angle, color }, k) => (
+				<circle
+					key={`${color}-${k}`}
+					cx={(256 + Math.cos(angle) * 242).toFixed(1)}
+					cy={(256 + Math.sin(angle) * 242).toFixed(1)}
+					r={k % 3 === 0 ? 7 : 5}
+					fill={color}
+					opacity="0.7"
+				/>
+			))}
+			<path
+				d="M256,216 Q262,250 296,256 Q262,262 256,296 Q250,262 216,256 Q250,250 256,216Z"
+				fill="var(--hh-ink)"
+			/>
+		</svg>
+	);
+}
+
 interface SlideSpec {
 	key: string;
 	/** 帧底（值表 §10.8 s-paper/s-ink/s-orange/s-white） */
@@ -210,6 +298,8 @@ interface SlideSpec {
 	mutedClass: string;
 	kickerClass: string;
 	content: React.ReactNode;
+	/** 帧级装饰（spark 水印等，绝对定位于 section 内、不占栅格） */
+	watermark?: React.ReactNode;
 }
 
 /** 指示器随帧 tone 切色（reference index.html:119 `['var(--ink)','#fff','#fff','var(--ink)']`） */
@@ -305,15 +395,26 @@ export function HeroCarousel({
 		tone: "paper",
 		mutedClass: "text-hh-muted",
 		kickerClass: "text-hh-orange",
+		// spark 水印（值表 §10.8 `.slide .spark-bg`：桌面 420px / right -80 / bottom -150 / .9；
+		// s-paper 移动 180px / right -50 / bottom -60 / .5 —— reference style.css:306,395）
+		watermark: (
+			<SparkMark className="pointer-events-none absolute right-[-80px] bottom-[-150px] w-[420px] opacity-90 max-lg:right-[-50px] max-lg:bottom-[-60px] max-lg:w-[180px] max-lg:opacity-50" />
+		),
 		content: (
 			<div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
 				<div>
 					<Kicker className="text-hh-orange">
 						{t("v2.communityTag")}
 					</Kicker>
-					<h1 className="mt-2 text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-ink lg:text-[clamp(40px,5.4vw,68px)]">
-						{t("v2.titlePart1")}
-						{t("v2.titlePart2")}
+					{/* 双层 hero-title（值表 §2.2 index.html:84-85）：首行 EN 档
+						clamp(40px,5.4vw,68px)、次行 CN 档 clamp(24px,3vw,36px) */}
+					<h1 className="mt-2 text-hh-ink">
+						<span className="block text-[clamp(40px,5.4vw,68px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
+							{t("v2.titlePart1")}
+						</span>
+						<span className="mt-1 block text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
+							{t("v2.titlePart2")}
+						</span>
 					</h1>
 					<p
 						className={cn(
@@ -592,6 +693,7 @@ export function HeroCarousel({
 							toneClass[slide.tone],
 						)}
 					>
+						{slide.watermark}
 						{slide.content}
 					</section>
 				))}
