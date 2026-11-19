@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@community/lib-shared/utils";
-import { Calendar, MapPin, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
@@ -70,33 +69,25 @@ export function OrganizationOverview({
 				</p>
 			</div>
 
-			<div className="grid grid-cols-3 gap-2 sm:gap-3">
-				<div className="rounded-[24px] border border-hh-line bg-hh-surface p-3 shadow-hh sm:p-4">
-					<div className="flex items-center gap-1.5 text-xs text-hh-muted sm:gap-2">
-						<Users className="h-3.5 w-3.5" />
-						{t("members")}
-					</div>
-					<p className={cn(HH_STAT_NUM, "mt-1.5 sm:mt-2")}>
-						{organization.membersCount}
-					</p>
+			{/* GAP-43：me.html pstats 口径——介绍卡底部 1px line 分隔，4 格横排（.num 30/800/1.1 + 12px muted 标签），移动端 gap 收窄 */}
+			<div className="mt-6 flex flex-wrap gap-6 border-t border-hh-line pt-5 lg:gap-10">
+				<div>
+					<p className={HH_STAT_NUM}>{organization.membersCount}</p>
+					<p className="mt-1 text-xs text-hh-muted">{t("members")}</p>
 				</div>
-				<div className="rounded-[24px] border border-hh-line bg-hh-surface p-3 shadow-hh sm:p-4">
-					<div className="flex items-center gap-1.5 text-xs text-hh-muted sm:gap-2">
-						<Calendar className="h-3.5 w-3.5" />
-						{t("events")}
-					</div>
-					<p className={cn(HH_STAT_NUM, "mt-1.5 sm:mt-2")}>
-						{organization.eventsCount}
-					</p>
+				<div>
+					<p className={HH_STAT_NUM}>{organization.eventsCount}</p>
+					<p className="mt-1 text-xs text-hh-muted">{t("events")}</p>
 				</div>
-				<div className="min-w-0 rounded-[24px] border border-hh-line bg-hh-surface p-3 shadow-hh sm:p-4">
-					<div className="flex items-center gap-1.5 text-xs text-hh-muted sm:gap-2">
-						<MapPin className="h-3.5 w-3.5" />
-						位置
-					</div>
-					<p className="mt-1.5 truncate text-xs font-medium text-hh-ink sm:mt-2 sm:text-sm">
+				<div>
+					<p className={HH_STAT_NUM}>{organization.tags.length}</p>
+					<p className="mt-1 text-xs text-hh-muted">标签</p>
+				</div>
+				<div className="min-w-0 max-w-[180px]">
+					<p className="truncate text-sm font-semibold text-hh-ink">
 						{organization.location || "未填写"}
 					</p>
+					<p className="mt-1 text-xs text-hh-muted">位置</p>
 				</div>
 			</div>
 

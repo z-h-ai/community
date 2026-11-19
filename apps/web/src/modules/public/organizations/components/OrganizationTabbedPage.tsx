@@ -12,6 +12,7 @@ import { OrganizationEvents } from "./OrganizationEvents";
 import { OrganizationMembersTab } from "./OrganizationMembersTab";
 import { OrganizationOverview } from "./OrganizationOverview";
 import { type OrganizationTabKey, OrganizationTabs } from "./OrganizationTabs";
+import { SparkWatermark } from "./SparkWatermark";
 import {
 	HH_BTN_ICON_SM,
 	HH_CARD,
@@ -82,7 +83,16 @@ export function OrganizationTabbedPage({
 
 	return (
 		<div className={HH_PAGE_SHELL}>
-			<div className={cn(HH_CARD, "mb-5 p-5 lg:p-6")}>
+			{/* GAP-43：头部卡加 .spark-bg 花火水印（relative 只挂定位，
+			不用 overflow-hidden——内部 sticky 移动端 tabs 依赖外层可滚动定位） */}
+			<div className={cn(HH_CARD, "relative mb-5 p-5 lg:p-6")}>
+				{/* 裁切层独立承担 overflow，水印不外溢也不影响 sticky */}
+				<div
+					aria-hidden
+					className="pointer-events-none absolute inset-0 overflow-hidden"
+				>
+					<SparkWatermark className="absolute -right-[90px] -top-[90px] w-[220px] opacity-[0.18] lg:-right-[110px] lg:-top-[120px] lg:w-[440px]" />
+				</div>
 				<div className="mb-4 flex items-center justify-between gap-3">
 					<div className="min-w-0">
 						{isMember ? (

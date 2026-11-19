@@ -1,30 +1,10 @@
 "use client";
 
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import {
-	BarChart,
-	Bar,
-	XAxis,
-	YAxis,
-	CartesianGrid,
-	Tooltip,
-	ResponsiveContainer,
-	LineChart,
-	Line,
-	PieChart,
-	Pie,
-	Cell,
-} from "recharts";
-import { Calendar, Users, TrendingUp, Activity } from "lucide-react";
-import { useEffect, useState } from "react";
-import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
 	HH_CARD,
+	HH_CARD_DASHED,
 	HH_CHART_AXIS,
 	HH_CHART_GRID,
 	HH_CHART_SERIES,
@@ -36,6 +16,31 @@ import {
 	HH_SEC_TITLE,
 	HH_STAT_NUM,
 } from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import { Activity, Calendar, TrendingUp, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+	Bar,
+	BarChart,
+	CartesianGrid,
+	Cell,
+	Line,
+	LineChart,
+	Pie,
+	PieChart,
+	ResponsiveContainer,
+	Tooltip,
+	XAxis,
+	YAxis,
+} from "recharts";
 
 interface OrganizationAnalytics {
 	memberGrowth: Array<{ month: string; count: number }>;
@@ -78,6 +83,7 @@ export function OrganizationAnalytics() {
 		null,
 	);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 
 	useEffect(() => {
 		fetchAnalytics();
@@ -92,13 +98,43 @@ export function OrganizationAnalytics() {
 			if (response.ok) {
 				const data = await response.json();
 				setAnalytics(data.analytics);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：加载失败落 loadFailed，不再永远骨架（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch analytics:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：失败态 = 虚线卡 + 说明 + 重试（不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					数据统计加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchAnalytics();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading || !analytics) {
 		return (
