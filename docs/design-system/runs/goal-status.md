@@ -64,3 +64,4 @@
 - 下一动作：**等待用户对合并/部署的授权**（§5.3 REVIEW_READY 已汇报：报告/证据/差异清单齐备；合并或部署批准后执行 §5.4 openspec 归档另行 PR）
 - 派工约束：QA-08 回归三项在跑期间不派施工单（防指纹漂移污染白名单核对）；B12 域外禁碰确认（SettingsList/SettingsItem 共享件 B12 外 3 消费方 orgs settings×2+me/edit；orgs/[slug]/settings/** 归组织设置域不在 B12）；UserCardList 消费方 grep 实证仅 me/followers+me/following（不在 B11/B12/B13 范围，零交集）
 - 裁决结果：C-01「更多」下拉点击展开；C-03 lg=901px；C-05 selected(ink)/primary(orange) 拆分；F-01 缺陷另行立项
+- **PR 已创建（2026-11-19）**：push feature/huahuo-full-ui → origin；**PR #5** https://github.com/z-h-ai/community/pull/5（base=main @700a74e，head=0f7bff4，diff 纯迁移改动）
