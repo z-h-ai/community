@@ -481,12 +481,47 @@ export function HeroCarousel({
 								? ` · ${primaryEvent.hostName}`
 								: ""}
 						</p>
+						{/* 值表 §10.6 s-ink 报名面（GAP-07）：深底进度条（槽
+							--hh-on-ink-progress、填充橙）+「已有 N 人报名 · 还剩 M 个名额」；
+							名额未配置（capacity null）时只出报名数行，不造数据 */}
+						{primaryEvent.registeredCount !== null && (
+							<div className="mb-4 max-w-[380px]">
+								<div className="h-1.5 overflow-hidden rounded-full bg-[var(--hh-on-ink-progress)]">
+									<i
+										className="block h-full rounded-full bg-hh-primary transition-[width] duration-[600ms] ease-hh"
+										style={{
+											width:
+												primaryEvent.capacity &&
+												primaryEvent.capacity > 0
+													? `${Math.min(100, Math.round((primaryEvent.registeredCount / primaryEvent.capacity) * 100))}%`
+													: "0%",
+										}}
+									/>
+								</div>
+								<p className="mt-2 text-[13px] text-hh-on-ink-muted">
+									已有 {primaryEvent.registeredCount} 人报名
+									{primaryEvent.capacity &&
+									primaryEvent.capacity >
+										primaryEvent.registeredCount
+										? ` · 还剩 ${primaryEvent.capacity - primaryEvent.registeredCount} 个名额`
+										: ""}
+								</p>
+							</div>
+						)}
 						<SlideActions
 							actions={[
 								{
-									label: copy.recentCta,
+									label:
+										primaryEvent.myRegistration ===
+										"APPROVED"
+											? "✓ 已确认"
+											: copy.recentCta,
 									href: primaryEvent.href,
-									variant: "primary",
+									variant:
+										primaryEvent.myRegistration ===
+										"APPROVED"
+											? "light"
+											: "primary",
 								},
 								{
 									label: copy.allEventsCta,

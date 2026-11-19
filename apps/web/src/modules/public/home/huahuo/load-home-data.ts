@@ -39,6 +39,15 @@ export interface HomeEventItem {
 	/** 活动类型标签（MEETUP/HACKATHON） */
 	typeLabel: string;
 	isEnded: boolean;
+	/**
+	 * GAP-07 报名面：已通过报名数 / 名额上限 / 当前用户报名态。
+	 * demo 从详情投影取数（approvedRegistrationCount/registration）；名额上限
+	 * demo 场景未配置（Event.maxAttendees 可空），为 null 时 UI 不渲染进度条与
+	 * 「还剩 M 个名额」；真实路径首页列表不含这些字段，为 null 不造假数据。
+	 */
+	registeredCount: number | null;
+	capacity: number | null;
+	myRegistration: "APPROVED" | "PENDING" | "WAITLISTED" | null;
 }
 
 export interface HomeWorkItem {
@@ -152,6 +161,9 @@ function loadFromDemo(
 			hostName: detail.organization?.name ?? null,
 			typeLabel: typeLabel(summary.type),
 			isEnded: summary.isEnded,
+			registeredCount: detail.approvedRegistrationCount ?? null,
+			capacity: null,
+			myRegistration: detail.registration ?? null,
 		};
 	};
 
@@ -416,6 +428,9 @@ async function loadFromReal(
 		hostName: row.organization?.name ?? row.organizer?.name ?? null,
 		typeLabel: typeLabel(row.type),
 		isEnded: row.status === "COMPLETED",
+		registeredCount: null,
+		capacity: null,
+		myRegistration: null,
 	});
 
 	const recentEvents = upcoming.events
