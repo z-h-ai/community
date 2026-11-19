@@ -1,17 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { toast } from "sonner";
-import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
 import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_DANGER,
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_CARD_INTERACTIVE,
+	HH_H3,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface EventSeriesListItem {
 	id: string;
@@ -27,6 +39,20 @@ interface EventSeriesListItem {
 	};
 }
 
+/**
+ * P039 系列管理（花火形态）· 工单 IMPL-R1-05
+ *
+ * 视觉真值：值表 + B06 已签收管理页语言（P033/P036 同构，不自造）：
+ * - 壳（B06 同构）：HH_CANVAS + MobilePageHeader + HH_PAGE_SHELL 1040px 版心；
+ *   页头 `.h1` + 14px muted 副文 + 右侧橙胶囊主操作（§10.1 .btn-primary）。
+ * - 卡片（§10.2 .card）：24px 圆角 + 1px line + shadow-hh + 内距 24；管理卡
+ *   带 hover 抬升（可点卡 lift 语言）。
+ * - 状态标签（§10.5 三色）：公开 = .tag hot、已归档 = .tag 默认（fill/muted）。
+ * - 行内动作（§10.7）：.btn-ghost .btn-sm；归档为危险动作，按 §11.1 推导用
+ *   ghost 壳 + var(--orange-d) 文字（HH_BTN_DANGER），不引入红色。
+ * - 空态/加载态（§10.2 .card.dashed）。
+ * - 取数/确认流程零改动：仍 fetch mine=true 列表 + window.confirm 归档。
+ */
 export default function EventSeriesManagePage() {
 	const [seriesList, setSeriesList] = useState<EventSeriesListItem[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -82,19 +108,18 @@ export default function EventSeriesManagePage() {
 	};
 
 	return (
-		<>
+		<div className={HH_CANVAS}>
 			<MobilePageHeader title="系列管理" />
-			<div className="mx-auto max-w-7xl px-4 py-5 lg:px-8 lg:py-6">
+			<div className={HH_PAGE_SHELL}>
+				{/* 页头（§2.2 .page-head + 右侧主操作） */}
 				<div className="mb-6 flex flex-wrap items-end justify-between gap-3">
 					<div>
-						<h1 className="font-brand text-2xl font-bold tracking-tight md:text-3xl">
-							系列活动管理
-						</h1>
-						<p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+						<h1 className={HH_PAGE_TITLE}>系列活动管理</h1>
+						<p className={cn("max-w-2xl", HH_PAGE_SUB)}>
 							创建并维护你的活动系列，绑定活动后可让用户订阅更新。
 						</p>
 					</div>
-					<Button asChild>
+					<Button asChild className={HH_BTN_PRIMARY}>
 						<Link href="/events/series/manage/create">
 							创建系列
 						</Link>
@@ -102,118 +127,131 @@ export default function EventSeriesManagePage() {
 				</div>
 
 				{loading ? (
-					<Card className="rounded-lg border border-border shadow-subtle">
-						<CardContent className="py-10 text-center text-sm text-muted-foreground">
+					<div className={HH_CARD_DASHED}>
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							正在加载系列活动...
-						</CardContent>
-					</Card>
+						</p>
+					</div>
 				) : seriesList.length === 0 ? (
-					<Card className="rounded-lg border border-border shadow-subtle">
-						<CardContent className="space-y-3 py-10 text-center">
-							<p className="text-sm text-muted-foreground">
+					<div className="space-y-4">
+						<div className={HH_CARD_DASHED}>
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
 								还没有系列活动
 							</p>
-							<Button asChild>
+						</div>
+						<div className="flex justify-center">
+							<Button asChild className={HH_BTN_PRIMARY}>
 								<Link href="/events/series/manage/create">
 									创建第一个系列
 								</Link>
 							</Button>
-						</CardContent>
-					</Card>
+						</div>
+					</div>
 				) : (
 					<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 						{seriesList.map((series) => (
-							<Card
+							<div
 								key={series.id}
-								className="h-full rounded-lg border border-border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+								className={cn(
+									HH_CARD,
+									HH_CARD_INTERACTIVE,
+									"flex h-full flex-col gap-2",
+								)}
 							>
-								<CardHeader className="space-y-2 border-b border-border/50 pb-3">
-									<div className="flex items-center justify-between gap-2">
-										<CardTitle className="line-clamp-1 font-brand text-lg">
-											{series.title}
-										</CardTitle>
-										<Badge
-											variant={
-												series.isActive
-													? "default"
-													: "secondary"
-											}
-										>
-											{series.isActive
-												? "公开"
-												: "已归档"}
-										</Badge>
-									</div>
-									<p className="text-xs text-muted-foreground">
-										/{series.slug}
+								<div className="flex items-start justify-between gap-2">
+									<h2
+										className={cn(
+											"line-clamp-1 text-[17px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink",
+											HH_H3,
+										)}
+									>
+										{series.title}
+									</h2>
+									<span
+										className={
+											series.isActive
+												? HH_TAG_HOT
+												: HH_TAG_MUTED
+										}
+									>
+										{series.isActive ? "公开" : "已归档"}
+									</span>
+								</div>
+								<p className="font-brand text-xs text-hh-muted">
+									/{series.slug}
+								</p>
+
+								{series.description ? (
+									<p className="line-clamp-2 text-[13px] leading-[1.6] text-hh-muted">
+										{series.description}
 									</p>
-								</CardHeader>
-								<CardContent className="space-y-3 pt-4">
-									{series.description ? (
-										<p className="line-clamp-2 text-sm text-muted-foreground">
-											{series.description}
-										</p>
-									) : (
-										<p className="text-sm text-muted-foreground">
-											暂无简介
-										</p>
-									)}
-									<div className="flex items-center gap-4 text-xs text-muted-foreground">
-										<span>
-											活动 {series._count?.events ?? 0}
-										</span>
-										<span>
-											订阅{" "}
-											{series._count?.subscriptions ?? 0}
-										</span>
-									</div>
-									<div className="flex flex-wrap gap-2">
+								) : (
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
+										暂无简介
+									</p>
+								)}
+
+								{/* 统计（§10.7 行尾 meta） */}
+								<div className="flex items-center gap-4 text-[13px] text-hh-muted tabular-nums">
+									<span>
+										活动 {series._count?.events ?? 0}
+									</span>
+									<span>
+										订阅 {series._count?.subscriptions ?? 0}
+									</span>
+								</div>
+
+								{/* 行内动作（§10.7：ghost sm；危险动作为 ghost + orange-d） */}
+								<div className="mt-auto flex flex-wrap gap-2 border-t border-hh-line pt-3">
+									<Button
+										size="sm"
+										variant="outline"
+										asChild
+										className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+									>
+										<Link
+											href={`/events/series/manage/${series.id}/edit`}
+										>
+											编辑
+										</Link>
+									</Button>
+									<Button
+										size="sm"
+										variant="outline"
+										asChild
+										className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+									>
+										<Link
+											href={`/events/series/${series.slug}`}
+											target="_blank"
+										>
+											查看页面
+										</Link>
+									</Button>
+									{series.isActive ? (
 										<Button
 											size="sm"
 											variant="outline"
-											asChild
+											disabled={archivingId === series.id}
+											onClick={() =>
+												handleArchive(series.id)
+											}
+											className={cn(
+												HH_BTN_DANGER,
+												HH_BTN_SM,
+											)}
 										>
-											<Link
-												href={`/events/series/manage/${series.id}/edit`}
-											>
-												编辑
-											</Link>
+											{archivingId === series.id
+												? "归档中..."
+												: "归档"}
 										</Button>
-										<Button
-											size="sm"
-											variant="outline"
-											asChild
-										>
-											<Link
-												href={`/events/series/${series.slug}`}
-												target="_blank"
-											>
-												查看页面
-											</Link>
-										</Button>
-										{series.isActive ? (
-											<Button
-												size="sm"
-												variant="destructive"
-												disabled={
-													archivingId === series.id
-												}
-												onClick={() =>
-													handleArchive(series.id)
-												}
-											>
-												{archivingId === series.id
-													? "归档中..."
-													: "归档"}
-											</Button>
-										) : null}
-									</div>
-								</CardContent>
-							</Card>
+									) : null}
+								</div>
+							</div>
 						))}
 					</div>
 				)}
 			</div>
-		</>
+		</div>
 	);
 }

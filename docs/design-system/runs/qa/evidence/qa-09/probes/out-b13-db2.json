@@ -1,0 +1,303 @@
+{
+	"p099-card-inner-db-1440": {
+		"path": "/orgs",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/orgs",
+		"followedRedirect": null,
+		"cardInnerProbe": {
+			"before": [
+				{
+					"tag": "DIV",
+					"cls": "rounded-[24px] border border-hh-line bg-hh-surface shadow-hh cursor-pointer transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg flex h-full flex-col ",
+					"rect": {
+						"w": 480,
+						"h": 170
+					},
+					"radius": "24px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(255, 255, 255)",
+					"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(20, 20, 19, 0.04) 0px 1px 2px 0px, rgba(20, 20, 19, 0.05) 0px 0px 0px 1px",
+					"transform": "none",
+					"text": "Pixel Lab寻找伙伴 · 产生链接2026"
+				},
+				{
+					"tag": "DIV",
+					"cls": "rounded-[24px] border border-hh-line bg-hh-surface shadow-hh cursor-pointer transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg flex h-full flex-col ",
+					"rect": {
+						"w": 480,
+						"h": 170
+					},
+					"radius": "24px",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"bg": "rgb(255, 255, 255)",
+					"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(20, 20, 19, 0.04) 0px 1px 2px 0px, rgba(20, 20, 19, 0.05) 0px 0px 0px 1px",
+					"transform": "none",
+					"text": "Makers 社区工坊上海市杨浦区开源硬件与城市创客的共建社区开源硬件创客教育城市更新寻找伙伴 · "
+				},
+				{
+					"tag": "DIV",
+					"cls": "grid items-end rounded-[24px] bg-hh-surface px-[6px] py-2 shadow-hh-lg",
+					"rect": {
+						"w": 0,
+						"h": 0
+					},
+					"radius": "24px",
+					"border": "rgba(15, 23, 42, 0.08)",
+					"bg": "rgb(255, 255, 255)",
+					"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(20, 20, 19, 0.07) 0px 12px 40px 0px, rgba(20, 20, 19, 0.05) 0px 0px 0px 1px",
+					"transform": "none",
+					"text": "活动作品组织任务动态文档创建消息登录"
+				}
+			],
+			"hover": {
+				"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(20, 20, 19, 0.07) 0px 12px 40px 0px, rgba(20, 20, 19, 0.05) 0px 0px 0px 1px",
+				"transform": "none",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"gate": {
+				"softNotices": ["组织"],
+				"authLinks": [
+					{
+						"href": "/auth/login",
+						"text": "登录"
+					},
+					{
+						"href": "/auth/login",
+						"text": "登录"
+					}
+				],
+				"bodySnippet": "活动 作品 动态 任务 排行榜 更多 登录 发现组织 寻找伙伴，产生链接，与志同道合的人一起成长 按标签筛选 Pixel Lab 寻找伙伴 · 产生链接 2026 Makers 社区工坊 上海市杨浦区 开源硬件与城市创客的共建社区 开源硬件 创客教育 城市更新 寻找伙伴 · 产生链接 2026"
+			}
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p098-events-chip-db-390": {
+		"path": "/orgs/makers?tab=events",
+		"viewport": "390x844",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/orgs/makers?tab=events",
+		"followedRedirect": {
+			"from": "/orgs/makers?tab=events",
+			"to": "/orgs/makers?tab=events"
+		},
+		"chipDeepProbe": {
+			"softChips": [
+				{
+					"text": "Open",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(185, 94, 64)",
+					"radius": "3.35544e+07px",
+					"cls": "inline-flex h-6 shrink-0 items-center rounded-full px-2 text-[10px] font-bold whitespace-nowrap bg-hh-orange-soft text-hh-orange-d"
+				}
+			],
+			"eventRegionText": "活动作品动态任务排行榜更多登录Organization HubMakers 社区工坊发现组织开源硬件与城市创客的共建社区概览活动成员概览活动成员显示所有活动Nov26城市开源共创日FeaturedOpen11月26日 02:09 · 地点待定042林林川"
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 52,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Query error: Error: Failed to fetch active organization\n    at useActiveOrganizationQuery.useQuery (http://127.0.0.1:9600/_next/static/chunks/_6c07228c._.js:3451:27)"
+		],
+		"pageErrors": []
+	},
+	"p098-members-anon-db-1440": {
+		"path": "/orgs/makers?tab=members",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/orgs/makers?tab=members",
+		"followedRedirect": {
+			"from": "/orgs/makers?tab=members",
+			"to": "/orgs/makers?tab=members"
+		},
+		"membersRegionProbe": {
+			"mainText": "Organization HubMakers 社区工坊发现组织开源硬件与城市创客的共建社区概览活动成员概览活动成员加入组织后查看成员成员列表仅对组织成员开放。加入后可查看完整成员信息并参与协作。登录后查看",
+			"dashed": [
+				"加入组织后查看成员成员列表仅对组织成员开放。加入后可查看完整成员信息并参与协作。登录后查看"
+			]
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 50,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Query error: Error: Failed to fetch active organization\n    at useActiveOrganizationQuery.useQuery (http://127.0.0.1:9600/_next/static/chunks/_6c07228c._.js:3451:27)"
+		],
+		"pageErrors": []
+	},
+	"p098-sticky-390-db-390": {
+		"path": "/orgs/makers?tab=overview",
+		"viewport": "390x844",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9600/orgs/makers?tab=overview",
+		"followedRedirect": {
+			"from": "/orgs/makers?tab=overview",
+			"to": "/orgs/makers?tab=overview"
+		},
+		"mobileStickyProbe": {
+			"stickyBars": [
+				{
+					"cls": "sticky top-0 z-40 border-b border-hh-line bg-hh-glass-topbar backdrop-blur-[14px]",
+					"position": "sticky",
+					"top": "0px",
+					"z": "40",
+					"bg": "rgba(250, 250, 248, 0.88)",
+					"blur": "blur(14px)",
+					"display": "block",
+					"rect": {
+						"y": 0,
+						"h": 57,
+						"w": 390
+					},
+					"text": "活动作品动态任务排行榜更多登录"
+				},
+				{
+					"cls": "sticky top-0 z-30 pt-3 lg:hidden",
+					"position": "sticky",
+					"top": "0px",
+					"z": "30",
+					"bg": "rgba(0, 0, 0, 0)",
+					"blur": "none",
+					"display": "block",
+					"rect": {
+						"y": 206,
+						"h": 60,
+						"w": 316
+					},
+					"text": "概览活动成员"
+				}
+			],
+			"tabs": [
+				{
+					"text": "概览",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"h": 0
+				},
+				{
+					"text": "活动",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"h": 0
+				},
+				{
+					"text": "成员",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"h": 0
+				},
+				{
+					"text": "概览",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"h": 36
+				},
+				{
+					"text": "活动",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"h": 36
+				},
+				{
+					"text": "成员",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"h": 36
+				}
+			]
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 1027
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 48,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+		],
+		"pageErrors": []
+	}
+}

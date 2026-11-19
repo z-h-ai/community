@@ -1,3 +1,11 @@
+import { ActiveSessionsBlock } from "@account/settings/components/ActiveSessionsBlock";
+import { ChangePasswordForm } from "@account/settings/components/ChangePassword";
+import { ConnectedAccountsBlock } from "@account/settings/components/ConnectedAccountsBlock";
+import { EventsTokenBlock } from "@account/settings/components/EventsTokenBlock";
+import { PasskeysBlock } from "@account/settings/components/PasskeysBlock";
+import { PhoneNumberBindingBlock } from "@account/settings/components/PhoneNumberBindingBlock";
+import { SetPasswordForm } from "@account/settings/components/SetPassword";
+import { TwoFactorBlock } from "@account/settings/components/TwoFactorBlock";
 import { config } from "@community/config";
 import { getServerQueryClient } from "@community/lib-server/server";
 import { userAccountQueryKey, userPasskeyQueryKey } from "@shared/auth/lib/api";
@@ -6,14 +14,6 @@ import {
 	getUserAccounts,
 	getUserPasskeys,
 } from "@shared/auth/lib/server";
-import { ActiveSessionsBlock } from "@account/settings/components/ActiveSessionsBlock";
-import { ChangePasswordForm } from "@account/settings/components/ChangePassword";
-import { ConnectedAccountsBlock } from "@account/settings/components/ConnectedAccountsBlock";
-import { PasskeysBlock } from "@account/settings/components/PasskeysBlock";
-import { EventsTokenBlock } from "@account/settings/components/EventsTokenBlock";
-import { PhoneNumberBindingBlock } from "@account/settings/components/PhoneNumberBindingBlock";
-import { SetPasswordForm } from "@account/settings/components/SetPassword";
-import { TwoFactorBlock } from "@account/settings/components/TwoFactorBlock";
 import { SettingsList } from "@shared/components/SettingsList";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";

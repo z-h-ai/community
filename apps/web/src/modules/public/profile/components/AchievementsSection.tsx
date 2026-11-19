@@ -1,3 +1,16 @@
+import {
+	HH_BADGE_CARD,
+	HH_BADGE_DESC,
+	HH_BADGE_ICON,
+	HH_BADGE_ICON_LOCK,
+	HH_BADGE_TITLE,
+	HH_CARD_DASHED,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+	hhAwardTagClass,
+	hhRarityTagClass,
+} from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Award, Trophy } from "lucide-react";
 import type { UserProfile } from "../types";
 import { getBadgeRarityLabel } from "../types";
@@ -26,17 +39,17 @@ export function AchievementsSection({
 	if (!hasCertificates && !hasBadges) {
 		return (
 			<div id="achievements-section">
-				<div className="flex items-center gap-3 mb-4">
-					<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-gray-400">
+				<div className="mb-4 flex items-center gap-4">
+					<h3 className={HH_SEC_TITLE}>
 						{t("userProfile.achievements") ?? "成就"}
 					</h3>
-					<div className="h-px bg-gray-100 flex-1" />
+					<span aria-hidden className="h-px flex-1 bg-hh-line" />
 				</div>
-				<div className="flex flex-col items-center justify-center py-16 text-center">
-					<div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
-						<Trophy className="w-6 h-6 text-muted-foreground" />
+				<div className={HH_CARD_DASHED}>
+					<div className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange">
+						<Trophy className="size-[18px]" />
 					</div>
-					<p className="text-sm text-muted-foreground">
+					<p className="text-sm leading-[1.6] text-hh-muted">
 						你还没有获得任何成就
 					</p>
 				</div>
@@ -53,72 +66,80 @@ export function AchievementsSection({
 		SPECIAL: "特殊奖",
 	};
 
-	const awardLevelColors: Record<string, string> = {
-		FIRST: "from-yellow-400 to-yellow-600",
-		SECOND: "from-gray-400 to-gray-600",
-		THIRD: "from-orange-400 to-orange-600",
-		EXCELLENCE: "from-blue-400 to-blue-600",
-		PARTICIPATION: "from-green-400 to-green-600",
-		SPECIAL: "from-purple-400 to-purple-600",
-	};
+	// 值表 §10.5 三色口径：一等奖档 hot、三等奖档 warn、其余默认（无渐变）
+	const awardIconClass = (level?: string) =>
+		level === "FIRST" || level === "SECOND"
+			? HH_BADGE_ICON
+			: level === "THIRD"
+				? cn(HH_BADGE_ICON, "bg-hh-warn-bg text-hh-warn-text")
+				: cn(HH_BADGE_ICON, HH_BADGE_ICON_LOCK);
 
-	const rarityColors: Record<string, string> = {
-		COMMON: "from-gray-400 to-gray-600",
-		UNCOMMON: "from-green-400 to-green-600",
-		RARE: "from-blue-400 to-blue-600",
-		EPIC: "from-purple-400 to-purple-600",
-		LEGENDARY: "from-yellow-400 to-yellow-600",
+	const rarityIconClass = (rarity?: string) => {
+		const tag = hhRarityTagClass(rarity);
+		if (tag.includes("bg-hh-orange-soft")) return HH_BADGE_ICON;
+		if (tag.includes("bg-hh-warn-bg"))
+			return cn(HH_BADGE_ICON, "bg-hh-warn-bg text-hh-warn-text");
+		return cn(HH_BADGE_ICON, HH_BADGE_ICON_LOCK);
 	};
 
 	return (
 		<div id="achievements-section">
 			{/* Section divider */}
-			<div className="flex items-center gap-3 mb-4">
-				<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-gray-400">
+			<div className="mb-4 flex items-center gap-4">
+				<h3 className={HH_SEC_TITLE}>
 					{t("userProfile.achievements") ?? "成就"}
 				</h3>
-				<div className="h-px bg-gray-100 flex-1" />
+				<span aria-hidden className="h-px flex-1 bg-hh-line" />
 			</div>
 
 			{/* Certificates first - higher value */}
 			{hasCertificates && (
 				<div className="space-y-3 mb-4">
 					{user.certificates.slice(0, 4).map((cert: any) => {
-						const bgGradient =
-							awardLevelColors[cert.award?.level] ||
-							awardLevelColors.PARTICIPATION;
 						return (
 							<div
 								key={cert.id}
-								className="bg-white rounded-lg border border-gray-200 p-3 flex items-center hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+								className={cn(HH_BADGE_CARD, "p-3")}
 							>
 								<div
-									className={`w-12 h-12 rounded-full bg-gradient-to-br ${bgGradient} flex items-center justify-center mr-3 shadow-sm shrink-0`}
+									className={cn(
+										awardIconClass(cert.award?.level),
+										"mr-3",
+									)}
 								>
-									<Award className="w-6 h-6 text-foreground" />
+									<Award className="size-[18px]" />
 								</div>
 								<div className="flex-1 min-w-0">
-									<h4 className="font-brand text-sm font-bold leading-tight line-clamp-1">
+									<h4
+										className={cn(
+											HH_BADGE_TITLE,
+											"line-clamp-1 font-brand leading-tight",
+										)}
+									>
 										{cert.award?.name}
 									</h4>
-									<div className="text-[11px] text-gray-500 font-mono mt-0.5">
+									<div className="mt-0.5 font-brand text-xs text-hh-muted tabular-nums">
 										{cert.project?.title}
 										{cert.event && ` · ${cert.event.title}`}
 									</div>
 									<div className="flex items-center gap-1.5 mt-1">
-										<span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold uppercase tracking-wider border border-gray-200">
+										<span
+											className={hhAwardTagClass(
+												cert.award?.level,
+											)}
+										>
 											{awardLevelLabels[
 												cert.award?.level
 											] || cert.award?.level}
 										</span>
 										{cert.score && (
-											<span className="text-[11px] text-gray-500 font-mono">
+											<span className="font-brand text-xs text-hh-muted tabular-nums">
 												{cert.score.toFixed(1)} 分
 											</span>
 										)}
 									</div>
 								</div>
-								<div className="text-[11px] text-gray-500 font-mono shrink-0 ml-2">
+								<div className="ml-2 shrink-0 font-brand text-xs text-hh-muted tabular-nums">
 									{new Date(
 										cert.awardedAt,
 									).toLocaleDateString("zh-CN")}
@@ -135,26 +156,34 @@ export function AchievementsSection({
 					<div className="flex gap-3 min-w-min">
 						{user.userBadges.slice(0, 8).map((userBadge: any) => {
 							const badge = userBadge.badge;
-							const bgGradient =
-								rarityColors[badge.rarity] ||
-								rarityColors.COMMON;
 							return (
 								<div
 									key={userBadge.id}
-									className="bg-white rounded-lg border border-gray-200 p-3 flex flex-col items-center w-28 shrink-0 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+									className={cn(
+										HH_BADGE_CARD,
+										"w-28 flex-col p-3",
+									)}
 								>
 									<div
-										className={`w-10 h-10 rounded-full bg-gradient-to-br ${bgGradient} flex items-center justify-center mb-2 shadow-sm`}
+										className={cn(
+											rarityIconClass(badge.rarity),
+											"mb-2",
+										)}
 									>
-										<Trophy className="w-5 h-5 text-foreground" />
+										<Trophy className="size-[18px]" />
 									</div>
-									<h4 className="font-brand text-xs font-bold text-center line-clamp-1 mb-1">
+									<h4 className="mb-1 line-clamp-1 text-center font-brand text-xs font-bold text-hh-ink">
 										{badge.name}
 									</h4>
-									<p className="text-[10px] text-gray-500 text-center line-clamp-2 mb-1">
+									<p
+										className={cn(
+											HH_BADGE_DESC,
+											"mb-1 line-clamp-2 text-center",
+										)}
+									>
 										{badge.description}
 									</p>
-									<span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold uppercase tracking-wider border border-gray-200">
+									<span className={HH_TAG_MUTED}>
 										{getBadgeRarityLabel(
 											badge.rarity,
 											(key: string) => t(key),

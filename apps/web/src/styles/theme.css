@@ -32,9 +32,20 @@
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-sm: calc(var(--radius) - 6px);
 
-	--font-sans: var(--font-inter), "Source Han Sans CN", sans-serif;
-	--font-brand: var(--font-space-grotesk), var(--font-inter), sans-serif;
-	--font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular,
+	/*
+	 * IMPL-S-03 字体本地化：next/font/google 注入的 CSS 变量
+	 * （--font-inter / --font-space-grotesk / --font-jetbrains-mono）已随
+	 * layout.tsx 移除。sans/brand 与 globals.css @theme（FND-01）同栈，
+	 * globals.css 声明在后、生效以 globals.css 为准，此处保持镜像回退；
+	 * mono 直指 @fontsource/jetbrains-mono（layout.tsx import 400-700 字重）。
+	 */
+	--font-sans:
+		"Manrope", "PingFang SC", "Noto Sans SC", "Source Han Sans SC",
+		"Microsoft YaHei", sans-serif;
+	--font-brand:
+		"Manrope", "PingFang SC", "Noto Sans SC", "Source Han Sans SC",
+		"Microsoft YaHei", sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular,
 		Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
 	--text-2xs: 0.625rem;
@@ -72,30 +83,71 @@
 		--bg-card-strong: rgba(255, 255, 255, 0.92);
 		--bg-elevated: rgba(255, 255, 255, 0.64);
 		--border-color: rgba(15, 23, 42, 0.08);
-		--border-hover: rgba(79, 70, 229, 0.28);
+		/*
+		 * IMPL-S-07（QA-10 D-1 闭环）：hover 交互边 = 花火 --orange #D97757。
+		 * 值表 §5 唯一 hover 边线语言：.drop:hover 边换橙（style.css:153），
+		 * §10.3 输入 focus 边 var(--orange)（style.css:143）。
+		 * 消费面：packages/ui button.tsx:18（outline 变体）与 sidebar.tsx:507/500
+		 * 的 hover:border-[var(--border-hover)]；styles/globals.css .glass-panel-hover:hover。
+		 */
+		--border-hover: #d97757;
 		--text-primary: #18181b;
 		--text-secondary: #52525b;
 		--text-muted: #71717a;
-		--brand-main: #4f46e5;
+		/*
+		 * IMPL-S-08（QA-10 D-8 裁决）：品牌语义主色靛蓝 → 花火 --orange #D97757 全站切换。
+		 * 值表 §1.1 --orange；--brand-soft 12% --orange 叠白 ≈ rgb(250,239,235) ≈
+		 * --orange-soft #FBEFE9（role-for-role 替换，透明度结构不变）。
+		 * --brand-gradient-start/end 同值收敛为「橙系纯色等效」（值表 §10.1 主 CTA
+		 * 纯色橙语言）：linear-gradient 同色两端退化为纯色，R1-15 实证的
+		 * 「渐变底图盖 background-color」根因随之消除。
+		 * 消费面：--primary/--sidebar-primary（本文件 :135/:154）、--accent（:145）
+		 * 与 packages/ui button.tsx default/pill、link 变体 text-primary；
+		 * 115+ shadcn bg-primary/text-primary 族消费方自动受益，零改动。
+		 */
+		--brand-main: #d97757;
 		--brand-contrast: #ffffff;
-		--brand-soft: rgba(79, 70, 229, 0.12);
-		--brand-gradient-start: #6366f1;
-		--brand-gradient-end: #4338ca;
-		--shadow-color: rgba(79, 70, 229, 0.24);
+		--brand-soft: rgba(217, 119, 87, 0.12);
+		--brand-gradient-start: #d97757;
+		--brand-gradient-end: #d97757;
+		/*
+		 * IMPL-S-08（S-07 §8 残留收口）：阴影染色靛蓝 → 花火中性墨色相。
+		 * 花火阴影全部走 --ink 色相（值表 §6 --shadow rgba(20,20,19,.04/.07)），
+		 * 取同透明度 .24 的中性等效（推导值登记），去除靛蓝染色。
+		 * 消费面：--shadow-subtle/--shadow-lift 尾停（本文件 @theme）+
+		 * --glass-shadow/--glass-shadow-hover（styles/globals.css 域）。
+		 */
+		--shadow-color: rgba(20, 20, 19, 0.24);
 		--glass-blur: blur(16px);
 		--glass-shadow: 0 24px 50px -32px rgba(15, 23, 42, 0.28),
 			0 16px 34px -28px var(--shadow-color);
 		--glass-shadow-hover: 0 34px 70px -36px rgba(15, 23, 42, 0.36),
 			0 22px 40px -28px var(--shadow-color);
-		--spotlight-color: rgba(99, 102, 241, 0.18);
-		--hero-glow-1: rgba(99, 102, 241, 0.18);
-		--hero-glow-2: rgba(56, 189, 248, 0.16);
+		/*
+		 * IMPL-S-07（QA-10 D-1 面）：spotlight/hero 光斑换花火色温。
+		 * 14% --orange 叠白 ≈ rgb(250,236,232) ≈ --orange-soft #FBEFE9（值表 §1.1）；
+		 * glow-2 中性等效取值表 §6 --shadow 首停 rgba(20,20,19,.04)。
+		 * 花火无 spotlight/hero 光斑规范，此为推导值登记。
+		 * 消费面：styles/globals.css .spotlight-panel::before 与 body 背景（该文件
+		 * 不在 live 链，见 IMPL-S-07 报告登记；token 侧同步换肤防复活时靛蓝回填）。
+		 */
+		--spotlight-color: rgba(217, 119, 87, 0.14);
+		--hero-glow-1: rgba(217, 119, 87, 0.14);
+		--hero-glow-2: rgba(20, 20, 19, 0.04);
 		--surface-outline: rgba(255, 255, 255, 0.7);
 		--radius: 1.5rem;
 
 		--border: var(--border-color);
 		--input: rgba(255, 255, 255, 0.92);
-		--ring: rgba(79, 70, 229, 0.42);
+		/*
+		 * IMPL-S-07（QA-10 D-1 闭环）：focus 环换已签收共享件键盘焦点橙 40% 口径
+		 * （StatusState.tsx 登记的 rgba(217,119,87,.4) 可见化推导；输入 focus 环
+		 * 15% = --hh-focus-ring，app/globals.css:61）。role-for-role 替换旧靛蓝 .42。
+		 * 消费面：--color-ring → ring-ring/border-ring/outline-ring 工具类
+		 * （packages/ui 21 文件，含 button.tsx:8 focus-visible:border-ring +
+		 * ring-ring/50）；styles/globals.css:20 outline-ring/50。
+		 */
+		--ring: rgba(217, 119, 87, 0.4);
 		--background: var(--bg-main);
 		--foreground: var(--text-primary);
 		--primary: var(--brand-main);
@@ -119,10 +171,18 @@
 		--sidebar-foreground: var(--text-primary);
 		--sidebar-primary: var(--brand-main);
 		--sidebar-primary-foreground: var(--brand-contrast);
-		--sidebar-accent: rgba(79, 70, 229, 0.14);
+		/*
+		 * IMPL-S-08（S-07 §8 残留收口）：sidebar 交互族靛蓝 → 花火橙。
+		 * --sidebar-accent 14% --orange 叠白 ≈ rgb(250,236,232) ≈ --orange-soft
+		 * #FBEFE9（S-07 spotlight 同法推导）；--sidebar-ring 对齐 S-07 已签收
+		 * 键盘焦点橙 40% 口径（原靛蓝 .34 → .40）。
+		 * 消费面：--color-sidebar-accent/--color-sidebar-ring（@theme）→
+		 * sidebar-accent/sidebar-ring 工具类（packages/ui sidebar.tsx 8 处）。
+		 */
+		--sidebar-accent: rgba(217, 119, 87, 0.14);
 		--sidebar-accent-foreground: var(--text-primary);
 		--sidebar-border: rgba(15, 23, 42, 0.08);
-		--sidebar-ring: rgba(79, 70, 229, 0.34);
+		--sidebar-ring: rgba(217, 119, 87, 0.4);
 	}
 
 	.dark {

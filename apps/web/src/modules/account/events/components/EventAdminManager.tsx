@@ -1,6 +1,25 @@
 "use client";
 
 import {
+	HH_BTN,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_DANGER,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_CARD_HEAD,
+	HH_DANGER_TEXT,
+	HH_H3,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
+import {
 	AlertDialog,
 	AlertDialogAction,
 	AlertDialogCancel,
@@ -46,6 +65,10 @@ import {
 	TableRow,
 } from "@community/ui/ui/table";
 import {
+	MemberSearchInput,
+	type MemberSearchUser,
+} from "@shared/components/MemberSearchInput";
+import {
 	AlertCircle,
 	CheckCircle,
 	Clock,
@@ -54,13 +77,9 @@ import {
 	UserPlus,
 	XCircle,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
-	MemberSearchInput,
-	type MemberSearchUser,
-} from "@shared/components/MemberSearchInput";
 
 interface EventAdmin {
 	id: string;
@@ -223,25 +242,29 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 				variant: "outline" as const,
 				text: "待接受",
 				icon: Clock,
-				color: "text-yellow-600",
+				color: "text-hh-orange-d",
+				tag: HH_TAG_WARN,
 			},
 			ACCEPTED: {
 				variant: "default" as const,
 				text: "已接受",
 				icon: CheckCircle,
-				color: "text-green-600",
+				color: "text-hh-orange-d",
+				tag: HH_TAG_HOT,
 			},
 			REJECTED: {
 				variant: "destructive" as const,
 				text: "已拒绝",
 				icon: XCircle,
-				color: "text-red-600",
+				color: "text-hh-orange-d",
+				tag: HH_TAG_MUTED,
 			},
 			REMOVED: {
 				variant: "secondary" as const,
 				text: "已移除",
 				icon: AlertCircle,
-				color: "text-muted-foreground",
+				color: "text-hh-muted",
+				tag: HH_TAG_MUTED,
 			},
 		};
 		return (
@@ -256,23 +279,31 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 
 	const getRoleBadge = (role: EventAdmin["role"]) => {
 		return role === "SUPER_ADMIN"
-			? { variant: "secondary" as const, text: "超级管理员" }
-			: { variant: "outline" as const, text: "管理员" };
+			? {
+					variant: "secondary" as const,
+					text: "超级管理员",
+					tag: HH_TAG_HOT,
+				}
+			: {
+					variant: "outline" as const,
+					text: "管理员",
+					tag: HH_TAG_MUTED,
+				};
 	};
 
 	if (loading) {
 		return (
-			<Card>
+			<Card className={HH_CARD}>
 				<CardHeader>
 					<div className="animate-pulse space-y-3">
-						<div className="h-6 bg-muted rounded w-32" />
-						<div className="h-4 bg-muted rounded w-64" />
+						<div className="h-6 bg-hh-fill rounded w-32" />
+						<div className="h-4 bg-hh-fill rounded w-64" />
 					</div>
 				</CardHeader>
 				<CardContent>
 					<div className="animate-pulse space-y-3">
-						<div className="h-10 bg-muted rounded" />
-						<div className="h-32 bg-muted rounded" />
+						<div className="h-10 bg-hh-fill rounded" />
+						<div className="h-32 bg-hh-fill rounded" />
 					</div>
 				</CardContent>
 			</Card>
@@ -280,12 +311,12 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 	}
 
 	return (
-		<Card>
-			<CardHeader>
+		<Card className={HH_CARD}>
+			<CardHeader className={HH_CARD_HEAD}>
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0">
-						<CardTitle>活动管理员</CardTitle>
-						<CardDescription>
+						<CardTitle className={HH_H3}>活动管理员</CardTitle>
+						<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							管理可以编辑活动和处理报名的管理员
 						</CardDescription>
 					</div>
@@ -294,17 +325,25 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 						onOpenChange={setInviteDialogOpen}
 					>
 						<DialogTrigger asChild>
-							<Button size="sm" className="shrink-0">
+							<Button
+								className={cn(
+									HH_BTN_PRIMARY,
+									HH_BTN_SM,
+									"shrink-0",
+								)}
+							>
 								<UserPlus className="w-4 h-4 sm:mr-2" />
 								<span className="hidden sm:inline">
 									添加管理员
 								</span>
 							</Button>
 						</DialogTrigger>
-						<DialogContent className="sm:max-w-md">
+						<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-md">
 							<DialogHeader>
-								<DialogTitle>添加活动管理员</DialogTitle>
-								<DialogDescription>
+								<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+									添加活动管理员
+								</DialogTitle>
+								<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 									搜索并选择用户添加为活动管理员
 								</DialogDescription>
 							</DialogHeader>
@@ -327,7 +366,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 										placeholder="输入姓名、用户名或手机号搜索..."
 									/>
 									{selectedUser && (
-										<div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-md flex items-center justify-between">
+										<div className="mt-2 flex items-center justify-between rounded-[14px] border border-hh-line bg-hh-bg p-3">
 											<div className="flex items-center space-x-3">
 												<Avatar className="h-8 w-8">
 													<AvatarImage
@@ -338,10 +377,10 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 													</AvatarFallback>
 												</Avatar>
 												<div>
-													<div className="font-medium text-sm text-green-800">
+													<div className="text-sm font-semibold text-hh-ink">
 														{selectedUser.name}
 													</div>
-													<div className="text-xs text-green-600">
+													<div className="text-xs text-hh-muted">
 														{selectedUser.username &&
 															`@${selectedUser.username}`}
 														{selectedUser.userRoleString && (
@@ -365,7 +404,10 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 												variant="ghost"
 												size="sm"
 												onClick={clearSelection}
-												className="text-green-600 hover:text-green-700"
+												className={cn(
+													HH_BTN_GHOST,
+													HH_BTN_SM,
+												)}
 											>
 												×
 											</Button>
@@ -408,6 +450,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 										<div className="flex items-center space-x-2">
 											<Checkbox
 												id="canEditEvent"
+												className="data-[state=checked]:bg-hh-primary data-[state=checked]:border-hh-primary data-[state=checked]:text-hh-white"
 												checked={
 													inviteForm.canEditEvent
 												}
@@ -425,6 +468,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 										<div className="flex items-center space-x-2">
 											<Checkbox
 												id="canManageRegistrations"
+												className="data-[state=checked]:bg-hh-primary data-[state=checked]:border-hh-primary data-[state=checked]:text-hh-white"
 												checked={
 													inviteForm.canManageRegistrations
 												}
@@ -443,6 +487,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 										<div className="flex items-center space-x-2">
 											<Checkbox
 												id="canManageAdmins"
+												className="data-[state=checked]:bg-hh-primary data-[state=checked]:border-hh-primary data-[state=checked]:text-hh-white"
 												checked={
 													inviteForm.canManageAdmins
 												}
@@ -463,7 +508,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 												className={
 													inviteForm.role !==
 													"SUPER_ADMIN"
-														? "text-muted-foreground"
+														? "text-hh-muted"
 														: ""
 												}
 											>
@@ -479,16 +524,17 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 								<div className="flex justify-end space-x-2">
 									<Button
 										type="button"
-										variant="outline"
 										onClick={() =>
 											setInviteDialogOpen(false)
 										}
+										className={cn(HH_BTN_GHOST)}
 									>
 										取消
 									</Button>
 									<Button
 										type="submit"
 										disabled={submitting || !selectedUser}
+										className={cn(HH_BTN_PRIMARY)}
 									>
 										{submitting
 											? "添加中..."
@@ -502,12 +548,17 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 			</CardHeader>
 			<CardContent>
 				{admins.length === 0 ? (
-					<div className="text-center py-8 text-muted-foreground">
+					<div
+						className={cn(
+							HH_CARD_DASHED,
+							"text-[13px] leading-[1.6] text-hh-muted",
+						)}
+					>
 						暂无活动管理员
 						<div className="mt-2">
 							<Button
-								variant="outline"
 								onClick={() => setInviteDialogOpen(true)}
+								className={cn(HH_BTN_GHOST)}
 							>
 								添加第一个管理员
 							</Button>
@@ -527,7 +578,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 								return (
 									<div
 										key={admin.id}
-										className="rounded-lg border p-4 space-y-3"
+										className="space-y-3 rounded-[14px] border border-hh-line bg-hh-bg p-4"
 									>
 										<div className="flex items-start justify-between gap-3">
 											<div className="flex items-center gap-3 min-w-0">
@@ -542,11 +593,11 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 													</AvatarFallback>
 												</Avatar>
 												<div className="min-w-0">
-													<div className="font-medium truncate">
+													<div className="truncate text-[15px] font-semibold text-hh-ink">
 														{admin.user?.name ||
 															"未注册用户"}
 													</div>
-													<div className="text-xs text-muted-foreground flex items-center">
+													<div className="flex items-center text-xs text-hh-muted">
 														<Mail className="w-3 h-3 mr-1 shrink-0" />
 														<span className="truncate">
 															{admin.email}
@@ -561,14 +612,22 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 													onClick={() =>
 														setAdminToRemove(admin)
 													}
-													className="text-red-600 hover:text-red-700 shrink-0"
+													className={cn(
+														HH_BTN_GHOST,
+														HH_DANGER_TEXT,
+														HH_BTN_SM,
+														"shrink-0",
+													)}
 												>
 													<Trash2 className="w-4 h-4" />
 												</Button>
 											)}
 										</div>
 										<div className="flex flex-wrap items-center gap-2">
-											<Badge variant={roleConfig.variant}>
+											<Badge
+												variant={roleConfig.variant}
+												className={roleConfig.tag}
+											>
 												{roleConfig.text}
 											</Badge>
 											<div className="flex items-center gap-1">
@@ -579,6 +638,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 													variant={
 														statusConfig.variant
 													}
+													className={statusConfig.tag}
 												>
 													{statusConfig.text}
 												</Badge>
@@ -586,22 +646,22 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 										</div>
 										<div className="flex flex-wrap gap-1">
 											{admin.canEditEvent && (
-												<span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+												<span className={HH_TAG_MUTED}>
 													可编辑活动
 												</span>
 											)}
 											{admin.canManageRegistrations && (
-												<span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">
+												<span className={HH_TAG_MUTED}>
 													可管理报名
 												</span>
 											)}
 											{admin.canManageAdmins && (
-												<span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
+												<span className={HH_TAG_MUTED}>
 													可管理管理员
 												</span>
 											)}
 										</div>
-										<div className="text-xs text-muted-foreground">
+										<div className="text-xs leading-[1.6] text-hh-muted">
 											{new Date(
 												admin.invitedAt,
 											).toLocaleDateString()}{" "}
@@ -653,12 +713,12 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 															</AvatarFallback>
 														</Avatar>
 														<div>
-															<div className="font-medium">
+															<div className="text-[15px] font-semibold text-hh-ink">
 																{admin.user
 																	?.name ||
 																	"未注册用户"}
 															</div>
-															<div className="text-sm text-muted-foreground flex items-center">
+															<div className="flex items-center text-[13px] leading-[1.6] text-hh-muted">
 																<Mail className="w-3 h-3 mr-1" />
 																{admin.email}
 															</div>
@@ -670,6 +730,9 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 														variant={
 															roleConfig.variant
 														}
+														className={
+															roleConfig.tag
+														}
 													>
 														{roleConfig.text}
 													</Badge>
@@ -677,17 +740,29 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 												<TableCell>
 													<div className="space-y-1">
 														{admin.canEditEvent && (
-															<div className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+															<div
+																className={
+																	HH_TAG_MUTED
+																}
+															>
 																可编辑活动
 															</div>
 														)}
 														{admin.canManageRegistrations && (
-															<div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+															<div
+																className={
+																	HH_TAG_MUTED
+																}
+															>
 																可管理报名
 															</div>
 														)}
 														{admin.canManageAdmins && (
-															<div className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+															<div
+																className={
+																	HH_TAG_MUTED
+																}
+															>
 																可管理管理员
 															</div>
 														)}
@@ -702,18 +777,21 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 															variant={
 																statusConfig.variant
 															}
+															className={
+																statusConfig.tag
+															}
 														>
 															{statusConfig.text}
 														</Badge>
 													</div>
 												</TableCell>
 												<TableCell>
-													<div className="text-sm text-muted-foreground">
+													<div className="text-[13px] leading-[1.6] text-hh-muted">
 														{new Date(
 															admin.invitedAt,
 														).toLocaleDateString()}
 													</div>
-													<div className="text-xs text-muted-foreground">
+													<div className="text-xs leading-[1.6] text-hh-muted">
 														由 {admin.inviter.name}{" "}
 														邀请
 													</div>
@@ -729,7 +807,11 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 																	admin,
 																)
 															}
-															className="text-red-600 hover:text-red-700"
+															className={cn(
+																HH_BTN_GHOST,
+																HH_DANGER_TEXT,
+																HH_BTN_SM,
+															)}
 														>
 															<Trash2 className="w-4 h-4" />
 														</Button>
@@ -764,7 +846,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 								adminToRemove &&
 								handleRemoveAdmin(adminToRemove)
 							}
-							className="bg-red-600 hover:bg-red-700"
+							className={cn(HH_BTN, HH_BTN_DANGER)}
 						>
 							移除
 						</AlertDialogAction>

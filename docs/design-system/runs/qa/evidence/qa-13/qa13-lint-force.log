@@ -1,0 +1,20 @@
+
+> community@ lint /Users/haizhao/project/haizhao/workCtree
+> turbo run lint --filter=web "--force"
+
+• turbo 2.8.3
+• Packages in scope: web
+• Running lint in 1 packages
+• Remote caching disabled, using shared worktree cache
+web:lint: cache bypass, force executing b4f493e811cf09af
+web:lint: 
+web:lint: > web@1.0.0 lint /Users/haizhao/project/haizhao/workCtree/apps/web
+web:lint: > biome lint .
+web:lint: 
+web:lint: Checked 751 files in 148ms. No fixes applied.
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    474ms 
+
+lint-force exit=0

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>活动详情 · 花火 Collective</title>
+<link rel="icon" href="assets/spark.svg"><link rel="stylesheet" href="assets/style.css">
+<style>
+  .agenda li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); list-style: none; }
+  .agenda li:last-child { border-bottom: 0; }
+  .agenda li b.en { color: var(--orange); }
+  .agenda li.now { background: var(--orange-soft); margin: 0 -14px; padding: 14px; border-radius: 14px; }
+</style>
+</head><body>
+<div class="evhead" id="head"></div>
+<div class="cols">
+  <div>
+    <nav class="tabs" id="tabs"></nav>
+    <section id="s-stage"></section>
+    <section id="s-rank"></section>
+    <section id="s-how"></section>
+    <section id="s-agenda"></section>
+    <section id="s-works"></section>
+    <section id="s-people"></section>
+    <section id="s-about"></section>
+  </div>
+  <aside class="rail" id="rail"></aside>
+</div>
+<div class="mbar" id="mbar"></div>
+<script src="assets/qrcode.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/event.js"></script>
+</body></html>

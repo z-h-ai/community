@@ -1,0 +1,257 @@
+{
+	"p063-demo-on-1440": {
+		"path": "/settings/danger-zone",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/danger-zone",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p064-demo-on-390": {
+		"path": "/settings/general",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/general",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p067-demo-on-1440": {
+		"path": "/settings/security",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/auth/login",
+		"followedRedirect": {
+			"from": "/settings/security",
+			"to": "/auth/login"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 0
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 39,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p099-orgs-demo-on-1440": {
+		"path": "/orgs",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/orgs",
+		"followedRedirect": null,
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p099-orgs-demo-on-390": {
+		"path": "/orgs",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/orgs",
+		"followedRedirect": null,
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 46,
+		"demoRequests": [],
+		"consoleErrors": [
+			"%c%s%c revalidating cache with key: (params)=>(0, __TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$queries$2f$organizations$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascri"
+		],
+		"pageErrors": []
+	},
+	"p098-makers-demo-on-1440": {
+		"path": "/orgs/makers",
+		"viewport": "1440x900",
+		"httpStatus": 500,
+		"finalUrl": "http://localhost:9600/orgs/makers",
+		"followedRedirect": null,
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 969
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 61,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+			"%o\n\n%s PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].organ",
+			"PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].organization",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+		],
+		"pageErrors": []
+	},
+	"p094-members-demo-on-390": {
+		"path": "/members",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/members",
+		"followedRedirect": null,
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 43,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	}
+}

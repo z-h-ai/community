@@ -1,5 +1,11 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+} from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { UserFollowButton } from "@community/ui/ui/user-follow-button";
 import { UserLikeButton } from "@community/ui/ui/user-like-button";
@@ -131,7 +137,7 @@ export function ProfileActions({
 				variant="ghost"
 				size="icon"
 				onClick={handleShareProfile}
-				className="fixed top-4 right-4 z-50 w-12 h-12 rounded-full bg-card border border-border hover:bg-muted transition-colors shadow-md lg:hidden"
+				className="fixed top-4 right-4 z-50 size-12 rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg lg:hidden"
 			>
 				<Share2 className="h-5 w-5" />
 			</Button>
@@ -162,7 +168,7 @@ export function ProfileActions({
 							size="sm"
 							onClick={handleSendCard}
 							disabled={isSendingCard}
-							className="flex items-center gap-2"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<Send className="h-4 w-4" />
 							发名片
@@ -173,7 +179,7 @@ export function ProfileActions({
 							variant="outline"
 							size="sm"
 							onClick={onShowQR}
-							className="flex items-center gap-2"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<QrCodeIcon className="h-4 w-4" />
 							二维码
@@ -183,7 +189,7 @@ export function ProfileActions({
 						variant="outline"
 						size="sm"
 						onClick={handleShareProfile}
-						className="hidden lg:flex items-center gap-2"
+						className="hidden items-center gap-2 lg:flex"
 					>
 						<Share2 className="h-4 w-4" />
 						分享
@@ -198,7 +204,7 @@ export function ProfileActions({
 					<>
 						<a
 							href="/me/edit"
-							className="flex-1 inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
+							className="inline-flex h-8 flex-1 items-center justify-center rounded-full border border-transparent bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh transition-[box-shadow,background] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:outline-none"
 						>
 							编辑资料
 						</a>
@@ -207,7 +213,7 @@ export function ProfileActions({
 							size="sm"
 							onClick={handleSendCard}
 							disabled={isSendingCard}
-							className="flex items-center gap-2"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<Send className="h-4 w-4" />
 							发名片
@@ -238,7 +244,10 @@ export function ProfileActions({
 									size="sm"
 									onClick={handleSendCard}
 									disabled={isSendingCard}
-									className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+									className={cn(
+										HH_BTN_GHOST,
+										"h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+									)}
 								>
 									<Send className="h-4 w-4" />
 									发名片
@@ -248,7 +257,10 @@ export function ProfileActions({
 										variant="outline"
 										size="sm"
 										onClick={onShowQR}
-										className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+										className={cn(
+											HH_BTN_GHOST,
+											"h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+										)}
 									>
 										<QrCodeIcon className="h-4 w-4" />
 										二维码
@@ -263,7 +275,10 @@ export function ProfileActions({
 										size="sm"
 										onClick={handleSendCardBack}
 										disabled={isSendingCard}
-										className="h-12 min-w-0 flex-1 rounded-full px-4 text-base bg-primary text-foreground shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)] hover:bg-primary/90"
+										className={cn(
+											HH_BTN_PRIMARY,
+											"h-12 min-w-0 flex-1 rounded-full px-4 text-base",
+										)}
 									>
 										<Send className="h-4 w-4 mr-2" />
 										回发名片
@@ -276,7 +291,10 @@ export function ProfileActions({
 												size="sm"
 												onClick={handleSendCard}
 												disabled={isSendingCard}
-												className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+												className={cn(
+													HH_BTN_GHOST,
+													"h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+												)}
 											>
 												<Send className="h-4 w-4" />
 												回发名片
@@ -291,7 +309,7 @@ export function ProfileActions({
 														user.isMutualFollow
 													}
 													isLoggedIn={!!currentUserId}
-													className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+													className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg"
 												/>
 											)}
 										</>

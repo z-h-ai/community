@@ -1,6 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { getSession } from "@shared/auth/lib/server";
+import {
+	HH_PAGE_CANVAS,
+	HH_PAGE_SHELL,
+} from "@/modules/public/tasks/components/huahuo-tasks";
 import { TasksTabs } from "@/modules/public/tasks/components/TasksTabs";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,8 +20,10 @@ export default async function TasksPage() {
 	const session = await getSession();
 
 	return (
-		<div className="mx-auto max-w-6xl px-4 pb-20 pt-5 lg:px-8 lg:pb-16 lg:pt-6">
-			<TasksTabs isAuthenticated={!!session?.user} />
+		<div className={HH_PAGE_CANVAS}>
+			<div className={HH_PAGE_SHELL}>
+				<TasksTabs isAuthenticated={!!session?.user} />
+			</div>
 		</div>
 	);
 }

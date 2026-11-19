@@ -1,11 +1,23 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { ProjectCard } from "./ProjectCard";
-import { Skeleton } from "@community/ui/ui/skeleton";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
+import { Skeleton } from "@community/ui/ui/skeleton";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { ProjectCard } from "./ProjectCard";
+import {
+	HH_CARD_DASHED,
+	HH_DANGER_TEXT,
+	HH_H3,
+	HH_MUTED_TEXT_EMPTY,
+} from "./huahuo-projects";
 
+/**
+ * P103 「我的作品」页签内容（工单 IMPL-R1-11）
+ * 数据面零改动：/api/projects/my-projects 查询、错误重载、空态文案全部原样；
+ * 仅把错误红（花火无红色系）与旧灰空态换成花火语言（D-7 / .card.dashed）。
+ */
 export function MyProjectsListContent() {
 	const t = useTranslations("projects");
 
@@ -23,7 +35,7 @@ export function MyProjectsListContent() {
 
 	if (isLoading) {
 		return (
-			<div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{Array.from({ length: 6 }).map((_, i) => (
 					<ProjectCardSkeleton key={i} />
 				))}
@@ -33,13 +45,14 @@ export function MyProjectsListContent() {
 
 	if (error) {
 		return (
-			<div className="text-center py-12">
-				<p className="text-red-500 mb-4">
+			<div className={cn(HH_CARD_DASHED, "py-12")}>
+				<p className={cn("mb-4", HH_DANGER_TEXT)}>
 					{t("projects.myProjects.loadingError")}
 				</p>
 				<Button
 					onClick={() => window.location.reload()}
 					variant="outline"
+					className="h-8 rounded-full border-0 bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh hover:shadow-hh-lg"
 				>
 					{t("projects.myProjects.reload")}
 				</Button>
@@ -49,30 +62,28 @@ export function MyProjectsListContent() {
 
 	if (projects.length === 0) {
 		return (
-			<div className="text-center py-16">
-				<div className="mb-6">
-					<svg
-						className="mx-auto h-24 w-24 text-muted-foreground/40"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-						aria-hidden="true"
-					>
-						<path
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							strokeWidth={1.5}
-							d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-						/>
-					</svg>
-				</div>
-				<h3 className="text-lg font-semibold text-foreground mb-2">
+			<div className={HH_CARD_DASHED}>
+				<svg
+					className="mx-auto mb-4 h-10 w-10 text-hh-muted"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke="currentColor"
+					aria-hidden="true"
+				>
+					<path
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						strokeWidth={1.5}
+						d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+					/>
+				</svg>
+				<h3 className={cn(HH_H3, "mb-2")}>
 					{t("projects.myProjects.noProjects")}
 				</h3>
-				<p className="text-muted-foreground mb-6 max-w-md mx-auto">
+				<p className={cn(HH_MUTED_TEXT_EMPTY, "mx-auto mb-1 max-w-md")}>
 					{t("projects.myProjects.noProjectsDesc")}
 				</p>
-				<p className="text-sm text-muted-foreground">
+				<p className={HH_MUTED_TEXT_EMPTY}>
 					前往项目管理页面创建您的第一个作品
 				</p>
 			</div>
@@ -80,7 +91,7 @@ export function MyProjectsListContent() {
 	}
 
 	return (
-		<div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
+		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{projects.map((project: any) => (
 				<ProjectCard
 					key={project.id}
@@ -106,23 +117,18 @@ export function MyProjectsListContent() {
 	);
 }
 
-// 项目卡片骨架屏组件
+// 项目卡片骨架屏组件（卡片语言：24px 圆角封面 + 标题 + 行）
 function ProjectCardSkeleton() {
 	return (
-		<div className="animate-pulse">
-			<Skeleton className="aspect-video w-full rounded-lg mb-4" />
-			<Skeleton className="h-4 w-full mb-2" />
-			<Skeleton className="h-3 w-3/4 mb-3" />
-			<div className="flex items-center gap-2 mb-2">
-				<Skeleton className="h-6 w-16" />
-				<Skeleton className="h-6 w-20" />
-			</div>
-			<div className="flex items-center justify-between">
-				<div className="flex items-center gap-2">
-					<Skeleton className="w-6 h-6 rounded-full" />
-					<Skeleton className="h-3 w-16" />
+		<div className="animate-pulse rounded-[24px] border border-hh-line bg-hh-surface p-0 shadow-hh">
+			<Skeleton className="aspect-[4/3] w-full rounded-none bg-hh-fill" />
+			<div className="flex flex-col gap-2 px-[18px] pt-4 pb-[18px]">
+				<Skeleton className="h-4 w-3/4 bg-hh-fill" />
+				<Skeleton className="h-3 w-1/2 bg-hh-fill" />
+				<div className="mt-1 flex items-center gap-2">
+					<Skeleton className="h-5 w-5 rounded-full bg-hh-fill" />
+					<Skeleton className="h-3 w-16 bg-hh-fill" />
 				</div>
-				<Skeleton className="h-3 w-12" />
 			</div>
 		</div>
 	);

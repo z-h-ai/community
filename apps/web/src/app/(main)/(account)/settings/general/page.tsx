@@ -1,10 +1,14 @@
-import { Button } from "@community/ui/ui/button";
-import { config } from "@community/config";
-import { getSession } from "@shared/auth/lib/server";
 import { ChangeEmailForm } from "@account/settings/components/ChangeEmailForm";
 import { UserLanguageForm } from "@account/settings/components/UserLanguageForm";
-import { SettingsList } from "@shared/components/SettingsList";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+} from "@account/settings/components/huahuo-settings";
+import { config } from "@community/config";
+import { Button } from "@community/ui/ui/button";
+import { getSession } from "@shared/auth/lib/server";
 import { SettingsItem } from "@shared/components/SettingsItem";
+import { SettingsList } from "@shared/components/SettingsList";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -38,7 +42,11 @@ export default async function AccountSettingsPage() {
 						"Manage your profile information, role, and collaboration preferences",
 				})}
 			>
-				<Button asChild variant="outline">
+				<Button
+					asChild
+					variant="outline"
+					className={[HH_BTN_GHOST, HH_BTN_SM].join(" ")}
+				>
 					<Link href="/me/edit">
 						{t("settings.profileSettings.goToProfile", {
 							default: "Go to Profile Settings",

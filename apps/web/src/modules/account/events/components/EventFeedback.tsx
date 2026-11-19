@@ -1,5 +1,24 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_CARD_HEAD,
+	HH_H3,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import type {
+	CustomAnswers,
+	FeedbackConfig,
+} from "@community/lib-server/database/prisma/types/feedback";
+import { cn } from "@community/lib-shared/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
@@ -18,13 +37,9 @@ import {
 	StarIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
-import type {
-	FeedbackConfig,
-	CustomAnswers,
-} from "@community/lib-server/database/prisma/types/feedback";
 
 interface EventFeedback {
 	id: string;
@@ -239,11 +254,11 @@ export function EventFeedback({
 			<div className="space-y-6">
 				<div className="animate-pulse space-y-4">
 					{[...Array(3)].map((_, i) => (
-						<Card key={i}>
-							<CardContent className="p-4">
+						<Card key={i} className={HH_CARD}>
+							<CardContent className="p-0">
 								<div className="space-y-3">
-									<div className="h-4 bg-muted rounded w-1/4" />
-									<div className="h-16 bg-muted rounded" />
+									<div className="h-4 bg-hh-fill rounded w-1/4" />
+									<div className="h-16 bg-hh-fill rounded" />
 								</div>
 							</CardContent>
 						</Card>
@@ -258,15 +273,15 @@ export function EventFeedback({
 			{/* Feedback Stats - Only show to organizers/admins */}
 			{(adminView || isOrganizer) && (
 				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-					<Card>
-						<CardContent className="p-4 sm:p-6">
+					<Card className={HH_CARD}>
+						<CardContent className="p-0">
 							<div className="flex items-center space-x-3">
-								<StarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-500 flex-shrink-0" />
+								<StarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-hh-orange-d flex-shrink-0" />
 								<div className="min-w-0 flex-1">
-									<p className="text-xl sm:text-2xl font-bold">
+									<p className="text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink tabular-nums">
 										{averageRating.toFixed(1)}
 									</p>
-									<p className="text-xs sm:text-sm text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										{t("averageRating")}
 									</p>
 									<div className="flex mt-1">
@@ -275,8 +290,8 @@ export function EventFeedback({
 												key={star}
 												className={`h-3 w-3 sm:h-4 sm:w-4 ${
 													star <= averageRating
-														? "text-yellow-400"
-														: "text-gray-300"
+														? "text-hh-orange-d"
+														: "text-hh-fill"
 												}`}
 											/>
 										))}
@@ -286,15 +301,15 @@ export function EventFeedback({
 						</CardContent>
 					</Card>
 
-					<Card>
-						<CardContent className="p-4 sm:p-6">
+					<Card className={HH_CARD}>
+						<CardContent className="p-0">
 							<div className="flex items-center space-x-3">
-								<HeartIcon className="h-6 w-6 sm:h-8 sm:w-8 text-red-500 flex-shrink-0" />
+								<HeartIcon className="h-6 w-6 sm:h-8 sm:w-8 text-hh-orange-d flex-shrink-0" />
 								<div className="min-w-0 flex-1">
-									<p className="text-xl sm:text-2xl font-bold">
+									<p className="text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink tabular-nums">
 										{Math.round(recommendationRate)}%
 									</p>
-									<p className="text-xs sm:text-sm text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										{t("recommendationRate")}
 									</p>
 								</div>
@@ -302,15 +317,17 @@ export function EventFeedback({
 						</CardContent>
 					</Card>
 
-					<Card className="sm:col-span-2 lg:col-span-1">
-						<CardContent className="p-4 sm:p-6">
+					<Card
+						className={cn(HH_CARD, "sm:col-span-2 lg:col-span-1")}
+					>
+						<CardContent className="p-0">
 							<div className="flex items-center space-x-3">
-								<LightBulbIcon className="h-6 w-6 sm:h-8 sm:w-8 text-blue-500 flex-shrink-0" />
+								<LightBulbIcon className="h-6 w-6 sm:h-8 sm:w-8 text-hh-orange-d flex-shrink-0" />
 								<div className="min-w-0 flex-1">
-									<p className="text-xl sm:text-2xl font-bold">
+									<p className="text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink tabular-nums">
 										{feedback.length}
 									</p>
-									<p className="text-xs sm:text-sm text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										{t("totalReviews")}
 									</p>
 								</div>
@@ -325,29 +342,31 @@ export function EventFeedback({
 				hasSubmittedFeedback &&
 				userFeedback &&
 				!showFeedbackForm && (
-					<Card className="border-2 border-green-200 bg-gradient-to-br from-green-50 to-transparent">
-						<CardHeader className="pb-3">
+					<Card className={HH_CARD}>
+						<CardHeader className={HH_CARD_HEAD}>
 							<div className="flex items-center justify-between">
 								<div className="flex items-center gap-2">
-									<div className="p-2 rounded-lg bg-green-100">
-										<HeartIcon className="h-5 w-5 text-green-600" />
+									<div className="rounded-[12px] bg-hh-fill p-2">
+										<HeartIcon className="h-5 w-5 text-hh-orange-d" />
 									</div>
 									<div>
-										<CardTitle className="text-lg font-semibold text-green-900">
+										<CardTitle className={HH_H3}>
 											{t("yourFeedback")}
 										</CardTitle>
-										<CardDescription className="text-sm text-green-700">
+										<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 											{t("thankYou")}
 										</CardDescription>
 									</div>
 								</div>
 								<Button
-									variant="outline"
-									size="sm"
 									onClick={() =>
 										handleEditFeedback(userFeedback)
 									}
-									className="flex items-center gap-2 text-green-700 border-green-200 hover:bg-green-50"
+									className={cn(
+										HH_BTN_GHOST,
+										HH_BTN_SM,
+										"flex items-center gap-2",
+									)}
 								>
 									<PencilIcon className="h-4 w-4" />
 									{t("edit")}
@@ -358,7 +377,7 @@ export function EventFeedback({
 							<div className="space-y-4">
 								{/* User's rating */}
 								<div className="flex items-center gap-2">
-									<span className="text-sm font-medium">
+									<span className="text-[15px] font-semibold text-hh-ink">
 										{t("rating")}
 									</span>
 									<div className="flex">
@@ -367,15 +386,15 @@ export function EventFeedback({
 												key={star}
 												className={`text-lg ${
 													star <= userFeedback.rating
-														? "text-yellow-400"
-														: "text-gray-300"
+														? "text-hh-orange-d"
+														: "text-hh-fill"
 												}`}
 											>
 												★
 											</span>
 										))}
 									</div>
-									<span className="text-sm text-muted-foreground">
+									<span className="text-[13px] leading-[1.6] text-hh-muted">
 										({userFeedback.rating}/5)
 									</span>
 								</div>
@@ -383,10 +402,10 @@ export function EventFeedback({
 								{/* User's comment */}
 								{userFeedback.comment && (
 									<div>
-										<span className="text-sm font-medium">
+										<span className="text-[15px] font-semibold text-hh-ink">
 											{t("comment")}
 										</span>
-										<p className="text-sm text-muted-foreground mt-1 p-3 bg-white rounded border">
+										<p className="mt-1 rounded-[14px] border border-hh-line bg-hh-bg p-3 text-[13px] leading-[1.6] text-hh-muted">
 											{userFeedback.comment}
 										</p>
 									</div>
@@ -395,10 +414,10 @@ export function EventFeedback({
 								{/* User's suggestions */}
 								{userFeedback.suggestions && (
 									<div>
-										<span className="text-sm font-medium">
+										<span className="text-[15px] font-semibold text-hh-ink">
 											{t("suggestions")}
 										</span>
-										<p className="text-sm text-muted-foreground mt-1 p-3 bg-muted rounded border border-border">
+										<p className="mt-1 rounded-[14px] border border-hh-line bg-hh-fill p-3 text-[13px] leading-[1.6] text-hh-muted">
 											{userFeedback.suggestions}
 										</p>
 									</div>
@@ -406,7 +425,7 @@ export function EventFeedback({
 
 								{/* Recommendation status */}
 								<div className="flex items-center gap-2">
-									<span className="text-sm font-medium">
+									<span className="text-[15px] font-semibold text-hh-ink">
 										{t("recommend")}
 									</span>
 									<Badge
@@ -415,6 +434,11 @@ export function EventFeedback({
 												? "default"
 												: "secondary"
 										}
+										className={
+											userFeedback.wouldRecommend
+												? HH_TAG_HOT
+												: HH_TAG_MUTED
+										}
 									>
 										{userFeedback.wouldRecommend
 											? t("wouldRecommend")
@@ -422,7 +446,7 @@ export function EventFeedback({
 									</Badge>
 								</div>
 
-								<div className="text-xs text-muted-foreground pt-2 border-t">
+								<div className="text-xs leading-[1.6] text-hh-muted pt-2 border-t border-hh-line">
 									{t("submittedAt")}
 									{new Date(
 										userFeedback.createdAt,
@@ -435,21 +459,21 @@ export function EventFeedback({
 
 			{/* Submit Feedback Form */}
 			{canSubmitFeedback && (!hasSubmittedFeedback || isEditing) && (
-				<Card className="border-2 border-primary/10 bg-gradient-to-br from-primary/5 to-transparent">
-					<CardHeader className="pb-3">
+				<Card className={HH_CARD}>
+					<CardHeader className={HH_CARD_HEAD}>
 						<div className="flex items-center gap-2">
-							<div className="p-2 rounded-lg bg-primary/10">
-								<HeartIcon className="h-5 w-5 text-primary" />
+							<div className="rounded-[12px] bg-hh-fill p-2">
+								<HeartIcon className="h-5 w-5 text-hh-orange-d" />
 							</div>
 							<div>
-								<CardTitle className="text-lg font-semibold">
+								<CardTitle className={HH_H3}>
 									{isEditing
 										? t("editYourFeedback")
 										: isEventPast
 											? t("shareYourExperience")
 											: t("realTimeFeedback")}
 								</CardTitle>
-								<CardDescription className="text-sm text-muted-foreground">
+								<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 									{isEditing
 										? t("updateYourFeedback")
 										: isEventPast
@@ -463,8 +487,10 @@ export function EventFeedback({
 						{!showFeedbackForm ? (
 							<Button
 								onClick={() => setShowFeedbackForm(true)}
-								className="w-full sm:w-auto bg-primary hover:bg-primary/90"
-								size="lg"
+								className={cn(
+									HH_BTN_PRIMARY,
+									"w-full sm:w-auto h-[46px]",
+								)}
 							>
 								{isEventPast
 									? t("leaveFeedback")
@@ -476,7 +502,7 @@ export function EventFeedback({
 								<div>
 									<label
 										htmlFor="rating-buttons"
-										className="block text-sm font-medium mb-3"
+										className="mb-3 block text-xs font-semibold text-hh-muted"
 									>
 										{isEventPast
 											? t("eventRatingQuestion")
@@ -501,9 +527,9 @@ export function EventFeedback({
 												<StarIconSolid
 													className={`h-8 w-8 ${
 														star <= rating
-															? "text-yellow-400"
-															: "text-gray-300"
-													} hover:text-yellow-400 transition-colors`}
+															? "text-hh-orange-d"
+															: "text-hh-fill"
+													} hover:text-hh-orange-d transition-colors`}
 												/>
 											</button>
 										))}
@@ -514,7 +540,7 @@ export function EventFeedback({
 								<div>
 									<label
 										htmlFor="comment-textarea"
-										className="block text-sm font-medium mb-2"
+										className="mb-2 block text-xs font-semibold text-hh-muted"
 									>
 										{isEventPast
 											? t("eventThoughtsQuestion")
@@ -542,7 +568,7 @@ export function EventFeedback({
 								<div>
 									<label
 										htmlFor="suggestions-textarea"
-										className="block text-sm font-medium mb-2"
+										className="mb-2 block text-xs font-semibold text-hh-muted"
 									>
 										{t("improvementSuggestions")}
 									</label>
@@ -577,7 +603,10 @@ export function EventFeedback({
 									tabIndex={0}
 									role="button"
 									aria-pressed={wouldRecommend}
-									className="flex items-center space-x-3 p-4 rounded-lg border-2 border-dashed border-border hover:border-primary/50 hover:bg-primary/5 cursor-pointer transition-all duration-200 group"
+									className={cn(
+										HH_CARD_DASHED,
+										"flex cursor-pointer items-center space-x-3 p-4 text-left transition-colors duration-200 hover:border-hh-orange group",
+									)}
 								>
 									<div className="relative">
 										<input
@@ -585,17 +614,17 @@ export function EventFeedback({
 											id="recommend"
 											checked={wouldRecommend}
 											readOnly
-											className="w-5 h-5 rounded border-2 border-border text-primary focus:ring-primary focus:ring-2 cursor-pointer"
+											className="h-5 w-5 cursor-pointer rounded border-hh-line accent-hh-orange"
 										/>
 									</div>
 									<div className="flex-1">
 										<label
 											htmlFor="recommend"
-											className="text-base font-medium cursor-pointer group-hover:text-primary transition-colors"
+											className="cursor-pointer text-base font-medium text-hh-ink transition-colors group-hover:text-hh-orange-d"
 										>
 											{t("recommendEvent")}
 										</label>
-										<p className="text-sm text-muted-foreground mt-1">
+										<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 											{t("clickToRecommend")}
 										</p>
 									</div>
@@ -606,7 +635,7 @@ export function EventFeedback({
 									<Button
 										onClick={handleSubmitFeedback}
 										disabled={submitting || rating === 0}
-										className="flex-1 bg-primary hover:bg-primary/90"
+										className={cn(HH_BTN_PRIMARY, "flex-1")}
 									>
 										{submitting
 											? isEditing
@@ -649,12 +678,12 @@ export function EventFeedback({
 					</CardHeader>
 					<CardContent>
 						{feedback.length === 0 ? (
-							<div className="text-center py-12">
-								<LightBulbIcon className="mx-auto h-12 w-12 text-muted-foreground" />
-								<h3 className="mt-2 text-sm font-medium text-foreground">
+							<div className={cn(HH_CARD_DASHED, "py-12")}>
+								<LightBulbIcon className="mx-auto h-12 w-12 text-hh-muted" />
+								<h3 className={cn("mt-2", HH_H3)}>
 									{t("noReviews")}
 								</h3>
-								<p className="mt-1 text-sm text-muted-foreground">
+								<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 									{t("reviewsWillAppear")}
 								</p>
 							</div>
@@ -663,7 +692,7 @@ export function EventFeedback({
 								{feedback.map((review) => (
 									<div
 										key={review.id}
-										className="border-b last:border-b-0 pb-6 last:pb-0"
+										className="border-b border-hh-line pb-6 last:border-b-0 pb-6 last:pb-0"
 									>
 										<div className="flex items-start space-x-3">
 											<Avatar className="h-10 w-10">
@@ -679,7 +708,7 @@ export function EventFeedback({
 
 											<div className="flex-1">
 												<div className="flex items-center space-x-2 mb-2">
-													<p className="font-medium">
+													<p className="text-[15px] font-semibold text-hh-ink">
 														{review.user.name}
 													</p>
 													<div className="flex">
@@ -690,8 +719,8 @@ export function EventFeedback({
 																	className={`h-4 w-4 ${
 																		star <=
 																		review.rating
-																			? "text-yellow-400"
-																			: "text-gray-300"
+																			? "text-hh-orange-d"
+																			: "text-hh-fill"
 																	}`}
 																/>
 															),
@@ -708,19 +737,19 @@ export function EventFeedback({
 												</div>
 
 												{review.comment && (
-													<p className="text-muted-foreground mb-3">
+													<p className="mb-3 text-[13px] leading-[1.6] text-hh-muted">
 														{review.comment}
 													</p>
 												)}
 
 												{review.suggestions && (
-													<div className="bg-muted p-3 rounded-lg mb-3">
-														<p className="text-sm font-medium text-foreground mb-1">
+													<div className="mb-3 rounded-[14px] bg-hh-fill p-3">
+														<p className="mb-1 text-[13px] font-semibold text-hh-ink">
 															{t(
 																"improvementSuggestionsLabel",
 															)}
 														</p>
-														<p className="text-sm text-muted-foreground">
+														<p className="text-[13px] leading-[1.6] text-hh-muted">
 															{review.suggestions}
 														</p>
 													</div>
@@ -729,8 +758,8 @@ export function EventFeedback({
 												{/* 自定义答案展示 */}
 												{review.customAnswers &&
 													feedbackConfig && (
-														<div className="space-y-2 mt-3 pt-3 border-t">
-															<p className="text-xs font-medium text-muted-foreground mb-2">
+														<div className="mt-3 space-y-2 border-t border-hh-line pt-3">
+															<p className="mb-2 text-xs font-semibold text-hh-muted">
 																活动问卷回答
 															</p>
 															{Object.entries(
@@ -758,14 +787,14 @@ export function EventFeedback({
 																			key={
 																				questionId
 																			}
-																			className="bg-muted p-2 rounded text-sm"
+																			className="rounded-[14px] bg-hh-fill p-2 text-sm"
 																		>
-																			<p className="font-medium text-muted-foreground mb-1">
+																			<p className="mb-1 text-xs font-semibold text-hh-muted">
 																				{
 																					question.label
 																				}
 																			</p>
-																			<p className="text-muted-foreground">
+																			<p className="text-[13px] leading-[1.6] text-hh-muted">
 																				{Array.isArray(
 																					answer,
 																				)
@@ -788,7 +817,7 @@ export function EventFeedback({
 														</div>
 													)}
 
-												<p className="text-xs text-muted-foreground">
+												<p className="text-xs leading-[1.6] text-hh-muted">
 													{new Date(
 														review.createdAt,
 													).toLocaleDateString()}

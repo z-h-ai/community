@@ -1,7 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_DANGER_TEXT,
+	HH_H3,
+	HH_SEC_TITLE,
+	HH_TAG_INK,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import {
+	type HackathonVoting,
+	type NormalizedHackathonConfig,
+	withHackathonConfigDefaults,
+} from "@/features/hackathon/config";
+import { useSession } from "@account/auth/hooks/use-session";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
 import {
 	Card,
 	CardContent,
@@ -9,18 +30,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Button } from "@community/ui/ui/button";
-import { Badge } from "@community/ui/ui/badge";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
-import { Switch } from "@community/ui/ui/switch";
 import {
 	Select,
 	SelectContent,
@@ -28,22 +39,26 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
+import { Switch } from "@community/ui/ui/switch";
 import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import { Textarea } from "@community/ui/ui/textarea";
+import {
+	Award,
+	Code,
+	Lightbulb,
 	Plus,
 	Settings,
 	Trophy,
 	Users,
-	Code,
-	Lightbulb,
-	Award,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useSession } from "@account/auth/hooks/use-session";
-import {
-	withHackathonConfigDefaults,
-	type NormalizedHackathonConfig,
-	type HackathonVoting,
-} from "@/features/hackathon/config";
 
 interface HackathonManagementProps {
 	eventId: string;
@@ -329,9 +344,11 @@ export function HackathonManagement({
 
 	if (loading) {
 		return (
-			<Card>
-				<CardContent className="p-6">
-					<div className="text-center">加载中...</div>
+			<Card className={HH_CARD}>
+				<CardContent className="p-0">
+					<div className="text-center text-[13px] leading-[1.6] text-hh-muted">
+						加载中...
+					</div>
 				</CardContent>
 			</Card>
 		);
@@ -341,45 +358,50 @@ export function HackathonManagement({
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div>
-					<h2 className="text-2xl font-bold flex items-center gap-2">
-						<Code className="w-6 h-6" />
+					<h2 className={cn(HH_SEC_TITLE, "flex items-center gap-2")}>
+						<Code className="size-6 text-hh-muted" />
 						黑客松管理
 					</h2>
-					<p className="text-muted-foreground mt-1">
+					<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 						配置黑客松活动的设置、奖项和投票规则
 					</p>
 				</div>
-				<Button onClick={() => void saveConfig()} disabled={saving}>
+				<Button
+					className={cn(HH_BTN_PRIMARY)}
+					onClick={() => void saveConfig()}
+					disabled={saving}
+				>
 					{saving ? "保存中..." : "保存配置"}
 				</Button>
 			</div>
 			{/* 黑客松流程控制 */}
-			<Card>
+			<Card className={HH_CARD}>
 				<CardHeader>
-					<CardTitle className="flex items-center gap-2">
+					<CardTitle className={cn(HH_H3, "flex items-center gap-2")}>
 						<Settings className="w-5 h-5" />
 						<span>流程控制</span>
 					</CardTitle>
-					<CardDescription>
+					<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						使用开关直接控制报名、提交、投票，无需阶段切换
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">
 					<div className="grid gap-6 md:grid-cols-3">
 						{/* 报名开关 */}
-						<div className="space-y-3 p-4 border rounded-lg bg-muted/50">
+						<div className="space-y-3 rounded-[14px] border border-hh-line bg-hh-bg p-4">
 							<div className="flex items-center justify-between">
 								<div className="space-y-1">
-									<p className="font-medium text-sm">
+									<p className="text-[13px] font-semibold leading-[1.6] text-hh-ink">
 										🎫 报名状态
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs leading-[1.6] text-hh-muted">
 										控制是否允许参赛者报名
 									</p>
 								</div>
 							</div>
 							<div className="flex items-center justify-between">
 								<Switch
+									className="data-[state=checked]:bg-hh-primary"
 									checked={controls.registrationOpen}
 									onCheckedChange={(value) =>
 										handleControlChange(
@@ -390,10 +412,10 @@ export function HackathonManagement({
 									disabled={controlsSaving}
 								/>
 								<span
-									className={`text-sm font-medium ${
+									className={`text-[13px] font-semibold leading-[1.6] ${
 										controls.registrationOpen
-											? "text-green-600"
-											: "text-red-600"
+											? "text-hh-ink"
+											: "text-hh-muted"
 									}`}
 								>
 									{controls.registrationOpen
@@ -404,19 +426,20 @@ export function HackathonManagement({
 						</div>
 
 						{/* 提交开关 */}
-						<div className="space-y-3 p-4 border rounded-lg bg-muted/50">
+						<div className="space-y-3 rounded-[14px] border border-hh-line bg-hh-bg p-4">
 							<div className="flex items-center justify-between">
 								<div className="space-y-1">
-									<p className="font-medium text-sm">
+									<p className="text-[13px] font-semibold leading-[1.6] text-hh-ink">
 										📤 作品提交
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs leading-[1.6] text-hh-muted">
 										控制是否允许提交作品
 									</p>
 								</div>
 							</div>
 							<div className="flex items-center justify-between">
 								<Switch
+									className="data-[state=checked]:bg-hh-primary"
 									checked={controls.submissionsOpen}
 									onCheckedChange={(value) =>
 										handleControlChange(
@@ -427,10 +450,10 @@ export function HackathonManagement({
 									disabled={controlsSaving}
 								/>
 								<span
-									className={`text-sm font-medium ${
+									className={`text-[13px] font-semibold leading-[1.6] ${
 										controls.submissionsOpen
-											? "text-green-600"
-											: "text-red-600"
+											? "text-hh-ink"
+											: "text-hh-muted"
 									}`}
 								>
 									{controls.submissionsOpen ? "开启" : "关闭"}
@@ -439,19 +462,20 @@ export function HackathonManagement({
 						</div>
 
 						{/* 投票开关 */}
-						<div className="space-y-3 p-4 border rounded-lg bg-muted/50">
+						<div className="space-y-3 rounded-[14px] border border-hh-line bg-hh-bg p-4">
 							<div className="flex items-center justify-between">
 								<div className="space-y-1">
-									<p className="font-medium text-sm">
+									<p className="text-[13px] font-semibold leading-[1.6] text-hh-ink">
 										🗳️ 投票状态
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs leading-[1.6] text-hh-muted">
 										控制是否允许投票
 									</p>
 								</div>
 							</div>
 							<div className="flex items-center justify-between">
 								<Switch
+									className="data-[state=checked]:bg-hh-primary"
 									checked={controls.votingOpen}
 									onCheckedChange={(value) =>
 										handleControlChange("votingOpen", value)
@@ -459,10 +483,10 @@ export function HackathonManagement({
 									disabled={controlsSaving}
 								/>
 								<span
-									className={`text-sm font-medium ${
+									className={`text-[13px] font-semibold leading-[1.6] ${
 										controls.votingOpen
-											? "text-green-600"
-											: "text-red-600"
+											? "text-hh-ink"
+											: "text-hh-muted"
 									}`}
 								>
 									{controls.votingOpen ? "开启" : "关闭"}
@@ -472,15 +496,16 @@ export function HackathonManagement({
 							{/* 作品广场显示票数与战况开关 */}
 							<div className="flex items-start justify-between gap-3 pt-3 border-t mt-2">
 								<div className="space-y-1">
-									<p className="font-medium text-sm">
+									<p className="text-[13px] font-semibold leading-[1.6] text-hh-ink">
 										📊 作品广场显示票数与实时战况
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs leading-[1.6] text-hh-muted">
 										关闭后，作品广场将隐藏各作品票数与右侧实时榜单；仍可投票
 									</p>
 								</div>
 								<div className="flex items-center gap-2">
 									<Switch
+										className="data-[state=checked]:bg-hh-primary"
 										checked={controls.showVotesOnGallery}
 										onCheckedChange={(value) =>
 											handleControlChange(
@@ -491,7 +516,11 @@ export function HackathonManagement({
 										disabled={controlsSaving}
 									/>
 									<span
-										className={`text-sm font-medium ${controls.showVotesOnGallery ? "text-green-600" : "text-red-600"}`}
+										className={`text-[13px] font-semibold leading-[1.6] ${
+											controls.showVotesOnGallery
+												? "text-hh-ink"
+												: "text-hh-muted"
+										}`}
 									>
 										{controls.showVotesOnGallery
 											? "显示"
@@ -502,8 +531,8 @@ export function HackathonManagement({
 						</div>
 					</div>
 
-					<div className="pt-4 border-t">
-						<p className="text-sm text-muted-foreground">
+					<div className="border-t border-hh-line pt-4">
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							💡
 							提示：直接使用开关即可控制报名、提交与投票，无需再切换阶段。
 						</p>
@@ -545,9 +574,11 @@ export function HackathonManagement({
 
 				{/* 基本设置 */}
 				<TabsContent value="settings" className="space-y-6">
-					<Card>
+					<Card className={HH_CARD}>
 						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
+							<CardTitle
+								className={cn(HH_H3, "flex items-center gap-2")}
+							>
 								<Users className="w-5 h-5" />
 								团队设置
 							</CardTitle>
@@ -584,6 +615,7 @@ export function HackathonManagement({
 											允许个人参赛
 										</Label>
 										<Switch
+											className="data-[state=checked]:bg-hh-primary"
 											id="allowSolo"
 											checked={config.settings.allowSolo}
 											onCheckedChange={(checked) =>
@@ -605,9 +637,9 @@ export function HackathonManagement({
 
 				{/* 投票设置 */}
 				<TabsContent value="voting" className="space-y-6">
-					<Card>
+					<Card className={HH_CARD}>
 						<CardHeader>
-							<CardTitle>投票规则</CardTitle>
+							<CardTitle className={HH_H3}>投票规则</CardTitle>
 						</CardHeader>
 						<CardContent className="space-y-4">
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -616,6 +648,7 @@ export function HackathonManagement({
 										开启公众投票
 									</Label>
 									<Switch
+										className="data-[state=checked]:bg-hh-primary"
 										id="allowPublicVoting"
 										checked={
 											config.voting.allowPublicVoting
@@ -745,44 +778,57 @@ export function HackathonManagement({
 
 				{/* 奖项设置 */}
 				<TabsContent value="awards" className="space-y-6">
-					<Card>
+					<Card className={HH_CARD}>
 						<CardHeader>
 							<div className="flex items-center justify-between">
-								<CardTitle>奖项设置</CardTitle>
-								<Button onClick={addAward} size="sm">
-									<Plus className="w-4 h-4 mr-2" />
+								<CardTitle className={HH_H3}>
+									奖项设置
+								</CardTitle>
+								<Button
+									className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
+									onClick={addAward}
+									size="sm"
+								>
+									<Plus className="mr-2 size-4" />
 									添加奖项
 								</Button>
 							</div>
 						</CardHeader>
 						<CardContent>
 							{config.awards.length === 0 ? (
-								<div className="text-center py-8 text-muted-foreground">
-									还没有设置奖项，点击"添加奖项"开始配置
+								<div className={HH_CARD_DASHED}>
+									<span className="text-[13px] leading-[1.6] text-hh-muted">
+										还没有设置奖项，点击"添加奖项"开始配置
+									</span>
 								</div>
 							) : (
 								<div className="space-y-4">
 									{config.awards.map((award, index) => (
 										<div
 											key={award.id}
-											className="border rounded-lg p-4 space-y-4"
+											className="space-y-4 rounded-[14px] border border-hh-line bg-hh-bg p-4"
 										>
 											<div className="flex justify-between items-start">
-												<Badge
-													variant={
+												<span
+													className={
 														award.awardType ===
 														"JUDGE"
-															? "default"
-															: "secondary"
+															? HH_TAG_INK
+															: HH_TAG_MUTED
 													}
 												>
 													{award.awardType === "JUDGE"
 														? "专家评审奖"
 														: "公众投票奖"}
-												</Badge>
+												</span>
 												<Button
 													variant="outline"
 													size="sm"
+													className={cn(
+														HH_BTN_GHOST,
+														HH_DANGER_TEXT,
+														HH_BTN_SM,
+													)}
 													onClick={() =>
 														removeAward(index)
 													}
@@ -874,19 +920,23 @@ export function HackathonManagement({
 				{/* 资源管理 */}
 				<TabsContent value="resources" className="space-y-6">
 					{["tutorials", "tools", "examples"].map((type) => (
-						<Card key={type}>
+						<Card key={type} className={HH_CARD}>
 							<CardHeader>
 								<div className="flex items-center justify-between">
-									<CardTitle>
+									<CardTitle className={HH_H3}>
 										{type === "tutorials" && "教程资源"}
 										{type === "tools" && "开发工具"}
 										{type === "examples" && "示例项目"}
 									</CardTitle>
 									<Button
+										className={cn(
+											HH_BTN_PRIMARY,
+											HH_BTN_SM,
+										)}
 										onClick={() => addResource(type as any)}
 										size="sm"
 									>
-										<Plus className="w-4 h-4 mr-2" />
+										<Plus className="mr-2 size-4" />
 										添加
 									</Button>
 								</div>
@@ -898,13 +948,15 @@ export function HackathonManagement({
 								config.resources?.[
 									type as keyof typeof config.resources
 								]?.length === 0 ? (
-									<div className="text-center py-4 text-muted-foreground">
-										还没有添加
-										{type === "tutorials"
-											? "教程"
-											: type === "tools"
-												? "工具"
-												: "示例"}
+									<div className={cn(HH_CARD_DASHED, "py-6")}>
+										<span className="text-[13px] leading-[1.6] text-hh-muted">
+											还没有添加
+											{type === "tutorials"
+												? "教程"
+												: type === "tools"
+													? "工具"
+													: "示例"}
+										</span>
 									</div>
 								) : (
 									<div className="space-y-4">
@@ -913,12 +965,17 @@ export function HackathonManagement({
 										]?.map((item: any, index: number) => (
 											<div
 												key={index}
-												className="border rounded-lg p-4 space-y-4"
+												className="space-y-4 rounded-[14px] border border-hh-line bg-hh-bg p-4"
 											>
 												<div className="flex justify-end">
 													<Button
 														variant="outline"
 														size="sm"
+														className={cn(
+															HH_BTN_GHOST,
+															HH_DANGER_TEXT,
+															HH_BTN_SM,
+														)}
 														onClick={() =>
 															removeResource(
 																type as any,

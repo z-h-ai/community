@@ -306,7 +306,14 @@ export function AppSidebar() {
 			<SidebarFooter>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<div className="glass-panel flex items-center gap-1 rounded-[1.25rem] px-2 py-2 group-data-[collapsible=icon]:hidden">
+						{/* Logo/控件 chip（工单 IMPL-S-06 S-05 移交项①，S-05 登记
+										「Logo 白底 chip 实际载体」）：旧 glass-panel 语言（--bg-card
+										rgba(255,255,255,.78) 玻璃 + 旧蓝灰 rgba(15,23,42,.08) 边 +
+										glass-blur/shadow 旧主题变量）→ 花火 .card.soft 语言（§10.2
+										style.css:83 底 --fill、1px --line 边）。几何（rounded 20px/
+										px-2 py-2/gap-1）零变化；内层 ColorModeToggle/LocaleSwitch
+										chip 已由 S-05 换 surface+line，此处只换承载面。 */}
+						<div className="flex items-center gap-1 rounded-[1.25rem] border border-hh-line bg-hh-fill px-2 py-2 group-data-[collapsible=icon]:hidden">
 							<ColorModeToggle />
 							{config.i18n.enabled ? (
 								<Suspense>
@@ -383,8 +390,10 @@ function UnreadBadge() {
 	const { data } = useUnreadNotificationsCountQuery({ enabled: true });
 	const count = data ?? 0;
 	if (count === 0) return null;
+	// 未读提醒点：花火无红色系（工单 IMPL-S-06「改动文件 0 红」自验项），
+	// 与已签收 TabBar 未读点同口径：orange 底 + 白字（§1.1 --orange）。
 	return (
-		<SidebarMenuBadge className="bg-destructive text-destructive-foreground rounded-full text-[10px] min-w-4 h-4 px-1">
+		<SidebarMenuBadge className="bg-hh-primary text-hh-white rounded-full text-[10px] min-w-4 h-4 px-1">
 			{count > 99 ? "99+" : count}
 		</SidebarMenuBadge>
 	);
@@ -446,7 +455,9 @@ function UserMenu({
 					>
 						<DropdownMenuItem
 							onClick={onLogout}
-							className="cursor-pointer text-destructive focus:text-destructive"
+							// 危险动作文字：花火橙深（值表 §11.4 危险区行内动作文字
+							// var(--orange-d)），不引入红系（工单 IMPL-S-06「改动文件 0 红」）。
+							className="cursor-pointer text-hh-orange-d focus:text-hh-orange-d"
 						>
 							<LogOutIcon className="mr-2 size-4" />
 							{t("app.userMenu.logout")}

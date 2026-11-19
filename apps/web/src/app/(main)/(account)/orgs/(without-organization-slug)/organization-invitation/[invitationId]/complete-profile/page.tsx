@@ -2,7 +2,13 @@ import { db } from "@community/lib-server/database/prisma/client";
 import { getInvitationMissingFieldLabels } from "@/features/profile/invitation-requirements";
 import { getBaseUrl } from "@community/lib-shared/utils";
 import { getInvitation, getSession } from "@shared/auth/lib/server";
+import {
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_MUTED_TEXT,
+} from "@/modules/public/organizations/components/huahuo-organizations";
 import { InvitationProfileCompletionForm } from "@account/organizations/components/InvitationProfileCompletionForm";
+import { cn } from "@community/lib-shared/utils";
 import { redirect } from "next/navigation";
 import { withQuery } from "ufo";
 
@@ -21,11 +27,13 @@ export default async function InvitationCompleteProfilePage({
 
 	if (!invitation) {
 		return (
-			<div className="mx-auto max-w-lg py-12">
-				<h1 className="text-2xl font-semibold">邀请已失效</h1>
-				<p className="mt-4 text-muted-foreground">
-					我们无法找到该邀请，可能是链接有误或邀请已被撤回。
-				</p>
+			<div className="mx-auto w-full max-w-3xl px-4 pt-3 pb-16 lg:pt-9">
+				<div className={cn(HH_CARD_DASHED, "space-y-3")}>
+					<h1 className={HH_H3}>邀请已失效</h1>
+					<p className={HH_MUTED_TEXT}>
+						我们无法找到该邀请，可能是链接有误或邀请已被撤回。
+					</p>
+				</div>
 			</div>
 		);
 	}
@@ -53,11 +61,13 @@ export default async function InvitationCompleteProfilePage({
 
 	if (invitation.targetUserId && invitation.targetUserId !== viewerId) {
 		return (
-			<div className="mx-auto max-w-lg py-12">
-				<h1 className="text-2xl font-semibold">无法完善资料</h1>
-				<p className="mt-4 text-muted-foreground">
-					该邀请仅面向指定成员，请使用收到邀请的账号登录。
-				</p>
+			<div className="mx-auto w-full max-w-3xl px-4 pt-3 pb-16 lg:pt-9">
+				<div className={cn(HH_CARD_DASHED, "space-y-3")}>
+					<h1 className={HH_H3}>无法完善资料</h1>
+					<p className={HH_MUTED_TEXT}>
+						该邀请仅面向指定成员，请使用收到邀请的账号登录。
+					</p>
+				</div>
 			</div>
 		);
 	}
@@ -107,7 +117,7 @@ export default async function InvitationCompleteProfilePage({
 	const shareUrl = `${getBaseUrl()}${buildInvitationPath(invitationId)}`;
 
 	return (
-		<div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+		<div className="mx-auto w-full max-w-3xl px-4 pt-3 pb-16 lg:pt-9">
 			<InvitationProfileCompletionForm
 				invitationId={invitationId}
 				organizationName={invitation.organization.name}

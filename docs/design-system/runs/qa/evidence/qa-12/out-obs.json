@@ -1,0 +1,245 @@
+[
+	{
+		"id": "O-1",
+		"kind": "computation",
+		"data": {
+			"measured": {
+				"whiteOnOrange": 3.12,
+				"whiteOnOrangeD": 4.43
+			},
+			"source": "IMPL-S-08-report.md:129 申报 3.12:1；与花火源站 .btn-primary 同值"
+		},
+		"asserts": [
+			{
+				"name": "实测白字 on #D97757 ≈ 申报值 3.12:1（±0.05）",
+				"pass": true,
+				"detail": "computed=3.122"
+			},
+			{
+				"name": "备选口径白字 on --orange-d #B95E40 过大字号 AA（≥3.0）",
+				"pass": true,
+				"detail": "computed=4.432"
+			}
+		]
+	},
+	{
+		"id": "O-2",
+		"path": "/orgs/huahuo-east-qa12/apply",
+		"kind": "live",
+		"asserts": [
+			{
+				"name": "完善资料钮 live 渲染且黑底白字（rgb(0,0,0)）",
+				"pass": true,
+				"detail": "{\"found\":true,\"text\":\"完善资料\",\"bg\":\"rgb(0, 0, 0)\",\"bgImage\":\"none\",\"color\":\"rgb(255, 255, 255)\",\"radius\":\"3.35544e+07px\"}"
+			},
+			{
+				"name": "无靛蓝渐变盖写（background-image 不含 indigo 渐变）",
+				"pass": true,
+				"detail": "bgImage=none"
+			}
+		],
+		"probe": {
+			"found": true,
+			"text": "完善资料",
+			"bg": "rgb(0, 0, 0)",
+			"bgImage": "none",
+			"color": "rgb(255, 255, 255)",
+			"radius": "3.35544e+07px"
+		}
+	},
+	{
+		"id": "O-3+O-4",
+		"path": "/me/edit",
+		"kind": "live",
+		"asserts": [
+			{
+				"name": "O-3 live：完善档案钮 bg-black（消费方自声明）上屏",
+				"pass": true,
+				"detail": "{\"variants\":[{\"bg\":\"rgba(255, 255, 255, 0.78)\",\"color\":\"rgb(24, 24, 27)\",\"inMutedBlock\":true},{\"bg\":\"rgb(0, 0, 0)\",\"color\":\"rgb(255, 255, 255)\",\"inMutedBlock\":true}],\"missing\":\"缺少：个人简介、主要角色\"}"
+			},
+			{
+				"name": "O-3 触发条件核实：missingInfo 非空（inc 无 bio）",
+				"pass": true,
+				"detail": "缺少：个人简介、主要角色"
+			},
+			{
+				"name": "O-4 live：amber 待完善徽章 oklch 色板上屏（lab 形态）",
+				"pass": true,
+				"detail": "[{\"text\":\"资料待完善还需要\",\"bg\":\"lab(98.6252 -0.635922 8.42309)\",\"color\":\"rgb(24, 24, 27)\",\"border\":\"lab(91.7203 -0.505269 49.9084)\"},{\"text\":\"待完善的必填项：\",\"bg\":\"rgba(0, 0, 0, 0)\",\"color\":\"lab(47.2709 42.9082 69.2966)\",\"border\":\"rgba(15, 23, 42, 0.08)\"}]"
+			}
+		],
+		"probe": {
+			"btnVariants": [
+				{
+					"bg": "rgba(255, 255, 255, 0.78)",
+					"color": "rgb(24, 24, 27)",
+					"inMutedBlock": true
+				},
+				{
+					"bg": "rgb(0, 0, 0)",
+					"color": "rgb(255, 255, 255)",
+					"inMutedBlock": true
+				}
+			],
+			"blackBtn": {
+				"bg": "rgb(0, 0, 0)",
+				"color": "rgb(255, 255, 255)",
+				"inMutedBlock": true
+			},
+			"missingText": "缺少：个人简介、主要角色",
+			"amberBadges": [
+				{
+					"text": "资料待完善还需要",
+					"bg": "lab(98.6252 -0.635922 8.42309)",
+					"color": "rgb(24, 24, 27)",
+					"border": "lab(91.7203 -0.505269 49.9084)"
+				},
+				{
+					"text": "待完善的必填项：",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "lab(47.2709 42.9082 69.2966)",
+					"border": "rgba(15, 23, 42, 0.08)"
+				}
+			]
+		}
+	},
+	{
+		"id": "O-5",
+		"path": "/events/qa12ev-pub",
+		"kind": "live",
+		"asserts": [
+			{
+				"name": "O-5 live：参与者「当前在做」chip 靛蓝族上屏（qa12new 已有 currentWorkOn 数据）",
+				"pass": true,
+				"detail": "{\"chipCount\":2,\"chips\":[{\"text\":\"花火组件工坊的文档维护\",\"clsHead\":\"inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rou\",\"bg\":\"lab(95.4818 0.411302 -6.78529)\",\"color\":\"lab(32.4486 49.2217 -84.6695)\",\"border\":\"lab(84.4329 3.18977 -23.9688)\",\"dotBg\":\"lab(48.295 38.3129 -81.9673)\"},{\"text\":\"\",\"clsHead\":\"h-1.5 w-1.5 rounded-full bg-indigo-500\",\"bg\":\"lab(48.295 38.3129 -81.9673)\",\"color\":\"lab(32.4486 49.2217 -84.6695)\",\"border\":\"rgba(15, 23, 42, 0.08)\",\"dotBg\":null}]}"
+			},
+			{
+				"name": "chip 文本绑定参与者数据（花火组件工坊的文档维护）",
+				"pass": true,
+				"detail": "花火组件工坊的文档维护"
+			},
+			{
+				"name": "chip bg=indigo-50 形态（lab/oklab 回显非 rgb）",
+				"pass": true,
+				"detail": "bg=lab(95.4818 0.411302 -6.78529)"
+			}
+		],
+		"probe": {
+			"chipCount": 2,
+			"chips": [
+				{
+					"text": "花火组件工坊的文档维护",
+					"clsHead": "inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rou",
+					"bg": "lab(95.4818 0.411302 -6.78529)",
+					"color": "lab(32.4486 49.2217 -84.6695)",
+					"border": "lab(84.4329 3.18977 -23.9688)",
+					"dotBg": "lab(48.295 38.3129 -81.9673)"
+				},
+				{
+					"text": "",
+					"clsHead": "h-1.5 w-1.5 rounded-full bg-indigo-500",
+					"bg": "lab(48.295 38.3129 -81.9673)",
+					"color": "lab(32.4486 49.2217 -84.6695)",
+					"border": "rgba(15, 23, 42, 0.08)",
+					"dotBg": null
+				}
+			]
+		}
+	},
+	{
+		"id": "O-6",
+		"kind": "evidence-reuse",
+		"asserts": [
+			{
+				"name": "O-6：cap-b24 已捕获 /admin/projects FUNDING 靛蓝徽章 lab 形态证据",
+				"pass": true,
+				"detail": "out-b24.json 含 lab 形态=true"
+			}
+		],
+		"source": "evidence/qa-12/out-b24.json + IMPL-S-08-report.md:134（ProjectsManagement.tsx:87）"
+	},
+	{
+		"id": "O-7",
+		"path": "/admin/config",
+		"kind": "live",
+		"asserts": [
+			{
+				"name": "O-7 live：保存配置钮全部 disabled 或页级叠压橙化（green-600 无 live 影响）",
+				"pass": true,
+				"detail": "{\"count\":1,\"btns\":[{\"text\":\"保存配置\",\"bg\":\"rgb(217, 119, 87)\",\"disabled\":true,\"cls\":true}]}"
+			}
+		],
+		"probe": {
+			"count": 1,
+			"btns": [
+				{
+					"text": "保存配置",
+					"bg": "rgb(217, 119, 87)",
+					"disabled": true,
+					"cls": true
+				}
+			]
+		}
+	},
+	{
+		"id": "O-8",
+		"kind": "static-grep",
+		"data": {
+			"consumers": [
+				"/Users/haizhao/project/haizhao/workCtree/apps/web/src/modules/public/events/components/index.ts:9:export { VolunteerPreviewCard } from \"./VolunteerPreviewCard\";"
+			],
+			"importLines": []
+		},
+		"asserts": [
+			{
+				"name": "O-8：VolunteerPreviewCard 全仓消费仅 barrel 导出/零页面消费（死组件）",
+				"pass": true,
+				"detail": "consumers=1"
+			}
+		]
+	},
+	{
+		"id": "O-9",
+		"kind": "static-grep",
+		"data": {
+			"hits": ["137:\t\t\tcolor: \"#4F46E5\","]
+		},
+		"asserts": [
+			{
+				"name": "O-9：种子脚本 #4F46E5 靛蓝勋章色值仍在（白名单外登记，未改）",
+				"pass": true,
+				"detail": "137:\t\t\tcolor: \"#4F46E5\","
+			}
+		]
+	},
+	{
+		"id": "O-10",
+		"kind": "static-grep",
+		"data": {
+			"line": "500:\t\"peer/menu-button flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-transparent px-3 text-left text-sm font-medium outline-hidden ring-sidebar-ring transition-[width,height,padding,transform,background-color,border-color,box-shadow] duration-200 hover:-translate-y-px hover:border-[var(--border-hover)] hover:bg-sidebar-accent/70 hover:text-sidebar-foreground hover:shadow-subtle focus-visible:ring-2 active:scale-[0.98] active:bg-sidebar-accent/80 disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-linear-to-br data-[active=true]:from-[var(--brand-gradient-start)] data-[active=true]:to-[var(--brand-gradient-end)] data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-subtle data-[state=open]:hover:bg-sidebar-accent/80 data-[state=open]:hover:text-sidebar-foreground group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:rounded-2xl group-data-[collapsible=icon]:p-0! [&>span:last-child]:truncate [&>svg]:size-5 [&>svg]:shrink-0\",",
+			"sidebarProviderRaw": [
+				"/Users/haizhao/project/haizhao/workCtree/apps/web/src/app/(main)/(account)/layout.tsx:11: * - AppSidebar/SidebarProvider 移除，改挂 <TopBar />（design.md D-3）；TabBar 保留。",
+				"/Users/haizhao/project/haizhao/workCtree/apps/web/src/app/(main)/(public)/layout.tsx:9: * - 桌面导航：AppSidebar/SidebarProvider 移除，改挂 <TopBar />（design.md D-3："
+			],
+			"providerCodeConsumers": [],
+			"tokenOrange": "* --brand-gradient-start/end 同值收敛为「橙系纯色等效」（值表 §10.1 主 CTA\n\t\t * 纯色橙语言）：linear-gradient 同色两端退化为纯色，R1-15 实证的\n--\n\t\t--brand-gradient-start: #d97757;"
+		},
+		"asserts": [
+			{
+				"name": "O-10：sidebar.tsx 渐变消费仍在（data-[active=true] bg-linear-to-br）",
+				"pass": true,
+				"detail": "500:\t\"peer/menu-button flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-transparent px-3 text-left text-sm font-medium outline-hidden ring-sidebar-ring transition-[width,height"
+			},
+			{
+				"name": "O-10：--brand-gradient-start/end token 已换橙 #d97757（防复活）",
+				"pass": true,
+				"detail": "* --brand-gradient-start/end 同值收敛为「橙系纯色等效」（值表 §10.1 主 CTA * 纯色橙语言）：linear-gradient 同色两端退化为纯色，R1-15 实证的 -- --brand-gradie"
+			},
+			{
+				"name": "O-10：live 壳零 SidebarProvider 代码消费（命中均为 D-3 注释）",
+				"pass": true,
+				"detail": "raw=2 code=0"
+			}
+		]
+	}
+]

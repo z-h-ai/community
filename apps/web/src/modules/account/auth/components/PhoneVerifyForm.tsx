@@ -1,6 +1,19 @@
 "use client";
 
-import { Alert } from "@community/ui/ui/alert";
+import { useRouter } from "@/hooks/router";
+import { useSession } from "@account/auth/hooks/use-session";
+import { sessionQueryKey } from "@account/auth/lib/api";
+import { config } from "@community/config";
+import { authClient } from "@community/lib-client/auth/client";
+import {
+	sendPhoneOTP,
+	verifyPhoneOTP,
+} from "@community/lib-client/auth/phone-api";
+import {
+	AppErrorHandler,
+	ErrorType,
+} from "@community/lib-client/error/handler";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -14,18 +27,6 @@ import {
 	InputOTPGroup,
 	InputOTPSlot,
 } from "@community/ui/ui/input-otp";
-import { config } from "@community/config";
-import { useRouter } from "@/hooks/router";
-import {
-	sendPhoneOTP,
-	verifyPhoneOTP,
-} from "@community/lib-client/auth/phone-api";
-import {
-	AppErrorHandler,
-	ErrorType,
-} from "@community/lib-client/error/handler";
-import { sessionQueryKey } from "@account/auth/lib/api";
-import { useSession } from "@account/auth/hooks/use-session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon, ArrowLeftIcon, Loader2Icon } from "lucide-react";
@@ -36,14 +37,30 @@ import { useEffect, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
-import { authClient } from "@community/lib-client/auth/client";
+import {
+	HH_BTN_LG,
+	HH_BTN_PRIMARY,
+	HH_FIELD_ERROR,
+	HhNotice,
+	hhOtpSlotClass,
+} from "./huahuo-form";
 
-const formSchema = z.object({
-	otp: z.string().length(6, "请输入6位验证码"),
-});
+type FormValues = {
+	otp: string;
+};
 
-type FormValues = z.infer<typeof formSchema>;
-
+/**
+ * P007 手机验证码 · 工单 IMPL-R1-02 任务 3/5
+ *
+ * 视觉迁移：OTP 槽位走花火输入语言（44px/圆角 14/1px line/active 橙边橙环，
+ * 错误态橙边 + orange-soft 底，见值表 §10.3 `.input`/`.input.err` 派生），
+ * 倒计时 13px muted、重发为橙深文字按钮、主按钮 46px orange（§11.3 推导）、
+ * 整页错误 `.notice`。
+ *
+ * 认证边界（ISOLATE）：`verifyPhoneOTP`/`sendPhoneOTP`、session 失效、
+ * sendCardBack/profile 完整性回跳、redirectPath 组装零改动；错误呈现仅
+ * 换视觉容器。真实短信不可用，验证码错误/过期路径以 UI 层自查为准。
+ */
 export function PhoneVerifyForm() {
 	const t = useTranslations();
 	const router = useRouter();
@@ -63,11 +80,19 @@ export function PhoneVerifyForm() {
 		: (redirectTo ?? config.auth.redirectAfterSignIn);
 
 	const form = useForm<FormValues>({
-		resolver: zodResolver(formSchema),
+		resolver: zodResolver(
+			z.object({
+				otp: z
+					.string()
+					.length(6, t("auth.login.errors.enterSixDigitCode")),
+			}),
+		),
 		defaultValues: {
 			otp: "",
 		},
 	});
+
+	const otpError = form.formState.errors.otp?.message;
 
 	// 如果没有手机号，返回上一页
 	useEffect(() => {
@@ -237,23 +262,23 @@ export function PhoneVerifyForm() {
 
 	return (
 		<div>
-			<div className="mb-6">
+			<div className="mb-5">
 				<Link
 					href={`/auth/login/phone${searchParams.toString() ? `?${searchParams.toString()}` : ""}`}
-					className="inline-flex items-center text-sm text-muted-foreground hover:text-black dark:hover:text-white transition-colors"
+					className="inline-flex items-center gap-1 text-[13px] font-semibold text-hh-muted transition-colors duration-150 hover:text-hh-ink"
 				>
-					<ArrowLeftIcon className="mr-1 size-4" />
+					<ArrowLeftIcon className="size-4" />
 					{t("auth.login.backToModifyPhone")}
 				</Link>
 			</div>
 
-			<div className="text-center mb-8">
-				<h1 className="font-brand font-bold text-2xl tracking-tight text-foreground mb-3">
+			<div className="mb-7 text-center">
+				<h1 className="mb-2 text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
 					{t("auth.login.enterVerificationCode")}
 				</h1>
-				<p className="text-sm text-muted-foreground">
+				<p className="text-[13px] text-hh-muted">
 					{t("auth.login.verificationCodeSentTo")}{" "}
-					<span className="font-medium text-foreground">
+					<span className="font-semibold text-hh-ink">
 						{phoneNumber}
 					</span>
 				</p>
@@ -261,16 +286,17 @@ export function PhoneVerifyForm() {
 
 			<Form {...form}>
 				<form
-					className="space-y-6"
+					className="space-y-5"
 					onSubmit={form.handleSubmit(onSubmit)}
 				>
 					{form.formState.errors.root?.message && (
-						<Alert variant="destructive">
-							<AlertTriangleIcon />
-							<div className="text-sm font-medium">
+						<HhNotice
+							icon={<AlertTriangleIcon className="size-4" />}
+						>
+							<span className="font-medium">
 								{form.formState.errors.root.message}
-							</div>
-						</Alert>
+							</span>
+						</HhNotice>
 					)}
 
 					<FormField
@@ -286,42 +312,31 @@ export function PhoneVerifyForm() {
 											maxLength={6}
 										>
 											<InputOTPGroup className="gap-1.5 sm:gap-2">
-												<InputOTPSlot
-													index={0}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={1}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={2}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={3}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={4}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={5}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
+												{[0, 1, 2, 3, 4, 5].map(
+													(index) => (
+														<InputOTPSlot
+															key={index}
+															index={index}
+															className={hhOtpSlotClass(
+																Boolean(
+																	otpError,
+																),
+															)}
+														/>
+													),
+												)}
 											</InputOTPGroup>
 										</InputOTP>
 									</div>
 								</FormControl>
-								<FormMessage />
+								<FormMessage className={HH_FIELD_ERROR} />
 							</FormItem>
 						)}
 					/>
 
 					<div className="text-center">
 						{otpCountdown > 0 ? (
-							<div className="text-sm text-muted-foreground">
+							<div className="text-[13px] text-hh-muted">
 								{otpCountdown}
 								{t("auth.login.resendCodeIn")}
 							</div>
@@ -332,7 +347,7 @@ export function PhoneVerifyForm() {
 								type="button"
 								onClick={handleResendCode}
 								disabled={form.formState.isSubmitting}
-								className="text-sm"
+								className="text-[13px] font-semibold text-hh-orange-d hover:no-underline"
 							>
 								{t("auth.login.resendVerificationCode")}
 							</Button>
@@ -340,12 +355,12 @@ export function PhoneVerifyForm() {
 					</div>
 
 					<Button
-						className="w-full bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 font-bold text-sm shadow-sm transition-colors"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_LG)}
 						type="submit"
 						disabled={form.formState.isSubmitting}
 					>
 						{form.formState.isSubmitting && (
-							<Loader2Icon className="mr-2 size-4 animate-spin" />
+							<Loader2Icon className="mr-1 size-4 animate-spin" />
 						)}
 						{t("auth.login.verifyAndLogin")}
 					</Button>

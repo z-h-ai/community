@@ -4,6 +4,11 @@ import { cn } from "@community/lib-shared/utils";
 import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+	HH_STICKY_TABS_SURFACE,
+	HH_TAB_ITEM_SELECTED,
+	HH_TAB_ITEM_UNSELECTED,
+} from "./huahuo-organizations";
+import {
 	type OrganizationTabKey,
 	isOrganizationTabKey,
 } from "./organization-tabs-shared";
@@ -15,6 +20,17 @@ interface OrganizationTabsProps {
 	defaultTab: OrganizationTabKey;
 }
 
+/**
+ * P098 顶层 tabs（overview/events/members，?tab= URL 状态）· IMPL-R1-09。
+ *
+ * 视觉：值表 §10.4 页内 tab 选中语言——未选中 muted / hover 底 fill，选中 =
+ * ink 底白字（C-05：selected≠primary，页签选中禁橙）；项高 36px（.tabs a，
+ * style.css:340）。移动吸顶底 = §9.4/§6 style.css:389 后置覆盖值
+ * （rgba(250,250,248,.94)+blur10+tabs 投影），吸顶几何（top-0/z-30/pt-3）
+ * 与断点（hidden lg:block / lg:hidden，lg=901px）保持原实现。
+ * 行为零变化：handleTabChange 的 router.push 路径与 scroll:false 原样保留，
+ * 刷新保留 ?tab= 由此实现。
+ */
 export function OrganizationTabs({ slug, defaultTab }: OrganizationTabsProps) {
 	const t = useTranslations("organizations.tabs");
 	const router = useRouter();
@@ -35,21 +51,22 @@ export function OrganizationTabs({ slug, defaultTab }: OrganizationTabsProps) {
 		router.push(`/orgs/${slug}?${params.toString()}`, { scroll: false });
 	};
 
+	const tabClass = (isActive: boolean) =>
+		cn(
+			"inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)] active:scale-[0.97]",
+			isActive ? HH_TAB_ITEM_SELECTED : HH_TAB_ITEM_UNSELECTED,
+		);
+
 	return (
 		<>
 			<div className="hidden lg:block">
-				<div className="glass-panel inline-flex gap-2 rounded-full p-2">
+				<div className="inline-flex gap-1">
 					{tabs.map((tab) => (
 						<button
 							key={tab.key}
 							type="button"
 							onClick={() => handleTabChange(tab.key)}
-							className={cn(
-								"spring-press rounded-full px-4 py-2 text-sm font-medium transition-all",
-								activeTab === tab.key
-									? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
-									: "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
-							)}
+							className={tabClass(activeTab === tab.key)}
 						>
 							{tab.label}
 						</button>
@@ -58,17 +75,20 @@ export function OrganizationTabs({ slug, defaultTab }: OrganizationTabsProps) {
 			</div>
 
 			<div className="sticky top-0 z-30 pt-3 lg:hidden">
-				<div className="glass-panel flex gap-2 rounded-[1.5rem] p-2">
+				<div
+					className={cn(
+						HH_STICKY_TABS_SURFACE,
+						"flex gap-1 rounded-[20px] p-1.5",
+					)}
+				>
 					{tabs.map((tab) => (
 						<button
 							key={tab.key}
 							type="button"
 							onClick={() => handleTabChange(tab.key)}
 							className={cn(
-								"spring-press flex-1 rounded-full px-3 py-2 text-sm font-medium transition-all",
-								activeTab === tab.key
-									? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
-									: "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+								tabClass(activeTab === tab.key),
+								"flex-1 px-3",
 							)}
 						>
 							{tab.label}

@@ -1,5 +1,9 @@
-import type { Metadata } from "next";
 import { PostFeed } from "@/modules/public/posts/components/PostFeed";
+import {
+	HH_PAGE_CANVAS,
+	HH_PAGE_SHELL,
+} from "@/modules/public/posts/components/huahuo-posts";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
 	title: "动态 - 社区",
@@ -7,9 +11,12 @@ export const metadata: Metadata = {
 };
 
 export default function PostsPage() {
+	// B19 花火迁移（工单 IMPL-R2-12）：画布 #FAFAF8 + 版心 1040px（值表 §1.1/§3，原 max-w-2xl 玻璃壳退出）
 	return (
-		<div className="mx-auto max-w-2xl px-4 pb-20 pt-5 lg:px-8 lg:pb-16 lg:pt-6">
-			<PostFeed />
+		<div className={HH_PAGE_CANVAS}>
+			<div className={HH_PAGE_SHELL}>
+				<PostFeed />
+			</div>
 		</div>
 	);
 }

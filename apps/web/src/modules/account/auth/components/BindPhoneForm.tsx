@@ -12,7 +12,8 @@ import {
 	AppErrorHandler,
 	ErrorType,
 } from "@community/lib-client/error/handler";
-import { Alert } from "@community/ui/ui/alert";
+import { cn } from "@community/lib-shared/utils";
+import { validateFullPhoneNumber } from "@community/lib-shared/utils/phone-validation";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -39,14 +40,35 @@ import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
 import { useSession } from "../hooks/use-session";
 import { PhoneNumberConflictActions } from "./PhoneNumberConflictActions";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_LG,
+	HH_BTN_PRIMARY,
+	HH_FIELD_ERROR,
+	HH_FIELD_LABEL,
+	HH_PHONE_FIELD,
+	HhNotice,
+	hhOtpSlotClass,
+} from "./huahuo-form";
 
-const formSchema = z.object({
-	phoneNumber: z.string().min(1, "手机号不能为空"),
-	otp: z.string().optional(),
-});
+type FormValues = {
+	phoneNumber: string;
+	otp?: string;
+};
 
-type FormValues = z.infer<typeof formSchema>;
-
+/**
+ * P001 绑定手机号 · 工单 IMPL-R1-02 任务 3/5
+ *
+ * 视觉迁移（值表 §10.3/§11.3）：手机号输入与验证码槽位走花火输入语言
+ * （44px/圆角 14/1px line/focus 橙边橙环/错误橙边 + orange-soft 底），
+ * 成功与整页错误统一 `.notice` 橙浅底（花火无红/绿语义色，不引入新色相），
+ * 主按钮 46px orange、次操作（暂时跳过）`.btn-ghost`。
+ *
+ * 认证边界（ISOLATE）：`sendPhoneOTP`/`verifyPhoneOTP`、reloadSession、
+ * 未登录/已绑定守卫、redirectPath 与号码冲突分支零改动；仅把手机号格式
+ * 校验前移到 UI 层（复用共享 validateFullPhoneNumber）。真实短信不可用，
+ * 绑定成功/冲突路径登记「未验」。
+ */
 export function BindPhoneForm() {
 	const t = useTranslations();
 	const router = useRouter();
@@ -64,12 +86,24 @@ export function BindPhoneForm() {
 	const redirectPath = redirectTo ?? config.auth.redirectAfterSignIn;
 
 	const form = useForm<FormValues>({
-		resolver: zodResolver(formSchema),
+		resolver: zodResolver(
+			z.object({
+				phoneNumber: z
+					.string()
+					.min(1, "手机号不能为空")
+					.refine((value) => validateFullPhoneNumber(value).isValid, {
+						message: t("auth.bindPhone.errors.invalidPhoneNumber"),
+					}),
+				otp: z.string().optional(),
+			}),
+		),
 		defaultValues: {
 			phoneNumber: "",
 			otp: "",
 		},
 	});
+
+	const otpError = form.formState.errors.otp?.message;
 
 	// 检查用户是否已登录且已绑定手机号
 	useEffect(() => {
@@ -251,63 +285,62 @@ export function BindPhoneForm() {
 		}
 	};
 
-	// 如果正在加载或未登录，显示加载状态
+	// 如果正在加载或未登录，显示加载状态（spinner 灰→花火 muted：值表 §1.1
+	// --muted #71706B，工单 IMPL-S-06 S-05 移交项③，S-04 登记）
 	if (!sessionLoaded || !user) {
 		return (
 			<div className="flex items-center justify-center min-h-screen">
-				<Loader2Icon className="size-8 animate-spin text-muted-foreground" />
+				<Loader2Icon className="size-8 animate-spin text-hh-muted" />
 			</div>
 		);
 	}
 
 	return (
-		<div className="max-w-md mx-auto">
-			<h1 className="font-bold text-xl md:text-2xl">
+		<div className="mx-auto max-w-md">
+			<h1 className="text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
 				{t("auth.bindPhone.title")}
 			</h1>
-			<p className="mt-1 mb-6 text-foreground/60">
+			<p className="mt-1.5 mb-5 text-[13px] leading-[1.6] text-hh-muted">
 				{t("auth.bindPhone.subtitle")}
 			</p>
 
-			{/* 绑定成功提示 */}
+			{/* 绑定成功提示（花火无 success 色，用 .notice 橙浅底承载） */}
 			{bindingSuccess && (
-				<Alert
-					variant="default"
-					className="mb-6 border-green-200 bg-green-50 text-green-800"
+				<HhNotice
+					icon={<CheckCircleIcon className="size-4" />}
+					className="mb-5"
 				>
-					<CheckCircleIcon />
-					<div>
-						<div className="font-medium text-sm">
-							{t("auth.bindPhone.bindingSuccess")}
-						</div>
-						<p className="text-sm text-green-700 mt-1">
-							{t("auth.bindPhone.redirecting")}
-						</p>
+					<div className="text-sm font-semibold">
+						{t("auth.bindPhone.bindingSuccess")}
 					</div>
-				</Alert>
+					<p className="mt-1 text-[13px] text-hh-orange-d/80">
+						{t("auth.bindPhone.redirecting")}
+					</p>
+				</HhNotice>
 			)}
 
 			<Form {...form}>
 				<form
-					className="space-y-4"
+					className="space-y-[18px]"
 					onSubmit={form.handleSubmit(onSubmit)}
 				>
 					{form.formState.isSubmitted &&
 						form.formState.errors.root?.message && (
-							<Alert variant="destructive">
-								<AlertTriangleIcon />
+							<HhNotice
+								icon={<AlertTriangleIcon className="size-4" />}
+							>
 								<div className="space-y-3">
 									{typeof form.formState.errors.root
 										.message === "string" ? (
-										<div className="text-sm font-medium">
+										<span className="font-medium">
 											{form.formState.errors.root.message}
-										</div>
+										</span>
 									) : (
 										form.formState.errors.root.message
 									)}
 									{showPhoneConflictActions && (
 										<>
-											<p className="text-sm text-destructive/90">
+											<p className="text-[13px] text-hh-orange-d/80">
 												{t(
 													"auth.bindPhone.phoneNumberAlreadyInUseHelp",
 												)}
@@ -324,7 +357,7 @@ export function BindPhoneForm() {
 										</>
 									)}
 								</div>
-							</Alert>
+							</HhNotice>
 						)}
 
 					{!isOtpSent && (
@@ -333,19 +366,26 @@ export function BindPhoneForm() {
 							name="phoneNumber"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>
+									<FormLabel className={HH_FIELD_LABEL}>
 										{t("auth.bindPhone.phoneNumber")}
 									</FormLabel>
 									<FormControl>
-										<PhoneInput
-											{...field}
-											defaultCountry="+86"
-											placeholder={t(
-												"auth.bindPhone.phoneInputPlaceholder",
-											)}
-										/>
+										<div className={HH_PHONE_FIELD}>
+											<PhoneInput
+												{...field}
+												aria-invalid={Boolean(
+													form.formState.errors
+														.phoneNumber,
+												)}
+												defaultCountry="+86"
+												showValidation={false}
+												placeholder={t(
+													"auth.bindPhone.phoneInputPlaceholder",
+												)}
+											/>
+										</div>
 									</FormControl>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -354,26 +394,26 @@ export function BindPhoneForm() {
 					{isOtpSent && (
 						<>
 							{/* Back button */}
-							<div className="flex items-center justify-start mb-4">
+							<div className="mb-2 flex items-center justify-start">
 								<Button
 									variant="ghost"
 									size="sm"
 									type="button"
 									onClick={resetToPhoneEntry}
-									className="p-0 h-auto text-sm text-muted-foreground hover:text-foreground"
+									className="h-auto p-0 text-[13px] font-semibold text-hh-muted hover:text-hh-ink"
 								>
 									{t("auth.bindPhone.backToModifyPhone")}
 								</Button>
 							</div>
 
 							{/* Verification code prompt */}
-							<div className="text-center mb-8">
-								<div className="text-xl font-semibold mb-3 text-foreground">
+							<div className="mb-6 text-center">
+								<div className="mb-2 text-base font-bold text-hh-ink">
 									{t("auth.bindPhone.enterVerificationCode")}
 								</div>
-								<div className="text-sm text-muted-foreground">
+								<div className="text-[13px] text-hh-muted">
 									{t("auth.bindPhone.verificationCodeSentTo")}{" "}
-									<span className="font-medium text-foreground">
+									<span className="font-semibold text-hh-ink">
 										{form.watch("phoneNumber")}
 									</span>
 								</div>
@@ -393,43 +433,36 @@ export function BindPhoneForm() {
 													maxLength={6}
 												>
 													<InputOTPGroup className="gap-1.5 sm:gap-2">
-														<InputOTPSlot
-															index={0}
-															className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-														/>
-														<InputOTPSlot
-															index={1}
-															className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-														/>
-														<InputOTPSlot
-															index={2}
-															className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-														/>
-														<InputOTPSlot
-															index={3}
-															className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-														/>
-														<InputOTPSlot
-															index={4}
-															className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-														/>
-														<InputOTPSlot
-															index={5}
-															className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-														/>
+														{[0, 1, 2, 3, 4, 5].map(
+															(index) => (
+																<InputOTPSlot
+																	key={index}
+																	index={
+																		index
+																	}
+																	className={hhOtpSlotClass(
+																		Boolean(
+																			otpError,
+																		),
+																	)}
+																/>
+															),
+														)}
 													</InputOTPGroup>
 												</InputOTP>
 											</div>
 										</FormControl>
-										<FormMessage />
+										<FormMessage
+											className={HH_FIELD_ERROR}
+										/>
 									</FormItem>
 								)}
 							/>
 
 							{/* Resend verification code */}
-							<div className="text-center mt-6">
+							<div className="mt-4 text-center">
 								{otpCountdown > 0 ? (
-									<div className="text-sm text-muted-foreground">
+									<div className="text-[13px] text-hh-muted">
 										{otpCountdown}
 										{t("auth.bindPhone.resendCodeIn")}
 									</div>
@@ -444,7 +477,7 @@ export function BindPhoneForm() {
 											)
 										}
 										disabled={form.formState.isSubmitting}
-										className="text-sm"
+										className="text-[13px] font-semibold text-hh-orange-d hover:no-underline"
 									>
 										{t(
 											"auth.bindPhone.resendVerificationCode",
@@ -456,24 +489,23 @@ export function BindPhoneForm() {
 					)}
 
 					<Button
-						className="w-full"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_LG)}
 						type="submit"
-						variant="secondary"
 						disabled={form.formState.isSubmitting || bindingSuccess}
 					>
 						{form.formState.isSubmitting && (
-							<Loader2Icon className="mr-2 size-4 animate-spin" />
+							<Loader2Icon className="mr-1 size-4 animate-spin" />
 						)}
 						{!isOtpSent
 							? t("auth.bindPhone.sendVerificationCode")
 							: t("auth.bindPhone.verifyAndBind")}
 					</Button>
 
-					{/* 跳过按钮 - 可选 */}
+					{/* 跳过按钮 - 可选（次操作：btn-ghost） */}
 					<Button
 						variant="ghost"
 						type="button"
-						className="w-full"
+						className={HH_BTN_GHOST}
 						onClick={() => router.replace(redirectPath)}
 						disabled={form.formState.isSubmitting || bindingSuccess}
 					>

@@ -1,23 +1,54 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { getEventSubmissions } from "@/features/event-submissions/api";
+import { HH_BTN_SM } from "@/modules/account/events/components/huahuo-events";
+import { cn } from "@community/lib-shared/utils";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
 import {
 	ArrowLeft,
-	Trophy,
-	Users,
-	Play,
-	Pause,
-	Maximize,
 	ChevronLeft,
 	ChevronRight,
+	Maximize,
 	PartyPopper,
+	Pause,
+	Play,
+	Trophy,
+	Users,
 } from "lucide-react";
-import { Button } from "@community/ui/ui/button";
-import { Badge } from "@community/ui/ui/badge";
-import { cn } from "@community/lib-shared/utils";
 import Image from "next/image";
-import { getEventSubmissions } from "@/features/event-submissions/api";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+
+/**
+ * P077 活动颁奖大屏（花火形态）· 工单 IMPL-R1-06
+ *
+ * 视觉真值：docs/design-system/rules/huahuo-derived-v1.md（值表）+ B08
+ * SubmissionsSlideDeck 已签收大屏语言（on-ink token 只复用不自造）：
+ * - 舞台画布：bg-hh-ink 全幅（值表 §1.1 --ink 墨底），去旧紫/蓝渐变与
+ *   SVG 点阵底纹；高度取大屏页先例 100svh-152px / lg:100svh-68px（TopBar）。
+ * - 控制条（返回/暂停/全屏语义保留）：border-hh-on-ink-chip +
+ *   bg-hh-on-ink-chip 玻璃 chip，按钮 on-ink-label → hover on-ink-track。
+ * - 排名徽记：值表无金银铜色系（无 amber/gray/blue），奖杯统一
+ *   on-ink-chip 圆 + --primary 橙图标；名次徽标 bg-hh-primary 白字
+ *   （§10.5 .tag hot 同源）；奖名文案（含 🥇🥈🥉🏆 字符）零改动。
+ * - 获奖卡：rounded-[24px] + border-hh-on-ink-chip + bg-hh-on-ink-chip +
+ *   海报阴影（--hh-shadow-poster，B08 先例）。
+ * - 数字（票数/名次/进度）：tabular-nums（§2.2，值表无 mono → Manrope 栈，
+ *   B08 P010 先例，不自造 mono）。
+ * - 指示点：B01 hero-carousel 指示点口径——未选中 8px、选中加宽 pill。
+ * - 键盘：全局 window 监听是旧页缺陷，按 B01 口径迁为容器 onKeyDown +
+ *   tabIndex（WAI-ARIA 轮播容器，禁全局捕获，C-09）；按键语义零改动。
+ */
+
+/** 大屏 chip 玻璃按钮（B08 SubmissionsSlideDeck 控制条语言） */
+const HH_STAGE_BTN =
+	"rounded-full border-transparent bg-hh-on-ink-chip text-hh-on-ink-label shadow-none hover:bg-hh-on-ink-track hover:text-hh-white";
+
+/** 舞台容器（bg-hh-ink + 大屏页高度先例，B08 SubmissionsSlideDeck） */
+const HH_STAGE =
+	"h-[calc(100svh-152px)] w-full overflow-hidden bg-hh-ink text-hh-white outline-none lg:h-[calc(100svh-68px)]";
 
 interface Submission {
 	id: string;
@@ -131,44 +162,6 @@ export default function AwardsCeremonyPage() {
 		return () => clearInterval(interval);
 	}, [autoPlay, topThree.length, showIntro]);
 
-	// Keyboard navigation
-	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (showIntro) {
-				if (
-					e.key === "Enter" ||
-					e.key === " " ||
-					e.key === "ArrowRight"
-				) {
-					setShowIntro(false);
-				}
-				return;
-			}
-
-			if (e.key === "ArrowLeft") {
-				// Previous means going to lower rank (higher index)
-				// e.g. 1st (0) -> 2nd (1)
-				setCurrentIndex((prev) =>
-					prev < topThree.length - 1 ? prev + 1 : 0,
-				);
-			} else if (e.key === "ArrowRight") {
-				// Next means going to higher rank (lower index)
-				// e.g. 3rd (2) -> 2nd (1)
-				setCurrentIndex((prev) =>
-					prev > 0 ? prev - 1 : topThree.length - 1,
-				);
-			} else if (e.key === "f" || e.key === "F") {
-				toggleFullscreen();
-			} else if (e.key === " ") {
-				e.preventDefault();
-				setAutoPlay((prev) => !prev);
-			}
-		};
-
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [topThree.length, showIntro]);
-
 	// Fullscreen toggle
 	const toggleFullscreen = () => {
 		if (!document.fullscreenElement) {
@@ -180,33 +173,36 @@ export default function AwardsCeremonyPage() {
 		}
 	};
 
+	// Keyboard navigation（B01 口径：容器 onKeyDown，禁全局 window 捕获）
+	const handleStageKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+		if (showIntro) {
+			if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+				setShowIntro(false);
+			}
+			return;
+		}
+
+		if (e.key === "ArrowLeft") {
+			// Previous means going to lower rank (higher index)
+			// e.g. 1st (0) -> 2nd (1)
+			setCurrentIndex((prev) =>
+				prev < topThree.length - 1 ? prev + 1 : 0,
+			);
+		} else if (e.key === "ArrowRight") {
+			// Next means going to higher rank (lower index)
+			// e.g. 3rd (2) -> 2nd (1)
+			setCurrentIndex((prev) =>
+				prev > 0 ? prev - 1 : topThree.length - 1,
+			);
+		} else if (e.key === "f" || e.key === "F") {
+			toggleFullscreen();
+		} else if (e.key === " ") {
+			e.preventDefault();
+			setAutoPlay((prev) => !prev);
+		}
+	};
+
 	const currentWinner = topThree[currentIndex];
-
-	const getLevelColor = (rank: number) => {
-		switch (rank) {
-			case 1:
-				return "from-amber-500 to-yellow-600"; // Gold
-			case 2:
-				return "from-gray-300 to-gray-500"; // Silver
-			case 3:
-				return "from-amber-700 to-amber-900"; // Bronze
-			default:
-				return "from-blue-500 to-purple-600";
-		}
-	};
-
-	const getLevelBadgeColor = (rank: number) => {
-		switch (rank) {
-			case 1:
-				return "bg-amber-500 text-white";
-			case 2:
-				return "bg-gray-300 text-gray-800";
-			case 3:
-				return "bg-amber-700 text-white";
-			default:
-				return "bg-blue-500 text-white";
-		}
-	};
 
 	const getAwardName = (rank: number) => {
 		switch (rank) {
@@ -229,10 +225,15 @@ export default function AwardsCeremonyPage() {
 
 	if (loading) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">
+			<div
+				className={cn(
+					HH_STAGE,
+					"flex items-center justify-center bg-hh-ink",
+				)}
+			>
 				<div className="text-center">
-					<Trophy className="w-16 h-16 animate-bounce mx-auto mb-4 text-amber-400" />
-					<p className="text-xl text-white">加载中...</p>
+					<Trophy className="mx-auto mb-4 size-16 animate-bounce text-hh-primary" />
+					<p className="text-xl text-hh-on-ink-muted">加载中...</p>
 				</div>
 			</div>
 		);
@@ -240,19 +241,25 @@ export default function AwardsCeremonyPage() {
 
 	if (topThree.length === 0) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">
-				<div className="text-center text-white">
-					<Trophy className="w-16 h-16 mx-auto mb-4 text-amber-400" />
-					<p className="text-2xl font-bold mb-4">暂无获奖数据</p>
-					<p className="text-white/70 mb-6">
+			<div
+				className={cn(
+					HH_STAGE,
+					"flex items-center justify-center bg-hh-ink",
+				)}
+			>
+				<div className="text-center text-hh-white">
+					<Trophy className="mx-auto mb-4 size-16 text-hh-primary" />
+					<p className="mb-4 text-2xl font-bold">暂无获奖数据</p>
+					<p className="mb-6 text-hh-on-ink-muted">
 						还没有作品获得足够的投票
 					</p>
 					<Button
 						onClick={() => router.back()}
-						variant="secondary"
-						className="bg-white/10 hover:bg-white/20 text-white"
+						variant="ghost"
+						size="sm"
+						className={cn(HH_STAGE_BTN, HH_BTN_SM)}
 					>
-						<ArrowLeft className="w-4 h-4 mr-2" />
+						<ArrowLeft className="size-4" />
 						返回活动
 					</Button>
 				</div>
@@ -261,99 +268,97 @@ export default function AwardsCeremonyPage() {
 	}
 
 	return (
-		<div className="min-h-screen relative bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 overflow-hidden">
-			{/* Animated background pattern */}
-			<div className="absolute inset-0 opacity-10">
-				<div
-					className="absolute inset-0"
-					style={{
-						backgroundImage:
-							'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
-					}}
-				/>
-			</div>
-
-			{/* Control bar */}
+		<div
+			// biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA 大屏容器需要可聚焦，键盘翻页只在本容器作用域内生效（C-09 禁全局 window 捕获，B01 口径）
+			tabIndex={0}
+			aria-roledescription="carousel"
+			onKeyDown={handleStageKeyDown}
+			className={cn(HH_STAGE, "relative")}
+		>
+			{/* Control bar（返回/暂停/全屏语义保留） */}
 			{!isFullscreen && (
-				<div className="relative z-10 flex items-center justify-between p-4 bg-black/30 backdrop-blur-sm border-b border-white/10">
+				<div className="relative z-10 flex items-center justify-between gap-2 border-b border-hh-on-ink-chip bg-hh-on-ink-chip px-4 py-2.5">
 					<Button
 						onClick={() => router.back()}
 						variant="ghost"
 						size="sm"
-						className="text-white hover:bg-white/10"
+						className={cn(HH_STAGE_BTN, HH_BTN_SM)}
 					>
-						<ArrowLeft className="w-4 h-4 mr-2" />
+						<ArrowLeft className="size-4" />
 						返回
 					</Button>
-					<h1 className="text-lg font-semibold text-white">
+					<h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-bold tracking-[-0.01em] text-hh-white">
 						{eventTitle} - 人气奖颁奖典礼
 					</h1>
-					<div className="flex items-center gap-2">
+					<div className="flex items-center gap-1.5">
 						<Button
 							onClick={() => setAutoPlay(!autoPlay)}
 							variant="ghost"
 							size="sm"
-							className="text-white hover:bg-white/10"
+							className={cn(HH_STAGE_BTN, HH_BTN_SM)}
 							disabled={showIntro}
+							aria-label={autoPlay ? "暂停轮播" : "开始轮播"}
 						>
 							{autoPlay ? (
-								<Pause className="w-4 h-4" />
+								<Pause className="size-4" />
 							) : (
-								<Play className="w-4 h-4" />
+								<Play className="size-4" />
 							)}
 						</Button>
 						<Button
 							onClick={toggleFullscreen}
 							variant="ghost"
 							size="sm"
-							className="text-white hover:bg-white/10"
+							className={cn(HH_STAGE_BTN, HH_BTN_SM)}
+							aria-label={isFullscreen ? "退出全屏" : "进入全屏"}
 						>
-							<Maximize className="w-4 h-4" />
+							<Maximize className="size-4" />
 						</Button>
 					</div>
 				</div>
 			)}
 
 			{/* Main content */}
-			<div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
-				<div className="w-full max-w-7xl mx-auto">
+			<div className="relative z-10 flex min-h-[calc(100%-57px)] flex-col items-center justify-center overflow-y-auto p-4 sm:p-8">
+				<div className="mx-auto w-full max-w-7xl">
 					{showIntro ? (
 						/* Intro Screen */
-						<div className="text-center space-y-12 animate-fade-in">
+						<div className="animate-fade-in space-y-10 text-center sm:space-y-12">
 							<div className="space-y-6">
 								<div className="relative inline-block">
-									<div className="absolute -inset-4 bg-amber-500/20 blur-xl rounded-full animate-pulse" />
-									<Trophy className="w-40 h-40 text-amber-400 relative z-10 mx-auto drop-shadow-[0_0_15px_rgba(251,191,36,0.5)]" />
+									<div className="relative z-10 animate-pulse rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip p-6 sm:p-8">
+										<Trophy className="size-16 text-hh-primary sm:size-24" />
+									</div>
 								</div>
 
 								<div className="space-y-4">
-									<h1 className="text-7xl font-bold text-white drop-shadow-2xl tracking-tight">
+									<h2 className="text-[clamp(32px,5vw,56px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-white">
 										颁奖盛典
-									</h1>
-									<p className="text-3xl text-amber-200 font-light tracking-wide">
+									</h2>
+									<p className="text-[clamp(18px,2.2vw,24px)] leading-[1.4] font-semibold text-hh-primary">
 										即将揭晓最终结果
 									</p>
 								</div>
 							</div>
 
-							<div className="pt-8">
+							<div className="pt-2">
 								<Button
 									onClick={() => setShowIntro(false)}
 									size="lg"
-									className="text-2xl px-12 py-8 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 border-none shadow-[0_0_30px_rgba(245,158,11,0.3)] transition-all hover:scale-105"
+									className="h-[46px] bg-none bg-hh-primary px-8 text-lg text-hh-white font-semibold shadow-hh-primary transition-transform hover:scale-[1.03] hover:shadow-[var(--hh-shadow-primary-hover)]"
 								>
-									<PartyPopper className="w-8 h-8 mr-3" />
+									<PartyPopper className="size-6" />
 									开始揭晓
 								</Button>
 							</div>
 
-							<p className="text-white/40 mt-8">
+							<p className="mt-6 text-sm text-hh-on-ink-faint">
 								按{" "}
-								<span className="px-2 py-1 bg-white/10 rounded text-white/80">
+								<span className="rounded-[8px] bg-hh-on-ink-chip px-2 py-1 text-hh-on-ink-label">
 									空格
 								</span>{" "}
 								或{" "}
-								<span className="px-2 py-1 bg-white/10 rounded text-white/80">
+								<span className="rounded-[8px] bg-hh-on-ink-chip px-2 py-1 text-hh-on-ink-label">
 									→
 								</span>{" "}
 								开始
@@ -363,47 +368,35 @@ export default function AwardsCeremonyPage() {
 						/* Award Slide */
 						<div className="animate-slide-up">
 							{/* Award header */}
-							<div className="text-center mb-12 space-y-6">
-								{/* Trophy icon */}
-								<div className="flex justify-center mb-6">
-									<div
-										className={cn(
-											"p-8 rounded-full bg-gradient-to-br shadow-2xl transition-all duration-500 transform hover:scale-110",
-											getLevelColor(currentWinner.rank),
-										)}
-									>
-										<Trophy className="w-30 h-30 text-white" />
+							<div className="mb-8 space-y-6 text-center sm:mb-12">
+								{/* Trophy icon（值表无金银铜：chip 圆 + 橙图标） */}
+								<div className="mb-4 flex justify-center">
+									<div className="rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip p-6 transition-transform duration-500 ease-hh hover:scale-105 sm:p-8">
+										<Trophy className="size-14 text-hh-primary sm:size-20" />
 									</div>
 								</div>
 
 								{/* Award name */}
 								<div className="space-y-4">
-									<Badge
-										className={cn(
-											"text-lg px-6 py-2",
-											getLevelBadgeColor(
-												currentWinner.rank,
-											),
-										)}
-									>
+									<Badge className="bg-hh-primary px-5 py-1.5 text-base text-hh-white">
 										{getAwardName(currentWinner.rank)}
 									</Badge>
-									<h2 className="text-6xl font-bold text-white drop-shadow-lg">
+									<h2 className="text-[clamp(32px,5vw,56px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-white">
 										恭喜获奖！
 									</h2>
-									<p className="text-3xl text-white/80">
+									<p className="text-[clamp(18px,2.2vw,24px)] leading-[1.4] font-semibold text-hh-on-ink-muted tabular-nums">
 										获得 {currentWinner.voteCount} 票
 									</p>
 								</div>
 							</div>
 
-							{/* Winning submission */}
-							<div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 border-2 border-white/20 shadow-2xl">
-								<div className="flex items-center gap-8">
+							{/* Winning submission（获奖卡：24px 圆角 + chip 玻璃 + 海报阴影） */}
+							<div className="rounded-[24px] border border-hh-on-ink-chip bg-hh-on-ink-chip p-6 shadow-[var(--hh-shadow-poster)] sm:p-8">
+								<div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:gap-8">
 									{/* Cover image */}
 									{currentWinner.coverImage && (
-										<div className="flex-shrink-0">
-											<div className="w-48 h-48 rounded-2xl overflow-hidden bg-white/5 border border-white/10">
+										<div className="shrink-0">
+											<div className="size-40 overflow-hidden rounded-[16px] border border-hh-on-ink-chip bg-hh-on-ink-track/60 sm:size-48">
 												<Image
 													src={
 														currentWinner.coverImage
@@ -411,26 +404,26 @@ export default function AwardsCeremonyPage() {
 													alt={currentWinner.name}
 													width={192}
 													height={192}
-													className="w-full h-full object-cover"
+													className="h-full w-full object-cover"
 												/>
 											</div>
 										</div>
 									)}
 
 									{/* Project info */}
-									<div className="flex-1 space-y-4">
-										<div className="flex items-center gap-4">
-											<Badge className="text-2xl px-4 py-2 bg-amber-500 text-white">
+									<div className="flex-1 space-y-4 text-center sm:text-left">
+										<div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start sm:gap-4">
+											<Badge className="bg-hh-primary px-4 py-1.5 text-lg text-hh-white tabular-nums">
 												第 {currentWinner.rank} 名
 											</Badge>
-											<h3 className="text-4xl font-bold text-white">
+											<h3 className="text-[clamp(24px,2.6vw,36px)] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-white">
 												{currentWinner.name}
 											</h3>
 										</div>
 
 										{/* Description */}
 										{currentWinner.description && (
-											<p className="text-xl text-white/80 line-clamp-3 leading-relaxed">
+											<p className="line-clamp-3 text-lg leading-[1.6] text-hh-on-ink-muted sm:text-xl">
 												{stripHtml(
 													currentWinner.description,
 												)}
@@ -438,12 +431,12 @@ export default function AwardsCeremonyPage() {
 										)}
 
 										{/* Team info */}
-										<div className="flex items-start gap-3 text-white/90 pt-2">
-											<Users className="w-6 h-6 mt-1 flex-shrink-0" />
+										<div className="flex items-start justify-center gap-3 pt-2 text-hh-on-ink-label sm:justify-start">
+											<Users className="mt-1 size-6 shrink-0 text-hh-on-ink-faint" />
 											<div className="space-y-2">
 												{currentWinner.teamLeader && (
 													<p className="text-xl">
-														<span className="text-white/60">
+														<span className="text-hh-on-ink-faint">
 															队长：
 														</span>
 														<span className="font-semibold">
@@ -459,7 +452,7 @@ export default function AwardsCeremonyPage() {
 													currentWinner.teamMembers
 														.length > 0 && (
 														<p className="text-lg">
-															<span className="text-white/60">
+															<span className="text-hh-on-ink-faint">
 																队员：
 															</span>
 															{currentWinner.teamMembers
@@ -476,8 +469,8 @@ export default function AwardsCeremonyPage() {
 								</div>
 							</div>
 
-							{/* Navigation */}
-							<div className="flex items-center justify-center gap-6 mt-12">
+							{/* Navigation（B01 指示点：选中加宽 pill） */}
+							<div className="mt-8 flex flex-col items-center justify-center gap-4 sm:mt-12 sm:flex-row sm:gap-6">
 								<Button
 									onClick={() =>
 										setCurrentIndex((prev) =>
@@ -488,9 +481,13 @@ export default function AwardsCeremonyPage() {
 									}
 									variant="ghost"
 									size="lg"
-									className="text-white hover:bg-white/10 text-lg px-6"
+									className={cn(
+										HH_STAGE_BTN,
+										"px-6 text-base",
+									)}
+									aria-label="上一名"
 								>
-									<ChevronLeft className="w-6 h-6 mr-2" />
+									<ChevronLeft className="size-5" />
 									上一名
 								</Button>
 
@@ -501,11 +498,12 @@ export default function AwardsCeremonyPage() {
 											onClick={() =>
 												setCurrentIndex(index)
 											}
+											aria-label={`第 ${index + 1} 名`}
 											className={cn(
-												"w-3 h-3 rounded-full transition-all",
+												"h-2 rounded-full transition-all",
 												index === currentIndex
-													? "bg-white w-8"
-													: "bg-white/30 hover:bg-white/50",
+													? "w-6 bg-hh-white"
+													: "w-2 bg-hh-on-ink-track hover:bg-hh-on-ink-chip",
 											)}
 										/>
 									))}
@@ -521,20 +519,24 @@ export default function AwardsCeremonyPage() {
 									}
 									variant="ghost"
 									size="lg"
-									className="text-white hover:bg-white/10 text-lg px-6"
+									className={cn(
+										HH_STAGE_BTN,
+										"px-6 text-base",
+									)}
+									aria-label="下一名 (更靠前)"
 								>
 									下一名 (更靠前)
-									<ChevronRight className="w-6 h-6 ml-2" />
+									<ChevronRight className="size-5" />
 								</Button>
 							</div>
 
 							{/* Progress indicator */}
-							<div className="text-center mt-8">
-								<p className="text-white/50 text-sm">
+							<div className="mt-6 text-center sm:mt-8">
+								<p className="text-sm text-hh-on-ink-muted tabular-nums">
 									{currentIndex + 1} / {topThree.length}
 								</p>
 								{!isFullscreen && (
-									<p className="text-white/40 text-xs mt-2">
+									<p className="mt-2 text-xs text-hh-on-ink-faint">
 										提示：使用 ← → 切换获奖作品 | 空格键
 										切换自动播放 | F 键全屏
 									</p>

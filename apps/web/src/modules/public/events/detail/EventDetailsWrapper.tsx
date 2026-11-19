@@ -3,17 +3,22 @@ import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
+import { demoEventDetailToEventDataRefetched } from "./demo-view";
+import type { DemoEventDetail } from "@/server/demo/types";
 import { eventKeys } from "./hooks/useEventQueries";
 import { EventDetailsClient } from "./EventDetailsClient";
 
 interface EventDetailsWrapperProps {
 	initialEvent: any;
 	locale?: string;
+	/** demo = DEMO_JSON 投影（/api/demo/events/:id），live = 真实 API（默认） */
+	dataSource?: "demo" | "live";
 }
 
 export function EventDetailsWrapper({
 	initialEvent,
 	locale,
+	dataSource = "live",
 }: EventDetailsWrapperProps) {
 	const { user, loaded, reloadSession } = useSession();
 	const searchParams = useSearchParams();
@@ -25,6 +30,25 @@ export function EventDetailsWrapper({
 	const { data: event, refetch } = useQuery({
 		queryKey: eventKeys.detail(initialEvent.id),
 		queryFn: async () => {
+			if (dataSource === "demo") {
+				// demo：与 SSR 同一投影端点，身份来自 DEMO_USER（非真实会话）
+				const response = await fetch(
+					`/api/demo/events/${initialEvent.id}`,
+					{
+						credentials: "include",
+					},
+				);
+				if (!response.ok) {
+					console.warn(
+						`Failed to fetch demo event details: ${response.status} ${response.statusText}`,
+					);
+					return initialEvent;
+				}
+				const data = await response.json();
+				return demoEventDetailToEventDataRefetched(
+					data.data as DemoEventDetail,
+				);
+			}
 			const response = await fetch(`/api/events/${initialEvent.id}`, {
 				credentials: "include",
 			});
@@ -114,5 +138,11 @@ export function EventDetailsWrapper({
 		};
 	}, [user, loaded, refetch]);
 
-	return <EventDetailsClient event={event} locale={locale} />;
+	return (
+		<EventDetailsClient
+			event={event}
+			locale={locale}
+			dataSource={dataSource}
+		/>
+	);
 }

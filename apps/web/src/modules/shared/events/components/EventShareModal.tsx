@@ -305,7 +305,9 @@ export function EventShareModal({
 				{inviteLoading ? t("invite.generating") : t("scanQRToShare")}
 			</div>
 			{inviteError && (
-				<div className="text-xs text-destructive text-center max-w-sm">
+				// D-7 错误态橙口径（值表 §10.3 .notice 文字色 orange-d rgb(185,94,64)），
+				// 工单 IMPL-S-06 S-05 移交项②：全站零红，错误文案不挂 destructive。
+				<div className="text-xs text-hh-orange-d text-center max-w-sm">
 					{inviteError}
 				</div>
 			)}

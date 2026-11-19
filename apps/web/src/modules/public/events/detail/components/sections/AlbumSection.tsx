@@ -31,9 +31,9 @@ export function AlbumSection({
 			ctaHref={`/events/${eventId}/photos`}
 		>
 			{isLoading ? (
-				<div className="flex min-h-36 items-center justify-center rounded-lg border border-dashed border-border bg-muted/20">
-					<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-					<span className="ml-2 text-sm text-muted-foreground">
+				<div className="flex min-h-36 items-center justify-center rounded-lg border border-dashed border-hh-line bg-hh-fill">
+					<Loader2 className="h-5 w-5 animate-spin text-hh-muted" />
+					<span className="ml-2 text-sm text-hh-muted">
 						正在加载相册...
 					</span>
 				</div>
@@ -44,7 +44,7 @@ export function AlbumSection({
 							<button
 								key={photo.id}
 								type="button"
-								className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted"
+								className="group relative aspect-square overflow-hidden rounded-lg border border-hh-line bg-hh-fill"
 								data-swipe-ignore="true"
 								onClick={() =>
 									setSelectedPhotoUrl(photo.imageUrl)
@@ -87,12 +87,12 @@ export function AlbumSection({
 					</Dialog>
 				</>
 			) : (
-				<div className="flex flex-col items-center justify-center py-12 text-muted-foreground bg-muted/30 rounded-lg border border-dashed border-border">
+				<div className="flex flex-col items-center justify-center py-12 text-hh-muted bg-hh-fill rounded-lg border border-dashed border-hh-line">
 					<ImageIcon className="h-8 w-8 mb-3 opacity-40" />
 					<p className="text-sm font-medium mb-1">暂无活动照片</p>
 					{canUpload ? (
 						<>
-							<p className="text-xs text-muted-foreground">
+							<p className="text-xs text-hh-muted">
 								切换到完整相册页可上传你的现场照片
 							</p>
 							<Button
@@ -107,7 +107,7 @@ export function AlbumSection({
 							</Button>
 						</>
 					) : (
-						<p className="text-xs text-muted-foreground">
+						<p className="text-xs text-hh-muted">
 							登录并报名后可上传照片
 						</p>
 					)}

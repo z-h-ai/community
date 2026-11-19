@@ -1,29 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import type { PropsWithChildren } from "react";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import "cropperjs/dist/cropper.css";
+/*
+ * 等宽字体本地化（工单 IMPL-S-03）：@fontsource/jetbrains-mono 本地 woff2，
+ * 替代 next/font/google（离线环境 fonts.googleapis.com 不可致 build FAIL）。
+ * 字重按真实使用处确认：400 默认 / 500 medium（chart.tsx:260）/
+ * 600 semibold（sidebar.tsx:431、TaskDetail.tsx:450）/ 700 bold（多处）。
+ */
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/jetbrains-mono/700.css";
 import { config } from "@community/config";
 import { cn } from "@community/lib-shared/utils";
 import { VersionLogger } from "@community/ui/version-logger";
-
-const inter = Inter({
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-inter",
-});
-
-const spaceGrotesk = Space_Grotesk({
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-space-grotesk",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-jetbrains-mono",
-});
 
 export const metadata: Metadata = {
 	title: {
@@ -45,12 +36,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
 		<html
 			lang="zh"
 			suppressHydrationWarning
-			className={cn(
-				inter.variable,
-				spaceGrotesk.variable,
-				jetBrainsMono.variable,
-				"antialiased font-sans",
-			)}
+			className={cn("antialiased font-sans")}
 		>
 			<body
 				className={cn("min-h-screen bg-background text-foreground")}

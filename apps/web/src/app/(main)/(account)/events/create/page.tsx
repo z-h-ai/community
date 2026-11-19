@@ -1,12 +1,32 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import { Card, CardContent } from "@community/ui/ui/card";
-import { Alert, AlertDescription } from "@community/ui/ui/alert";
 import {
-	EventCreateForm,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD_DASHED,
+	HH_CARD_FLUSH,
+	HH_CARD_INTERACTIVE,
+	HH_H3,
+	HH_NOTICE,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import {
+	RestrictedAction,
+	canUserDoAction,
+	getMembershipLevelName,
+} from "@/features/permissions/visitor-restrictions";
+import {
 	type EventCopySource,
+	EventCreateForm,
 } from "@/modules/account/events/components/EventCreateForm";
 import type {
 	EventFormData,
@@ -16,20 +36,20 @@ import {
 	buildTemplatePayload,
 	extractErrorMessage as extractTemplateErrorMessage,
 } from "@/modules/account/events/utils/template-helpers";
-import { useSession } from "@shared/auth/hooks/use-session";
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
-import {
-	canUserDoAction,
-	RestrictedAction,
-	getMembershipLevelName,
-} from "@/features/permissions/visitor-restrictions";
-import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
+import { cn } from "@community/lib-shared/utils";
+import { Alert, AlertDescription } from "@community/ui/ui/alert";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import { Card, CardContent } from "@community/ui/ui/card";
 import {
 	ArrowLeftIcon,
 	ClockIcon,
 	PlusIcon,
 } from "@heroicons/react/24/outline";
+import { useSession } from "@shared/auth/hooks/use-session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -117,23 +137,32 @@ export default function CreateEventPage() {
 	// 如果没有权限，显示提示信息
 	if (!permissionCheck.allowed) {
 		return (
-			<>
+			<div className={HH_CANVAS}>
 				<MobilePageHeader title="创建活动" />
-				<div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-					<div className="max-w-md mx-auto">
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-md">
 						<div className="mb-6">
-							<Button variant="ghost" size="sm" asChild>
+							<Button
+								variant="ghost"
+								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+								asChild
+							>
 								<Link href="/events">
 									<ArrowLeftIcon className="w-4 h-4 mr-1" />
 									返回活动列表
 								</Link>
 							</Button>
 						</div>
-						<Alert className="mb-6">
+						<Alert className="mb-6 rounded-[24px] border-hh-line bg-hh-surface p-6 shadow-hh">
 							<AlertDescription className="space-y-4">
-								<p className="font-medium">无法创建活动</p>
-								<p>{permissionCheck.reason}</p>
-								<p className="text-sm text-muted-foreground">
+								<p className={cn("font-bold", HH_H3)}>
+									无法创建活动
+								</p>
+								<p className="text-hh-ink">
+									{permissionCheck.reason}
+								</p>
+								<p className="text-sm text-hh-muted">
 									当前用户身份：
 									{getMembershipLevelName(
 										(user?.membershipLevel as MembershipLevel) ||
@@ -143,13 +172,17 @@ export default function CreateEventPage() {
 							</AlertDescription>
 						</Alert>
 						<div className="flex gap-2">
-							<Button asChild variant="outline">
+							<Button
+								asChild
+								variant="outline"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							>
 								<Link href="/events">返回活动列表</Link>
 							</Button>
 						</div>
 					</div>
 				</div>
-			</>
+			</div>
 		);
 	}
 
@@ -386,42 +419,41 @@ export default function CreateEventPage() {
 		eventSeriesLoading
 	) {
 		return (
-			<>
+			<div className={HH_CANVAS}>
 				<MobilePageHeader title="创建活动" />
-				<div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-					<div className="max-w-4xl mx-auto">
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-4xl">
 						<div className="mb-8">
-							<h1 className="text-3xl font-bold tracking-tight">
-								创建活动
-							</h1>
-							<p className="text-muted-foreground mt-2">
-								正在加载相关信息...
-							</p>
+							<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+							<p className={HH_PAGE_SUB}>正在加载相关信息...</p>
 						</div>
 					</div>
 				</div>
-			</>
+			</div>
 		);
 	}
 
 	return (
-		<>
+		<div className={HH_CANVAS}>
 			<MobilePageHeader title="创建活动" />
-			<div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-				<div className="max-w-6xl mx-auto">
+			<div className={HH_PAGE_SHELL}>
+				<div className="mx-auto max-w-6xl">
 					<div className="mb-8">
-						<div className="hidden lg:flex items-center gap-2 mb-2">
-							<Button variant="ghost" size="sm" asChild>
+						<div className="mb-2 hidden items-center gap-2 lg:flex">
+							<Button
+								variant="ghost"
+								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+								asChild
+							>
 								<Link href="/events">
 									<ArrowLeftIcon className="w-4 h-4 mr-1" />
 									返回活动列表
 								</Link>
 							</Button>
 						</div>
-						<h1 className="text-3xl font-bold tracking-tight">
-							创建活动
-						</h1>
-						<p className="text-muted-foreground mt-2">
+						<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+						<p className={HH_PAGE_SUB}>
 							从历史活动快速复刻或从空白开始
 						</p>
 					</div>
@@ -431,13 +463,19 @@ export default function CreateEventPage() {
 						<div className="mb-8 space-y-8">
 							{/* 1. 自定义活动创建 */}
 							<div>
-								<h2 className="text-xl font-semibold mb-4">
+								<h2 className={cn("mb-4", HH_SEC_TITLE)}>
 									创建自定义活动
 								</h2>
-								<Card className="cursor-pointer hover:shadow-md transition-shadow border-2 border-dashed border-primary/30 hover:border-primary/50">
+								<Card
+									className={cn(
+										HH_CARD_DASHED,
+										HH_CARD_INTERACTIVE,
+										"border-2 hover:border-hh-orange md:py-8",
+									)}
+								>
 									<CardContent className="p-4 md:p-6">
 										<div
-											className="flex flex-col md:flex-row md:items-center md:justify-between w-full text-left gap-4"
+											className="flex flex-col gap-4 text-left md:flex-row md:items-center md:justify-between"
 											onClick={() => {
 												setSelectedSourceEvent(null);
 												setShowSourcePicker(false);
@@ -458,21 +496,23 @@ export default function CreateEventPage() {
 											role="button"
 										>
 											<div className="flex items-center gap-3 md:gap-4">
-												<div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-													<PlusIcon className="w-5 h-5 md:w-6 md:h-6 text-primary" />
+												<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange-d md:size-12">
+													<PlusIcon className="w-5 h-5 md:w-6 md:h-6" />
 												</div>
 												<div className="flex-1">
-													<h3 className="font-semibold text-base md:text-lg">
+													<h3 className={HH_H3}>
 														从空白开始
 													</h3>
-													<p className="text-sm md:text-base text-muted-foreground">
+													<p className="text-sm leading-[1.6] text-hh-muted">
 														创建全新的自定义活动，完全按照您的需求设计
 													</p>
 												</div>
 											</div>
 											<Button
-												size="lg"
-												className="w-full md:w-auto"
+												className={cn(
+													HH_BTN_PRIMARY,
+													"h-[46px] w-full md:w-auto",
+												)}
 											>
 												创建活动
 											</Button>
@@ -483,15 +523,20 @@ export default function CreateEventPage() {
 
 							{/* 2. 历史活动 */}
 							<div>
-								<h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-									<ClockIcon className="w-5 h-5 text-muted-foreground" />
+								<h2
+									className={cn(
+										"mb-4 flex items-center gap-2",
+										HH_SEC_TITLE,
+									)}
+								>
+									<ClockIcon className="w-5 h-5 text-hh-muted" />
 									历史活动
 								</h2>
-								<p className="text-sm text-muted-foreground mb-4">
+								<p className="mb-4 text-sm leading-[1.6] text-hh-muted">
 									选择一个历史活动快速复刻，公开信息会自动带入（主办方联系方式不会复制）。
 								</p>
 								{copySources.length > 0 ? (
-									<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+									<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 										{copySources.map((source) => {
 											const isCopying =
 												copySourceLoadingId ===
@@ -499,7 +544,12 @@ export default function CreateEventPage() {
 											return (
 												<Card
 													key={source.id}
-													className={`cursor-pointer hover:shadow-md transition-shadow ${isCopying ? "opacity-60 pointer-events-none" : ""}`}
+													className={cn(
+														HH_CARD_FLUSH,
+														HH_CARD_INTERACTIVE,
+														isCopying &&
+															"pointer-events-none opacity-60",
+													)}
 													onClick={() =>
 														handleCopySourceSelect(
 															source,
@@ -509,7 +559,7 @@ export default function CreateEventPage() {
 													<CardContent className="p-4">
 														<div className="flex items-start gap-3">
 															{source.coverImage ? (
-																<div className="w-14 h-14 rounded-md overflow-hidden bg-muted flex-shrink-0">
+																<div className="size-14 shrink-0 overflow-hidden rounded-[12px] bg-hh-fill">
 																	<img
 																		src={
 																			source.coverImage
@@ -517,25 +567,32 @@ export default function CreateEventPage() {
 																		alt={
 																			source.title
 																		}
-																		className="w-full h-full object-cover"
+																		className="h-full w-full object-cover"
 																		loading="lazy"
 																	/>
 																</div>
 															) : (
-																<div className="w-14 h-14 rounded-md bg-muted flex items-center justify-center text-xs text-muted-foreground flex-shrink-0">
+																<div className="flex size-14 shrink-0 items-center justify-center rounded-[12px] bg-hh-fill text-xs text-hh-muted">
 																	无封面
 																</div>
 															)}
-															<div className="flex-1 min-w-0">
+															<div className="min-w-0 flex-1">
 																<div className="flex items-start justify-between gap-2">
-																	<h3 className="font-semibold line-clamp-1">
+																	<h3
+																		className={cn(
+																			"line-clamp-1",
+																			HH_H3,
+																		)}
+																	>
 																		{
 																			source.title
 																		}
 																	</h3>
 																	<Badge
 																		variant="outline"
-																		className="text-xs"
+																		className={
+																			HH_TAG_MUTED
+																		}
 																	>
 																		{
 																			eventTypeLabels[
@@ -545,11 +602,11 @@ export default function CreateEventPage() {
 																		}
 																	</Badge>
 																</div>
-																<p className="text-sm text-muted-foreground line-clamp-2 mt-1">
+																<p className="mt-1 line-clamp-2 text-[13px] leading-[1.6] text-hh-muted">
 																	{source.shortDescription ||
 																		"暂无简介"}
 																</p>
-																<div className="flex items-center justify-between text-xs text-muted-foreground mt-2">
+																<div className="mt-2 flex items-center justify-between text-xs text-hh-muted">
 																	<span>
 																		结束于{" "}
 																		{formatEventDate(
@@ -563,7 +620,7 @@ export default function CreateEventPage() {
 																	</span>
 																</div>
 																{isCopying && (
-																	<div className="text-xs text-muted-foreground mt-2">
+																	<div className="mt-2 text-xs text-hh-muted">
 																		正在加载活动信息...
 																	</div>
 																)}
@@ -575,8 +632,8 @@ export default function CreateEventPage() {
 										})}
 									</div>
 								) : (
-									<Card>
-										<CardContent className="p-6 text-center text-sm text-muted-foreground">
+									<Card className={HH_CARD_DASHED}>
+										<CardContent className="text-sm leading-[1.6] text-hh-muted">
 											暂无可复制的历史活动
 										</CardContent>
 									</Card>
@@ -589,20 +646,25 @@ export default function CreateEventPage() {
 					{!showSourcePicker && (
 						<div>
 							{selectedSourceEvent && (
-								<div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-									<div className="flex items-center justify-between">
-										<div>
-											<h3 className="font-medium text-blue-900">
+								<div className={cn("mb-6", HH_NOTICE)}>
+									<div className="flex w-full items-center justify-between gap-3">
+										<div className="min-w-0">
+											<h3 className="font-semibold text-hh-orange-d">
 												基于历史活动复刻：
 												{selectedSourceEvent.title}
 											</h3>
-											<p className="text-sm text-blue-600 mt-1">
+											<p className="mt-1 text-[13px] text-hh-orange-d">
 												已自动带入公开信息，主办方联系方式需重新填写
 											</p>
 										</div>
 										<Button
 											variant="ghost"
 											size="sm"
+											className={cn(
+												HH_BTN_GHOST,
+												HH_BTN_SM,
+												"shrink-0",
+											)}
 											onClick={() => {
 												setSelectedSourceEvent(null);
 												setShowSourcePicker(true);
@@ -631,6 +693,6 @@ export default function CreateEventPage() {
 					)}
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

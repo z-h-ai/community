@@ -1,0 +1,33 @@
+{
+	"devCss": {
+		"sheets": ["_3d1db77a._.css", "inline", "inline", "inline", "inline"],
+		"matched": {}
+	},
+	"trackElements": [
+		{
+			"tag": "BUTTON",
+			"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold transition-all disabled:pointer-events-none",
+			"w": 80,
+			"h": 28,
+			"bg": "rgba(255, 255, 255, 0.12)",
+			"chainOpacity": 1
+		},
+		{
+			"tag": "BUTTON",
+			"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold transition-all disabled:pointer-events-none",
+			"w": 80,
+			"h": 28,
+			"bg": "rgba(255, 255, 255, 0.12)",
+			"chainOpacity": 1
+		},
+		{
+			"tag": "DIV",
+			"cls": "h-1.5 w-24 overflow-hidden rounded-full bg-hh-on-ink-track",
+			"w": 96,
+			"h": 6,
+			"bg": "rgba(255, 255, 255, 0.12)",
+			"chainOpacity": 1
+		}
+	],
+	"cropDone": true
+}

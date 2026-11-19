@@ -1,12 +1,12 @@
 "use client";
 
+import { useToast } from "@/hooks/use-toast";
+import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { Button } from "@community/ui/ui/button";
 import { Skeleton } from "@community/ui/ui/skeleton";
 import { ArrowLeftIcon } from "lucide-react";
-import { useRouter, useParams } from "next/navigation";
-import { useState, useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ProjectEditForm } from "./ProjectEditForm";
 
 export default function ProjectEditPage() {
@@ -82,11 +82,13 @@ export default function ProjectEditPage() {
 		return (
 			<>
 				<MobilePageHeader title="编辑作品" />
-				<div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-8 py-4 sm:py-5 lg:py-6 pb-20 lg:pb-6">
-					<div className="space-y-4">
-						<Skeleton className="h-8 w-48" />
-						<Skeleton className="h-4 w-64" />
-						<Skeleton className="h-64 w-full" />
+				<div className="min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]">
+					<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
+						<div className="space-y-4">
+							<Skeleton className="h-8 w-48 bg-hh-fill" />
+							<Skeleton className="h-4 w-64 bg-hh-fill" />
+							<Skeleton className="h-64 w-full bg-hh-fill" />
+						</div>
 					</div>
 				</div>
 			</>
@@ -97,9 +99,11 @@ export default function ProjectEditPage() {
 		return (
 			<>
 				<MobilePageHeader title="编辑作品" />
-				<div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-8 py-4 sm:py-5 lg:py-6 pb-20 lg:pb-6">
-					<div className="text-center py-16 text-muted-foreground">
-						项目不存在
+				<div className="min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]">
+					<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
+						<div className="rounded-[24px] border border-hh-line border-dashed px-6 py-16 text-center text-[13px] text-hh-muted">
+							项目不存在
+						</div>
 					</div>
 				</div>
 			</>
@@ -109,34 +113,36 @@ export default function ProjectEditPage() {
 	return (
 		<>
 			<MobilePageHeader title="编辑作品" />
-			<div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-8 py-4 sm:py-5 lg:py-6 pb-20 lg:pb-6">
-				{/* Header */}
-				<div className="flex items-center gap-4 mb-6 sm:mb-8">
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() => router.back()}
-						className="hidden sm:flex items-center gap-2"
-					>
-						<ArrowLeftIcon className="h-4 w-4" />
-						返回
-					</Button>
-					<div>
-						<h1 className="text-xl sm:text-2xl md:text-3xl font-bold">
-							编辑作品
-						</h1>
-						<p className="text-muted-foreground text-sm sm:text-base mt-1">
-							更新你的作品信息
-						</p>
+			<div className="min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]">
+				<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
+					{/* Header */}
+					<div className="mb-6 flex items-center gap-4 sm:mb-8">
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => router.back()}
+							className="hidden rounded-full border-hh-line bg-hh-surface text-hh-ink shadow-hh hover:bg-hh-fill sm:flex sm:items-center sm:gap-2"
+						>
+							<ArrowLeftIcon className="h-4 w-4" />
+							返回
+						</Button>
+						<div>
+							<h1 className="text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink">
+								编辑作品
+							</h1>
+							<p className="mt-1.5 text-sm leading-[1.6] text-hh-muted">
+								更新你的作品信息
+							</p>
+						</div>
 					</div>
-				</div>
 
-				{/* Edit Form */}
-				<ProjectEditForm
-					project={project}
-					onSubmit={handleSubmit}
-					isLoading={isLoading}
-				/>
+					{/* Edit Form */}
+					<ProjectEditForm
+						project={project}
+						onSubmit={handleSubmit}
+						isLoading={isLoading}
+					/>
+				</div>
 			</div>
 		</>
 	);

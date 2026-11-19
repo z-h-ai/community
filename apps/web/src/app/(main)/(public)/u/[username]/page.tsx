@@ -6,6 +6,10 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ProfileHeader } from "@/modules/public/profile/components/ProfileHeader";
+import {
+	HH_CANVAS,
+	HH_PAGE_SHELL,
+} from "@/modules/public/profile/components/huahuo-profile";
 import { ProjectsSection } from "@/modules/public/profile/components/ProjectsSection";
 import { OrganizationsSection } from "@/modules/public/profile/components/OrganizationsSection";
 import { AchievementsSection } from "@/modules/public/profile/components/AchievementsSection";
@@ -348,32 +352,34 @@ export default async function PublicProfilePage({
 	};
 
 	return (
-		<div className="max-w-6xl mx-auto px-4 lg:px-8 py-5 lg:py-6 pb-20 lg:pb-16">
-			<div className="relative space-y-6">
-				<ProfileHeader
-					user={user}
-					currentUserId={currentUserId}
-					translations={translations}
-					profileUser={profileUser}
-				/>
+		<div className={HH_CANVAS}>
+			<div className={HH_PAGE_SHELL}>
+				<div className="relative space-y-6">
+					<ProfileHeader
+						user={user}
+						currentUserId={currentUserId}
+						translations={translations}
+						profileUser={profileUser}
+					/>
 
-				<ProjectsSection
-					user={user}
-					currentUserId={currentUserId}
-					t={t}
-				/>
+					<ProjectsSection
+						user={user}
+						currentUserId={currentUserId}
+						t={t}
+					/>
 
-				<OrganizationsSection
-					user={user}
-					currentUserId={currentUserId}
-					t={t}
-				/>
+					<OrganizationsSection
+						user={user}
+						currentUserId={currentUserId}
+						t={t}
+					/>
 
-				<AchievementsSection
-					user={user}
-					currentUserId={currentUserId}
-					t={t}
-				/>
+					<AchievementsSection
+						user={user}
+						currentUserId={currentUserId}
+						t={t}
+					/>
+				</div>
 			</div>
 		</div>
 	);

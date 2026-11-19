@@ -1,15 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
+import { cn } from "@community/lib-shared/utils";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import { Textarea } from "@community/ui/ui/textarea";
@@ -36,7 +27,31 @@ import { ArrowLeft, Calendar, Coins, AlertCircle, Info } from "lucide-react";
 import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import { useSession } from "@community/lib-client/auth/client";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_CARD_LABEL,
+	HH_CARD_SOFT,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_TITLE,
+	HH_DANGER_TEXT,
+	HH_ERROR_TEXT,
+	HH_H3,
+	HH_INPUT,
+	HH_INPUT_ERR,
+	HH_MUTED_TEXT,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_SELECT_TRIGGER,
+	HH_SWITCH,
+	HH_TAG_MUTED,
+	HH_TEXTAREA,
+} from "./huahuo-tasks";
 
 const TASK_CATEGORIES = {
 	COMMUNITY_SERVICE: {
@@ -213,7 +228,7 @@ export function CreateTask() {
 		setShowConfirmDialog(true);
 	};
 
-	// 确认创建任务
+	// 确认创建任务（写动作红线：既有提交链零改动，本批不新增真实提交能力）
 	const confirmCreate = async () => {
 		try {
 			setLoading(true);
@@ -248,15 +263,15 @@ export function CreateTask() {
 	if (!session?.user) {
 		return (
 			<div className="flex flex-col items-center justify-center py-16 text-center">
-				<h1 className="mb-1 font-brand text-lg font-bold text-foreground">
+				<h1 className={cn(HH_PAGE_TITLE, "mb-1 text-lg lg:text-lg")}>
 					请先登录
 				</h1>
-				<p className="mb-4 max-w-sm text-sm text-muted-foreground">
+				<p className={cn(HH_MUTED_TEXT, "mb-6 max-w-sm")}>
 					您需要登录后才能发布任务
 				</p>
-				<Button asChild>
-					<Link href="/auth/signin">立即登录</Link>
-				</Button>
+				<Link href="/auth/signin" className={HH_BTN_PRIMARY}>
+					立即登录
+				</Link>
 			</div>
 		);
 	}
@@ -268,57 +283,60 @@ export function CreateTask() {
 	return (
 		<div>
 			{/* 返回按钮 - 桌面端显示 */}
-			<Button
-				variant="ghost"
-				className="mb-4 hidden h-8 rounded-full px-3 text-xs font-bold uppercase tracking-wider text-muted-foreground lg:inline-flex"
-				asChild
+			<Link
+				href="/tasks"
+				className={cn(
+					HH_BTN_GHOST,
+					"mb-4 hidden h-8 gap-1.5 px-3.5 text-xs lg:inline-flex",
+				)}
 			>
-				<Link href="/tasks">
-					<ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-					返回任务大厅
-				</Link>
-			</Button>
+				<ArrowLeft className="h-3.5 w-3.5" />
+				返回任务大厅
+			</Link>
 
-			{/* 面包屑导航 */}
-			<nav className="mb-4 flex text-sm text-muted-foreground">
+			{/* 面包屑导航（值表 §2.2 `.crumb`：13px muted、hover ink） */}
+			<nav className="mb-4 flex text-[13px] text-hh-muted">
 				<Link
 					href="/tasks"
-					className="transition-colors hover:text-foreground"
+					className="transition-colors duration-200 hover:text-hh-ink"
 				>
 					任务大厅
 				</Link>
 				<span className="mx-2">/</span>
-				<span className="text-foreground">发布任务</span>
+				<span className="text-hh-ink">发布任务</span>
 			</nav>
 
 			{/* 页面标题 */}
 			<div className="mb-5 flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
 				<div>
-					<h1 className="font-brand text-2xl font-bold tracking-tight text-foreground lg:text-3xl">
-						发布任务
-					</h1>
-					<p className="mt-1 text-sm text-muted-foreground">
+					<h1 className={HH_PAGE_TITLE}>发布任务</h1>
+					<p className={HH_PAGE_SUB}>
 						创建社区贡献任务，邀请其他成员参与
 					</p>
 				</div>
 			</div>
 
 			<div className="max-w-4xl">
-				{/* 用户CP信息 */}
+				{/* 用户CP信息（§10.2 `.card.soft` fill 底） */}
 				{userInfo && (
-					<div className="mb-4 flex items-center justify-between rounded-lg border border-border bg-card p-3 shadow-subtle">
+					<div
+						className={cn(
+							HH_CARD_SOFT,
+							"mb-4 flex items-center justify-between p-3",
+						)}
+					>
 						<div className="flex items-center gap-2">
-							<Coins className="h-4 w-4 text-foreground" />
-							<span className="text-sm font-medium text-foreground">
+							<Coins className="h-4 w-4 text-hh-orange-d" />
+							<span className="text-sm font-medium text-hh-ink">
 								当前CP余额：{userInfo.cpValue}
 							</span>
 							{isAdmin && (
-								<Badge variant="secondary">
+								<span className={HH_TAG_MUTED}>
 									管理员（无需消耗CP）
-								</Badge>
+								</span>
 							)}
 						</div>
-						<div className="text-xs text-muted-foreground">
+						<div className="text-xs text-hh-muted">
 							{isAdmin
 								? "管理员发布官方任务"
 								: "发布任务将消耗对应的CP"}
@@ -330,16 +348,14 @@ export function CreateTask() {
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 						{/* 主要表单区域 */}
 						<div className="space-y-4 lg:col-span-2">
-							<Card className="rounded-lg border border-border bg-card p-0 shadow-subtle">
-								<CardHeader className="p-4 pb-2">
-									<CardTitle className="text-sm font-bold text-foreground">
-										基本信息
-									</CardTitle>
-									<CardDescription className="text-xs text-muted-foreground">
+							<div className={HH_CARD}>
+								<div className="pb-2">
+									<h2 className={HH_H3}>基本信息</h2>
+									<p className={cn(HH_MUTED_TEXT, "text-xs")}>
 										填写任务的基本信息
-									</CardDescription>
-								</CardHeader>
-								<CardContent className="space-y-4 p-4 pt-2">
+									</p>
+								</div>
+								<div className="space-y-4 pt-2">
 									{/* 任务标题 */}
 									<div className="space-y-1.5">
 										<Label htmlFor="title">
@@ -355,18 +371,20 @@ export function CreateTask() {
 													title: e.target.value,
 												}))
 											}
-											className={
+											aria-invalid={!!errors.title}
+											className={cn(
+												HH_INPUT,
 												errors.title
-													? "border-red-500"
-													: ""
-											}
+													? HH_INPUT_ERR
+													: "",
+											)}
 										/>
 										{errors.title && (
-											<p className="text-sm text-red-500">
+											<p className={HH_ERROR_TEXT}>
 												{errors.title}
 											</p>
 										)}
-										<p className="mt-1 text-xs text-muted-foreground">
+										<p className="mt-1 text-xs text-hh-muted">
 											{formData.title.length}/100 字符
 										</p>
 									</div>
@@ -387,18 +405,20 @@ export function CreateTask() {
 												}))
 											}
 											rows={8}
-											className={
+											aria-invalid={!!errors.description}
+											className={cn(
+												HH_TEXTAREA,
 												errors.description
-													? "border-red-500"
-													: ""
-											}
+													? HH_INPUT_ERR
+													: "",
+											)}
 										/>
 										{errors.description && (
-											<p className="text-sm text-red-500">
+											<p className={HH_ERROR_TEXT}>
 												{errors.description}
 											</p>
 										)}
-										<p className="mt-1 text-xs text-muted-foreground">
+										<p className="mt-1 text-xs text-hh-muted">
 											{formData.description.length}/2000
 											字符，支持Markdown格式
 										</p>
@@ -417,11 +437,13 @@ export function CreateTask() {
 											}
 										>
 											<SelectTrigger
-												className={
+												aria-invalid={!!errors.category}
+												className={cn(
+													HH_SELECT_TRIGGER,
 													errors.category
-														? "border-red-500"
-														: ""
-												}
+														? HH_INPUT_ERR
+														: "",
+												)}
 											>
 												<SelectValue placeholder="选择任务分类" />
 											</SelectTrigger>
@@ -437,7 +459,7 @@ export function CreateTask() {
 															<div className="font-medium">
 																{value.label}
 															</div>
-															<div className="text-xs text-muted-foreground">
+															<div className="text-xs text-hh-muted">
 																{
 																	value.description
 																}
@@ -448,24 +470,22 @@ export function CreateTask() {
 											</SelectContent>
 										</Select>
 										{errors.category && (
-											<p className="text-sm text-red-500">
+											<p className={HH_ERROR_TEXT}>
 												{errors.category}
 											</p>
 										)}
 									</div>
-								</CardContent>
-							</Card>
+								</div>
+							</div>
 
-							<Card className="rounded-lg border border-border bg-card p-0 shadow-subtle">
-								<CardHeader className="p-4 pb-2">
-									<CardTitle className="text-sm font-bold text-foreground">
-										任务设置
-									</CardTitle>
-									<CardDescription className="text-xs text-muted-foreground">
+							<div className={HH_CARD}>
+								<div className="pb-2">
+									<h2 className={HH_H3}>任务设置</h2>
+									<p className={cn(HH_MUTED_TEXT, "text-xs")}>
 										设置任务的奖励、优先级等
-									</CardDescription>
-								</CardHeader>
-								<CardContent className="space-y-4 p-4 pt-2">
+									</p>
+								</div>
+								<div className="space-y-4 pt-2">
 									{/* CP奖励 */}
 									<div className="space-y-1.5">
 										<Label htmlFor="cpReward">
@@ -487,24 +507,31 @@ export function CreateTask() {
 															) || 1,
 													}))
 												}
-												className={
+												aria-invalid={!!errors.cpReward}
+												className={cn(
+													HH_INPUT,
 													errors.cpReward
-														? "border-red-500"
-														: ""
-												}
+														? HH_INPUT_ERR
+														: "",
+												)}
 											/>
-											<span className="text-xs text-muted-foreground">
+											<span className="text-xs text-hh-muted">
 												积分
 											</span>
 										</div>
 										{errors.cpReward && (
-											<p className="text-sm text-red-500">
+											<p className={HH_ERROR_TEXT}>
 												{errors.cpReward}
 											</p>
 										)}
 										{!canAfford && (
-											<p className="mt-1 text-sm text-orange-600">
-												<AlertCircle className="w-4 h-4 inline mr-1" />
+											<p
+												className={cn(
+													HH_ERROR_TEXT,
+													"mt-1",
+												)}
+											>
+												<AlertCircle className="mr-1 inline h-4 w-4" />
 												CP余额可能不足，请降低奖励或充值
 											</p>
 										)}
@@ -522,7 +549,9 @@ export function CreateTask() {
 												}))
 											}
 										>
-											<SelectTrigger>
+											<SelectTrigger
+												className={HH_SELECT_TRIGGER}
+											>
 												<SelectValue placeholder="选择优先级" />
 											</SelectTrigger>
 											<SelectContent>
@@ -537,7 +566,7 @@ export function CreateTask() {
 															<div className="font-medium">
 																{value.label}
 															</div>
-															<div className="text-xs text-muted-foreground">
+															<div className="text-xs text-hh-muted">
 																{
 																	value.description
 																}
@@ -564,18 +593,20 @@ export function CreateTask() {
 													deadline: e.target.value,
 												}))
 											}
-											className={
+											aria-invalid={!!errors.deadline}
+											className={cn(
+												HH_INPUT,
 												errors.deadline
-													? "border-red-500"
-													: ""
-											}
+													? HH_INPUT_ERR
+													: "",
+											)}
 											min={format(
 												new Date(),
 												"yyyy-MM-dd'T'HH:mm",
 											)}
 										/>
 										{errors.deadline && (
-											<p className="text-sm text-red-500">
+											<p className={HH_ERROR_TEXT}>
 												{errors.deadline}
 											</p>
 										)}
@@ -583,7 +614,7 @@ export function CreateTask() {
 
 									{/* 精选任务（仅管理员） */}
 									{isAdmin && (
-										<div className="flex items-center justify-between rounded-md border border-border bg-muted/50 p-3">
+										<div className="flex items-center justify-between rounded-[14px] border border-transparent bg-hh-fill p-3">
 											<div>
 												<Label
 													htmlFor="featured"
@@ -591,7 +622,7 @@ export function CreateTask() {
 												>
 													精选任务
 												</Label>
-												<p className="text-xs text-muted-foreground">
+												<p className="text-xs text-hh-muted">
 													在任务大厅中优先展示
 												</p>
 											</div>
@@ -604,115 +635,118 @@ export function CreateTask() {
 														featured: checked,
 													}))
 												}
+												className={HH_SWITCH}
 											/>
 										</div>
 									)}
-								</CardContent>
-							</Card>
+								</div>
+							</div>
 
 							{/* 标签 */}
-							<Card className="rounded-lg border border-border bg-card p-0 shadow-subtle">
-								<CardHeader className="p-4 pb-2">
-									<CardTitle className="text-sm font-bold text-foreground">
-										任务标签
-									</CardTitle>
-									<CardDescription className="text-xs text-muted-foreground">
+							<div className={HH_CARD}>
+								<div className="pb-2">
+									<h2 className={HH_H3}>任务标签</h2>
+									<p className={cn(HH_MUTED_TEXT, "text-xs")}>
 										添加标签帮助其他人更好地找到这个任务
-									</CardDescription>
-								</CardHeader>
-								<CardContent className="p-4 pt-2">
-									<div className="space-y-3">
-										<div className="flex gap-2">
-											<Input
-												placeholder="输入标签，按回车或逗号添加"
-												value={tagInput}
-												onChange={(e) =>
-													setTagInput(e.target.value)
-												}
-												onKeyDown={handleTagInput}
-												className="flex-1"
-											/>
-											<Button
-												type="button"
-												onClick={addTag}
-												variant="outline"
-											>
-												添加
-											</Button>
-										</div>
-										{formData.tags.length > 0 && (
-											<div className="flex flex-wrap gap-2">
-												{formData.tags.map((tag) => (
-													<Badge
-														key={tag}
-														variant="secondary"
-														className="cursor-pointer"
-														onClick={() =>
-															removeTag(tag)
-														}
-													>
-														{tag} ×
-													</Badge>
-												))}
-											</div>
-										)}
-										{errors.tags && (
-											<p className="text-sm text-red-500">
-												{errors.tags}
-											</p>
-										)}
-										<p className="text-xs text-muted-foreground">
-											{formData.tags.length}/10 个标签
-										</p>
+									</p>
+								</div>
+								<div className="space-y-3 pt-2">
+									<div className="flex gap-2">
+										<Input
+											placeholder="输入标签，按回车或逗号添加"
+											value={tagInput}
+											onChange={(e) =>
+												setTagInput(e.target.value)
+											}
+											onKeyDown={handleTagInput}
+											className={cn(HH_INPUT, "flex-1")}
+										/>
+										<button
+											type="button"
+											onClick={addTag}
+											className={HH_BTN_GHOST}
+										>
+											添加
+										</button>
 									</div>
-								</CardContent>
-							</Card>
+									{formData.tags.length > 0 && (
+										<div className="flex flex-wrap gap-2">
+											{formData.tags.map((tag) => (
+												<button
+													key={tag}
+													type="button"
+													onClick={() =>
+														removeTag(tag)
+													}
+													className={cn(
+														HH_TAG_MUTED,
+														"cursor-pointer hover:text-hh-ink",
+													)}
+												>
+													{tag} ×
+												</button>
+											))}
+										</div>
+									)}
+									{errors.tags && (
+										<p className={HH_ERROR_TEXT}>
+											{errors.tags}
+										</p>
+									)}
+									<p className="text-xs text-hh-muted">
+										{formData.tags.length}/10 个标签
+									</p>
+								</div>
+							</div>
 						</div>
 
 						{/* 侧边栏预览 */}
 						<div className="space-y-4">
-							<Card className="rounded-lg border border-border bg-card p-0 shadow-subtle">
-								<CardHeader className="p-3 pb-2">
-									<CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-										任务预览
-									</CardTitle>
-								</CardHeader>
-								<CardContent className="space-y-3 p-3 pt-0">
+							<div className={HH_CARD}>
+								<h2 className={cn(HH_CARD_LABEL, "pb-3")}>
+									任务预览
+								</h2>
+								<div className="space-y-3">
 									<div>
-										<h3 className="mb-1 font-brand text-sm font-bold text-foreground">
+										<h3
+											className={cn(
+												HH_H3,
+												"mb-1 text-sm",
+											)}
+										>
 											{formData.title || "任务标题"}
 										</h3>
 										<div className="mb-2 flex items-center gap-2">
 											{formData.category && (
-												<Badge variant="secondary">
+												<span className={HH_TAG_MUTED}>
 													{
 														TASK_CATEGORIES[
 															formData.category as keyof typeof TASK_CATEGORIES
 														]?.label
 													}
-												</Badge>
+												</span>
 											)}
-											<Badge variant="outline">
+											<span className={HH_TAG_MUTED}>
 												{
 													TASK_PRIORITY[
 														formData.priority as keyof typeof TASK_PRIORITY
 													]?.label
 												}
-											</Badge>
+											</span>
 										</div>
-										<div className="text-xs text-muted-foreground line-clamp-3">
+										<div className="line-clamp-3 text-xs text-hh-muted">
 											{formData.description ||
 												"任务描述将在这里显示..."}
 										</div>
 									</div>
-									<div className="flex items-center justify-between border-t border-border/50 pt-2">
-										<div className="flex items-center gap-1 font-mono text-xs font-bold text-foreground">
-											<Coins className="w-4 h-4" />
+									<div className="flex items-center justify-between border-t border-hh-line pt-2">
+										<div className="flex items-center gap-1 font-brand text-xs font-bold tabular-nums text-hh-orange-d">
+											<Coins className="h-4 w-4" />
 											<span>{formData.cpReward}积分</span>
 										</div>
 										{formData.deadline && (
-											<div className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
-												<Calendar className="w-3 h-3" />
+											<div className="flex items-center gap-1 font-brand text-xs tabular-nums text-hh-muted">
+												<Calendar className="h-3 w-3" />
 												截止时间
 											</div>
 										)}
@@ -722,36 +756,40 @@ export function CreateTask() {
 											{formData.tags
 												.slice(0, 3)
 												.map((tag) => (
-													<Badge
+													<span
 														key={tag}
-														variant="outline"
-														className="text-xs"
+														className={HH_TAG_MUTED}
 													>
 														{tag}
-													</Badge>
+													</span>
 												))}
 											{formData.tags.length > 3 && (
-												<Badge
-													variant="outline"
-													className="text-xs"
-												>
+												<span className={HH_TAG_MUTED}>
 													+{formData.tags.length - 3}
-												</Badge>
+												</span>
 											)}
 										</div>
 									)}
-								</CardContent>
-							</Card>
+								</div>
+							</div>
 
-							{/* 提示信息 */}
-							<Card className="rounded-lg border border-border bg-muted/50 p-0 shadow-subtle">
-								<CardHeader className="p-3 pb-2">
-									<CardTitle className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-										<Info className="h-3.5 w-3.5" />
-										发布提示
-									</CardTitle>
-								</CardHeader>
-								<CardContent className="space-y-1.5 p-3 pt-0 text-xs text-muted-foreground">
+							{/* 提示信息（§10.2 `.card.soft`） */}
+							<div className={HH_CARD_SOFT}>
+								<h2
+									className={cn(
+										HH_CARD_LABEL,
+										"mb-2 flex items-center gap-2",
+									)}
+								>
+									<Info className="h-3.5 w-3.5" />
+									发布提示
+								</h2>
+								<div
+									className={cn(
+										HH_MUTED_TEXT,
+										"space-y-1.5 text-xs",
+									)}
+								>
 									<p>• 任务发布后，其他用户可以认领并完成</p>
 									<p>
 										•{" "}
@@ -765,27 +803,23 @@ export function CreateTask() {
 									<p>
 										• 建议设置合理的CP奖励以吸引更多参与者
 									</p>
-								</CardContent>
-							</Card>
+								</div>
+							</div>
 						</div>
 					</div>
 
-					{/* 提交按钮 */}
-					<div className="flex justify-end gap-3 border-t border-border pt-4">
-						<Button
-							variant="outline"
-							className="rounded-full"
-							asChild
-						>
-							<Link href="/tasks">取消</Link>
-						</Button>
-						<Button
+					{/* 提交按钮（§10.1：取消 = .btn-ghost，主 CTA = .btn-primary 橙） */}
+					<div className="flex justify-end gap-3 border-t border-hh-line pt-4">
+						<Link href="/tasks" className={HH_BTN_GHOST}>
+							取消
+						</Link>
+						<button
 							type="submit"
 							disabled={!canAfford}
-							className="min-w-32 rounded-full"
+							className={cn(HH_BTN_PRIMARY, "min-w-32")}
 						>
 							发布任务
-						</Button>
+						</button>
 					</div>
 				</form>
 			</div>
@@ -795,12 +829,16 @@ export function CreateTask() {
 				open={showConfirmDialog}
 				onOpenChange={setShowConfirmDialog}
 			>
-				<AlertDialogContent>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
 					<AlertDialogHeader>
-						<AlertDialogTitle>确认发布任务</AlertDialogTitle>
-						<AlertDialogDescription className="space-y-2">
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认发布任务
+						</AlertDialogTitle>
+						<AlertDialogDescription
+							className={cn(HH_MUTED_TEXT, "space-y-2")}
+						>
 							<p>您即将发布以下任务：</p>
-							<div className="rounded-md bg-muted p-3 text-sm">
+							<div className="rounded-[14px] bg-hh-fill p-3 text-sm">
 								<p>
 									<strong>标题：</strong>
 									{formData.title}
@@ -818,25 +856,29 @@ export function CreateTask() {
 									{formData.cpReward}
 								</p>
 								{!isAdmin && (
-									<p className="text-orange-600">
+									<p className={HH_DANGER_TEXT}>
 										<strong>将消耗：</strong>
 										{formData.cpReward}积分（当前余额：
 										{userInfo?.cpValue}）
 									</p>
 								)}
 							</div>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-sm text-hh-muted">
 								任务发布后，其他用户可以认领并完成。请确保任务信息准确无误。
 							</p>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={loading}>
+						<AlertDialogCancel
+							disabled={loading}
+							className={HH_DIALOG_CANCEL}
+						>
 							取消
 						</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={confirmCreate}
 							disabled={loading}
+							className={HH_DIALOG_ACTION}
 						>
 							{loading ? "发布中..." : "确认发布"}
 						</AlertDialogAction>

@@ -1,15 +1,16 @@
 "use client";
 
-import { authClient } from "@community/lib-client/auth/client";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useSession } from "@account/auth/hooks/use-session";
-import { SettingsItem } from "@shared/components/SettingsItem";
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { SettingsItem } from "@shared/components/SettingsItem";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod/v4";
+import { HH_BTN_PRIMARY, HH_BTN_SM, HH_INPUT } from "./huahuo-settings";
 
 const formSchema = z.object({
 	email: z.string().trim().email(),
@@ -84,11 +85,17 @@ export function ChangeEmailForm() {
 					onSubmit();
 				}}
 			>
-				<Input type="email" {...form.register("email")} />
+				{/* 值表 §10.3 `.input`：44px/圆角 14/1px line/focus 橙环；错误橙随 aria-invalid */}
+				<Input
+					type="email"
+					className={HH_INPUT}
+					{...form.register("email")}
+				/>
 
 				<div className="mt-4 flex justify-end">
 					<Button
 						type="submit"
+						className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
 						disabled={
 							form.formState.isSubmitting ||
 							!(

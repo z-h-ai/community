@@ -1,0 +1,523 @@
+{
+	"p099-orgs-db-1440": {
+		"path": "/orgs",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/orgs",
+		"followedRedirect": null,
+		"orgsRealProbe": {
+			"h1": {
+				"text": "发现组织",
+				"fontSize": "30px",
+				"fontWeight": "800",
+				"letterSpacing": "-0.3px",
+				"color": "rgb(20, 20, 19)"
+			},
+			"search": {
+				"h": 44,
+				"radius": "16px",
+				"border": "rgba(0, 0, 0, 0)",
+				"bg": "rgb(255, 255, 255)",
+				"placeholder": "搜索组织名称或地址..."
+			},
+			"cardLinks": ["/orgs/pixel-lab", "/orgs/makers"],
+			"card0": {
+				"href": "/orgs/pixel-lab",
+				"text": "Pixel Lab寻找伙伴 · 产生链接2026",
+				"w": 480,
+				"h": 170,
+				"radius": "0px",
+				"border": "rgba(15, 23, 42, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadowBefore": "none",
+				"className": "block"
+			},
+			"card0Hover": {
+				"shadowAfter": "none",
+				"transform": "none"
+			}
+		},
+		"guestGateProbe": {
+			"createOrgBtn": false
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p099-orgs-db-390": {
+		"path": "/orgs",
+		"viewport": "390x844",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/orgs",
+		"followedRedirect": null,
+		"orgsRealProbe": {
+			"h1": {
+				"text": "发现组织",
+				"fontSize": "30px",
+				"fontWeight": "800",
+				"letterSpacing": "-0.3px",
+				"color": "rgb(20, 20, 19)"
+			},
+			"search": {
+				"h": 44,
+				"radius": "16px",
+				"border": "rgba(0, 0, 0, 0)",
+				"bg": "rgb(255, 255, 255)",
+				"placeholder": "搜索组织名称或地址..."
+			},
+			"cardLinks": ["/orgs/pixel-lab", "/orgs/makers"],
+			"card0": {
+				"href": "/orgs/pixel-lab",
+				"text": "Pixel Lab寻找伙伴 · 产生链接2026",
+				"w": 358,
+				"h": 107,
+				"radius": "0px",
+				"border": "rgba(15, 23, 42, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadowBefore": "none",
+				"className": "block"
+			},
+			"card0Hover": {
+				"shadowAfter": "none",
+				"transform": "none"
+			}
+		},
+		"guestGateProbe": {
+			"createOrgBtn": false
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p098-makers-db-1440": {
+		"path": "/orgs/makers",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/orgs/makers?tab=overview",
+		"followedRedirect": null,
+		"tabsProbe": [
+			{
+				"text": "概览",
+				"className": "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration",
+				"bg": "rgb(20, 20, 19)",
+				"color": "rgb(255, 255, 255)",
+				"radius": "3.35544e+07px",
+				"rect": {
+					"x": 257,
+					"y": 246,
+					"w": 61,
+					"h": 36
+				}
+			},
+			{
+				"text": "活动",
+				"className": "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration",
+				"bg": "rgba(0, 0, 0, 0)",
+				"color": "rgb(113, 112, 107)",
+				"radius": "3.35544e+07px",
+				"rect": {
+					"x": 322,
+					"y": 246,
+					"w": 61,
+					"h": 36
+				}
+			},
+			{
+				"text": "成员",
+				"className": "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration",
+				"bg": "rgba(0, 0, 0, 0)",
+				"color": "rgb(113, 112, 107)",
+				"radius": "3.35544e+07px",
+				"rect": {
+					"x": 386,
+					"y": 246,
+					"w": 61,
+					"h": 36
+				}
+			}
+		],
+		"stickyProbe": {
+			"present": true,
+			"position": "sticky",
+			"top": "0px",
+			"zIndex": "40",
+			"bg": "rgba(250, 250, 248, 0.88)",
+			"backdropFilter": "blur(14px)",
+			"shadow": "none",
+			"rect": {
+				"y": 0,
+				"h": 69
+			},
+			"className": "sticky top-0 z-40 border-b border-hh-line bg-hh-glass-topbar backdrop-blur-[14px]"
+		},
+		"overviewContentProbe": {
+			"orgName": true,
+			"summary": true,
+			"location": true,
+			"tags": ["开源硬件", "创客教育", "城市更新"],
+			"memberCountHint": true,
+			"headline": "Makers 社区工坊"
+		},
+		"tabClickEvents": {
+			"clicked": true,
+			"afterClick": "http://127.0.0.1:9601/orgs/makers?tab=events",
+			"selectedAfterClick": {
+				"text": "活动",
+				"bg": "rgb(20, 20, 19)",
+				"color": "rgb(255, 255, 255)"
+			},
+			"afterReload": "http://127.0.0.1:9601/orgs/makers?tab=events",
+			"selectedAfterReload": {
+				"text": "活动",
+				"color": "rgb(255, 255, 255)"
+			}
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 104,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Query error: Error: Failed to fetch active organization\n    at useActiveOrganizationQuery.useQuery (http://127.0.0.1:9601/_next/static/chunks/_6c07228c._.js:3451:27)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+		],
+		"pageErrors": []
+	},
+	"p098-events-db-390": {
+		"path": "/orgs/makers?tab=events",
+		"viewport": "390x844",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/orgs/makers?tab=events",
+		"followedRedirect": {
+			"from": "/orgs/makers?tab=events",
+			"to": "/orgs/makers?tab=events"
+		},
+		"eventsChipProbe": [],
+		"eventRowProbe": {
+			"eventTitle": true,
+			"nakedChipSample": "",
+			"hasEventCard": true
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 52,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Query error: Error: Failed to fetch active organization\n    at useActiveOrganizationQuery.useQuery (http://127.0.0.1:9601/_next/static/chunks/_6c07228c._.js:3451:27)"
+		],
+		"pageErrors": []
+	},
+	"p098-members-db-1440": {
+		"path": "/orgs/makers?tab=members",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/orgs/makers?tab=members",
+		"followedRedirect": {
+			"from": "/orgs/makers?tab=members",
+			"to": "/orgs/makers?tab=members"
+		},
+		"memberListProbe": {
+			"lin": false,
+			"he": false,
+			"roleChips": [],
+			"memberNodes": 21
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 50,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+		],
+		"pageErrors": []
+	},
+	"p098-unknown-slug-1440": {
+		"path": "/orgs/qa09-no-such-org",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 404,
+		"finalUrl": "http://127.0.0.1:9601/orgs/qa09-no-such-org",
+		"followedRedirect": null,
+		"notFoundProbe": {
+			"has404": true,
+			"snippet": "活动 作品 动态 任务 排行榜 更多 登录 404 页面未找到 你要访问的页面不存在，或已被移动。 返回首页",
+			"h1": "页面未找到"
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 969
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 57,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 404 (Not Found)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)"
+		],
+		"pageErrors": []
+	},
+	"p097-redirect-db-1440": {
+		"path": "/orgs/makers/members",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/orgs/makers?tab=members",
+		"followedRedirect": {
+			"from": "/orgs/makers/members",
+			"to": "/orgs/makers?tab=members"
+		},
+		"landedProbe": {
+			"url": "http://127.0.0.1:9601/orgs/makers?tab=members",
+			"memberVisible": false,
+			"selectedTab": "成员"
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 53,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Failed to load resource: the server responded with a status of 401 (UNAUTHORIZED)",
+			"Query error: Error: Failed to fetch active organization\n    at useActiveOrganizationQuery.useQuery (http://127.0.0.1:9601/_next/static/chunks/_6c07228c._.js:3451:27)"
+		],
+		"pageErrors": []
+	},
+	"p094-members-db-1440": {
+		"path": "/members",
+		"viewport": "1440x900",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/members",
+		"followedRedirect": null,
+		"guestCardProbe": {
+			"dashed": {
+				"style": "dashed",
+				"radius": "24px",
+				"borderColor": "rgba(20, 20, 19, 0.08)",
+				"text": "成员登录后查看你所在组织的成员列表登录"
+			},
+			"loginHref": "/auth/login",
+			"hint": "活动 作品 动态 任务 排行榜 更多 登录 成员 登录后查看你所在组织的成员列表 登录"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 900
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 43,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"p094-members-db-390": {
+		"path": "/members",
+		"viewport": "390x844",
+		"loginStatus": null,
+		"httpStatus": 200,
+		"finalUrl": "http://127.0.0.1:9601/members",
+		"followedRedirect": null,
+		"guestCardProbe": {
+			"dashed": {
+				"style": "dashed",
+				"radius": "24px",
+				"borderColor": "rgba(20, 20, 19, 0.08)",
+				"text": "成员登录后查看你所在组织的成员列表登录"
+			},
+			"loginHref": "/auth/login",
+			"hint": "登录 成员 登录后查看你所在组织的成员列表 登录 活动 作品 组织 任务 动态 文档 创建 消息 登录"
+		},
+		"header": {
+			"present": false,
+			"headersTotal": 1
+		},
+		"focusRing": {
+			"present": false
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": []
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 43,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	}
+}

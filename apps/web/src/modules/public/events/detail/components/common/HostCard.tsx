@@ -33,7 +33,7 @@ export function HostCard({
 				</AvatarFallback>
 			</Avatar>
 			<div>
-				<p className="text-xs text-muted-foreground">{title}</p>
+				<p className="text-xs text-hh-muted">{title}</p>
 				<p className="font-medium">{name || username || "未填写"}</p>
 			</div>
 		</CardHeader>
@@ -42,7 +42,7 @@ export function HostCard({
 	const content = (
 		<>
 			{highlight || description ? (
-				<CardContent className="pt-0 text-sm text-muted-foreground space-y-1">
+				<CardContent className="pt-0 text-sm text-hh-muted space-y-1">
 					{highlight ? <p>{highlight}</p> : null}
 					{description ? (
 						<p className="line-clamp-2">{description}</p>
@@ -55,7 +55,7 @@ export function HostCard({
 	if (href) {
 		return (
 			<Link href={href} className="block">
-				<Card className="shadow-none border-dashed transition-colors hover:border-primary/40 hover:bg-muted/30">
+				<Card className="shadow-none border-dashed transition-colors hover:border-primary/40 hover:bg-hh-fill">
 					{header}
 					{content}
 				</Card>

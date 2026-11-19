@@ -1,0 +1,622 @@
+{
+	"total": 123,
+	"pass": 109,
+	"fail": 14,
+	"results": [
+		{
+			"name": "[1440] P111 首页触发 P111 渲染（服务端错误）",
+			"pass": true,
+			"detail": "http=500 text=活动|作品|动态|任务|排行榜|更多|登录||错误||服务端错误||服务器暂时不可用，请稍后再试。你可以重试或刷新页面。"
+		},
+		{
+			"name": "[1440] P111 首页触发 重试+刷新 两钮",
+			"pass": true,
+			"detail": "retry=true refresh=true"
+		},
+		{
+			"name": "[1440] P111 首页触发 digest 不出现在界面",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P111 首页触发 无目标内容",
+			"pass": true,
+			"detail": "近期活动"
+		},
+		{
+			"name": "[1440] P111 首页触发 min-h-screen 画布",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P111 首页触发 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P111 首页触发 共享壳 TopBar + 首页/活动入口可达",
+			"pass": true,
+			"detail": "logo=true nav-events=true"
+		},
+		{
+			"name": "[1440] P111 首页触发 壳互斥",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P111 首页触发 页尾 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P111 首页触发 StatusState 卡 24px/white/line + 眉题橙 + primary 橙",
+			"pass": true,
+			"detail": "card=24px/rgb(255, 255, 255)/rgba(20, 20, 19, 0.08) kicker=true primary=true"
+		},
+		{
+			"name": "[1440] P111 首页触发 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[1440] P111 首页触发 重试·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=147"
+		},
+		{
+			"name": "[1440] P111 首页触发 重试 reset·故障解除恢复原内容（§2.1）",
+			"pass": false,
+			"detail": "clicked=true url=http://localhost:9970/ recovered=false"
+		},
+		{
+			"name": "[1440] P111 首页触发 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) P111 渲染（服务端错误）",
+			"pass": false,
+			"detail": "http=200 text=活动|作品|动态|任务|排行榜|更多|登录|活动||搜索和筛选符合你兴趣的活动||进行中|已结束|全部主办方|社区组织|"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 重试+刷新 两钮",
+			"pass": false,
+			"detail": "retry=true refresh=false"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) digest 不出现在界面",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 无目标内容",
+			"pass": true,
+			"detail": "城市开源共创日"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) min-h-screen 画布",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 共享壳 TopBar + 首页/活动入口可达",
+			"pass": true,
+			"detail": "logo=true nav-events=true"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 壳互斥",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 页尾 不出现（非 /）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) StatusState 卡 24px/white/line + 眉题橙 + primary 橙",
+			"pass": true,
+			"detail": "card=24px/rgb(255, 255, 255)/rgba(20, 20, 19, 0.08) kicker=true primary=true"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 重试·故障未解除保持错误态不白屏",
+			"pass": false,
+			"detail": "clicked=true bodyLen=100"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 重试 reset·故障解除恢复原内容（§2.1）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events recovered=true"
+		},
+		{
+			"name": "[1440] P111 非首页触发(/events) 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 CTL-05 失败给重试（inline 错误态+重试读取+返回导航）",
+			"pass": true,
+			"detail": "http=200 inline=true text=活动|作品|动态|任务|排行榜|更多|登录||错误||活动详情暂时读不到||数据服务没有响应。可以稍后重试，或先回活动列表。||重试读取|返回活动列表"
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 §2.2 合同条款：落 P112（页面加载失败）",
+			"pass": false,
+			"detail": "p112title=false —— 实测落页内 inline 错误态，登记偏差"
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 无目标内容",
+			"pass": true,
+			"detail": "城市开源共创日"
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 壳（TopBar + 桌面导航/TabBar 注册形态）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 重试读取·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=75"
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 重试读取 reset·故障解除恢复（URL 保持）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events/ev-lab recovered=true"
+		},
+		{
+			"name": "[1440] P112路径 P081 活动页 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 CTL-05 失败给重试（inline 错误态+重试读取+返回导航）",
+			"pass": true,
+			"detail": "http=200 inline=true text=活动|作品|动态|任务|排行榜|更多|登录||错误||作品详情暂时读不到||数据服务没有响应。可以稍后重试，或先回画廊看看其他作品。||重试读取|返回画廊"
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 §2.2 合同条款：落 P112（页面加载失败）",
+			"pass": false,
+			"detail": "p112title=false —— 实测落页内 inline 错误态，登记偏差"
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 无目标内容",
+			"pass": true,
+			"detail": "无障碍地图"
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 壳（TopBar + 桌面导航/TabBar 注册形态）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 重试读取·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=77"
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 重试读取 reset·故障解除恢复（URL 保持）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events/ev-lab/submissions/sub-map recovered=true"
+		},
+		{
+			"name": "[1440] P112路径 P084 服务端读取 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 CTL-05 失败给重试（inline 错误态+重试读取+返回导航）",
+			"pass": true,
+			"detail": "http=200 inline=true text=活动|作品|动态|任务|排行榜|更多|登录||错误||投稿画廊暂时读不到||数据服务没有响应。可以稍后重试，或先回活动页。||重试读取|返回活动"
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 §2.2 合同条款：落 P112（页面加载失败）",
+			"pass": false,
+			"detail": "p112title=false —— 实测落页内 inline 错误态，登记偏差"
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 无目标内容",
+			"pass": true,
+			"detail": "无障碍地图"
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 壳（TopBar + 桌面导航/TabBar 注册形态）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 重试读取·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=72"
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 重试读取 reset·故障解除恢复（URL 保持）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events/ev-lab/submissions recovered=true"
+		},
+		{
+			"name": "[1440] P112路径 P086 客户端查询 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 首页触发 P111 渲染（服务端错误）",
+			"pass": true,
+			"detail": "http=500 text=登录||错误||服务端错误||服务器暂时不可用，请稍后再试。你可以重试或刷新页面。||重试|刷新||© 2026 智回."
+		},
+		{
+			"name": "[390] P111 首页触发 重试+刷新 两钮",
+			"pass": true,
+			"detail": "retry=true refresh=true"
+		},
+		{
+			"name": "[390] P111 首页触发 digest 不出现在界面",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 首页触发 无目标内容",
+			"pass": true,
+			"detail": "近期活动"
+		},
+		{
+			"name": "[390] P111 首页触发 min-h-screen 画布",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 首页触发 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 首页触发 共享壳 TopBar + 首页/活动入口可达",
+			"pass": true,
+			"detail": "logo=true nav-events=true"
+		},
+		{
+			"name": "[390] P111 首页触发 壳互斥",
+			"pass": true,
+			"detail": "nav=none tabbar=true"
+		},
+		{
+			"name": "[390] P111 首页触发 页尾 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P111 首页触发 StatusState 卡 24px/white/line + 眉题橙 + primary 橙",
+			"pass": true,
+			"detail": "card=24px/rgb(255, 255, 255)/rgba(20, 20, 19, 0.08) kicker=true primary=true"
+		},
+		{
+			"name": "[390] P111 首页触发 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[390] P111 首页触发 重试·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=155"
+		},
+		{
+			"name": "[390] P111 首页触发 重试 reset·故障解除恢复原内容（§2.1）",
+			"pass": false,
+			"detail": "clicked=true url=http://localhost:9970/ recovered=false"
+		},
+		{
+			"name": "[390] P111 首页触发 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) P111 渲染（服务端错误）",
+			"pass": false,
+			"detail": "http=200 text=登录|活动||搜索和筛选符合你兴趣的活动||登录后解锁完整社区体验||报名活动、关注组织、发布内容都需要登录||立即登录"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 重试+刷新 两钮",
+			"pass": false,
+			"detail": "retry=true refresh=false"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) digest 不出现在界面",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 无目标内容",
+			"pass": true,
+			"detail": "城市开源共创日"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) min-h-screen 画布",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 共享壳 TopBar + 首页/活动入口可达",
+			"pass": true,
+			"detail": "logo=true nav-events=true"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 壳互斥",
+			"pass": true,
+			"detail": "nav=none tabbar=true"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 页尾 不出现（非 /）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) StatusState 卡 24px/white/line + 眉题橙 + primary 橙",
+			"pass": true,
+			"detail": "card=24px/rgb(255, 255, 255)/rgba(20, 20, 19, 0.08) kicker=true primary=true"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 重试·故障未解除保持错误态不白屏",
+			"pass": false,
+			"detail": "clicked=true bodyLen=147"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 重试 reset·故障解除恢复原内容（§2.1）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events recovered=true"
+		},
+		{
+			"name": "[390] P111 非首页触发(/events) 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 CTL-05 失败给重试（inline 错误态+重试读取+返回导航）",
+			"pass": true,
+			"detail": "http=200 inline=true text=登录||错误||活动详情暂时读不到||数据服务没有响应。可以稍后重试，或先回活动列表。||重试读取|返回活动列表"
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 §2.2 合同条款：落 P112（页面加载失败）",
+			"pass": false,
+			"detail": "p112title=false —— 实测落页内 inline 错误态，登记偏差"
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 无目标内容",
+			"pass": true,
+			"detail": "城市开源共创日"
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 壳（TopBar + 桌面导航/TabBar 注册形态）",
+			"pass": true,
+			"detail": "nav=none tabbar=false"
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 重试读取·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=56"
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 重试读取 reset·故障解除恢复（URL 保持）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events/ev-lab recovered=true"
+		},
+		{
+			"name": "[390] P112路径 P081 活动页 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 CTL-05 失败给重试（inline 错误态+重试读取+返回导航）",
+			"pass": true,
+			"detail": "http=200 inline=true text=登录||错误||作品详情暂时读不到||数据服务没有响应。可以稍后重试，或先回画廊看看其他作品。||重试读取|返回画廊"
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 §2.2 合同条款：落 P112（页面加载失败）",
+			"pass": false,
+			"detail": "p112title=false —— 实测落页内 inline 错误态，登记偏差"
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 无目标内容",
+			"pass": true,
+			"detail": "无障碍地图"
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 壳（TopBar + 桌面导航/TabBar 注册形态）",
+			"pass": true,
+			"detail": "nav=none tabbar=false"
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 重试读取·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=58"
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 重试读取 reset·故障解除恢复（URL 保持）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events/ev-lab/submissions/sub-map recovered=true"
+		},
+		{
+			"name": "[390] P112路径 P084 服务端读取 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 CTL-05 失败给重试（inline 错误态+重试读取+返回导航）",
+			"pass": true,
+			"detail": "http=200 inline=true text=登录||错误||投稿画廊暂时读不到||数据服务没有响应。可以稍后重试，或先回活动页。||重试读取|返回活动"
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 §2.2 合同条款：落 P112（页面加载失败）",
+			"pass": false,
+			"detail": "p112title=false —— 实测落页内 inline 错误态，登记偏差"
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 无目标内容",
+			"pass": true,
+			"detail": "无障碍地图"
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 壳（TopBar + 桌面导航/TabBar 注册形态）",
+			"pass": true,
+			"detail": "nav=none tabbar=false"
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "indigo=[] red=[]"
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 重试读取·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=53"
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 重试读取 reset·故障解除恢复（URL 保持）",
+			"pass": true,
+			"detail": "clicked=true url=http://localhost:9970/events/ev-lab/submissions recovered=true"
+		},
+		{
+			"name": "[390] P112路径 P086 客户端查询 刷新 reload·内容恢复",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[900] P111 断点 900 错误页渲染+壳互斥",
+			"pass": true,
+			"detail": "nav=none tabbar=true"
+		},
+		{
+			"name": "[901] P111 断点 901 错误页渲染+壳互斥",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1023] P111 断点 1023 错误页渲染+壳互斥",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1024] P111 断点 1024 错误页渲染+壳互斥",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1023] P113 断点 1023 渲染",
+			"pass": true,
+			"detail": "/xyz"
+		},
+		{
+			"name": "[1023] P114 断点 1023 渲染",
+			"pass": true,
+			"detail": "/u/admin"
+		},
+		{
+			"name": "fixture 字节级还原（sha256）",
+			"pass": true,
+			"detail": "c46ea73f732d vs c46ea73f732d"
+		}
+	]
+}

@@ -1,8 +1,10 @@
 "use client";
 
+import { cn } from "@community/lib-shared/utils";
 import { Tabs, TabsList, TabsTrigger } from "@community/ui/ui/tabs";
 import type { PostChannel } from "@prisma/client";
 import { POST_CHANNELS, type PostChannelKey } from "../lib/post-channels";
+import { HH_TABS_LIST, HH_TABS_TRIGGER } from "./huahuo-posts";
 
 interface PostChannelFilterProps {
 	value?: PostChannel;
@@ -17,10 +19,17 @@ export function PostChannelFilter({ value, onChange }: PostChannelFilterProps) {
 				onChange(v === "ALL" ? undefined : (v as PostChannel))
 			}
 		>
-			<TabsList className="glass-panel w-full justify-start gap-2 overflow-x-auto rounded-[1.5rem] p-2 no-scrollbar sm:flex-wrap">
+			{/* 值表 §10.4 `.seg/.tabs`：容器 surface + --shadow + 圆角 999（HH_TABS_LIST，原 glass-panel 白玻璃容器退出）；
+				选中 = ink 底白字（C-05：selected≠primary，原 data-active 品牌渐变退出，渐变链变量本体未动） */}
+			<TabsList
+				className={cn(
+					HH_TABS_LIST,
+					"w-full justify-start gap-2 sm:flex-wrap",
+				)}
+			>
 				<TabsTrigger
 					value="ALL"
-					className="shrink-0 rounded-full border border-transparent px-3 py-1.5 text-xs font-bold data-[state=active]:bg-linear-to-br data-[state=active]:from-[var(--brand-gradient-start)] data-[state=active]:to-[var(--brand-gradient-end)] data-[state=active]:text-white data-[state=inactive]:bg-transparent data-[state=inactive]:text-muted-foreground"
+					className={cn(HH_TABS_TRIGGER, "shrink-0")}
 				>
 					全部
 				</TabsTrigger>
@@ -31,9 +40,9 @@ export function PostChannelFilter({ value, onChange }: PostChannelFilterProps) {
 						<TabsTrigger
 							key={key}
 							value={key}
-							className="shrink-0 rounded-full border border-transparent px-3 py-1.5 text-xs font-bold data-[state=active]:bg-linear-to-br data-[state=active]:from-[var(--brand-gradient-start)] data-[state=active]:to-[var(--brand-gradient-end)] data-[state=active]:text-white data-[state=inactive]:bg-transparent data-[state=inactive]:text-muted-foreground"
+							className={cn(HH_TABS_TRIGGER, "shrink-0")}
 						>
-							<Icon className={`mr-1 h-3 w-3 ${ch.color}`} />
+							<Icon className={`h-3 w-3 ${ch.color}`} />
 							{ch.label}
 						</TabsTrigger>
 					);

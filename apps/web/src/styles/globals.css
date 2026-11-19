@@ -51,11 +51,24 @@
 		@apply mx-auto w-full max-w-7xl px-4 lg:px-8;
 	}
 
+	/*
+	 * IMPL-S-07：.glass-panel 族花火重定义（基类换肤，消费方类名零改动受益）。
+	 * 值表口径：边 1px --line（§5）、卡面 --surface（§10.2 .card）、阴影 --shadow
+	 * / hover 升 --shadow-lg（§6，a.card:hover translateY(-2px) 保留）。
+	 * 几何与 backdrop-blur 保留（--glass-blur 不动）。
+	 * 登记：本文件当前不在 live 链（app/layout.tsx → app/globals.css → theme.css，
+	 * 无任何 import 指向本文件，仅 components.json shadcn CLI css 路径引用），
+	 * 重定义为防复活基线；live 靛蓝清零由 theme.css token 侧完成（见交付报告）。
+	 */
 	.glass-panel {
 		position: relative;
-		border: 1px solid var(--border-color);
-		background: var(--bg-card);
-		box-shadow: var(--glass-shadow);
+		border: 1px solid var(--hh-line, rgba(20, 20, 19, 0.08));
+		background: var(--hh-surface, #ffffff);
+		box-shadow: var(
+			--hh-shadow,
+			0 1px 2px rgba(20, 20, 19, 0.04),
+			0 0 0 1px rgba(20, 20, 19, 0.05)
+		);
 		backdrop-filter: var(--glass-blur);
 		-webkit-backdrop-filter: var(--glass-blur);
 	}
@@ -79,8 +92,14 @@
 
 	.glass-panel-hover:hover {
 		transform: translateY(-2px);
+		/* hover 边线：--border-hover 已随 IMPL-S-07 换花火橙 #D97757（theme.css）；
+		 * 阴影升花火 --shadow-lg 等效（值表 §6 / §10.2 a.card:hover）。 */
 		border-color: var(--border-hover);
-		box-shadow: var(--glass-shadow-hover);
+		box-shadow: var(
+			--hh-shadow-lg,
+			0 12px 40px rgba(20, 20, 19, 0.07),
+			0 0 0 1px rgba(20, 20, 19, 0.05)
+		);
 	}
 
 	.spotlight-panel {

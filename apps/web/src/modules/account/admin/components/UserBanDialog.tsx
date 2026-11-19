@@ -1,5 +1,13 @@
 "use client";
 
+/**
+ * P028 封禁用户弹窗花火迁移（IMPL-R1-15）。
+ * 视觉层：HH 对话框/表单语言；危险动作按 §11.4 = ghost 壳 + 橙深文字（D-7 零红），
+ * 必填星号同橙深字。
+ * 写动作红线：「确认封禁」零点击；弹窗开→取消可取证。逻辑/数据流零变化。
+ */
+
+import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -8,13 +16,25 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
-import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import { Textarea } from "@community/ui/ui/textarea";
 import { Ban } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+	HH_BTN_DANGER_TEXT,
+	HH_BTN_GHOST,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
+	HH_ERROR_TEXT,
+	HH_FIELD,
+	HH_INPUT,
+	HH_META,
+	HH_TEXTAREA,
+} from "./huahuo-admin-people";
 
 interface UserBanDialogProps {
 	userId: string;
@@ -74,20 +94,25 @@ export function UserBanDialog({
 		}
 	};
 
+	// 危险动作：ghost 壳 + 橙深文字（§11.4，D-7 零红）
+	const dangerBtn = `${HH_BTN_GHOST} ${HH_BTN_DANGER_TEXT}`;
+
 	return (
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger asChild>
 				{trigger || (
-					<Button size="sm" variant="destructive">
-						<Ban className="w-4 h-4 mr-1" />
+					<Button size="sm" className={dangerBtn}>
+						<Ban className="mr-1 h-4 w-4" />
 						封禁
 					</Button>
 				)}
 			</DialogTrigger>
-			<DialogContent className="max-w-md">
+			<DialogContent className={HH_DIALOG_CONTENT}>
 				<DialogHeader>
-					<DialogTitle>封禁用户 {userName}</DialogTitle>
-					<DialogDescription>
+					<DialogTitle className={HH_DIALOG_TITLE}>
+						封禁用户 {userName}
+					</DialogTitle>
+					<DialogDescription className={HH_DIALOG_DESC}>
 						封禁后用户将无法登录和使用系统功能
 					</DialogDescription>
 				</DialogHeader>
@@ -95,39 +120,40 @@ export function UserBanDialog({
 				<div className="space-y-4">
 					{/* 封禁原因 */}
 					<div>
-						<Label htmlFor="reason">
+						<Label className={HH_FIELD} htmlFor="reason">
 							封禁原因
-							<span className="text-destructive ml-1">*</span>
+							<span className={`ml-1 ${HH_ERROR_TEXT}`}>*</span>
 						</Label>
 						<Textarea
 							id="reason"
+							className={`mt-2 ${HH_TEXTAREA}`}
 							value={reason}
 							onChange={(e) => setReason(e.target.value)}
 							placeholder="请详细说明封禁原因..."
 							rows={3}
-							className="mt-2"
 						/>
 					</div>
 
 					{/* 到期时间 */}
 					<div>
-						<Label htmlFor="expiresAt">到期时间 (可选)</Label>
+						<Label className={HH_FIELD} htmlFor="expiresAt">
+							到期时间 (可选)
+						</Label>
 						<Input
 							id="expiresAt"
 							type="datetime-local"
+							className={`mt-2 ${HH_INPUT}`}
 							value={expiresAt}
 							onChange={(e) => setExpiresAt(e.target.value)}
-							className="mt-2"
 							min={new Date().toISOString().slice(0, 16)}
 						/>
-						<p className="text-sm text-muted-foreground mt-1">
-							留空为永久封禁
-						</p>
+						<p className={`mt-1 ${HH_META}`}>留空为永久封禁</p>
 					</div>
 
-					{/* 操作按钮 */}
+					{/* 操作按钮（确认封禁 = 写动作，零点击） */}
 					<div className="flex justify-end space-x-2 pt-4">
 						<Button
+							className={HH_DIALOG_CANCEL}
 							variant="outline"
 							onClick={() => {
 								setIsOpen(false);
@@ -139,9 +165,9 @@ export function UserBanDialog({
 							取消
 						</Button>
 						<Button
+							className={dangerBtn}
 							onClick={handleSubmit}
 							disabled={loading || !reason.trim()}
-							variant="destructive"
 						>
 							{loading ? "处理中..." : "确认封禁"}
 						</Button>

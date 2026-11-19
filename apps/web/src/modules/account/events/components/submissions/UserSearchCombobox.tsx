@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { Loader2, Search } from "lucide-react";
+import { useState } from "react";
 
+import { useParticipantSearch } from "@/features/event-submissions/hooks";
+import type { UserSearchResult } from "@/features/event-submissions/types";
+import { useDebounce } from "@/hooks/use-debounce";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import {
 	Command,
@@ -17,10 +21,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@community/ui/ui/popover";
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { useDebounce } from "@/hooks/use-debounce";
-import { useParticipantSearch } from "@/features/event-submissions/hooks";
-import type { UserSearchResult } from "@/features/event-submissions/types";
+import { HH_SEARCH_TRIGGER } from "./huahuo-submissions";
 
 interface UserSearchComboboxProps {
 	eventId: string;
@@ -67,17 +68,22 @@ export function UserSearchCombobox({
 		<Popover open={open} onOpenChange={handleOpenChange}>
 			<PopoverTrigger asChild>
 				<Button
-					variant="outline"
+					variant="ghost"
 					role="combobox"
 					aria-expanded={open}
-					className="justify-between"
+					className={HH_SEARCH_TRIGGER}
 					disabled={disabled}
 				>
-					<Search className="mr-2 h-4 w-4" />
-					{triggerLabel}
+					<span className="flex min-w-0 items-center gap-2">
+						<Search className="mr-0 size-4 shrink-0" />
+						<span className="truncate">{triggerLabel}</span>
+					</span>
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="p-0" align="start">
+			<PopoverContent
+				align="start"
+				className="overflow-hidden rounded-[16px] border-hh-line bg-hh-surface p-0 shadow-hh-lg"
+			>
 				{/* Disable client-side filtering; results are already filtered server-side */}
 				<Command shouldFilter={false}>
 					<div className="relative">
@@ -87,7 +93,7 @@ export function UserSearchCombobox({
 							onValueChange={setQuery}
 						/>
 						{isLoading && (
-							<Loader2 className="absolute right-2 top-2 h-4 w-4 animate-spin text-muted-foreground" />
+							<Loader2 className="absolute right-2 top-2 size-4 animate-spin text-hh-muted" />
 						)}
 					</div>
 					<CommandList>
@@ -120,10 +126,10 @@ export function UserSearchCombobox({
 											</AvatarFallback>
 										</Avatar>
 										<div>
-											<p className="text-sm font-medium">
+											<p className="text-sm font-semibold text-hh-ink">
 												{user.name}
 											</p>
-											<p className="text-xs text-muted-foreground">
+											<p className="text-xs text-hh-muted">
 												{user.username
 													? `@${user.username}`
 													: user.email}

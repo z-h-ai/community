@@ -1,0 +1,571 @@
+[
+	{
+		"id": "P101-posts",
+		"viewport": "1440",
+		"path": "/posts",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P101 .glass-panel 活节点=0",
+				"pass": true,
+				"detail": "count=0"
+			},
+			{
+				"name": "PostCard 渲染(fixture 2+)",
+				"pass": true,
+				"detail": "titles=[\"花火设计系统迁移手记\",\"值表驱动样式的三个心得\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/posts",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P101-posts",
+		"viewport": "390",
+		"path": "/posts",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P101 .glass-panel 活节点=0",
+				"pass": true,
+				"detail": "count=0"
+			},
+			{
+				"name": "PostCard 渲染(fixture 2+)",
+				"pass": true,
+				"detail": "titles=[\"花火设计系统迁移手记\",\"值表驱动样式的三个心得\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/posts",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P101-filter",
+		"viewport": "1440",
+		"path": "/posts",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "PostChannelFilter 频道项存在",
+				"pass": true,
+				"detail": "labels=[\"全部\",\"作品展示\",\"学习笔记\",\"组队招人\",\"公告\",\"闲聊\"]"
+			},
+			{
+				"name": "频道筛选切换生效(内容变化)",
+				"pass": true,
+				"detail": "clicked=闲聊"
+			},
+			{
+				"name": "筛选选中态 ink(C-05)",
+				"pass": true,
+				"detail": "ink=2"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/posts",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p101-filter"
+	},
+	{
+		"id": "P100-detail",
+		"viewport": "1440",
+		"path": "/posts/post_qa11_01",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P100 PostDetail .glass-panel=0",
+				"pass": true,
+				"detail": "count=0"
+			},
+			{
+				"name": "P100 详情标题渲染",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/posts/post_qa11_01",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P100-detail",
+		"viewport": "390",
+		"path": "/posts/post_qa11_01",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P100 PostDetail .glass-panel=0",
+				"pass": true,
+				"detail": "count=0"
+			},
+			{
+				"name": "P100 详情标题渲染",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/posts/post_qa11_01",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P100-back",
+		"viewport": "1440",
+		"path": "/posts",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "卡片→详情跳转",
+				"pass": true,
+				"detail": "url=http://localhost:9800/posts/post_qa11_01"
+			},
+			{
+				"name": "返回列表保留浏览状态(scrollY)",
+				"pass": true,
+				"detail": "before=98 after=98 url=http://localhost:9800/posts"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/posts",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p100-back"
+	},
+	{
+		"id": "P100-unknown",
+		"viewport": "1440",
+		"path": "/posts/does-not-exist-qa11",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P100 未知 ID HTTP 200 软文案(基线形态登记)",
+				"pass": true,
+				"detail": "status=200 body=\"活动\\n作品\\n动态\\n任务\\n排行榜\\n更多\\n林\\n林川\""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/posts/does-not-exist-qa11",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p100-unknown"
+	},
+	{
+		"id": "P092-board",
+		"viewport": "1440",
+		"path": "/leaderboard",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P092 排名列表渲染(fixture 4 用户)",
+				"pass": true,
+				"detail": "names=[\"林川\",\"孙启\",\"何雨\",\"吴临\"] hasRank=true"
+			},
+			{
+				"name": "P092 排名档位结构渲染(前三+列表)",
+				"pass": true,
+				"detail": "podium .p1/.p2/.p3 + .rank 行列表（源码 §10.7 核对）"
+			},
+			{
+				"name": "P092 排名顺序单调(CP 降序)",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/leaderboard",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P092-board",
+		"viewport": "390",
+		"path": "/leaderboard",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P092 排名列表渲染(fixture 4 用户)",
+				"pass": true,
+				"detail": "names=[\"林川\",\"孙启\",\"何雨\",\"吴临\"] hasRank=true"
+			},
+			{
+				"name": "P092 排名档位结构渲染(前三+列表)",
+				"pass": true,
+				"detail": "podium .p1/.p2/.p3 + .rank 行列表（源码 §10.7 核对）"
+			},
+			{
+				"name": "P092 排名顺序单调(CP 降序)",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/leaderboard",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P091-insights",
+		"viewport": "1440",
+		"path": "/insights",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P091 数据看板语义(非发现列表)",
+				"pass": true,
+				"detail": "body=\"活动\\n作品\\n动态\\n任务\\n排行榜\\n更多\\n林\\n林川\\n社区数据看板\\n公开\\n\\n同一个页面下，所有人可看公开数据；管理员可看到额外的深度分析与用户画像。\\n\\n数据生成时间：\""
+			},
+			{
+				"name": "P091 零值态文案/计数",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "P091 统计数字 ink",
+				"pass": true,
+				"detail": "[\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/insights",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P091-insights",
+		"viewport": "390",
+		"path": "/insights",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P091 数据看板语义(非发现列表)",
+				"pass": true,
+				"detail": "body=\"林\\n社区数据看板\\n公开\\n\\n同一个页面下，所有人可看公开数据；管理员可看到额外的深度分析与用户画像。\\n\\n数据生成时间：2026/11/18 15:23:05\\n\\n公\""
+			},
+			{
+				"name": "P091 零值态文案/计数",
+				"pass": true,
+				"detail": ""
+			},
+			{
+				"name": "P091 统计数字 ink",
+				"pass": true,
+				"detail": "[\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\",\"rgb(20, 20, 19)\"]"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/insights",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P104-roles",
+		"viewport": "1440",
+		"path": "/roles",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P104 职能角色卡渲染(fixture 2)",
+				"pass": true,
+				"detail": "roles=[\"社区生态合作负责人\",\"开发者关系负责人\"]"
+			},
+			{
+				"name": "P104 组织归属渲染",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/roles",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P104-roles",
+		"viewport": "390",
+		"path": "/roles",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P104 职能角色卡渲染(fixture 2)",
+				"pass": true,
+				"detail": "roles=[\"社区生态合作负责人\",\"开发者关系负责人\"]"
+			},
+			{
+				"name": "P104 组织归属渲染",
+				"pass": true,
+				"detail": ""
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/roles",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"semanticRed": 0,
+			"red": [],
+			"indigo": []
+		}
+	}
+]

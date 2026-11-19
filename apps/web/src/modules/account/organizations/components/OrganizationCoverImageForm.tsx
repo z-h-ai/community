@@ -1,24 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
-import { useDropzone } from "react-dropzone";
-import { toast } from "sonner";
-import { v4 as uuid } from "uuid";
-import { ImageIcon, Upload, X } from "lucide-react";
-import { config } from "@community/config";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { getPublicStorageUrl } from "@community/lib-shared/storage/url";
-import { Button } from "@community/ui/ui/button";
-import { Spinner } from "@community/ui/shared/Spinner";
+import {
+	HH_CARD,
+	HH_H3,
+	HH_META,
+	HH_MUTED_TEXT,
+} from "@account/organizations/components/huahuo-org-settings";
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
 import {
 	activeOrganizationQueryKey,
 	organizationListQueryKey,
 } from "@account/organizations/lib/api";
-import { SettingsItem } from "@shared/components/SettingsItem";
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
+import { config } from "@community/config";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { getPublicStorageUrl } from "@community/lib-shared/storage/url";
+import { cn } from "@community/lib-shared/utils";
+import { Spinner } from "@community/ui/shared/Spinner";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import { useQueryClient } from "@tanstack/react-query";
+import { ImageIcon, Upload, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { toast } from "sonner";
+import { v4 as uuid } from "uuid";
 import { CropImageDialog } from "../../settings/components/CropImageDialog";
 
 export function OrganizationCoverImageForm() {
@@ -173,79 +185,85 @@ export function OrganizationCoverImageForm() {
 	};
 
 	return (
-		<SettingsItem
-			title="组织封面图"
-			description="上传组织封面图，建议尺寸为1200x400像素"
-		>
-			<div
-				className={`relative w-full aspect-[3/1] border-2 border-dashed rounded-lg cursor-pointer transition-colors overflow-hidden ${
-					isDragActive
-						? "border-primary bg-primary/10"
-						: "border-border hover:border-primary"
-				}`}
-				{...getRootProps()}
-			>
-				<input {...getInputProps()} />
+		<Card className={HH_CARD}>
+			<CardHeader>
+				<CardTitle className={HH_H3}>组织封面图</CardTitle>
+				<CardDescription className={HH_MUTED_TEXT}>
+					上传组织封面图，建议尺寸为1200x400像素
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<div
+					className={`relative aspect-[3/1] w-full cursor-pointer overflow-hidden rounded-[16px] border-[1.5px] border-dashed border-[color:var(--hh-line-dash-strong)] transition-colors duration-150 outline-none focus-visible:shadow-[var(--hh-focus-ring)] ${
+						isDragActive
+							? "border-hh-orange bg-hh-orange-soft"
+							: "bg-hh-bg hover:border-hh-orange"
+					}`}
+					{...getRootProps()}
+				>
+					<input {...getInputProps()} />
 
-				{coverImageUrl ? (
-					<div className="relative w-full h-full">
-						<img
-							src={coverImageUrl}
-							alt="组织封面图"
-							className="w-full h-full object-cover"
-						/>
-						<div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
-							<div className="text-white text-center">
-								<Upload className="w-6 h-6 mx-auto mb-2" />
-								<p className="text-sm">点击或拖拽更换封面图</p>
+					{coverImageUrl ? (
+						<div className="relative h-full w-full">
+							<img
+								src={coverImageUrl}
+								alt="组织封面图"
+								className="h-full w-full object-cover"
+							/>
+							<div className="absolute inset-0 flex items-center justify-center rounded-[16px] bg-black/40 opacity-0 transition-opacity duration-150 hover:opacity-100">
+								<div className="text-center text-white">
+									<Upload className="mx-auto mb-2 h-6 w-6" />
+									<p className={HH_MUTED_TEXT}>
+										点击或拖拽更换封面图
+									</p>
+								</div>
 							</div>
+							<button
+								type="button"
+								aria-label="删除封面图"
+								className={`absolute top-2 right-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hh-line bg-hh-surface text-hh-orange-d opacity-0 shadow-hh transition-opacity duration-150 hover:bg-hh-fill hover:opacity-100 focus-visible:opacity-100 focus-visible:shadow-[var(--hh-focus-ring)] ${uploading ? "pointer-events-none opacity-40" : ""}`}
+								onClick={handleDelete}
+								disabled={uploading}
+							>
+								<X className="h-4 w-4" />
+							</button>
 						</div>
-						<Button
-							variant="destructive"
-							size="icon"
-							className="absolute top-2 right-2 h-8 w-8 opacity-0 hover:opacity-100 transition-opacity z-10"
-							onClick={handleDelete}
-							disabled={uploading}
-							type="button"
-						>
-							<X className="h-4 w-4" />
-						</Button>
-					</div>
-				) : (
-					<div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground">
-						<ImageIcon className="w-8 h-8 mb-2" />
-						<p className="text-sm">
-							{isDragActive
-								? "放开以上传封面图"
-								: "点击或拖拽上传封面图"}
-						</p>
-						<p className="text-xs text-muted-foreground mt-1">
-							支持 PNG、JPEG 格式
-						</p>
-					</div>
-				)}
-
-				{uploading && (
-					<div className="absolute inset-0 z-20 flex items-center justify-center bg-card/90 rounded-lg">
-						<div className="text-center">
-							<Spinner />
-							<p className="text-sm text-muted-foreground mt-2">
-								上传中...
+					) : (
+						<div className="flex h-full w-full flex-col items-center justify-center text-hh-muted">
+							<ImageIcon className="mb-2 h-8 w-8" />
+							<p className={HH_MUTED_TEXT}>
+								{isDragActive
+									? "放开以上传封面图"
+									: "点击或拖拽上传封面图"}
+							</p>
+							<p className={cn("mt-1", HH_META)}>
+								支持 PNG、JPEG 格式
 							</p>
 						</div>
-					</div>
-				)}
-			</div>
+					)}
 
-			<CropImageDialog
-				image={image}
-				open={cropDialogOpen}
-				onOpenChange={setCropDialogOpen}
-				onCrop={onCrop}
-				aspectRatio={3}
-				maxWidth={1200}
-				maxHeight={400}
-			/>
-		</SettingsItem>
+					{uploading && (
+						<div className="absolute inset-0 z-20 flex items-center justify-center rounded-[16px] bg-hh-surface/90">
+							<div className="text-center">
+								<Spinner />
+								<p className={cn("mt-2", HH_MUTED_TEXT)}>
+									上传中...
+								</p>
+							</div>
+						</div>
+					)}
+				</div>
+
+				<CropImageDialog
+					image={image}
+					open={cropDialogOpen}
+					onOpenChange={setCropDialogOpen}
+					onCrop={onCrop}
+					aspectRatio={3}
+					maxWidth={1200}
+					maxHeight={400}
+				/>
+			</CardContent>
+		</Card>
 	);
 }

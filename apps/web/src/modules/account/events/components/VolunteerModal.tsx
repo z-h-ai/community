@@ -1,6 +1,11 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
+import {
+	HH_CARD_DASHED,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
 import {
@@ -127,30 +132,30 @@ export function VolunteerModal({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<UserGroupIcon className="w-5 h-5" />
+					<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+						<UserGroupIcon className="size-5 text-hh-muted" />
 						志愿者招募设置
 					</DialogTitle>
-					<DialogDescription>
+					<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						为活动招募不同角色的志愿者，自动积分奖励
 					</DialogDescription>
 				</DialogHeader>
 
 				<div className="space-y-6 py-4">
 					{/* 志愿者功能说明 */}
-					<div className="bg-muted border border-border rounded-lg p-4">
-						<h4 className="font-medium text-foreground mb-2">
+					<div className="rounded-[14px] border border-hh-line bg-hh-bg p-4">
+						<h4 className="mb-2 text-[15px] font-semibold text-hh-ink">
 							💡 关于志愿者招募功能
 						</h4>
-						<p className="text-sm text-muted-foreground leading-relaxed">
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							志愿者完成工作可以获得对应的社区积分奖励，让他们的贡献得到记录和认可，
 						</p>
 					</div>
 
 					{/* 全局联系方式和微信群二维码 */}
-					<div className="space-y-4 p-4 bg-muted rounded-lg">
+					<div className="space-y-4 rounded-[14px] bg-hh-fill p-4">
 						<FormField
 							control={control}
 							name="volunteerContactInfo"
@@ -205,17 +210,19 @@ export function VolunteerModal({
 					<div className="space-y-4">
 						<div>
 							<Label>招募志愿者角色</Label>
-							<p className="text-sm text-muted-foreground mt-1">
+							<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 								选择需要招募的志愿者角色类型
 							</p>
 						</div>
 
 						{/* 志愿者角色列表 */}
 						{volunteerFields.fields.length === 0 && (
-							<div className="text-center py-8 text-muted-foreground">
-								<UserGroupIcon className="w-12 h-12 mx-auto mb-3 opacity-50" />
-								<p className="mb-2">暂未添加志愿者角色</p>
-								<p className="text-sm">
+							<div className={HH_CARD_DASHED}>
+								<UserGroupIcon className="mx-auto mb-3 size-12 text-hh-muted opacity-50" />
+								<p className="mb-2 text-[13px] font-semibold text-hh-ink">
+									暂未添加志愿者角色
+								</p>
+								<p className="text-[13px] leading-[1.6] text-hh-muted">
 									点击下方"添加志愿者"按钮来添加需要招募的志愿者角色
 								</p>
 							</div>
@@ -229,24 +236,21 @@ export function VolunteerModal({
 							return (
 								<div
 									key={field.id}
-									className="bg-card border rounded-lg p-3"
+									className="rounded-[14px] border border-hh-line bg-hh-bg p-3"
 								>
-									<div className="flex items-center justify-between mb-3">
+									<div className="mb-3 flex items-center justify-between">
 										<div className="flex items-center gap-2">
 											<span className="text-lg">
 												{getIconForRole(
 													selectedRole?.name || "",
 												)}
 											</span>
-											<span className="font-medium text-sm">
+											<span className="text-[15px] font-semibold text-hh-ink">
 												{selectedRole?.name}
 											</span>
-											<Badge
-												variant="outline"
-												className="text-xs px-1.5 py-0.5"
-											>
+											<span className={HH_TAG_MUTED}>
 												{selectedRole?.cpPoints}积分
-											</Badge>
+											</span>
 										</div>
 										<Button
 											type="button"
@@ -255,9 +259,9 @@ export function VolunteerModal({
 											onClick={() =>
 												removeVolunteerRole(index)
 											}
-											className="h-6 w-6 p-0"
+											className="h-6 w-6 p-0 text-hh-orange-d"
 										>
-											<TrashIcon className="w-3 h-3" />
+											<TrashIcon className="size-3" />
 										</Button>
 									</div>
 
@@ -267,7 +271,7 @@ export function VolunteerModal({
 											name={`volunteerRoles.${index}.recruitCount`}
 											render={({ field }) => (
 												<FormItem>
-													<FormLabel className="text-xs">
+													<FormLabel>
 														招募人数
 													</FormLabel>
 													<FormControl>
@@ -275,7 +279,6 @@ export function VolunteerModal({
 															type="number"
 															min="1"
 															placeholder="1"
-															className="h-8 text-sm"
 															{...field}
 															onChange={(e) =>
 																field.onChange(
@@ -297,13 +300,12 @@ export function VolunteerModal({
 											name={`volunteerRoles.${index}.description`}
 											render={({ field }) => (
 												<FormItem>
-													<FormLabel className="text-xs">
+													<FormLabel>
 														特殊说明（可选）
 													</FormLabel>
 													<FormControl>
 														<Input
 															placeholder="该角色特殊要求"
-															className="h-8 text-sm"
 															{...field}
 														/>
 													</FormControl>
@@ -317,9 +319,9 @@ export function VolunteerModal({
 										control={control}
 										name={`volunteerRoles.${index}.requireApproval`}
 										render={({ field }) => (
-											<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 mt-3">
+											<FormItem className="mt-3 flex flex-row items-center justify-between rounded-[14px] border border-hh-line bg-hh-bg p-3">
 												<div className="space-y-0.5">
-													<FormLabel className="text-sm font-medium">
+													<FormLabel>
 														需要审批
 													</FormLabel>
 													<FormDescription className="text-xs">
@@ -328,6 +330,7 @@ export function VolunteerModal({
 												</div>
 												<FormControl>
 													<Checkbox
+														className="data-[state=checked]:bg-hh-primary data-[state=checked]:border-hh-primary data-[state=checked]:text-hh-white"
 														checked={field.value}
 														onCheckedChange={
 															field.onChange
@@ -358,23 +361,25 @@ export function VolunteerModal({
 													{getIconForRole(role.name)}
 												</div>
 												{role.name}
-												<Badge
-													variant="outline"
-													className="ml-auto"
+												<span
+													className={cn(
+														HH_TAG_MUTED,
+														"ml-auto",
+													)}
 												>
 													{role.cpPoints}积分
-												</Badge>
+												</span>
 											</div>
 										</SelectItem>
 									))}
 								</SelectContent>
 							</Select>
 						) : (
-							<div className="text-sm text-muted-foreground bg-muted border border-border rounded-lg p-3">
-								<p className="font-medium text-foreground mb-1">
+							<div className="rounded-[14px] border border-hh-line bg-hh-bg p-3 text-[13px] leading-[1.6] text-hh-muted">
+								<p className="mb-1 text-[13px] font-semibold text-hh-ink">
 									🔄 志愿者角色加载中...
 								</p>
-								<p className="text-muted-foreground">
+								<p>
 									如果持续显示此信息，可能是网络问题导致志愿者角色数据无法加载
 								</p>
 							</div>
@@ -404,13 +409,15 @@ export function VolunteerSummary({
 }) {
 	if (volunteerRoleData.length === 0) {
 		return (
-			<div className="text-sm text-muted-foreground">暂未招募志愿者</div>
+			<div className="text-[13px] leading-[1.6] text-hh-muted">
+				暂未招募志愿者
+			</div>
 		);
 	}
 
 	return (
 		<div className="space-y-2">
-			<div className="text-sm font-medium">
+			<div className="text-[13px] font-semibold leading-[1.6] text-hh-ink">
 				招募 {volunteerRoleData.length} 种志愿者角色
 			</div>
 			<div className="space-y-1">
@@ -421,14 +428,14 @@ export function VolunteerSummary({
 					return (
 						<div
 							key={index}
-							className="flex items-center justify-between text-sm"
+							className="flex items-center justify-between text-[13px] leading-[1.6]"
 						>
-							<span>{role?.name}</span>
+							<span className="text-hh-ink">{role?.name}</span>
 							<div className="flex items-center gap-2">
-								<Badge variant="outline" className="text-xs">
+								<span className={HH_TAG_MUTED}>
 									{role?.cpPoints}积分
-								</Badge>
-								<span className="text-muted-foreground">
+								</span>
+								<span className="text-hh-muted">
 									{volunteerRole.recruitCount}人
 								</span>
 							</div>
@@ -436,7 +443,7 @@ export function VolunteerSummary({
 					);
 				})}
 				{volunteerRoleData.length > 2 && (
-					<div className="text-sm text-muted-foreground">
+					<div className="text-[13px] leading-[1.6] text-hh-muted">
 						... 还有 {volunteerRoleData.length - 2} 个角色
 					</div>
 				)}

@@ -1,0 +1,232 @@
+[
+	{
+		"id": "P035",
+		"viewport": "1440",
+		"path": "/events/cqaeqa12sub000000000000qa/submissions/new",
+		"asserts": [
+			{
+				"name": "200 + 表单渲染（≥2 字段）",
+				"pass": true,
+				"detail": "status=200 fields=6 head=花火 2026 迷你黑客松QA1"
+			},
+			{
+				"name": "HH_INPUT 44px/圆角14/fill 底",
+				"pass": true,
+				"detail": "{\"h\":\"44px\",\"r\":\"14px\",\"bg\":\"rgb(250, 250, 248)\"}"
+			},
+			{
+				"name": "提交钮 default 档橙底+bg-image none",
+				"pass": true,
+				"detail": "{\"t\":\"提交作品\",\"bg\":\"rgb(217, 119, 87)\",\"img\":\"none\"}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			},
+			{
+				"name": "全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			}
+		],
+		"httpStatus": 200,
+		"form": {
+			"head": "花火 2026 迷你黑客松QA1",
+			"fieldCount": 6,
+			"fieldH": "44px",
+			"fieldRadius": "14px",
+			"fieldBg": "rgb(250, 250, 248)",
+			"submitText": "提交作品",
+			"submitBg": "rgb(217, 119, 87)",
+			"submitBgImage": "none"
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		},
+		"writes": []
+	},
+	{
+		"id": "P035",
+		"viewport": "390",
+		"path": "/events/cqaeqa12sub000000000000qa/submissions/new",
+		"asserts": [
+			{
+				"name": "200 + 表单渲染（≥2 字段）",
+				"pass": true,
+				"detail": "status=200 fields=6 head=花火 2026 迷你黑客松QA1"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			},
+			{
+				"name": "全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			}
+		],
+		"httpStatus": 200,
+		"form": {
+			"head": "花火 2026 迷你黑客松QA1",
+			"fieldCount": 6,
+			"fieldH": "44px",
+			"fieldRadius": "14px",
+			"fieldBg": "rgb(250, 250, 248)",
+			"submitText": "提交作品",
+			"submitBg": "rgb(217, 119, 87)",
+			"submitBgImage": "none"
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		},
+		"writes": []
+	},
+	{
+		"id": "P034",
+		"path": "/events/cqaeqa12sub000000000000qa/submissions/sub_qa12_0001/edit",
+		"asserts": [
+			{
+				"name": "200 + 编辑表单回填（≥1 字段带种子值）",
+				"pass": true,
+				"detail": "status=200 filled=1/4 [{\"ph\":\"输入作品名称\",\"value\":\"拾光集：社区旧物改造地图\"},{\"ph\":\"用一句话概括你的作品...\",\"value\":\"\"},{\"ph\":\"https://\",\"value\":\"\"}]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			},
+			{
+				"name": "全程 0 写请求（保存零点击）",
+				"pass": true,
+				"detail": "[]"
+			}
+		],
+		"httpStatus": 200,
+		"backfill": [
+			{
+				"ph": "输入作品名称",
+				"value": "拾光集：社区旧物改造地图"
+			},
+			{
+				"ph": "用一句话概括你的作品...",
+				"value": ""
+			},
+			{
+				"ph": "https://",
+				"value": ""
+			},
+			{
+				"ph": "",
+				"value": ""
+			}
+		],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		},
+		"writes": []
+	},
+	{
+		"id": "P001",
+		"path": "/auth/bind-phone",
+		"asserts": [
+			{
+				"name": "登录态 200 + 手机号表单 + 主钮「发送验证码」",
+				"pass": true,
+				"detail": "{\"fieldCount\":1,\"fieldH\":\"44px\",\"fieldRadius\":\"0px 14px 14px 0px\",\"placeholder\":\"请输入手机号码\",\"submitText\":\"发送验证码\",\"submitBg\":\"rgb(217, 119, 87)\",\"submitBgImage\":\"none\",\"submitH\":\"46px\",\"hasSkip\":true}"
+			},
+			{
+				"name": "HH_PHONE_FIELD 44px/圆角14 族（复合输入右圆角）",
+				"pass": true,
+				"detail": "h=44px r=0px 14px 14px 0px"
+			},
+			{
+				"name": "主钮 default 档橙底+bg-image none",
+				"pass": true,
+				"detail": "bg=rgb(217, 119, 87) img=none h=46px"
+			},
+			{
+				"name": "ghost 次操作「暂时跳过」在（次级路径存在）",
+				"pass": true,
+				"detail": "skip=true"
+			},
+			{
+				"name": "发送验证码触发 POST /api/auth/phone-number/send-otp",
+				"pass": true,
+				"detail": "{\"otpRequests\":[\"/api/auth/phone-number/send-otp\"],\"statuses\":[200],\"uiTerminalState\":{\"submitText\":\"验证并绑定\",\"step2Prompt\":true,\"otpSlots\":7,\"resendCountdown\":true,\"smsNotConfigured\":false,\"failShown\":false}}"
+			},
+			{
+				"name": "SMS 外部服务边界双面取证：服务端 provider 缺凭据 throw（后台任务吞错）+ UI 仍进入验证码步（step2）",
+				"pass": true,
+				"detail": "serverThrow=true missing=TENCENT_CLOUD_SECRET_ID ui={\"submitText\":\"验证并绑定\",\"step2Prompt\":true,\"otpSlots\":7,\"resendCountdown\":true,\"smsNotConfigured\":false,\"failShown\":false}"
+			},
+			{
+				"name": "绑定写动作零点击（verify/绑定链路 0 请求）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"smsBoundary": {
+			"otpRequests": ["/api/auth/phone-number/send-otp"],
+			"statuses": [200],
+			"uiTerminalState": {
+				"submitText": "验证并绑定",
+				"step2Prompt": true,
+				"otpSlots": 7,
+				"resendCountdown": true,
+				"smsNotConfigured": false,
+				"failShown": false
+			},
+			"serverProvider": "Tencent",
+			"serverMissingEnv": "TENCENT_CLOUD_SECRET_ID",
+			"serverThrow": true
+		},
+		"httpStatus": 200,
+		"form": {
+			"fieldCount": 1,
+			"fieldH": "44px",
+			"fieldRadius": "0px 14px 14px 0px",
+			"placeholder": "请输入手机号码",
+			"submitText": "发送验证码",
+			"submitBg": "rgb(217, 119, 87)",
+			"submitBgImage": "none",
+			"submitH": "46px",
+			"hasSkip": true
+		},
+		"writes": [],
+		"bindClicked": false,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	}
+]

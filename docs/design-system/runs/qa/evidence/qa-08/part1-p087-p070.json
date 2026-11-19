@@ -1,0 +1,554 @@
+{
+	"p087_full": {
+		"nonHover": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [1222, 663, 80, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#1",
+			"label": "non-hover"
+		},
+		"hover": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 1
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 1
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [1222, 663, 80, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#1",
+			"label": "hover-stage-center"
+		},
+		"afterLeave": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [1222, 663, 80, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#1",
+			"label": "mouse-left-to-header"
+		},
+		"afterClick": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 1
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [42.39990234375, 42.4000244140625],
+				"chainOpacity": 1
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [1222, 663, 80, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#2",
+			"label": "after-click-next"
+		},
+		"focusInfo": {
+			"active": "BUTTON.flex size-10 items-center justify-center"
+		},
+		"afterKeyRight": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [1222, 663, 80, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#3",
+			"label": "key-right"
+		},
+		"afterSpace": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [1222, 663, 80, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#4",
+			"label": "space"
+		},
+		"afterKeyLeft": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [1222, 663, 80, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#3",
+			"label": "key-left"
+		},
+		"keyboardScope": {
+			"focusAfterBlur": "BODY",
+			"idxBefore": "#3",
+			"idxAfterOutsideArrow": "#3",
+			"pageNotHijacked": true
+		},
+		"devCss": {
+			"sheets": 5,
+			"hits": {}
+		},
+		"console": [],
+		"pageerror": [],
+		"demoApiCalls": [
+			"200 GET http://localhost:9100/api/version",
+			"200 GET http://localhost:9100/api/demo/events/ev-lab/submissions?sort=createdAt&order=asc"
+		]
+	},
+	"p087_mob": {
+		"nonHover": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [499, 811, 26, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#1",
+			"label": "non-hover"
+		},
+		"hover": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 1
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 1
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [499, 811, 26, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#1",
+			"label": "hover-stage-center"
+		},
+		"afterLeave": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [499, 811, 26, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#1",
+			"label": "mouse-left-to-header"
+		},
+		"afterClick": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 1
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [42.4000244140625, 42.4000244140625],
+				"chainOpacity": 1
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [499, 811, 26, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#2",
+			"label": "after-click-next"
+		},
+		"focusInfo": {
+			"active": "BUTTON.flex size-10 items-center justify-center"
+		},
+		"afterKeyRight": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [499, 811, 26, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#3",
+			"label": "key-right"
+		},
+		"afterSpace": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [499, 811, 26, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#4",
+			"label": "space"
+		},
+		"afterKeyLeft": {
+			"prev": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"next": {
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"chainOpacity": 0
+			},
+			"trackExact": {
+				"cls": "spring-press inline-flex items-center whitespace-nowrap border font-semibold tra",
+				"bg": "rgba(255, 255, 255, 0.12)",
+				"opacity": 1,
+				"box": [499, 811, 26, 28]
+			},
+			"track60": [
+				{
+					"tag": "DIV",
+					"cls": "col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				},
+				{
+					"tag": "DIV",
+					"cls": "relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-h",
+					"bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0729412)"
+				}
+			],
+			"frameIdx": "#3",
+			"label": "key-left"
+		},
+		"keyboardScope": {
+			"focusAfterBlur": "BODY",
+			"idxBefore": "#3",
+			"idxAfterOutsideArrow": "#3",
+			"pageNotHijacked": true
+		},
+		"devCss": {
+			"sheets": 5,
+			"hits": {}
+		},
+		"console": [],
+		"pageerror": [],
+		"demoApiCalls": [
+			"200 GET http://localhost:9100/api/version",
+			"200 GET http://localhost:9100/api/demo/events/ev-lab/submissions?sort=createdAt&order=asc"
+		]
+	},
+	"p070": {
+		"arrows": [
+			{
+				"label": "上一张",
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"x": 1104,
+				"y": 305
+			},
+			{
+				"label": "下一张",
+				"bg": "rgba(255, 255, 255, 0.9)",
+				"color": "rgb(20, 20, 19)",
+				"size": [40, 40],
+				"x": 1152,
+				"y": 305
+			}
+		],
+		"scrollY": 0,
+		"diffA_vs_B": {
+			"width": 1440,
+			"height": 900,
+			"diffPx": 2534,
+			"bbox": [1104, 305, 1191, 344],
+			"total": 1296000,
+			"hot100": [["11:3", 2534]]
+		},
+		"stability_B_vs_B2": {
+			"diffPx": 0
+		},
+		"console": [],
+		"pageerror": []
+	}
+}

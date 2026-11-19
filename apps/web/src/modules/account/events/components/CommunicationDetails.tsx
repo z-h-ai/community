@@ -1,6 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_H3,
+	HH_ROW,
+	HH_ROW_MAIN,
+	HH_TAG_MUTED,
+	hhStatusTagClass,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
+import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -8,7 +21,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
 import {
 	Dialog,
 	DialogContent,
@@ -16,30 +28,30 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
+import { Input } from "@community/ui/ui/input";
+import { Progress } from "@community/ui/ui/progress";
 import {
 	Tabs,
 	TabsContent,
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { Progress } from "@community/ui/ui/progress";
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import {
-	Mail,
-	MessageSquare,
-	CheckCircle,
-	XCircle,
-	Clock,
-	Send,
-	Users,
-	Eye,
-	RotateCcw,
-	Download,
-	Search,
-} from "lucide-react";
-import { Input } from "@community/ui/ui/input";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
+import {
+	CheckCircle,
+	Clock,
+	Download,
+	Eye,
+	Mail,
+	MessageSquare,
+	RotateCcw,
+	Search,
+	Send,
+	Users,
+	XCircle,
+} from "lucide-react";
+import { useState } from "react";
 
 interface CommunicationRecord {
 	id: string;
@@ -123,17 +135,17 @@ export function CommunicationDetails({
 	const getStatusIcon = (status: CommunicationRecord["status"]) => {
 		switch (status) {
 			case "PENDING":
-				return <Clock className="h-4 w-4 text-yellow-500" />;
+				return <Clock className="h-4 w-4" />;
 			case "SENT":
-				return <Send className="h-4 w-4 text-blue-500" />;
+				return <Send className="h-4 w-4" />;
 			case "DELIVERED":
-				return <CheckCircle className="h-4 w-4 text-green-500" />;
+				return <CheckCircle className="h-4 w-4" />;
 			case "READ":
-				return <Eye className="h-4 w-4 text-green-600" />;
+				return <Eye className="h-4 w-4" />;
 			case "FAILED":
-				return <XCircle className="h-4 w-4 text-red-500" />;
+				return <XCircle className="h-4 w-4 text-hh-orange-d" />;
 			case "CANCELLED":
-				return <XCircle className="h-4 w-4 text-muted-foreground" />;
+				return <XCircle className="h-4 w-4" />;
 		}
 	};
 
@@ -155,20 +167,7 @@ export function CommunicationDetails({
 	};
 
 	const getStatusColor = (status: CommunicationRecord["status"]) => {
-		switch (status) {
-			case "PENDING":
-				return "bg-yellow-100 text-yellow-800 border-yellow-200";
-			case "SENT":
-				return "bg-blue-100 text-blue-800 border-blue-200";
-			case "DELIVERED":
-				return "bg-green-100 text-green-800 border-green-200";
-			case "READ":
-				return "bg-green-100 text-green-900 border-green-300";
-			case "FAILED":
-				return "bg-red-100 text-red-800 border-red-200";
-			case "CANCELLED":
-				return "bg-muted text-foreground border-border";
-		}
+		return hhStatusTagClass(status);
 	};
 
 	const getRecordsByStatus = (status: CommunicationRecord["status"]) => {
@@ -189,19 +188,19 @@ export function CommunicationDetails({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden">
+			<DialogContent className="max-h-[80vh] max-w-4xl overflow-hidden rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
 					<div className="flex items-center space-x-3">
 						{communication.type === "EMAIL" ? (
-							<Mail className="h-6 w-6 text-blue-500" />
+							<Mail className="h-6 w-6 text-hh-orange-d" />
 						) : (
-							<MessageSquare className="h-6 w-6 text-green-500" />
+							<MessageSquare className="h-6 w-6 text-hh-orange-d" />
 						)}
 						<div>
-							<DialogTitle className="text-xl">
+							<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 								{communication.subject}
 							</DialogTitle>
-							<DialogDescription className="mt-1">
+							<DialogDescription className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 								{communication.type === "EMAIL"
 									? "邮件"
 									: "短信"}
@@ -218,10 +217,10 @@ export function CommunicationDetails({
 
 				<div className="space-y-6">
 					{/* 统计概览 */}
-					<Card>
-						<CardHeader className="pb-3">
+					<Card className={HH_CARD}>
+						<CardHeader className="border-b-0 px-0 pb-3 pt-0">
 							<div className="flex items-center justify-between">
-								<CardTitle className="text-base">
+								<CardTitle className={HH_H3}>
 									发送统计
 								</CardTitle>
 								{canRetry && (
@@ -230,8 +229,9 @@ export function CommunicationDetails({
 										variant="outline"
 										onClick={handleRetry}
 										disabled={isRetrying}
+										className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 									>
-										<RotateCcw className="h-4 w-4 mr-2" />
+										<RotateCcw className="mr-2 h-4 w-4" />
 										{isRetrying
 											? "重试中..."
 											: `重试失败项 (${failedRecords.length})`}
@@ -239,37 +239,37 @@ export function CommunicationDetails({
 								)}
 							</div>
 						</CardHeader>
-						<CardContent>
-							<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+						<CardContent className="px-0">
+							<div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
 								<div className="text-center">
-									<div className="text-2xl font-bold text-foreground">
+									<div className="text-2xl font-bold text-hh-ink tabular-nums">
 										{communication.totalRecipients}
 									</div>
-									<div className="text-sm text-muted-foreground">
+									<div className="text-sm text-hh-muted">
 										总接收人
 									</div>
 								</div>
 								<div className="text-center">
-									<div className="text-2xl font-bold text-blue-600">
+									<div className="text-2xl font-bold text-hh-ink tabular-nums">
 										{communication.sentCount}
 									</div>
-									<div className="text-sm text-muted-foreground">
+									<div className="text-sm text-hh-muted">
 										已发送
 									</div>
 								</div>
 								<div className="text-center">
-									<div className="text-2xl font-bold text-green-600">
+									<div className="text-2xl font-bold text-hh-ink tabular-nums">
 										{communication.deliveredCount}
 									</div>
-									<div className="text-sm text-muted-foreground">
+									<div className="text-sm text-hh-muted">
 										送达成功
 									</div>
 								</div>
 								<div className="text-center">
-									<div className="text-2xl font-bold text-red-600">
+									<div className="text-2xl font-bold text-hh-orange-d tabular-nums">
 										{communication.failedCount}
 									</div>
-									<div className="text-sm text-muted-foreground">
+									<div className="text-sm text-hh-muted">
 										发送失败
 									</div>
 								</div>
@@ -280,13 +280,14 @@ export function CommunicationDetails({
 								<div className="flex justify-between text-sm">
 									<span>发送成功率</span>
 									<span
-										className={`font-medium ${
+										className={cn(
+											"font-semibold tabular-nums",
 											successRate >= 90
-												? "text-green-600"
+												? "text-hh-ink"
 												: successRate >= 70
-													? "text-yellow-600"
-													: "text-red-600"
-										}`}
+													? "text-hh-warn-text"
+													: "text-hh-orange-d",
+										)}
 									>
 										{successRate}%
 									</span>
@@ -297,25 +298,23 @@ export function CommunicationDetails({
 					</Card>
 
 					{/* 消息内容预览 */}
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-base">
-								消息内容
-							</CardTitle>
+					<Card className={HH_CARD}>
+						<CardHeader className="border-b-0 px-0 pb-3 pt-0">
+							<CardTitle className={HH_H3}>消息内容</CardTitle>
 						</CardHeader>
-						<CardContent>
-							<div className="bg-muted p-4 rounded-md">
-								<div className="font-medium mb-2">
+						<CardContent className="px-0">
+							<div className="rounded-[14px] bg-hh-fill p-4">
+								<div className="mb-2 font-semibold text-hh-ink">
 									{communication.subject}
 								</div>
-								<div className="text-muted-foreground whitespace-pre-wrap">
+								<div className="text-[13px] leading-[1.6] text-hh-muted whitespace-pre-wrap">
 									{communication.content}
 								</div>
 								{communication.imageUrl && (
 									<img
 										src={communication.imageUrl}
 										alt="提醒图片"
-										className="mt-3 h-40 w-full rounded-md border object-cover"
+										className="mt-3 h-40 w-full rounded-[14px] border border-hh-line object-cover"
 									/>
 								)}
 							</div>
@@ -323,32 +322,36 @@ export function CommunicationDetails({
 					</Card>
 
 					{/* 发送记录 */}
-					<Card>
-						<CardHeader>
+					<Card className={HH_CARD}>
+						<CardHeader className="border-b-0 px-0 pb-3 pt-0">
 							<div className="flex items-center justify-between">
-								<CardTitle className="text-base">
+								<CardTitle className={HH_H3}>
 									发送记录
 								</CardTitle>
 								<div className="flex items-center space-x-2">
 									<div className="relative">
-										<Search className="absolute left-3 top-1/2 h-4 w-4 transform -translate-y-1/2 text-muted-foreground" />
+										<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hh-muted" />
 										<Input
 											placeholder="搜索用户..."
 											value={searchTerm}
 											onChange={(e) =>
 												setSearchTerm(e.target.value)
 											}
-											className="pl-10 w-64"
+											className="w-64 pl-10"
 										/>
 									</div>
-									<Button size="sm" variant="outline">
-										<Download className="h-4 w-4 mr-2" />
+									<Button
+										size="sm"
+										variant="outline"
+										className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+									>
+										<Download className="mr-2 h-4 w-4" />
 										导出
 									</Button>
 								</div>
 							</div>
 						</CardHeader>
-						<CardContent>
+						<CardContent className="px-0">
 							<Tabs defaultValue="all" className="w-full">
 								<TabsList className="grid w-full grid-cols-6">
 									<TabsTrigger
@@ -442,8 +445,8 @@ export function CommunicationDetails({
 	function RecordList({ records }: { records: CommunicationRecord[] }) {
 		if (records.length === 0) {
 			return (
-				<div className="text-center py-8 text-muted-foreground">
-					<Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+				<div className="py-8 text-center text-[13px] leading-[1.6] text-hh-muted">
+					<Users className="mx-auto mb-4 h-12 w-12 opacity-50" />
 					<p>暂无记录</p>
 				</div>
 			);
@@ -454,25 +457,28 @@ export function CommunicationDetails({
 				{records.map((record) => (
 					<div
 						key={record.id}
-						className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted"
+						className={cn(
+							HH_ROW,
+							"ease-hh rounded-[14px] border border-hh-line bg-hh-surface px-3 transition-colors duration-200 hover:bg-hh-fill",
+						)}
 					>
 						<div className="flex items-center space-x-3">
 							<Avatar className="h-8 w-8">
 								<AvatarImage src={record.recipient.image} />
-								<AvatarFallback className="text-xs">
+								<AvatarFallback className="bg-hh-orange text-xs text-hh-white">
 									{record.recipient.name.charAt(0)}
 								</AvatarFallback>
 							</Avatar>
 							<div className="min-w-0">
-								<div className="font-medium text-sm truncate">
+								<div className="truncate text-[15px] font-semibold text-hh-ink">
 									{record.recipient.name}
 									{record.recipient.username && (
-										<span className="text-muted-foreground ml-1">
+										<span className="ml-1 text-[13px] leading-[1.6] text-hh-muted">
 											@{record.recipient.username}
 										</span>
 									)}
 								</div>
-								<div className="text-xs text-muted-foreground truncate">
+								<div className="truncate text-[13px] leading-[1.6] text-hh-muted">
 									{communication.type === "EMAIL"
 										? record.recipientEmail
 										: record.recipientPhone}
@@ -480,15 +486,23 @@ export function CommunicationDetails({
 							</div>
 						</div>
 
-						<div className="flex items-center space-x-3">
+						<div
+							className={cn(
+								HH_ROW_MAIN,
+								"flex items-center justify-end space-x-3",
+							)}
+						>
 							{record.retryCount > 0 && (
-								<Badge variant="outline" className="text-xs">
+								<Badge
+									variant="outline"
+									className={HH_TAG_MUTED}
+								>
 									重试 {record.retryCount} 次
 								</Badge>
 							)}
 							<Badge
 								variant="outline"
-								className={`text-xs ${getStatusColor(record.status)}`}
+								className={getStatusColor(record.status)}
 							>
 								{getStatusIcon(record.status)}
 								<span className="ml-1">
@@ -496,7 +510,7 @@ export function CommunicationDetails({
 								</span>
 							</Badge>
 							{record.sentAt && (
-								<div className="text-xs text-muted-foreground min-w-0">
+								<div className="min-w-0 text-[13px] leading-[1.6] text-hh-muted tabular-nums">
 									{format(new Date(record.sentAt), "HH:mm", {
 										locale: zhCN,
 									})}
@@ -506,7 +520,7 @@ export function CommunicationDetails({
 
 						{record.errorMessage && (
 							<div
-								className="text-xs text-red-600 max-w-xs truncate ml-2"
+								className="ml-2 max-w-xs truncate text-[13px] leading-[1.6] text-hh-orange-d"
 								title={record.errorMessage}
 							>
 								{record.errorMessage}

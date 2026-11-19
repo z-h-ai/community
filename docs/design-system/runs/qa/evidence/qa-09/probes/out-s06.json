@@ -1,0 +1,618 @@
+{
+	"s06-followers-390": {
+		"path": "/me/followers",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/me/followers",
+		"followedRedirect": null,
+		"header": {
+			"present": true,
+			"display": "block",
+			"rect": {
+				"x": 0,
+				"y": 57,
+				"w": 390,
+				"h": 48
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 16,
+					"y": 64.5,
+					"w": 32,
+					"h": 32
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "关注我的人",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": [],
+			"sampled": 183
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to fetch users",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to fetch users"
+		],
+		"pageErrors": []
+	},
+	"s06-followers-1440": {
+		"path": "/me/followers",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/me/followers",
+		"followedRedirect": null,
+		"header": {
+			"present": true,
+			"display": "none",
+			"rect": {
+				"x": 0,
+				"y": 0,
+				"w": 0,
+				"h": 0
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 0
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "关注我的人",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 #0000",
+			"boxShadow": "none",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": [],
+			"sampled": 183
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to fetch users",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to fetch users"
+		],
+		"pageErrors": []
+	},
+	"s06-projects-create-390": {
+		"path": "/projects/create",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/projects/create",
+		"followedRedirect": null,
+		"header": {
+			"present": true,
+			"display": "block",
+			"rect": {
+				"x": 0,
+				"y": 57,
+				"w": 390,
+				"h": 48
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 16,
+					"y": 64.5,
+					"w": 32,
+					"h": 32
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "创建新作品",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [
+				"w-1 h-1 bg-red-500 rounded-full",
+				"text-red-700",
+				"text-red-500"
+			],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": [],
+			"sampled": 387
+		},
+		"canvas": {
+			"present": false
+		},
+		"demoApiCalls": 0,
+		"requestCount": 40,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"s06-events-create-390": {
+		"path": "/events/create",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/events/create",
+		"followedRedirect": null,
+		"header": {
+			"present": true,
+			"display": "block",
+			"rect": {
+				"x": 0,
+				"y": 57,
+				"w": 390,
+				"h": 48
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 16,
+					"y": 64.5,
+					"w": 32,
+					"h": 32
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "创建活动",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [
+				"group toast !rounded-lg !font-sans group-[.toaster]:bg-card group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-md !text-des"
+			],
+			"redComputed": [
+				{
+					"tag": "DIV",
+					"cls": "flex size-10 shrink-0 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange-d md:size-12 DIV",
+					"c": "rgb(185, 94, 64)"
+				},
+				{
+					"tag": "svg",
+					"cls": "w-5 h-5 md:w-6 md:h-6 svg",
+					"c": "rgb(185, 94, 64)"
+				},
+				{
+					"tag": "path",
+					"cls": " path",
+					"c": "rgb(185, 94, 64)"
+				},
+				{
+					"tag": "LI",
+					"cls": "group toast !rounded-lg !font-sans group-[.toaster]:bg-card group-[.toaster]:text-foreground group-[.toaster]:border-bor",
+					"c": "rgb(220, 38, 38)"
+				},
+				{
+					"tag": "DIV",
+					"cls": " DIV",
+					"c": "rgb(220, 38, 38)"
+				},
+				{
+					"tag": "svg",
+					"cls": " svg",
+					"c": "rgb(220, 38, 38)"
+				},
+				{
+					"tag": "path",
+					"cls": " path",
+					"c": "rgb(220, 38, 38)"
+				}
+			],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": [],
+			"sampled": 176
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 65,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Error fetching copy sources: Error: Authentication required\n    at fetchCopySources (http://localhost:9600/_next/static/chunks/apps_web_src_a85fcdf3._.js:559:23)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Error fetching event series options: Error: 获取系列活动失败\n    at fetchEventSeriesOptions (http://localhost:9600/_next/static/chunks/apps_web_src_a85fcdf3._.js:574:23)",
+			"Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+		],
+		"pageErrors": []
+	},
+	"s06-tasks-create-390": {
+		"path": "/tasks/create",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/tasks/create",
+		"followedRedirect": null,
+		"header": {
+			"present": true,
+			"display": "block",
+			"rect": {
+				"x": 0,
+				"y": 57,
+				"w": 390,
+				"h": 48
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 16,
+					"y": 64.5,
+					"w": 32,
+					"h": 32
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "发布任务",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": [],
+			"sampled": 121
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 844
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 45,
+		"demoRequests": [],
+		"consoleErrors": [],
+		"pageErrors": []
+	},
+	"s06-interactive-users-390": {
+		"path": "/me/interactive-users",
+		"viewport": "390x844",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/me/interactive-users",
+		"followedRedirect": null,
+		"header": {
+			"present": true,
+			"display": "block",
+			"rect": {
+				"x": 0,
+				"y": 57,
+				"w": 390,
+				"h": 48
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 16,
+					"y": 64.5,
+					"w": 32,
+					"h": 32
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "我的朋友",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 0 calc(3px + 0px) color-mix(in oklab, #d97757 15%, transparent)",
+			"boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.672423 0.102059 0.0819193 / 0.15) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": [],
+			"sampled": 194
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 390,
+				"h": 788
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 53,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Query error: Error: Failed to fetch mutual friends\n    at useMutualFriendsQuery.useQuery (http://localhost:9600/_next/static/chunks/_cebd948b._.js:1204:27)",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Query error: Error: Failed to fetch interactive users\n    at useInteractiveUsersQuery.useQuery (http://localhost:9600/_next/static/chunks/_cebd948b._.js:1177:27)"
+		],
+		"pageErrors": []
+	},
+	"s06-following-1440": {
+		"path": "/me/following",
+		"viewport": "1440x900",
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9600/me/following",
+		"followedRedirect": null,
+		"header": {
+			"present": true,
+			"display": "none",
+			"rect": {
+				"x": 0,
+				"y": 0,
+				"w": 0,
+				"h": 0
+			},
+			"backgroundColor": "rgba(250, 250, 248, 0.94)",
+			"borderBottom": "1px solid rgba(20, 20, 19, 0.08)",
+			"backdropFilter": "blur(10px)",
+			"className": "sticky top-0 z-40 h-12 border-b border-hh-line bg-hh-glass-tabs px-4 backdrop-blur-[10px] lg:hidden",
+			"oldTokens": {
+				"bg-white/95": false,
+				"border-border": false,
+				"text-foreground": false,
+				"dark:bg": false
+			},
+			"backButton": {
+				"rect": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 0
+				},
+				"color": "rgb(113, 112, 107)",
+				"borderRadius": "10px",
+				"transitionDuration": "0.18s",
+				"transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fil",
+				"ariaLabel": "Back"
+			},
+			"title": {
+				"text": "关注的用户",
+				"color": "rgb(20, 20, 19)",
+				"fontSize": "14px",
+				"fontWeight": "700"
+			},
+			"rightSlot": {
+				"childCount": 0
+			},
+			"headersTotal": 2
+		},
+		"focusRing": {
+			"present": true,
+			"focusRing": "0 0 #0000",
+			"boxShadow": "none",
+			"borderColor": "rgba(0, 0, 0, 0)",
+			"outline": "none"
+		},
+		"colors": {
+			"classHits": [],
+			"redComputed": [],
+			"indigoComputed": [],
+			"amberComputed": [],
+			"greenComputed": [],
+			"sampled": 183
+		},
+		"canvas": {
+			"present": true,
+			"backgroundColor": "rgb(250, 250, 248)",
+			"rect": {
+				"w": 1440,
+				"h": 832
+			}
+		},
+		"demoApiCalls": 0,
+		"requestCount": 44,
+		"demoRequests": [],
+		"consoleErrors": [
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to fetch users",
+			"Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+			"Failed to fetch users"
+		],
+		"pageErrors": []
+	}
+}

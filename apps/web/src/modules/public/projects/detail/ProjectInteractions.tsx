@@ -1,7 +1,8 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
 import { HeartIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -66,7 +67,12 @@ export function ProjectInteractions({
 			size="sm"
 			onClick={handleLike}
 			disabled={isLoading}
-			className="flex items-center justify-center gap-2"
+			className={cn(
+				"flex min-w-[72px] items-center justify-center gap-2",
+				liked
+					? "bg-none bg-hh-primary text-hh-white shadow-hh-primary hover:shadow-[var(--hh-shadow-primary-hover)]"
+					: "border-hh-line bg-hh-surface text-hh-ink shadow-hh hover:bg-hh-fill hover:shadow-none",
+			)}
 		>
 			<HeartIcon className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
 			{likeCount}

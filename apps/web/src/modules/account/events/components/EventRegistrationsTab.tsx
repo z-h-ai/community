@@ -1,6 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD_DASHED,
+	HH_CARD_HEAD,
+	HH_DANGER_TEXT,
+	HH_H3,
+	hhStatusTagClass,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { getProjectStageLabel } from "@community/lib-shared/project-stage";
+import { cn } from "@community/lib-shared/utils";
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -27,23 +39,22 @@ import {
 	TableHeader,
 	TableRow,
 } from "@community/ui/ui/table";
-import { getProjectStageLabel } from "@community/lib-shared/project-stage";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
+	BanknotesIcon,
 	CheckCircleIcon,
 	ClockIcon,
 	ArrowDownTrayIcon as DownloadIcon,
 	ExclamationTriangleIcon,
 	UsersIcon,
 	XCircleIcon,
-	BanknotesIcon,
 } from "@heroicons/react/24/outline";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { RegistrationMobileCard } from "./RegistrationMobileCard";
+import { useState } from "react";
 import type { EventRegistration } from "./RegistrationDetailsDialog";
 import { RegistrationDetailsDialog } from "./RegistrationDetailsDialog";
+import { RegistrationMobileCard } from "./RegistrationMobileCard";
 
 const currencyFormatter = new Intl.NumberFormat("zh-CN", {
 	style: "currency",
@@ -72,28 +83,14 @@ interface EventRegistrationsTabProps {
 	onExportRegistrations: () => void;
 }
 
-const registrationStatusColors: Record<
-	string,
-	{ bg: string; text: string; icon: any }
-> = {
-	APPROVED: {
-		bg: "bg-green-100",
-		text: "text-green-800",
-		icon: CheckCircleIcon,
-	},
-	PENDING_PAYMENT: {
-		bg: "bg-orange-100",
-		text: "text-orange-800",
-		icon: BanknotesIcon,
-	},
-	PENDING: { bg: "bg-yellow-100", text: "text-yellow-800", icon: ClockIcon },
-	WAITLISTED: {
-		bg: "bg-blue-100",
-		text: "text-blue-800",
-		icon: ExclamationTriangleIcon,
-	},
-	REJECTED: { bg: "bg-red-100", text: "text-red-800", icon: XCircleIcon },
-	CANCELLED: { bg: "bg-muted", text: "text-foreground", icon: XCircleIcon },
+// 仅保留图标；颜色统一走 hhStatusTagClass（花火三色标签，值表 §10.5）
+const registrationStatusColors: Record<string, { icon: any }> = {
+	APPROVED: { icon: CheckCircleIcon },
+	PENDING_PAYMENT: { icon: BanknotesIcon },
+	PENDING: { icon: ClockIcon },
+	WAITLISTED: { icon: ExclamationTriangleIcon },
+	REJECTED: { icon: XCircleIcon },
+	CANCELLED: { icon: XCircleIcon },
 };
 
 export function EventRegistrationsTab({
@@ -147,12 +144,14 @@ export function EventRegistrationsTab({
 	};
 
 	return (
-		<Card>
-			<CardHeader>
-				<div className="flex justify-between items-center">
+		<Card className="rounded-[24px] border border-hh-line bg-hh-surface p-0 shadow-hh">
+			<CardHeader className={cn(HH_CARD_HEAD, "pb-4")}>
+				<div className="flex w-full items-center justify-between gap-4">
 					<div>
-						<CardTitle>{t("registrations.title")}</CardTitle>
-						<CardDescription>
+						<CardTitle className={HH_H3}>
+							{t("registrations.title")}
+						</CardTitle>
+						<CardDescription className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
 							{t("registrations.subtitle")}
 						</CardDescription>
 					</div>
@@ -196,6 +195,7 @@ export function EventRegistrationsTab({
 							variant="outline"
 							size="sm"
 							onClick={onExportRegistrations}
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<DownloadIcon className="w-4 h-4 mr-2" />
 							{t("registrations.export")}
@@ -203,7 +203,7 @@ export function EventRegistrationsTab({
 					</div>
 				</div>
 			</CardHeader>
-			<CardContent>
+			<CardContent className="px-4 py-6 md:px-6">
 				{loading ? (
 					<div className="space-y-4">
 						{[...Array(5)].map((_, i) => (
@@ -211,22 +211,22 @@ export function EventRegistrationsTab({
 								key={i}
 								className="flex items-center space-x-4"
 							>
-								<Skeleton className="h-8 w-8 rounded-full" />
+								<Skeleton className="h-8 w-8 rounded-full bg-hh-fill" />
 								<div className="space-y-2 flex-1">
-									<Skeleton className="h-4 w-1/3" />
-									<Skeleton className="h-3 w-1/2" />
+									<Skeleton className="h-4 w-1/3 rounded-full bg-hh-fill" />
+									<Skeleton className="h-3 w-1/2 rounded-full bg-hh-fill" />
 								</div>
-								<Skeleton className="h-6 w-20" />
+								<Skeleton className="h-6 w-20 rounded-[14px] bg-hh-fill" />
 							</div>
 						))}
 					</div>
 				) : safeRegistrations.length === 0 ? (
-					<div className="text-center py-8">
-						<UsersIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-						<h3 className="text-lg font-medium mb-2">
+					<div className={cn(HH_CARD_DASHED, "py-8")}>
+						<UsersIcon className="mx-auto mb-4 h-12 w-12 text-hh-muted" />
+						<h3 className="mb-2 text-base font-bold text-hh-ink">
 							{t("registrations.noRegistrations")}
 						</h3>
-						<p className="text-muted-foreground">
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							{t("registrations.noRegistrationsDesc")}
 						</p>
 					</div>
@@ -236,29 +236,31 @@ export function EventRegistrationsTab({
 						<div className="hidden md:block">
 							<Table>
 								<TableHeader>
-									<TableRow>
-										<TableHead>
+									<TableRow className="border-b border-hh-line hover:bg-transparent">
+										<TableHead className="text-xs font-semibold text-hh-muted">
 											{t(
 												"registrations.table.participant",
 											)}
 										</TableHead>
 										{requireProjectSubmission && (
-											<TableHead>关联作品</TableHead>
+											<TableHead className="text-xs font-semibold text-hh-muted">
+												关联作品
+											</TableHead>
 										)}
-										<TableHead>
+										<TableHead className="text-xs font-semibold text-hh-muted">
 											{t(
 												"registrations.table.ticketType",
 											)}
 										</TableHead>
-										<TableHead>
+										<TableHead className="text-xs font-semibold text-hh-muted">
 											{t("registrations.table.status")}
 										</TableHead>
-										<TableHead>
+										<TableHead className="text-xs font-semibold text-hh-muted">
 											{t(
 												"registrations.table.registered",
 											)}
 										</TableHead>
-										<TableHead>
+										<TableHead className="text-xs font-semibold text-hh-muted">
 											{t("registrations.table.actions")}
 										</TableHead>
 									</TableRow>
@@ -273,7 +275,10 @@ export function EventRegistrationsTab({
 										const StatusIcon = statusInfo.icon;
 
 										return (
-											<TableRow key={registration.id}>
+											<TableRow
+												key={registration.id}
+												className="border-b border-hh-line"
+											>
 												<TableCell>
 													<div className="flex items-center gap-3">
 														<UserAvatar
@@ -290,7 +295,7 @@ export function EventRegistrationsTab({
 														<div>
 															<Link
 																href={`/u/${registration.user.username || registration.user.id}`}
-																className="font-medium hover:text-primary hover:underline"
+																className="text-[15px] font-semibold text-hh-ink hover:text-hh-orange-d hover:underline"
 															>
 																{
 																	registration
@@ -298,7 +303,7 @@ export function EventRegistrationsTab({
 																		.name
 																}
 															</Link>
-															<p className="text-sm text-muted-foreground">
+															<p className="text-[13px] leading-[1.6] text-hh-muted">
 																{
 																	registration
 																		.user
@@ -332,8 +337,8 @@ export function EventRegistrationsTab({
 																		className="w-8 h-8 rounded object-cover flex-shrink-0"
 																	/>
 																) : (
-																	<div className="w-8 h-8 rounded bg-blue-100 flex items-center justify-center flex-shrink-0">
-																		<span className="text-blue-600 text-xs">
+																	<div className="w-8 h-8 rounded-[12px] bg-hh-fill flex items-center justify-center flex-shrink-0">
+																		<span className="text-hh-muted text-xs">
 																			📁
 																		</span>
 																	</div>
@@ -341,7 +346,7 @@ export function EventRegistrationsTab({
 																<div className="flex-1 min-w-0">
 																	<Link
 																		href={`/projects/${registration.projectSubmission.project.shortId || registration.projectSubmission.project.id}`}
-																		className="text-sm font-medium text-foreground hover:text-primary truncate block"
+																		className="text-sm font-semibold text-hh-ink hover:text-hh-orange-d truncate block"
 																	>
 																		{
 																			registration
@@ -354,7 +359,7 @@ export function EventRegistrationsTab({
 																		.projectSubmission
 																		.project
 																		.stage && (
-																		<div className="text-xs text-muted-foreground truncate">
+																		<div className="text-[13px] leading-[1.6] text-hh-muted truncate">
 																			{getProjectStageLabel(
 																				registration
 																					.projectSubmission
@@ -367,7 +372,7 @@ export function EventRegistrationsTab({
 																</div>
 															</div>
 														) : (
-															<span className="text-sm text-muted-foreground">
+															<span className="text-[13px] leading-[1.6] text-hh-muted">
 																无关联作品
 															</span>
 														)}
@@ -376,7 +381,7 @@ export function EventRegistrationsTab({
 												<TableCell>
 													{registration.ticketType ? (
 														<div className="flex flex-col">
-															<span className="font-medium text-sm">
+															<span className="text-[15px] font-semibold text-hh-ink">
 																{
 																	registration
 																		.ticketType
@@ -387,7 +392,7 @@ export function EventRegistrationsTab({
 																.ticketType
 																.price ===
 																"number" && (
-																<span className="text-xs text-muted-foreground">
+																<span className="text-[13px] leading-[1.6] text-hh-muted">
 																	{currencyFormatter.format(
 																		registration
 																			.ticketType
@@ -397,7 +402,7 @@ export function EventRegistrationsTab({
 															)}
 														</div>
 													) : (
-														<span className="text-sm text-muted-foreground">
+														<span className="text-[13px] leading-[1.6] text-hh-muted">
 															{t(
 																"registrations.table.noTicketType",
 															)}
@@ -407,7 +412,12 @@ export function EventRegistrationsTab({
 												<TableCell>
 													<Badge
 														variant="outline"
-														className={`${statusInfo.bg} ${statusInfo.text} flex items-center gap-1 w-fit`}
+														className={cn(
+															hhStatusTagClass(
+																registration.status,
+															),
+															"flex items-center gap-1 w-fit",
+														)}
 													>
 														<StatusIcon className="w-3 h-3" />
 														{statusLabels[
@@ -434,6 +444,10 @@ export function EventRegistrationsTab({
 																<Button
 																	size="sm"
 																	variant="ghost"
+																	className={cn(
+																		HH_BTN_GHOST,
+																		HH_BTN_SM,
+																	)}
 																	onClick={() =>
 																		setSelectedRegistrationIndex(
 																			safeRegistrations.findIndex(
@@ -494,6 +508,10 @@ export function EventRegistrationsTab({
 																<Button
 																	size="sm"
 																	variant="outline"
+																	className={cn(
+																		HH_BTN_GHOST,
+																		HH_BTN_SM,
+																	)}
 																	onClick={() =>
 																		onUpdateRegistrationStatus(
 																			registration
@@ -510,6 +528,10 @@ export function EventRegistrationsTab({
 																<Button
 																	size="sm"
 																	variant="outline"
+																	className={cn(
+																		HH_BTN_GHOST,
+																		HH_BTN_SM,
+																	)}
 																	onClick={() =>
 																		onUpdateRegistrationStatus(
 																			registration
@@ -530,6 +552,10 @@ export function EventRegistrationsTab({
 															<Button
 																size="sm"
 																variant="outline"
+																className={cn(
+																	HH_BTN_GHOST,
+																	HH_BTN_SM,
+																)}
 																onClick={() =>
 																	onUpdateRegistrationStatus(
 																		registration
@@ -551,6 +577,11 @@ export function EventRegistrationsTab({
 															<Button
 																size="sm"
 																variant="destructive"
+																className={cn(
+																	HH_BTN_GHOST,
+																	HH_DANGER_TEXT,
+																	HH_BTN_SM,
+																)}
 																onClick={() => {
 																	const reason =
 																		prompt(

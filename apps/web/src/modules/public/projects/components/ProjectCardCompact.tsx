@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { EyeIcon, HeartIcon, UsersIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getStageBadgeStyle } from "@/modules/shared/lib/badge-styles";
+import type { ProjectStage } from "@community/lib-shared/prisma-enums";
 import { getProjectStageLabel } from "@community/lib-shared/project-stage";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import type { ProjectStage } from "@community/lib-shared/prisma-enums";
-import { getStageBadgeStyle } from "@/modules/shared/lib/badge-styles";
+import { EyeIcon, HeartIcon, UsersIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 interface Project {
 	id: string;

@@ -1,0 +1,129 @@
+[
+	{
+		"id": "P095-apply-form",
+		"viewport": "1440",
+		"path": "/orgs/qa11-huahuo/apply",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "outline(glass-panel) hover 边=--border-hover #D97757",
+				"pass": true,
+				"detail": "{\"before\":{\"border\":\"lab(86.4156 6.13147 78.3961)\",\"shadow\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0\",\"backdrop\":\"none\"},\"after\":{\"border\":\"rgb(217, 119, 87)\",\"shadow\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0\",\"backdrop\":\"none\"}}"
+			},
+			{
+				"name": "glass-panel 活载体零靛蓝(按钮系)",
+				"pass": true,
+				"detail": "rest+hover 无靛蓝"
+			},
+			{
+				"name": "开合态 popover 渲染且零靛蓝",
+				"pass": true,
+				"detail": "{\"tag\":\"DIV\",\"border\":\"rgba(15, 23, 42, 0.08)\",\"bg\":\"rgb(250, 250, 249)\",\"radius\":\"24px\"}"
+			},
+			{
+				"name": "开合态输入 focus 零靛蓝(caret/ring)",
+				"pass": true,
+				"detail": "{\"caret\":\"rgb(24, 24, 27)\",\"ring\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px\"}"
+			},
+			{
+				"name": "主按钮 hover 底=花火橙",
+				"pass": true,
+				"detail": "bg=rgb(217, 119, 87)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "reg=8 new=[]"
+			},
+			{
+				"name": "glass-panel 活载体=outline 按钮系(S-07 白名单)",
+				"pass": true,
+				"detail": "count=12(button.tsx:18 outline 变体重定义消费)"
+			}
+		],
+		"httpStatus": 200,
+		"glassHover": {
+			"before": {
+				"border": "lab(86.4156 6.13147 78.3961)",
+				"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+				"backdrop": "none"
+			},
+			"after": {
+				"border": "rgb(217, 119, 87)",
+				"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+				"backdrop": "none"
+			}
+		},
+		"popoverOpen": {
+			"tag": "DIV",
+			"border": "rgba(15, 23, 42, 0.08)",
+			"bg": "rgb(250, 250, 249)",
+			"radius": "24px"
+		},
+		"cmdFocus": {
+			"caret": "rgb(24, 24, 27)",
+			"ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+		},
+		"mainBtnHoverBg": "rgb(217, 119, 87)",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 8,
+			"red": [],
+			"indigo": []
+		},
+		"glassCount": 12
+	},
+	{
+		"id": "S07-glass-projects",
+		"viewport": "1440",
+		"path": "/projects",
+		"asserts": [
+			{
+				"name": "projects glass-panel 活节点 computed 零靛蓝",
+				"pass": true,
+				"detail": "[{\"tag\":\"DIV\",\"text\":\"精选招募中花火组件工坊🚀 产品\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\",\"shadow\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0\",\"backdrop\":\"none\"},{\"tag\":\"DIV\",\"text\":\"余烬数据看板🔧 产品开发设计系\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\",\"shadow\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0\",\"backdrop\":\"none\"}]"
+			},
+			{
+				"name": "computed 零红/零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 new=0 reg=0"
+			}
+		],
+		"httpStatus": 200,
+		"glassNodes": [
+			{
+				"tag": "DIV",
+				"text": "精选招募中花火组件工坊🚀 产品",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+				"backdrop": "none"
+			},
+			{
+				"tag": "DIV",
+				"text": "余烬数据看板🔧 产品开发设计系",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+				"backdrop": "none"
+			}
+		],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"red": [],
+			"indigo": []
+		}
+	}
+]

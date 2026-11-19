@@ -1,5 +1,11 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+} from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -53,9 +59,11 @@ export function ProfileQRDialog({
 
 	if (isMobile) {
 		return (
-			<div className="fixed inset-0 bg-card z-50 flex flex-col">
-				<div className="flex justify-between items-center p-4 border-b">
-					<h3 className="text-lg font-semibold">个人名片二维码</h3>
+			<div className="fixed inset-0 z-50 flex flex-col bg-hh-surface">
+				<div className="flex items-center justify-between border-b border-hh-line p-4">
+					<h3 className="text-base leading-[1.4] font-bold text-hh-ink">
+						个人名片二维码
+					</h3>
 					<Button
 						variant="ghost"
 						size="sm"
@@ -66,7 +74,7 @@ export function ProfileQRDialog({
 					</Button>
 				</div>
 				<div className="flex-1 flex flex-col justify-center items-center p-6 space-y-6">
-					<div className="bg-card p-6 rounded-lg shadow-sm border">
+					<div className="rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh">
 						<QRCode
 							value={profileUrl}
 							size={Math.min(
@@ -80,21 +88,24 @@ export function ProfileQRDialog({
 					</div>
 					<div className="text-center space-y-4">
 						<div>
-							<p className="text-sm text-muted-foreground mb-2">
+							<p className="mb-2 text-sm leading-[1.6] text-hh-muted">
 								扫码查看我的个人主页
 							</p>
-							<code className="text-sm bg-muted px-2 py-1 rounded">
+							<code className="rounded-[8px] bg-hh-fill px-2.5 py-1 font-brand text-sm text-hh-ink">
 								@{username}
 							</code>
 						</div>
 						<div className="space-y-2">
-							<Button onClick={copyLink} className="w-full">
+							<Button
+								onClick={copyLink}
+								className={cn(HH_BTN_PRIMARY, "w-full")}
+							>
 								复制链接
 							</Button>
 							<Button
 								variant="outline"
 								onClick={onClose}
-								className="w-full"
+								className={cn(HH_BTN_GHOST, "w-full")}
 							>
 								关闭
 							</Button>
@@ -107,18 +118,21 @@ export function ProfileQRDialog({
 
 	return (
 		<>
-			<div className="fixed inset-0 bg-black/20 z-40" onClick={onClose} />
-			<div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-card border rounded-lg shadow-lg p-6 z-50 min-w-[320px]">
+			<div
+				className="fixed inset-0 z-40 bg-[var(--hh-scrim)]"
+				onClick={onClose}
+			/>
+			<div className="fixed top-1/2 left-1/2 z-50 min-w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh-lg">
 				<div className="flex justify-center mb-4">
-					<div className="bg-card p-3 rounded border">
+					<div className="rounded-[14px] border border-hh-line bg-hh-bg p-3">
 						<QRCode value={profileUrl} size={240} level="M" />
 					</div>
 				</div>
 				<div className="text-center mb-4">
-					<p className="text-sm text-muted-foreground mb-2">
+					<p className="mb-2 text-sm leading-[1.6] text-hh-muted">
 						个人名片二维码
 					</p>
-					<code className="text-sm bg-muted px-2 py-1 rounded">
+					<code className="rounded-[8px] bg-hh-fill px-2.5 py-1 font-brand text-sm text-hh-ink">
 						@{username}
 					</code>
 				</div>
@@ -127,7 +141,7 @@ export function ProfileQRDialog({
 						variant="outline"
 						size="sm"
 						onClick={copyLink}
-						className="flex-1"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_SM, "flex-1")}
 					>
 						复制链接
 					</Button>
@@ -135,7 +149,7 @@ export function ProfileQRDialog({
 						variant="outline"
 						size="sm"
 						onClick={onClose}
-						className="flex-1"
+						className={cn(HH_BTN_GHOST, HH_BTN_SM, "flex-1")}
 					>
 						关闭
 					</Button>

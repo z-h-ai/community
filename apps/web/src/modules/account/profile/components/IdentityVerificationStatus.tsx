@@ -1,5 +1,15 @@
 "use client";
 
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_H3,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+} from "@/modules/account/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -26,9 +36,10 @@ export function IdentityVerificationStatus({
 				icon: CheckCircle,
 				status: "已验证",
 				description: "您的身份信息已通过验证",
-				statusColor: "text-green-600",
-				bgColor: "bg-green-50",
-				borderColor: "border-green-200",
+				statusColor: "text-hh-orange-d",
+				bgColor: "bg-hh-orange-soft",
+				borderColor: "border-hh-line",
+				tagClass: HH_TAG_HOT,
 				buttonText: "管理身份信息",
 				buttonIcon: Settings,
 			};
@@ -39,9 +50,10 @@ export function IdentityVerificationStatus({
 				icon: AlertCircle,
 				status: "待验证",
 				description: "身份信息已填写，等待验证",
-				statusColor: "text-amber-600",
-				bgColor: "bg-amber-50",
-				borderColor: "border-amber-200",
+				statusColor: "text-hh-warn-text",
+				bgColor: "bg-hh-warn-bg",
+				borderColor: "border-hh-line",
+				tagClass: HH_TAG_WARN,
 				buttonText: "管理身份信息",
 				buttonIcon: Settings,
 			};
@@ -51,9 +63,10 @@ export function IdentityVerificationStatus({
 			icon: Shield,
 			status: "未填写",
 			description: "参与实名活动时需要填写身份信息",
-			statusColor: "text-muted-foreground dark:text-muted-foreground",
-			bgColor: "bg-muted dark:bg-secondary",
-			borderColor: "border-border dark:border-border",
+			statusColor: "text-hh-muted",
+			bgColor: "bg-hh-fill",
+			borderColor: "border-hh-line",
+			tagClass: HH_TAG_MUTED,
 			buttonText: "填写身份信息",
 			buttonIcon: Plus,
 		};
@@ -64,11 +77,13 @@ export function IdentityVerificationStatus({
 	const ButtonIcon = config.buttonIcon;
 
 	return (
-		<Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card">
-			<CardHeader className="border-b border-border pb-3 dark:border-border">
-				<CardTitle className="flex items-center justify-between text-base">
+		<Card className={cn(HH_CARD, "gap-4")}>
+			<CardHeader className="border-b border-hh-line pb-3">
+				<CardTitle
+					className={cn(HH_H3, "flex items-center justify-between")}
+				>
 					<div className="flex items-center gap-2">
-						<Shield className="h-4 w-4" />
+						<Shield className="h-4 w-4 text-hh-muted" />
 						身份验证
 					</div>
 					<Button
@@ -76,7 +91,7 @@ export function IdentityVerificationStatus({
 						variant="outline"
 						size="sm"
 						onClick={onManageIdentity}
-						className="h-8 rounded-full border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+						className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 					>
 						<ButtonIcon className="mr-1 h-3 w-3" />
 						{config.buttonText}
@@ -85,34 +100,34 @@ export function IdentityVerificationStatus({
 			</CardHeader>
 			<CardContent className="pt-4">
 				<div
-					className={`rounded-md border p-4 ${config.bgColor} ${config.borderColor}`}
+					className={`rounded-[14px] border p-4 ${config.bgColor} ${config.borderColor}`}
 				>
 					<div className="flex items-start gap-3">
 						<StatusIcon
-							className={`h-5 w-5 mt-0.5 ${config.statusColor}`}
+							className={`mt-0.5 h-5 w-5 shrink-0 ${config.statusColor}`}
 						/>
 						<div className="flex-1 space-y-1">
 							<div className="flex items-center gap-2">
 								<span
-									className={`text-sm font-medium ${config.statusColor}`}
+									className={`text-sm font-semibold ${config.statusColor}`}
 								>
 									{config.status}
 								</span>
 								{isVerified && (
-									<div className="rounded-md border border-green-200 bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-800">
+									<div className={config.tagClass}>
 										已验证
 									</div>
 								)}
 							</div>
-							<p className="text-xs text-muted-foreground dark:text-muted-foreground">
+							<p className="text-xs leading-[1.6] text-hh-muted">
 								{config.description}
 							</p>
 						</div>
 					</div>
 				</div>
 
-				<div className="mt-3 border-t border-border pt-3 dark:border-border">
-					<div className="space-y-1 text-xs text-muted-foreground dark:text-muted-foreground">
+				<div className="mt-3 border-t border-hh-line pt-3">
+					<div className="space-y-1 text-xs leading-[1.6] text-hh-muted">
 						<p>• 身份信息严格保密，仅用于实名制活动验证</p>
 						<p>• 快递信息仅在奖品邮寄时使用</p>
 					</div>

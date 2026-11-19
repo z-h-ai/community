@@ -1,4 +1,12 @@
+import { cn } from "@community/lib-shared/utils";
 import { UsersIcon } from "lucide-react";
+import {
+	HH_CARD_SOFT,
+	HH_SEC_TITLE,
+	HH_TAG,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+} from "../../components/huahuo-projects";
 
 interface TeamRecruitmentProps {
 	isRecruiting: boolean;
@@ -8,6 +16,7 @@ interface TeamRecruitmentProps {
 	contactInfo?: string | null;
 }
 
+/** P102 招募队友区块：§2.2 区块头 + §10.2 `.card.soft`（fill 底）承载 */
 export function TeamRecruitment({
 	isRecruiting,
 	teamDescription,
@@ -22,37 +31,35 @@ export function TeamRecruitment({
 	return (
 		<div>
 			{/* Section Divider */}
-			<div className="flex items-center gap-3 mb-4">
-				<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-gray-400">
+			<div className="mb-4 flex items-center gap-3">
+				<h3 className={cn(HH_SEC_TITLE, "text-[17px]")}>
 					<span className="inline-flex items-center gap-1.5">
-						<UsersIcon className="h-3.5 w-3.5" />
+						<UsersIcon className="h-4 w-4" />
 						招募队友
 					</span>
 				</h3>
-				<div className="h-px bg-gray-100 flex-1" />
+				<span className={cn(HH_TAG, HH_TAG_HOT)}>招募中</span>
+				<div className="h-px flex-1 bg-hh-line" />
 			</div>
 
-			<div className="bg-white rounded-lg border border-gray-200 p-5 space-y-4">
+			<div className={cn(HH_CARD_SOFT, "space-y-4")}>
 				<div>
-					<div className="text-xs font-bold text-black mb-1.5">
+					<div className="mb-1.5 text-[13px] font-bold text-hh-ink">
 						我们在寻找
 					</div>
-					<p className="text-sm text-gray-600 whitespace-pre-line leading-relaxed">
+					<p className="text-sm leading-[1.7] whitespace-pre-line text-hh-muted">
 						{teamDescription}
 					</p>
 				</div>
 
 				{teamSkills.length > 0 && (
 					<div>
-						<div className="text-xs font-bold text-black mb-1.5">
+						<div className="mb-1.5 text-[13px] font-bold text-hh-ink">
 							技能要求
 						</div>
 						<div className="flex flex-wrap gap-1.5">
 							{teamSkills.map((skill, index) => (
-								<span
-									key={index}
-									className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold border border-gray-200"
-								>
+								<span key={index} className={HH_TAG_MUTED}>
 									{skill}
 								</span>
 							))}
@@ -62,10 +69,10 @@ export function TeamRecruitment({
 
 				{teamSize && (
 					<div>
-						<div className="text-xs font-bold text-black mb-1.5">
+						<div className="mb-1.5 text-[13px] font-bold text-hh-ink">
 							团队规模
 						</div>
-						<p className="text-sm text-gray-600">
+						<p className="text-sm text-hh-muted">
 							希望招募 {teamSize} 名成员
 						</p>
 					</div>
@@ -73,10 +80,10 @@ export function TeamRecruitment({
 
 				{contactInfo && (
 					<div>
-						<div className="text-xs font-bold text-black mb-1.5">
+						<div className="mb-1.5 text-[13px] font-bold text-hh-ink">
 							联系方式
 						</div>
-						<p className="text-sm text-gray-600 font-mono bg-gray-50 px-3 py-2 rounded-md border border-gray-200 break-all">
+						<p className="break-all rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2 text-sm text-hh-ink">
 							{contactInfo}
 						</p>
 					</div>

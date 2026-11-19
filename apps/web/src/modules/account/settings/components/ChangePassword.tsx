@@ -1,8 +1,6 @@
 "use client";
-import { authClient } from "@community/lib-client/auth/client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { SettingsItem } from "@shared/components/SettingsItem";
 import { useRouter } from "@/hooks/router";
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -13,10 +11,19 @@ import {
 	FormMessage,
 } from "@community/ui/ui/form";
 import { PasswordInput } from "@community/ui/ui/password-input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { SettingsItem } from "@shared/components/SettingsItem";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod/v4";
+import {
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_FIELD_ERROR,
+	HH_FIELD_LABEL,
+	HH_PASSWORD_FIELD,
+} from "./huahuo-settings";
 
 const formSchema = z.object({
 	currentPassword: z.string().min(1),
@@ -70,7 +77,7 @@ export function ChangePasswordForm() {
 							name="currentPassword"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>
+									<FormLabel className={HH_FIELD_LABEL}>
 										{t(
 											"settings.account.security.changePassword.currentPassword",
 										)}
@@ -79,10 +86,11 @@ export function ChangePasswordForm() {
 									<FormControl>
 										<PasswordInput
 											autoComplete="current-password"
+											className={HH_PASSWORD_FIELD}
 											{...field}
 										/>
 									</FormControl>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -92,7 +100,7 @@ export function ChangePasswordForm() {
 							name="newPassword"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>
+									<FormLabel className={HH_FIELD_LABEL}>
 										{t(
 											"settings.account.security.changePassword.newPassword",
 										)}
@@ -100,16 +108,18 @@ export function ChangePasswordForm() {
 									<FormControl>
 										<PasswordInput
 											autoComplete="new-password"
+											className={HH_PASSWORD_FIELD}
 											{...field}
 										/>
 									</FormControl>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
 						<div className="flex justify-end">
 							<Button
 								type="submit"
+								className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
 								disabled={
 									form.formState.isSubmitting ||
 									!(

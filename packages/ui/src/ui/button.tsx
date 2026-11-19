@@ -5,13 +5,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 const buttonVariants = cva(
-	"spring-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-transparent text-sm font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+	"spring-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-transparent text-sm font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-hh-orange/15 dark:aria-invalid:ring-hh-orange/40 aria-invalid:border-hh-orange",
 	{
 		variants: {
 			variant: {
+				/*
+				 * IMPL-S-08（QA-10 D-8 + R1-15 根因闭环）：default/pill 档渐变底图收敛为
+				 * 花火主 CTA 纯色橙（--primary → --brand-main #D97757，值表 §10.1
+				 * .btn-primary）。只动色值层，几何/变体结构零改动；消费方已交付页的
+				 * bg-none 叠加退化为无害冗余（background-image 已无来源）。
+				 */
 				default:
-					"bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-primary-foreground shadow-subtle hover:shadow-lift",
-				pill: "rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] px-5 text-primary-foreground shadow-subtle hover:shadow-lift",
+					"bg-primary text-primary-foreground shadow-subtle hover:shadow-lift",
+				pill: "rounded-full bg-primary px-5 text-primary-foreground shadow-subtle hover:shadow-lift",
 				destructive:
 					"bg-destructive text-destructive-foreground shadow-subtle hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
 				outline:

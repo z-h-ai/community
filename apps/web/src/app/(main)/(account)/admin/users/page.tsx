@@ -1,10 +1,10 @@
-import { getSession } from "@shared/auth/lib/server";
 import { UserManagementCenter } from "@account/admin/components/UserManagementCenter";
-import { redirect } from "next/navigation";
 import {
 	AdminPermission,
 	hasPermission,
 } from "@community/lib-shared/auth/permissions";
+import { getSession } from "@shared/auth/lib/server";
+import { redirect } from "next/navigation";
 
 export default async function UserManagementPage() {
 	const session = await getSession();

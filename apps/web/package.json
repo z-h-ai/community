@@ -31,6 +31,7 @@
 		"db:migrate": "dotenv -c -- prisma migrate dev --config=./prisma.config.ts",
 		"db:studio": "dotenv -c -- prisma studio --config=./prisma.config.ts",
 		"db:seed": "dotenv -c -- tsx ../../packages/lib-server/src/database/seed.ts",
+		"db:seed:demo": "dotenv -c -- tsx ../../packages/lib-server/src/database/seed-demo.ts",
 		"db:seed-volunteer-roles": "dotenv -c -- node ../../scripts/seed-volunteer-roles.js",
 		"content-moderation-test": "dotenv -c -- tsx ../../scripts/content-moderation-test.ts"
 	},

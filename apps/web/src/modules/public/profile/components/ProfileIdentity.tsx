@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
+import type { Badge } from "@community/ui/ui/badge";
 import {
 	Dialog,
 	DialogContent,
@@ -10,6 +10,16 @@ import {
 } from "@community/ui/ui/dialog";
 import { InteractiveBadge } from "@community/ui/ui/interactive-badge";
 import { TruncatedText } from "@community/ui/ui/truncated-text";
+import {
+	HH_AVATAR_LG,
+	HH_BTN_SM,
+	HH_BTN_GHOST,
+	HH_PAGE_TITLE,
+	HH_TAG,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	hhRarityTagClass,
+} from "@/modules/public/profile/components/huahuo-profile";
 import { cn } from "@community/lib-shared/utils";
 import { UserLevelBadges } from "@shared/level/components/LevelBadge";
 import {
@@ -108,26 +118,32 @@ export function ProfileIdentity({
 
 		if (!shouldExpand) {
 			return (
-				<Badge
-					variant={variant}
-					className={cn(className)}
+				<span
+					className={cn(
+						HH_TAG,
+						"h-7 max-w-full text-[13px]",
+						className,
+					)}
 					title={value}
 				>
-					{value}
-				</Badge>
+					<span className="truncate">{value}</span>
+				</span>
 			);
 		}
 
 		return (
 			<Dialog>
 				<DialogTrigger asChild>
-					<Badge
-						variant={variant}
-						className={cn("cursor-pointer", className)}
+					<span
+						className={cn(
+							HH_TAG,
+							"h-7 cursor-pointer text-[13px]",
+							className,
+						)}
 						title={value}
 					>
-						{value}
-					</Badge>
+						<span className="truncate">{value}</span>
+					</span>
 				</DialogTrigger>
 				<DialogContent>
 					<DialogHeader>
@@ -146,8 +162,9 @@ export function ProfileIdentity({
 								variant="outline"
 								size="sm"
 								onClick={() => copyToClipboard(value, label)}
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 							>
-								<Copy className="h-4 w-4 mr-2" />
+								<Copy className="mr-2 h-4 w-4" />
 								复制
 							</Button>
 						</div>
@@ -158,17 +175,25 @@ export function ProfileIdentity({
 	};
 
 	return (
-		<div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
+		<div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
 			{/* Avatar */}
-			<div className="flex-shrink-0">
+			<div className="shrink-0">
 				{user.image ? (
 					<img
 						src={getImageUrl(user.image) || undefined}
 						alt={user.name || "User"}
-						className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-border"
+						className={cn(
+							"rounded-full object-cover",
+							HH_AVATAR_LG,
+						)}
 					/>
 				) : (
-					<div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-foreground text-xl sm:text-2xl font-bold">
+					<div
+						className={cn(
+							"flex items-center justify-center rounded-full bg-hh-primary font-brand font-bold text-hh-white",
+							HH_AVATAR_LG,
+						)}
+					>
 						{(user.name || "User").charAt(0).toUpperCase()}
 					</div>
 				)}
@@ -181,14 +206,14 @@ export function ProfileIdentity({
 					<div className="hidden sm:flex justify-end mb-1">
 						<a
 							href="/me/edit"
-							className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
+							className="inline-flex h-8 items-center justify-center rounded-full border border-transparent bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh transition-[box-shadow,background] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:outline-none"
 						>
 							{translations.editProfile}
 						</a>
 					</div>
 				)}
 
-				<h1 className="text-2xl sm:text-3xl font-brand font-bold mb-2">
+				<h1 className={cn(HH_PAGE_TITLE, "mb-2")}>
 					<span
 						className="break-words"
 						style={{ overflowWrap: "anywhere" }}
@@ -208,7 +233,10 @@ export function ProfileIdentity({
 							label="当前在做"
 							value={user.currentWorkOn}
 							variant="default"
-							className="text-sm font-medium max-w-[180px] sm:max-w-[250px] md:max-w-[350px] lg:max-w-[450px] truncate"
+							className={cn(
+								HH_TAG_HOT,
+								"h-7 max-w-[180px] text-[13px] sm:max-w-[250px] md:max-w-[350px] lg:max-w-[450px]",
+							)}
 						/>
 					)}
 					{user.userRoleString && (
@@ -216,11 +244,14 @@ export function ProfileIdentity({
 							label="用户角色"
 							value={user.userRoleString}
 							variant="secondary"
-							className="text-sm max-w-[160px] sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px] truncate"
+							className={cn(
+								HH_TAG_MUTED,
+								"h-7 max-w-[160px] text-[13px] sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]",
+							)}
 						/>
 					)}
 					{user.gender && user.gender !== "NOT_SPECIFIED" && (
-						<div className="flex items-center text-sm text-muted-foreground">
+						<div className="flex items-center text-sm text-hh-muted">
 							<Users className="h-4 w-4 mr-1" />
 							{user.gender === "MALE"
 								? "男"
@@ -230,7 +261,7 @@ export function ProfileIdentity({
 						</div>
 					)}
 					{user.region && (
-						<div className="flex items-center text-sm text-muted-foreground">
+						<div className="flex items-center text-sm text-hh-muted">
 							<GlobeIcon className="h-4 w-4 mr-1" />
 							<span
 								className="max-w-[220px] truncate"
@@ -241,21 +272,21 @@ export function ProfileIdentity({
 						</div>
 					)}
 					{user.lifeStatus && (
-						<Badge variant="outline" className="text-sm">
+						<span className={cn(HH_TAG_MUTED, "h-7 text-[13px]")}>
 							{getLifeStatusLabel(user.lifeStatus)}
-						</Badge>
+						</span>
 					)}
 				</div>
 
 				{/* Inline meta: views + joinDate */}
-				<div className="flex items-center justify-center sm:justify-start gap-3 mb-3 text-[11px] text-gray-500 font-mono">
+				<div className="mb-3 flex items-center justify-center gap-3 font-brand text-xs text-hh-muted tabular-nums sm:justify-start">
 					<span className="flex items-center gap-1">
 						<EyeIcon className="h-3 w-3" />
 						{user.profileViews} 浏览
 					</span>
 					{user.joinedAt && (
 						<>
-							<span className="w-px h-3 bg-gray-200" />
+							<span className="h-3 w-px bg-hh-line" />
 							<span className="flex items-center gap-1">
 								<CalendarDays className="h-3 w-3" />
 								{new Date(user.joinedAt).toLocaleDateString(
@@ -274,7 +305,7 @@ export function ProfileIdentity({
 							text={user.bio}
 							maxLines={4}
 							maxLength={180}
-							className="text-muted-foreground text-center sm:text-left"
+							className="text-center text-sm leading-[1.7] text-hh-muted sm:text-left"
 						/>
 					</div>
 				)}
@@ -282,32 +313,38 @@ export function ProfileIdentity({
 				{/* Skills */}
 				{normalizedSkills.length > 0 && (
 					<div className="mb-4">
-						<div className="flex items-center gap-2 text-sm text-muted-foreground mb-2 justify-center sm:justify-start">
-							<Star className="h-4 w-4" />
+						<div className="mb-2 flex items-center justify-center gap-2 text-sm text-hh-muted sm:justify-start">
+							<Star className="h-4 w-4 text-hh-muted" />
 							<span>技能</span>
 						</div>
 						<div className="flex flex-wrap gap-1 justify-center sm:justify-start">
 							{normalizedSkills
 								.slice(0, 5)
 								.map((skill, index) => (
-									<Badge
+									<span
 										key={index}
-										variant="outline"
-										className="text-xs bg-accent border-border text-accent-foreground max-w-[140px] truncate"
+										className={cn(
+											HH_TAG_MUTED,
+											"max-w-[140px]",
+										)}
 										title={skill}
 									>
-										{skill}
-									</Badge>
+										<span className="truncate">
+											{skill}
+										</span>
+									</span>
 								))}
 							{normalizedSkills.length > 5 && (
 								<Dialog>
 									<DialogTrigger asChild>
-										<Badge
-											variant="secondary"
-											className="text-xs bg-accent text-accent-foreground cursor-pointer"
+										<span
+											className={cn(
+												HH_TAG_MUTED,
+												"cursor-pointer transition-colors duration-200 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d",
+											)}
 										>
 											+{normalizedSkills.length - 5}
-										</Badge>
+										</span>
 									</DialogTrigger>
 									<DialogContent>
 										<DialogHeader>
@@ -317,14 +354,18 @@ export function ProfileIdentity({
 											<div className="flex flex-wrap gap-2">
 												{normalizedSkills.map(
 													(skill, index) => (
-														<Badge
+														<span
 															key={`${skill}-${index}`}
-															variant="outline"
-															className="max-w-[220px] truncate"
+															className={cn(
+																HH_TAG_MUTED,
+																"max-w-[220px]",
+															)}
 															title={skill}
 														>
-															{skill}
-														</Badge>
+															<span className="truncate">
+																{skill}
+															</span>
+														</span>
 													),
 												)}
 											</div>
@@ -344,7 +385,7 @@ export function ProfileIdentity({
 								href={githubUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
+								className="flex items-center text-sm text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-orange-d"
 							>
 								<GithubIcon className="h-4 w-4 mr-1" />
 								GitHub
@@ -355,7 +396,7 @@ export function ProfileIdentity({
 								href={twitterUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
+								className="flex items-center text-sm text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-orange-d"
 							>
 								<TwitterIcon className="h-4 w-4 mr-1" />
 								Twitter
@@ -366,7 +407,7 @@ export function ProfileIdentity({
 								href={websiteUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
+								className="flex items-center text-sm text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-orange-d"
 							>
 								<ExternalLinkIcon className="h-4 w-4 mr-1" />
 								Website
@@ -383,32 +424,24 @@ export function ProfileIdentity({
 								.slice(0, 3)
 								.map((userBadge: any) => {
 									const badge = userBadge.badge;
-									const rarityColors: Record<string, string> =
-										{
-											COMMON: "from-gray-400 to-gray-600",
-											UNCOMMON:
-												"from-green-400 to-green-600",
-											RARE: "from-blue-400 to-blue-600",
-											EPIC: "from-purple-400 to-purple-600",
-											LEGENDARY:
-												"from-yellow-400 to-yellow-600",
-										};
-									const bgGradient =
-										rarityColors[badge.rarity] ||
-										rarityColors.COMMON;
+									const dotClass = cn(
+										"flex size-5 items-center justify-center rounded-full",
+										hhRarityTagClass(badge.rarity)
+											.split(" ")
+											.filter((c) => c.startsWith("bg-"))
+											.join(" "),
+									);
 
 									return (
 										<InteractiveBadge
 											key={userBadge.id}
-											className="flex items-center gap-1 p-1.5 border rounded-lg hover:shadow-sm transition-shadow bg-gradient-to-r from-background to-muted/30 cursor-pointer"
+											className="flex cursor-pointer items-center gap-1 rounded-[18px] border border-hh-line bg-hh-surface p-1.5 shadow-none transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh"
 											scrollToTarget="achievements-section"
 										>
-											<div
-												className={`w-5 h-5 rounded-full bg-gradient-to-br ${bgGradient} flex items-center justify-center`}
-											>
-												<Trophy className="w-3 h-3 text-foreground" />
+											<div className={dotClass}>
+												<Trophy className="h-3 w-3 text-hh-orange-d" />
 											</div>
-											<span className="text-xs font-medium text-muted-foreground">
+											<span className="text-xs font-medium text-hh-muted">
 												{badge.name}
 											</span>
 										</InteractiveBadge>
@@ -416,11 +449,11 @@ export function ProfileIdentity({
 								})}
 							{user.userBadges.length > 3 && (
 								<InteractiveBadge
-									className="flex items-center gap-1 p-1.5 border rounded-lg hover:shadow-sm transition-shadow bg-muted/30 cursor-pointer"
+									className="flex cursor-pointer items-center gap-1 rounded-[18px] border border-hh-line bg-hh-fill p-1.5 shadow-none transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh"
 									scrollToTarget="achievements-section"
 								>
-									<Trophy className="w-4 h-4 text-muted-foreground" />
-									<span className="text-xs text-muted-foreground">
+									<Trophy className="h-4 w-4 text-hh-muted" />
+									<span className="text-xs text-hh-muted">
 										+{user.userBadges.length - 3}
 									</span>
 								</InteractiveBadge>

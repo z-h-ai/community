@@ -45,3 +45,4 @@ Use `pnpm` (Node.js >= 20). From repo root:
 
 ## Agent-Specific Instructions
 - If using AI assistance, read `CLAUDE.md`. For proposals/spec changes, start with `openspec/AGENTS.md`.
+- 本次全站设计迁移读取 `DESIGN_MIGRATION.md`，按 `.agents/skills/migrate-community-ui/SKILL.md` 与 `docs/design-system/operations/team.md` 派工。施工路径为 `/Users/haizhao/project/haizhao/workCtree`（分支 `feature/huahuo-full-ui`），恢复从持久工单继续。

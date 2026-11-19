@@ -3,6 +3,7 @@ interface ProjectScreenshotsProps {
 	projectTitle: string;
 }
 
+/** P102 项目截图墙：24px 圆角裁切 + 1px line（值表 §10.2 `.gcard` 语言） */
 export function ProjectScreenshots({
 	screenshots,
 	projectTitle,
@@ -13,16 +14,16 @@ export function ProjectScreenshots({
 
 	return (
 		<div>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 				{screenshots.map((screenshot, index) => (
 					<div
 						key={index}
-						className="rounded-xl overflow-hidden shadow-sm border border-gray-200"
+						className="overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface shadow-hh"
 					>
 						<img
 							src={screenshot}
 							alt={`${projectTitle} 截图 ${index + 1}`}
-							className="w-full aspect-video object-cover hover:scale-105 transition-transform duration-300"
+							className="aspect-video w-full object-cover transition-transform duration-300 hover:scale-105"
 						/>
 					</div>
 				))}

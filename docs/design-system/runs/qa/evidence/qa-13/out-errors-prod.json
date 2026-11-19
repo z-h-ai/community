@@ -1,0 +1,102 @@
+{
+	"total": 19,
+	"pass": 17,
+	"fail": 2,
+	"results": [
+		{
+			"name": "[prod 1440] P111 首页触发（服务端错误）",
+			"pass": true,
+			"detail": "http=500"
+		},
+		{
+			"name": "[prod 1440] P111 首页 页尾出现（/ × GUEST）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[prod 1440] P111 重试 reset·故障解除恢复原内容（§2.1）",
+			"pass": false,
+			"detail": "clicked=true p111Gone=false wall=false url=http://localhost:9970/"
+		},
+		{
+			"name": "[prod 1440] P111 刷新 reload 恢复（对照路径）",
+			"pass": true,
+			"detail": "wall=true"
+		},
+		{
+			"name": "[prod 1440] 首页正常态 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[prod 1440] /events 列表读失败态（登记 inline 形态）",
+			"pass": true,
+			"detail": "inline=true retry=true"
+		},
+		{
+			"name": "[prod 1440] /events 重试·恢复正常列表",
+			"pass": true,
+			"detail": "clicked=true evTitle=true"
+		},
+		{
+			"name": "[prod 1440] P086 画廊读失败态（登记 inline 形态）",
+			"pass": true,
+			"detail": "inline=true"
+		},
+		{
+			"name": "[prod 1440] P086 重试·画廊恢复（≥6 条）",
+			"pass": true,
+			"detail": "clicked=true gallery=true"
+		},
+		{
+			"name": "[prod 390] P111 首页触发（服务端错误）",
+			"pass": true,
+			"detail": "http=500"
+		},
+		{
+			"name": "[prod 390] P111 首页 页尾出现（/ × GUEST）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[prod 390] P111 重试 reset·故障解除恢复原内容（§2.1）",
+			"pass": false,
+			"detail": "clicked=true p111Gone=false wall=false url=http://localhost:9970/"
+		},
+		{
+			"name": "[prod 390] P111 刷新 reload 恢复（对照路径）",
+			"pass": true,
+			"detail": "wall=true"
+		},
+		{
+			"name": "[prod 390] 首页正常态 paint-real 零靛蓝/零红",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[prod 390] /events 列表读失败态（登记 inline 形态）",
+			"pass": true,
+			"detail": "inline=true retry=true"
+		},
+		{
+			"name": "[prod 390] /events 重试·恢复正常列表",
+			"pass": true,
+			"detail": "clicked=true evTitle=true"
+		},
+		{
+			"name": "[prod 390] P086 画廊读失败态（登记 inline 形态）",
+			"pass": true,
+			"detail": "inline=true"
+		},
+		{
+			"name": "[prod 390] P086 重试·画廊恢复（≥6 条）",
+			"pass": true,
+			"detail": "clicked=true gallery=true"
+		},
+		{
+			"name": "fixture 字节级还原（sha256）",
+			"pass": true,
+			"detail": "c46ea73f732d"
+		}
+	]
+}

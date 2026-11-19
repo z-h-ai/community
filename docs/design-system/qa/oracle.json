@@ -1,0 +1,21 @@
+{
+	"revision": "browse-v1",
+	"clock": "2026-11-17T12:00:00+08:00",
+	"event": "ev-lab",
+	"eventTitle": "城市开源共创日",
+	"project": "proj-map",
+	"submission": "sub-map",
+	"submissionTitle": "无障碍地图",
+	"members": ["林川", "何雨"],
+	"wall": ["sub-map", "sub-swap", "sub-voices", "sub-river", "sub-caption"],
+	"gallery": [
+		"sub-map",
+		"sub-swap",
+		"sub-voices",
+		"sub-river",
+		"sub-caption",
+		"sub-shifts"
+	],
+	"standalone": "proj-library",
+	"otherEvent": "ev-next"
+}

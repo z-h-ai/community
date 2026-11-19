@@ -1,0 +1,448 @@
+[
+	{
+		"id": "P103-list",
+		"viewport": "1440",
+		"path": "/projects",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P103 页内无「投稿」词",
+				"pass": true,
+				"detail": "投稿词出现=false"
+			},
+			{
+				"name": "totalProjects 计数渲染(全部作品 N)",
+				"pass": true,
+				"detail": "[\"全部作品\",\"全部作品 (2)\"]"
+			},
+			{
+				"name": "项目卡渲染(社区展示 2 件 isComplete)",
+				"pass": true,
+				"detail": "titles=[\"花火组件工坊\",\"余烬数据看板\"]"
+			},
+			{
+				"name": "totalProjects=2 与社区展示口径一致",
+				"pass": true,
+				"detail": "社区列表仅 isComplete 作品"
+			},
+			{
+				"name": "主 CTA 橙(或移动端橙 FAB)",
+				"pass": true,
+				"detail": "orange CTA=添加作品"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P103-list",
+		"viewport": "390",
+		"path": "/projects",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P103 页内无「投稿」词",
+				"pass": true,
+				"detail": "投稿词出现=false"
+			},
+			{
+				"name": "totalProjects 计数渲染(全部作品 N)",
+				"pass": true,
+				"detail": "[\"全部作品\",\"全部作品 (2)\"]"
+			},
+			{
+				"name": "项目卡渲染(社区展示 2 件 isComplete)",
+				"pass": true,
+				"detail": "titles=[\"花火组件工坊\",\"余烬数据看板\"]"
+			},
+			{
+				"name": "totalProjects=2 与社区展示口径一致",
+				"pass": true,
+				"detail": "社区列表仅 isComplete 作品"
+			},
+			{
+				"name": "主 CTA 橙(或移动端橙 FAB)",
+				"pass": true,
+				"detail": "orange CTA=精选"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P102-detail",
+		"viewport": "1440",
+		"path": "/projects/qa11-spark",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=2 new=[]"
+			},
+			{
+				"name": "P102 更多作品 100% /projects/:shortId",
+				"pass": true,
+				"detail": "links=[\"/projects/qa11-ember\"]"
+			},
+			{
+				"name": "P102 页内无「投稿」词",
+				"pass": true,
+				"detail": "投稿词出现=false"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects/qa11-spark",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 2,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P102-detail",
+		"viewport": "390",
+		"path": "/projects/qa11-spark",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=2 new=[]"
+			},
+			{
+				"name": "P102 更多作品 100% /projects/:shortId",
+				"pass": true,
+				"detail": "links=[\"/projects/qa11-ember\"]"
+			},
+			{
+				"name": "P102 页内无「投稿」词",
+				"pass": true,
+				"detail": "投稿词出现=false"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects/qa11-spark",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 2,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P102-click",
+		"viewport": "1440",
+		"path": "/projects/qa11-spark",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=2 new=[]"
+			},
+			{
+				"name": "更多作品点击→详情跳转",
+				"pass": true,
+				"detail": "finalUrl=http://localhost:9800/projects/qa11-ember"
+			},
+			{
+				"name": "浏览器返回回到 P102",
+				"pass": true,
+				"detail": "back url=http://localhost:9800/projects/qa11-spark"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects/qa11-spark",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 2,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P062-anon",
+		"viewport": "1440",
+		"path": "/projects/create",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=8 new=[]"
+			},
+			{
+				"name": "P062 匿名直达(基线既有)",
+				"pass": true,
+				"detail": "finalUrl=http://localhost:9800/projects/create"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects/create",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 8,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P062-validate",
+		"viewport": "1440",
+		"path": "/projects/create",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=8 new=[]"
+			},
+			{
+				"name": "P062 空表单校验触发",
+				"pass": true,
+				"detail": "invalid=3 errTexts=[{\"t\":\"至少需要上传一张作品截图\",\"c\":\"rgb(185, 94, 64)\"}]"
+			},
+			{
+				"name": "P062 校验错误态橙(D-7)",
+				"pass": true,
+				"detail": "fields=[{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\",\"tag\":\"INPUT\"},{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\",\"tag\":\"INPUT\"},{\"border\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\",\"tag\":\"TEXTAREA\"}] texts=[{\"t\":\"至少需要上传一张作品截图\",\"c\":\"rgb(185, 94, 64)\"}]"
+			},
+			{
+				"name": "P062 校验拦截 0 写请求",
+				"pass": true,
+				"detail": "写请求 前=0 后=0"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects/create",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 8,
+			"red": [],
+			"indigo": []
+		},
+		"shotName": "p062-errors"
+	},
+	{
+		"id": "P061-owner",
+		"viewport": "1440",
+		"path": "/projects/qa11-spark/edit",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=8 new=[]"
+			},
+			{
+				"name": "P061 owner 回填真实渲染",
+				"pass": true,
+				"detail": "title=花火组件工坊"
+			},
+			{
+				"name": "P061 owner 200 渲染",
+				"pass": true,
+				"detail": "status=200 url=http://localhost:9800/projects/qa11-spark/edit"
+			},
+			{
+				"name": "P061 TeamRecruitmentSection 无白屏",
+				"pass": true,
+				"detail": "招募文本=true"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects/qa11-spark/edit",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 8,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P061-owner",
+		"viewport": "390",
+		"path": "/projects/qa11-spark/edit",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=8 new=[]"
+			},
+			{
+				"name": "P061 owner 回填真实渲染",
+				"pass": true,
+				"detail": "title=花火组件工坊"
+			},
+			{
+				"name": "P061 owner 200 渲染",
+				"pass": true,
+				"detail": "status=200 url=http://localhost:9800/projects/qa11-spark/edit"
+			},
+			{
+				"name": "P061 TeamRecruitmentSection 无白屏",
+				"pass": true,
+				"detail": "招募文本=true"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects/qa11-spark/edit",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 8,
+			"red": [],
+			"indigo": []
+		}
+	},
+	{
+		"id": "P061-nonowner",
+		"viewport": "1440",
+		"path": "/projects/qa11-spark/edit",
+		"asserts": [
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body bg=rgb(250, 250, 249)"
+			},
+			{
+				"name": "computed 零红",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "computed 零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "registered=0 new=[]"
+			},
+			{
+				"name": "P061 非 owner redirect → /projects",
+				"pass": true,
+				"detail": "finalUrl=http://localhost:9800/projects"
+			}
+		],
+		"httpStatus": 200,
+		"finalUrl": "http://localhost:9800/projects",
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"registeredIndigo": 0,
+			"red": [],
+			"indigo": []
+		}
+	}
+]

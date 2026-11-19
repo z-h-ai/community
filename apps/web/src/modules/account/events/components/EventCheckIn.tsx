@@ -1,5 +1,21 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_CARD_HEAD,
+	HH_DANGER_TEXT,
+	HH_H3,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -217,13 +233,13 @@ export function EventCheckIn({
 			<div className="space-y-6">
 				<div className="animate-pulse space-y-4">
 					{[...Array(3)].map((_, i) => (
-						<Card key={i}>
-							<CardContent className="p-4">
+						<Card key={i} className={HH_CARD}>
+							<CardContent className="p-0">
 								<div className="flex items-center space-x-3">
-									<div className="w-10 h-10 bg-muted rounded-full" />
+									<div className="w-10 h-10 bg-hh-fill rounded-full" />
 									<div className="space-y-2 flex-1">
-										<div className="h-4 bg-muted rounded w-1/3" />
-										<div className="h-3 bg-muted rounded w-1/4" />
+										<div className="h-4 bg-hh-fill rounded w-1/3" />
+										<div className="h-3 bg-hh-fill rounded w-1/4" />
 									</div>
 								</div>
 							</CardContent>
@@ -239,15 +255,15 @@ export function EventCheckIn({
 			<div className="space-y-6">
 				{/* Check-in Stats */}
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-					<Card>
-						<CardContent className="p-6">
+					<Card className={HH_CARD}>
+						<CardContent className="p-0">
 							<div className="flex items-center space-x-2">
-								<CheckCircleIcon className="h-8 w-8 text-green-600" />
+								<CheckCircleIcon className="h-8 w-8 text-hh-orange-d" />
 								<div>
-									<p className="text-2xl font-bold">
+									<p className="text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink tabular-nums">
 										{checkIns.length}
 									</p>
-									<p className="text-sm text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										{t("totalCheckInsLabel")}
 									</p>
 								</div>
@@ -255,12 +271,12 @@ export function EventCheckIn({
 						</CardContent>
 					</Card>
 
-					<Card>
-						<CardContent className="p-6">
+					<Card className={HH_CARD}>
+						<CardContent className="p-0">
 							<div className="flex items-center space-x-2">
-								<UserIcon className="h-8 w-8 text-blue-600" />
+								<UserIcon className="h-8 w-8 text-hh-orange-d" />
 								<div>
-									<p className="text-2xl font-bold">
+									<p className="text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink tabular-nums">
 										{
 											checkIns.filter(
 												(c) =>
@@ -272,7 +288,7 @@ export function EventCheckIn({
 											).length
 										}
 									</p>
-									<p className="text-sm text-muted-foreground">
+									<p className="text-[13px] leading-[1.6] text-hh-muted">
 										{t("lastHour")}
 									</p>
 								</div>
@@ -280,12 +296,12 @@ export function EventCheckIn({
 						</CardContent>
 					</Card>
 
-					<Card>
-						<CardContent className="p-6">
+					<Card className={HH_CARD}>
+						<CardContent className="p-0">
 							<div className="flex items-center space-x-2">
-								<QrCodeIcon className="h-8 w-8 text-purple-600" />
+								<QrCodeIcon className="h-8 w-8 text-hh-orange-d" />
 								<div>
-									<p className="text-sm font-medium">
+									<p className="text-[15px] font-semibold text-hh-ink">
 										{t("checkInStatus")}
 									</p>
 									<Badge
@@ -294,14 +310,19 @@ export function EventCheckIn({
 												? "default"
 												: "secondary"
 										}
-										className="mt-1"
+										className={cn(
+											"mt-1",
+											isEventActive
+												? HH_TAG_HOT
+												: HH_TAG_MUTED,
+										)}
 									>
 										{t("active")}
 									</Badge>
-									<p className="text-xs text-muted-foreground mt-1">
+									<p className="text-xs leading-[1.6] text-hh-muted mt-1">
 										{t("adminCanCheckInAnytime")}
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs leading-[1.6] text-hh-muted">
 										{t("userCanCheckInTwoHoursBefore")}
 									</p>
 								</div>
@@ -311,18 +332,20 @@ export function EventCheckIn({
 				</div>
 
 				{/* Check-in Management */}
-				<Card>
-					<CardHeader>
-						<CardTitle>{t("checkInManagement")}</CardTitle>
-						<CardDescription>
+				<Card className={HH_CARD}>
+					<CardHeader className={HH_CARD_HEAD}>
+						<CardTitle className={HH_H3}>
+							{t("checkInManagement")}
+						</CardTitle>
+						<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							{t("checkInManagementDesc")}
 						</CardDescription>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="px-4 py-6 md:px-6">
 						<div className="space-y-4">
 							<div className="flex gap-2">
 								<div className="relative flex-1">
-									<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+									<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-hh-muted" />
 									<Input
 										placeholder={t("searchParticipants")}
 										value={searchTerm}
@@ -333,27 +356,29 @@ export function EventCheckIn({
 									/>
 								</div>
 								<Button
-									variant="outline"
 									onClick={() =>
 										fetchRegisteredParticipants()
 									}
-									className="flex items-center space-x-2"
+									className={cn(
+										HH_BTN_GHOST,
+										"flex items-center space-x-2",
+									)}
 								>
 									<span>{t("refreshParticipants")}</span>
 								</Button>
 							</div>
 
 							{/* Checked-in Participants */}
-							<div className="border-t pt-4">
-								<h3 className="font-medium mb-3">
+							<div className="border-t border-hh-line pt-4">
+								<h3 className={cn(HH_H3, "mb-3")}>
 									{t("checkedInList", {
 										count: filteredCheckIns.length,
 									})}
 								</h3>
 								{filteredCheckIns.length === 0 ? (
-									<div className="text-center py-4">
-										<UserIcon className="mx-auto h-8 w-8 text-muted-foreground" />
-										<p className="text-sm text-muted-foreground mt-2">
+									<div className={cn(HH_CARD_DASHED, "py-6")}>
+										<UserIcon className="mx-auto h-8 w-8 text-hh-muted" />
+										<p className="mt-2 text-[13px] leading-[1.6] text-hh-muted">
 											{t("noCheckInsYet")}
 										</p>
 									</div>
@@ -362,7 +387,7 @@ export function EventCheckIn({
 										{filteredCheckIns.map((checkIn) => (
 											<div
 												key={checkIn.id}
-												className="flex items-center justify-between p-3 border rounded-lg"
+												className="flex items-center justify-between rounded-[14px] border border-hh-line bg-hh-surface p-3"
 											>
 												<div className="flex items-center space-x-3">
 													<Avatar className="h-10 w-10">
@@ -379,10 +404,10 @@ export function EventCheckIn({
 														</AvatarFallback>
 													</Avatar>
 													<div>
-														<p className="font-medium">
+														<p className="text-[15px] font-semibold text-hh-ink">
 															{checkIn.user.name}
 														</p>
-														<p className="text-sm text-muted-foreground">
+														<p className="text-[13px] leading-[1.6] text-hh-muted">
 															{t("checkedInAt", {
 																time: new Date(
 																	checkIn.checkedInAt,
@@ -392,10 +417,8 @@ export function EventCheckIn({
 													</div>
 												</div>
 												<div className="flex items-center space-x-2">
-													<CheckCircleIcon className="h-5 w-5 text-green-500" />
+													<CheckCircleIcon className="h-5 w-5 text-hh-orange-d" />
 													<Button
-														variant="outline"
-														size="sm"
 														onClick={() =>
 															handleCancelCheckIn(
 																checkIn.user.id,
@@ -405,7 +428,11 @@ export function EventCheckIn({
 															cancelingCheckIn ===
 															checkIn.user.id
 														}
-														className="text-red-600 hover:text-red-700"
+														className={cn(
+															HH_BTN_GHOST,
+															HH_DANGER_TEXT,
+															HH_BTN_SM,
+														)}
 													>
 														<XMarkIcon className="h-4 w-4" />
 													</Button>
@@ -417,8 +444,8 @@ export function EventCheckIn({
 
 								{/* Pending Check-ins */}
 								{registeredParticipants.length > 0 && (
-									<div className="border-t pt-4">
-										<h3 className="font-medium mb-3">
+									<div className="border-t border-hh-line pt-4">
+										<h3 className={cn(HH_H3, "mb-3")}>
 											{t("pendingCheckIn", {
 												count: registeredParticipants.filter(
 													(p) =>
@@ -455,7 +482,7 @@ export function EventCheckIn({
 												.map((participant) => (
 													<div
 														key={participant.id}
-														className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted"
+														className="flex items-center justify-between rounded-[14px] border border-hh-line bg-hh-surface p-3 hover:bg-hh-fill"
 													>
 														<div className="flex items-center space-x-3">
 															<Avatar className="h-10 w-10">
@@ -473,14 +500,14 @@ export function EventCheckIn({
 																</AvatarFallback>
 															</Avatar>
 															<div>
-																<p className="font-medium">
+																<p className="text-[15px] font-semibold text-hh-ink">
 																	{
 																		participant
 																			.user
 																			.name
 																	}
 																</p>
-																<p className="text-sm text-muted-foreground">
+																<p className="text-[13px] leading-[1.6] text-hh-muted">
 																	{
 																		participant
 																			.user
@@ -490,7 +517,6 @@ export function EventCheckIn({
 															</div>
 														</div>
 														<Button
-															size="sm"
 															onClick={() =>
 																handleManualCheckIn(
 																	participant
@@ -501,6 +527,10 @@ export function EventCheckIn({
 															disabled={
 																checkingIn
 															}
+															className={cn(
+																HH_BTN_PRIMARY,
+																HH_BTN_SM,
+															)}
 														>
 															{checkingIn
 																? t("checking")

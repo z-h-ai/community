@@ -1,7 +1,16 @@
 "use client";
 
+/**
+ * P028 职能角色任期弹窗花火迁移（IMPL-R1-15）。
+ * 视觉层：HH 对话框/表单语言 + 任期面板 14px 内嵌 + 标签四族（在任热橙 /
+ * 即将生效 fill / 历史与停用弱——D-7 零红）+ 错误文案橙深字。
+ * 写动作红线：新增任期、保存任期（直发 POST/PATCH）零点击；弹窗开→关闭（X/Escape）可取证。
+ * 逻辑/数据流零变化。
+ */
+
+import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
 import { useToast } from "@/hooks/use-toast";
-import { Badge } from "@community/ui/ui/badge";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Command,
@@ -27,8 +36,6 @@ import {
 	PopoverTrigger,
 } from "@community/ui/ui/popover";
 import { Switch } from "@community/ui/ui/switch";
-import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
-import { cn } from "@community/lib-shared/utils";
 import { format } from "date-fns";
 import {
 	CalendarIcon,
@@ -44,6 +51,27 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_CARD_LABEL,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
+	HH_ERROR_TEXT,
+	HH_FIELD,
+	HH_INPUT,
+	HH_META,
+	HH_MUTED_TEXT,
+	HH_NOTICE,
+	HH_PANEL,
+	HH_SWITCH,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+} from "./huahuo-admin-people";
 
 interface OrganizationSummary {
 	id: string;
@@ -546,16 +574,22 @@ export function UserFunctionalRoleDialog({
 		>
 			<DialogTrigger asChild>
 				{trigger || (
-					<Button variant="outline" size="sm" className="text-xs">
+					<Button
+						variant="outline"
+						size="sm"
+						className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+					>
 						<ShieldCheck className="mr-2 h-4 w-4" />
 						职能角色
 					</Button>
 				)}
 			</DialogTrigger>
-			<DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+			<DialogContent className={`${HH_DIALOG_CONTENT} sm:max-w-3xl`}>
 				<DialogHeader>
-					<DialogTitle>管理职能角色</DialogTitle>
-					<DialogDescription>
+					<DialogTitle className={HH_DIALOG_TITLE}>
+						管理职能角色
+					</DialogTitle>
+					<DialogDescription className={HH_DIALOG_DESC}>
 						为 {user.name || user.email || user.username}{" "}
 						管理组织职能角色和任期
 					</DialogDescription>
@@ -564,9 +598,7 @@ export function UserFunctionalRoleDialog({
 				<div className="space-y-6">
 					<section className="space-y-3">
 						<div className="flex items-center justify-between">
-							<h3 className="text-sm font-semibold text-muted-foreground">
-								当前任期
-							</h3>
+							<h3 className={HH_CARD_LABEL}>当前任期</h3>
 							<Button
 								variant="ghost"
 								size="icon"
@@ -574,7 +606,7 @@ export function UserFunctionalRoleDialog({
 									void fetchAssignments();
 								}}
 								disabled={assignmentsLoading}
-								className="h-8 w-8"
+								className={cn(HH_BTN_GHOST, "h-8 w-8 p-0")}
 							>
 								{assignmentsLoading ? (
 									<Loader2 className="h-4 w-4 animate-spin" />
@@ -585,15 +617,13 @@ export function UserFunctionalRoleDialog({
 							</Button>
 						</div>
 						{assignmentsError ? (
-							<div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-								{assignmentsError}
-							</div>
+							<div className={HH_NOTICE}>{assignmentsError}</div>
 						) : assignmentsLoading ? (
 							<div className="flex items-center justify-center py-6">
-								<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+								<Loader2 className="h-5 w-5 animate-spin text-hh-muted" />
 							</div>
 						) : assignments.length === 0 ? (
-							<p className="text-sm text-muted-foreground">
+							<p className={HH_MUTED_TEXT}>
 								暂无职能角色任期记录
 							</p>
 						) : (
@@ -667,13 +697,11 @@ export function UserFunctionalRoleDialog({
 						)}
 					</section>
 
-					<section className="space-y-4 rounded-lg border p-4">
-						<h3 className="text-sm font-semibold text-muted-foreground">
-							新增职能角色任期
-						</h3>
-						<div className="grid gap-4 md:grid-cols-2">
+					<section className={HH_PANEL}>
+						<h3 className={HH_CARD_LABEL}>新增职能角色任期</h3>
+						<div className="mt-3 grid gap-4 md:grid-cols-2">
 							<div className="space-y-2">
-								<Label>选择组织</Label>
+								<Label className={HH_FIELD}>选择组织</Label>
 								<Popover
 									open={organizationPopoverOpen}
 									onOpenChange={(nextOpen) => {
@@ -690,7 +718,10 @@ export function UserFunctionalRoleDialog({
 											aria-expanded={
 												organizationPopoverOpen
 											}
-											className="w-full justify-between"
+											className={cn(
+												HH_BTN_GHOST,
+												"h-11 w-full justify-between px-3.5 font-normal",
+											)}
 										>
 											<span className="flex-1 truncate text-left">
 												{organizationsError
@@ -718,7 +749,7 @@ export function UserFunctionalRoleDialog({
 											/>
 											<CommandList>
 												{organizationLoading ? (
-													<div className="py-6 text-center text-sm text-muted-foreground">
+													<div className="py-6 text-center text-sm text-hh-muted">
 														<Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
 														加载中...
 													</div>
@@ -774,7 +805,7 @@ export function UserFunctionalRoleDialog({
 																				}
 																			</span>
 																			{organization.slug && (
-																				<span className="text-xs text-muted-foreground">
+																				<span className="text-xs text-hh-muted">
 																					/
 																					{
 																						organization.slug
@@ -793,14 +824,14 @@ export function UserFunctionalRoleDialog({
 									</PopoverContent>
 								</Popover>
 								{organizationsError && (
-									<p className="text-xs text-destructive">
+									<p className={HH_ERROR_TEXT}>
 										{organizationsError}
 									</p>
 								)}
 							</div>
 
 							<div className="space-y-2">
-								<Label>选择职能角色</Label>
+								<Label className={HH_FIELD}>选择职能角色</Label>
 								<Popover
 									open={rolePopoverOpen}
 									onOpenChange={(nextOpen) => {
@@ -815,7 +846,10 @@ export function UserFunctionalRoleDialog({
 											variant="outline"
 											role="combobox"
 											aria-expanded={rolePopoverOpen}
-											className="w-full justify-between"
+											className={cn(
+												HH_BTN_GHOST,
+												"h-11 w-full justify-between px-3.5 font-normal",
+											)}
 											disabled={!selectedOrganizationId}
 										>
 											<span className="flex-1 truncate text-left">
@@ -842,7 +876,7 @@ export function UserFunctionalRoleDialog({
 											<CommandInput placeholder="搜索职能角色..." />
 											<CommandList>
 												{roleLoading ? (
-													<div className="py-6 text-center text-sm text-muted-foreground">
+													<div className="py-6 text-center text-sm text-hh-muted">
 														<Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
 														加载中...
 													</div>
@@ -889,15 +923,16 @@ export function UserFunctionalRoleDialog({
 																					{resolveRoleDisplayName(
 																						role,
 																					)}
-																					<Badge
-																						variant="outline"
-																						className="rounded-full px-2 text-xs font-normal"
+																					<span
+																						className={
+																							HH_TAG_MUTED
+																						}
 																					>
 																						系统
-																					</Badge>
+																					</span>
 																				</span>
 																				{role.description && (
-																					<span className="text-xs text-muted-foreground">
+																					<span className="text-xs text-hh-muted">
 																						{
 																							role.description
 																						}
@@ -947,15 +982,16 @@ export function UserFunctionalRoleDialog({
 																					{resolveRoleDisplayName(
 																						role,
 																					)}
-																					<Badge
-																						variant="secondary"
-																						className="rounded-full px-2 text-xs font-normal"
+																					<span
+																						className={
+																							HH_TAG_SOFT
+																						}
 																					>
 																						自定义
-																					</Badge>
+																					</span>
 																				</span>
 																				{role.description && (
-																					<span className="text-xs text-muted-foreground">
+																					<span className="text-xs text-hh-muted">
 																						{
 																							role.description
 																						}
@@ -974,46 +1010,49 @@ export function UserFunctionalRoleDialog({
 									</PopoverContent>
 								</Popover>
 								{roleError && (
-									<p className="text-xs text-destructive">
-										{roleError}
-									</p>
+									<p className={HH_ERROR_TEXT}>{roleError}</p>
 								)}
 							</div>
 
 							<div className="space-y-2">
-								<Label htmlFor="startDate">开始时间</Label>
+								<Label className={HH_FIELD} htmlFor="startDate">
+									开始时间
+								</Label>
 								<div className="flex items-center gap-2">
 									<Input
 										type="date"
 										id="startDate"
+										className={HH_INPUT}
 										value={startDate}
 										onChange={(event) =>
 											setStartDate(event.target.value)
 										}
 									/>
-									<CalendarIcon className="h-4 w-4 text-muted-foreground" />
+									<CalendarIcon className="h-4 w-4 text-hh-muted" />
 								</div>
 							</div>
 
 							<div className="space-y-2">
-								<Label htmlFor="endDate">
+								<Label className={HH_FIELD} htmlFor="endDate">
 									结束时间（可选）
 								</Label>
 								<div className="flex items-center gap-2">
 									<Input
 										type="date"
 										id="endDate"
+										className={HH_INPUT}
 										value={endDate}
 										onChange={(event) =>
 											setEndDate(event.target.value)
 										}
 									/>
-									<CalendarIcon className="h-4 w-4 text-muted-foreground" />
+									<CalendarIcon className="h-4 w-4 text-hh-muted" />
 								</div>
 							</div>
 						</div>
-						<div className="flex justify-end">
+						<div className="mt-3 flex justify-end">
 							<Button
+								className={HH_DIALOG_ACTION}
 								onClick={() => void handleCreateAssignment()}
 								disabled={createLoading}
 							>
@@ -1103,8 +1142,8 @@ function AssignmentSection({
 
 	return (
 		<div className="space-y-2">
-			<div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-				<span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted">
+			<div className="flex items-center gap-2 text-sm font-medium text-hh-muted">
+				<span className="flex h-6 w-6 items-center justify-center rounded-full bg-hh-fill">
 					{icon}
 				</span>
 				<span>{title}</span>
@@ -1115,37 +1154,37 @@ function AssignmentSection({
 					return (
 						<div
 							key={assignment.id}
-							className="rounded-lg border p-3 text-sm"
+							className={cn(HH_PANEL, "p-3 text-sm")}
 						>
 							<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 								<div className="space-y-1">
 									<div className="flex flex-wrap items-center gap-2">
-										<span className="font-medium">
+										<span className="font-medium text-hh-ink">
 											{resolveRoleName(
 												assignment.functionalRole,
 											)}
 										</span>
-										<Badge variant="outline">
+										<span className={HH_TAG_MUTED}>
 											{
 												ROLE_TYPE_LABEL[
 													assignment.roleType
 												]
 											}
-										</Badge>
+										</span>
 										{assignment.organization && (
-											<Badge variant="secondary">
+											<span className={HH_TAG_SOFT}>
 												{assignment.organization.name}
-											</Badge>
+											</span>
 										)}
-										<Badge
-											variant={statusBadgeVariant(
+										<span
+											className={statusTagClass(
 												assignment.status,
 											)}
 										>
 											{STATUS_LABEL[assignment.status]}
-										</Badge>
+										</span>
 									</div>
-									<p className="text-xs text-muted-foreground">
+									<p className={HH_META}>
 										任期：
 										{formatDateDisplay(
 											assignment.startDate,
@@ -1159,7 +1198,7 @@ function AssignmentSection({
 									{isEditing ? (
 										<div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-end">
 											<div className="flex items-center gap-2">
-												<Label className="text-xs">
+												<Label className="text-xs text-hh-muted">
 													开始
 												</Label>
 												<Input
@@ -1170,11 +1209,14 @@ function AssignmentSection({
 															event.target.value,
 														)
 													}
-													className="h-8 w-32"
+													className={cn(
+														HH_INPUT,
+														"h-8 w-32",
+													)}
 												/>
 											</div>
 											<div className="flex items-center gap-2">
-												<Label className="text-xs">
+												<Label className="text-xs text-hh-muted">
 													结束
 												</Label>
 												<Input
@@ -1185,22 +1227,27 @@ function AssignmentSection({
 															event.target.value,
 														)
 													}
-													className="h-8 w-32"
+													className={cn(
+														HH_INPUT,
+														"h-8 w-32",
+													)}
 												/>
 											</div>
 											<div className="flex items-center gap-2">
 												<Switch
+													className={HH_SWITCH}
 													checked={editIsActive}
 													onCheckedChange={
 														onEditIsActiveChange
 													}
 												/>
-												<Label className="text-xs">
+												<Label className="text-xs text-hh-ink">
 													启用
 												</Label>
 											</div>
 											<div className="flex items-center gap-2">
 												<Button
+													className={`${HH_DIALOG_CANCEL} ${HH_BTN_SM}`}
 													variant="secondary"
 													size="sm"
 													onClick={onCancelEdit}
@@ -1209,6 +1256,7 @@ function AssignmentSection({
 													取消
 												</Button>
 												<Button
+													className={`${HH_DIALOG_ACTION} ${HH_BTN_SM}`}
 													size="sm"
 													onClick={() =>
 														void onSaveEdit()
@@ -1226,6 +1274,7 @@ function AssignmentSection({
 										</div>
 									) : (
 										<Button
+											className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
 											variant="ghost"
 											size="sm"
 											onClick={() => onEdit(assignment)}
@@ -1237,7 +1286,7 @@ function AssignmentSection({
 								</div>
 							</div>
 							{assignment.functionalRole.description && (
-								<p className="text-xs text-muted-foreground">
+								<p className={HH_META}>
 									说明：
 									{assignment.functionalRole.description}
 								</p>
@@ -1250,17 +1299,14 @@ function AssignmentSection({
 	);
 }
 
-function statusBadgeVariant(status: FunctionalRoleAssignment["status"]) {
+// 任期状态 → 花火标签（标签四族派生：在任热橙 / 即将生效 fill / 其余弱，D-7 零红）
+function statusTagClass(status: FunctionalRoleAssignment["status"]) {
 	switch (status) {
 		case "ACTIVE":
-			return "default" as const;
+			return HH_TAG_HOT;
 		case "UPCOMING":
-			return "secondary" as const;
-		case "HISTORICAL":
-			return "outline" as const;
-		case "INACTIVE":
-			return "destructive" as const;
+			return HH_TAG_SOFT;
 		default:
-			return "outline" as const;
+			return HH_TAG_MUTED;
 	}
 }

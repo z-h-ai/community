@@ -1,25 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
-import { useDropzone } from "react-dropzone";
-import { toast } from "sonner";
-import { v4 as uuid } from "uuid";
-import { config } from "@community/config";
-import { authClient } from "@community/lib-client/auth/client";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { getPublicStorageUrl } from "@community/lib-shared/storage/url";
-import { Spinner } from "@community/ui/shared/Spinner";
+import {
+	HH_CARD,
+	HH_H3,
+	HH_MUTED_TEXT,
+} from "@account/organizations/components/huahuo-org-settings";
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
 import {
 	activeOrganizationQueryKey,
 	organizationListQueryKey,
 } from "@account/organizations/lib/api";
-import { SettingsItem } from "@shared/components/SettingsItem";
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
-import { CropImageDialog } from "../../settings/components/CropImageDialog";
+import { config } from "@community/config";
+import { authClient } from "@community/lib-client/auth/client";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { getPublicStorageUrl } from "@community/lib-shared/storage/url";
+import { Spinner } from "@community/ui/shared/Spinner";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { toast } from "sonner";
+import { v4 as uuid } from "uuid";
+import { CropImageDialog } from "../../settings/components/CropImageDialog";
 
 export function OrganizationLogoForm() {
 	const t = useTranslations();
@@ -114,24 +125,34 @@ export function OrganizationLogoForm() {
 	};
 
 	return (
-		<SettingsItem
-			title={t("organizations.settings.logo.title")}
-			description={t("organizations.settings.logo.description")}
-		>
-			<div className="relative size-24 rounded-full" {...getRootProps()}>
-				<input {...getInputProps()} />
-				<OrganizationLogo
-					className="size-24 cursor-pointer text-xl"
-					logoUrl={activeOrganization.logo}
-					name={activeOrganization.name ?? ""}
-				/>
+		<Card className={HH_CARD}>
+			<CardHeader>
+				<CardTitle className={HH_H3}>
+					{t("organizations.settings.logo.title")}
+				</CardTitle>
+				<CardDescription className={HH_MUTED_TEXT}>
+					{t("organizations.settings.logo.description")}
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<div
+					className="relative size-24 rounded-full outline-none focus-visible:shadow-[var(--hh-focus-ring)]"
+					{...getRootProps()}
+				>
+					<input {...getInputProps()} />
+					<OrganizationLogo
+						className="size-24 cursor-pointer text-xl"
+						logoUrl={activeOrganization.logo}
+						name={activeOrganization.name ?? ""}
+					/>
 
-				{uploading && (
-					<div className="absolute inset-0 z-20 flex items-center justify-center bg-card/90">
-						<Spinner />
-					</div>
-				)}
-			</div>
+					{uploading && (
+						<div className="absolute inset-0 z-20 flex items-center justify-center rounded-full bg-hh-surface/90">
+							<Spinner />
+						</div>
+					)}
+				</div>
+			</CardContent>
 
 			<CropImageDialog
 				image={image}
@@ -139,6 +160,6 @@ export function OrganizationLogoForm() {
 				onOpenChange={setCropDialogOpen}
 				onCrop={onCrop}
 			/>
-		</SettingsItem>
+		</Card>
 	);
 }

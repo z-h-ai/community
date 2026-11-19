@@ -1,9 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+/**
+ * P029 /admin/volunteer-roles 花火迁移（IMPL-R1-15）。
+ * 视觉层：画布 #FAFAF8 + 卡族 24px/line/surface + 表格（§11.1 表头 fill 底）+
+ * 标签四族（启用热橙 / 禁用弱 / 积分 fill）+ 主 CTA 橙 + 空态虚线卡。
+ * D-7：删除项橙深字（原 text-red-600）。
+ * 写动作红线：创建/更新提交、初始化默认角色（直发 POST batch）、删除（confirm
+ * 闸门）全部零点击；添加角色弹窗开→取消可取证。
+ * 语义分离核对：表格只含角色字段（角色信息/职责描述/积分/状态），无活动字段。
+ * 逻辑/数据流零变化。
+ */
+
 import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Dialog,
 	DialogContent,
@@ -14,31 +22,11 @@ import {
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@community/ui/ui/table";
-import { Badge } from "@community/ui/ui/badge";
-import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@community/ui/ui/dropdown-menu";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod/v4";
-import { toast } from "sonner";
 import {
 	Form,
 	FormControl,
@@ -48,13 +36,57 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@community/ui/ui/form";
+import { Input } from "@community/ui/ui/input";
 import {
-	PlusIcon,
-	PencilIcon,
-	TrashIcon,
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@community/ui/ui/table";
+import { Textarea } from "@community/ui/ui/textarea";
+import {
 	EllipsisVerticalIcon,
+	PencilIcon,
+	PlusIcon,
+	TrashIcon,
 	UserGroupIcon,
 } from "@heroicons/react/24/outline";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod/v4";
+import {
+	HH_BTN_DANGER_TEXT,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
+	HH_EMPTY_ICON,
+	HH_FIELD,
+	HH_H3,
+	HH_INPUT,
+	HH_MUTED_TEXT,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_TABLE_CELL,
+	HH_TABLE_CONTAINER,
+	HH_TABLE_HEAD,
+	HH_TABLE_ROW_HOVER,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+	HH_TEXTAREA,
+} from "./huahuo-admin-people";
 
 const volunteerRoleSchema = z.object({
 	name: z.string().min(1, "角色名称必填"),
@@ -257,64 +289,70 @@ export function VolunteerRoleManagement() {
 	};
 
 	return (
-		<div className="space-y-6">
-			<div className="flex justify-between items-center">
+		<div className={`${HH_CANVAS} space-y-6 p-4 sm:p-6`}>
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
-					<h1 className="text-3xl font-bold">志愿者角色管理</h1>
-					<p className="text-muted-foreground mt-1">
+					<h1 className={HH_PAGE_TITLE}>志愿者角色管理</h1>
+					<p className={`mt-1 ${HH_PAGE_SUB}`}>
 						管理活动志愿者角色类型和积分设置
 					</p>
 				</div>
 				<div className="flex gap-2">
 					{roles.length === 0 && (
 						<Button
+							className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
 							variant="outline"
 							onClick={initializeDefaultRoles}
 							disabled={isLoading}
 						>
-							<UserGroupIcon className="w-4 h-4 mr-2" />
+							<UserGroupIcon className="h-4 w-4" />
 							初始化默认角色
 						</Button>
 					)}
 					<Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
 						<DialogTrigger asChild>
-							<Button>
-								<PlusIcon className="w-4 h-4 mr-2" />
+							<Button className={HH_BTN_PRIMARY}>
+								<PlusIcon className="h-4 w-4" />
 								添加角色
 							</Button>
 						</DialogTrigger>
-						<DialogContent className="max-w-2xl">
+						<DialogContent
+							className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}
+						>
 							<DialogHeader>
-								<DialogTitle>
+								<DialogTitle className={HH_DIALOG_TITLE}>
 									{editingRole
 										? "编辑志愿者角色"
 										: "添加志愿者角色"}
 								</DialogTitle>
-								<DialogDescription>
+								<DialogDescription className={HH_DIALOG_DESC}>
 									配置志愿者角色的基本信息和积分奖励
 								</DialogDescription>
 							</DialogHeader>
 							<Form {...form}>
 								<form
 									onSubmit={form.handleSubmit(handleSubmit)}
-									className="space-y-6"
+									className="space-y-6 py-2"
 								>
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 										<FormField
 											control={form.control}
 											name="name"
 											render={({ field }) => (
 												<FormItem>
-													<FormLabel>
+													<FormLabel
+														className={HH_FIELD}
+													>
 														角色名称 *
 													</FormLabel>
 													<FormControl>
 														<Input
+															className={HH_INPUT}
 															placeholder="如：主持人"
 															{...field}
 														/>
 													</FormControl>
-													<FormMessage />
+													<FormMessage className="text-hh-orange-d" />
 												</FormItem>
 											)}
 										/>
@@ -323,11 +361,14 @@ export function VolunteerRoleManagement() {
 											name="cpPoints"
 											render={({ field }) => (
 												<FormItem>
-													<FormLabel>
+													<FormLabel
+														className={HH_FIELD}
+													>
 														积分奖励 *
 													</FormLabel>
 													<FormControl>
 														<Input
+															className={HH_INPUT}
 															type="number"
 															min="0"
 															placeholder="30"
@@ -342,10 +383,10 @@ export function VolunteerRoleManagement() {
 															}
 														/>
 													</FormControl>
-													<FormDescription>
+													<FormDescription className="text-hh-muted">
 														每次担任该角色可获得的积分
 													</FormDescription>
-													<FormMessage />
+													<FormMessage className="text-hh-orange-d" />
 												</FormItem>
 											)}
 										/>
@@ -356,16 +397,17 @@ export function VolunteerRoleManagement() {
 										name="description"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel>
+												<FormLabel className={HH_FIELD}>
 													职责描述 *
 												</FormLabel>
 												<FormControl>
 													<Input
+														className={HH_INPUT}
 														placeholder="一句话描述该角色的主要职责"
 														{...field}
 													/>
 												</FormControl>
-												<FormMessage />
+												<FormMessage className="text-hh-orange-d" />
 											</FormItem>
 										)}
 									/>
@@ -375,25 +417,28 @@ export function VolunteerRoleManagement() {
 										name="detailDescription"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel>详细描述</FormLabel>
+												<FormLabel className={HH_FIELD}>
+													详细描述
+												</FormLabel>
 												<FormControl>
 													<Textarea
+														className={`${HH_TEXTAREA} min-h-20`}
 														placeholder="详细描述该角色的工作内容和要求，支持Markdown格式"
-														className="min-h-[80px]"
 														{...field}
 													/>
 												</FormControl>
-												<FormDescription>
+												<FormDescription className="text-hh-muted">
 													可选，为志愿者提供更详细的工作说明
 												</FormDescription>
-												<FormMessage />
+												<FormMessage className="text-hh-orange-d" />
 											</FormItem>
 										)}
 									/>
 
-									<DialogFooter>
+									<DialogFooter className="gap-2">
 										<Button
 											type="button"
+											className={HH_DIALOG_CANCEL}
 											variant="outline"
 											onClick={() => {
 												setIsDialogOpen(false);
@@ -405,6 +450,7 @@ export function VolunteerRoleManagement() {
 										</Button>
 										<Button
 											type="submit"
+											className={HH_DIALOG_ACTION}
 											disabled={isLoading}
 										>
 											{isLoading
@@ -421,127 +467,160 @@ export function VolunteerRoleManagement() {
 				</div>
 			</div>
 
-			<Card>
-				<CardHeader>
-					<CardTitle>志愿者角色列表</CardTitle>
-					<CardDescription>
+			<div className={HH_CARD}>
+				<div>
+					<h2 className={HH_H3}>志愿者角色列表</h2>
+					<p className={`mt-1 ${HH_MUTED_TEXT}`}>
 						管理活动中可用的志愿者角色类型
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
+					</p>
+				</div>
+				<div className="mt-4">
 					{roles.length === 0 ? (
-						<div className="text-center py-12">
-							<UserGroupIcon className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
-							<h3 className="font-medium text-lg mb-2">
+						<div className={HH_CARD_DASHED}>
+							<span className={HH_EMPTY_ICON}>
+								<UserGroupIcon className="h-5 w-5" />
+							</span>
+							<h3 className={"mt-4 font-semibold text-hh-ink"}>
 								暂无志愿者角色
 							</h3>
-							<p className="text-muted-foreground mb-4">
+							<p className={`mt-1 mb-4 ${HH_MUTED_TEXT}`}>
 								创建志愿者角色来为活动招募不同类型的志愿者
 							</p>
 							<Button
+								className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
 								variant="outline"
 								onClick={initializeDefaultRoles}
 								disabled={isLoading}
 							>
-								<UserGroupIcon className="w-4 h-4 mr-2" />
+								<UserGroupIcon className="h-4 w-4" />
 								初始化默认角色
 							</Button>
 						</div>
 					) : (
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>角色信息</TableHead>
-									<TableHead>职责描述</TableHead>
-									<TableHead>积分</TableHead>
-									<TableHead>状态</TableHead>
-									<TableHead className="w-[50px]">
-										操作
-									</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{roles.map((role) => (
-									<TableRow key={role.id}>
-										<TableCell>
-											<div className="flex items-center gap-3">
-												<div>
-													<div className="font-medium">
-														{role.name}
-													</div>
-												</div>
-											</div>
-										</TableCell>
-										<TableCell>
-											<div className="max-w-xs">
-												<div className="truncate">
-													{role.description}
-												</div>
-												{role.detailDescription && (
-													<div className="text-sm text-muted-foreground truncate">
-														{role.detailDescription}
-													</div>
-												)}
-											</div>
-										</TableCell>
-										<TableCell>
-											<Badge variant="secondary">
-												{role.cpPoints}积分
-											</Badge>
-										</TableCell>
-										<TableCell>
-											<Badge
-												variant={
-													role.isActive
-														? "default"
-														: "secondary"
-												}
-											>
-												{role.isActive
-													? "启用"
-													: "禁用"}
-											</Badge>
-										</TableCell>
-										<TableCell>
-											<DropdownMenu>
-												<DropdownMenuTrigger asChild>
-													<Button
-														variant="ghost"
-														size="sm"
-													>
-														<EllipsisVerticalIcon className="w-4 h-4" />
-													</Button>
-												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end">
-													<DropdownMenuItem
-														onClick={() =>
-															handleEdit(role)
-														}
-													>
-														<PencilIcon className="w-4 h-4 mr-2" />
-														编辑
-													</DropdownMenuItem>
-													<DropdownMenuItem
-														onClick={() =>
-															handleDelete(
-																role.id,
-															)
-														}
-														className="text-red-600"
-													>
-														<TrashIcon className="w-4 h-4 mr-2" />
-														删除
-													</DropdownMenuItem>
-												</DropdownMenuContent>
-											</DropdownMenu>
-										</TableCell>
+						<div className={HH_TABLE_CONTAINER}>
+							<Table>
+								<TableHeader>
+									<TableRow>
+										<TableHead className={HH_TABLE_HEAD}>
+											角色信息
+										</TableHead>
+										<TableHead className={HH_TABLE_HEAD}>
+											职责描述
+										</TableHead>
+										<TableHead className={HH_TABLE_HEAD}>
+											积分
+										</TableHead>
+										<TableHead className={HH_TABLE_HEAD}>
+											状态
+										</TableHead>
+										<TableHead
+											className={`${HH_TABLE_HEAD} w-[50px]`}
+										>
+											操作
+										</TableHead>
 									</TableRow>
-								))}
-							</TableBody>
-						</Table>
+								</TableHeader>
+								<TableBody>
+									{roles.map((role) => (
+										<TableRow
+											key={role.id}
+											className={HH_TABLE_ROW_HOVER}
+										>
+											<TableCell
+												className={HH_TABLE_CELL}
+											>
+												<div className="font-medium">
+													{role.name}
+												</div>
+											</TableCell>
+											<TableCell
+												className={HH_TABLE_CELL}
+											>
+												<div className="max-w-xs">
+													<div className="truncate">
+														{role.description}
+													</div>
+													{role.detailDescription && (
+														<div
+															className={`truncate ${HH_MUTED_TEXT}`}
+														>
+															{
+																role.detailDescription
+															}
+														</div>
+													)}
+												</div>
+											</TableCell>
+											<TableCell
+												className={HH_TABLE_CELL}
+											>
+												<span className={HH_TAG_SOFT}>
+													{role.cpPoints}积分
+												</span>
+											</TableCell>
+											<TableCell
+												className={HH_TABLE_CELL}
+											>
+												<span
+													className={
+														role.isActive
+															? HH_TAG_HOT
+															: HH_TAG_MUTED
+													}
+												>
+													{role.isActive
+														? "启用"
+														: "禁用"}
+												</span>
+											</TableCell>
+											<TableCell
+												className={HH_TABLE_CELL}
+											>
+												<DropdownMenu>
+													<DropdownMenuTrigger
+														asChild
+													>
+														<Button
+															className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+															variant="ghost"
+															size="sm"
+														>
+															<EllipsisVerticalIcon className="h-4 w-4" />
+														</Button>
+													</DropdownMenuTrigger>
+													<DropdownMenuContent align="end">
+														<DropdownMenuItem
+															onClick={() =>
+																handleEdit(role)
+															}
+														>
+															<PencilIcon className="mr-2 h-4 w-4" />
+															编辑
+														</DropdownMenuItem>
+														<DropdownMenuItem
+															onClick={() =>
+																handleDelete(
+																	role.id,
+																)
+															}
+															className={
+																HH_BTN_DANGER_TEXT
+															}
+														>
+															<TrashIcon className="mr-2 h-4 w-4" />
+															删除
+														</DropdownMenuItem>
+													</DropdownMenuContent>
+												</DropdownMenu>
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</div>
 					)}
-				</CardContent>
-			</Card>
+				</div>
+			</div>
 		</div>
 	);
 }

@@ -1,16 +1,80 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
 import { cn } from "@community/lib-shared/utils";
 import { CalendarDays, Link as LinkIcon, MapPin, Users } from "lucide-react";
+
+/**
+ * P080 /events/[eventId]/layout-preview · 工单 IMPL-R1-14（B21）花火化
+ *
+ * 视觉真值：docs/design-system/rules/huahuo-derived-v1.md（值表）。页内自带
+ * mockEvent 视觉样本（B21 页卡口径：复用其样本，不作全站真实活动读取入口）。
+ * - 画布 §1.1 #FAFAF8（(main) 壳 body 走旧 --bg-main，页内自挂）；版心 §3 1040px。
+ * - Hero 深底改 ink 封面语言（§1.1 --ink 深底 + §10.5 深底标签/字覆盖 + §2.2
+ *   .hero-title clamp(32px,4.2vw,48px)/800/1.15/-.02em），主 CTA 橙（§10.1），
+ *   靛蓝/紫渐变（--brand-gradient 语义链的旧消费形态）退出。
+ * - 锚点条 §9.2/§2.2 `.tabs` 吸顶玻璃（--hh-glass-tabs + blur10）+ 项 36px/圆角 10。
+ * - 区块卡 §10.2 `.card`（24px/1px line/surface/内距 24），时间线/奖项/资源行
+ *   `.card.soft` 语言，虚线卡 `.card.dashed`。
+ * - 行为零变化：mockEvent 与全部数据数组、锚点跳转、按钮（全部示意无 onClick）
+ *   语义零改动；不新增任何真实报名/反馈/分享能力（写动作红线）。
+ * - 本页常量与 B21 tools 域 huahuo-agenda.ts / B18 huahuo-tasks.ts 同值不同名
+ *   （events/[eventId] 仅 layout-preview 子目录属本工单，不跨域 import）。
+ */
+
+/** 值表 §1.1 画布 + §3 版心 */
+const HH_PAGE_CANVAS =
+	"min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]";
+const HH_PAGE_SHELL =
+	"mx-auto w-full max-w-[1040px] px-4 pt-3 pb-16 lg:px-8 lg:pt-9";
+const HH_PAGE_INNER = "mx-auto w-full max-w-[1040px] px-4 lg:px-8";
+
+/** 值表 §2.2 `.sec-title h3`：20px/800/-.01em（区块卡标题） */
+const HH_SEC_TITLE =
+	"text-xl leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink";
+
+/** 值表 §2.2 `.h3`：16px/700/1.4（卡内标题） */
+const HH_H3 = "text-base leading-[1.4] font-bold text-hh-ink";
+
+/** 值表 §2.1 `.muted`：14px muted；卡内说明 13px（§2.2） */
+const HH_MUTED_TEXT = "text-sm leading-[1.6] text-hh-muted";
+const HH_MUTED_TEXT_SM = "text-[13px] leading-[1.6] text-hh-muted";
+
+/** 值表 §10.2 `.card`：surface 底、1px line、圆角 24px、内距 24px、--shadow */
+const HH_CARD =
+	"rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh";
+
+/** 值表 §10.2 `.card.soft`：fill 底、边透明 */
+const HH_CARD_SOFT =
+	"rounded-[14px] border border-transparent bg-hh-fill p-4 shadow-none";
+
+/** 值表 §10.2 `.card.dashed`：虚线空态/占位标准容器 */
+const HH_CARD_DASHED =
+	"rounded-[24px] border border-hh-line border-dashed bg-hh-surface p-6 shadow-none";
+
+/** 值表 §10.5 `.tag`：24px、横 10px、12px/600（默认 fill/muted） */
+const HH_TAG =
+	"inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap";
+const HH_TAG_MUTED = cn(HH_TAG, "bg-hh-fill text-hh-muted");
+const HH_TAG_HOT = cn(HH_TAG, "bg-hh-orange-soft text-hh-orange-d");
+
+/** 值表 §10.1 `.btn`：40px 胶囊、横 18px、14px/600、active scale .97 */
+const HH_BTN =
+	"inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent px-[18px] text-sm font-semibold whitespace-nowrap transition-[box-shadow,transform] duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)] active:scale-[0.97]";
+
+/** 值表 §10.1 `.btn-primary`：orange 底白字 + 两档橙投影 */
+const HH_BTN_PRIMARY = cn(
+	HH_BTN,
+	"bg-none bg-hh-primary text-hh-white shadow-hh-primary hover:shadow-[var(--hh-shadow-primary-hover)]",
+);
+
+/** 值表 §10.1 `.btn-ghost`：surface 底 ink 字 + --shadow，hover 升 --shadow-lg */
+const HH_BTN_GHOST = cn(
+	HH_BTN,
+	"bg-hh-surface text-hh-ink shadow-hh hover:shadow-hh-lg",
+);
+
+/** 值表 §10.1 大号 CTA（推导值，源 event.js:51）：46px 高、宽 100% */
+const HH_BTN_LG = "h-[46px] w-full text-base";
 
 const anchors = [
 	{ id: "intro", label: "介绍" },
@@ -121,16 +185,16 @@ export default function LayoutPreviewPage() {
 		.map(({ id, label }) => ({ id, label }));
 
 	return (
-		<div className="min-h-screen bg-slate-50 pb-20 lg:pb-0">
+		<div className={cn(HH_PAGE_CANVAS, "pb-20 lg:pb-0")}>
 			<Hero />
 
 			<AnchorNav anchors={enabledAnchors} />
 
-			<div className="container max-w-6xl py-10 space-y-10">
+			<div className={cn(HH_PAGE_SHELL, "space-y-10 py-10")}>
 				<div className="grid gap-8 lg:grid-cols-[2fr,1fr]">
 					<div className="space-y-8">
 						<SectionCard id="intro" title="活动介绍">
-							<p className="text-muted-foreground leading-7">
+							<p className="leading-[1.7] text-hh-muted">
 								一次聚焦 AI + 创意的 1
 								日黑客松：上午速通工具和范例，下午团队共创，晚上路演和颁奖。
 								报名后可在报名者列表互相认识，现场也支持自由组队。
@@ -142,19 +206,22 @@ export default function LayoutPreviewPage() {
 								{timeline.map((item) => (
 									<li
 										key={item.title}
-										className="flex gap-3 rounded-xl border bg-white/70 p-4"
+										className={cn(
+											HH_CARD_SOFT,
+											"flex gap-3",
+										)}
 									>
-										<div className="mt-0.5 h-2 w-2 flex-shrink-0 rounded-full bg-primary" />
+										<div className="mt-0.5 size-2 shrink-0 rounded-full bg-hh-primary" />
 										<div className="space-y-1">
 											<div className="flex flex-wrap items-center gap-2">
-												<p className="font-semibold">
+												<p className="text-sm font-bold text-hh-ink">
 													{item.title}
 												</p>
-												<Badge variant="secondary">
+												<span className={HH_TAG_MUTED}>
 													{item.time}
-												</Badge>
+												</span>
 											</div>
-											<p className="text-sm text-muted-foreground">
+											<p className={HH_MUTED_TEXT_SM}>
 												{item.detail}
 											</p>
 										</div>
@@ -165,51 +232,47 @@ export default function LayoutPreviewPage() {
 
 						<SectionCard id="awards" title="奖项 & 资源">
 							<div className="grid gap-4 md:grid-cols-2">
-								<Card className="shadow-none border-dashed">
-									<CardHeader>
-										<CardTitle className="text-base">
-											奖项设置
-										</CardTitle>
-										<CardDescription>
+								<div className={HH_CARD_DASHED}>
+									<div className="space-y-1">
+										<h3 className={HH_H3}>奖项设置</h3>
+										<p className={HH_MUTED_TEXT_SM}>
 											便于参赛者理解评审标准
-										</CardDescription>
-									</CardHeader>
-									<CardContent className="space-y-3">
+										</p>
+									</div>
+									<div className="mt-3 space-y-3">
 										{awards.map((award) => (
 											<div
 												key={award.name}
-												className="rounded-lg border bg-muted/40 p-3"
+												className="rounded-[14px] border border-hh-line bg-hh-fill p-3"
 											>
-												<p className="font-medium">
+												<p className="text-sm font-medium text-hh-ink">
 													{award.name}
 												</p>
-												<p className="text-sm text-muted-foreground">
+												<p className={HH_MUTED_TEXT_SM}>
 													{award.desc}
 												</p>
 											</div>
 										))}
-									</CardContent>
-								</Card>
+									</div>
+								</div>
 
-								<Card className="shadow-none border-dashed">
-									<CardHeader>
-										<CardTitle className="text-base">
-											准备资源
-										</CardTitle>
-										<CardDescription>
+								<div className={HH_CARD_DASHED}>
+									<div className="space-y-1">
+										<h3 className={HH_H3}>准备资源</h3>
+										<p className={HH_MUTED_TEXT_SM}>
 											提前告诉参赛者可用的工具与材料
-										</CardDescription>
-									</CardHeader>
-									<CardContent className="space-y-4">
+										</p>
+									</div>
+									<div className="mt-4 space-y-4">
 										{resources.map((group) => (
 											<div
 												key={group.title}
 												className="space-y-2"
 											>
-												<p className="font-medium">
+												<p className="text-sm font-medium text-hh-ink">
 													{group.title}
 												</p>
-												<ul className="text-sm text-muted-foreground list-disc pl-4 space-y-1">
+												<ul className="list-disc space-y-1 pl-4 text-sm text-hh-muted">
 													{group.items.map((item) => (
 														<li key={item}>
 															{item}
@@ -218,8 +281,8 @@ export default function LayoutPreviewPage() {
 												</ul>
 											</div>
 										))}
-									</CardContent>
-								</Card>
+									</div>
+								</div>
 							</div>
 						</SectionCard>
 
@@ -230,24 +293,24 @@ export default function LayoutPreviewPage() {
 						>
 							<div className="grid gap-3 md:grid-cols-3">
 								{works.map((work) => (
-									<Card
+									<div
 										key={work.title}
-										className="shadow-none bg-gradient-to-br from-white to-slate-50"
+										className="rounded-[24px] border border-hh-line bg-hh-surface p-4 shadow-none"
 									>
-										<CardHeader className="pb-2">
-											<CardTitle className="text-base">
+										<div className="space-y-1">
+											<h3 className={HH_H3}>
 												{work.title}
-											</CardTitle>
-											<CardDescription>
+											</h3>
+											<p className={HH_MUTED_TEXT_SM}>
 												{work.tag}
-											</CardDescription>
-										</CardHeader>
-										<CardContent className="pt-0">
-											<Badge variant="secondary">
+											</p>
+										</div>
+										<div className="pt-2">
+											<span className={HH_TAG_HOT}>
 												🔥 {work.votes} 票
-											</Badge>
-										</CardContent>
-									</Card>
+											</span>
+										</div>
+									</div>
 								))}
 							</div>
 						</SectionCard>
@@ -259,22 +322,23 @@ export default function LayoutPreviewPage() {
 						>
 							<div className="grid gap-3 sm:grid-cols-2">
 								{participants.map((p) => (
-									<Card
+									<div
 										key={p.name}
-										className="shadow-none border-dashed"
+										className={cn(
+											HH_CARD_DASHED,
+											"space-y-1 text-left",
+										)}
 									>
-										<CardContent className="pt-4">
-											<p className="font-medium">
-												{p.name}
-											</p>
-											<p className="text-sm text-muted-foreground">
-												{p.role}
-											</p>
-										</CardContent>
-									</Card>
+										<p className="text-sm font-medium text-hh-ink">
+											{p.name}
+										</p>
+										<p className={HH_MUTED_TEXT_SM}>
+											{p.role}
+										</p>
+									</div>
 								))}
 							</div>
-							<p className="mt-3 text-xs text-muted-foreground">
+							<p className={cn(HH_MUTED_TEXT_SM, "mt-3 text-xs")}>
 								示意：正式页面这里可展示头像栈、允许按技能筛选，并提供“联系/组队”入口。
 							</p>
 						</SectionCard>
@@ -288,12 +352,12 @@ export default function LayoutPreviewPage() {
 								{albumPhotos.map((url) => (
 									<div
 										key={url}
-										className="aspect-[4/3] overflow-hidden rounded-xl border bg-white/70"
+										className="aspect-[4/3] overflow-hidden rounded-[16px] border border-hh-line bg-hh-fill"
 									>
 										<img
 											src={url}
 											alt="活动照片示意"
-											className="h-full w-full object-cover"
+											className="size-full object-cover"
 										/>
 									</div>
 								))}
@@ -302,16 +366,18 @@ export default function LayoutPreviewPage() {
 
 						<SectionCard id="feedback" title="反馈 / 联系组织者">
 							<div className="flex flex-wrap gap-3">
-								<Button variant="secondary">
+								<button type="button" className={HH_BTN_GHOST}>
 									提交活动反馈
-								</Button>
-								<Button variant="outline">联系组织者</Button>
-								<Button variant="outline" className="gap-2">
-									<LinkIcon className="h-4 w-4" />
+								</button>
+								<button type="button" className={HH_BTN_GHOST}>
+									联系组织者
+								</button>
+								<button type="button" className={HH_BTN_GHOST}>
+									<LinkIcon className="size-4" />
 									分享活动
-								</Button>
+								</button>
 							</div>
-							<p className="mt-3 text-xs text-muted-foreground">
+							<p className={cn(HH_MUTED_TEXT_SM, "mt-3 text-xs")}>
 								示意：移动端可放在「更多操作」里，桌面端放在报名卡或固定锚点附近。
 							</p>
 						</SectionCard>
@@ -330,7 +396,7 @@ export default function LayoutPreviewPage() {
 
 function Hero() {
 	return (
-		<div className="relative isolate overflow-hidden bg-gradient-to-r from-indigo-600 to-purple-700 text-white">
+		<div className="relative isolate overflow-hidden bg-hh-ink text-hh-white">
 			<div
 				className="absolute inset-0 opacity-40"
 				style={{
@@ -342,45 +408,57 @@ function Hero() {
 				}}
 			/>
 			<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/40 to-transparent" />
-			<div className="relative container max-w-6xl py-12 space-y-4">
-				<div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm">
-					<span className="h-2 w-2 rounded-full bg-emerald-400" />
+			<div className={cn(HH_PAGE_INNER, "relative space-y-4 py-12")}>
+				<div className="inline-flex items-center gap-2 rounded-full bg-hh-on-ink-chip px-3 py-1 text-sm text-hh-on-ink-label">
+					<span className="size-2 rounded-full bg-hh-primary" />
 					线下 · 黑客松
 				</div>
-				<h1 className="text-3xl font-bold sm:text-4xl md:text-5xl">
+				<h1 className="font-brand text-[clamp(32px,4.2vw,48px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
 					{mockEvent.title}
 				</h1>
-				<div className="flex flex-wrap gap-3 text-sm text-white/90">
-					<span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1">
-						<CalendarDays className="h-4 w-4" />
+				<div className="flex flex-wrap gap-3 text-sm text-hh-on-ink-label">
+					<span className="inline-flex items-center gap-2 rounded-full bg-hh-on-ink-chip px-3 py-1">
+						<CalendarDays className="size-4" />
 						{mockEvent.dateRange}
 					</span>
-					<span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1">
-						<MapPin className="h-4 w-4" />
+					<span className="inline-flex items-center gap-2 rounded-full bg-hh-on-ink-chip px-3 py-1">
+						<MapPin className="size-4" />
 						{mockEvent.location}
 					</span>
-					<span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1">
-						<Users className="h-4 w-4" />
+					<span className="inline-flex items-center gap-2 rounded-full bg-hh-on-ink-chip px-3 py-1">
+						<Users className="size-4" />
 						{mockEvent.capacity}
 					</span>
 				</div>
 				<div className="flex flex-wrap gap-2">
 					{mockEvent.tags.map((tag) => (
-						<Badge key={tag} className="bg-white/20 text-white">
+						<span
+							key={tag}
+							className={cn(
+								HH_TAG,
+								"bg-hh-on-ink-chip text-hh-on-ink-label tracking-[0.02em]",
+							)}
+						>
 							{tag}
-						</Badge>
+						</span>
 					))}
 				</div>
 				<div className="flex flex-wrap gap-3 pt-2">
-					<Button size="lg" className="h-11 px-6">
+					<button
+						type="button"
+						className={cn(HH_BTN_PRIMARY, "h-11 px-6")}
+					>
 						立即报名（主 CTA 示意）
-					</Button>
-					<Button
-						variant="secondary"
-						className="h-11 bg-white text-indigo-700 hover:bg-white/90"
+					</button>
+					<button
+						type="button"
+						className={cn(
+							HH_BTN,
+							"h-11 border-0 bg-hh-surface px-6 text-hh-ink shadow-hh hover:shadow-hh-lg",
+						)}
 					>
 						提交/修改作品
-					</Button>
+					</button>
 				</div>
 			</div>
 		</div>
@@ -393,13 +471,18 @@ function AnchorNav({
 	anchors: Array<{ id: string; label: string }>;
 }) {
 	return (
-		<div className="sticky top-0 z-20 border-b bg-white/90 backdrop-blur">
-			<div className="container max-w-6xl flex items-center gap-3 overflow-x-auto py-3 text-sm text-muted-foreground flex-nowrap">
+		<div className="sticky top-0 z-20 border-b border-hh-line bg-hh-glass-tabs backdrop-blur-[10px]">
+			<div
+				className={cn(
+					HH_PAGE_INNER,
+					"flex flex-nowrap items-center gap-1 overflow-x-auto py-2 no-scrollbar",
+				)}
+			>
 				{anchors.map((anchor) => (
 					<a
 						key={anchor.id}
 						href={`#${anchor.id}`}
-						className="rounded-full px-3 py-1 transition hover:bg-slate-100 whitespace-nowrap"
+						className="inline-flex h-9 shrink-0 items-center rounded-[10px] px-3.5 text-sm font-semibold whitespace-nowrap text-hh-muted transition-colors duration-200 ease-hh hover:bg-hh-fill hover:text-hh-ink"
 					>
 						{anchor.label}
 					</a>
@@ -421,55 +504,67 @@ function SectionCard({
 	children: React.ReactNode;
 }) {
 	return (
-		<Card id={id} className="shadow-sm">
-			<CardHeader className="flex flex-row items-center justify-between gap-3">
+		<div id={id} className={cn(HH_CARD, "scroll-mt-20")}>
+			<div className="mb-4 flex flex-row items-center justify-between gap-3">
 				<div className="space-y-1">
-					<CardTitle className="text-lg">{title}</CardTitle>
-					<CardDescription>
+					<h2 className={HH_SEC_TITLE}>{title}</h2>
+					<p className={HH_MUTED_TEXT_SM}>
 						示意布局：桌面主列，移动全宽
-					</CardDescription>
+					</p>
 				</div>
 				{ctaLabel ? (
-					<Button variant="ghost" size="sm" className="text-primary">
+					<button
+						type="button"
+						className={cn(
+							HH_BTN,
+							"h-8 gap-1.5 border-0 bg-transparent px-3.5 text-[13px] text-hh-orange-d shadow-none hover:bg-hh-fill hover:text-hh-orange-d",
+						)}
+					>
 						{ctaLabel}
-					</Button>
+					</button>
 				) : null}
-			</CardHeader>
-			<CardContent className="space-y-4">{children}</CardContent>
-		</Card>
+			</div>
+			<div className="space-y-4">{children}</div>
+		</div>
 	);
 }
 
 function RegistrationSidebar() {
 	return (
-		<Card className="sticky top-24 shadow-lg border-0 bg-white">
-			<CardHeader>
-				<CardTitle>报名 / 状态卡（示意）</CardTitle>
-				<CardDescription>
+		<div className="sticky top-24 rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh">
+			<div className="space-y-1">
+				<h2 className={HH_H3}>报名 / 状态卡（示意）</h2>
+				<p className={HH_MUTED_TEXT_SM}>
 					桌面右侧固定，保留主 CTA、审核状态、分享等
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="space-y-3">
-				<Button className="w-full h-11 text-base">立即报名</Button>
-				<Button variant="outline" className="w-full h-11">
+				</p>
+			</div>
+			<div className="mt-4 space-y-3">
+				<button type="button" className={cn(HH_BTN_PRIMARY, HH_BTN_LG)}>
+					立即报名
+				</button>
+				<button type="button" className={cn(HH_BTN_GHOST, HH_BTN_LG)}>
 					查看重要信息
-				</Button>
-				<div className="rounded-lg border bg-slate-50 p-3 text-sm text-muted-foreground">
+				</button>
+				<div className="rounded-[14px] border border-transparent bg-hh-fill p-3 text-sm text-hh-muted">
 					<p>
 						示意：在这里放报名状态、二维码、重要须知、志愿者入口。
 					</p>
 				</div>
 				<div className="space-y-2 text-sm">
-					<p className="font-medium">组织者 / 机构</p>
-					<div className="rounded-lg border p-3">
-						<p className="font-semibold">智回</p>
-						<p className="text-muted-foreground text-xs">
+					<p className="text-sm font-medium text-hh-ink">
+						组织者 / 机构
+					</p>
+					<div className="rounded-[14px] border border-hh-line p-3">
+						<p className="text-sm font-semibold text-hh-ink">
+							智回
+						</p>
+						<p className={cn(HH_MUTED_TEXT_SM, "text-xs")}>
 							可放订阅按钮、社交链接
 						</p>
 					</div>
 				</div>
-			</CardContent>
-		</Card>
+			</div>
+		</div>
 	);
 }
 
@@ -477,21 +572,24 @@ function MobileCTA() {
 	return (
 		<div
 			className={cn(
-				"fixed inset-x-0 bottom-0 z-30 bg-white/95 shadow-lg shadow-black/5 border-t lg:hidden",
+				"fixed inset-x-0 bottom-0 z-30 border-t border-hh-line bg-hh-glass-topbar shadow-hh-lg backdrop-blur lg:hidden",
 			)}
 			style={{
 				paddingBottom:
 					"max(1rem, calc(env(safe-area-inset-bottom) + 0.75rem))",
 			}}
 		>
-			<div className="container max-w-6xl py-3">
+			<div className={cn(HH_PAGE_INNER, "py-3")}>
 				<div className="flex gap-3">
-					<Button className="flex-1 h-12 text-base">
+					<button
+						type="button"
+						className={cn(HH_BTN_PRIMARY, "h-12 flex-1 text-base")}
+					>
 						立即报名（移动端主 CTA）
-					</Button>
-					<Button variant="outline" className="h-12">
+					</button>
+					<button type="button" className={cn(HH_BTN_GHOST, "h-12")}>
 						更多操作
-					</Button>
+					</button>
 				</div>
 			</div>
 		</div>

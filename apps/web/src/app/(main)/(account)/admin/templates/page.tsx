@@ -1,14 +1,6 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -32,7 +24,6 @@ import {
 	TableRow,
 } from "@community/ui/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@community/ui/ui/tabs";
-import { useSession } from "@shared/auth/hooks/use-session";
 import {
 	CogIcon,
 	EllipsisHorizontalIcon,
@@ -42,10 +33,45 @@ import {
 	UserIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
+import { useSession } from "@shared/auth/hooks/use-session";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import {
+	HH_CANVAS,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_CARD_FLUSH,
+	HH_DANGER_TEXT,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_ACTION_DANGER,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_PANEL,
+	HH_DIALOG_TITLE,
+	HH_MUTED_TEXT,
+	HH_PAGE_HEAD,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_SKELETON_BAR,
+	HH_SKELETON_CARD,
+	HH_STAT_NUM,
+	HH_TABLE_CELL,
+	HH_TABLE_HEAD,
+	HH_TABLE_HEAD_ROW,
+	HH_TABLE_NUM,
+	HH_TABLE_ROW,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
+	HH_TAG_HOT,
+	HH_TAG_INK,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+} from "./huahuo-admin";
 
 interface EventTemplate {
 	id: string;
@@ -76,6 +102,22 @@ interface EventTemplate {
 	};
 }
 
+/**
+ * P027 /admin/templates · 花火化（工单 IMPL-R2-14，B25）
+ * - 画布 HH_CANVAS + 版心 HH_PAGE_SHELL；页头 .page-head（h1 30/800 + kicker 橙图标 +
+ *   「超级管理员」.tag.ink + HH_PAGE_SUB），弃用旧 red-50 徽章与 text-primary 图标
+ *   （D-7 全批零红、C-05 选中≠primary）。
+ * - 统计四卡 §10.2 .card（24px/1px line/--shadow）+ §2.2 .num 大数字。
+ * - 模板列表 §11.1 管理表格语言：.gcard 卡壳（HH_CARD_FLUSH）+ 表头 12px/600 muted +
+ *   表体 14px 下边线 hover fill + 数值/日期列 var(--en)；分类页签选中 ink（HH_TABS_*）；
+ *   状态标签走 §10.5 四族（精选 hot / 公开 muted / 已停用 warn / 系统 ink / 个人 muted）；
+ *   空态 §10.2 .card.dashed（切换分类即可恢复）。
+ * - 行内动作弹窗 §10.6 .box（HH_DIALOG_*）；确认钮 orange 底白字、停用确认橙深底
+ *   （destructive 红退出，D-7）。
+ * - 行为零变化：super_admin 守卫、/api/admin/event-templates 拉取、PATCH
+ *   `/api/admin/event-templates/${selectedTemplate.id}`（templateId 指向正确性）、
+ *   精选/停用/激活四类动作文案与 toast、分类过滤逻辑逐字零改动；全部写动作零点击取证。
+ */
 export default function AdminTemplatesPage() {
 	const router = useRouter();
 	const { user } = useSession();
@@ -225,115 +267,112 @@ export default function AdminTemplatesPage() {
 
 	if (loading) {
 		return (
-			<div className="container mx-auto px-4 py-8">
-				<div className="max-w-6xl mx-auto">
-					<div className="mb-8">
-						<h1 className="text-3xl font-bold">
-							模板管理 - 超级管理员
-						</h1>
-						<p className="text-muted-foreground mt-2">
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className={HH_PAGE_HEAD}>
+						<h1 className={HH_PAGE_TITLE}>模板管理 - 超级管理员</h1>
+						<p className={HH_PAGE_SUB}>
 							管理所有模板的状态和精选设置...
 						</p>
 					</div>
-					<div className="text-center py-8">加载中...</div>
+					<div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+						{[0, 1, 2, 3].map((i) => (
+							<div key={i} className={HH_SKELETON_CARD}>
+								<div
+									className={`${HH_SKELETON_BAR} mb-3 w-1/2`}
+								/>
+								<div className={`${HH_SKELETON_BAR} w-1/3`} />
+							</div>
+						))}
+					</div>
+					<div className="mt-6 text-center">
+						<span className={HH_MUTED_TEXT}>加载中...</span>
+					</div>
 				</div>
 			</div>
 		);
 	}
 
 	return (
-		<div className="container mx-auto px-4 py-8">
-			<div className="max-w-7xl mx-auto">
+		<div className={HH_CANVAS}>
+			<div className={HH_PAGE_SHELL}>
 				{/* Header */}
-				<div className="mb-8">
-					<div className="flex items-center gap-2 mb-2">
-						<CogIcon className="w-6 h-6 text-primary" />
-						<h1 className="text-3xl font-bold">模板管理</h1>
-						<Badge
-							variant="outline"
-							className="bg-red-50 text-red-600 border-red-200"
-						>
-							超级管理员
-						</Badge>
+				<div className={HH_PAGE_HEAD}>
+					<div className="flex flex-wrap items-center gap-2.5">
+						<CogIcon className="size-5 text-hh-orange" />
+						<h1 className={HH_PAGE_TITLE}>模板管理</h1>
+						<span className={HH_TAG_INK}>超级管理员</span>
 					</div>
-					<p className="text-muted-foreground">
+					<p className={HH_PAGE_SUB}>
 						管理所有活动模板的状态、精选设置和可见性
 					</p>
 				</div>
 
 				{/* Statistics */}
-				<div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-					<Card>
-						<CardContent className="p-4">
-							<div className="text-2xl font-bold">
-								{templates.length}
-							</div>
-							<div className="text-sm text-muted-foreground">
-								总模板数
-							</div>
-						</CardContent>
-					</Card>
-					<Card>
-						<CardContent className="p-4">
-							<div className="text-2xl font-bold">
-								{templates.filter((t) => t.isFeatured).length}
-							</div>
-							<div className="text-sm text-muted-foreground">
-								精选模板
-							</div>
-						</CardContent>
-					</Card>
-					<Card>
-						<CardContent className="p-4">
-							<div className="text-2xl font-bold">
-								{
-									templates.filter((t) => t.isSystemTemplate)
-										.length
-								}
-							</div>
-							<div className="text-sm text-muted-foreground">
-								系统模板
-							</div>
-						</CardContent>
-					</Card>
-					<Card>
-						<CardContent className="p-4">
-							<div className="text-2xl font-bold">
-								{
-									templates.filter((t) => !t.isSystemTemplate)
-										.length
-								}
-							</div>
-							<div className="text-sm text-muted-foreground">
-								个人模板
-							</div>
-						</CardContent>
-					</Card>
+				<div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-4">
+					<div className={HH_CARD}>
+						<div className={HH_STAT_NUM}>{templates.length}</div>
+						<div className="mt-1 text-sm text-hh-muted">
+							总模板数
+						</div>
+					</div>
+					<div className={HH_CARD}>
+						<div className={HH_STAT_NUM}>
+							{templates.filter((t) => t.isFeatured).length}
+						</div>
+						<div className="mt-1 text-sm text-hh-muted">
+							精选模板
+						</div>
+					</div>
+					<div className={HH_CARD}>
+						<div className={HH_STAT_NUM}>
+							{templates.filter((t) => t.isSystemTemplate).length}
+						</div>
+						<div className="mt-1 text-sm text-hh-muted">
+							系统模板
+						</div>
+					</div>
+					<div className={HH_CARD}>
+						<div className={HH_STAT_NUM}>
+							{
+								templates.filter((t) => !t.isSystemTemplate)
+									.length
+							}
+						</div>
+						<div className="mt-1 text-sm text-hh-muted">
+							个人模板
+						</div>
+					</div>
 				</div>
 
 				{/* Templates List */}
-				<Card>
-					<CardHeader>
-						<div className="flex justify-between items-center">
-							<div>
-								<CardTitle>模板列表</CardTitle>
-								<CardDescription>
-									查看和管理所有活动模板
-								</CardDescription>
-							</div>
+				<div className={HH_CARD_FLUSH}>
+					<div className="flex items-start justify-between px-6 pt-6 pb-4">
+						<div>
+							<h2 className={HH_SEC_TITLE}>模板列表</h2>
+							<p className={`mt-1 ${HH_MUTED_TEXT}`}>
+								查看和管理所有活动模板
+							</p>
 						</div>
-					</CardHeader>
-					<CardContent>
+					</div>
+					<div className="border-hh-line border-b" />
+					<div className="px-6 pt-4 pb-6">
 						<Tabs
 							value={activeTab}
 							onValueChange={setActiveTab}
 							className="mb-4"
 						>
-							<TabsList>
-								<TabsTrigger value="all">
+							<TabsList className={HH_TABS_LIST}>
+								<TabsTrigger
+									value="all"
+									className={HH_TABS_TRIGGER}
+								>
 									全部 ({templates.length})
 								</TabsTrigger>
-								<TabsTrigger value="featured">
+								<TabsTrigger
+									value="featured"
+									className={HH_TABS_TRIGGER}
+								>
 									精选 (
 									{
 										templates.filter((t) => t.isFeatured)
@@ -341,7 +380,10 @@ export default function AdminTemplatesPage() {
 									}
 									)
 								</TabsTrigger>
-								<TabsTrigger value="system">
+								<TabsTrigger
+									value="system"
+									className={HH_TABS_TRIGGER}
+								>
 									系统 (
 									{
 										templates.filter(
@@ -350,7 +392,10 @@ export default function AdminTemplatesPage() {
 									}
 									)
 								</TabsTrigger>
-								<TabsTrigger value="personal">
+								<TabsTrigger
+									value="personal"
+									className={HH_TABS_TRIGGER}
+								>
 									个人 (
 									{
 										templates.filter(
@@ -364,104 +409,138 @@ export default function AdminTemplatesPage() {
 
 						<Table>
 							<TableHeader>
-								<TableRow>
-									<TableHead>模板信息</TableHead>
-									<TableHead>创建者</TableHead>
-									<TableHead>类型</TableHead>
-									<TableHead>状态</TableHead>
-									<TableHead>使用次数</TableHead>
-									<TableHead>创建时间</TableHead>
-									<TableHead className="w-20">操作</TableHead>
+								<TableRow className={HH_TABLE_HEAD_ROW}>
+									<TableHead className={HH_TABLE_HEAD}>
+										模板信息
+									</TableHead>
+									<TableHead className={HH_TABLE_HEAD}>
+										创建者
+									</TableHead>
+									<TableHead className={HH_TABLE_HEAD}>
+										类型
+									</TableHead>
+									<TableHead className={HH_TABLE_HEAD}>
+										状态
+									</TableHead>
+									<TableHead className={HH_TABLE_HEAD}>
+										使用次数
+									</TableHead>
+									<TableHead className={HH_TABLE_HEAD}>
+										创建时间
+									</TableHead>
+									<TableHead
+										className={`${HH_TABLE_HEAD} w-20`}
+									>
+										操作
+									</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{filteredTemplates.map((template) => (
-									<TableRow key={template.id}>
-										<TableCell>
+									<TableRow
+										key={template.id}
+										className={HH_TABLE_ROW}
+									>
+										<TableCell className={HH_TABLE_CELL}>
 											<div>
 												<div className="flex items-center gap-2">
 													{template.isFeatured && (
-														<StarIconSolid className="w-4 h-4 text-amber-500" />
+														<StarIconSolid className="size-4 text-hh-primary" />
 													)}
-													<div className="font-medium">
+													<div className="text-sm font-bold text-hh-ink">
 														{template.name}
 													</div>
 												</div>
-												<div className="text-sm text-muted-foreground line-clamp-1">
+												<div className="line-clamp-1 text-[13px] leading-[1.6] text-hh-muted">
 													{template.description}
 												</div>
 											</div>
 										</TableCell>
-										<TableCell>
+										<TableCell className={HH_TABLE_CELL}>
 											<div className="flex items-center gap-2">
-												<UserIcon className="w-4 h-4 text-muted-foreground" />
-												<span className="text-sm">
+												<UserIcon className="size-4 text-hh-muted" />
+												<span className="text-sm text-hh-ink">
 													{template.creator?.name ||
 														"系统"}
 												</span>
 											</div>
 										</TableCell>
-										<TableCell>
+										<TableCell className={HH_TABLE_CELL}>
 											<div className="flex gap-1">
-												<Badge variant="outline">
+												<span className={HH_TAG_MUTED}>
 													{getTypeLabel(
 														template.type,
 													)}
-												</Badge>
+												</span>
 												{template.isSystemTemplate && (
-													<Badge variant="secondary">
+													<span
+														className={HH_TAG_INK}
+													>
 														系统
-													</Badge>
+													</span>
 												)}
 												{!template.isSystemTemplate && (
-													<Badge variant="outline">
+													<span
+														className={HH_TAG_MUTED}
+													>
 														个人
-													</Badge>
+													</span>
 												)}
 											</div>
 										</TableCell>
-										<TableCell>
+										<TableCell className={HH_TABLE_CELL}>
 											<div className="flex gap-1">
 												{template.isFeatured && (
-													<Badge
-														variant="default"
-														className="bg-amber-100 text-amber-800"
+													<span
+														className={HH_TAG_HOT}
 													>
 														精选
-													</Badge>
+													</span>
 												)}
 												{template.isPublic && (
-													<Badge variant="outline">
+													<span
+														className={HH_TAG_MUTED}
+													>
 														公开
-													</Badge>
+													</span>
 												)}
 												{!template.isActive && (
-													<Badge variant="secondary">
+													<span
+														className={HH_TAG_WARN}
+													>
 														已停用
-													</Badge>
+													</span>
 												)}
 											</div>
 										</TableCell>
-										<TableCell>
+										<TableCell
+											className={`${HH_TABLE_CELL} ${HH_TABLE_NUM}`}
+										>
 											{template.usageCount}
 										</TableCell>
-										<TableCell>
+										<TableCell
+											className={`${HH_TABLE_CELL} ${HH_TABLE_NUM}`}
+										>
 											{format(
 												new Date(template.createdAt),
 												"yyyy-MM-dd",
 											)}
 										</TableCell>
-										<TableCell>
+										<TableCell className={HH_TABLE_CELL}>
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button
 														variant="ghost"
 														size="sm"
+														className="h-8 w-8 border-0 bg-hh-surface px-0 text-hh-ink shadow-hh hover:bg-hh-fill hover:text-hh-ink hover:shadow-hh"
 													>
-														<EllipsisHorizontalIcon className="w-4 h-4" />
+														<EllipsisHorizontalIcon className="size-4" />
 													</Button>
 												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end">
+												<DropdownMenuContent
+													align="end"
+													className="rounded-[16px] border-hh-line bg-hh-surface p-1.5 shadow-hh-lg"
+												>
 													{!template.isFeatured ? (
 														<DropdownMenuItem
 															onClick={() =>
@@ -470,8 +549,9 @@ export default function AdminTemplatesPage() {
 																	"feature",
 																)
 															}
+															className="rounded-[10px] text-[13px] text-hh-ink focus:bg-hh-fill focus:text-hh-ink"
 														>
-															<StarIcon className="w-4 h-4 mr-2" />
+															<StarIcon className="mr-2 size-4" />
 															设为精选
 														</DropdownMenuItem>
 													) : (
@@ -482,8 +562,9 @@ export default function AdminTemplatesPage() {
 																	"unfeature",
 																)
 															}
+															className="rounded-[10px] text-[13px] text-hh-ink focus:bg-hh-fill focus:text-hh-ink"
 														>
-															<StarIcon className="w-4 h-4 mr-2" />
+															<StarIcon className="mr-2 size-4" />
 															取消精选
 														</DropdownMenuItem>
 													)}
@@ -495,9 +576,9 @@ export default function AdminTemplatesPage() {
 																	"deactivate",
 																)
 															}
-															className="text-orange-600"
+															className={`rounded-[10px] text-[13px] focus:bg-hh-fill focus:text-hh-orange-d ${HH_DANGER_TEXT}`}
 														>
-															<EyeSlashIcon className="w-4 h-4 mr-2" />
+															<EyeSlashIcon className="mr-2 size-4" />
 															停用模板
 														</DropdownMenuItem>
 													) : (
@@ -508,9 +589,9 @@ export default function AdminTemplatesPage() {
 																	"activate",
 																)
 															}
-															className="text-green-600"
+															className="rounded-[10px] text-[13px] text-hh-ink focus:bg-hh-fill focus:text-hh-ink"
 														>
-															<EyeIcon className="w-4 h-4 mr-2" />
+															<EyeIcon className="mr-2 size-4" />
 															激活模板
 														</DropdownMenuItem>
 													)}
@@ -523,25 +604,29 @@ export default function AdminTemplatesPage() {
 						</Table>
 
 						{filteredTemplates.length === 0 && (
-							<div className="text-center py-8 text-muted-foreground">
-								当前分类下没有模板
+							<div className={HH_CARD_DASHED}>
+								<p className={HH_MUTED_TEXT}>
+									当前分类下没有模板
+								</p>
 							</div>
 						)}
-					</CardContent>
-				</Card>
+					</div>
+				</div>
 
 				{/* Action Confirmation Dialog */}
 				<Dialog
 					open={isActionDialogOpen}
 					onOpenChange={setIsActionDialogOpen}
 				>
-					<DialogContent>
+					<DialogContent className={HH_DIALOG_CONTENT}>
 						<DialogHeader>
-							<DialogTitle>{getActionTitle()}</DialogTitle>
-							<DialogDescription>
+							<DialogTitle className={HH_DIALOG_TITLE}>
+								{getActionTitle()}
+							</DialogTitle>
+							<DialogDescription className={HH_DIALOG_DESC}>
 								{getActionDescription()}
 								{selectedTemplate && (
-									<div className="mt-2 p-2 bg-muted rounded text-sm">
+									<div className={`${HH_DIALOG_PANEL} mt-2`}>
 										<strong>{selectedTemplate.name}</strong>
 										<br />
 										{selectedTemplate.description}
@@ -554,6 +639,7 @@ export default function AdminTemplatesPage() {
 								variant="outline"
 								onClick={() => setIsActionDialogOpen(false)}
 								disabled={isProcessing}
+								className={HH_DIALOG_CANCEL}
 							>
 								取消
 							</Button>
@@ -564,6 +650,11 @@ export default function AdminTemplatesPage() {
 									actionType === "deactivate"
 										? "destructive"
 										: "default"
+								}
+								className={
+									actionType === "deactivate"
+										? HH_DIALOG_ACTION_DANGER
+										: HH_DIALOG_ACTION
 								}
 							>
 								{isProcessing ? "处理中..." : "确认"}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { BookmarkIcon, HeartIcon } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@community/ui/ui/button";
 import { useSession } from "@/modules/account/auth/hooks/use-session";
+import { Button } from "@community/ui/ui/button";
+import { BookmarkIcon, HeartIcon } from "lucide-react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 interface ProjectInteractionsProps {
 	projectId: string;
@@ -100,21 +100,19 @@ export function ProjectInteractions({
 				disabled={isPending}
 				className={`flex items-center gap-1 ${
 					variant === "overlay"
-						? "bg-card/90 shadow-subtle backdrop-blur-sm hover:bg-card hover:shadow-lift"
-						: "p-1"
+						? "rounded-full bg-hh-surface/90 text-hh-muted shadow-hh backdrop-blur-sm hover:bg-hh-surface hover:text-hh-ink"
+						: "p-1 text-hh-muted"
 				}`}
 			>
 				<HeartIcon
 					className={`h-4 w-4 ${
 						isLiked
-							? "fill-red-500 text-red-500"
-							: "text-muted-foreground"
+							? "fill-hh-primary text-hh-primary"
+							: "text-hh-muted"
 					}`}
 				/>
 				{variant === "default" && (
-					<span className="text-xs text-muted-foreground">
-						{likeCount}
-					</span>
+					<span className="text-xs text-hh-muted">{likeCount}</span>
 				)}
 			</Button>
 
@@ -125,15 +123,15 @@ export function ProjectInteractions({
 				disabled={isPending}
 				className={`${
 					variant === "overlay"
-						? "bg-card/90 shadow-subtle backdrop-blur-sm hover:bg-card hover:shadow-lift"
-						: "p-1"
+						? "rounded-full bg-hh-surface/90 text-hh-muted shadow-hh backdrop-blur-sm hover:bg-hh-surface hover:text-hh-ink"
+						: "p-1 text-hh-muted"
 				}`}
 			>
 				<BookmarkIcon
 					className={`h-4 w-4 ${
 						isBookmarked
-							? "fill-blue-500 text-blue-500"
-							: "text-muted-foreground"
+							? "fill-hh-primary text-hh-primary"
+							: "text-hh-muted"
 					}`}
 				/>
 			</Button>

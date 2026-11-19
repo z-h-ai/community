@@ -41,9 +41,9 @@ export function EventQRGeneratorModal({
 						/>
 					</div>
 				</div>
-				<div className="text-sm text-muted-foreground text-center space-y-2 px-4">
+				<div className="space-y-2 px-4 text-center text-[13px] leading-[1.6] text-hh-muted">
 					<p>{t("eventQR.shareDesc")}</p>
-					<div className="bg-muted p-2 rounded text-xs font-mono break-all">
+					<div className="break-all rounded-[14px] bg-hh-fill p-2 text-xs tabular-nums">
 						{`${window.location.origin}/events/${eventId}/checkin`}
 					</div>
 				</div>

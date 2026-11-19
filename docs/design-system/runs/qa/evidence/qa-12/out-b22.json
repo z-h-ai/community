@@ -1,0 +1,445 @@
+[
+	{
+		"id": "b22-anon",
+		"asserts": [
+			{
+				"name": "匿名 /admin/config → 重定向登录（不 200 白屏）",
+				"pass": true,
+				"detail": "statuses=307,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200 final=/auth/login"
+			},
+			{
+				"name": "匿名 /admin/dashboard → 重定向登录（不 200 白屏）",
+				"pass": true,
+				"detail": "statuses=307,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200 final=/auth/login"
+			},
+			{
+				"name": "匿名 /admin/debug → 重定向登录（不 200 白屏）",
+				"pass": true,
+				"detail": "statuses=307,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200 final=/auth/login"
+			},
+			{
+				"name": "匿名 /admin/emails/analytics → 重定向登录（不 200 白屏）",
+				"pass": true,
+				"detail": "statuses=307,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200 final=/auth/login"
+			},
+			{
+				"name": "匿名 /admin/emails/campaigns → 重定向登录（不 200 白屏）",
+				"pass": true,
+				"detail": "statuses=307,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200 final=/auth/login"
+			},
+			{
+				"name": "匿名 /admin/emails/dashboard → 重定向登录（不 200 白屏）",
+				"pass": true,
+				"detail": "statuses=307,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200 final=/auth/login"
+			}
+		],
+		"/admin/config": {
+			"statuses": [
+				307, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200
+			],
+			"finalPath": "/auth/login",
+			"gotoStatus": 200
+		},
+		"/admin/dashboard": {
+			"statuses": [
+				307, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200
+			],
+			"finalPath": "/auth/login",
+			"gotoStatus": 200
+		},
+		"/admin/debug": {
+			"statuses": [
+				307, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200
+			],
+			"finalPath": "/auth/login",
+			"gotoStatus": 200
+		},
+		"/admin/emails/analytics": {
+			"statuses": [
+				307, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200
+			],
+			"finalPath": "/auth/login",
+			"gotoStatus": 200
+		},
+		"/admin/emails/campaigns": {
+			"statuses": [
+				307, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200
+			],
+			"finalPath": "/auth/login",
+			"gotoStatus": 200
+		},
+		"/admin/emails/dashboard": {
+			"statuses": [
+				307, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+				200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200
+			],
+			"finalPath": "/auth/login",
+			"gotoStatus": 200
+		}
+	},
+	{
+		"id": "P016",
+		"viewport": "1440",
+		"path": "/admin/dashboard",
+		"asserts": [
+			{
+				"name": "页头 30/800 ink",
+				"pass": true,
+				"detail": "{\"text\":\"超级管理员\",\"size\":\"30px\",\"weight\":\"800\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0 legacy=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	},
+	{
+		"id": "P016",
+		"viewport": "390",
+		"path": "/admin/dashboard",
+		"asserts": [
+			{
+				"name": "页头 30/800 ink",
+				"pass": true,
+				"detail": "{\"text\":\"超级管理员\",\"size\":\"30px\",\"weight\":\"800\",\"color\":\"rgb(20, 20, 19)\"}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0 legacy=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	},
+	{
+		"id": "P014",
+		"path": "/admin/config",
+		"asserts": [
+			{
+				"name": "保存全部钮 default 档橙底+bg-image none",
+				"pass": true,
+				"detail": "{\"text\":\"保存全部\",\"bg\":\"rgb(217, 119, 87)\",\"bgImage\":\"none\",\"color\":\"rgb(255, 255, 255)\"}"
+			},
+			{
+				"name": "取证全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "敏感项不回显（0 password 输入 + 无 secret/token 明文键值）",
+				"pass": true,
+				"detail": "{\"pwInputs\":0,\"keys\":[]}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"saveBtn": {
+			"text": "保存全部",
+			"bg": "rgb(217, 119, 87)",
+			"bgImage": "none",
+			"color": "rgb(255, 255, 255)"
+		},
+		"writeRequests": [],
+		"sensitive": {
+			"pwInputs": 0,
+			"keys": []
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P017",
+		"who": "admin",
+		"path": "/admin/debug",
+		"asserts": [
+			{
+				"name": "P017 admin 权限矩阵 17/17",
+				"pass": true,
+				"detail": "ratio=17/17"
+			},
+			{
+				"name": "真值 orange-d / 假值 muted（admin）",
+				"pass": true,
+				"detail": "{\"badTrue\":[],\"badFalse\":[]}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"matrix": {
+			"ratio": "17/17",
+			"boolCount": 18
+		},
+		"boolColors": {
+			"trueN": 18,
+			"falseN": 0,
+			"badTrue": [],
+			"badFalse": []
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P017",
+		"who": "ops",
+		"path": "/admin/debug",
+		"asserts": [
+			{
+				"name": "P017 ops 权限矩阵 11/17",
+				"pass": true,
+				"detail": "ratio=11/17"
+			},
+			{
+				"name": "真值 orange-d / 假值 muted（ops）",
+				"pass": true,
+				"detail": "{\"badTrue\":[],\"badFalse\":[]}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"matrix": {
+			"ratio": "11/17",
+			"boolCount": 18
+		},
+		"boolColors": {
+			"trueN": 12,
+			"falseN": 6,
+			"badTrue": [],
+			"badFalse": []
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P018",
+		"path": "/admin/emails/analytics",
+		"asserts": [
+			{
+				"name": "默认 period=30 请求",
+				"pass": true,
+				"detail": "[\"http://localhost:9960/api/admin/emails/analytics?period=30\"]"
+			},
+			{
+				"name": "切 7 天触发 period=7 请求 + 文案联动",
+				"pass": true,
+				"detail": "{\"requests7\":1,\"label\":\"近7天发送的邮件数量\"}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"defaultApi": [
+			"http://localhost:9960/api/admin/emails/analytics?period=30"
+		],
+		"periodSwitch": {
+			"requests7": 1,
+			"label": "近7天发送的邮件数量"
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P019",
+		"path": "/admin/emails/campaigns",
+		"asserts": [
+			{
+				"name": "状态筛选选「草稿」→ 带 status=DRAFT 重取",
+				"pass": true,
+				"detail": "[\"http://localhost:9960/api/admin/emails/campaigns?page=1&limit=20&status=DRAFT\"]"
+			},
+			{
+				"name": "删除 confirm 弹出（native dialog，文案=无法撤销）",
+				"pass": true,
+				"detail": "[{\"type\":\"confirm\",\"message\":\"确定要删除这个邮件活动吗？此操作无法撤销。\"}]"
+			},
+			{
+				"name": "confirm dismiss → DELETE 请求 0",
+				"pass": true,
+				"detail": "delta=0"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"dialogs": [
+			{
+				"type": "confirm",
+				"message": "确定要删除这个邮件活动吗？此操作无法撤销。"
+			}
+		],
+		"httpStatus": 200,
+		"filterReq": [
+			"http://localhost:9960/api/admin/emails/campaigns?page=1&limit=20&status=DRAFT"
+		],
+		"deleteAttempt": {
+			"dialogs": ["确定要删除这个邮件活动吗？此操作无法撤销。"],
+			"delta": 0
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P020",
+		"path": "/admin/emails/dashboard",
+		"asserts": [
+			{
+				"name": "200 + 零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "status=200 red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0
+		}
+	},
+	{
+		"id": "b22-adminnav",
+		"asserts": [
+			{
+				"name": "AdminNav 渲染 ≥10 项",
+				"pass": true,
+				"detail": "n=29"
+			},
+			{
+				"name": "当前项 ink 底白字（selected≠primary，C-05）",
+				"pass": true,
+				"detail": "{\"text\":\"仪表盘\",\"bg\":\"rgb(20, 20, 19)\",\"color\":\"rgb(255, 255, 255)\"}"
+			},
+			{
+				"name": "当前项文案=仪表盘",
+				"pass": true,
+				"detail": "仪表盘"
+			},
+			{
+				"name": "非当前项 hover orange-soft 底+orange-d 字",
+				"pass": true,
+				"detail": "before=rgba(0, 0, 0, 0) after={\"bg\":\"rgb(251, 239, 233)\",\"color\":\"rgb(185, 94, 64)\"}"
+			},
+			{
+				"name": "点击「徽章」落地 /admin/badges",
+				"pass": true,
+				"detail": "/admin/badges"
+			}
+		],
+		"nav": {
+			"navCount": 29,
+			"cur": {
+				"text": "仪表盘",
+				"bg": "rgb(20, 20, 19)",
+				"color": "rgb(255, 255, 255)"
+			},
+			"normal": [
+				{
+					"text": "处理",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "用户管理",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)"
+				}
+			]
+		},
+		"hover": {
+			"before": "rgba(0, 0, 0, 0)",
+			"after": {
+				"bg": "rgb(251, 239, 233)",
+				"color": "rgb(185, 94, 64)"
+			}
+		},
+		"afterClick": "/admin/badges"
+	}
+]

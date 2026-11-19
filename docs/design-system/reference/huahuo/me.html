@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的主页 · 花火 Collective</title>
+<link rel="icon" href="assets/spark.svg"><link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="profile"></div>
+<div id="mine"></div>
+<div class="modal" id="editModal"><div class="box">
+  <button class="x" onclick="closeModal('editModal')">×</button>
+  <div class="kicker">编辑资料</div>
+  <h3 class="h2" style="margin-bottom:6px">让大家认识你</h3>
+  <p class="muted" style="margin-bottom:20px;font-size:13px">都是选填。填了的内容会显示在你的主页上。</p>
+  <div class="form" id="ef"></div>
+</div></div>
+<script src="assets/app.js"></script>
+<script>
+shell('me');
+const u = me();
+if (!u) document.getElementById('profile').innerHTML = `<div class="card dashed"><h3 class="h3">登录后查看你的主页</h3><p class="muted" style="font-size:14px;margin:4px 0 16px">报名记录、作品、徽章和队友都在这里。</p><button class="btn btn-primary" onclick="openLogin()">手机号登录 / 注册</button></div>`;
+else {
+  const m = asMember(u);
+  document.getElementById('profile').innerHTML = profileHTML(m);
+  document.getElementById('profileActs').innerHTML = `<button class="btn btn-primary btn-sm" onclick="edit()">编辑资料</button>
+    <button class="btn btn-ghost btn-sm" onclick="share('me.html', '${esc(m.name)} 的花火主页')">分享主页</button>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">退出</button>`;
+  // 只有自己能看到：报名记录
+  const R = myRegs();
+  document.getElementById('mine').innerHTML = secTitle('我的报名 · 只有你能看到', '<a class="btn btn-ghost btn-sm" href="events.html">去报名</a>') + `<div class="grid">${R.length ? R.map(r => { const e = evById(r.eventId), st = regState(r), why = uploadBlock(e.id);
+    return `<div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px"><div style="display:flex;gap:6px;margin-bottom:6px"><span class="tag hot">${esc(e.vol)}</span><span class="tag ${st === 'approved' ? 'hot' : st === 'pending' ? 'warn' : ''}">${REG_TEXT[st]}</span><span class="tag">${STAGE_TAG[stageOf(e)]}</span></div>
+        <h3 class="h3"><a href="event.html?id=${e.id}">${esc(e.short)}</a></h3><p class="muted" style="font-size:13px">${esc(e.dateText)} ${esc(e.time)} · ${esc(e.place)}</p></div>
+      <div style="text-align:right" class="only-desktop"><button class="btn btn-primary btn-sm" ${why ? 'disabled' : ''} onclick="openUpload('${e.id}')">上传本场作品</button>${why ? `<div class="muted" style="font-size:12px;margin-top:6px">${esc(why)}</div>` : ''}</div></div>`; }).join('')
+    : `<div class="card dashed"><h3 class="h3">还没有报名过活动</h3><p class="muted" style="font-size:14px;margin:4px 0 16px">报名一场活动，来现场认识大家。</p><a class="btn btn-primary" href="events.html">看近期活动</a></div>`}</div>`;
+  if (!u.name || !u.bio) setTimeout(() => toast('完善资料，让一起参加活动的人认识你'), 600);
+}
+function edit() {
+  const chk = (name, opts, sel = []) => `<div class="chips">${opts.map(o => `<label><input type="checkbox" name="${name}" value="${o}" ${sel.includes(o) ? 'checked' : ''}><span>${o}</span></label>`).join('')}</div>`;
+  document.getElementById('ef').innerHTML = `
+    <div class="grid g2" style="gap:14px">
+      <div class="field"><label>昵称</label><input class="input" name="name" maxlength="20" value="${esc(u.name || '')}" placeholder="大家怎么叫你"></div>
+      <div class="field"><label>城市</label><input class="input" name="city" maxlength="10" value="${esc(u.city || '')}" placeholder="例如：深圳"></div>
+    </div>
+    <div class="field"><label>职业 / 方向</label><input class="input" name="job" maxlength="20" value="${esc(u.job || '')}" placeholder="例如：产品经理、独立开发、学生"></div>
+    <div class="field"><label>一句话介绍</label><input class="input" name="bio" maxlength="40" value="${esc(u.bio || '')}" placeholder="你在做什么、想做什么"></div>
+    <div class="field"><label>擅长</label><input class="input" name="tags" maxlength="40" value="${esc((u.tags || []).join(' '))}" placeholder="用空格分开，例如：AI视频 剪辑 Prompt"><small>最多 5 个</small></div>
+    <div class="field"><label>现在的状态</label>${chk('status', STATUS, u.status || [])}</div>
+    <div class="field"><label>微信号</label><input class="input" name="wechat" maxlength="40" value="${esc(u.wechat || '')}" placeholder="选填"><small>只有和你一起来过同一场活动的人能看到</small></div>
+    <button class="btn btn-primary" onclick="saveProfile()">保存</button>`;
+  openModal('editModal');
+}
+function saveProfile() {
+  const f = document.getElementById('ef'); const v = n => f.querySelector(`[name=${n}]`).value.trim();
+  const next = { ...u, name: v('name'), city: v('city'), job: v('job'), bio: v('bio'), wechat: v('wechat'),
+    tags: v('tags').split(/\s+/).filter(Boolean).slice(0, 5), status: [...f.querySelectorAll('[name=status]:checked')].map(x => x.value) };
+  const users = DB.get('users', {}); users[u.phone] = next; DB.set('users', users); DB.set('user', next);
+  closeModal('editModal'); toast('已保存'); setTimeout(() => location.reload(), 400);
+}
+</script>
+</body></html>

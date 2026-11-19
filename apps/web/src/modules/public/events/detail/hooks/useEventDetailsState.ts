@@ -20,7 +20,15 @@ import {
 import { useRegistrationStatus } from "./useRegistrationStatus";
 import type { EventData } from "../components/types";
 
-export function useEventDetailsState(event: EventData, locale: string) {
+export function useEventDetailsState(
+	event: EventData,
+	locale: string,
+	/**
+	 * demo 数据面（DEMO_JSON 开启）没有真实 project-submissions 端点，
+	 * 关掉 live 作品列表拉取，避免打到真实 API（demo 层只读，不允许写库）。
+	 */
+	options?: { liveWorksEnabled?: boolean },
+) {
 	const t = useTranslations();
 	const { user, loaded } = useOptionalSession();
 	const pathname = usePathname();
@@ -36,7 +44,7 @@ export function useEventDetailsState(event: EventData, locale: string) {
 
 	const { projectSubmissions } = useEventProjectSubmissions(
 		event.id,
-		showWorks,
+		showWorks && (options?.liveWorksEnabled ?? true),
 	);
 
 	// Initialize activeTab from URL parameter
