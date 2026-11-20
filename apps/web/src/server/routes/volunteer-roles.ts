@@ -25,6 +25,15 @@ const batchCreateVolunteerRolesSchema = z.object({
 const app = new Hono()
 	.get("/", async (c) => {
 		try {
+			// T-ADMIN-V31-02 AD-1: 登录可读（匿名 401），前台活动创建/编辑页均为登录后场景
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (!session?.user?.id) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
 			// 获取所有活跃的志愿者角色
 			const volunteerRoles = await db.volunteerRole.findMany({
 				where: {
