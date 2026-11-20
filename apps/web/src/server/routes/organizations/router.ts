@@ -1,12 +1,7 @@
-import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import { NotificationService } from "@/features/notifications/service";
 import { RestrictedAction, canUserDoAction } from "@/features/permissions";
 import { getInvitationMissingFieldLabels } from "@/features/profile/invitation-requirements";
 import { auth } from "@community/lib-server/auth";
-import {
-	INVITATION_PLACEHOLDER_DOMAIN,
-	isPlaceholderInvitationEmail,
-} from "@community/lib-shared/auth/invitations";
 import {
 	ContentType,
 	createContentValidator,
@@ -18,12 +13,21 @@ import {
 	getOrganizationBySlug,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma/client";
+import {
+	getOrganizationContributions,
+	reviewContribution,
+} from "@community/lib-server/database/prisma/queries/contributions";
 import { sendEmail } from "@community/lib-server/mail";
 import { BatchCommunicationService } from "@community/lib-server/services/communication-service";
 import { withOrganizationPublicUrls } from "@community/lib-server/storage";
+import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import {
+	INVITATION_PLACEHOLDER_DOMAIN,
+	isPlaceholderInvitationEmail,
+} from "@community/lib-shared/auth/invitations";
 import { getAllTags, getBaseUrl } from "@community/lib-shared/utils";
 import { validateProfileForOrganizationApplication } from "@community/lib-shared/utils/profile-validation";
-import { Prisma } from "@prisma/client";
+import { ContributionStatus, Prisma } from "@prisma/client";
 import type { CommunicationType } from "@prisma/client";
 import { APIError } from "better-auth/api";
 
@@ -33,7 +37,7 @@ import { describeRoute } from "hono-openapi";
 import { validator } from "hono-openapi/zod";
 import { nanoid } from "nanoid";
 import { z } from "zod";
-import { authMiddleware } from "../../middleware/auth";
+import { authMiddleware, optionalAuthMiddleware } from "../../middleware/auth";
 
 const OrganizationUpdateSchema = z.object({
 	name: z.string().optional(),
@@ -2811,6 +2815,231 @@ export const organizationsRouter = new Hono()
 			} catch (error) {
 				console.error("Failed to fetch organization analytics:", error);
 				return c.json({ error: "Failed to fetch analytics" }, 500);
+			}
+		},
+	)
+	.get(
+		"/:slug/contributions",
+		authMiddleware,
+		validator(
+			"param",
+			z.object({
+				slug: z.string(),
+			}),
+		),
+		validator(
+			"query",
+			z.object({
+				status: z
+					.enum(["PENDING", "APPROVED", "REJECTED", "REVISED"])
+					.optional(),
+				limit: z.coerce.number().min(1).max(200).optional(),
+				offset: z.coerce.number().min(0).optional(),
+			}),
+		),
+		describeRoute({
+			summary: "List organization contributions (org admin only)",
+			tags: ["Organizations", "Admin"],
+		}),
+		async (c) => {
+			const { slug } = c.req.valid("param");
+			const { status, limit, offset } = c.req.valid("query");
+			const user = c.get("user");
+
+			if (!user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				const organization = await db.organization.findUnique({
+					where: { slug },
+					select: { id: true, name: true, slug: true },
+				});
+
+				if (!organization) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
+
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: organization.id,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+				});
+
+				if (!membership) {
+					return c.json({ error: "Forbidden - not an admin" }, 403);
+				}
+
+				const contributions = await getOrganizationContributions(
+					organization.id,
+					{
+						status: status
+							? (status as ContributionStatus)
+							: undefined,
+						limit,
+						offset,
+					},
+				);
+
+				// GAP-01：P053 管理页 DTO 已定型（title/requestedCpValue 等），
+				// 服务端做形状适配，前端渲染与视觉不变
+				return c.json({
+					contributions: contributions.map((item) => ({
+						id: item.id,
+						userId: item.userId,
+						userName: item.user.name,
+						userEmail: item.user.email,
+						type: item.type,
+						title: item.category,
+						description: item.description,
+						requestedCpValue: item.cpValue,
+						approvedCpValue:
+							item.status === ContributionStatus.APPROVED
+								? item.cpValue
+								: undefined,
+						status: item.status.toLowerCase(),
+						submittedAt: item.createdAt,
+						reviewedAt: item.reviewedAt,
+						evidenceUrl: item.evidence ?? undefined,
+						reviewComment: item.reviewNote ?? undefined,
+					})),
+				});
+			} catch (error) {
+				console.error(
+					"Failed to fetch organization contributions:",
+					error,
+				);
+				return c.json({ error: "Failed to fetch contributions" }, 500);
+			}
+		},
+	)
+	.patch(
+		"/:slug/contributions/:contributionId",
+		authMiddleware,
+		validator(
+			"param",
+			z.object({
+				slug: z.string(),
+				contributionId: z.string(),
+			}),
+		),
+		validator(
+			"json",
+			z.object({
+				action: z.enum(["approve", "reject"]),
+				approvedCpValue: z.number().min(0).optional(),
+				comment: z.string().optional(),
+			}),
+		),
+		describeRoute({
+			summary: "Review organization contribution (org admin only)",
+			tags: ["Organizations", "Admin"],
+		}),
+		async (c) => {
+			const { slug, contributionId } = c.req.valid("param");
+			const { action, approvedCpValue, comment } = c.req.valid("json");
+			const user = c.get("user");
+
+			if (!user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				const organization = await db.organization.findUnique({
+					where: { slug },
+					select: { id: true, name: true, slug: true },
+				});
+
+				if (!organization) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
+
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: organization.id,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+				});
+
+				if (!membership) {
+					return c.json({ error: "Forbidden - not an admin" }, 403);
+				}
+
+				const contribution = await db.contribution.findUnique({
+					where: { id: contributionId },
+				});
+
+				if (
+					!contribution ||
+					contribution.organizationId !== organization.id
+				) {
+					return c.json({ error: "Contribution not found" }, 404);
+				}
+
+				if (contribution.status !== ContributionStatus.PENDING) {
+					return c.json({ error: "该贡献已审核处理" }, 400);
+				}
+
+				const targetStatus =
+					action === "approve"
+						? ContributionStatus.APPROVED
+						: ContributionStatus.REJECTED;
+
+				// 批准且指定了最终贡献点时先落 cpValue（schema 无独立 awardedCp，
+				// 批准态 cpValue 即最终值），再走既有 review 逻辑（写审核人/时间，
+				// APPROVED 时内部会按最终值重算用户 CP 汇总）
+				if (
+					targetStatus === ContributionStatus.APPROVED &&
+					typeof approvedCpValue === "number" &&
+					Math.round(approvedCpValue) !== contribution.cpValue
+				) {
+					await db.contribution.update({
+						where: { id: contributionId },
+						data: { cpValue: Math.round(approvedCpValue) },
+					});
+				}
+
+				const reviewed = await reviewContribution(
+					contributionId,
+					targetStatus,
+					user.id,
+					comment,
+				);
+
+				return c.json({
+					message:
+						targetStatus === ContributionStatus.APPROVED
+							? "已批准该贡献"
+							: "已拒绝该贡献",
+					contribution: {
+						id: reviewed.id,
+						userId: reviewed.userId,
+						userName: reviewed.user.name,
+						userEmail: reviewed.user.email,
+						type: reviewed.type,
+						title: reviewed.category,
+						description: reviewed.description,
+						requestedCpValue: reviewed.cpValue,
+						approvedCpValue:
+							reviewed.status === ContributionStatus.APPROVED
+								? reviewed.cpValue
+								: undefined,
+						status: reviewed.status.toLowerCase(),
+						submittedAt: reviewed.createdAt,
+						reviewedAt: reviewed.reviewedAt,
+						evidenceUrl: reviewed.evidence ?? undefined,
+						reviewComment: reviewed.reviewNote ?? undefined,
+					},
+				});
+			} catch (error) {
+				console.error(
+					"Error reviewing organization contribution:",
+					error,
+				);
+				return c.json({ error: "Failed to review contribution" }, 500);
 			}
 		},
 	)
