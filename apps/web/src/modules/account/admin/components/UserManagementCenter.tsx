@@ -1074,8 +1074,13 @@ export function UserManagementCenter() {
 				})}
 			</div>
 
-			{/* 用户列表（MemberList 为 packages/ui 共享组件，域外只消费） */}
-			<div className={HH_CARD}>
+			{/* 用户列表（MemberList 为 packages/ui 共享组件，域外只消费；red-50 徽章覆写为花火 hot 族，T-ADMIN-V31-02 AD-2，同 huahuo-emails.ts 覆写选择器模式） */}
+			<div
+				className={cn(
+					HH_CARD,
+					"[&_[class*='bg-red-50']]:bg-hh-orange-soft [&_[class*='text-red-700']]:text-hh-orange-d [&_[class*='border-red-200']]:border-hh-line [&_[class*='hover:bg-red-100']]:hover:bg-hh-fill",
+				)}
+			>
 				<h2 className={HH_H3}>用户列表</h2>
 				<div className="mt-4">
 					<MemberList
