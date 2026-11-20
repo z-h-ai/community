@@ -1,31 +1,33 @@
 "use client";
-import { ProfileCompletionNotice } from "@/modules/account/profile/components/ProfileCompletionNotice";
+import { useRouter } from "@/hooks/router";
+import { useToast } from "@/hooks/use-toast";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
 } from "@/modules/account/auth/components/huahuo-form";
+import { ProfileCompletionNotice } from "@/modules/account/profile/components/ProfileCompletionNotice";
 import { HH_BTN_SM } from "@/modules/account/profile/components/huahuo-profile";
+import { useSession } from "@account/auth/hooks/use-session";
+import { cacheInvalidation } from "@community/lib-client/cache-config";
 import { cn } from "@community/lib-shared/utils";
+import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
+import {
+	type ProfileFieldKey,
+	type ProfileRequirementStatus,
+	type UserProfileValidation,
+	validateCoreProfile,
+} from "@community/lib-shared/utils/profile-validation";
 import { Button } from "@community/ui/ui/button";
 import { Form } from "@community/ui/ui/form";
-import { useToast } from "@/hooks/use-toast";
-import { toast as sonnerToast } from "sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast as sonnerToast } from "sonner";
 import { z } from "zod/v4";
-import { useQueryClient } from "@tanstack/react-query";
-import { cacheInvalidation } from "@community/lib-client/cache-config";
-import {
-	validateCoreProfile,
-	type ProfileFieldKey,
-	type ProfileRequirementStatus,
-	type UserProfileValidation,
-} from "@community/lib-shared/utils/profile-validation";
-import { useSession } from "@account/auth/hooks/use-session";
-import { useRouter } from "@/hooks/router";
+import { BasicInfoDialog } from "./BasicInfoDialog";
 import { IdentityVerificationDialog } from "./IdentityVerificationDialog";
 import { IdentityVerificationStatus } from "./IdentityVerificationStatus";
 import { ProfileCoreDialog } from "./ProfileCoreDialog";
@@ -34,10 +36,8 @@ import { ResourceMatchingDialog } from "./ResourceMatchingDialog";
 import { ResourceMatchingPreview } from "./ResourceMatchingPreview";
 import { SkillsManagementDialog } from "./SkillsManagementDialog";
 import { SkillsPreview } from "./SkillsPreview";
-import { BasicInfoDialog } from "./BasicInfoDialog";
 import { BasicInfoSection } from "./sections/BasicInfoSection";
 import { SocialAccountsSection } from "./sections/SocialAccountsSection";
-import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 
 // 创建一个更好的URL验证schema
 const urlSchema = z
@@ -293,12 +293,12 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				}
 			} catch (error) {
 				setActiveInvitationId(invitationId);
+				// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 				showToast({
 					title:
 						error instanceof Error
 							? error.message
 							: "接受组织邀请失败，请稍后再试",
-					variant: "destructive",
 				});
 			}
 		},
@@ -576,13 +576,13 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				}
 
 				console.error(`${sectionName} update error:`, error);
+				// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 				showToast({
 					title: "Update Failed",
 					description:
 						error instanceof Error
 							? error.message
 							: `Failed to update ${sectionName}`,
-					variant: "destructive",
 				});
 
 				setSectionStates((prev) => ({
@@ -1004,13 +1004,13 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				}
 			} catch (error) {
 				console.error("Profile update error:", error);
+				// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 				showToast({
 					title: t("profile.errors.updateFailed"),
 					description:
 						error instanceof Error
 							? error.message
 							: t("profile.errors.tryAgain"),
-					variant: "destructive",
 				});
 
 				// 重置loading状态

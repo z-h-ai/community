@@ -90,7 +90,6 @@ export function WechatQrCodeUpload({
 					title: "上传失败",
 					description:
 						error instanceof Error ? error.message : "请重试",
-					variant: "destructive",
 				});
 			} finally {
 				setUploading(false);

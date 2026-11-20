@@ -83,10 +83,10 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 				description: t("settings.privacy.saveSuccessDescription"),
 			});
 		} catch (error) {
+			// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 			toast({
 				title: t("settings.privacy.saveError"),
 				description: t("settings.privacy.saveErrorDescription"),
-				variant: "destructive",
 			});
 		} finally {
 			setIsLoading(false);
