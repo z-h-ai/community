@@ -1,9 +1,11 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
+import {
+	HH_BTN_LG,
+	HH_INPUT,
+	HH_NOTICE_SOFT,
+} from "@/modules/public/organizations/components/huahuo-org-forms";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -12,11 +14,10 @@ import {
 	HH_PAGE_TITLE,
 	HH_SEC_TITLE,
 } from "@/modules/public/organizations/components/huahuo-organizations";
-import {
-	HH_BTN_LG,
-	HH_INPUT,
-	HH_NOTICE_SOFT,
-} from "@/modules/public/organizations/components/huahuo-org-forms";
+import { cn } from "@community/lib-shared/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
+import { Button } from "@community/ui/ui/button";
+import { Input } from "@community/ui/ui/input";
 import {
 	ArrowLeft,
 	CheckCircle,
@@ -25,11 +26,10 @@ import {
 	Link2,
 	Loader2,
 } from "lucide-react";
-import { cn } from "@community/lib-shared/utils";
-import { toast } from "sonner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface OrganizationData {
 	id: string;
@@ -143,7 +143,9 @@ export function OrganizationMemberInvitationForm({
 			}
 		} catch (error) {
 			console.error("Failed to submit invitation:", error);
-			alert(error instanceof Error ? error.message : "提交邀请失败");
+			toast.error(
+				error instanceof Error ? error.message : "提交邀请失败",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}

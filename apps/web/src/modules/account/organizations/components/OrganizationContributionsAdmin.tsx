@@ -56,6 +56,7 @@ import {
 	User,
 	XCircle,
 } from "lucide-react";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -77,6 +78,8 @@ interface OrganizationContribution {
 }
 
 export function OrganizationContributionsAdmin() {
+	// GAP-38：slug 取值源唯一——useParams 取代 window.location 魔法下标
+	const params = useParams();
 	const [contributions, setContributions] = useState<
 		OrganizationContribution[]
 	>([]);
@@ -90,7 +93,7 @@ export function OrganizationContributionsAdmin() {
 
 	const fetchContributions = async () => {
 		try {
-			const orgSlug = window.location.pathname.split("/")[2];
+			const orgSlug = params.slug as string;
 			const response = await fetch(
 				`/api/organizations/${orgSlug}/contributions`,
 			);
@@ -117,7 +120,7 @@ export function OrganizationContributionsAdmin() {
 		comment?: string,
 	) => {
 		try {
-			const orgSlug = window.location.pathname.split("/")[2];
+			const orgSlug = params.slug as string;
 			const response = await fetch(
 				`/api/organizations/${orgSlug}/contributions/${contributionId}`,
 				{

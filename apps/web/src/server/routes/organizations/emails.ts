@@ -1,13 +1,13 @@
-import { Hono } from "hono";
 import { db } from "@community/lib-server/database/prisma";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
-import { getActiveOrganization, getSession } from "@shared/auth/lib/server";
 import { sendEmail } from "@community/lib-server/mail";
 import {
 	filterSendableEmails,
 	isSendableEmail,
 } from "@community/lib-server/mail/address";
+import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
 import { zValidator } from "@hono/zod-validator";
+import { getActiveOrganization, getSession } from "@shared/auth/lib/server";
+import { Hono } from "hono";
 import { z } from "zod";
 
 type Variables = {
@@ -337,28 +337,58 @@ organizationEmailsRouter.post(
 		const organization = c.get("organization");
 
 		try {
-			let targetEmails = filterSendableEmails(recipients ?? []);
-			let skippedDueToFilter =
-				(recipients?.length ?? 0) - targetEmails.length;
-
-			if (targetEmails.length === 0) {
-				const members = await db.user.findMany({
-					where: {
-						members: {
-							some: {
-								organizationId: organization.id,
-							},
+			// GAP-12：外发边界——邮件只能发给本组织成员邮箱。先取成员可投递
+			// 邮箱集合，recipients 与其求交；外部地址一律剔除，防止组织邮件
+			// 被用作任意地址外发通道
+			const memberEmailRecords = await db.user.findMany({
+				where: {
+					members: {
+						some: {
+							organizationId: organization.id,
 						},
 					},
-					select: {
-						email: true,
-					},
-				});
+				},
+				select: {
+					email: true,
+				},
+			});
+			const memberEmailSet = new Set(
+				memberEmailRecords
+					.map((member) => member.email?.trim().toLowerCase())
+					.filter((email): email is string =>
+						Boolean(email && isSendableEmail(email)),
+					),
+			);
 
-				targetEmails = filterSendableEmails(
-					members.map((member) => member.email),
+			let targetEmails: string[];
+			let skippedDueToFilter: number;
+
+			if ((recipients?.length ?? 0) > 0) {
+				const formatFiltered = filterSendableEmails(
+					recipients as string[],
 				);
-				skippedDueToFilter = members.length - targetEmails.length;
+				const memberScoped = formatFiltered.filter((email) =>
+					memberEmailSet.has(email.trim().toLowerCase()),
+				);
+				skippedDueToFilter =
+					(recipients as string[]).length - memberScoped.length;
+
+				if (memberScoped.length === 0) {
+					return c.json(
+						{
+							error: "收件人必须为本组织成员邮箱",
+							details:
+								"recipients 中不包含任何本组织成员的可投递邮箱",
+						},
+						400,
+					);
+				}
+
+				targetEmails = memberScoped;
+			} else {
+				targetEmails = Array.from(memberEmailSet);
+				skippedDueToFilter =
+					memberEmailRecords.length - targetEmails.length;
 			}
 
 			if (targetEmails.length === 0) {
@@ -487,6 +517,96 @@ organizationEmailsRouter.get("/analytics", async (c) => {
 		const clickRate =
 			openedEmails > 0 ? (clickedEmails / openedEmails) * 100 : 0;
 
+		// GAP-03：趋势/类型图接真实 DB 聚合（原先前端用 Math.random 覆盖）。
+		// 口径与上方 overview 一致：sent=当日任务数，delivered/opened/clicked 按
+		// JobStatus 阶梯计数
+		const periodJobs = await db.emailJob.findMany({
+			where: {
+				campaign: { organizationId: organization.id },
+				createdAt: { gte: startDate },
+			},
+			select: { createdAt: true, status: true },
+		});
+
+		const dayFormat = new Intl.DateTimeFormat("en-CA", {
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			timeZone: "UTC",
+		});
+		const dailyBuckets = new Map<
+			string,
+			{ sent: number; delivered: number; opened: number; clicked: number }
+		>();
+		const cursor = new Date(startDate);
+		for (let i = 0; i <= days; i++) {
+			dailyBuckets.set(dayFormat.format(cursor), {
+				sent: 0,
+				delivered: 0,
+				opened: 0,
+				clicked: 0,
+			});
+			cursor.setDate(cursor.getDate() + 1);
+		}
+		for (const job of periodJobs) {
+			const key = dayFormat.format(new Date(job.createdAt));
+			const bucket = dailyBuckets.get(key);
+			if (!bucket) continue;
+			bucket.sent += 1;
+			if (
+				job.status === "DELIVERED" ||
+				job.status === "OPENED" ||
+				job.status === "CLICKED"
+			) {
+				bucket.delivered += 1;
+			}
+			if (job.status === "OPENED" || job.status === "CLICKED") {
+				bucket.opened += 1;
+			}
+			if (job.status === "CLICKED") {
+				bucket.clicked += 1;
+			}
+		}
+		const performanceData = Array.from(dailyBuckets.entries()).map(
+			([date, data]) => ({ date, ...data }),
+		);
+
+		// 按邮件类型聚合：活动数 + 打开率（打开任务 / 全部任务）
+		const campaignsByType = await db.emailCampaign.groupBy({
+			by: ["type"],
+			where: { organizationId: organization.id },
+			_count: { id: true },
+		});
+		const campaignTypes = await Promise.all(
+			campaignsByType.map(async (entry) => {
+				const campaignsOfType = await db.emailCampaign.findMany({
+					where: {
+						organizationId: organization.id,
+						type: entry.type,
+					},
+					select: { id: true },
+				});
+				const campaignIds = campaignsOfType.map((c) => c.id);
+				const [jobs, opened] = await Promise.all([
+					db.emailJob.count({
+						where: { campaignId: { in: campaignIds } },
+					}),
+					db.emailJob.count({
+						where: {
+							campaignId: { in: campaignIds },
+							status: { in: ["OPENED", "CLICKED"] },
+						},
+					}),
+				]);
+				return {
+					type: entry.type,
+					count: entry._count.id,
+					rate:
+						jobs > 0 ? Math.round((opened / jobs) * 1000) / 10 : 0,
+				};
+			}),
+		);
+
 		return c.json({
 			overview: {
 				totalCampaigns,
@@ -497,6 +617,8 @@ organizationEmailsRouter.get("/analytics", async (c) => {
 				openRate: Math.round(openRate * 100) / 100,
 				clickRate: Math.round(clickRate * 100) / 100,
 			},
+			performanceData,
+			campaignTypes,
 		});
 	} catch (error) {
 		console.error("Failed to fetch organization analytics:", error);

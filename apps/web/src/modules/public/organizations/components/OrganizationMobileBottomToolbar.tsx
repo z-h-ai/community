@@ -4,6 +4,7 @@ import { useKeyboardDetection } from "@community/lib-client/hooks/use-keyboard-d
 import { cn } from "@community/lib-shared/utils";
 import { Heart, Share2, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 interface OrganizationMobileBottomToolbarProps {
 	organizationId: string;
@@ -49,7 +50,7 @@ export function OrganizationMobileBottomToolbar({
 			}
 		} else {
 			navigator.clipboard.writeText(window.location.href);
-			alert("链接已复制");
+			toast.success("链接已复制");
 		}
 	};
 

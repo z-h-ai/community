@@ -43,6 +43,7 @@ import {
 	sendEventSeriesNewEventAnnouncement,
 	sendEventUpdate,
 } from "@community/lib-server/mail/events";
+import { getPublicStorageUrl } from "@community/lib-server/storage";
 import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import {
 	type RegistrationFieldConfig,
@@ -1291,6 +1292,97 @@ app.get("/", zValidator("query", getEventsSchema), async (c) => {
 				});
 			}
 			// 无权限：不返回管理数据，继续走下方默认查询（游客语义），不泄露草稿/取消数据。
+		}
+
+		// GAP-41（T-ORG-V31-01 BE-4/9，合并保留）：组织 owner/admin 未显式指定
+		// status 时，路由层直查本组织全状态活动（含 DRAFT/CANCELLED/已结束）。
+		// 与上方 adminScope 显式分支并存：显式参数走 adminScope 语义；本分支
+		// 兼容组织管理页历史调用方式（仅带 organizationId、无 status）。
+		// 游客与无权限者不进任何分支，默认语义零变化。
+		{
+			const organizationId =
+				params.organizationId === null
+					? undefined
+					: params.organizationId;
+
+			if (organizationId && !params.status) {
+				const session = await auth.api.getSession({
+					headers: c.req.raw.headers,
+				});
+
+				if (session) {
+					const adminMember = await db.member.findFirst({
+						where: {
+							organizationId,
+							userId: session.user.id,
+							role: { in: ["owner", "admin"] },
+						},
+						select: { id: true },
+					});
+
+					if (adminMember) {
+						const page = params.page ?? 1;
+						const limit = params.limit ?? 20;
+						const where = { organizationId };
+						const [events, total] = await Promise.all([
+							db.event.findMany({
+								where,
+								include: {
+									organization: {
+										select: {
+											id: true,
+											name: true,
+											slug: true,
+											logo: true,
+										},
+									},
+									_count: {
+										select: {
+											registrations: {
+												where: {
+													status: {
+														in: [
+															"APPROVED",
+															"PENDING",
+														],
+													},
+												},
+											},
+										},
+									},
+								},
+								orderBy: [{ startTime: "desc" }],
+								skip: (page - 1) * limit,
+								take: limit,
+							}),
+							db.event.count({ where }),
+						]);
+
+						return c.json({
+							success: true,
+							data: {
+								events: events.map((event) => ({
+									...event,
+									organization: event.organization
+										? {
+												...event.organization,
+												logo: getPublicStorageUrl(
+													event.organization.logo,
+												),
+											}
+										: null,
+								})),
+								pagination: {
+									page,
+									limit,
+									total,
+									totalPages: Math.ceil(total / limit),
+								},
+							},
+						});
+					}
+				}
+			}
 		}
 
 		// Convert null to undefined for organizationId
