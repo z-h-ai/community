@@ -146,6 +146,11 @@ export function CommentAdminDashboard() {
 		new Set(),
 	);
 
+	// 单条删除确认（T-SHELL-V31-03 SH-C：与批删同款闸门）
+	const [singleDeleteId, setSingleDeleteId] = useState<string | null>(null);
+	const openSingleDelete = (commentId: string) =>
+		setSingleDeleteId(commentId);
+
 	// API 调用
 	const apiCall = useCallback(
 		async (url: string, options: RequestInit = {}) => {
@@ -436,7 +441,7 @@ export function CommentAdminDashboard() {
 					<Card>
 						<CardContent className="p-4">
 							<div className="flex items-center gap-2">
-								<XCircle className="h-4 w-4 text-red-500" />
+								<XCircle className="h-4 w-4 text-hh-orange-d" />
 								<div>
 									<p className="text-2xl font-bold">
 										{stats.rejected}
@@ -808,7 +813,7 @@ export function CommentAdminDashboard() {
 													)}
 												</div>
 												{comment.deletedAt && (
-													<div className="text-red-500">
+													<div className="text-hh-orange-d">
 														删除于{" "}
 														{formatDistanceToNow(
 															new Date(
@@ -902,11 +907,11 @@ export function CommentAdminDashboard() {
 
 													<DropdownMenuItem
 														onClick={() =>
-															deleteComments([
+															openSingleDelete(
 																comment.id,
-															])
+															)
 														}
-														className="text-destructive"
+														className="text-hh-orange-d"
 													>
 														<Trash2 className="h-4 w-4 mr-2" />
 														删除
@@ -1063,6 +1068,38 @@ export function CommentAdminDashboard() {
 				</Dialog>
 			)}
 
+			{/* T-SHELL-V31-03 SH-C：单条删除确认闸门（复用批删同款 AlertDialog 原语） */}
+			<AlertDialog
+				open={singleDeleteId !== null}
+				onOpenChange={(open) => {
+					if (!open) {
+						setSingleDeleteId(null);
+					}
+				}}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>确认删除</AlertDialogTitle>
+						<AlertDialogDescription>
+							确定删除这条评论吗？此操作无法撤销。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>取消</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								if (singleDeleteId) {
+									deleteComments([singleDeleteId]);
+								}
+								setSingleDeleteId(null);
+							}}
+						>
+							确认删除
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
 			{/* 评论详情对话框 */}
 			<Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
 				<DialogContent className="max-w-2xl">
@@ -1156,7 +1193,7 @@ export function CommentAdminDashboard() {
 							{selectedComment.deletedAt && (
 								<div>
 									<Label>删除时间</Label>
-									<p className="mt-1 text-sm text-red-500">
+									<p className="mt-1 text-sm text-hh-orange-d">
 										{new Date(
 											selectedComment.deletedAt,
 										).toLocaleString("zh-CN")}
