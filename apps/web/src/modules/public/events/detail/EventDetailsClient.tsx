@@ -51,6 +51,7 @@ import { IntroSection } from "./components/sections/IntroSection";
 import { ParticipantsSection } from "./components/sections/ParticipantsSection";
 import { VolunteersSection } from "./components/sections/VolunteersSection";
 import { WorksSection } from "./components/sections/WorksSection";
+import { RankSection } from "./sections/RankSection";
 import type { EventData } from "./components/types";
 import { demoSubmissionListToWorkPreviews } from "./demo-view";
 import {
@@ -647,6 +648,15 @@ export function EventDetailsClient({
 												onSubmitWork={handleSubmitWork}
 												enabled={showWorks}
 											/>
+
+											{/* G-12：vote/result 阶段投票排行/比赛结果（阶段联动，
+												无数据或未到阶段时整段不渲染） */}
+											<RankSection
+												eventId={eventIdentifier}
+												status={event.status}
+												startTime={event.startTime}
+												endTime={event.endTime}
+											/>
 										</TabsContent>
 									)}
 
@@ -843,6 +853,7 @@ export function EventDetailsClient({
 					pendingInfo={event.registrationPendingInfo}
 					pendingImage={event.registrationPendingImage}
 					onShowQR={() => setShowQRGenerator(true)}
+					eventHref={`/events/${eventIdentifier}`}
 					eventInfo={{
 						startTime: event.startTime,
 						endTime: event.endTime,
