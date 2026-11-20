@@ -648,15 +648,6 @@ export function EventDetailsClient({
 												onSubmitWork={handleSubmitWork}
 												enabled={showWorks}
 											/>
-
-											{/* G-12：vote/result 阶段投票排行/比赛结果（阶段联动，
-												无数据或未到阶段时整段不渲染） */}
-											<RankSection
-												eventId={eventIdentifier}
-												status={event.status}
-												startTime={event.startTime}
-												endTime={event.endTime}
-											/>
 										</TabsContent>
 									)}
 
@@ -727,6 +718,15 @@ export function EventDetailsClient({
 									</TabsContent>
 								</div>
 							</Tabs>
+
+							{/* G-12：vote/result 阶段投票排行/比赛结果（独立 section，
+								阶段联动，无数据或未到阶段时整段不渲染） */}
+							<RankSection
+								eventId={eventIdentifier}
+								status={event.status}
+								startTime={event.startTime}
+								endTime={event.endTime}
+							/>
 						</div>
 					</div>
 
