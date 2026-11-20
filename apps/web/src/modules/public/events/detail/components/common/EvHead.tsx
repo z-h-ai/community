@@ -1,6 +1,5 @@
 "use client";
 
-import { SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
@@ -65,10 +64,14 @@ export function EvHead({
 			className="relative overflow-hidden rounded-[28px] bg-hh-ink p-[26px] text-hh-white lg:grid lg:grid-cols-[1fr_220px] lg:items-center lg:gap-9 lg:p-10"
 			data-testid="event-evhead"
 		>
-			{/* spark 水印：style.css:390 最终值 300px / right 230 / top -150 / opacity .18 */}
-			<SparklesIcon
+			{/* spark 水印（T-EVENTS-V31-01：lucide SparklesIcon → /spark-light.svg 真资产，
+				统一全站水印口径；写法对齐 u/[username] HH_HERO_SPARK 先例）：
+				style.css:390 最终值 300px / right 230 / top -150 / opacity .18 不变 */}
+			<img
+				src="/spark-light.svg"
+				alt=""
 				aria-hidden="true"
-				className="pointer-events-none absolute top-[-150px] right-[230px] h-[300px] w-[300px] text-hh-white opacity-[0.18]"
+				className="pointer-events-none absolute top-[-150px] right-[230px] h-[300px] w-[300px] opacity-[0.18]"
 			/>
 
 			<div className="relative min-w-0">
