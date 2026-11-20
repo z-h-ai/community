@@ -5,10 +5,7 @@ import {
 	CP_VALUES,
 	recordContribution,
 } from "@community/lib-server/database/prisma/queries/contributions";
-import {
-	generateProjectShortId,
-	resolveProjectIdentifier,
-} from "@community/lib-server/database/prisma/queries/projects";
+import { generateProjectShortId } from "@community/lib-server/database/prisma/queries/projects";
 import {
 	ContentType,
 	createContentValidator,
@@ -359,7 +356,8 @@ export const projectsRouter = new Hono()
 			// Get project belonging to the user
 			const project = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					userId: session.user.id,
 				},
 			});
@@ -619,7 +617,8 @@ export const projectsRouter = new Hono()
 			// Check if project belongs to user
 			const existingProject = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					userId: session.user.id,
 				},
 			});
@@ -831,7 +830,8 @@ export const projectsRouter = new Hono()
 			// Check if project belongs to user
 			const existingProject = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					userId: session.user.id,
 				},
 			});
@@ -1128,7 +1128,8 @@ export const projectsRouter = new Hono()
 			// Check if project exists and is public
 			const project = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					user: { profilePublic: true },
 					isComplete: true, // 确保是高完成度作品
 				},
@@ -1187,8 +1188,9 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Resolve project identifier
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				select: { id: true },
 			});
 
@@ -1243,7 +1245,8 @@ export const projectsRouter = new Hono()
 			// Check if project exists and is public
 			const project = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					user: { profilePublic: true },
 					isComplete: true, // 确保是高完成度作品
 				},
@@ -1328,8 +1331,9 @@ export const projectsRouter = new Hono()
 			const userId = session?.user?.id;
 
 			// Get project with user information and counts
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				include: {
 					user: {
 						select: {
@@ -1402,8 +1406,9 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Get the project to find the user ID
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				select: {
 					id: true,
 					userId: true,
