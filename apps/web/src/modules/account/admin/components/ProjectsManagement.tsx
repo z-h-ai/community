@@ -170,6 +170,9 @@ export function ProjectsManagement() {
 					projects.filter((p) => p.id !== projectToDelete.id),
 				);
 				fetchStats();
+			} else if (response.status === 403) {
+				// FE-4：403 明确无权限文案
+				alert("无权限执行此操作，删除作品失败");
 			} else {
 				alert("删除失败，请重试");
 			}
@@ -205,6 +208,9 @@ export function ProjectsManagement() {
 							: p,
 					),
 				);
+			} else if (response.status === 403) {
+				// FE-4：403 明确无权限文案
+				alert("无权限执行此操作，更新精选状态失败");
 			} else {
 				alert("更新精选状态失败，请重试");
 			}

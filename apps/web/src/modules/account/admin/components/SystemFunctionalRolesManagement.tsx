@@ -4,12 +4,23 @@
  * P022 /admin/functional-roles 花火迁移（IMPL-R1-15）。
  * 视觉层：画布 #FAFAF8 + 卡族 24px/line/surface（角色行 = fill 底软卡）+
  * 标签四族（启用热橙 / 停用弱）+ 主 CTA 橙 + D-7 错误文案橙深字 + 空态虚线卡。
- * 写动作红线：创建角色 / 停用·启用（直发 PATCH）/ 保存修改全部零点击；
- * 编辑弹窗开→取消可取证。逻辑/数据流零变化。
+ * 写动作红线：创建角色 / 保存修改改为 AlertDialog 二次确认（T-ADMIN-V31-01 FE-5，
+ * 先校验后弹窗，确认回调执行原提交）；停用·启用（直发 PATCH）保持零点击；
+ * 编辑弹窗开→取消可取证。403 失败明确提示「无权限」（FE-4），其余数据流零变化。
  */
 
 import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
 import { useToast } from "@/hooks/use-toast";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -99,6 +110,9 @@ export function SystemFunctionalRolesManagement() {
 	const [editScope, setEditScope] = useState("");
 	const [editActive, setEditActive] = useState(true);
 	const [editLoading, setEditLoading] = useState(false);
+	// FE-5：新增/保存修改前的二次确认（受控 open，先校验后弹窗）
+	const [isCreateConfirmOpen, setIsCreateConfirmOpen] = useState(false);
+	const [isEditConfirmOpen, setIsEditConfirmOpen] = useState(false);
 
 	useEffect(() => {
 		void fetchRoles();
@@ -132,7 +146,8 @@ export function SystemFunctionalRolesManagement() {
 		}
 	}
 
-	async function handleCreateRole() {
+	// 表单校验（FE-5：先校验后弹窗——校验失败不进二次确认）
+	function validateCreateForm() {
 		const trimmedName = createName.trim();
 		const trimmedDescription = createDescription.trim();
 
@@ -142,7 +157,7 @@ export function SystemFunctionalRolesManagement() {
 				description: "角色名称和描述不能为空",
 				variant: "destructive",
 			});
-			return;
+			return false;
 		}
 
 		const keyPattern = /^[a-zA-Z][a-zA-Z0-9_]*$/;
@@ -153,6 +168,17 @@ export function SystemFunctionalRolesManagement() {
 					"翻译 key 仅支持字母、数字和下划线，且必须以字母开头",
 				variant: "destructive",
 			});
+			return false;
+		}
+
+		return true;
+	}
+
+	async function handleCreateRole() {
+		const trimmedName = createName.trim();
+		const trimmedDescription = createDescription.trim();
+
+		if (!validateCreateForm()) {
 			return;
 		}
 
@@ -169,6 +195,12 @@ export function SystemFunctionalRolesManagement() {
 			});
 
 			if (!response.ok) {
+				// FE-4：403 不再吞成泛化失败，明确无权限反馈
+				if (response.status === 403) {
+					throw new Error(
+						"无权限执行此操作，仅超级管理员可管理系统职能角色",
+					);
+				}
 				const errorData = await response.json().catch(() => null);
 				throw new Error(errorData?.error || "创建系统职能角色失败");
 			}
@@ -208,6 +240,7 @@ export function SystemFunctionalRolesManagement() {
 		setEditDescription("");
 		setEditScope("");
 		setEditActive(true);
+		setIsEditConfirmOpen(false);
 	}
 
 	async function handleUpdateRole() {
@@ -231,6 +264,12 @@ export function SystemFunctionalRolesManagement() {
 			);
 
 			if (!response.ok) {
+				// FE-4：403 不再吞成泛化失败，明确无权限反馈
+				if (response.status === 403) {
+					throw new Error(
+						"无权限执行此操作，仅超级管理员可管理系统职能角色",
+					);
+				}
 				const errorData = await response.json().catch(() => null);
 				throw new Error(errorData?.error || "更新系统职能角色失败");
 			}
@@ -268,6 +307,12 @@ export function SystemFunctionalRolesManagement() {
 			);
 
 			if (!response.ok) {
+				// FE-4：403 不再吞成泛化失败，明确无权限反馈
+				if (response.status === 403) {
+					throw new Error(
+						"无权限执行此操作，仅超级管理员可管理系统职能角色",
+					);
+				}
 				const errorData = await response.json().catch(() => null);
 				throw new Error(errorData?.error || "更新角色状态失败");
 			}
@@ -498,7 +543,12 @@ export function SystemFunctionalRolesManagement() {
 					<div className="flex justify-end">
 						<Button
 							className={HH_BTN_PRIMARY}
-							onClick={() => void handleCreateRole()}
+							// FE-5：先校验，通过后才弹二次确认
+							onClick={() => {
+								if (validateCreateForm()) {
+									setIsCreateConfirmOpen(true);
+								}
+							}}
 							disabled={createLoading}
 						>
 							{createLoading ? (
@@ -589,7 +639,8 @@ export function SystemFunctionalRolesManagement() {
 						</Button>
 						<Button
 							className={HH_DIALOG_ACTION}
-							onClick={() => void handleUpdateRole()}
+							// FE-5：保存修改前二次确认
+							onClick={() => setIsEditConfirmOpen(true)}
 							disabled={editLoading}
 						>
 							{editLoading ? (
@@ -602,6 +653,64 @@ export function SystemFunctionalRolesManagement() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
+
+			{/* FE-5 新建角色二次确认（受控 open，确认后才执行原提交） */}
+			<AlertDialog
+				open={isCreateConfirmOpen}
+				onOpenChange={setIsCreateConfirmOpen}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认新建系统职能角色？
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							创建后立即对全站生效，角色翻译 key
+							创建后需同步更新各语言翻译文件。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter className="gap-2">
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => void handleCreateRole()}
+						>
+							确认创建
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			{/* FE-5 保存修改二次确认（受控 open，确认后才执行原提交） */}
+			<AlertDialog
+				open={isEditConfirmOpen}
+				onOpenChange={setIsEditConfirmOpen}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认保存职能角色？
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							将保存「{editingRole?.name}
+							」的修改并立即对全站生效。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter className="gap-2">
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => void handleUpdateRole()}
+						>
+							确认保存
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

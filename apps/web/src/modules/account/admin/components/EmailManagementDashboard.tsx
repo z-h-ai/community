@@ -2,6 +2,7 @@
 
 import { EmailComposerForm } from "@/modules/account/emails/components/EmailComposerForm";
 import type { EmailTemplateOption } from "@/modules/account/emails/components/EmailComposerForm";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -21,6 +22,8 @@ import {
 } from "@community/ui/ui/dialog";
 import { Label } from "@community/ui/ui/label";
 import { Building2, Mail, Send, Users } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 interface User {
@@ -33,6 +36,45 @@ interface Organization {
 	id: string;
 	name: string;
 	memberCount: number;
+}
+
+// FE-1（工单 T-ADMIN-V31-01 HD-6a）：邮件域三页互链条（P020 入口核对）。
+// pill 语言同 AdminNav（选中 = selected 底白字，hover = orange-soft/orange-d）；
+// 「总览」同时覆盖 /admin/emails 入口页与 /admin/emails/dashboard 直达页。
+const EMAIL_SCOPE_LINKS = [
+	{ href: "/admin/emails/dashboard", label: "总览" },
+	{ href: "/admin/emails/analytics", label: "分析" },
+	{ href: "/admin/emails/campaigns", label: "活动" },
+];
+
+const isEmailScopeLinkActive = (pathname: string, href: string) => {
+	if (href === "/admin/emails/dashboard") {
+		return pathname === "/admin/emails" || pathname.startsWith(`${href}/`);
+	}
+	return pathname === href || pathname.startsWith(`${href}/`);
+};
+
+function EmailScopeNav() {
+	const pathname = usePathname();
+
+	return (
+		<nav className="flex flex-wrap items-center gap-1">
+			{EMAIL_SCOPE_LINKS.map((link) => (
+				<Link
+					key={link.href}
+					href={link.href}
+					className={cn(
+						"inline-flex h-7 items-center rounded-full px-3 text-xs font-semibold transition-[background,color] duration-150 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
+						isEmailScopeLinkActive(pathname, link.href)
+							? "bg-hh-selected text-hh-white"
+							: "text-hh-muted hover:bg-hh-orange-soft hover:text-hh-orange-d",
+					)}
+				>
+					{link.label}
+				</Link>
+			))}
+		</nav>
+	);
 }
 
 export function EmailManagementDashboard() {
@@ -290,6 +332,8 @@ export function EmailManagementDashboard() {
 
 	return (
 		<div className="p-6 space-y-6">
+			{/* FE-1（工单 T-ADMIN-V31-01）：三页互链条，挂页头最上，不重构既有布局 */}
+			<EmailScopeNav />
 			<div>
 				<h2 className="text-3xl font-bold">邮件发送</h2>
 				<p className="text-muted-foreground mt-2">

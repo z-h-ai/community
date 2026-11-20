@@ -750,6 +750,19 @@ export function UserManagementCenter() {
 					title: "解封成功",
 					description: "用户已成功解封",
 				});
+			} else if (response.status === 403) {
+				// FE-4：403 失败不再静默，明确无权限反馈
+				toast({
+					title: "解封失败",
+					description: "无权限执行此操作",
+					variant: "destructive",
+				});
+			} else {
+				toast({
+					title: "解封失败",
+					description: "操作失败，请稍后重试",
+					variant: "destructive",
+				});
 			}
 		} catch (error) {
 			console.error("Failed to unban user:", error);
@@ -792,6 +805,9 @@ export function UserManagementCenter() {
 				});
 
 				fetchUsers(currentPage);
+			} else if (response.status === 403) {
+				// FE-4：403 失败不再静默，明确无权限反馈
+				throw new Error("无权限执行此操作");
 			} else {
 				throw new Error(result.error || "设置失败");
 			}
