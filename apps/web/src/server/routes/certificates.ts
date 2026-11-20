@@ -1,8 +1,12 @@
-import { Hono } from "hono";
-import { zValidator } from "@hono/zod-validator";
-import { z } from "zod";
-import { db } from "@community/lib-server/database";
 import { auth } from "@community/lib-server/auth";
+import { db } from "@community/lib-server/database";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { z } from "zod";
 
 const app = new Hono();
 
@@ -494,7 +498,12 @@ app.delete("/certificates/:certificateId", async (c) => {
 			return c.json({ error: "Certificate not found" }, 404);
 		}
 
-		if (certificate.awardedBy !== session.user.id) {
+		const isPlatformAdmin = hasPermission(
+			session.user,
+			AdminPermission.MANAGE_SYSTEM,
+		);
+
+		if (!isPlatformAdmin && certificate.awardedBy !== session.user.id) {
 			return c.json(
 				{ error: "Unauthorized to delete this certificate" },
 				403,
