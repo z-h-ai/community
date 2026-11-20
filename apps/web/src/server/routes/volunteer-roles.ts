@@ -1,5 +1,9 @@
 import { auth } from "@community/lib-server/auth";
 import { db } from "@community/lib-server/database";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -57,8 +61,12 @@ const app = new Hono()
 
 		const user = session.user;
 
-		// TODO: 检查用户是否是超级管理员
-		// 这里可以添加权限检查逻辑
+		// 检查是否为平台管理员
+		const isAdmin = hasPermission(user, AdminPermission.MANAGE_SYSTEM);
+
+		if (!isAdmin) {
+			return c.json({ error: "Forbidden" }, 403);
+		}
 
 		try {
 			const { name, description, detailDescription, iconUrl, cpPoints } =
@@ -104,8 +112,12 @@ const app = new Hono()
 
 			const user = session.user;
 
-			// TODO: 检查用户是否是超级管理员
-			// 这里可以添加权限检查逻辑
+			// 检查是否为平台管理员
+			const isAdmin = hasPermission(user, AdminPermission.MANAGE_SYSTEM);
+
+			if (!isAdmin) {
+				return c.json({ error: "Forbidden" }, 403);
+			}
 
 			try {
 				const { roles } = c.req.valid("json");
@@ -151,6 +163,16 @@ const app = new Hono()
 			return c.json({ error: "Unauthorized" }, 401);
 		}
 
+		// 检查是否为平台管理员
+		const isAdmin = hasPermission(
+			session.user,
+			AdminPermission.MANAGE_SYSTEM,
+		);
+
+		if (!isAdmin) {
+			return c.json({ error: "Forbidden" }, 403);
+		}
+
 		try {
 			const updateData = c.req.valid("json");
 			const roleId = c.req.param("id");
@@ -182,6 +204,16 @@ const app = new Hono()
 
 		if (!session?.user?.id) {
 			return c.json({ error: "Unauthorized" }, 401);
+		}
+
+		// 检查是否为平台管理员
+		const isAdmin = hasPermission(
+			session.user,
+			AdminPermission.MANAGE_SYSTEM,
+		);
+
+		if (!isAdmin) {
+			return c.json({ error: "Forbidden" }, 403);
 		}
 
 		try {
