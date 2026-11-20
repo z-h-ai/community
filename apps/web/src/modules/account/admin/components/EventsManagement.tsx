@@ -133,6 +133,9 @@ export function EventsManagement() {
 			if (response.ok) {
 				setEvents(events.filter((e) => e.id !== eventToDelete.id));
 				fetchStats(); // 重新获取统计数据
+			} else if (response.status === 403) {
+				// FE-4：403 明确无权限文案
+				alert("无权限执行此操作，删除活动失败");
 			} else {
 				alert("删除失败，请重试");
 			}
@@ -167,6 +170,9 @@ export function EventsManagement() {
 						e.id === event.id ? { ...e, featured: !e.featured } : e,
 					),
 				);
+			} else if (response.status === 403) {
+				// FE-4：403 明确无权限文案
+				alert("无权限执行此操作，更新精选状态失败");
 			} else {
 				alert("更新精选状态失败，请重试");
 			}

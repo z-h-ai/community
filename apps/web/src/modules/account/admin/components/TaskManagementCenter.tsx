@@ -195,6 +195,9 @@ export function TaskManagementCenter() {
 				toast.success("状态更新成功");
 				fetchTasks();
 				fetchStats();
+			} else if (response.status === 403) {
+				// FE-4：403 不再吞错，明确无权限反馈
+				toast.error("无权限执行此操作");
 			} else {
 				toast.error("状态更新失败");
 			}
@@ -219,6 +222,9 @@ export function TaskManagementCenter() {
 				toast.success("任务删除成功");
 				fetchTasks();
 				fetchStats();
+			} else if (response.status === 403) {
+				// FE-4：403 不再吞错，明确无权限反馈
+				toast.error("无权限执行此操作");
 			} else {
 				toast.error("删除失败");
 			}

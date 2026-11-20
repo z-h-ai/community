@@ -45,6 +45,7 @@ import {
 	Eye,
 	Plus,
 	Search,
+	ShieldAlert,
 	Trash2,
 	Trophy,
 } from "lucide-react";
@@ -66,6 +67,7 @@ import {
 	HH_FIELD,
 	HH_H3,
 	HH_ICON_BOX_HOT,
+	HH_ICON_BOX_WARN,
 	HH_INPUT,
 	HH_MUTED_TEXT,
 	HH_PAGE_SUB,
@@ -162,6 +164,10 @@ export function CertificateManagementCenter() {
 	const [filterCategory, setFilterCategory] = useState<string>("all");
 	const [filterGenerated, setFilterGenerated] = useState<string>("all");
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+	// 列表加载失败态：403 = 无权限（整页错误卡），其余 = 中性失败文案（FE-4 静默治理）
+	const [listError, setListError] = useState<"forbidden" | "error" | null>(
+		null,
+	);
 
 	// 创建证书表单状态
 	const [createForm, setCreateForm] = useState<CertificateCreateForm>({
@@ -186,9 +192,15 @@ export function CertificateManagementCenter() {
 			if (response.ok) {
 				const data = await response.json();
 				setCertificates(data.data || []);
+				setListError(null);
+			} else if (response.status === 403) {
+				setListError("forbidden");
+			} else {
+				setListError("error");
 			}
 		} catch (error) {
 			console.error("Failed to fetch certificates:", error);
+			setListError("error");
 		} finally {
 			setLoading(false);
 		}
@@ -355,6 +367,36 @@ export function CertificateManagementCenter() {
 				<div className="space-y-6">
 					<div className={`${HH_SKELETON_BAR} h-8 w-64`} />
 					<div className={`${HH_SKELETON_CARD} h-64`} />
+				</div>
+			</div>
+		);
+	}
+
+	// 列表加载失败：整页错误卡（403 = 无权限明确态，其余 = 中性失败文案）
+	if (listError) {
+		const forbidden = listError === "forbidden";
+		return (
+			<div className={`${HH_CANVAS} space-y-6 p-6`}>
+				<div className="space-y-6">
+					<div>
+						<h2 className={HH_PAGE_TITLE}>获奖证书管理</h2>
+						<p className={`mt-2 ${HH_PAGE_SUB}`}>
+							管理所有用户的获奖证书
+						</p>
+					</div>
+					<div className={HH_CARD}>
+						<span className={HH_ICON_BOX_WARN}>
+							<ShieldAlert className="h-5 w-5" />
+						</span>
+						<h2 className="mt-3 text-base font-bold text-hh-ink">
+							{forbidden ? "无权限访问" : "证书列表加载失败"}
+						</h2>
+						<p className="mt-1 text-[13px] text-hh-muted">
+							{forbidden
+								? "当前账号无证书管理权限，请联系超级管理员"
+								: "证书列表加载失败，请稍后重试"}
+						</p>
+					</div>
 				</div>
 			</div>
 		);
