@@ -175,6 +175,17 @@ export const HH_TRAIL_ROW =
 	"flex items-center gap-3.5 rounded-[16px] px-5 py-4";
 
 /**
+ * 值表 §10.2 profile 版型 `.stack` 叠头像（AC-12，style.css:206-208 原型直取）：
+ * flex 容器 + 成员 avatar 2px surface 边、左移 -8px 重叠、首个归零。
+ * 数据真实存在才渲染（原型 trail/stack 同口径：无队友不渲染容器）。
+ */
+export const HH_STACK = "flex items-center";
+
+/** 值表 §10.2 `.stack .avatar`（style.css:77-79 avatar sm 26px/12px + :207-208）：26px 圆、2px surface 边、重叠 -8px */
+export const HH_STACK_AVATAR =
+	"flex size-[26px] shrink-0 items-center justify-center rounded-full border-2 border-hh-surface bg-hh-primary font-brand text-xs font-bold text-hh-white [&:not(:first-child)]:-ml-2";
+
+/**
  * 稀有度 → 花火三色标签（值表 §10.5；花火无绿/紫/红色系，沿用 B01
  * EventCard 三色口径：高稀有 hot、中稀有 warn、普通默认）。
  */

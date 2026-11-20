@@ -1,14 +1,19 @@
 "use client";
 
+import {
+	HH_PSTATS,
+	HH_STAT_LABEL,
+	HH_STAT_NUM,
+} from "@/modules/public/profile/components/huahuo-profile";
 import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
 import { ArrowLeft } from "lucide-react";
-import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 import type { UserProfile } from "../types";
-import { ProfileIdentity } from "./ProfileIdentity";
+import { ProfileActions } from "./ProfileActions";
 import { ProfileCollaboration } from "./ProfileCollaboration";
 import { ProfileContactCard } from "./ProfileContactCard";
-import { ProfileActions } from "./ProfileActions";
+import { ProfileIdentity } from "./ProfileIdentity";
 import { ProfileQRDialog } from "./ProfileQRDialog";
 
 interface ProfileHeaderProps {
@@ -19,6 +24,10 @@ interface ProfileHeaderProps {
 		collaborationInfo: string;
 		whatICanOffer: string;
 		whatIAmLookingFor: string;
+		statsViews: string;
+		statsProjects: string;
+		statsOrganizations: string;
+		statsBadges: string;
 	};
 	profileUser: ProfileUser;
 }
@@ -114,6 +123,43 @@ export function ProfileHeader({
 						profileUser={profileUser}
 						onShowQR={() => setShowQR(true)}
 					/>
+
+					{/* AC-11：值表 §10.2 `.pstats` 统计带（浏览/作品/组织/勋章），
+					    `.num` 30px/800 font-brand + small 12px muted，上边 1px line 分隔 */}
+					<div className={HH_PSTATS}>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{(user.profileViews ?? 0).toLocaleString()}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsViews}
+							</small>
+						</div>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{user.projects.length}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsProjects}
+							</small>
+						</div>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{user.members?.length ?? 0}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsOrganizations}
+							</small>
+						</div>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{user.userBadges?.length ?? 0}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsBadges}
+							</small>
+						</div>
+					</div>
 
 					<ProfileQRDialog
 						username={user.username || ""}
