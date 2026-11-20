@@ -976,6 +976,37 @@ export const organizationsRouter = new Hono()
 					return c.json({ error: "Cannot change owner role" }, 400);
 				}
 
+				// GAP-13：仅 owner 可授 admin（admin 之间不得互升权限）
+				if (role === "admin" && userMember.role !== "owner") {
+					return c.json(
+						{
+							error: "只有组织所有者可以授予管理员角色",
+						},
+						403,
+					);
+				}
+
+				// GAP-13：降级现任 owner/admin 时须保留至少 1 名管理员/所有者
+				if (
+					["owner", "admin"].includes(memberToUpdate.role) &&
+					!["owner", "admin"].includes(role)
+				) {
+					const remainingAdmins = await db.member.count({
+						where: {
+							organizationId: organization.id,
+							role: { in: ["owner", "admin"] },
+							id: { not: memberId },
+						},
+					});
+
+					if (remainingAdmins === 0) {
+						return c.json(
+							{ error: "组织至少需要保留一名管理员或所有者" },
+							400,
+						);
+					}
+				}
+
 				// Update the member role
 				const updatedMember = await db.member.update({
 					where: { id: memberId },
