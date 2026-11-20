@@ -1455,22 +1455,48 @@ export const organizationsRouter = new Hono()
 				const shouldRestrictToRecipient =
 					linkType === "in-app" || linkType === "email+in-app";
 
+				// GAP-02：org admin 可代目标成员「通过」邀请；此前 403 拦截后
+				// 前端改走的 accept 请求头会话是 admin 自己，导致 admin 入组
+				let actingForTarget = false;
 				if (
 					shouldRestrictToRecipient &&
 					invitationRecord.targetUserId &&
 					invitationRecord.targetUserId !== currentUser.id
 				) {
-					return c.json(
-						{
-							error: "该邀请仅面向特定成员，您无法接受",
+					const adminMember = await db.member.findFirst({
+						where: {
+							organizationId: invitationRecord.organizationId,
+							userId: currentUser.id,
+							role: { in: ["owner", "admin"] },
 						},
-						403,
-					);
+					});
+
+					if (!adminMember) {
+						return c.json(
+							{
+								error: "该邀请仅面向特定成员，您无法接受",
+							},
+							403,
+						);
+					}
+
+					actingForTarget = true;
 				}
 
-				const missingFields = await getMissingProfileFields(
-					currentUser.id,
-				);
+				const profileReviewUserId = actingForTarget
+					? (invitationRecord.targetUserId as string)
+					: currentUser.id;
+				const missingFields =
+					await getMissingProfileFields(profileReviewUserId);
+
+				if (missingFields.length > 0 && actingForTarget) {
+					return c.json(
+						{
+							error: `目标成员资料不完整（${missingFields.join("、")}），请其完善资料后再通过邀请`,
+						},
+						400,
+					);
+				}
 
 				if (missingFields.length > 0) {
 					await db.user.update({
@@ -1571,76 +1597,145 @@ export const organizationsRouter = new Hono()
 						parseInvitationMetadata(updatedMetadata);
 				}
 
-				try {
-					await (auth.api as any).acceptInvitation({
-						headers: c.req.raw.headers,
-						body: {
-							invitationId,
+				if (actingForTarget) {
+					// GAP-02：以目标成员身份落库（不走请求头会话的
+					// acceptInvitation——那会把当前操作的 admin 入组）。
+					// 与 better-auth organization 插件 accept 语义保持一致：
+					// invitation 置 accepted + member 关系创建
+					const targetUserId =
+						invitationRecord.targetUserId as string;
+					const targetUserBefore = await db.user.findUnique({
+						where: { id: targetUserId },
+						select: { membershipLevel: true },
+					});
+
+					if (!targetUserBefore) {
+						return c.json({ error: "目标成员不存在" }, 404);
+					}
+
+					try {
+						await db.$transaction([
+							db.invitation.update({
+								where: { id: invitationId },
+								data: { status: "accepted" },
+							}),
+							db.member.create({
+								data: {
+									organizationId:
+										invitationRecord.organizationId,
+									userId: targetUserId,
+									role: invitationRecord.role ?? "member",
+									createdAt: new Date(),
+									invitedBy: invitationRecord.inviterId,
+									invitationId,
+								},
+							}),
+						]);
+					} catch (error) {
+						if (
+							error instanceof
+								Prisma.PrismaClientKnownRequestError &&
+							error.code === "P2002"
+						) {
+							// 目标用户已是组织成员：接受动作幂等，仅关闭邀请
+							await db.invitation.update({
+								where: { id: invitationId },
+								data: { status: "accepted" },
+							});
+						} else {
+							throw error;
+						}
+					}
+
+					await db.user.update({
+						where: { id: targetUserId },
+						data: {
+							pendingInvitationId: null,
+							// 如果是游客，自动升级为成员
+							...(targetUserBefore.membershipLevel === "VISITOR"
+								? { membershipLevel: "MEMBER" }
+								: {}),
 						},
 					});
-				} catch (error) {
-					if (error instanceof APIError) {
-						const statusCode = error.statusCode ?? 400;
-						const message =
-							error.body?.error ||
-							error.message ||
-							"无法接受邀请";
+				} else {
+					try {
+						await (auth.api as any).acceptInvitation({
+							headers: c.req.raw.headers,
+							body: {
+								invitationId,
+							},
+						});
+					} catch (error) {
+						if (error instanceof APIError) {
+							const statusCode = error.statusCode ?? 400;
+							const message =
+								error.body?.error ||
+								error.message ||
+								"无法接受邀请";
 
-						if (statusCode === 403 || statusCode === 404) {
-							await clearPendingStateForUser();
+							if (statusCode === 403 || statusCode === 404) {
+								await clearPendingStateForUser();
+							}
+
+							return c.json(
+								{ error: message },
+								statusCode as any,
+							);
 						}
 
-						return c.json({ error: message }, statusCode as any);
+						throw error;
 					}
 
-					throw error;
-				}
+					// 更新用户状态：清除待处理邀请，并自动升级为成员
+					const userBeforeUpdate = await db.user.findUnique({
+						where: { id: currentUser.id },
+						select: { membershipLevel: true },
+					});
 
-				// 更新用户状态：清除待处理邀请，并自动升级为成员
-				const userBeforeUpdate = await db.user.findUnique({
-					where: { id: currentUser.id },
-					select: { membershipLevel: true },
-				});
+					await db.user.update({
+						where: { id: currentUser.id },
+						data: {
+							pendingInvitationId: null,
+							// 如果是游客，自动升级为成员
+							...(userBeforeUpdate?.membershipLevel === "VISITOR"
+								? { membershipLevel: "MEMBER" }
+								: {}),
+						},
+					});
 
-				await db.user.update({
-					where: { id: currentUser.id },
-					data: {
-						pendingInvitationId: null,
-						// 如果是游客，自动升级为成员
-						...(userBeforeUpdate?.membershipLevel === "VISITOR"
-							? { membershipLevel: "MEMBER" }
-							: {}),
-					},
-				});
+					const memberRecord = await db.member.findFirst({
+						where: {
+							organizationId: invitationRecord.organizationId,
+							userId: currentUser.id,
+						},
+						select: {
+							id: true,
+							invitedBy: true,
+							invitationId: true,
+						},
+					});
 
-				const memberRecord = await db.member.findFirst({
-					where: {
-						organizationId: invitationRecord.organizationId,
-						userId: currentUser.id,
-					},
-					select: {
-						id: true,
-						invitedBy: true,
-						invitationId: true,
-					},
-				});
+					if (memberRecord) {
+						const updateData: Prisma.MemberUncheckedUpdateInput =
+							{};
 
-				if (memberRecord) {
-					const updateData: Prisma.MemberUncheckedUpdateInput = {};
+						if (
+							!memberRecord.invitedBy &&
+							invitationRecord.inviterId
+						) {
+							updateData.invitedBy = invitationRecord.inviterId;
+						}
 
-					if (!memberRecord.invitedBy && invitationRecord.inviterId) {
-						updateData.invitedBy = invitationRecord.inviterId;
-					}
+						if (!memberRecord.invitationId) {
+							updateData.invitationId = invitationId;
+						}
 
-					if (!memberRecord.invitationId) {
-						updateData.invitationId = invitationId;
-					}
-
-					if (Object.keys(updateData).length > 0) {
-						await db.member.update({
-							where: { id: memberRecord.id },
-							data: updateData,
-						});
+						if (Object.keys(updateData).length > 0) {
+							await db.member.update({
+								where: { id: memberRecord.id },
+								data: updateData,
+							});
+						}
 					}
 				}
 
@@ -1675,6 +1770,91 @@ export const organizationsRouter = new Hono()
 			} catch (error) {
 				console.error("Error accepting invitation:", error);
 				return c.json({ error: "Failed to accept invitation" }, 500);
+			}
+		},
+	)
+	.post(
+		"/invitations/:invitationId/reject",
+		authMiddleware,
+		validator(
+			"param",
+			z.object({
+				invitationId: z.string(),
+			}),
+		),
+		describeRoute({
+			summary:
+				"Reject organization invitation (org admin or target user)",
+			tags: ["Organizations", "Admin"],
+		}),
+		async (c) => {
+			const { invitationId } = c.req.valid("param");
+			const currentUser = c.get("user");
+
+			if (!currentUser) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				const invitationRecord = await db.invitation.findUnique({
+					where: { id: invitationId },
+					include: {
+						organization: {
+							select: {
+								id: true,
+								slug: true,
+								name: true,
+							},
+						},
+					},
+				});
+
+				if (!invitationRecord) {
+					return c.json({ error: "邀请不存在" }, 404);
+				}
+
+				// GAP-05：组织 admin 可拒绝邀请；被邀请目标本人也可拒绝自己的邀请
+				const adminMember = await db.member.findFirst({
+					where: {
+						organizationId: invitationRecord.organizationId,
+						userId: currentUser.id,
+						role: { in: ["owner", "admin"] },
+					},
+				});
+				const isTargetUser =
+					invitationRecord.targetUserId === currentUser.id;
+
+				if (!adminMember && !isTargetUser) {
+					return c.json({ error: "Forbidden" }, 403);
+				}
+
+				if (invitationRecord.status !== "pending") {
+					return c.json({ error: "邀请已失效或已处理" }, 400);
+				}
+
+				if (new Date(invitationRecord.expiresAt) <= new Date()) {
+					return c.json({ error: "邀请已过期" }, 400);
+				}
+
+				await db.$transaction([
+					db.invitation.update({
+						where: { id: invitationId },
+						data: { status: "rejected" },
+					}),
+					// 清掉目标用户挂起的待处理邀请引用（如有）
+					db.user.updateMany({
+						where: { pendingInvitationId: invitationId },
+						data: { pendingInvitationId: null },
+					}),
+				]);
+
+				return c.json({
+					status: "rejected",
+					organizationSlug: invitationRecord.organization.slug,
+				});
+			} catch (error) {
+				console.error("Error rejecting invitation:", error);
+				return c.json({ error: "Failed to reject invitation" }, 500);
 			}
 		},
 	)

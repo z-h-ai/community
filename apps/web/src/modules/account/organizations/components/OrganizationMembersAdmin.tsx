@@ -91,6 +91,7 @@ import {
 	Users,
 } from "lucide-react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SendMessageModal } from "./SendMessageModal";
 
@@ -260,8 +261,10 @@ export function OrganizationMembersAdmin({
 	} | null>(null);
 	const { toast } = useToast();
 
-	const getOrgSlug = () =>
-		organizationSlug || window.location.pathname.split("/")[2];
+	// GAP-38：slug 取值源唯一——useParams 取代 window.location 魔法下标
+	const params = useParams();
+
+	const getOrgSlug = () => organizationSlug || (params.slug as string);
 
 	const resolvedOrganizationSlug =
 		organizationSlug || organizationData?.slug || getOrgSlug();
@@ -529,14 +532,31 @@ export function OrganizationMembersAdmin({
 					});
 				}
 			} else {
-				// For rejection, we need to mark the invitation as expired/rejected
-				// Since there's no direct rejection endpoint, we can update the invitation status
-				// This would need a custom endpoint or we can delete the invitation
-				toast({
-					title: "功能开发中",
-					description: "邀请拒绝功能正在开发中",
-					variant: "destructive",
-				});
+				// GAP-05：接线真实 reject 端点（原先无服务端实现，仅 stub 提示）
+				const response = await fetch(
+					`/api/organizations/invitations/${invitationId}/reject`,
+					{
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+					},
+				);
+
+				if (response.ok) {
+					fetchInvitations();
+					toast({
+						title: "邀请已拒绝",
+						description: "该成员邀请已标记为拒绝",
+					});
+				} else {
+					const errorData = await response
+						.json()
+						.catch(() => ({}) as { error?: string });
+					toast({
+						title: "操作失败",
+						description: errorData.error || "拒绝邀请失败",
+						variant: "destructive",
+					});
+				}
 			}
 		} catch (error) {
 			console.error("Failed to handle invitation:", error);
