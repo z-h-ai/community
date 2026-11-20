@@ -14,7 +14,6 @@ import {
 	HH_PILL,
 	HH_TAB_ITEM_SELECTED,
 	HH_TAB_ITEM_UNSELECTED,
-	HH_TAG_INK,
 } from "./huahuo-organizations";
 
 interface Event {
@@ -50,28 +49,32 @@ interface OrganizationEventsProps {
 
 /**
  * 活动状态标签（值表 §10.5 三色口径，与已签收 B01 EventCard 同映射：
- * 花火无 green/red 色板，开放/进行中 → .tag.hot；已关闭/已结束 → 默认 .tag；
- * 已取消 → .tag.warn 唯一警告色对；文案保持原 label 零变化）。
+ * 花火无 green/red 色板，报名/进行中 → .tag.hot；已截止/已结束 → 默认 .tag；
+ * 已取消 → .tag.warn 唯一警告色对。
+ * M1a（T-ORG-V31-03）：文案对齐原型语言——英文 Open/Live/Closed/Ended/
+ * Cancelled 改为与 EVENTS 已验收 EventCard/zh.json 同值的中文
+ * （报名中/进行中/报名已截止/已结束/已取消）；zh.json 禁改，按派单授权
+ * 直接写字符串字面量。
  */
 const statusStyles: Record<string, { label: string; className: string }> = {
 	PUBLISHED: {
-		label: "Open",
+		label: "报名中",
 		className: "bg-hh-orange-soft text-hh-orange-d",
 	},
 	ONGOING: {
-		label: "Live",
+		label: "进行中",
 		className: "bg-hh-orange-soft text-hh-orange-d",
 	},
 	REGISTRATION_CLOSED: {
-		label: "Closed",
+		label: "报名已截止",
 		className: "bg-hh-fill text-hh-muted",
 	},
 	COMPLETED: {
-		label: "Ended",
+		label: "已结束",
 		className: "bg-hh-fill text-hh-muted",
 	},
 	CANCELLED: {
-		label: "Cancelled",
+		label: "已取消",
 		className: "bg-hh-warn-bg text-hh-warn-text",
 	},
 };
@@ -95,9 +98,10 @@ const TAG_BASE =
  *
  * 视觉：活动行卡 = §10.2 作品卡语言（20px 圆角 / 1px line / surface /
  * shadow-hh）+ 可点卡 hover（-2px / shadow-lg）；日期块 = fill 底 + 月份
- * 10px muted var(--en) + 日 18px/800 var(--en)（.num 缩档）；Featured =
- * §10.5 `.tag.ink`；筛选开关 = 页签选中语言（选中 ink 底白字，C-05）；
- * 空态 = §10.2 `.card.dashed`；骨架 = fill 底 shimmer。
+ * 10px muted var(--en) + 日 18px/800 var(--en)（.num 缩档）；精选 =
+ * 实底橙主推高亮（M1a 前为 `.tag.ink` 黑档）；筛选开关 = 页签选中语言
+ * （选中 ink 底白字，C-05）；空态 = §10.2 `.card.dashed`；骨架 = fill 底
+ * shimmer。
  * 行为零变化：fetchEvents/toggleExpiredEvents/分页状态机与 /api/events 参数、
  * 链接去向全部保持原实现。
  */
@@ -265,13 +269,16 @@ export function OrganizationEvents({
 												</h4>
 												<div className="flex shrink-0 items-center gap-1.5">
 													{event.featured && (
+														// M1a：精选 = 实底橙主推高亮（B01 EventCard 精选
+														// 同值复写：bg-hh-primary text-hh-white；海报阴影档
+														// 属海报叠层语境，行卡内不搬）
 														<span
 															className={cn(
 																TAG_BASE,
-																HH_TAG_INK,
+																"bg-hh-primary text-hh-white",
 															)}
 														>
-															Featured
+															精选
 														</span>
 													)}
 													{status && (

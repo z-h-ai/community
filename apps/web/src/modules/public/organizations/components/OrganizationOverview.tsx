@@ -107,9 +107,12 @@ export function OrganizationOverview({
 			<div className={HH_CARD}>
 				<div className="mb-3 flex items-center justify-between gap-3">
 					<h3 className={HH_H3}>最近活动</h3>
+					{/* M1b（T-ORG-V31-03）：命中区 ≥44px 触控标准——py-3 撑高
+						命中区（13px 文本行高 ~21px + 24px = 45px）+ 同值负 my 抵消，
+						视觉密度零变化；px/-mx 给横向余量 */}
 					<Link
 						href={`/orgs/${organization.slug}?tab=events`}
-						className="text-[13px] font-semibold text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-ink"
+						className="-mx-2 -my-3 inline-flex items-center rounded-full px-2 py-3 text-[13px] font-semibold text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-ink"
 					>
 						查看全部
 					</Link>
