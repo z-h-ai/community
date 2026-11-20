@@ -1,18 +1,20 @@
-import { Button } from "@community/ui/ui/button";
 import {
-	HH_BTN_SM,
 	HH_BTN_GHOST,
+	HH_BTN_SM,
 	HH_CARD,
 	HH_CARD_DASHED,
 	HH_CARD_INTERACTIVE,
 	HH_H3,
 	HH_SEC_TITLE,
+	HH_STACK,
+	HH_STACK_AVATAR,
 	HH_STAT_LABEL,
 	HH_TAG_INK,
 	HH_TAG_MUTED,
 } from "@/modules/public/profile/components/huahuo-profile";
-import { cn } from "@community/lib-shared/utils";
 import { projectStageLabels } from "@community/lib-shared/project-stage";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
 import { ProjectStage } from "@prisma/client";
 import {
 	ExternalLinkIcon,
@@ -51,6 +53,18 @@ function getSafeProjectTags(tags: any): string[] {
 	return tags.filter((tag) => typeof tag === "string");
 }
 
+/**
+ * AC-12：项目卡协作者叠头像（值表 §10.2 `.stack`，原型 app.js:262 口径——
+ * 排除页主本人后取成员首字/头像，无队友不渲染容器）。
+ */
+function getCollaborators(project: any, ownerId: string) {
+	const rows = Array.isArray(project.members) ? project.members : [];
+	return rows
+		.map((row: any) => row?.user)
+		.filter((member: any) => member?.id && member.id !== ownerId)
+		.slice(0, 4);
+}
+
 export function ProjectsSection({
 	user,
 	currentUserId,
@@ -82,6 +96,10 @@ export function ProjectsSection({
 							);
 							const safeTags = getSafeProjectTags(
 								project.projectTags,
+							);
+							const collaborators = getCollaborators(
+								project,
+								user.id,
 							);
 
 							return (
@@ -161,22 +179,65 @@ export function ProjectsSection({
 										)}
 										<div
 											className={cn(
-												"flex items-center gap-4 tabular-nums",
+												"flex items-center justify-between gap-4 tabular-nums",
 												HH_STAT_LABEL,
 											)}
 										>
-											<span className="flex items-center gap-1">
-												<EyeIcon className="h-3 w-3" />
-												{project.viewCount}
-											</span>
-											<span className="flex items-center gap-1">
-												<HeartIcon className="h-3 w-3" />
-												{project.likeCount}
-											</span>
-											<span className="flex items-center gap-1">
-												<MessageCircleIcon className="h-3 w-3" />
-												{project.commentCount}
-											</span>
+											<div className="flex items-center gap-4">
+												<span className="flex items-center gap-1">
+													<EyeIcon className="h-3 w-3" />
+													{project.viewCount}
+												</span>
+												<span className="flex items-center gap-1">
+													<HeartIcon className="h-3 w-3" />
+													{project.likeCount}
+												</span>
+												<span className="flex items-center gap-1">
+													<MessageCircleIcon className="h-3 w-3" />
+													{project.commentCount}
+												</span>
+											</div>
+											{collaborators.length > 0 && (
+												<div className={HH_STACK}>
+													{collaborators.map(
+														(member: any) => (
+															<span
+																key={member.id}
+																title={
+																	member.name ||
+																	undefined
+																}
+																className={
+																	HH_STACK_AVATAR
+																}
+															>
+																{member.image ? (
+																	<img
+																		src={
+																			member.image
+																		}
+																		alt={
+																			member.name ||
+																			""
+																		}
+																		className="size-full rounded-full object-cover"
+																	/>
+																) : (
+																	(
+																		member.name ||
+																		"?"
+																	)
+																		.trim()
+																		.charAt(
+																			0,
+																		)
+																		.toUpperCase()
+																)}
+															</span>
+														),
+													)}
+												</div>
+											)}
 										</div>
 									</Link>
 									{project.url && (

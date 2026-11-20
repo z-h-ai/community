@@ -92,6 +92,16 @@ async function getUserProfile(
 				order: true,
 				createdAt: true,
 				viewCount: true,
+				likeCount: true,
+				commentCount: true,
+				url: true,
+				shortId: true,
+				members: {
+					take: 5,
+					select: {
+						user: { select: { id: true, name: true, image: true } },
+					},
+				},
 			},
 			orderBy: [
 				{ featured: "desc" },
@@ -345,6 +355,10 @@ export default async function PublicProfilePage({
 		collaborationInfo: t("userProfile.collaborationInfo"),
 		whatICanOffer: t("userProfile.whatICanOffer"),
 		whatIAmLookingFor: t("userProfile.whatIAmLookingFor"),
+		statsViews: t("userProfile.views"),
+		statsProjects: t("userProfile.projects"),
+		statsOrganizations: t("userProfile.organizations"),
+		statsBadges: t("userProfile.badgesSection") || "Badges",
 	};
 
 	return (
