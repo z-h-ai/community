@@ -31,6 +31,7 @@ export function ProfileActions({
 }: ProfileActionsProps) {
 	const [isMobile, setIsMobile] = useState(false);
 	const [isSendingCard, setIsSendingCard] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
 	const isSelfProfile = currentUserId === user.id;
 	const showFollowAction =
 		!!currentUserId && !isSelfProfile && currentUserId !== user.id;
@@ -43,6 +44,16 @@ export function ProfileActions({
 		checkMobile();
 		window.addEventListener("resize", checkMobile);
 		return () => window.removeEventListener("resize", checkMobile);
+	}, []);
+
+	// T-SHELL-V31-05：常驻 TabBar（SH-M1）后 844 视口无空间同时容纳「常显条 +
+	// 首卡标题完整」，条改为滚动后浮现（scrollY > 56 ≈ TopBar 高度），显示位
+	// 置抬升至 TabBar 之上（与 MobileCTA/MobileBottomToolbar 同款公式）。
+	useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 56);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
 	}, []);
 
 	const checkProfileComplete = () => {
@@ -234,11 +245,24 @@ export function ProfileActions({
 				)}
 			</div>
 
-			{/* Mobile Fixed Bottom Action Buttons（V31-02 AC-2：贴底收敛——
-			    bottom-6→bottom-2 + 按钮 h-12→h-11，条顶从 748 收敛到 792，
-			    初始视口首卡标题不再被压；配合页面 pb-32 保末屏） */}
+			{/* Mobile Fixed Bottom Action Buttons（T-SHELL-V31-05 翻案 V31-02 AC-2：
+			    常驻 TabBar（SH-M1）吃掉底部 73px 后，常显条与首卡标题在 844 视口
+			    几何无解（抬升必压标题、下移必被 TabBar 盖），改为滚动后浮现 +
+			    抬升至 TabBar 之上（calc(86px+safe-area)，与 MobileCTA 同款公式）；
+			    配合页面 pb-32 保末屏） */}
 			{shouldShowMobileFloatingBar && (
-				<div className="fixed inset-x-0 bottom-2 z-40 sm:hidden flex justify-center px-4">
+				// 页面容器 space-y-6 会给本条注入 24px margin（margin 参与 fixed
+				// 定位，把盒子整体上推 24px），显式清零保证与 MobileCTA 同一净位
+				<div
+					style={{ marginBlock: 0 }}
+					className={cn(
+						"fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-40 sm:hidden flex justify-center px-4",
+						"transition-[transform,opacity] duration-300 ease-hh",
+						scrolled
+							? "translate-y-0 opacity-100"
+							: "pointer-events-none translate-y-[120%] opacity-0",
+					)}
+				>
 					<div className="flex w-full max-w-md flex-wrap items-center justify-center gap-3">
 						{isSelfProfile ? (
 							<>

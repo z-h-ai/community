@@ -47,7 +47,9 @@ import { useEffect, useMemo, useState } from "react";
  * （顶部栏目导航，CLAUDE.md 移动导航规则），底部不再重复。
  *
  * 行为保留（不误删）：键盘弹出隐藏、WeChat 兜底、visualViewport 底部偏移、
- * 创建抽屉、未读数、详情/个人主页/创建页隐藏。
+ * 创建抽屉、未读数。
+ * 全页常驻（T-SHELL-V31-04 SH-M1 翻案：移除详情/个人主页/创建页隐藏，对齐
+ * 花火原型——原型移动端所有页面 TabBar 常驻，MOBILE-AUDIT 证据）。
  * 桌面不渲染（lg:hidden，lg=901px，C-03）。
  */
 
@@ -134,21 +136,6 @@ export function TabBar() {
 		};
 	}, []);
 
-	const isUserProfilePage = normalizedPathname.startsWith("/u/");
-	const isEventDetailPage = /^\/events\/[^/]+(?:\/|$)/.test(
-		normalizedPathname,
-	);
-	const isProjectDetailPage = /^\/projects\/[^/]+\/?$/.test(
-		normalizedPathname,
-	);
-	const isOrganizationDetailPage = /^\/orgs\/[^/]+\/?$/.test(
-		normalizedPathname,
-	);
-	const isCreatePage =
-		normalizedPathname === "/projects/create" ||
-		normalizedPathname === "/tasks/create" ||
-		normalizedPathname === "/events/create";
-
 	const createActions = useMemo(
 		() => [
 			{
@@ -178,16 +165,6 @@ export function TabBar() {
 		],
 		[t],
 	);
-
-	if (
-		isUserProfilePage ||
-		isEventDetailPage ||
-		isProjectDetailPage ||
-		isOrganizationDetailPage ||
-		isCreatePage
-	) {
-		return null;
-	}
 
 	/* 页签集合 = mobile-entry-policy（登录态 5 项 / 访客 5 项），与原版一致 */
 	const policyTabKeys = user ? getUserTabKeys() : getGuestTabKeys();
