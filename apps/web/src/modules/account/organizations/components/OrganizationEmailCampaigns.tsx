@@ -26,6 +26,16 @@ import {
 	HH_TAG_WARN,
 } from "@account/organizations/components/huahuo-org-settings";
 import { cn } from "@community/lib-shared/utils";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -50,18 +60,10 @@ import {
 	TableHeader,
 	TableRow,
 } from "@community/ui/ui/table";
-import {
-	Edit,
-	Eye,
-	Mail,
-	Plus,
-	Search,
-	Send,
-	Trash2,
-	Users,
-} from "lucide-react";
+import { Eye, Mail, Search, Send, Trash2, Users } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface EmailCampaign {
 	id: string;
@@ -128,6 +130,14 @@ const TYPE_LABEL: Record<string, string> = {
 	ANNOUNCEMENT: "公告",
 };
 
+// GAP-11：弹层语言（值表 §10.6 `.box` 同族档；org settings 常量模块无此档，
+// 按「同值复写、取值源唯一」先例在本域文件内复写，不跨域补导出）
+const HH_DIALOG_CONTENT =
+	"max-h-[90vh] gap-4 overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg";
+const HH_DIALOG_TITLE = "text-lg leading-[1.3] font-extrabold text-hh-ink";
+const HH_DIALOG_ACTION = `${HH_BTN_PRIMARY} ${HH_BTN_SM}`;
+const HH_DIALOG_CANCEL = `rounded-full border-0 bg-hh-surface text-hh-ink shadow-hh hover:border-transparent hover:bg-hh-fill hover:text-hh-ink ${HH_BTN_SM}`;
+
 export function OrganizationEmailCampaigns() {
 	const params = useParams();
 	const organizationSlug = (params.slug ?? params.organizationSlug) as string;
@@ -143,6 +153,13 @@ export function OrganizationEmailCampaigns() {
 		total: 0,
 		totalPages: 0,
 	});
+	// GAP-11：群发/删除走 AlertDialog 二次确认（风险对齐：删除有确认，发送也要有）
+	const [confirmAction, setConfirmAction] = useState<
+		| { kind: "send"; campaignId: string; campaignTitle: string }
+		| { kind: "delete"; campaignId: string; campaignTitle: string }
+		| null
+	>(null);
+	const [confirmBusy, setConfirmBusy] = useState(false);
 
 	useEffect(() => {
 		fetchCampaigns();
@@ -182,51 +199,57 @@ export function OrganizationEmailCampaigns() {
 		}
 	};
 
-	const sendCampaign = async (campaignId: string) => {
-		try {
-			const response = await fetch(
-				`/api/organizations/${organizationSlug}/admin/emails/campaigns/${campaignId}/send`,
-				{
-					method: "POST",
-				},
-			);
-			if (response.ok) {
-				const data = await response.json();
-				alert(
-					`活动发送已启动，预计发送给 ${data.recipientCount} 个组织成员`,
-				);
-				fetchCampaigns();
-			} else {
-				// GAP-10：发送失败不再静默（GAP-11 票排除，沿用现有 alert 语言）
-				alert("发送失败，请稍后重试");
-			}
-		} catch (error) {
-			console.error("Failed to send campaign:", error);
-			alert("发送失败");
-		}
+	const sendCampaign = (campaignId: string, campaignTitle: string) => {
+		setConfirmAction({ kind: "send", campaignId, campaignTitle });
 	};
 
-	const deleteCampaign = async (campaignId: string) => {
-		if (!confirm("确定要删除这个邮件活动吗？此操作无法撤销。")) {
+	const deleteCampaign = (campaignId: string, campaignTitle: string) => {
+		setConfirmAction({ kind: "delete", campaignId, campaignTitle });
+	};
+
+	const runConfirmedAction = async () => {
+		if (!confirmAction) {
 			return;
 		}
-
+		setConfirmBusy(true);
 		try {
-			const response = await fetch(
-				`/api/organizations/${organizationSlug}/admin/emails/campaigns/${campaignId}`,
-				{
-					method: "DELETE",
-				},
-			);
+			const { kind, campaignId } = confirmAction;
+			const response =
+				kind === "send"
+					? await fetch(
+							`/api/organizations/${organizationSlug}/admin/emails/campaigns/${campaignId}/send`,
+							{ method: "POST" },
+						)
+					: await fetch(
+							`/api/organizations/${organizationSlug}/admin/emails/campaigns/${campaignId}`,
+							{ method: "DELETE" },
+						);
+
 			if (response.ok) {
+				if (kind === "send") {
+					const data = await response.json();
+					toast.success(
+						`活动发送已启动，预计发送给 ${data.recipientCount} 个组织成员`,
+					);
+				} else {
+					toast.success("邮件活动已删除");
+				}
 				fetchCampaigns();
+				setConfirmAction(null);
 			} else {
-				// GAP-10：删除失败不再静默（GAP-11 票排除，沿用现有 alert 语言）
-				alert("删除失败，请稍后重试");
+				toast.error(
+					kind === "send"
+						? "发送失败，请稍后重试"
+						: "删除失败，请稍后重试",
+				);
 			}
 		} catch (error) {
-			console.error("Failed to delete campaign:", error);
-			alert("删除失败");
+			console.error("Failed to run campaign action:", error);
+			toast.error(
+				confirmAction.kind === "send" ? "发送失败" : "删除失败",
+			);
+		} finally {
+			setConfirmBusy(false);
 		}
 	};
 
@@ -278,18 +301,14 @@ export function OrganizationEmailCampaigns() {
 
 	return (
 		<div className="space-y-6">
-			{/* 页内区块标题（壳层 layout 持有 .h1，此处为 .sec-title 20/800） */}
+			{/* 页内区块标题（壳层 layout 持有 .h1，此处为 .sec-title 20/800）。
+				GAP-24：原「创建活动」死按钮移除——P056 无创建表单页，等创建表单
+				落地后再恢复入口（见 OUTBOX 登记） */}
 			<div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
 				<div>
 					<h2 className={HH_SEC_TITLE}>组织邮件活动管理</h2>
 					<p className={HH_PAGE_SUB}>创建和管理组织邮件发送活动</p>
 				</div>
-				<Button
-					className={`${HH_BTN_PRIMARY} ${HH_BTN_SM} w-full sm:w-auto`}
-				>
-					<Plus className="mr-1.5 h-4 w-4" />
-					创建活动
-				</Button>
 			</div>
 
 			{/* 活动统计概览（值表 §10.2 .card + §2.2 .num：大数字一律 ink） */}
@@ -541,31 +560,17 @@ export function OrganizationEmailCampaigns() {
 												className={HH_TABLE_CELL}
 											>
 												<div className="flex items-center gap-2">
-													{/* P056 红线：查看/预览零写动作——眼睛钮无 onClick，仅图标展示 */}
-													<Button
-														size="sm"
-														variant="outline"
-														aria-label="查看活动"
-														className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
-													>
-														<Eye className="h-4 w-4" />
-													</Button>
+													{/* GAP-24：原「查看/编辑」死按钮移除——无对应详情/编辑页，
+														保留会误导操作预期（见 OUTBOX 登记） */}
 													{campaign.status ===
 														"DRAFT" && (
 														<>
 															<Button
 																size="sm"
-																variant="outline"
-																aria-label="编辑活动"
-																className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
-															>
-																<Edit className="h-4 w-4" />
-															</Button>
-															<Button
-																size="sm"
 																onClick={() =>
 																	sendCampaign(
 																		campaign.id,
+																		campaign.title,
 																	)
 																}
 																className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
@@ -579,6 +584,7 @@ export function OrganizationEmailCampaigns() {
 																onClick={() =>
 																	deleteCampaign(
 																		campaign.id,
+																		campaign.title,
 																	)
 																}
 																className={`${HH_BTN_GHOST} ${HH_BTN_SM} ${HH_BTN_DANGER_TEXT}`}
@@ -654,6 +660,55 @@ export function OrganizationEmailCampaigns() {
 					</div>
 				</CardContent>
 			</Card>
+
+			{/* GAP-11：发送/删除二次确认（D-7：destructive = ghost 壳 + orange-d 字） */}
+			<AlertDialog
+				open={confirmAction !== null}
+				onOpenChange={(open) => {
+					if (!open && !confirmBusy) {
+						setConfirmAction(null);
+					}
+				}}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							{confirmAction?.kind === "delete"
+								? "确认删除邮件活动"
+								: "确认发送邮件活动"}
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							{confirmAction?.kind === "delete"
+								? `「${confirmAction.campaignTitle}」将被永久删除，此操作不可撤销。`
+								: `「${confirmAction?.campaignTitle ?? ""}」将向本组织全体可接收成员的邮箱发送，请确认内容无误。`}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel
+							className={HH_DIALOG_CANCEL}
+							disabled={confirmBusy}
+						>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							disabled={confirmBusy}
+							onClick={(event) => {
+								event.preventDefault();
+								runConfirmedAction();
+							}}
+						>
+							{confirmBusy
+								? confirmAction?.kind === "delete"
+									? "删除中..."
+									: "发送中..."
+								: confirmAction?.kind === "delete"
+									? "确认删除"
+									: "确认发送"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }
