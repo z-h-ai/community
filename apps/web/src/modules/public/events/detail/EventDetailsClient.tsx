@@ -42,6 +42,7 @@ import { OrganizerCard } from "./components/OrganizerCard";
 import { EvHead } from "./components/common/EvHead";
 import { LiveBanner } from "./components/common/LiveBanner";
 import { MobileCTA } from "./components/common/MobileCTA";
+import { QrShareCard } from "./components/common/QrShareCard";
 import { SectionCard } from "./components/common/SectionCard";
 import { StageBar } from "./components/common/StageBar";
 import { AlbumSection } from "./components/sections/AlbumSection";
@@ -760,6 +761,11 @@ export function EventDetailsClient({
 								canContact={canContactOrganizer}
 								canFeedback={canShowFeedback}
 								hasImportantInfo={hasImportantInfo}
+							/>
+							{/* EV-2：右栏常驻 QR 分享卡（原型 rail qr-mini；仅桌面，
+								移动端收敛进现有分享入口不新增悬浮层） */}
+							<QrShareCard
+								eventHref={`/events/${eventIdentifier}`}
 							/>
 							{event.organization ? (
 								<>
