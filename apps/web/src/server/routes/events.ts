@@ -1,5 +1,3 @@
-import { getRandomTemplate } from "@community/config/image-templates";
-import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
 	EventsTokenRateLimitError,
@@ -17,6 +15,7 @@ import {
 } from "@/features/hackathon/config";
 import { NotificationService } from "@/features/notifications/service";
 import { RestrictedAction, canUserDoAction } from "@/features/permissions";
+import { getRandomTemplate } from "@community/config/image-templates";
 import { auth } from "@community/lib-server/auth";
 import {
 	ContentType,
@@ -38,17 +37,19 @@ import {
 	updateEvent,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
-import {
-	type RegistrationFieldConfig,
-	resolveRegistrationFieldConfig,
-} from "@community/lib-shared/events/registration-fields";
-import type { Locale } from "@community/lib-shared/i18n";
 import { isSendableEmail } from "@community/lib-server/mail/address";
 import {
 	sendEventHostNewEventAnnouncement,
 	sendEventSeriesNewEventAnnouncement,
 	sendEventUpdate,
 } from "@community/lib-server/mail/events";
+import { getPublicStorageUrl } from "@community/lib-server/storage";
+import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import {
+	type RegistrationFieldConfig,
+	resolveRegistrationFieldConfig,
+} from "@community/lib-shared/events/registration-fields";
+import type { Locale } from "@community/lib-shared/i18n";
 import { zValidator } from "@hono/zod-validator";
 import type { Event, RegistrationStatus } from "@prisma/client";
 import { Hono } from "hono";
@@ -1181,13 +1182,93 @@ app.get("/:eventId/my-feedback", async (c) => {
 app.get("/", zValidator("query", getEventsSchema), async (c) => {
 	try {
 		const params = c.req.valid("query");
-		// Convert null to undefined for organizationId
+		const organizationId =
+			params.organizationId === null ? undefined : params.organizationId;
+
+		// GAP-41：组织管理页需要看到 DRAFT/CANCELLED/已结束活动。
+		// getEvents 无 status 时默认只返回未结束 PUBLISHED（packages/lib-server
+		// 不在本票白名单），这里对「组织 owner/admin 且未显式指定 status」的
+		// 请求在路由层直查全状态；游客默认语义不变（showExpired 只放开
+		// 已结束的 PUBLISHED，公开往期活动开关不受影响）
+		if (organizationId && !params.status) {
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (session) {
+				const adminMember = await db.member.findFirst({
+					where: {
+						organizationId,
+						userId: session.user.id,
+						role: { in: ["owner", "admin"] },
+					},
+					select: { id: true },
+				});
+
+				if (adminMember) {
+					const page = params.page ?? 1;
+					const limit = params.limit ?? 20;
+					const where = { organizationId };
+					const [events, total] = await Promise.all([
+						db.event.findMany({
+							where,
+							include: {
+								organization: {
+									select: {
+										id: true,
+										name: true,
+										slug: true,
+										logo: true,
+									},
+								},
+								_count: {
+									select: {
+										registrations: {
+											where: {
+												status: {
+													in: ["APPROVED", "PENDING"],
+												},
+											},
+										},
+									},
+								},
+							},
+							orderBy: [{ startTime: "desc" }],
+							skip: (page - 1) * limit,
+							take: limit,
+						}),
+						db.event.count({ where }),
+					]);
+
+					return c.json({
+						success: true,
+						data: {
+							events: events.map((event) => ({
+								...event,
+								organization: event.organization
+									? {
+											...event.organization,
+											logo: getPublicStorageUrl(
+												event.organization.logo,
+											),
+										}
+									: null,
+							})),
+							pagination: {
+								page,
+								limit,
+								total,
+								totalPages: Math.ceil(total / limit),
+							},
+						},
+					});
+				}
+			}
+		}
+
 		const result = await getEvents({
 			...params,
-			organizationId:
-				params.organizationId === null
-					? undefined
-					: params.organizationId,
+			organizationId,
 			hostType: params.hostType === "all" ? undefined : params.hostType,
 		});
 

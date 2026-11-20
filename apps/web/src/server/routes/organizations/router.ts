@@ -624,6 +624,7 @@ export const organizationsRouter = new Hono()
 	)
 	.get(
 		"/by-slug/:slug",
+		optionalAuthMiddleware,
 		validator(
 			"param",
 			z.object({
@@ -661,8 +662,27 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
-			if (!organization || !organization.isPublic) {
+			if (!organization) {
 				return c.json({ error: "Organization not found" }, 404);
+			}
+
+			// GAP-06：私有组织对其成员（含 admin）放行——管理页与申请/
+			// 邀请流程依赖 by-slug 取组织；游客与非成员维持 404（不泄漏存在性）
+			if (!organization.isPublic) {
+				const viewer = c.get("user");
+				const membership = viewer
+					? await db.member.findFirst({
+							where: {
+								organizationId: organization.id,
+								userId: viewer.id,
+							},
+							select: { id: true },
+						})
+					: null;
+
+				if (!membership) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
 			}
 
 			const members = await fetchOrganizationMembersWithUsers({
