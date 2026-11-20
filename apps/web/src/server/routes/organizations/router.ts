@@ -1554,9 +1554,27 @@ export const organizationsRouter = new Hono()
 						: "link";
 				const shouldRestrictToRecipient =
 					linkType === "in-app" || linkType === "email+in-app";
+				// OR-2：按被邀邮箱锁定的邀请不可被他人 claim——只允许被邀
+				// 邮箱本人或 org admin 推进，其余一律 403
+				const isEmailBoundInvitation =
+					linkType === "email" || linkType === "email+in-app";
 
-				// GAP-02：org admin 可代目标成员「通过」邀请；此前 403 拦截后
-				// 前端改走的 accept 请求头会话是 admin 自己，导致 admin 入组
+				const normalizedCurrentUserEmail = currentUser.email
+					? currentUser.email.trim().toLowerCase()
+					: "";
+				const normalizedInvitationEmail = invitationRecord.email
+					? invitationRecord.email.trim().toLowerCase()
+					: "";
+				const emailMismatch =
+					Boolean(normalizedCurrentUserEmail) &&
+					Boolean(normalizedInvitationEmail) &&
+					normalizedCurrentUserEmail !== normalizedInvitationEmail;
+
+				// GAP-02 + OR-2：org admin 可代目标成员「通过」邀请；此前 403
+				// 拦截后前端改走的 accept 请求头会话是 admin 自己，导致 admin 入组。
+				// - in-app/email+in-app：targetUserId ≠ 当前会话用户
+				// - email：invitation.email ≠ 当前会话用户 email（admin 代邮箱被邀人
+				//   通过；此前误走 claim 改写 + better-auth 本人路径，产生 500 半提交）
 				let actingForTarget = false;
 				if (
 					shouldRestrictToRecipient &&
@@ -1581,10 +1599,68 @@ export const organizationsRouter = new Hono()
 					}
 
 					actingForTarget = true;
+				} else if (
+					!shouldRestrictToRecipient &&
+					isEmailBoundInvitation &&
+					emailMismatch
+				) {
+					const adminMember = await db.member.findFirst({
+						where: {
+							organizationId: invitationRecord.organizationId,
+							userId: currentUser.id,
+							role: { in: ["owner", "admin"] },
+						},
+					});
+
+					if (!adminMember) {
+						return c.json(
+							{
+								error: `该邀请面向邮箱 ${normalizedInvitationEmail}，请使用该邮箱登录后接受`,
+							},
+							403,
+						);
+					}
+
+					actingForTarget = true;
+				}
+
+				// OR-2：代操作目标解析（提前到资料检查之前）——in-app 用
+				// targetUserId；email 邀请按被邀邮箱反查用户；邮箱未注册则
+				// 明确 400、邀请保持 pending 不烧毁
+				let actingForTargetUserId: string | null = null;
+				if (actingForTarget) {
+					let resolvedUser: { id: string } | null = null;
+					if (invitationRecord.targetUserId) {
+						resolvedUser = await db.user.findUnique({
+							where: { id: invitationRecord.targetUserId },
+							select: { id: true },
+						});
+					} else if (
+						normalizedInvitationEmail &&
+						!isPlaceholderInvitationEmail(normalizedInvitationEmail)
+					) {
+						resolvedUser = await db.user.findUnique({
+							where: { email: normalizedInvitationEmail },
+							select: { id: true },
+						});
+					}
+
+					if (!resolvedUser) {
+						return invitationRecord.targetUserId
+							? c.json({ error: "目标成员不存在" }, 404)
+							: c.json(
+									{
+										error: `被邀邮箱 ${normalizedInvitationEmail} 尚未注册，请其注册后再通过邀请`,
+									},
+									400,
+								);
+					}
+
+					actingForTargetUserId = resolvedUser.id;
 				}
 
 				const profileReviewUserId = actingForTarget
-					? (invitationRecord.targetUserId as string)
+					? (actingForTargetUserId as string)
 					: currentUser.id;
 				const missingFields =
 					await getMissingProfileFields(profileReviewUserId);
@@ -1627,19 +1703,9 @@ export const organizationsRouter = new Hono()
 					});
 				}
 
-				const normalizedCurrentUserEmail = currentUser.email
-					? currentUser.email.trim().toLowerCase()
-					: "";
-				const normalizedInvitationEmail = invitationRecord.email
-					? invitationRecord.email.trim().toLowerCase()
-					: "";
-				const emailMismatch =
-					Boolean(normalizedCurrentUserEmail) &&
-					Boolean(normalizedInvitationEmail) &&
-					normalizedCurrentUserEmail !== normalizedInvitationEmail;
-
 				if (
 					!shouldRestrictToRecipient &&
+					!isEmailBoundInvitation &&
 					(isPlaceholderInvitationEmail(invitationRecord.email) ||
 						emailMismatch)
 				) {
@@ -1701,9 +1767,9 @@ export const organizationsRouter = new Hono()
 					// GAP-02：以目标成员身份落库（不走请求头会话的
 					// acceptInvitation——那会把当前操作的 admin 入组）。
 					// 与 better-auth organization 插件 accept 语义保持一致：
-					// invitation 置 accepted + member 关系创建
-					const targetUserId =
-						invitationRecord.targetUserId as string;
+					// invitation 置 accepted + member 关系创建。
+					// OR-2：目标已在上方解析（targetUserId 或按被邀邮箱反查）
+					const targetUserId = actingForTargetUserId as string;
 					const targetUserBefore = await db.user.findUnique({
 						where: { id: targetUserId },
 						select: { membershipLevel: true },
@@ -1713,7 +1779,12 @@ export const organizationsRouter = new Hono()
 						return c.json({ error: "目标成员不存在" }, 404);
 					}
 
+					const promoteVisitor =
+						targetUserBefore.membershipLevel === "VISITOR";
+
 					try {
+						// OR-2：单事务保证「邀请 accepted ⇒ member 行存在」，
+						// 消灭 P2002 半提交（邀请被置 accepted 但无 member 行）
 						await db.$transaction([
 							db.invitation.update({
 								where: { id: invitationId },
@@ -1730,6 +1801,16 @@ export const organizationsRouter = new Hono()
 									invitationId,
 								},
 							}),
+							db.user.update({
+								where: { id: targetUserId },
+								data: {
+									pendingInvitationId: null,
+									// 如果是游客，自动升级为成员
+									...(promoteVisitor
+										? { membershipLevel: "MEMBER" }
+										: {}),
+								},
+							}),
 						]);
 					} catch (error) {
 						if (
@@ -1738,25 +1819,26 @@ export const organizationsRouter = new Hono()
 							error.code === "P2002"
 						) {
 							// 目标用户已是组织成员：接受动作幂等，仅关闭邀请
-							await db.invitation.update({
-								where: { id: invitationId },
-								data: { status: "accepted" },
-							});
+							// 并清挂起引用
+							await db.$transaction([
+								db.invitation.update({
+									where: { id: invitationId },
+									data: { status: "accepted" },
+								}),
+								db.user.update({
+									where: { id: targetUserId },
+									data: {
+										pendingInvitationId: null,
+										...(promoteVisitor
+											? { membershipLevel: "MEMBER" }
+											: {}),
+									},
+								}),
+							]);
 						} else {
 							throw error;
 						}
 					}
-
-					await db.user.update({
-						where: { id: targetUserId },
-						data: {
-							pendingInvitationId: null,
-							// 如果是游客，自动升级为成员
-							...(targetUserBefore.membershipLevel === "VISITOR"
-								? { membershipLevel: "MEMBER" }
-								: {}),
-						},
-					});
 				} else {
 					try {
 						await (auth.api as any).acceptInvitation({
@@ -1913,7 +1995,9 @@ export const organizationsRouter = new Hono()
 					return c.json({ error: "邀请不存在" }, 404);
 				}
 
-				// GAP-05：组织 admin 可拒绝邀请；被邀请目标本人也可拒绝自己的邀请
+				// GAP-05：组织 admin 可拒绝邀请；被邀请目标本人也可拒绝自己的邀请。
+				// OR-3：邮件邀请（无 targetUserId）的被邀人按 invitation.email
+				// 匹配当前用户邮箱，否则被邀人永远 403 无法自拒
 				const adminMember = await db.member.findFirst({
 					where: {
 						organizationId: invitationRecord.organizationId,
@@ -1921,8 +2005,17 @@ export const organizationsRouter = new Hono()
 						role: { in: ["owner", "admin"] },
 					},
 				});
+				const normalizedCurrentUserEmail = currentUser.email
+					? currentUser.email.trim().toLowerCase()
+					: "";
+				const normalizedInvitationEmail = invitationRecord.email
+					? invitationRecord.email.trim().toLowerCase()
+					: "";
 				const isTargetUser =
-					invitationRecord.targetUserId === currentUser.id;
+					invitationRecord.targetUserId === currentUser.id ||
+					(Boolean(normalizedCurrentUserEmail) &&
+						normalizedCurrentUserEmail ===
+							normalizedInvitationEmail);
 
 				if (!adminMember && !isTargetUser) {
 					return c.json({ error: "Forbidden" }, 403);
