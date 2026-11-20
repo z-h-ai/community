@@ -10,7 +10,6 @@ import {
 	ClipboardListIcon,
 	FileTextIcon,
 	FolderOpenIcon,
-	HeadphonesIcon,
 	LayoutDashboardIcon,
 	MailIcon,
 	MessageSquareIcon,
@@ -32,6 +31,11 @@ import { usePathname } from "next/navigation";
  * - 移动（值表 §1.3/§9.3 .tabbar a.on 语言）：容器 surface + --shadow-lg 圆角 24；
  *   项圆角 16px；选中 = 字/图标 var(--orange) + 底 var(--orange-soft)（与桌面 ink 语言不同）。
  * 花火浅色单主题（FND-05）：dark: 变体退出。
+ *
+ * FE-2（工单 T-ADMIN-V31-01 HD-6b）：移除「等级申请」(/admin/level-applications)
+ * 与「客服」(/admin/customer-service) 两死链项（路由无 page.tsx）；据此清理
+ * 仅被客服项引用的 HeadphonesIcon import（FileTextIcon 仍被「模板」项使用）。
+ * 「邮件」项指向 /admin/emails，FE-1 入口页落地后可用。
  */
 
 interface AdminNavItem {
@@ -106,11 +110,6 @@ export function AdminNav() {
 					href: "/admin/volunteer-roles",
 					icon: UsersIcon,
 				},
-				{
-					label: "等级申请",
-					href: "/admin/level-applications",
-					icon: FileTextIcon,
-				},
 			],
 		},
 		{
@@ -118,11 +117,6 @@ export function AdminNav() {
 			items: [
 				{ label: "邮件", href: "/admin/emails", icon: MailIcon },
 				{ label: "模板", href: "/admin/templates", icon: FileTextIcon },
-				{
-					label: "客服",
-					href: "/admin/customer-service",
-					icon: HeadphonesIcon,
-				},
 				{ label: "配置", href: "/admin/config", icon: SettingsIcon },
 				{ label: "调试", href: "/admin/debug", icon: BugIcon },
 			],

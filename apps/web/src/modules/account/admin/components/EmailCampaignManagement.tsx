@@ -45,6 +45,7 @@ import {
 	Trash2,
 	Users,
 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 interface EmailCampaign {
@@ -181,18 +182,20 @@ export function EmailCampaignManagement() {
 	};
 
 	const getTypeBadge = (type: string) => {
+		// FE-3（工单 T-ADMIN-V31-01）：类型徽章五族花火化，与页级
+		// HH_EMAILS_SCOPE 既有徽章映射同值（huahuo-emails.ts §11.1 推导）：
+		// NEWSLETTER→ink（墨底白字）、NOTIFICATION→hot（orange-soft/orange-d，
+		// 亦为兜底族）、MARKETING→muted（fill/muted）、SYSTEM→warn 对、
+		// ANNOUNCEMENT→soft（fill/ink）；彩虹 -100 类清零。
 		const typeConfig = {
-			NEWSLETTER: { text: "周报", color: "bg-blue-100 text-blue-800" },
+			NEWSLETTER: { text: "周报", color: "bg-hh-ink text-hh-white" },
 			NOTIFICATION: {
 				text: "通知",
-				color: "bg-green-100 text-green-800",
+				color: "bg-hh-orange-soft text-hh-orange-d",
 			},
-			MARKETING: { text: "营销", color: "bg-purple-100 text-purple-800" },
-			SYSTEM: { text: "系统", color: "bg-red-100 text-red-800" },
-			ANNOUNCEMENT: {
-				text: "公告",
-				color: "bg-yellow-100 text-yellow-800",
-			},
+			MARKETING: { text: "营销", color: "bg-hh-fill text-hh-muted" },
+			SYSTEM: { text: "系统", color: "bg-hh-warn-bg text-hh-warn-text" },
+			ANNOUNCEMENT: { text: "公告", color: "bg-hh-fill text-hh-ink" },
 		};
 		const config =
 			typeConfig[type as keyof typeof typeConfig] ||
@@ -232,6 +235,13 @@ export function EmailCampaignManagement() {
 					<p className="text-muted-foreground mt-2">
 						创建和管理全站邮件发送活动
 					</p>
+					{/* FE-1（工单 T-ADMIN-V31-01）：返回总览入口，三页互链同语言 */}
+					<Link
+						href="/admin/emails/dashboard"
+						className="mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold text-hh-muted transition-[background,color] duration-150 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d"
+					>
+						← 返回总览
+					</Link>
 				</div>
 				<Button>
 					<Plus className="w-4 h-4 mr-2" />

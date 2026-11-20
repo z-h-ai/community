@@ -15,6 +15,7 @@ import {
 	SelectValue,
 } from "@community/ui/ui/select";
 import { Eye, Mail, MousePointer, TrendingUp, Users } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
 	Bar,
@@ -145,6 +146,13 @@ export function EmailAnalytics() {
 					<p className="text-muted-foreground mt-2">
 						深入了解邮件发送效果和用户互动
 					</p>
+					{/* FE-1（工单 T-ADMIN-V31-01）：返回总览入口，三页互链同语言 */}
+					<Link
+						href="/admin/emails/dashboard"
+						className="mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold text-hh-muted transition-[background,color] duration-150 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d"
+					>
+						← 返回总览
+					</Link>
 				</div>
 				<Select value={period} onValueChange={setPeriod}>
 					<SelectTrigger className="w-32">
