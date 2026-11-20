@@ -152,7 +152,9 @@ function TimelineRow({
 						{event.title}
 					</Link>
 				</h3>
-				<p className={cn(HH_META_L, "mt-1 truncate")}>
+				{/* M3（T-EVENTS-V31-04）：原型 .ev .meta-l 无截断，换行全显
+					（events.html:27/105——「已有 N 人报名」不被省略号吞掉） */}
+				<p className={cn(HH_META_L, "mt-1")}>
 					{dateText} · {venue} · {eventCountLine(event, t)}
 				</p>
 			</div>

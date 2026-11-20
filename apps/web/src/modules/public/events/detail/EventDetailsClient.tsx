@@ -12,6 +12,8 @@ import {
 	useState,
 } from "react";
 
+import { cn } from "@community/lib-shared/utils";
+
 import { EventRegistrationModal } from "@/modules/public/events/components";
 import ContactOrganizerDialog from "@/modules/public/events/components/ContactOrganizerDialog";
 import { SimpleEventFeedbackDialog } from "@/modules/public/events/components/SimpleEventFeedbackDialog";
@@ -234,6 +236,46 @@ export function EventDetailsClient({
 			block: "nearest",
 		});
 	}, [activeTab]);
+
+	/** M2（T-EVENTS-V31-04）：tab 条点击走原型 .tabs 锚点语义——切换分节并把
+	 * 页面滚动到分节区顶部（scroll-mt-[68px] 对齐吸顶条下沿）。分节已在吸顶位
+	 * 时跳过滚动（避免与 tab 条横滚 effect 竞争）；swipe 手势与程序化切换直调
+	 * setActiveTab，不触发滚动。 */
+	const handleTabSelect = useCallback(
+		(value: string) => {
+			setActiveTab(value);
+			const container = tabsRef.current;
+			if (!container) return;
+			if (container.getBoundingClientRect().top <= 70) return;
+			container.scrollIntoView({ behavior: "smooth", block: "start" });
+		},
+		[tabsRef, setActiveTab],
+	);
+
+	/** M2（T-EVENTS-V31-04）：吸顶态样式切换——sticky tab 条贴上吸顶线
+	 * （top ≤ 68px）后加原型吸顶阴影（style.css:389 / shadow-hh-tabs token）。
+	 * 用 header 自身 rect 判断（IntersectionObserver 区分不了「已滚过」与
+	 * 「还没滚到」，快速跳滚时还会丢回调卡态）。 */
+	const [tabsStuck, setTabsStuck] = useState(false);
+	useEffect(() => {
+		const header = tabsHeaderRef.current;
+		if (!header) return;
+		let raf = 0;
+		const check = () =>
+			setTabsStuck(header.getBoundingClientRect().top <= 68.5);
+		const schedule = () => {
+			cancelAnimationFrame(raf);
+			raf = requestAnimationFrame(check);
+		};
+		check();
+		window.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule);
+		return () => {
+			cancelAnimationFrame(raf);
+			window.removeEventListener("scroll", schedule);
+			window.removeEventListener("resize", schedule);
+		};
+	}, []);
 
 	const shouldIgnoreSwipeTarget = useCallback(
 		(target: EventTarget | null) => {
@@ -497,19 +539,22 @@ export function EventDetailsClient({
 							</div>
 						</div>
 
-						{/* Tabs + Content */}
-						<div
-							ref={tabsRef}
-							className="scroll-mt-[68px] min-h-[100vh]"
-						>
+						{/* Tabs + Content（M1 T-EVENTS-V31-04：去掉 min-h-[100vh]——
+							它把分节壳强撑一整屏，内容不足时尾部留 ~640px 空白占位） */}
+						<div ref={tabsRef} className="scroll-mt-[68px]">
 							<Tabs
 								value={activeTab}
-								onValueChange={setActiveTab}
+								onValueChange={handleTabSelect}
 								className="w-full"
 							>
 								<div
 									ref={tabsHeaderRef}
-									className="sticky top-[68px] z-30 -mx-4 border-b border-hh-line bg-hh-glass-tabs px-4 pt-2 pb-2 backdrop-blur md:mx-0 md:px-0"
+									className={cn(
+										"sticky top-[68px] z-30 -mx-4 border-b border-hh-line bg-hh-glass-tabs px-4 pt-2 pb-2 backdrop-blur transition-shadow duration-200 ease-hh md:mx-0 md:px-0",
+										tabsStuck
+											? "shadow-hh-tabs"
+											: "shadow-none",
+									)}
 								>
 									<div className="flex items-center justify-between gap-2">
 										<TabsList className="h-auto w-full min-w-0 flex-1 justify-start gap-2 overflow-x-auto overflow-y-hidden rounded-none border-none bg-transparent p-0 md:w-full">
