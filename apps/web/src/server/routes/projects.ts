@@ -963,9 +963,10 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Check if project exists and is public
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					OR: [{ id: projectId }, { shortId: projectId }],
 					user: { profilePublic: true },
 					isComplete: true, // 确保是高完成度作品
 				},
@@ -1065,8 +1066,9 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Resolve project identifier
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				select: { id: true },
 			});
 
