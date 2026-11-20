@@ -329,7 +329,7 @@ export function AgendaPrintPreview({ agendaData }: AgendaPrintPreviewProps) {
 <body>
     <div class="print-container">
         <div class="header">
-            <img src="/images/logo-white.png" alt="Logo" class="logo">
+            <img src="/images/logo-huahuo-light.svg" alt="花火 Collective" class="logo">
             <div class="header-content">
                 <h1>${agendaData.basicInfo.title}</h1>
                 <h3>${agendaData.basicInfo.subtitle}</h3>
