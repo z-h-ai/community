@@ -57,6 +57,7 @@ import {
 	Users,
 } from "lucide-react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 interface OrganizationEvent {
@@ -76,6 +77,8 @@ interface OrganizationEvent {
 }
 
 export function OrganizationEventsAdmin() {
+	// GAP-38：slug 取值源唯一——useParams 取代 window.location 魔法下标
+	const params = useParams();
 	const [events, setEvents] = useState<OrganizationEvent[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [loadFailed, setLoadFailed] = useState(false);
@@ -87,7 +90,7 @@ export function OrganizationEventsAdmin() {
 
 	const fetchEvents = async () => {
 		try {
-			const orgSlug = window.location.pathname.split("/")[2];
+			const orgSlug = params.slug as string;
 
 			// First, get the organization ID from the slug
 			const orgResponse = await fetch(

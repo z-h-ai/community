@@ -1,10 +1,31 @@
 "use client";
 
-import { BasicInfoDialog } from "@shared/profile/components/BasicInfoDialog";
-import { ProfileCompletionNotice } from "@shared/profile/components/ProfileCompletionNotice";
+import { useToast } from "@/hooks/use-toast";
 import { ProfileCoreDialog } from "@/modules/account/profile/components/ProfileCoreDialog";
 import { ProfileCorePreview } from "@/modules/account/profile/components/ProfileCorePreview";
 import { BasicInfoSection } from "@/modules/account/profile/components/sections/BasicInfoSection";
+import {
+	HH_BTN_LG,
+	HH_GROUP_LABEL,
+	HH_SELECT_TRIGGER,
+} from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_MUTED_TEXT,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import { cn } from "@community/lib-shared/utils";
+import {
+	type ProfileRequirementStatus,
+	type UserProfileValidation,
+	validateProfileForOrganizationApplication,
+} from "@community/lib-shared/utils/profile-validation";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -20,28 +41,8 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@community/ui/ui/popover";
-import {
-	HH_BTN_GHOST,
-	HH_BTN_PRIMARY,
-	HH_CARD,
-	HH_CARD_DASHED,
-	HH_H3,
-	HH_MUTED_TEXT,
-	HH_PAGE_TITLE,
-	HH_SEC_TITLE,
-	HH_TAG_MUTED,
-} from "@/modules/public/organizations/components/huahuo-organizations";
-import {
-	HH_BTN_LG,
-	HH_GROUP_LABEL,
-	HH_SELECT_TRIGGER,
-} from "@/modules/public/organizations/components/huahuo-org-forms";
-import {
-	type ProfileRequirementStatus,
-	type UserProfileValidation,
-	validateProfileForOrganizationApplication,
-} from "@community/lib-shared/utils/profile-validation";
-import { cn } from "@community/lib-shared/utils";
+import { BasicInfoDialog } from "@shared/profile/components/BasicInfoDialog";
+import { ProfileCompletionNotice } from "@shared/profile/components/ProfileCompletionNotice";
 import {
 	ArrowLeft,
 	Check,
@@ -56,7 +57,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 
 interface OrganizationMember {
 	id: string;
@@ -418,6 +418,9 @@ export function OrganizationApplicationForm({
 			});
 
 			if (response.ok) {
+				// GAP-37：提交成功后清理 URL 邀请参数（invited-code/inviteby），
+				// 防刷新后带着邀请参数回到表单或重复提交
+				router.replace(`/orgs/${slug}/apply`);
 				setSubmitted(true);
 				return;
 			}
