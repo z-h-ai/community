@@ -132,7 +132,8 @@ export const tasksRouter = new Hono()
 				organizationId,
 				publisherId,
 				assigneeId,
-				featured: featured === "true",
+				featured:
+					featured === undefined ? undefined : featured === "true",
 				limit: Number.parseInt(limit),
 				offset: Number.parseInt(offset),
 				search,
@@ -199,7 +200,8 @@ export const tasksRouter = new Hono()
 				organizationId,
 				publisherId,
 				assigneeId,
-				featured: featured === "true",
+				featured:
+					featured === undefined ? undefined : featured === "true",
 				limit: Number.parseInt(limit),
 				offset: Number.parseInt(offset),
 				search,
