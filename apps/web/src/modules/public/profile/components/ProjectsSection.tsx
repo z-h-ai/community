@@ -54,6 +54,22 @@ function getSafeProjectTags(tags: any): string[] {
 }
 
 /**
+ * V31-02 AC-1：项目卡描述展示前剥离 Markdown 标记为纯文本再截断——
+ * 花火原型卡片描述为纯文本语言（展示层剥，不动数据）。
+ */
+function stripMarkdown(text: string): string {
+	return text
+		.replace(/^#{1,6}\s+/gm, "") // 行首标题 #
+		.replace(/\*\*([^*]*)\*\*/g, "$1") // 粗体 **
+		.replace(/__([^_]*)__/g, "$1") // 粗体 __
+		.replace(/`+/g, "") // 行内/围栏代码反引号
+		.replace(/\[([^\]]*)\]\(([^)]*)\)/g, "$1") // 链接 [text](url) → text
+		.replace(/^[-*+]\s+/gm, "") // 行首列表标记
+		.replace(/\s+/g, " ") // 换行与多空白折叠为单空格
+		.trim();
+}
+
+/**
  * AC-12：项目卡协作者叠头像（值表 §10.2 `.stack`，原型 app.js:262 口径——
  * 排除页主本人后取成员首字/头像，无队友不渲染容器）。
  */
@@ -146,7 +162,9 @@ export function ProjectsSection({
 										</div>
 										{project.description && (
 											<p className="mb-2 line-clamp-2 text-sm leading-[1.6] text-hh-muted">
-												{project.description}
+												{stripMarkdown(
+													project.description,
+												)}
 											</p>
 										)}
 										{safeTags.length > 0 && (

@@ -364,7 +364,9 @@ export default async function PublicProfilePage({
 	return (
 		<div className={HH_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
-				<div className="relative space-y-6">
+				{/* V31-02 AC-2：移动端底部悬浮操作条（h-12 + bottom-6 = 72px），
+				    加 pb-32 留白防压末屏卡片；sm 起无悬浮条归零，沿用版心 pb-16 */}
+				<div className="relative space-y-6 pb-32 sm:pb-0">
 					{/* AC-10：资料头 hero 卡（值表 §10.2 .card.hero 48px/移动 28px 22px
 					    + spark-light.svg 水印 440px 右上 opacity .25 / 移动 200px）。
 					    ProfileHeader 内的 fixed 移动返回钮不受 overflow 裁切影响。 */}

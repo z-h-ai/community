@@ -5,11 +5,11 @@ import {
 	HH_BTN_PRIMARY,
 	HH_BTN_SM,
 } from "@/modules/public/profile/components/huahuo-profile";
+import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { UserFollowButton } from "@community/ui/ui/user-follow-button";
 import { UserLikeButton } from "@community/ui/ui/user-like-button";
-import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
 import { QrCodeIcon, Send, Share2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -233,9 +233,11 @@ export function ProfileActions({
 				)}
 			</div>
 
-			{/* Mobile Fixed Bottom Action Buttons */}
+			{/* Mobile Fixed Bottom Action Buttons（V31-02 AC-2：贴底收敛——
+			    bottom-6→bottom-2 + 按钮 h-12→h-11，条顶从 748 收敛到 792，
+			    初始视口首卡标题不再被压；配合页面 pb-32 保末屏） */}
 			{shouldShowMobileFloatingBar && (
-				<div className="fixed inset-x-0 bottom-6 z-40 sm:hidden flex justify-center px-4">
+				<div className="fixed inset-x-0 bottom-2 z-40 sm:hidden flex justify-center px-4">
 					<div className="flex w-full max-w-md flex-wrap items-center justify-center gap-3">
 						{isSelfProfile ? (
 							<>
@@ -246,7 +248,7 @@ export function ProfileActions({
 									disabled={isSendingCard}
 									className={cn(
 										HH_BTN_GHOST,
-										"h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+										"h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
 									)}
 								>
 									<Send className="h-4 w-4" />
@@ -259,7 +261,7 @@ export function ProfileActions({
 										onClick={onShowQR}
 										className={cn(
 											HH_BTN_GHOST,
-											"h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+											"h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
 										)}
 									>
 										<QrCodeIcon className="h-4 w-4" />
@@ -277,7 +279,7 @@ export function ProfileActions({
 										disabled={isSendingCard}
 										className={cn(
 											HH_BTN_PRIMARY,
-											"h-12 min-w-0 flex-1 rounded-full px-4 text-base",
+											"h-11 min-w-0 flex-1 rounded-full px-4 text-base",
 										)}
 									>
 										<Send className="h-4 w-4 mr-2" />
@@ -293,7 +295,7 @@ export function ProfileActions({
 												disabled={isSendingCard}
 												className={cn(
 													HH_BTN_GHOST,
-													"h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+													"h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
 												)}
 											>
 												<Send className="h-4 w-4" />
@@ -309,7 +311,7 @@ export function ProfileActions({
 														user.isMutualFollow
 													}
 													isLoggedIn={!!currentUserId}
-													className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg"
+													className="h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg"
 												/>
 											)}
 										</>
