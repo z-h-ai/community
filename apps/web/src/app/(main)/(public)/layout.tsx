@@ -1,7 +1,7 @@
-import { ConditionalFooter } from "@/modules/public/shared/components/ConditionalFooter";
 import { MobileCategoryNav } from "@/modules/public/shared/components/MobileCategoryNav";
 import { TabBar } from "@/modules/public/shared/components/TabBar";
 import { TopBar } from "@/modules/public/shared/components/TopBar";
+import { Footer } from "@/modules/shared/components/Footer";
 import type { PropsWithChildren } from "react";
 
 /**
@@ -13,7 +13,8 @@ import type { PropsWithChildren } from "react";
  *   （发现/文档/创建/消息 + 我的|登录），栏目入口（活动/作品/组织/任务/动态）
  *   移回 MobileCategoryNav 顶部承接——此前的「栏目并入 TabBar」方案被用户
  *   否决（底部按钮比原版多 4 个），恢复与原版一致的职责分工。
- * - ConditionalFooter 行为保持（仅 `/` 且游客渲染）。
+ * - Footer 全站化（HD-4 · T-SHELL-V31-01 SH-3）：无条件渲染花火 full 变体
+ *   （含粤ICP备2025404568号-1）；不再仅限 `/` 游客（原 ConditionalFooter 语义）。
  * - `pb-24 lg:pb-0`：为移动端 fixed TabBar 让位（lg=901px，globals.css @theme）。
  * - 画布 `bg-hh-bg`（值表 §1.1 --bg 页面底）。
  */
@@ -24,7 +25,7 @@ export default async function MarketingLayout({ children }: PropsWithChildren) {
 			<main className="relative flex w-full flex-1 flex-col pb-24 lg:pb-0">
 				<MobileCategoryNav />
 				{children}
-				<ConditionalFooter />
+				<Footer />
 			</main>
 			<TabBar />
 		</div>
