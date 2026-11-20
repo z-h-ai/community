@@ -208,6 +208,21 @@ const validateOrganizationContent = createContentValidator({
 	description: { type: ContentType.ORGANIZATION_DESCRIPTION },
 });
 
+// GAP-07：联系方式脱敏——非组织 admin 只能拿到打码后的 email/wechatId，
+// 明文仅对 org admin/owner 返回
+const maskContact = (value: string | null | undefined) => {
+	if (!value) {
+		return value ?? null;
+	}
+	if (value.length <= 2) {
+		return `${value[0]}*`;
+	}
+	if (value.length <= 5) {
+		return `${value.slice(0, 1)}***${value.slice(-1)}`;
+	}
+	return `${value.slice(0, 2)}***${value.slice(-2)}`;
+};
+
 const validateOrganizationApplicationReason = (reason?: string) =>
 	validateSingleContent(reason, ContentType.ORGANIZATION_APPLICATION_REASON);
 
@@ -714,6 +729,7 @@ export const organizationsRouter = new Hono()
 	)
 	.get(
 		"/:slug/members",
+		optionalAuthMiddleware,
 		validator(
 			"param",
 			z.object({
@@ -735,11 +751,32 @@ export const organizationsRouter = new Hono()
 					slug: true,
 					logo: true,
 					summary: true,
+					isPublic: true,
 				},
 			});
 
 			if (!organization) {
 				return c.json({ error: "Organization not found" }, 404);
+			}
+
+			// GAP-07：成员列表鉴权——私有组织的非成员（含游客）一律 403；
+			// 公开组织游客仍可看（保 P097/P098 已验收视觉），但联系方式脱敏
+			const viewer = c.get("user");
+			const viewerMember = viewer
+				? await db.member.findFirst({
+						where: {
+							organizationId: organization.id,
+							userId: viewer.id,
+						},
+						select: { role: true },
+					})
+				: null;
+			const viewerIsOrgAdmin =
+				viewerMember?.role === "owner" ||
+				viewerMember?.role === "admin";
+
+			if (!organization.isPublic && !viewerMember) {
+				return c.json({ error: "Forbidden" }, 403);
 			}
 
 			const members = await fetchOrganizationMembersWithUsers({
@@ -765,6 +802,18 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
+			// GAP-07：email/wechatId 明文仅 org admin/owner 可见，其余打码
+			const sanitizedMembers = viewerIsOrgAdmin
+				? members
+				: members.map((member) => ({
+						...member,
+						user: {
+							...member.user,
+							email: maskContact(member.user.email),
+							wechatId: maskContact(member.user.wechatId),
+						},
+					}));
+
 			return c.json({
 				organization: {
 					id: organization.id,
@@ -773,7 +822,7 @@ export const organizationsRouter = new Hono()
 					logo: organization.logo,
 					summary: organization.summary,
 				},
-				members,
+				members: sanitizedMembers,
 			});
 		},
 	)
