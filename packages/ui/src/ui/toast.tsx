@@ -21,7 +21,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					cancelButton:
 						"group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
 					success: "!text-success",
-					error: "!text-destructive",
+					/*
+					 * T-SHELL-V31-01 SH-1：destructive 橙化（值表 §11.4 危险语言）——
+					 * toast error 文字 red 系（--destructive #dc2626）→ orange-d #B95E40，
+					 * surface 底不变；不改组件 API 签名。
+					 */
+					error: "!text-hh-orange-d",
 				},
 				duration: 5000,
 				closeButton: true,
