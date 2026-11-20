@@ -10,6 +10,16 @@
  */
 
 import { cn } from "@community/lib-shared/utils";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
 import { Button } from "@community/ui/ui/button";
 import { Textarea } from "@community/ui/ui/textarea";
 import {
@@ -30,6 +40,11 @@ import {
 	HH_CANVAS,
 	HH_CARD,
 	HH_CARD_DASHED,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
 	HH_EMPTY_ICON,
 	HH_FIELD,
 	HH_H3,
@@ -71,6 +86,11 @@ export function ContributionReviewCenter() {
 	const [loading, setLoading] = useState(true);
 	const [reviewing, setReviewing] = useState<string | null>(null);
 	const [reviewNote, setReviewNote] = useState("");
+	// FE-5：审核通过/驳回前的二次确认（受控 open，确认回调执行原审核提交）
+	const [confirmReview, setConfirmReview] = useState<{
+		id: string;
+		action: "APPROVE" | "REJECT";
+	} | null>(null);
 	const [filter, setFilter] = useState<
 		"ALL" | "PENDING" | "APPROVED" | "REJECTED"
 	>("PENDING");
@@ -434,10 +454,10 @@ export function ContributionReviewCenter() {
 												size="sm"
 												className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
 												onClick={() =>
-													handleReview(
-														contribution.id,
-														"APPROVE",
-													)
+													setConfirmReview({
+														id: contribution.id,
+														action: "APPROVE",
+													})
 												}
 												disabled={
 													reviewing ===
@@ -451,10 +471,10 @@ export function ContributionReviewCenter() {
 												size="sm"
 												className={`${HH_BTN_GHOST} ${HH_BTN_SM} ${HH_BTN_DANGER_TEXT}`}
 												onClick={() =>
-													handleReview(
-														contribution.id,
-														"REJECT",
-													)
+													setConfirmReview({
+														id: contribution.id,
+														action: "REJECT",
+													})
 												}
 												disabled={
 													reviewing ===
@@ -472,6 +492,48 @@ export function ContributionReviewCenter() {
 					))
 				)}
 			</div>
+
+			{/* FE-5：审核通过/驳回二次确认（受控 open，确认回调执行原审核提交，payload 不变） */}
+			<AlertDialog
+				open={confirmReview !== null}
+				onOpenChange={(open) => !open && setConfirmReview(null)}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							{confirmReview?.action === "REJECT"
+								? "确认驳回该贡献审核？"
+								: "确认通过该贡献审核？"}
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							{confirmReview?.action === "REJECT"
+								? "驳回后立即生效并记录审核备注，贡献者可在贡献记录中查看结果。"
+								: "通过后立即按贡献类型发放积分并记录审核备注，结果对全站生效。"}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => {
+								if (confirmReview) {
+									void handleReview(
+										confirmReview.id,
+										confirmReview.action,
+									);
+								}
+								setConfirmReview(null);
+							}}
+						>
+							{confirmReview?.action === "REJECT"
+								? "确认驳回"
+								: "确认通过"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

@@ -7,6 +7,16 @@ import {
 import type { RestrictedAction } from "@/features/permissions/visitor-restrictions";
 import { DEFAULT_CONTACT_FORM_CONFIG } from "@community/config/constants";
 import type { ContactFormConfig } from "@community/config/types";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -30,6 +40,13 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
+} from "./huahuo-admin-people";
+import {
 	APP_CONFIG_BOOLEAN_ENTRIES,
 	APP_CONFIG_SECTION_LABELS,
 	type AppConfigBooleanEntry,
@@ -52,6 +69,10 @@ export function SystemConfigCenter() {
 	const [editingConfigs, setEditingConfigs] = useState<Record<string, any>>(
 		{},
 	);
+	// FE-5：保存系统配置前的二次确认（受控 open；保存按钮 disabled 门禁即校验门禁）
+	const [confirmSaveKey, setConfirmSaveKey] = useState<string | null>(null);
+	// FE-5：评论系统配置「保存全部」前的二次确认
+	const [confirmCommentSave, setConfirmCommentSave] = useState(false);
 	const copyResetTimerRef = useRef<number | null>(null);
 
 	useEffect(() => {
@@ -342,7 +363,7 @@ export function SystemConfigCenter() {
 							<Button
 								className="bg-green-600 hover:bg-green-700"
 								size="sm"
-								onClick={() => handleSaveConfig(config.key)}
+								onClick={() => setConfirmSaveKey(config.key)}
 								disabled={!hasChanges || saving === config.key}
 							>
 								<Save className="mr-1 h-4 w-4" />
@@ -1106,7 +1127,7 @@ export function SystemConfigCenter() {
 							<Button
 								className="bg-green-600 hover:bg-green-700"
 								size="sm"
-								onClick={handleSaveCommentConfigs}
+								onClick={() => setConfirmCommentSave(true)}
 								disabled={
 									!hasChanges || hasInvalidNumber || isSaving
 								}
@@ -1128,6 +1149,34 @@ export function SystemConfigCenter() {
 						</div>
 					</CardContent>
 				</Card>
+
+				{/* FE-5：评论系统配置保存全部二次确认（确认回调执行原保存） */}
+				<AlertDialog
+					open={confirmCommentSave}
+					onOpenChange={setConfirmCommentSave}
+				>
+					<AlertDialogContent className={HH_DIALOG_CONTENT}>
+						<AlertDialogHeader>
+							<AlertDialogTitle className={HH_DIALOG_TITLE}>
+								确认保存评论系统配置？
+							</AlertDialogTitle>
+							<AlertDialogDescription className={HH_DIALOG_DESC}>
+								将保存全部已修改的评论系统配置项，保存后立即对全站生效。
+							</AlertDialogDescription>
+						</AlertDialogHeader>
+						<AlertDialogFooter>
+							<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+								取消
+							</AlertDialogCancel>
+							<AlertDialogAction
+								className={HH_DIALOG_ACTION}
+								onClick={() => void handleSaveCommentConfigs()}
+							>
+								确认保存
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
 			</div>
 		);
 	};
@@ -1325,6 +1374,44 @@ export function SystemConfigCenter() {
 			)}
 
 			{renderAppConfigOverview()}
+
+			{/* FE-5：保存系统配置二次确认（确认回调执行原保存，payload 不变） */}
+			<AlertDialog
+				open={confirmSaveKey !== null}
+				onOpenChange={(open) => !open && setConfirmSaveKey(null)}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认保存系统配置？
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							将保存「
+							{confirmSaveKey
+								? getConfigDisplayName(confirmSaveKey)
+								: ""}
+							」{confirmSaveKey ? `（${confirmSaveKey}）` : ""}
+							配置，保存后立即对全站生效。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => {
+								if (confirmSaveKey) {
+									void handleSaveConfig(confirmSaveKey);
+								}
+								setConfirmSaveKey(null);
+							}}
+						>
+							确认保存
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }
