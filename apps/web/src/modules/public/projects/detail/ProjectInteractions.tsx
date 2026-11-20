@@ -43,6 +43,41 @@ export function ProjectInteractions({
 				method: liked ? "DELETE" : "POST",
 			});
 
+			// 服务器已存在点赞（他端已赞/多窗口）：本地状态对齐真值
+			if (response.status === 409) {
+				setLiked(true);
+				setLikeCount((prev) => prev + 1);
+				return;
+			}
+
+			// 本地已赞但服务器无此赞：校正为未赞
+			if (response.status === 404) {
+				if (liked) {
+					setLiked(false);
+					setLikeCount((prev) => prev - 1);
+				} else {
+					toast({
+						title: "Error",
+						description:
+							"This project does not exist or is unavailable.",
+						variant: "destructive",
+					});
+				}
+				return;
+			}
+
+			// 会话过期：回登录页
+			if (response.status === 401) {
+				toast({
+					title: "Sign in required",
+					description:
+						"Your session has expired. Please sign in again.",
+					variant: "destructive",
+				});
+				router.push("/auth/login");
+				return;
+			}
+
 			if (!response.ok) {
 				throw new Error("Failed to update like");
 			}
