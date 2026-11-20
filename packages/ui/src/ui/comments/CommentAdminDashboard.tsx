@@ -1,5 +1,16 @@
 "use client";
 
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@community/ui/ui/alert-dialog";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
@@ -582,19 +593,48 @@ export function CommentAdminDashboard() {
 									拒绝
 								</Button>
 
-								<Button
-									size="sm"
-									variant="destructive"
-									onClick={() =>
-										deleteComments(
-											Array.from(selectedComments),
-										)
-									}
-									disabled={submitting}
-								>
-									<Trash2 className="h-4 w-4 mr-1" />
-									删除
-								</Button>
+								{/* T-SHELL-V31-01 SH-2：批删确认闸门——
+								    删除前 AlertDialog 列条数，复用 alert-dialog 花火原语（v3 已验收）。 */}
+								<AlertDialog>
+									<AlertDialogTrigger asChild>
+										<Button
+											size="sm"
+											variant="destructive"
+											disabled={submitting}
+										>
+											<Trash2 className="h-4 w-4 mr-1" />
+											删除
+										</Button>
+									</AlertDialogTrigger>
+									<AlertDialogContent>
+										<AlertDialogHeader>
+											<AlertDialogTitle>
+												确认批量删除
+											</AlertDialogTitle>
+											<AlertDialogDescription>
+												您确定要删除选中的{" "}
+												{selectedComments.size}{" "}
+												条评论吗？此操作无法撤销。
+											</AlertDialogDescription>
+										</AlertDialogHeader>
+										<AlertDialogFooter>
+											<AlertDialogCancel>
+												取消
+											</AlertDialogCancel>
+											<AlertDialogAction
+												onClick={() =>
+													deleteComments(
+														Array.from(
+															selectedComments,
+														),
+													)
+												}
+											>
+												确认删除
+											</AlertDialogAction>
+										</AlertDialogFooter>
+									</AlertDialogContent>
+								</AlertDialog>
 							</div>
 
 							<Button

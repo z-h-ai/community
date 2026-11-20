@@ -54,15 +54,15 @@ export default async function DocumentationLayout({
 							title: (
 								<>
 									<Image
-										src="/images/logo-black.png"
-										alt="Logo"
+										src="/images/logo-huahuo-light.svg"
+										alt="花火 Collective"
 										width={120}
 										height={32}
 										className="dark:hidden"
 									/>
 									<Image
-										src="/images/logo-white.png"
-										alt="Logo"
+										src="/images/logo-huahuo-dark.svg"
+										alt="花火 Collective"
 										width={120}
 										height={32}
 										className="hidden dark:block"

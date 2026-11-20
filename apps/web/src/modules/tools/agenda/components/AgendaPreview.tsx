@@ -219,7 +219,7 @@ export function AgendaPreview({ data }: AgendaPreviewProps) {
 </head>
 <body>
     <div class="header">
-        <img src="/images/logo-white.png" alt="Logo" class="logo">
+        <img src="/images/logo-huahuo-light.svg" alt="花火 Collective" class="logo">
         <div>
             <h1>${data.basicInfo.title}</h1>
             <h3>${data.basicInfo.subtitle}</h3>

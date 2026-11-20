@@ -2,6 +2,7 @@
 
 import { TabBar } from "@/modules/public/shared/components/TabBar";
 import { TopBar } from "@/modules/public/shared/components/TopBar";
+import { Footer } from "@/modules/shared/components/Footer";
 import { usePathname } from "next/navigation";
 import type { PropsWithChildren } from "react";
 
@@ -14,6 +15,9 @@ import type { PropsWithChildren } from "react";
  * - 导航重复检查：桌面 TopBar 单导航；移动 TabBar 单导航；管理/设置/组织设置
  *   子壳的业务侧导航（AdminNav/SettingsNav/OrgSettingsNav）按值表 §11.1
  *   管理版型推导规则保留，不与本壳全局导航互斥。
+ * - Footer 全站化（HD-4 · T-SHELL-V31-01 SH-3）：非剥壳分支挂花火 full 变体；
+ *   剥壳分支（投稿编辑态）保持无 footer；auth（(app) 组）与 docs（fumadocs 壳）
+ *   按原型口径不接。
  */
 export default function UserLayout({ children }: PropsWithChildren) {
 	const pathname = usePathname();
@@ -29,6 +33,7 @@ export default function UserLayout({ children }: PropsWithChildren) {
 		<div className="flex min-h-screen w-full flex-col">
 			<TopBar />
 			<main className="min-w-0 flex-1">{children}</main>
+			<Footer />
 			<TabBar />
 		</div>
 	);
