@@ -27,7 +27,17 @@ export function StageBar({ event }: { event: EventData }) {
 		maxAttendees: event.maxAttendees ?? null,
 		_count: { registrations: (event.registrations ?? []).length },
 	});
-	const activeIndex = STAGES.findIndex((item) => item.key === stage);
+	// G-12（T-EVENTS-V31-01）vote 列联动：stageOf 因缺投票时间窗字段裁成 4 态
+	// （vote 列原为死列）。推导口径（登记）：活动时间已过但 status 仍为
+	// PUBLISHED = 投票/评审期 → vote 列点亮；status=COMPLETED → result 列点亮。
+	// 其余阶段映射不变（stageOf 语义零改动）。
+	const isVotePhase =
+		stage === "result" &&
+		event.status === "PUBLISHED" &&
+		new Date().getTime() >= new Date(event.endTime).getTime();
+	const activeIndex = STAGES.findIndex(
+		(item) => item.key === (isVotePhase ? "vote" : stage),
+	);
 
 	return (
 		<div

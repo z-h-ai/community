@@ -61,6 +61,7 @@ import {
 } from "./hh-style";
 import { useEventActions } from "./hooks/useEventActions";
 import { useEventDetailsState } from "./hooks/useEventDetailsState";
+import { RankSection } from "./sections/RankSection";
 
 export interface EventDetailsProps {
 	event: EventData;
@@ -717,6 +718,15 @@ export function EventDetailsClient({
 									</TabsContent>
 								</div>
 							</Tabs>
+
+							{/* G-12：vote/result 阶段投票排行/比赛结果（独立 section，
+								阶段联动，无数据或未到阶段时整段不渲染） */}
+							<RankSection
+								eventId={eventIdentifier}
+								status={event.status}
+								startTime={event.startTime}
+								endTime={event.endTime}
+							/>
 						</div>
 					</div>
 
@@ -843,6 +853,7 @@ export function EventDetailsClient({
 					pendingInfo={event.registrationPendingInfo}
 					pendingImage={event.registrationPendingImage}
 					onShowQR={() => setShowQRGenerator(true)}
+					eventHref={`/events/${eventIdentifier}`}
 					eventInfo={{
 						startTime: event.startTime,
 						endTime: event.endTime,

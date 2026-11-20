@@ -8,7 +8,7 @@ export function IntroSection({ event }: { event: EventData }) {
 
 	return (
 		<SectionCard id="intro" title="活动介绍">
-			<div className="prose prose-sm prose-gray max-w-none font-sans leading-7 dark:prose-invert prose-img:rounded-xl">
+			<div className="prose prose-sm text-hh-muted max-w-none font-sans leading-7 dark:prose-invert prose-img:rounded-xl">
 				<EventDescription variant="plain" richContent={content} />
 			</div>
 		</SectionCard>

@@ -1,5 +1,3 @@
-import { getRandomTemplate } from "@community/config/image-templates";
-import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
 	EventsTokenRateLimitError,
@@ -17,6 +15,7 @@ import {
 } from "@/features/hackathon/config";
 import { NotificationService } from "@/features/notifications/service";
 import { RestrictedAction, canUserDoAction } from "@/features/permissions";
+import { getRandomTemplate } from "@community/config/image-templates";
 import { auth } from "@community/lib-server/auth";
 import {
 	ContentType,
@@ -38,17 +37,18 @@ import {
 	updateEvent,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
-import {
-	type RegistrationFieldConfig,
-	resolveRegistrationFieldConfig,
-} from "@community/lib-shared/events/registration-fields";
-import type { Locale } from "@community/lib-shared/i18n";
 import { isSendableEmail } from "@community/lib-server/mail/address";
 import {
 	sendEventHostNewEventAnnouncement,
 	sendEventSeriesNewEventAnnouncement,
 	sendEventUpdate,
 } from "@community/lib-server/mail/events";
+import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import {
+	type RegistrationFieldConfig,
+	resolveRegistrationFieldConfig,
+} from "@community/lib-shared/events/registration-fields";
+import type { Locale } from "@community/lib-shared/i18n";
 import { zValidator } from "@hono/zod-validator";
 import type { Event, RegistrationStatus } from "@prisma/client";
 import { Hono } from "hono";
@@ -1061,6 +1061,10 @@ const getEventsSchema = z.object({
 		.transform((val) => val === "true")
 		.optional(),
 	hostType: z.enum(["organization", "individual", "all"]).optional(),
+	// GAP-41：管理场景可见性标记。仅当调用方为该组织管理员/站点管理员时生效，
+	// 用于组织管理页获取本组织全部状态（含 DRAFT/CANCELLED/已结束）活动；
+	// 游客与默认列表路径完全不传此参数，语义不变。
+	adminScope: z.enum(["organization"]).optional(),
 });
 
 const copySourcesQuerySchema = z.object({
@@ -1181,6 +1185,114 @@ app.get("/:eventId/my-feedback", async (c) => {
 app.get("/", zValidator("query", getEventsSchema), async (c) => {
 	try {
 		const params = c.req.valid("query");
+
+		// GAP-41（T-EVENTS-V31-01）：组织管理场景可见性分支。
+		// 仅当显式携带 adminScope=organization 且请求者具备该组织管理权限
+		// （org owner/admin 或站点 admin/super_admin）时，绕过默认的
+		// 「仅 PUBLISHED 未结束」语义，返回本组织全部状态活动（含
+		// DRAFT/CANCELLED/已结束），供组织管理页 tabs 使用。
+		// 未携带该参数、未登录或无权限时一律走下方原有查询，游客语义零变化。
+		if (params.adminScope === "organization" && params.organizationId) {
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+			const membership = session?.user?.id
+				? await getOrganizationMembership(
+						params.organizationId,
+						session.user.id,
+					)
+				: null;
+			const isOrgManager =
+				membership?.role === "admin" ||
+				membership?.role === "owner" ||
+				session?.user?.role === "admin" ||
+				session?.user?.role === "super_admin";
+
+			if (isOrgManager) {
+				const safeLimit = Math.min(params.limit ?? 100, 200);
+				const where = { organizationId: params.organizationId };
+				// 返回 shape 与 lib-server getEvents 对齐（events/total/page/limit），
+				// include 与排序沿用其「混合显示」策略（featured 优先，按开始时间倒序）。
+				const [events, total] = await Promise.all([
+					db.event.findMany({
+						where,
+						include: {
+							organizer: {
+								select: {
+									id: true,
+									name: true,
+									image: true,
+									username: true,
+								},
+							},
+							organization: {
+								select: {
+									id: true,
+									name: true,
+									slug: true,
+									logo: true,
+								},
+							},
+							series: {
+								select: {
+									id: true,
+									slug: true,
+									title: true,
+									description: true,
+									coverImage: true,
+									logoImage: true,
+								},
+							},
+							photos: {
+								select: {
+									id: true,
+									imageUrl: true,
+									caption: true,
+								},
+								orderBy: {
+									createdAt: "asc",
+								},
+							},
+							_count: {
+								select: {
+									registrations: {
+										where: {
+											status: {
+												in: ["APPROVED", "PENDING"],
+											},
+										},
+									},
+								},
+							},
+						},
+						orderBy: [{ featured: "desc" }, { startTime: "desc" }],
+						skip: ((params.page ?? 1) - 1) * safeLimit,
+						take: safeLimit,
+					}),
+					db.event.count({ where }),
+				]);
+
+				c.header(
+					"Cache-Control",
+					"no-cache, no-store, must-revalidate, private, max-age=0",
+				);
+				c.header("Pragma", "no-cache");
+				c.header("Expires", "0");
+				c.header("Surrogate-Control", "no-store");
+
+				return c.json({
+					success: true,
+					data: {
+						events,
+						total,
+						page: params.page ?? 1,
+						limit: safeLimit,
+					},
+				});
+			}
+			// 无权限：不返回管理数据，继续走下方默认查询（游客语义），不泄露草稿/取消数据。
+		}
+
 		// Convert null to undefined for organizationId
 		const result = await getEvents({
 			...params,

@@ -1,11 +1,13 @@
 "use client";
 
+import { stageOf } from "@/modules/public/events/lib/event-stage";
 import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { Card } from "@community/ui/ui/card";
 import { SettingsIcon, UsersIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useState } from "react";
 
 /**
  * P088 活动卡（花火形态）· 工单 IMPL-R1-01 任务 4
@@ -128,6 +130,80 @@ export function getStatusStyle(
 const TAG_BASE =
 	"inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap";
 
+/** 阶段徽章色（值表 §10.5）：hot=报名/进行中（高亮），tag=即将开放/已结束（弱化） */
+const STAGE_BADGE_CLASS = {
+	hot: "bg-hh-orange-soft text-hh-orange-d",
+	tag: "bg-hh-fill text-hh-muted",
+} as const;
+
+/**
+ * G-17（T-EVENTS-V31-01）列表卡状态徽章 · 推导口径（登记）：
+ *
+ * 1. status 终态例外优先 —— getStatusStyle 的 DB 状态映射
+ *    （CANCELLED/COMPLETED/ONGOING/REGISTRATION_CLOSED 为管理/运营语义）。
+ * 2. 其余（PUBLISHED/DRAFT 等）按花火原型 STAGE_TAG 时间驱动口径派生
+ *    （events.html:63 + app.js:133：徽章由 stageOf 决定，而非 status 字段），
+ *    修复「status=PUBLISHED 但时间已结束」的漏标：
+ *    - signup → 报名中（hot）
+ *    - soon  → 即将开放（tag）
+ *    - live  → 进行中（hot）
+ *    - result → 已结束（tag）
+ * 3. DRAFT 永远显示「草稿」（warn）——管理列表场景（GAP-41 后 org 管理页可见）。
+ */
+export function getStageBadge(
+	event: Pick<
+		EventCardEvent,
+		| "status"
+		| "startTime"
+		| "endTime"
+		| "registrationDeadline"
+		| "maxAttendees"
+		| "_count"
+	>,
+	t: (key: string) => string,
+	now: Date = new Date(),
+): { label: string; className: string } {
+	if (event.status === "DRAFT") {
+		return {
+			label: t("events.status.draft"),
+			className: "bg-hh-warn-bg text-hh-warn-text",
+		};
+	}
+	const stage = stageOf(
+		{
+			status: event.status,
+			startTime: event.startTime,
+			endTime: event.endTime,
+			registrationDeadline: event.registrationDeadline,
+			maxAttendees: event.maxAttendees,
+			_count: event._count,
+		},
+		now,
+	);
+	switch (stage) {
+		case "signup":
+			return {
+				label: t("events.list.stage.signup"),
+				className: STAGE_BADGE_CLASS.hot,
+			};
+		case "live":
+			return {
+				label: t("events.list.stage.live"),
+				className: STAGE_BADGE_CLASS.hot,
+			};
+		case "soon":
+			return {
+				label: t("events.list.stage.soon"),
+				className: STAGE_BADGE_CLASS.tag,
+			};
+		case "result":
+			return {
+				label: t("events.list.stage.result"),
+				className: STAGE_BADGE_CLASS.tag,
+			};
+	}
+}
+
 export function EventCard({
 	event,
 	registrationStatus,
@@ -136,13 +212,17 @@ export function EventCard({
 	const t = useTranslations();
 	const locale = useLocale();
 
+	// 挂载时固定：阶段徽章在整列表渲染内自洽，避免 SSR/CSR 时间差抖动
+	const [now] = useState(() => new Date());
+
 	const coverImage = event.coverImage || event.photos?.[0]?.imageUrl;
 
 	const venue = event.isOnline
 		? t("events.onlineEvent")
 		: event.address || t("events.addressTBD");
 
-	const statusStyle = getStatusStyle(event.status, t);
+	const statusStyle =
+		getStatusStyle(event.status, t) ?? getStageBadge(event, t, now);
 
 	return (
 		<Card
