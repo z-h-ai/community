@@ -108,11 +108,9 @@ export function OrganizationEmailAnalytics() {
 			);
 			if (response.ok) {
 				const data = await response.json();
-				setAnalytics({
-					...data,
-					performanceData: generateMockPerformanceData(),
-					campaignTypes: generateMockCampaignTypes(),
-				});
+				// OR-1：直接消费 API 真实聚合（emails.ts analytics 端点的
+				// performanceData/campaignTypes），不再被 mock 生成器覆盖
+				setAnalytics(data);
 			} else {
 				setLoadFailed(true);
 			}
@@ -122,38 +120,6 @@ export function OrganizationEmailAnalytics() {
 		} finally {
 			setLoading(false);
 		}
-	};
-
-	const generateMockPerformanceData = () => {
-		const days = Number.parseInt(period);
-		const data: {
-			date: string;
-			sent: number;
-			delivered: number;
-			opened: number;
-			clicked: number;
-		}[] = [];
-		for (let i = days; i >= 0; i--) {
-			const date = new Date();
-			date.setDate(date.getDate() - i);
-			data.push({
-				date: date.toLocaleDateString(),
-				sent: Math.floor(Math.random() * 200) + 50,
-				delivered: Math.floor(Math.random() * 180) + 45,
-				opened: Math.floor(Math.random() * 80) + 20,
-				clicked: Math.floor(Math.random() * 20) + 5,
-			});
-		}
-		return data;
-	};
-
-	const generateMockCampaignTypes = () => {
-		return [
-			{ type: "周报", count: 4, rate: 82.1 },
-			{ type: "通知", count: 12, rate: 89.3 },
-			{ type: "营销", count: 2, rate: 65.7 },
-			{ type: "公告", count: 6, rate: 91.2 },
-		];
 	};
 
 	if (loading) {
@@ -221,7 +187,7 @@ export function OrganizationEmailAnalytics() {
 			{/* 零样本说明（值表 §10.3 `.notice` 派生中性条：fill/muted） */}
 			{!hasSendRecords && (
 				<div className={HH_NOTICE_SOFT}>
-					本组织近{period}天暂无邮件发送记录，以下图表为示例数据。
+					本组织近{period}天暂无邮件发送记录，以下图表暂无数据展示。
 				</div>
 			)}
 
