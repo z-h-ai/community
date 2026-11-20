@@ -1,6 +1,5 @@
 import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
 import { db } from "@community/lib-server/database";
-import { resolveProjectIdentifier } from "@community/lib-server/database/prisma/queries/projects";
 import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
@@ -12,8 +11,9 @@ export const dynamicParams = true;
 export const revalidate = 1800;
 
 async function getProjectForMetadata(projectId: string) {
+	// :projectId 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 	return await db.project.findFirst({
-		where: resolveProjectIdentifier(projectId),
+		where: { OR: [{ id: projectId }, { shortId: projectId }] },
 		select: {
 			title: true,
 			description: true,
@@ -22,8 +22,9 @@ async function getProjectForMetadata(projectId: string) {
 }
 
 async function getProject(projectId: string) {
+	// :projectId 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 	const project = await db.project.findFirst({
-		where: resolveProjectIdentifier(projectId),
+		where: { OR: [{ id: projectId }, { shortId: projectId }] },
 		include: {
 			user: {
 				select: {
