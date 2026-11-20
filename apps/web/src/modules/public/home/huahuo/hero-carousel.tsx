@@ -23,7 +23,7 @@ import type {
  *
  * 视觉（值表 §10.8）：容器圆角 28px、overflow hidden；.slide 移动 min-height 470px
  * padding 28px 22px 70px、桌面 440px / 48px、grid `1fr auto` gap 40px；四种帧底
- * s-paper / s-ink / s-orange / s-white（全 token）；深底说明字用 on-ink-muted /
+ * s-paper / s-ink→paper / s-orange / s-white（用户裁决 2026-11-20：s-ink 纸色化）；
  * on-orange-muted；指示器 `.dot2` 22×4px；箭头 40×40 圆、白 90% 底。
  *
  * 交互（RWD-04 / d-conflicts C-09）：自动 6s，悬停/焦点/触摸暂停；
@@ -112,7 +112,7 @@ function CoverTile({
 	tintIndex?: number;
 }) {
 	const tints = [
-		{ bg: "bg-hh-ink", title: "text-hh-white", shape: "bg-hh-primary" },
+		{ bg: "bg-hh-fill", title: "text-hh-ink", shape: "bg-hh-primary" },
 		{
 			bg: "bg-hh-primary",
 			title: "text-hh-white",
@@ -305,7 +305,8 @@ interface SlideSpec {
 /** 指示器随帧 tone 切色（reference index.html:119 `['var(--ink)','#fff','#fff','var(--ink)']`） */
 const CNAV_COLOR: Record<SlideSpec["tone"], string> = {
 	paper: "var(--hh-ink)",
-	ink: "#ffffff",
+	/* s-ink 帧纸色化后指示器同纸色帧（深色） */
+	ink: "var(--hh-ink)",
 	orange: "#ffffff",
 	white: "var(--hh-ink)",
 };
@@ -448,8 +449,8 @@ export function HeroCarousel({
 		slides.push({
 			key: "recent",
 			tone: "ink",
-			mutedClass: "text-hh-on-ink-muted",
-			kickerClass: "text-hh-white/80",
+			mutedClass: "text-hh-muted",
+			kickerClass: "text-hh-orange",
 			content: (
 				<div className="grid items-center gap-[22px] lg:grid-cols-[1fr_auto] lg:gap-10">
 					<div>
@@ -460,19 +461,14 @@ export function HeroCarousel({
 									? ` · ${copy.endedLabel}`
 									: ` · ${copy.registeredLabel}`}
 							</span>
-							<span className="inline-flex h-6 items-center rounded-full bg-hh-on-ink-chip px-2.5 text-xs font-semibold text-hh-white">
+							<span className="inline-flex h-6 items-center rounded-full bg-hh-fill px-2.5 text-xs font-semibold text-hh-ink">
 								{primaryEvent.typeLabel}
 							</span>
 						</div>
-						<h2 className="mb-3 text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-white">
+						<h2 className="mb-3 text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-ink">
 							{primaryEvent.title}
 						</h2>
-						<p
-							className={cn(
-								"mb-4 text-sm",
-								"text-hh-on-ink-muted",
-							)}
-						>
+						<p className={cn("mb-4 text-sm", "text-hh-muted")}>
 							{primaryEvent.startLabel}
 							{primaryEvent.venue
 								? ` · ${primaryEvent.venue}`
@@ -486,7 +482,7 @@ export function HeroCarousel({
 							名额未配置（capacity null）时只出报名数行，不造数据 */}
 						{primaryEvent.registeredCount !== null && (
 							<div className="mb-4 max-w-[380px]">
-								<div className="h-1.5 overflow-hidden rounded-full bg-[var(--hh-on-ink-progress)]">
+								<div className="h-1.5 overflow-hidden rounded-full bg-hh-fill">
 									<i
 										className="block h-full rounded-full bg-hh-primary transition-[width] duration-[600ms] ease-hh"
 										style={{
@@ -498,7 +494,7 @@ export function HeroCarousel({
 										}}
 									/>
 								</div>
-								<p className="mt-2 text-[13px] text-hh-on-ink-muted">
+								<p className="mt-2 text-[13px] text-hh-muted">
 									已有 {primaryEvent.registeredCount} 人报名
 									{primaryEvent.capacity &&
 									primaryEvent.capacity >
@@ -682,7 +678,8 @@ export function HeroCarousel({
 
 	const toneClass = {
 		paper: "bg-hh-paper",
-		ink: "bg-hh-ink",
+		/* 用户裁决（2026-11-20）：原版 s-ink 暖黑改暖纸色，全站无黑块 */
+		ink: "bg-hh-paper",
 		orange: "bg-hh-primary",
 		white: "bg-hh-surface",
 	} as const;
@@ -725,7 +722,7 @@ export function HeroCarousel({
 						})}
 						className={cn(
 							"relative min-w-full snap-start",
-							"min-h-[470px] px-[22px] pt-7 pb-[70px] lg:min-h-[440px] lg:px-12 lg:pt-12 lg:pb-12",
+							"min-h-[520px] px-[22px] pt-7 pb-[70px] lg:min-h-[440px] lg:px-12 lg:pt-12 lg:pb-12",
 							toneClass[slide.tone],
 						)}
 					>

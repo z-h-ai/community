@@ -372,7 +372,7 @@ export function EventSeriesForm({
 								render={({ field }) => (
 									<FormItem className="gap-2">
 										<FormLabel className={HH_FIELD_LABEL}>
-											Logo URL
+											Logo 链接
 										</FormLabel>
 										<FormControl>
 											<Input

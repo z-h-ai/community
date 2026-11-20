@@ -15,7 +15,7 @@ export default async function PricingPage() {
 		<div className={HH_PAGE_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
 				<div className="mb-6">
-					<p className={HH_KICKER}>Changelog</p>
+					<p className={HH_KICKER}>更新日志</p>
 					<h1 className={HH_PAGE_TITLE}>{t("changelog.title")}</h1>
 					<p className={HH_PAGE_SUB}>{t("changelog.description")}</p>
 				</div>

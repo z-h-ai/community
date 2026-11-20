@@ -128,7 +128,7 @@ export default function EventManagePage() {
 				<div className={HH_PAGE_SHELL}>
 					<div className="mx-auto max-w-6xl text-center">
 						<h1 className={cn("mb-4", HH_PAGE_TITLE)}>
-							Event not found
+							活动不存在
 						</h1>
 						<Link
 							href="/events"
@@ -138,7 +138,7 @@ export default function EventManagePage() {
 								"inline-flex items-center",
 							)}
 						>
-							Back to My Events
+							返回我的活动
 						</Link>
 					</div>
 				</div>

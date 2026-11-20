@@ -110,9 +110,7 @@ export function OrganizationTabbedPage({
 									className="size-12 shrink-0 rounded-[16px] border border-hh-line"
 								/>
 								<div className="min-w-0">
-									<p className={HH_KICKER}>
-										Organization Hub
-									</p>
+									<p className={HH_KICKER}>组织主页</p>
 									<h1
 										className={cn(
 											HH_PAGE_TITLE,

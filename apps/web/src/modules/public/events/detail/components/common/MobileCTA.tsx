@@ -151,8 +151,9 @@ export function MobileCTA({
 	return (
 		<>
 			{/* 移动端底部报名条（值表 §9.4/§10.6 .mbar，style.css:377）：
-				fixed 下 calc(86px + safe-area)、z 45、ink 底白字、圆角 20px、
-				padding 10px 10px 10px 18px、shadow 0 12px 30px rgba(0,0,0,.25)；
+				fixed 下 calc(86px + safe-area)、z 45、圆角 20px、
+				padding 10px 10px 10px 18px；用户裁决（2026-11-20）原版 ink 黑条
+				改 surface 白条（TabBar 同款视觉语言，全站无黑块）；
 				small 日期/席位 + b 活动名双行 */}
 			<div
 				className="fixed inset-x-3 z-[45] lg:hidden"
@@ -160,10 +161,10 @@ export function MobileCTA({
 					bottom: "calc(86px + env(safe-area-inset-bottom, 0px))",
 				}}
 			>
-				<div className="flex items-center gap-2 rounded-[20px] bg-hh-ink p-2 pl-[18px] text-hh-white shadow-hh-mbar">
+				<div className="flex items-center gap-2 rounded-[20px] bg-hh-surface p-2 pl-[18px] text-hh-ink shadow-hh-lg">
 					<div className="min-w-0 flex-1">
 						{metaLabel ? (
-							<small className="block text-[11px] leading-[1.4] text-hh-on-ink-muted">
+							<small className="block text-[11px] leading-[1.4] text-hh-muted">
 								{metaLabel}
 							</small>
 						) : null}
@@ -174,7 +175,7 @@ export function MobileCTA({
 					{isEventAdmin ? (
 						<Button
 							variant="ghost"
-							className="!h-10 !w-10 !shrink-0 !rounded-full !border-transparent !bg-transparent !p-0 !text-hh-white !shadow-none hover:!bg-hh-white/10"
+							className="!h-10 !w-10 !shrink-0 !rounded-full !border-transparent !bg-transparent !p-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
 							onClick={handleManage}
 							aria-label="后台管理"
 						>
@@ -183,7 +184,7 @@ export function MobileCTA({
 					) : null}
 					<Button
 						variant="ghost"
-						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-white !shadow-none hover:!bg-hh-white/10"
+						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
 						onClick={() => setIsMoreOpen(true)}
 						aria-label="更多操作"
 					>
@@ -191,7 +192,7 @@ export function MobileCTA({
 					</Button>
 					<Button
 						variant="ghost"
-						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-white !shadow-none hover:!bg-hh-white/10"
+						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
 						onClick={onShare}
 						aria-label="分享"
 					>

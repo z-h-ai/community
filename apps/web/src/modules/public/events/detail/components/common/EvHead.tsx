@@ -17,11 +17,10 @@ import { HH_TAG } from "../../hh-style";
 import type { EventData } from "../types";
 
 /**
- * 详情页深色头（值表 §10.2 `.evhead`，style.css:329-334/390）：
- * ink 底 28px 圆角 padding 40px、grid `1fr 220px`、hero-title
- * `clamp(32px,4.2vw,48px)`、kicker、meta 4 列（dt 12px on-ink-faint /
- * dd en 16px 700）、海报 rotate(2deg) + `0 20px 44px rgba(0,0,0,.5)`、
- * spark 水印 300px right-230 top--150 opacity .18（§12 最终值，全端生效）。
+ * 详情页头（值表 §10.2 `.evhead`，style.css:329-334/390）。
+ * 用户裁决（2026-11-20）：底色由原版 ink 暖黑改为暖纸色 bg-hh-paper（全站统一
+ * 浅色调、无黑块），文字体系随之反转；布局/圆角/栅格/kicker/meta/海报 rotate
+ * 保持值表规格。中文化：kicker「社区活动」、类型徽章走 events.types.* 显式映射。
  */
 export function EvHead({
 	event,
@@ -46,9 +45,15 @@ export function EvHead({
 		: event.address?.trim() || "地点待定";
 	const tags = event.tags ?? [];
 
-	// 深底标签覆盖（style.css:331-332 `.evhead .tag`）与阶段 hot 标签
-	const tagOnInk = `${HH_TAG} !bg-hh-on-ink-chip !text-hh-on-ink-label`;
-	const tagHotOnInk = `${HH_TAG} !bg-hh-orange !text-hh-white`;
+	// 类型徽章中文化（events.types.*，键显式列出以过 next-intl strict 校验）
+	const eventTypeLabel: Record<string, string> = {
+		MEETUP: t("events.types.meetup"),
+		HACKATHON: t("events.types.hackathon"),
+	};
+
+	// 纸底标签（原版 `.tag` fill 底 ink 字）与阶段 hot 标签（橙底白字不变）
+	const tagOnPaper = `${HH_TAG} !bg-hh-fill !text-hh-ink`;
+	const tagHotOnPaper = `${HH_TAG} !bg-hh-orange !text-hh-white`;
 	const stage = stageOf({
 		status: event.status,
 		startTime: event.startTime,
@@ -61,7 +66,7 @@ export function EvHead({
 
 	return (
 		<section
-			className="relative overflow-hidden rounded-[28px] bg-hh-ink p-[26px] text-hh-white lg:grid lg:grid-cols-[1fr_220px] lg:items-center lg:gap-9 lg:p-10"
+			className="relative overflow-hidden rounded-[28px] bg-hh-paper p-[26px] text-hh-ink lg:grid lg:grid-cols-[1fr_220px] lg:items-center lg:gap-9 lg:p-10"
 			data-testid="event-evhead"
 		>
 			{/* spark 水印（T-EVENTS-V31-01：lucide SparklesIcon → /spark-light.svg 真资产，
@@ -71,37 +76,39 @@ export function EvHead({
 				src="/spark-light.svg"
 				alt=""
 				aria-hidden="true"
-				className="pointer-events-none absolute top-[-150px] right-[230px] h-[300px] w-[300px] opacity-[0.18]"
+				className="pointer-events-none absolute top-[-150px] right-[230px] h-[300px] w-[300px] opacity-[0.25]"
 			/>
 
 			<div className="relative min-w-0">
 				<Link
 					href="/events"
-					className="text-[13px] text-hh-on-ink-muted transition-colors hover:text-hh-white"
+					className="text-[13px] text-hh-muted transition-colors hover:text-hh-ink"
 				>
 					← 全部活动
 				</Link>
 
-				{/* kicker（§2.2）：12px/700/.14em uppercase en 橙 */}
+				{/* kicker（§2.2）：12px/700/.14em uppercase 橙；文案中文化（用户裁决） */}
 				<p className="mt-[18px] mb-2 font-brand text-[12px] font-bold tracking-[0.14em] text-hh-orange uppercase">
-					Community Event
+					社区活动
 				</p>
 
 				{/* hero-title（§2.2 style.css:28）：clamp(32px,4.2vw,48px) / 800 / 1.15 / -.02em */}
 				<h1
-					className="mb-4 font-brand text-[clamp(32px,4.2vw,48px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-white"
+					className="mb-4 font-brand text-[clamp(32px,4.2vw,48px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-ink"
 					title={event.title}
 				>
 					{event.title}
 				</h1>
 
 				<div className="mb-6 flex flex-wrap items-center gap-1.5">
-					<Badge className={tagHotOnInk}>
+					<Badge className={tagHotOnPaper}>
 						{stageTagLabel(stage, (key) => t(key))}
 					</Badge>
-					<Badge className={tagOnInk}>{event.type}</Badge>
+					<Badge className={tagOnPaper}>
+						{eventTypeLabel[String(event.type)] ?? event.type}
+					</Badge>
 					{tags.map((tag) => (
-						<Badge key={tag} className={tagOnInk}>
+						<Badge key={tag} className={tagOnPaper}>
 							{tag}
 						</Badge>
 					))}
@@ -110,23 +117,23 @@ export function EvHead({
 				{/* meta 4 列（§2.2 style.css:91-93）：dt 12px on-ink-faint / dd en 16px 700；移动 2 列 */}
 				<dl className="grid grid-cols-2 gap-x-7 gap-y-3 lg:grid-cols-4">
 					<div className="min-w-0">
-						<dt className="text-xs text-hh-on-ink-faint">日期</dt>
+						<dt className="text-xs text-hh-muted">日期</dt>
 						<dd className="font-brand text-base font-bold">
 							{dateText}
 						</dd>
 					</div>
 					<div className="min-w-0">
-						<dt className="text-xs text-hh-on-ink-faint">时间</dt>
+						<dt className="text-xs text-hh-muted">时间</dt>
 						<dd className="font-brand text-base font-bold">
 							{timeText}
 						</dd>
 					</div>
 					<div className="min-w-0">
-						<dt className="text-xs text-hh-on-ink-faint">报名</dt>
+						<dt className="text-xs text-hh-muted">报名</dt>
 						<dd className="font-brand text-base font-bold">
 							{participantCount}
 							{typeof event.maxAttendees === "number" ? (
-								<span className="text-sm text-hh-on-ink-muted">
+								<span className="text-sm text-hh-muted">
 									{" "}
 									/ {event.maxAttendees}
 								</span>
@@ -134,7 +141,7 @@ export function EvHead({
 						</dd>
 					</div>
 					<div className="min-w-0">
-						<dt className="text-xs text-hh-on-ink-faint">地点</dt>
+						<dt className="text-xs text-hh-muted">地点</dt>
 						<dd className="max-w-[260px] text-sm leading-[1.6] font-medium">
 							{placeText}
 						</dd>
@@ -142,19 +149,19 @@ export function EvHead({
 				</dl>
 			</div>
 
-			{/* 海报列（style.css:333）：rotate(2deg) + 0 20px 44px rgba(0,0,0,.5) */}
+			{/* 海报列（style.css:333）：rotate(2deg)；阴影随纸色化改常规 shadow-hh-lg */}
 			<div className="relative mt-6 lg:mt-0">
 				{event.coverImage ? (
 					// eslint-disable-next-line @next/next/no-img-element
 					<img
 						src={event.coverImage}
 						alt={event.title}
-						className="aspect-[3/4] w-full rotate-2 rounded-[16px] object-cover shadow-[var(--hh-shadow-poster-head)]"
+						className="aspect-[3/4] w-full rotate-2 rounded-[16px] object-cover shadow-hh-lg"
 					/>
 				) : (
 					<div
 						aria-hidden="true"
-						className="relative aspect-[3/4] w-full rotate-2 overflow-hidden rounded-[16px] bg-hh-paper shadow-[var(--hh-shadow-poster-head)]"
+						className="relative aspect-[3/4] w-full rotate-2 overflow-hidden rounded-[16px] bg-hh-fill shadow-hh-lg"
 					>
 						<span className="absolute top-[-26%] right-[-14%] block aspect-square w-[64%] rounded-full bg-hh-orange-soft" />
 					</div>

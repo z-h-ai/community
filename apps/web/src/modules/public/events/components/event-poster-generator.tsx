@@ -579,7 +579,7 @@ export function EventPosterGenerator({
 			onClick={generatePoster}
 			style={{ display: "none" }}
 		>
-			Generate Poster
+			生成海报
 		</button>
 	);
 }

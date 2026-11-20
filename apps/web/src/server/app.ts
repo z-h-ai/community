@@ -40,6 +40,7 @@ import { profileRouter } from "./routes/profile";
 import { projectsRouter } from "./routes/projects";
 import { postsRouter } from "./routes/posts";
 import { permissionsRouter } from "./routes/permissions";
+import { devAuthRouter } from "./routes/dev-auth";
 import superAdminRouter from "./routes/super-admin";
 import systemConfigRouter from "./routes/system-config";
 import tasksRouter from "./routes/tasks";
@@ -71,6 +72,9 @@ app.route("/", authRouter) // 🔧 Better Auth处理 /auth/* 路径
 	.route("/", clientLogsRouter)
 	.route("/", communityStatsRouter)
 	.route("/", demoRouter) // /api/demo/* 仅在 DEMO_JSON 设置时响应，关闭时整组 404（ISOLATE）
+	// ⚠️ dev-auth 必须挂在「无认证组」内：后面的 aiRouter 等带 `.use(authMiddleware)`
+	//（= use("*")）且挂在 "/"，若 dev-auth 排在其后会被该中间件整体拦截 401。
+	.route("/dev-auth", devAuthRouter)
 	.route("/leaderboard", leaderboardRouter)
 	.route("/tasks", tasksRouter)
 	.route("/", contactRouter)

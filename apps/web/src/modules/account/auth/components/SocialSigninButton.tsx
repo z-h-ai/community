@@ -42,6 +42,11 @@ export function SocialSigninButton({
 
 		// 微信登录使用智能设备检测
 		if (provider === "wechat") {
+			// dev 无微信开放平台凭据：走本地模拟授权（真实 session、真实入库）
+			if (process.env.NODE_ENV !== "production") {
+				window.location.href = "/api/dev-auth/wechat-mock";
+				return;
+			}
 			try {
 				// 使用新的微信环境检测工具
 				const wechatInfo = getWeChatEnvironmentInfo();

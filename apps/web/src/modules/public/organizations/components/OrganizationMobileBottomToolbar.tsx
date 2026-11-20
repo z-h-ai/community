@@ -79,7 +79,7 @@ export function OrganizationMobileBottomToolbar({
 	return (
 		<div
 			className={cn(
-				"fixed inset-x-3 bottom-3 z-[45] flex items-center justify-center rounded-[20px] bg-hh-ink px-[10px] py-2.5 pl-[18px] shadow-hh-mbar transition-transform duration-300 ease-hh lg:hidden",
+				"fixed inset-x-3 bottom-3 z-[45] flex items-center justify-center rounded-[20px] bg-hh-surface px-[10px] py-2.5 pl-[18px] text-hh-ink shadow-hh-lg transition-transform duration-300 ease-hh lg:hidden",
 				isKeyboardVisible ? "translate-y-full" : "translate-y-0",
 			)}
 		>
@@ -112,7 +112,7 @@ export function OrganizationMobileBottomToolbar({
 					type="button"
 					onClick={handleShare}
 					className={cn(
-						"flex h-10 items-center justify-center gap-1.5 rounded-full bg-hh-on-ink-chip px-3.5 text-[13px] font-semibold text-hh-on-ink-label transition-colors duration-200 ease-hh hover:bg-hh-on-ink-track active:scale-[0.97]",
+						"flex h-10 items-center justify-center gap-1.5 rounded-full bg-hh-fill px-3.5 text-[13px] font-semibold text-hh-ink transition-colors duration-200 ease-hh hover:bg-hh-line active:scale-[0.97]",
 						!showPrimaryAction && "flex-1",
 					)}
 				>

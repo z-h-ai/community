@@ -162,7 +162,7 @@ export function LoginMethodSelector() {
 							className={cn(
 								HH_BTN_GHOST,
 								HH_BTN_LG,
-								"justify-start gap-2 px-4",
+								"justify-center gap-2 px-4",
 							)}
 							acceptedAgreements={agreementsAccepted}
 							onAgreementRequired={handleSocialAgreementRequired}
@@ -177,7 +177,7 @@ export function LoginMethodSelector() {
 							className={cn(
 								HH_BTN_GHOST,
 								HH_BTN_LG,
-								"justify-start px-4",
+								"justify-center px-4",
 							)}
 							onClick={() => {
 								void ensureAgreementsBefore(handlePhoneLogin);
@@ -196,7 +196,7 @@ export function LoginMethodSelector() {
 							className={cn(
 								HH_BTN_GHOST,
 								HH_BTN_LG,
-								"justify-start px-4",
+								"justify-center px-4",
 							)}
 							onClick={() => {
 								void ensureAgreementsBefore(handleEmailLogin);

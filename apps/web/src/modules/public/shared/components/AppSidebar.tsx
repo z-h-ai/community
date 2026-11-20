@@ -278,7 +278,7 @@ export function AppSidebar() {
 									<Logo className="[&_img]:h-8" />
 									<div className="group-data-[collapsible=icon]:hidden">
 										<p className="section-kicker text-sidebar-foreground/55">
-											AI creator network
+											AI 创作者网络
 										</p>
 										<p className="mt-1 text-xs text-sidebar-foreground/72">
 											展示作品、组织活动、连接共创伙伴。

@@ -61,7 +61,14 @@ interface Tab {
 	isAction?: boolean;
 }
 
-type TabKey = "home" | "docs" | "create" | "notifications" | "me" | "login";
+type TabKey =
+	| "home"
+	| "events"
+	| "docs"
+	| "create"
+	| "notifications"
+	| "me"
+	| "login";
 
 const LOCALE_PREFIX_PATTERN = /^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/;
 
@@ -166,15 +173,21 @@ export function TabBar() {
 		[t],
 	);
 
-	/* 页签集合 = mobile-entry-policy（登录态 5 项 / 访客 5 项），与原版一致 */
+	/* 页签集合 = mobile-entry-policy（花火原版 3 项：首页/活动/我的，huahuo-site app.js:309-313） */
 	const policyTabKeys = user ? getUserTabKeys() : getGuestTabKeys();
 
 	const tabConfig: Record<TabKey, Tab> = {
 		home: {
 			key: "home",
-			name: t("tab_nav.discover"),
+			name: t("tab_nav.home"),
 			href: getMobileHomeHref(Boolean(user)),
 			icon: HomeIcon,
+		},
+		events: {
+			key: "events",
+			name: t("tab_nav.events"),
+			href: "/events",
+			icon: CalendarDaysIcon,
 		},
 		docs: {
 			key: "docs",
@@ -324,7 +337,7 @@ export function TabBar() {
 				<DrawerContent className="max-h-[92vh] rounded-t-[24px] border-hh-line bg-hh-surface px-5 pt-3 pb-[calc(2rem_+_env(safe-area-inset-bottom,0px))]">
 					<div className="mb-4">
 						<p className="text-xs leading-none font-bold tracking-[0.14em] text-hh-orange uppercase">
-							Quick Create
+							快速创建
 						</p>
 						<h3 className="mt-2 text-base font-bold text-hh-ink">
 							发布新的社区动作

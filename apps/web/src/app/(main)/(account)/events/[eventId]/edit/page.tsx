@@ -413,13 +413,13 @@ export default function EventEditPage() {
 				<div className={HH_PAGE_SHELL}>
 					<div className="mx-auto max-w-4xl text-center">
 						<h1 className={cn("mb-4", HH_PAGE_TITLE)}>
-							Event not found
+							活动不存在
 						</h1>
 						<Button
 							asChild
 							className={cn(HH_BTN_PRIMARY, "mx-auto")}
 						>
-							<Link href="/events">Back to My Events</Link>
+							<Link href="/events">返回我的活动</Link>
 						</Button>
 					</div>
 				</div>

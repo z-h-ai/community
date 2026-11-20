@@ -8,15 +8,18 @@ export const CATEGORY_PREFIXES = [
 ] as const;
 
 export function getMobileHomeHref(_isAuthenticated: boolean) {
-	return "/events" as const;
+	// 花火原版「首页」指向站首页（huahuo-site app.js:309 index.html）
+	return "/" as const;
 }
 
 export function getGuestTabKeys() {
-	return ["home", "docs", "create", "notifications", "login"] as const;
+	// 花火原版 3 项：首页 / 活动 / 我的（未登录→登录，huahuo-site app.js:309-313）
+	return ["home", "events", "login"] as const;
 }
 
 export function getUserTabKeys() {
-	return ["home", "docs", "create", "notifications", "me"] as const;
+	// 花火原版 3 项：首页 / 活动 / 我的（登录后）
+	return ["home", "events", "me"] as const;
 }
 
 export function isDiscoveryRoute(pathname: string) {

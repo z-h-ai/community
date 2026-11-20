@@ -33,7 +33,7 @@ export default async function BlogListPage() {
 		<div className={HH_PAGE_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
 				<div className="mb-6">
-					<p className={HH_KICKER}>Blog</p>
+					<p className={HH_KICKER}>博客</p>
 					<h1 className={HH_PAGE_TITLE}>{t("blog.title")}</h1>
 					<p className={HH_PAGE_SUB}>{t("blog.description")}</p>
 				</div>

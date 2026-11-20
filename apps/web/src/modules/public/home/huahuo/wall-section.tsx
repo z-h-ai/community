@@ -26,7 +26,7 @@ import type { HomeWall, HomeWorkItem } from "./load-home-data";
 /** 封面缺失时的花火色底（值表 §10.2 .cover.auto c0–c3，全部 token 取值） */
 const COVER_TINTS = [
 	{
-		cover: "bg-hh-ink",
+		cover: "bg-hh-fill",
 		title: "text-hh-white",
 		team: "text-hh-on-ink-muted",
 		shape: "bg-hh-primary",
@@ -41,7 +41,7 @@ const COVER_TINTS = [
 		cover: "bg-hh-paper",
 		title: "text-hh-ink",
 		team: "text-hh-muted",
-		shape: "bg-hh-ink",
+		shape: "bg-hh-primary",
 	},
 	{
 		cover: "bg-hh-orange-soft",

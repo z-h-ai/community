@@ -173,7 +173,7 @@ export function AiChat({ organizationId }: { organizationId?: string }) {
 						onClick={createNewChat}
 					>
 						<PlusIcon className="size-4" />
-						New chat
+						新对话
 					</Button>
 
 					{sortedChats.length === 0 ? (

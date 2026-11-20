@@ -512,10 +512,26 @@ export const auth = betterAuth({
 	},
 	emailVerification: {
 		sendOnSignUp: config.auth.enableSignup,
-		sendVerificationEmail: async (
-			{ user: { email, name }, url }: any,
-			request: any,
-		) => {
+		sendVerificationEmail: async ({ user, url }: any, request: any) => {
+			// dev 无真实邮件通道：注册即自动标记已验证，保证邮箱注册→登录全流程可用
+			if (process.env.NODE_ENV !== "production" && user?.id) {
+				try {
+					await db.user.update({
+						where: { id: user.id },
+						data: { emailVerified: true },
+					});
+					logger.info(
+						`[DEV_MAIL] auto-verified email for user ${user.id} (${user.email})`,
+					);
+				} catch (e) {
+					logger.warn(
+						`[DEV_MAIL] auto-verify failed for user ${user?.id}:`,
+						e,
+					);
+				}
+				return;
+			}
+			const { email, name } = user;
 			const locale = getLocaleFromRequest(request);
 
 			// 为验证URL添加自定义回调参数，指向邮箱验证成功页面
@@ -650,6 +666,12 @@ export const auth = betterAuth({
 		// 手机号验证插件 - 替代自定义实现
 		phoneNumber({
 			sendOTP: async ({ phoneNumber, code }, request) => {
+				// dev 无真实短信通道：验证码写入 dev 存储，经 /api/dev-auth/otp 查询
+				if (process.env.NODE_ENV !== "production") {
+					const { rememberDevOtp } = await import("./dev-otp-store");
+					rememberDevOtp(phoneNumber, code);
+					return;
+				}
 				const { sendVerificationCodeSMS } = await import(
 					"@community/lib-server/sms"
 				);
@@ -659,6 +681,12 @@ export const auth = betterAuth({
 				}
 			},
 			sendPasswordResetOTP: async ({ phoneNumber, code }, request) => {
+				// dev 无真实短信通道：同上写入 dev 存储
+				if (process.env.NODE_ENV !== "production") {
+					const { rememberDevOtp } = await import("./dev-otp-store");
+					rememberDevOtp(phoneNumber, code);
+					return;
+				}
 				const { sendVerificationCodeSMS } = await import(
 					"@community/lib-server/sms"
 				);

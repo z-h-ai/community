@@ -157,7 +157,7 @@ export function PostDetail({ postId }: PostDetailProps) {
 							"mt-6 block",
 						)}
 					>
-						<span className={HH_CARD_LABEL}>Linked project</span>
+						<span className={HH_CARD_LABEL}>关联项目</span>
 						<p className={cn(HH_H3, "mt-2")}>
 							{post.linkedProject.title}
 						</p>
