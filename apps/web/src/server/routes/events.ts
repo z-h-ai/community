@@ -1,5 +1,3 @@
-import { getRandomTemplate } from "@community/config/image-templates";
-import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
 	EventsTokenRateLimitError,
@@ -17,6 +15,7 @@ import {
 } from "@/features/hackathon/config";
 import { NotificationService } from "@/features/notifications/service";
 import { RestrictedAction, canUserDoAction } from "@/features/permissions";
+import { getRandomTemplate } from "@community/config/image-templates";
 import { auth } from "@community/lib-server/auth";
 import {
 	ContentType,
@@ -38,17 +37,18 @@ import {
 	updateEvent,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
-import {
-	type RegistrationFieldConfig,
-	resolveRegistrationFieldConfig,
-} from "@community/lib-shared/events/registration-fields";
-import type { Locale } from "@community/lib-shared/i18n";
 import { isSendableEmail } from "@community/lib-server/mail/address";
 import {
 	sendEventHostNewEventAnnouncement,
 	sendEventSeriesNewEventAnnouncement,
 	sendEventUpdate,
 } from "@community/lib-server/mail/events";
+import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import {
+	type RegistrationFieldConfig,
+	resolveRegistrationFieldConfig,
+} from "@community/lib-shared/events/registration-fields";
+import type { Locale } from "@community/lib-shared/i18n";
 import { zValidator } from "@hono/zod-validator";
 import type { Event, RegistrationStatus } from "@prisma/client";
 import { Hono } from "hono";

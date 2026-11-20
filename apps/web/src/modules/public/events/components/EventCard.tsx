@@ -1,13 +1,13 @@
 "use client";
 
-import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { stageOf } from "@/modules/public/events/lib/event-stage";
+import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { Card } from "@community/ui/ui/card";
 import { SettingsIcon, UsersIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 
 /**
  * P088 活动卡（花火形态）· 工单 IMPL-R1-01 任务 4

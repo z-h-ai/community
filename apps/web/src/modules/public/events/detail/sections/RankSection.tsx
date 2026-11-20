@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { cn } from "@community/lib-shared/utils";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { HH_RANK_CLASS } from "@/modules/account/organizations/components/huahuo-org-settings";

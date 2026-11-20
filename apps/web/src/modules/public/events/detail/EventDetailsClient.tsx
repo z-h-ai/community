@@ -51,7 +51,6 @@ import { IntroSection } from "./components/sections/IntroSection";
 import { ParticipantsSection } from "./components/sections/ParticipantsSection";
 import { VolunteersSection } from "./components/sections/VolunteersSection";
 import { WorksSection } from "./components/sections/WorksSection";
-import { RankSection } from "./sections/RankSection";
 import type { EventData } from "./components/types";
 import { demoSubmissionListToWorkPreviews } from "./demo-view";
 import {
@@ -62,6 +61,7 @@ import {
 } from "./hh-style";
 import { useEventActions } from "./hooks/useEventActions";
 import { useEventDetailsState } from "./hooks/useEventDetailsState";
+import { RankSection } from "./sections/RankSection";
 
 export interface EventDetailsProps {
 	event: EventData;
