@@ -32,9 +32,7 @@ interface RelatedProject {
 	subtitle?: string | null;
 	description: string;
 	stage?: string | null;
-	_count: {
-		likes: number;
-	};
+	likeCount: number;
 }
 
 interface ProjectSidebarProps {
@@ -206,7 +204,7 @@ export function ProjectSidebar({
 											)}
 											<div className="flex items-center gap-1 text-xs font-semibold text-hh-ink">
 												<HeartIcon className="h-3 w-3" />
-												{otherProject._count.likes}
+												{otherProject.likeCount}
 											</div>
 										</div>
 									</Link>

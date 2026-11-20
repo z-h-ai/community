@@ -182,7 +182,7 @@ export function ProjectDetailClient({
 								isOwner={isOwner}
 								currentUserId={currentUserId}
 								userLike={project.userLike}
-								likeCount={project._count.likes}
+								likeCount={project.likeCount}
 								userBookmark={project.userBookmark}
 							/>
 						</div>
@@ -266,7 +266,7 @@ export function ProjectDetailClient({
 				isOwner={isOwner}
 				currentUserId={currentUserId}
 				userLike={project.userLike}
-				likeCount={project._count.likes}
+				likeCount={project.likeCount}
 				userBookmark={project.userBookmark}
 			/>
 		</div>

@@ -24,6 +24,8 @@ interface ProjectDetail {
 	createdAt: string;
 	updatedAt: string;
 	userId: string;
+	// 与点赞 API 同源的 project.likeCount 列（_count.likes 是行数，seed 漂移后与列值不一致）
+	likeCount: number;
 	user: {
 		id: string;
 		name: string;
@@ -56,6 +58,8 @@ interface RelatedProject {
 		likes: number;
 		comments: number;
 	};
+	// 与点赞 API 同源的 project.likeCount 列（侧栏相关项目卡片展示口径）
+	likeCount: number;
 }
 
 // 获取项目详情
@@ -163,19 +167,15 @@ export function useProjectLike(projectId: string) {
 				projectId,
 			]);
 
-			// 乐观更新
+			// 乐观更新（口径与展示同源：project.likeCount 列）
 			if (previousProject) {
 				queryClient.setQueryData<ProjectDetail>(
 					["project", projectId],
 					{
 						...previousProject,
 						userLike: !isLiked,
-						_count: {
-							...previousProject._count,
-							likes:
-								previousProject._count.likes +
-								(isLiked ? -1 : 1),
-						},
+						likeCount:
+							previousProject.likeCount + (isLiked ? -1 : 1),
 					},
 				);
 			}

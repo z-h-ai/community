@@ -57,8 +57,11 @@ export function ProfileHeader({
 
 	return (
 		<>
-			{/* Floating nav buttons - mobile only */}
-			<div className="fixed top-4 left-4 z-50 flex items-center gap-2 lg:hidden">
+			{/* Floating nav buttons - mobile only（V31-04：top-4→top-[81px]——
+			    壳层 sticky TopBar 玻璃层高 57px 且 z-40，原 top-4 使圆徽与玻璃
+			    叠加、TopBar logo 笔画从钮后露出成「切平」观感；下移到 TopBar
+			    与 hero 卡顶（57+12=69px）之下 12px，任何滚动位置零重叠） */}
+			<div className="fixed top-[81px] left-4 z-50 flex items-center gap-2 lg:hidden">
 				{returnTo && (
 					<a
 						href={returnTo}

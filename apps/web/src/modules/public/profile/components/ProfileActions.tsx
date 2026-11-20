@@ -132,12 +132,13 @@ export function ProfileActions({
 
 	return (
 		<>
-			{/* Mobile share button - floating top right */}
+			{/* Mobile share button - floating top right（V31-04：top-4→top-[81px]
+			    与 ProfileHeader 吸顶圆徽同口径，避开 sticky TopBar 玻璃层 57px） */}
 			<Button
 				variant="ghost"
 				size="icon"
 				onClick={handleShareProfile}
-				className="fixed top-4 right-4 z-50 size-12 rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg lg:hidden"
+				className="fixed top-[81px] right-4 z-50 size-12 rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg lg:hidden"
 			>
 				<Share2 className="h-5 w-5" />
 			</Button>
