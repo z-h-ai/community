@@ -68,7 +68,14 @@ interface OrganizationEvent {
 	shortDescription?: string;
 	startTime: string;
 	endTime: string;
-	status: "DRAFT" | "PUBLISHED" | "CANCELLED";
+	// EV-3：BE-1 管理分支后全状态可见，类型放宽为 DB 全量 6 态
+	status:
+		| "DRAFT"
+		| "PUBLISHED"
+		| "CANCELLED"
+		| "ONGOING"
+		| "COMPLETED"
+		| "REGISTRATION_CLOSED";
 	address?: string;
 	maxAttendees?: number;
 	createdAt: string;
@@ -101,9 +108,13 @@ export function OrganizationEventsAdmin() {
 			}
 			const orgData = await orgResponse.json();
 
-			// Then, get events for this organization - don't specify status to get all events
+			// Then, get events for this organization.
+			// EV-3（T-EVENTS-V31-03）：adminScope=organization 显式参数——
+			// BE 管理分支（T-EVENTS-V31-01 BE-1）对成员 role∈{admin,owner}
+			// 返回全状态活动（DRAFT/CANCELLED/已结束），无权限静默降级为
+			// 默认可见性；游客语义零变化。
 			const response = await fetch(
-				`/api/events?organizationId=${orgData.id}&limit=100`,
+				`/api/events?organizationId=${orgData.id}&adminScope=organization&limit=100`,
 			);
 			if (response.ok) {
 				const data = await response.json();
@@ -136,7 +147,9 @@ export function OrganizationEventsAdmin() {
 	};
 
 	const getStatusBadge = (status: string) => {
-		// 值表 §10.5 三色标签（B13 活动先例）：已发布 hot / 草稿 muted / 已取消 warn（零红）
+		// 值表 §10.5 三色标签（B13 活动先例）：hot=发布/进行中高亮、
+		// muted=草稿/已截止/已完结弱化、warn=已取消（零红）。
+		// EV-3：补管理场景全状态三态（口径同 EventCard getStatusStyle）
 		const statusConfig = {
 			DRAFT: {
 				className: HH_TAG_MUTED,
@@ -145,6 +158,18 @@ export function OrganizationEventsAdmin() {
 			PUBLISHED: {
 				className: HH_TAG_HOT,
 				text: "已发布",
+			},
+			ONGOING: {
+				className: HH_TAG_HOT,
+				text: "进行中",
+			},
+			REGISTRATION_CLOSED: {
+				className: HH_TAG_MUTED,
+				text: "报名截止",
+			},
+			COMPLETED: {
+				className: HH_TAG_MUTED,
+				text: "已完结",
 			},
 			CANCELLED: {
 				className: HH_TAG_WARN,
