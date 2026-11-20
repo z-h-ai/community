@@ -3,6 +3,7 @@
 import { useSession } from "@/modules/account/auth/hooks/use-session";
 import { Button } from "@community/ui/ui/button";
 import { BookmarkIcon, HeartIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +23,7 @@ export function ProjectInteractions({
 	variant = "default",
 }: ProjectInteractionsProps) {
 	const { user } = useSession();
+	const router = useRouter();
 	const [likeCount, setLikeCount] = useState(initialLikeCount);
 	const [isLiked, setIsLiked] = useState(initialIsLiked);
 	const [isBookmarked, setIsBookmarked] = useState(initialIsBookmarked);
@@ -30,6 +32,7 @@ export function ProjectInteractions({
 	const handleLike = () => {
 		if (!user) {
 			toast.error("请先登录");
+			router.push("/auth/login");
 			return;
 		}
 
@@ -44,6 +47,31 @@ export function ProjectInteractions({
 						},
 					},
 				);
+
+				// 服务器已存在点赞（他端已赞/多窗口）：本地状态对齐真值
+				if (response.status === 409) {
+					setIsLiked(true);
+					setLikeCount((prev) => prev + 1);
+					return;
+				}
+
+				// 本地已赞但服务器无此赞：校正为未赞
+				if (response.status === 404) {
+					if (isLiked) {
+						setIsLiked(false);
+						setLikeCount((prev) => prev - 1);
+					} else {
+						toast.error("项目不存在或已下架");
+					}
+					return;
+				}
+
+				// 会话过期：回登录页
+				if (response.status === 401) {
+					toast.error("登录已过期，请重新登录");
+					router.push("/auth/login");
+					return;
+				}
 
 				if (!response.ok) {
 					throw new Error("操作失败");
