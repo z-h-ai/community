@@ -51,11 +51,8 @@ interface OrganizationAnalytics {
 		participants: number;
 	}>;
 	contributionTypes: Array<{ type: string; count: number; cpValue: number }>;
-	memberActivity: Array<{
-		month: string;
-		activeMembers: number;
-		totalMembers: number;
-	}>;
+	// PV-ORG-002：对齐后端实际返回（复用 memberGrowth 的 {month,count} 聚合）
+	memberActivity: Array<{ month: string; count: number }>;
 	topContributors: Array<{ name: string; cpValue: number }>;
 	kpis: {
 		totalMembers: number;
@@ -358,7 +355,7 @@ export function OrganizationAnalytics() {
 					<CardHeader>
 						<CardTitle className={HH_H3}>成员活跃度</CardTitle>
 						<CardDescription className={HH_META}>
-							活跃成员与总成员对比
+							过去12个月成员数量变化
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -378,19 +375,17 @@ export function OrganizationAnalytics() {
 									stroke={HH_CHART_GRID}
 								/>
 								<Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+								{/* PV-ORG-002（T-ORG-V32-02 · P052）：后端
+									memberActivity 复用 {month,count} 聚合
+									（router.ts "Simplified for now"），原 dataKey
+									totalMembers/activeMembers 字段不存在 → 空图；
+									对齐后端实际结构单线渲染 */}
 								<Line
 									type="monotone"
-									dataKey="totalMembers"
-									stroke={COLORS[2]}
-									strokeWidth={2}
-									name="总成员数"
-								/>
-								<Line
-									type="monotone"
-									dataKey="activeMembers"
+									dataKey="count"
 									stroke={COLORS[0]}
 									strokeWidth={2}
-									name="活跃成员数"
+									name="成员数"
 								/>
 							</LineChart>
 						</ResponsiveContainer>

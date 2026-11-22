@@ -122,7 +122,11 @@ export function OrganizationCommunityForm() {
 
 	const addTag = (tag: string) => {
 		if (tag && !selectedTags.includes(tag)) {
-			form.setValue("tags", [...selectedTags, tag]);
+			// PV-ORG-004（T-ORG-V32-02 · P059）：补 shouldDirty 与 removeTag
+			// 对称——否则只加标签时表单非 dirty、保存钮永不可用
+			form.setValue("tags", [...selectedTags, tag], {
+				shouldDirty: true,
+			});
 		}
 	};
 
