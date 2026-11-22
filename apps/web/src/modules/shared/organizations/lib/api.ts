@@ -75,11 +75,14 @@ export const useActiveOrganizationQuery = (
 				});
 
 			if (error) {
-				// 未登录访问组织上下文是常态（匿名游客），401 静默返回 null，
-				// 不抛错污染控制台；页面按「无组织上下文」降级
+				// 未登录（401）或非该组织成员（403，better-auth 对
+				// get-full-organization 的越权口径）访问组织上下文都是常态，
+				// 静默返回 null，不抛错污染控制台；页面按「无组织上下文」降级
 				if (
 					error.status === 401 ||
-					error.statusText === "UNAUTHORIZED"
+					error.statusText === "UNAUTHORIZED" ||
+					error.status === 403 ||
+					error.statusText === "FORBIDDEN"
 				) {
 					return null;
 				}

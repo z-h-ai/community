@@ -31,6 +31,8 @@ export interface HomeCopy {
 	votesLabel: string;
 	rankLabel: string;
 	registeredLabel: string;
+	/** PV-ORG-013：近期活动卡进行中阶段 chip（已开始未结束场次） */
+	ongoingLabel: string;
 	endedLabel: string;
 	slideLabels: {
 		prev: string;
@@ -91,6 +93,7 @@ const ZH: HomeCopy = {
 	votesLabel: "票",
 	rankLabel: "第",
 	registeredLabel: "报名中",
+	ongoingLabel: "进行中",
 	endedLabel: "已结束",
 	slideLabels: {
 		prev: "上一张",
@@ -154,6 +157,7 @@ const EN: HomeCopy = {
 	votesLabel: "votes",
 	rankLabel: "No.",
 	registeredLabel: "Open",
+	ongoingLabel: "Ongoing",
 	endedLabel: "Ended",
 	slideLabels: {
 		prev: "Previous slide",

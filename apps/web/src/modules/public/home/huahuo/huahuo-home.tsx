@@ -342,7 +342,12 @@ export async function HuahuoHome({ locale }: { locale: string }) {
 										? "community-recent-event"
 										: undefined
 								}
-								statusLabel={copy.registeredLabel}
+								// PV-ORG-013：已开始未结束的场次不再标「报名中」
+								statusLabel={
+									event.phase === "ongoing"
+										? copy.ongoingLabel
+										: copy.registeredLabel
+								}
 							/>
 						))}
 					</div>

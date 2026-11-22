@@ -51,7 +51,7 @@ import {
 } from "@community/lib-shared/events/registration-fields";
 import type { Locale } from "@community/lib-shared/i18n";
 import { zValidator } from "@hono/zod-validator";
-import type { Event, RegistrationStatus } from "@prisma/client";
+import type { Event, Prisma, RegistrationStatus } from "@prisma/client";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
@@ -1145,6 +1145,12 @@ async function getEventWithAdminCheck(eventId: string, headers: Headers) {
 		return null;
 	}
 
+	// PV-ORG-010（T-ORG-V32-03 OR-4）：草稿仅管理者可见——非管理员走 404，
+	// 堵住直链/详情接口绕过公开列表 DRAFT 过滤的口子
+	if (!isEventAdmin && event.status === "DRAFT") {
+		return null;
+	}
+
 	return {
 		...event,
 		isEventAdmin,
@@ -1414,6 +1420,91 @@ app.get("/", zValidator("query", getEventsSchema), async (c) => {
 						});
 					}
 				}
+			}
+		}
+
+		// PV-ORG-012（T-ORG-V32-03 OR-4）：组织公开活动 tab「显示所有活动」补
+		// COMPLETED。lib getEvents 把 status=COMPLETED 翻译成 where.status=
+		// "PUBLISHED"（packages 禁改），DB status=COMPLETED 的已完结活动经
+		// 默认路径永远查不到。路由层直查：organizationId + showExpired=true
+		// 且未显式要求其他状态时，公开语义 = PUBLISHED + COMPLETED（草稿/
+		// 取消仍不可见），include 与上方管理分支同口径，返回 shape 与组织页
+		// 组件读取的 events/total 对齐。
+		{
+			const organizationId =
+				params.organizationId === null
+					? undefined
+					: params.organizationId;
+
+			if (
+				organizationId &&
+				params.showExpired === true &&
+				(!params.status || params.status === "PUBLISHED")
+			) {
+				const page = params.page ?? 1;
+				const safeLimit = Math.min(params.limit ?? 20, 200);
+				const where: Prisma.EventWhereInput = {
+					organizationId,
+					status: { in: ["PUBLISHED", "COMPLETED"] },
+				};
+				const [events, total] = await Promise.all([
+					db.event.findMany({
+						where,
+						include: {
+							organizer: {
+								select: {
+									id: true,
+									name: true,
+									image: true,
+									username: true,
+								},
+							},
+							organization: {
+								select: {
+									id: true,
+									name: true,
+									slug: true,
+									logo: true,
+								},
+							},
+							_count: {
+								select: {
+									registrations: {
+										where: {
+											status: {
+												in: ["APPROVED", "PENDING"],
+											},
+										},
+									},
+								},
+							},
+						},
+						orderBy: [{ featured: "desc" }, { startTime: "desc" }],
+						skip: (page - 1) * safeLimit,
+						take: safeLimit,
+					}),
+					db.event.count({ where }),
+				]);
+
+				return c.json({
+					success: true,
+					data: {
+						events: events.map((event) => ({
+							...event,
+							organization: event.organization
+								? {
+										...event.organization,
+										logo: getPublicStorageUrl(
+											event.organization.logo,
+										),
+									}
+								: null,
+						})),
+						total,
+						page,
+						limit: safeLimit,
+					},
+				});
 			}
 		}
 

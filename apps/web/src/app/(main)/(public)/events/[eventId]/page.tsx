@@ -7,6 +7,8 @@ import {
 	getEventMetadataById,
 	getEventPublicById,
 } from "@community/lib-server/database";
+import { canManageEvent } from "@/features/permissions/events";
+import { getSession } from "@shared/auth/lib/server";
 import type { Prisma } from "@prisma/client";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
@@ -100,6 +102,20 @@ export async function generateMetadata({
 		};
 	}
 
+	// PV-ORG-010：草稿活动元数据同样仅管理者可见，避免标题/摘要经 OG 标签泄漏
+	if (event.status === "DRAFT") {
+		const session = await getSession();
+		const canPreview = session?.user?.id
+			? await canManageEvent(event.id, session.user.id)
+			: false;
+		if (!canPreview) {
+			return {
+				title: "Event Not Found",
+				description: "The requested event could not be found.",
+			};
+		}
+	}
+
 	// 检查活动是否结束（双重判断）
 	const isEventEnded =
 		new Date() >= new Date(event.endTime) || event.status === "COMPLETED";
@@ -190,6 +206,18 @@ export default async function EventDetailsPage({
 
 	if (!event) {
 		notFound();
+	}
+
+	// PV-ORG-010（T-ORG-V32-03 OR-4）：草稿活动不进公开列表，直链也不可绕过——
+	// 仅活动管理员（创建者/活动管理员/组织 owner·admin）可预览，其余一律 404
+	if (event.status === "DRAFT") {
+		const session = await getSession();
+		const canPreview = session?.user?.id
+			? await canManageEvent(event.id, session.user.id)
+			: false;
+		if (!canPreview) {
+			notFound();
+		}
 	}
 
 	const feedbacks =
