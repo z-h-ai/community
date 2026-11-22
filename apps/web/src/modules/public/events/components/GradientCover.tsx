@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * EV-2（T-EVENTS-V32-01）：活动封面渐变 fallback——无封面图或图片加载失败时，
@@ -80,6 +80,11 @@ export function GradientCover({
 	children,
 }: GradientCoverProps) {
 	const [imgFailed, setImgFailed] = useState(false);
+	// coverImage 变化时重置降级态：调用方换图（如封面选择器切换 URL）后应重试
+	// 渲染新图，而不是沿用上一张图的失败结论
+	useEffect(() => {
+		setImgFailed(false);
+	}, [coverImage]);
 	const inner = children ? <>{children}</> : null;
 
 	if (coverImage && !imgFailed) {

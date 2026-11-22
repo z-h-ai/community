@@ -3,6 +3,7 @@
 import { cn } from "@community/lib-shared/utils";
 import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
+import { toast } from "sonner";
 
 import { HH_CARD } from "../../hh-style";
 
@@ -19,6 +20,8 @@ export function QrShareCard({ eventHref }: { eventHref: string }) {
 	// 挂载后才拼 origin（SSR 输出确定，避免水合不一致；SSR 期渲染白底占位）
 	const [qrValue, setQrValue] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
+	// EV-5（T-EVENTS-V32-03）：复制全面失败时的手抄兜底态
+	const [copyFailed, setCopyFailed] = useState(false);
 
 	useEffect(() => {
 		setQrValue(`${window.location.origin}${eventHref}`);
@@ -26,13 +29,41 @@ export function QrShareCard({ eventHref }: { eventHref: string }) {
 
 	const copyLink = async () => {
 		if (!qrValue) return;
-		try {
-			await navigator.clipboard.writeText(qrValue);
-			setCopied(true);
-			window.setTimeout(() => setCopied(false), 2000);
-		} catch {
-			// 剪贴板不可用（如非安全上下文）：静默，QR 仍是主要出口
+		// navigator.clipboard 仅 secure context（https/localhost）暴露，http
+		// 公网下为 undefined——V32-03 背景诊断：公网点击无任何反应。降级链：
+		// Clipboard API → textarea+execCommand → 展示链接文本手抄。
+		if (navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(qrValue);
+				markCopied();
+				return;
+			} catch {
+				// 权限被拒/写入失败：落到 legacy 方案
+			}
 		}
+		try {
+			const helper = document.createElement("textarea");
+			helper.value = qrValue;
+			helper.setAttribute("readonly", "");
+			helper.style.position = "fixed";
+			helper.style.opacity = "0";
+			document.body.appendChild(helper);
+			helper.select();
+			const ok = document.execCommand("copy");
+			document.body.removeChild(helper);
+			if (!ok) throw new Error("execCommand copy failed");
+			markCopied();
+		} catch {
+			setCopyFailed(true);
+			window.setTimeout(() => setCopyFailed(false), 8000);
+			toast.error("复制失败，请手动复制下方链接");
+		}
+	};
+
+	const markCopied = () => {
+		setCopied(true);
+		toast.success("链接已复制");
+		window.setTimeout(() => setCopied(false), 2000);
 	};
 
 	return (
@@ -62,6 +93,15 @@ export function QrShareCard({ eventHref }: { eventHref: string }) {
 					>
 						{copied ? "已复制 ✓" : "复制链接"}
 					</button>
+					{/* EV-5：程序化复制全部失败时展示链接文本供手抄（select-all 点击即全选） */}
+					{copyFailed && qrValue ? (
+						<p
+							data-testid="qr-copy-link-fallback"
+							className="mt-2 max-w-[190px] select-all rounded-[10px] bg-hh-fill px-2 py-1.5 text-[11px] leading-[1.5] break-all text-hh-muted"
+						>
+							{qrValue}
+						</p>
+					) : null}
 				</div>
 			</div>
 		</div>
