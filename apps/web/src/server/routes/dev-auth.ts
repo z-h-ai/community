@@ -17,6 +17,7 @@ import { auth } from "@community/lib-server/auth";
 import { listDevOtps } from "@community/lib-server/auth/dev-otp-store";
 import { db } from "@community/lib-server/database";
 import { logger } from "@community/lib-server/logs";
+import { MembershipLevel } from "@prisma/client";
 import { Hono } from "hono";
 
 const MOCK_WECHAT_EMAIL = "wechat-dev@wechat.mock";
@@ -58,15 +59,33 @@ export const devAuthRouter = new Hono()
 				? body.nickname.trim().slice(0, 30)
 				: MOCK_WECHAT_NAME;
 
+		// membershipLevel 可选入参：白名单 = Prisma 枚举 MembershipLevel 全部档位。
+		// 不传或非法值（乱字符串/非字符串）一律按「不传」处理（requestedLevel 为
+		// undefined），upsert 不携带该字段 → 完全不动 membershipLevel，保持 DB 现值/
+		// 默认（VISITOR 语义），生成的 Prisma 参数与旧实现逐字节一致。
+		const requestedLevel =
+			typeof body?.membershipLevel === "string" &&
+			(Object.values(MembershipLevel) as string[]).includes(
+				body.membershipLevel,
+			)
+				? (body.membershipLevel as MembershipLevel)
+				: undefined;
+
 		// Upsert mock WeChat user（模拟微信侧账号体系，union 固定 dev 标识）
 		const user = await db.user.upsert({
 			where: { email: MOCK_WECHAT_EMAIL },
-			update: { name: nickname, emailVerified: true },
+			// 默认不动 membershipLevel（保持现值），仅显式传合法档位才落库
+			update: {
+				name: nickname,
+				emailVerified: true,
+				...(requestedLevel ? { membershipLevel: requestedLevel } : {}),
+			},
 			create: {
 				id: "demo-user-wechat-dev",
 				email: MOCK_WECHAT_EMAIL,
 				name: nickname,
 				emailVerified: true,
+				...(requestedLevel ? { membershipLevel: requestedLevel } : {}),
 				createdAt: new Date(),
 				updatedAt: new Date(),
 			},
@@ -84,7 +103,7 @@ export const devAuthRouter = new Hono()
 			},
 			update: { password: passwordHash },
 			create: {
-				id: `demo-account-wechat-dev`,
+				id: "demo-account-wechat-dev",
 				providerId: "credential",
 				accountId: user.id,
 				userId: user.id,
