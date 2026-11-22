@@ -1,5 +1,6 @@
 "use client";
 
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
 import { useSession } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
@@ -132,16 +133,17 @@ export function PostDetail({ postId }: PostDetailProps) {
 					{post.content}
 				</div>
 
-				{/* 配图：值表 §10.3 `.drop`/媒体 16px 圆角语言（原 glass-panel rounded-[1.5rem] 退出） */}
+				{/* 配图：值表 §10.3 `.drop`/媒体 16px 圆角语言（原 glass-panel rounded-[1.5rem] 退出）；PB-1 渐变占位 */}
 				{post.images?.length > 0 ? (
 					<div className="mt-6 grid gap-3">
 						{post.images.map((img: string, i: number) => (
-							<img
+							<GradientImage
 								key={i}
 								src={img}
-								alt=""
-								className="w-full rounded-[16px] border border-hh-line bg-hh-fill"
-								loading="lazy"
+								seedId={`${postId}#${i}`}
+								title={post.title}
+								className="aspect-video w-full rounded-[16px] border border-hh-line bg-hh-fill"
+								imgClassName="object-cover"
 							/>
 						))}
 					</div>
