@@ -1,5 +1,6 @@
 "use client";
 
+import { clearCache } from "@/actions/clear-cache";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -15,10 +16,10 @@ import {
 	HH_PAGE_TITLE,
 	HH_PHEAD,
 	HH_PHEAD_ACTS,
-	HH_PSTATS,
 	HH_PROFILE_BIO,
 	HH_PROGRESS_FILL,
 	HH_PROGRESS_TRACK,
+	HH_PSTATS,
 	HH_ROW,
 	HH_ROW_LAST,
 	HH_SEC_TITLE,
@@ -26,8 +27,7 @@ import {
 	HH_STAT_NUM,
 	HH_TAG_MUTED,
 } from "@/modules/account/profile/components/huahuo-profile";
-import { cn } from "@community/lib-shared/utils";
-import { clearCache } from "@/actions/clear-cache";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { COMMUNITY_FEEDBACK_FORM_URL } from "@/modules/shared/lib/community-feedback";
 import { config } from "@community/config";
 import {
@@ -40,13 +40,14 @@ import {
 	useUserRegistrationsQuery,
 } from "@community/lib-client/api/api-hooks";
 import { authClient } from "@community/lib-client/auth/client";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import {
 	calculateLevelProgress,
 	getNextLevelInfo,
 } from "@community/lib-shared/level-utils";
+import { cn } from "@community/lib-shared/utils";
 import { ColorModeToggle } from "@community/ui/shared/ColorModeToggle";
 import { LocaleSwitch } from "@community/ui/shared/LocaleSwitch";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Button } from "@community/ui/ui/button";
 import { Skeleton } from "@community/ui/ui/skeleton";
 import {
@@ -67,7 +68,6 @@ import { useSession } from "@shared/auth/hooks/use-session";
 import { UserLevelBadges } from "@shared/level/components/LevelBadge";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { useOrganizationsByRoleQuery } from "@shared/organizations/lib/api";
-import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -261,6 +261,7 @@ export default function MePage() {
 							className={HH_AVATAR_LG}
 							name={userProfile?.name || user?.name || ""}
 							avatarUrl={userProfile?.image || user?.image}
+							userId={userProfile?.id || user?.id}
 						/>
 						<div className="min-w-[200px] flex-1">
 							<h1 className={HH_PAGE_TITLE}>

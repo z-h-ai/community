@@ -9,13 +9,13 @@ import {
 	HH_TAG_MUTED,
 } from "@/modules/account/events/components/huahuo-events";
 import { SubmissionReadFail } from "@/modules/public/events/submissions/SubmissionReadFail";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
 import {
 	type EventSeriesSummary,
 	fetchEventSeriesList,
 } from "@community/lib-shared/api/api-fetchers";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { demoSeriesSummaryToEventSeriesSummary } from "./demo-view";
@@ -204,6 +204,7 @@ export default async function EventSeriesListPage() {
 											name={ownerName}
 											avatarUrl={ownerAvatar}
 											className="h-6 w-6 border border-hh-line"
+											userId={series.organizer?.id}
 										/>
 										<span className="max-w-[160px] truncate text-[13px] font-semibold text-hh-ink">
 											{ownerName}

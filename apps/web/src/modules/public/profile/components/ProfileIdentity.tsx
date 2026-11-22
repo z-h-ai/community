@@ -1,6 +1,18 @@
 "use client";
 
+import {
+	HH_AVATAR_LG,
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_PAGE_TITLE,
+	HH_TAG,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	hhRarityTagClass,
+} from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import type { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -10,32 +22,21 @@ import {
 } from "@community/ui/ui/dialog";
 import { InteractiveBadge } from "@community/ui/ui/interactive-badge";
 import { TruncatedText } from "@community/ui/ui/truncated-text";
-import {
-	HH_AVATAR_LG,
-	HH_BTN_SM,
-	HH_BTN_GHOST,
-	HH_PAGE_TITLE,
-	HH_TAG,
-	HH_TAG_HOT,
-	HH_TAG_MUTED,
-	hhRarityTagClass,
-} from "@/modules/public/profile/components/huahuo-profile";
-import { cn } from "@community/lib-shared/utils";
 import { UserLevelBadges } from "@shared/level/components/LevelBadge";
+import { builtInAvatarPath } from "@shared/lib/avatar-policy";
 import {
+	CalendarDays,
 	Copy,
-	EyeIcon,
 	ExternalLinkIcon,
+	EyeIcon,
 	GithubIcon,
 	GlobeIcon,
 	Star,
 	Trophy,
 	TwitterIcon,
 	Users,
-	CalendarDays,
 } from "lucide-react";
-import { useCallback, type ComponentProps } from "react";
-import { Button } from "@community/ui/ui/button";
+import { type ComponentProps, useCallback } from "react";
 import { toast } from "sonner";
 import type { UserProfile } from "../types";
 import { getImageUrl, getLifeStatusLabel } from "../types";
@@ -188,14 +189,14 @@ export function ProfileIdentity({
 						)}
 					/>
 				) : (
-					<div
+					<img
+						src={builtInAvatarPath(user.id)}
+						alt={user.name || "User"}
 						className={cn(
-							"flex items-center justify-center rounded-full bg-hh-primary font-brand font-bold text-hh-white",
+							"rounded-full object-cover",
 							HH_AVATAR_LG,
 						)}
-					>
-						{(user.name || "User").charAt(0).toUpperCase()}
-					</div>
+					/>
 				)}
 			</div>
 

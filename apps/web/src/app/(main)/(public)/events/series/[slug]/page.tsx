@@ -9,6 +9,7 @@ import {
 import { SectionCard } from "@/modules/public/events/detail/components/common/SectionCard";
 import { HH_CARD } from "@/modules/public/events/detail/hh-style";
 import { SubmissionReadFail } from "@/modules/public/events/submissions/SubmissionReadFail";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
 import { DemoNotFoundError } from "@/server/demo/errors";
 import type { DemoSeriesDetail } from "@/server/demo/types";
@@ -18,7 +19,6 @@ import {
 } from "@community/lib-shared/api/api-fetchers";
 import { cn } from "@community/lib-shared/utils";
 import { EventSeriesSubscriptionButton } from "@community/ui/shared/EventSeriesSubscriptionButton";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -268,6 +268,7 @@ export default async function EventSeriesDetailPage({
 							name={ownerName || "系列活动"}
 							avatarUrl={ownerAvatar}
 							className="h-10 w-10 border border-hh-line bg-hh-surface"
+							userId={detail.organizer?.id}
 						/>
 						<div>
 							<p className="text-sm font-bold text-hh-ink">

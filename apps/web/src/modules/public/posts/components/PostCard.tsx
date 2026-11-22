@@ -1,8 +1,8 @@
 "use client";
 
 import { GradientImage } from "@/modules/public/shared/components/GradientCover";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { POST_CHANNELS, type PostChannelKey } from "../lib/post-channels";
@@ -75,6 +75,7 @@ export function PostCard({ post }: PostCardProps) {
 					<UserAvatar
 						name={post.user.name}
 						avatarUrl={post.user.image}
+						userId={post.user.id}
 						className="h-8 w-8"
 					/>
 				</Link>

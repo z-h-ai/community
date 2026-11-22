@@ -1,8 +1,8 @@
 "use client";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { format } from "date-fns";
 import { Calendar, Eye, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -322,6 +322,9 @@ export function OrganizationEvents({
 																.image
 														}
 														className="h-3.5 w-3.5"
+														userId={
+															event.organizer.id
+														}
 													/>
 													<span className="max-w-[80px] truncate">
 														{event.organizer.name}

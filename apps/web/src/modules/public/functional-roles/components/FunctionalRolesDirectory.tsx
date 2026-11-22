@@ -1,8 +1,8 @@
 "use client";
 
 import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Input } from "@community/ui/ui/input";
 import {
 	Select,

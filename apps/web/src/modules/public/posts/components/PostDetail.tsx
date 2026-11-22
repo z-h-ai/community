@@ -1,9 +1,9 @@
 "use client";
 
 import { GradientImage } from "@/modules/public/shared/components/GradientCover";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { useSession } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { CommentSection } from "@community/ui/ui/comments";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -94,6 +94,7 @@ export function PostDetail({ postId }: PostDetailProps) {
 						<UserAvatar
 							name={post.user.name}
 							avatarUrl={post.user.image}
+							userId={post.user.id}
 							className="h-11 w-11"
 						/>
 					</Link>

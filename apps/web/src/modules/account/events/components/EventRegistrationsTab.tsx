@@ -10,9 +10,9 @@ import {
 	hhStatusTagClass,
 } from "@/modules/account/events/components/huahuo-events";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { getProjectStageLabel } from "@community/lib-shared/project-stage";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -291,6 +291,10 @@ export function EventRegistrationsTab({
 																	.user.image
 															}
 															className="w-8 h-8"
+															userId={
+																registration
+																	.user.id
+															}
 														/>
 														<div>
 															<Link

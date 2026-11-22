@@ -11,13 +11,13 @@
  */
 
 import { useToast } from "@/hooks/use-toast";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { cn } from "@community/lib-shared/utils";
 import {
 	type FilterOption,
 	type MemberData,
 	MemberList,
 } from "@community/ui/shared/MemberList";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -513,6 +513,7 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 							<UserAvatar
 								name={user.name || user.email}
 								avatarUrl={user.image ?? undefined}
+								userId={user.id}
 								className="h-16 w-16"
 							/>
 							<div className="space-y-1">

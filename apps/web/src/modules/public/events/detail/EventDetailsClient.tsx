@@ -26,9 +26,9 @@ import { EventSeriesSubscriptionButton } from "@community/ui/shared/EventSeriesS
 import { EventShareModal } from "@shared/events/components/EventShareModal";
 import { QRGenerator } from "@shared/events/components/QRGenerator";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { COMMUNITY_FEEDBACK_FORM_URL } from "@/modules/shared/lib/community-feedback";
 import type { DemoSubmissionList } from "@/server/demo/types";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Button } from "@community/ui/ui/button";
 import {
 	Tabs,
@@ -451,6 +451,7 @@ export function EventDetailsClient({
 									event.organization?.logo
 								}
 								className="h-10 w-10 border border-hh-line bg-hh-surface"
+								userId={event.organizer?.id}
 							/>
 							<div className="flex-1">
 								<div className="text-sm font-bold text-hh-ink">
@@ -482,6 +483,7 @@ export function EventDetailsClient({
 													name={reg.user.name}
 													avatarUrl={reg.user.image}
 													className="h-8 w-8 border-2 border-hh-bg"
+													userId={reg.user.id}
 													fallbackClassName="bg-hh-fill text-hh-ink"
 												/>
 											</div>

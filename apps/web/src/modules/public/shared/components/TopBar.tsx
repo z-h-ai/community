@@ -1,11 +1,11 @@
 "use client";
 
 import { getResourceNavItemKeys } from "@/modules/public/shared/lib/sidebar-nav-policy";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { config } from "@community/config";
 import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { cn } from "@community/lib-shared/utils";
 import { Logo } from "@community/ui/shared/Logo";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -285,6 +285,7 @@ export function TopBar({ className }: { className?: string }) {
 							<UserAvatar
 								name={user.name ?? ""}
 								avatarUrl={user.image}
+								userId={user.id}
 								className="size-[30px] shrink-0 lg:size-[26px]"
 							/>
 							<span className="hidden max-w-[120px] truncate lg:inline">

@@ -12,6 +12,7 @@ import { getVisitorRestrictionsConfig } from "@community/lib-server/system-confi
 import { calculateMembershipLevel } from "@community/lib-shared/level-utils";
 import { zValidator } from "@hono/zod-validator";
 import { CommentEntityType, CommentStatus } from "@prisma/client";
+import { builtInAvatarAbsoluteUrl } from "@shared/lib/avatar-policy";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -106,6 +107,23 @@ app.get(
 					}));
 				}
 			}
+
+			// T-SHELL-V32-01 SH-1：评论作者无上传头像时按 userId 稳定分配内置
+			// 人物剪影（完整 http URL——packages/ui UserAvatar 对 http 前缀原样
+			// 采用；相对路径会被拼 storage COS 端点故不可用）。登录态/访客统一。
+			const requestOrigin = new URL(c.req.url).origin;
+			result.comments = result.comments.map((comment) => ({
+				...comment,
+				user: {
+					...comment.user,
+					image:
+						comment.user.image ??
+						builtInAvatarAbsoluteUrl(
+							comment.user.id,
+							requestOrigin,
+						),
+				},
+			}));
 
 			return c.json(result);
 		} catch (error) {
