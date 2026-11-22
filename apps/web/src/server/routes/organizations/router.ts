@@ -39,18 +39,19 @@ import { nanoid } from "nanoid";
 import { z } from "zod";
 import { authMiddleware, optionalAuthMiddleware } from "../../middleware/auth";
 
+// VFY-ORG-10：更新 schema 对齐 create 的长度边界（原先无 min/max，1 字 name / 20k summary 均被接受）
 const OrganizationUpdateSchema = z.object({
-	name: z.string().optional(),
-	summary: z.string().optional(),
-	description: z.string().optional(),
-	location: z.string().optional(),
-	tags: z.array(z.string()).optional(),
+	name: z.string().min(3).max(32).optional(),
+	summary: z.string().max(1000).optional(),
+	description: z.string().min(20).max(1000).optional(),
+	location: z.string().min(2).max(100).optional(),
+	tags: z.array(z.string()).min(1).max(10).optional(),
 	logo: z.string().nullable().optional(),
 	audienceQrCode: z.string().nullable().optional(),
 	memberQrCode: z.string().nullable().optional(),
-	contactInfo: z.string().optional(),
+	contactInfo: z.string().max(200).optional(),
 	coverImage: z.string().nullable().optional(),
-	membershipRequirements: z.string().optional(),
+	membershipRequirements: z.string().max(1000).optional(),
 	isPublic: z.boolean().optional(),
 });
 
@@ -67,6 +68,11 @@ const OrganizationCreateSchema = z.object({
 });
 
 const MAX_APPLICATION_REASON_LENGTH = 2000;
+
+// VFY-ORG-09：新注册用户 membershipLevel 为 null（isVisitor() 也将 null 视为 VISITOR），
+// 原严格 `=== "VISITOR"` 对 null 恒不匹配，导致邀请/申请两条入会路径都无法解除"新朋友"身份
+const shouldPromoteToMember = (membershipLevel: string | null | undefined) =>
+	membershipLevel === "VISITOR" || membershipLevel == null;
 
 const OrganizationApplicationSchema = z.object({
 	organizationId: z.string(),
@@ -451,7 +457,7 @@ export const organizationsRouter = new Hono()
 
 			const membership = await db.user.findUnique({
 				where: { id: user.id },
-				select: { membershipLevel: true },
+				select: { membershipLevel: true, role: true },
 			});
 
 			if (!membership) {
@@ -461,6 +467,7 @@ export const organizationsRouter = new Hono()
 			const restrictions = await getVisitorRestrictionsConfig();
 			const membershipInfo = {
 				membershipLevel: membership.membershipLevel,
+				role: membership.role, // SHELL-11: 管理侧角色豁免新朋友门槛
 			};
 			const { allowed, reason } = canUserDoAction(
 				membershipInfo,
@@ -1779,8 +1786,9 @@ export const organizationsRouter = new Hono()
 						return c.json({ error: "目标成员不存在" }, 404);
 					}
 
-					const promoteVisitor =
-						targetUserBefore.membershipLevel === "VISITOR";
+					const promoteVisitor = shouldPromoteToMember(
+						targetUserBefore.membershipLevel,
+					);
 
 					try {
 						// OR-2：单事务保证「邀请 accepted ⇒ member 行存在」，
@@ -1878,8 +1886,10 @@ export const organizationsRouter = new Hono()
 						where: { id: currentUser.id },
 						data: {
 							pendingInvitationId: null,
-							// 如果是游客，自动升级为成员
-							...(userBeforeUpdate?.membershipLevel === "VISITOR"
+							// 如果是游客（含 membershipLevel 为 null 的新用户），自动升级为成员
+							...(shouldPromoteToMember(
+								userBeforeUpdate?.membershipLevel,
+							)
 								? { membershipLevel: "MEMBER" }
 								: {}),
 						},
@@ -2798,21 +2808,69 @@ export const organizationsRouter = new Hono()
 					return c.json({ error: "Forbidden - not an admin" }, 403);
 				}
 
+				// VFY-ORG-12：已终态（APPROVED/REJECTED）申请不允许重复审核，
+				// 与组织贡献 PATCH 的「已审核处理」400 口径对齐（原先重复审核仍 200）
+				if (
+					application.status === "APPROVED" ||
+					application.status === "REJECTED"
+				) {
+					return c.json(
+						{
+							error: "该申请已审核处理，不能重复审核",
+							currentStatus: application.status,
+						},
+						400,
+					);
+				}
+
 				// Update the application
-				const updatedApplication =
-					await db.organizationApplication.update({
-						where: { id: applicationId },
-						data: {
-							status,
-							reviewedAt: new Date(),
-							reviewedBy: user.id,
-							reviewNote,
-						},
-						include: {
-							user: true,
-							organization: true,
-						},
-					});
+				// VFY-ORG-09 附带修复（RECHECK 新观察：全新申请审批 APPROVED 稳定 500）：
+				// OrganizationApplication 有 @@unique([organizationId, userId, status])，
+				// 同一用户在同一组织已有历史 APPROVED/REJECTED 记录时，把 PENDING 申请审成
+				// 相同状态会撞唯一约束抛 P2002 → 500。先清掉同用户同组织同目标状态的
+				// 历史重复申请行（约束本身不允许两者共存），再落本次审核状态
+				let updatedApplication = application;
+				try {
+					const [, updated] = await db.$transaction([
+						db.organizationApplication.deleteMany({
+							where: {
+								organizationId: application.organizationId,
+								userId: application.userId,
+								status,
+								id: { not: applicationId },
+							},
+						}),
+						db.organizationApplication.update({
+							where: { id: applicationId },
+							data: {
+								status,
+								reviewedAt: new Date(),
+								reviewedBy: user.id,
+								reviewNote,
+							},
+							// include 与上方 findUnique 对齐，保证两个查询 payload 形状一致
+							include: {
+								user: true,
+								organization: true,
+								invitationRequest: true,
+							},
+						}),
+					]);
+					updatedApplication = updated;
+				} catch (error) {
+					if (
+						error instanceof Prisma.PrismaClientKnownRequestError &&
+						error.code === "P2002"
+					) {
+						return c.json(
+							{
+								error: "该用户在组织下已存在同状态申请记录，无法重复审核",
+							},
+							409,
+						);
+					}
+					throw error;
+				}
 
 				// If approved, add user as member
 				if (status === "APPROVED") {
@@ -2839,6 +2897,24 @@ export const organizationsRouter = new Hono()
 						} else {
 							throw error;
 						}
+					}
+
+					// VFY-ORG-09：审批通过后同步解除新用户「新朋友」身份
+					// （membershipLevel 为 null 或 VISITOR 时升为 MEMBER）。
+					// 原实现该路径完全没有升级逻辑，申请入会成功后仍是 VISITOR
+					const applicant = await db.user.findUnique({
+						where: { id: application.userId },
+						select: { membershipLevel: true },
+					});
+
+					if (
+						applicant &&
+						shouldPromoteToMember(applicant.membershipLevel)
+					) {
+						await db.user.update({
+							where: { id: application.userId },
+							data: { membershipLevel: "MEMBER" },
+						});
 					}
 				}
 
@@ -3272,7 +3348,8 @@ export const organizationsRouter = new Hono()
 							item.status === ContributionStatus.APPROVED
 								? item.cpValue
 								: undefined,
-						status: item.status.toLowerCase(),
+						// VFY-ORG-13：状态值对齐平台大写口径（原 toLowerCase 返回 "pending"）
+						status: item.status,
 						submittedAt: item.createdAt,
 						reviewedAt: item.reviewedAt,
 						evidenceUrl: item.evidence ?? undefined,

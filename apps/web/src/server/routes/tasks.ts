@@ -89,6 +89,58 @@ const validateTaskReviewNote = (reviewNote?: string | null) =>
 		skipIfEmpty: true,
 	});
 
+// VFY-ORG-06：列表分页入口校验（NaN/非整数/越界 → 400，不再把 parseInt 的 NaN 直传 Prisma）
+const parseTaskListPagination = (
+	rawLimit: string | undefined,
+	rawOffset: string | undefined,
+): { limit: number; offset: number } | null => {
+	const limit =
+		rawLimit === undefined || rawLimit === ""
+			? 20
+			: Number.parseInt(rawLimit, 10);
+	const offset =
+		rawOffset === undefined || rawOffset === ""
+			? 0
+			: Number.parseInt(rawOffset, 10);
+
+	if (!Number.isInteger(limit) || limit < 1) {
+		return null;
+	}
+	if (!Number.isInteger(offset) || offset < 0) {
+		return null;
+	}
+
+	return { limit, offset };
+};
+
+// VFY-ORG-07：枚举白名单（对齐 prisma enum），支持逗号分隔多值；含非法值返回 null
+const parseTaskEnumList = <T extends string>(
+	raw: string | undefined,
+	allowed: readonly T[],
+): T[] | null => {
+	if (raw === undefined || raw.trim() === "") {
+		return [];
+	}
+
+	const values = raw
+		.split(",")
+		.map((value) => value.trim())
+		.filter((value) => value.length > 0);
+
+	if (values.length === 0) {
+		return [];
+	}
+
+	const result: T[] = [];
+	for (const value of values) {
+		if (!(allowed as readonly string[]).includes(value)) {
+			return null;
+		}
+		result.push(value as T);
+	}
+	return result;
+};
+
 export const tasksRouter = new Hono()
 	// Test endpoint - 测试端点 (公开)
 	.get("/test", async (c) => {
@@ -110,42 +162,68 @@ export const tasksRouter = new Hono()
 				publisherId,
 				assigneeId,
 				featured,
-				limit = "20",
-				offset = "0",
+				limit,
+				offset,
 				search,
 			} = c.req.query();
 
+			// VFY-ORG-06：分页参数非法 → 400
+			const pagination = parseTaskListPagination(limit, offset);
+			if (!pagination) {
+				return c.json(
+					{
+						error: "Invalid pagination: limit 必须为正整数，offset 必须为非负整数",
+					},
+					400,
+				);
+			}
+
+			// VFY-ORG-07：枚举白名单，非法值 → 400（原先 as 直传 Prisma 触发 500 + 内部帧泄漏）
+			const categoryList = parseTaskEnumList(
+				category,
+				Object.values(TaskCategory),
+			);
+			const statusList = parseTaskEnumList(
+				status,
+				Object.values(TaskStatus),
+			);
+			const priorityList = parseTaskEnumList(
+				priority,
+				Object.values(TaskPriority),
+			);
+
+			if (
+				categoryList === null ||
+				statusList === null ||
+				priorityList === null
+			) {
+				return c.json(
+					{
+						error: "Invalid filter: category/status/priority 含非法枚举值",
+					},
+					400,
+				);
+			}
+
 			const tasks = await getTasks({
-				category: category
-					? (category
-							.split(",")
-							.map((s) => s.trim()) as TaskCategory[])
-					: undefined,
-				status: status
-					? (status.split(",").map((s) => s.trim()) as TaskStatus[])
-					: undefined,
-				priority: priority
-					? (priority
-							.split(",")
-							.map((s) => s.trim()) as TaskPriority[])
-					: undefined,
+				category: categoryList.length > 0 ? categoryList : undefined,
+				status: statusList.length > 0 ? statusList : undefined,
+				priority: priorityList.length > 0 ? priorityList : undefined,
 				organizationId,
 				publisherId,
 				assigneeId,
 				featured:
 					featured === undefined ? undefined : featured === "true",
-				limit: Number.parseInt(limit),
-				offset: Number.parseInt(offset),
+				limit: pagination.limit,
+				offset: pagination.offset,
 				search,
 			});
 
 			return c.json({ tasks });
 		} catch (error) {
 			console.error("Error in /tasks endpoint:", error);
-			return c.json(
-				{ error: "Internal server error", details: String(error) },
-				500,
-			);
+			// VFY-ORG-06/07 附带修复：不再回传内部错误细节（原 details 会泄漏 Prisma/内部帧）
+			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
 
@@ -178,32 +256,66 @@ export const tasksRouter = new Hono()
 				publisherId,
 				assigneeId,
 				featured,
-				limit = "50",
-				offset = "0",
+				limit,
+				offset,
 				search,
 			} = c.req.query();
 
+			// VFY-ORG-06/07：管理员列表同口径入口校验（默认 limit 50）
+			const adminPagination = parseTaskListPagination(limit, offset);
+			if (!adminPagination) {
+				return c.json(
+					{
+						error: "Invalid pagination: limit 必须为正整数，offset 必须为非负整数",
+					},
+					400,
+				);
+			}
+
+			const adminCategoryList = parseTaskEnumList(
+				category,
+				Object.values(TaskCategory),
+			);
+			const adminStatusList = parseTaskEnumList(
+				status,
+				Object.values(TaskStatus),
+			);
+			const adminPriorityList = parseTaskEnumList(
+				priority,
+				Object.values(TaskPriority),
+			);
+
+			if (
+				adminCategoryList === null ||
+				adminStatusList === null ||
+				adminPriorityList === null
+			) {
+				return c.json(
+					{
+						error: "Invalid filter: category/status/priority 含非法枚举值",
+					},
+					400,
+				);
+			}
+
 			const tasks = await getTasks({
-				category: category
-					? (category
-							.split(",")
-							.map((s) => s.trim()) as TaskCategory[])
-					: undefined,
-				status: status
-					? (status.split(",").map((s) => s.trim()) as TaskStatus[])
-					: undefined,
-				priority: priority
-					? (priority
-							.split(",")
-							.map((s) => s.trim()) as TaskPriority[])
-					: undefined,
+				category:
+					adminCategoryList.length > 0
+						? adminCategoryList
+						: undefined,
+				status:
+					adminStatusList.length > 0 ? adminStatusList : undefined,
+				priority:
+					adminPriorityList.length > 0
+						? adminPriorityList
+						: undefined,
 				organizationId,
 				publisherId,
 				assigneeId,
 				featured:
 					featured === undefined ? undefined : featured === "true",
-				limit: Number.parseInt(limit),
-				offset: Number.parseInt(offset),
+				limit: adminPagination.limit,
+				offset: adminPagination.offset,
 				search,
 			});
 
@@ -241,24 +353,8 @@ export const tasksRouter = new Hono()
 		}
 	})
 
-	// GET /tasks/:id - 获取任务详情 (公开)
-	.get("/:id", async (c) => {
-		try {
-			const taskId = c.req.param("id");
-			const task = await getTaskById(taskId);
-
-			if (!task) {
-				return c.json({ error: "Task not found" }, 404);
-			}
-
-			return c.json({ task });
-		} catch (error) {
-			console.error("Error fetching task:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
-
 	// GET /tasks/mine - 获取我的任务 (需要认证)
+	// VFY-ORG-01：静态路由必须注册在 /:id 之前，否则 "mine" 被 :id 截胡恒 404
 	.get("/mine", async (c) => {
 		try {
 			const session = await auth.api.getSession({
@@ -295,6 +391,23 @@ export const tasksRouter = new Hono()
 			return c.json({ tasks, stats: userStats });
 		} catch (error) {
 			console.error("Error fetching user tasks:", error);
+			return c.json({ error: "Internal server error" }, 500);
+		}
+	})
+
+	// GET /tasks/:id - 获取任务详情 (公开)
+	.get("/:id", async (c) => {
+		try {
+			const taskId = c.req.param("id");
+			const task = await getTaskById(taskId);
+
+			if (!task) {
+				return c.json({ error: "Task not found" }, 404);
+			}
+
+			return c.json({ task });
+		} catch (error) {
+			console.error("Error fetching task:", error);
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
@@ -643,6 +756,18 @@ export const tasksRouter = new Hono()
 				return c.json({ error: "只有任务发布者可以审核任务" }, 403);
 			}
 
+			// VFY-ORG-03：入口预判状态机——reviewTask 锁死 SUBMITTED，
+			// 终态（COMPLETED/REJECTED/CANCELLED）或未提交任务复审会让查询层抛 P2025 → 500
+			if (existingTask.status !== TaskStatus.SUBMITTED) {
+				return c.json(
+					{
+						error: "当前任务状态不可审核，仅已提交（SUBMITTED）的任务可审核",
+						currentStatus: existingTask.status,
+					},
+					400,
+				);
+			}
+
 			const moderation = await validateTaskReviewNote(data.reviewNote);
 
 			if (!moderation.isValid) {
@@ -717,9 +842,34 @@ export const tasksRouter = new Hono()
 			}
 
 			const taskId = c.req.param("id");
+
+			// VFY-ORG-04：入口预判——cancelTask where 锁死 publisherId + status in [PUBLISHED,CLAIMED]，
+			// 不存在/越权/终态失配会抛 P2025 → 500，先在此转成 4xx
+			const existingTask = await getTaskById(taskId);
+			if (!existingTask) {
+				return c.json({ error: "Task not found" }, 404);
+			}
+
+			if (existingTask.publisherId !== session.user.id) {
+				return c.json({ error: "只有任务发布者可以取消任务" }, 403);
+			}
+
+			if (
+				existingTask.status !== TaskStatus.PUBLISHED &&
+				existingTask.status !== TaskStatus.CLAIMED
+			) {
+				return c.json(
+					{
+						error: "当前任务状态不可取消，仅已发布/已认领的任务可取消",
+						currentStatus: existingTask.status,
+					},
+					400,
+				);
+			}
+
 			const task = await cancelTask(taskId, session.user.id);
 
-			// 如果是用户任务，返还CP
+			// 如果是用户任务，返还CP（已校验调用者即发布者）
 			if (task.isUserTask) {
 				await db.user.update({
 					where: { id: session.user.id },
@@ -729,12 +879,24 @@ export const tasksRouter = new Hono()
 
 			return c.json({ task });
 		} catch (error) {
+			if (
+				error &&
+				typeof error === "object" &&
+				"code" in error &&
+				error.code === "P2025"
+			) {
+				// 并发窗口内状态已变化的兜底（预判通过但 update where 失配）
+				return c.json({ error: "任务不存在或当前状态不可取消" }, 400);
+			}
 			console.error("Error canceling task:", error);
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
 
 	// DELETE /tasks/:id - 删除任务
+	// VFY-ORG-02（P0）/VFY-ORG-05：重排为「归属校验 → 删除 → 成功后才退 CP 给发布者」。
+	// 旧实现先无条件给调用者加 CP 再删除，删除失败（P2025）也照加，构成任意登录用户
+	// 反复 DELETE 无限刷 CP 的经济漏洞；且越权/不存在落到泛型 catch 返回 500。
 	.delete("/:id", async (c) => {
 		try {
 			const session = await auth.api.getSession({
@@ -747,16 +909,52 @@ export const tasksRouter = new Hono()
 
 			const taskId = c.req.param("id");
 
-			// 检查任务以确定是否需要返还CP
+			// ① 任务必须存在
 			const existingTask = await getTaskById(taskId);
-			if (existingTask?.isUserTask) {
+			if (!existingTask) {
+				return c.json({ error: "Task not found" }, 404);
+			}
+
+			// ② 归属校验：发布者本人或 super_admin，否则 403（CP 一律不动）
+			const isPublisher = existingTask.publisherId === session.user.id;
+			const isAdmin = hasPermission(
+				session.user,
+				AdminPermission.MANAGE_SYSTEM,
+			);
+
+			if (!isPublisher && !isAdmin) {
+				return c.json({ error: "Permission denied" }, 403);
+			}
+
+			// ③ 删除（查询层仍锁 PUBLISHED + 未认领；管理员代删时以发布者身份匹配 where）
+			try {
+				await deleteTask(taskId, existingTask.publisherId);
+			} catch (error) {
+				if (
+					error &&
+					typeof error === "object" &&
+					"code" in error &&
+					error.code === "P2025"
+				) {
+					return c.json(
+						{
+							error: "任务当前状态不可删除，仅未认领的已发布任务可删除",
+							currentStatus: existingTask.status,
+						},
+						400,
+					);
+				}
+				throw error;
+			}
+
+			// ④ 删除成功后才退还 CP，且只退给发布者（官方任务未预扣 CP，不退还）
+			if (existingTask.isUserTask) {
 				await db.user.update({
-					where: { id: session.user.id },
+					where: { id: existingTask.publisherId },
 					data: { cpValue: { increment: existingTask.cpReward } },
 				});
 			}
 
-			await deleteTask(taskId, session.user.id);
 			return c.json({ message: "Task deleted successfully" });
 		} catch (error) {
 			console.error("Error deleting task:", error);

@@ -186,6 +186,20 @@ const app = new Hono()
 			const updateData = c.req.valid("json");
 			const roleId = c.req.param("id");
 
+			// VFY-ORG-08：先判存在，不存在的 id 直接 404（原 update P2025 落泛型 catch → 500）
+			const existingRole = await db.volunteerRole.findUnique({
+				where: { id: roleId },
+			});
+			if (!existingRole) {
+				return c.json(
+					{
+						success: false,
+						error: "Volunteer role not found",
+					},
+					404,
+				);
+			}
+
 			const volunteerRole = await db.volunteerRole.update({
 				where: { id: roleId },
 				data: updateData,
@@ -196,6 +210,17 @@ const app = new Hono()
 				data: volunteerRole,
 			});
 		} catch (error) {
+			if (
+				error &&
+				typeof error === "object" &&
+				"code" in error &&
+				error.code === "P2025"
+			) {
+				return c.json(
+					{ success: false, error: "Volunteer role not found" },
+					404,
+				);
+			}
 			console.error("Error updating volunteer role:", error);
 			return c.json(
 				{
@@ -228,6 +253,20 @@ const app = new Hono()
 		try {
 			const roleId = c.req.param("id");
 
+			// VFY-ORG-08：先判存在，不存在的 id 直接 404（原 delete P2025 落泛型 catch → 500）
+			const existingRole = await db.volunteerRole.findUnique({
+				where: { id: roleId },
+			});
+			if (!existingRole) {
+				return c.json(
+					{
+						success: false,
+						error: "Volunteer role not found",
+					},
+					404,
+				);
+			}
+
 			await db.volunteerRole.delete({
 				where: { id: roleId },
 			});
@@ -237,6 +276,17 @@ const app = new Hono()
 				message: "Volunteer role deleted successfully",
 			});
 		} catch (error) {
+			if (
+				error &&
+				typeof error === "object" &&
+				"code" in error &&
+				error.code === "P2025"
+			) {
+				return c.json(
+					{ success: false, error: "Volunteer role not found" },
+					404,
+				);
+			}
 			console.error("Error deleting volunteer role:", error);
 			return c.json(
 				{

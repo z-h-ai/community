@@ -205,6 +205,56 @@ organizationEmailsRouter.get("/campaigns/:id", async (c) => {
 	}
 });
 
+// 删除组织邮件活动
+// VFY-SHELL-15：组织后台「邮件营销」组件调用 DELETE .../campaigns/:id，后端原先无此路由恒 404。
+// 权限沿用本文件中间件的 org admin 口径；草稿/计划/失败态可删（级联清理邮件任务），
+// 已进入发送（SENDING）或已完成（COMPLETED）的活动返回 409 不可删
+organizationEmailsRouter.delete("/campaigns/:id", async (c) => {
+	const id = c.req.param("id");
+	const organization = c.get("organization");
+
+	try {
+		const campaign = await db.emailCampaign.findFirst({
+			where: {
+				id,
+				organizationId: organization.id,
+			},
+		});
+
+		if (!campaign) {
+			return c.json({ error: "Campaign not found" }, 404);
+		}
+
+		if (campaign.status === "SENDING" || campaign.status === "COMPLETED") {
+			return c.json(
+				{
+					error: `Campaign is ${campaign.status.toLowerCase()} and cannot be deleted`,
+				},
+				409,
+			);
+		}
+
+		// EmailJob 对 campaign 无 onDelete: Cascade，需先清任务再删活动，同一事务保证原子性
+		const [jobDelete] = await db.$transaction([
+			db.emailJob.deleteMany({
+				where: { campaignId: campaign.id },
+			}),
+			db.emailCampaign.delete({
+				where: { id: campaign.id },
+			}),
+		]);
+
+		return c.json({
+			success: true,
+			message: "Campaign deleted successfully",
+			deletedJobs: jobDelete.count,
+		});
+	} catch (error) {
+		console.error("Failed to delete organization campaign:", error);
+		return c.json({ error: "Failed to delete campaign" }, 500);
+	}
+});
+
 // 发送组织邮件活动
 organizationEmailsRouter.post("/campaigns/:id/send", async (c) => {
 	const id = c.req.param("id");
