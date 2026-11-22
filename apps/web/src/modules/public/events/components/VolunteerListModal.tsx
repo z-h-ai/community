@@ -1,6 +1,6 @@
 "use client";
 
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -466,6 +466,11 @@ export function VolunteerListModal({
 																			.image
 																	}
 																	className="w-8 h-8"
+																	userId={
+																		registration
+																			.user
+																			.id
+																	}
 																/>
 																<div className="flex-1 min-w-0">
 																	<div className="font-medium text-sm truncate">

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="用户头像">
+  <!-- T-SHELL-V32-01 SH-1：内置人物剪影头像 1/5（orange-soft 底 + orange-d 人形，花火值表 §1.1 色板，自绘几何剪影无外部素材） -->
+  <defs>
+    <clipPath id="clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  </defs>
+  <circle cx="50" cy="50" r="50" fill="#fbefe9"/>
+  <g clip-path="url(#clip)">
+    <circle cx="50" cy="37" r="16" fill="#b95e40"/>
+    <ellipse cx="50" cy="88" rx="28" ry="27" fill="#b95e40"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -125,6 +125,7 @@ export function ParticipantInterests({
 							<UserAvatar
 								name={interest.user.name}
 								avatarUrl={interest.user.image}
+								userId={interest.user.id}
 								className="w-10 h-10 ring-2 ring-transparent hover:ring-hh-orange-d transition-all"
 							/>
 						</div>

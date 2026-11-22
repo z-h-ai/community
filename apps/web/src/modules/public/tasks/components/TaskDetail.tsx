@@ -1,10 +1,8 @@
 "use client";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
+import { useSession } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -15,27 +13,29 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
-import { toast } from "sonner";
-import {
-	Calendar,
-	Clock,
-	Coins,
-	Star,
-	Building,
-	CheckCircle,
-	XCircle,
-	AlertCircle,
-	FileText,
-	Link as LinkIcon,
-} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
+import { Input } from "@community/ui/ui/input";
+import { Label } from "@community/ui/ui/label";
+import { Textarea } from "@community/ui/ui/textarea";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
+import {
+	AlertCircle,
+	Building,
+	Calendar,
+	CheckCircle,
+	Clock,
+	Coins,
+	FileText,
+	Link as LinkIcon,
+	Star,
+	XCircle,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useState, useEffect } from "react";
-import { useSession } from "@community/lib-client/auth/client";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -710,6 +710,7 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 							<UserAvatar
 								name={task.publisher.name}
 								avatarUrl={task.publisher.image}
+								userId={task.publisher.id}
 								className="h-10 w-10"
 							/>
 							<div>

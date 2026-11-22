@@ -2,6 +2,7 @@
 
 import { clearCache } from "@/actions/clear-cache";
 import { getResourceNavItemKeys } from "@/modules/public/shared/lib/sidebar-nav-policy";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { config } from "@community/config";
 import { useUnreadNotificationsCountQuery } from "@community/lib-client/api/api-hooks";
 import { authClient } from "@community/lib-client/auth/client";
@@ -9,7 +10,6 @@ import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { ColorModeToggle } from "@community/ui/shared/ColorModeToggle";
 import { LocaleSwitch } from "@community/ui/shared/LocaleSwitch";
 import { Logo } from "@community/ui/shared/Logo";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -438,6 +438,7 @@ function UserMenu({
 							<UserAvatar
 								name={user.name ?? ""}
 								avatarUrl={user.image}
+								userId={user.id}
 								className="size-7"
 							/>
 							<div className="grid flex-1 text-left text-sm leading-tight">

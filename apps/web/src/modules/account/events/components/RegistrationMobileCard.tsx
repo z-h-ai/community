@@ -7,9 +7,9 @@ import {
 	hhStatusTagClass,
 } from "@/modules/account/events/components/huahuo-events";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { getProjectStageLabel } from "@community/lib-shared/project-stage";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Dialog, DialogTrigger } from "@community/ui/ui/dialog";
@@ -94,6 +94,7 @@ export function RegistrationMobileCard({
 				<UserAvatar
 					name={registration.user.name}
 					avatarUrl={registration.user.image}
+					userId={registration.user.id}
 					className="w-10 h-10"
 				/>
 				<div className="flex-1 min-w-0">

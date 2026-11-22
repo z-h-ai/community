@@ -1,7 +1,7 @@
 "use client";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { Building, Clock, Coins, Search, Star } from "lucide-react";
@@ -162,6 +162,7 @@ function TaskCard({ task }: { task: Task }) {
 						<UserAvatar
 							name={task.publisher.name}
 							avatarUrl={task.publisher.image}
+							userId={task.publisher.id}
 							className="h-5 w-5"
 						/>
 						<span className="truncate text-xs font-medium text-hh-muted">

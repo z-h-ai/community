@@ -1,9 +1,9 @@
 "use client";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { getStageBadgeStyle } from "@/modules/shared/lib/badge-styles";
 import type { ProjectStage } from "@community/lib-shared/prisma-enums";
 import { getProjectStageLabel } from "@community/lib-shared/project-stage";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { EyeIcon, HeartIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -147,6 +147,7 @@ export function ProjectCardCompact({ project }: ProjectCardCompactProps) {
 							<UserAvatar
 								name={project.user.name}
 								avatarUrl={project.user.image}
+								userId={project.user.id}
 								className="h-4 w-4"
 							/>
 							<span className="truncate">

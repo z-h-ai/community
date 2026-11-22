@@ -1,9 +1,9 @@
 "use client";
 
-import { cn } from "@community/lib-shared/utils";
 import { EventAdminInvitations } from "@/modules/account/events/components/EventAdminInvitations";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { useSession } from "@community/lib-client/auth/client";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { cn } from "@community/lib-shared/utils";
 import {
 	Tabs,
 	TabsContent,
@@ -227,6 +227,7 @@ function MyTaskCard({
 							<UserAvatar
 								name={task.assignee.name}
 								avatarUrl={task.assignee.image}
+								userId={task.assignee.id}
 								className="h-5 w-5"
 							/>
 							<span className="truncate text-xs font-medium text-hh-muted">
@@ -238,6 +239,7 @@ function MyTaskCard({
 							<UserAvatar
 								name={task.publisher.name}
 								avatarUrl={task.publisher.image}
+								userId={task.publisher.id}
 								className="h-5 w-5"
 							/>
 							<span className="truncate text-xs font-medium text-hh-muted">

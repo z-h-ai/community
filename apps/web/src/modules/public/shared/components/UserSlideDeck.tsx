@@ -1,20 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@community/ui/ui/dropdown-menu";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@community/ui/ui/dropdown-menu";
 import { Input } from "@community/ui/ui/input";
 import { Switch } from "@community/ui/ui/switch";
 import {
@@ -29,9 +30,8 @@ import {
 	TimerReset,
 	X,
 } from "lucide-react";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { cn } from "@community/lib-shared/utils";
 import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 
 interface SlideDeckContact {
@@ -521,6 +521,7 @@ export function UserSlideDeckModal({
 														undefined
 													}
 													className="h-7 w-7 border border-white/20"
+													userId={user.id}
 												/>
 												<span className="text-sm font-medium text-white/90">
 													{user.name}
@@ -976,6 +977,7 @@ function ProfileSlide({
 					<UserAvatar
 						name={name}
 						avatarUrl={avatarUrl ?? undefined}
+						userId={user.id}
 						className={cn(
 							avatarSizeClass[zoomLevel],
 							"border-4 border-white/20 shadow-xl",
