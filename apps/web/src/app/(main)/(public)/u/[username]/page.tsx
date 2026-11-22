@@ -30,6 +30,7 @@ interface PublicProfilePageProps {
 async function getUserProfile(
 	username: string,
 	currentUserId?: string,
+	options?: { countView?: boolean },
 ): Promise<UserProfile | null> {
 	if (RESERVED_USERNAMES.includes(username.toLowerCase())) {
 		return null;
@@ -230,13 +231,17 @@ async function getUserProfile(
 		wechat: hasWechatInfo,
 	};
 
-	// Fire-and-forget view counter
-	db.user
-		.update({
-			where: { id: user.id },
-			data: { profileViews: { increment: 1 } },
-		})
-		.catch(() => {});
+	// SEOP-6（SEO-10）：浏览计数收敛到单一入口——generateMetadata 读取时
+	// 不计数（原实现 metadata 与页面各 +1，每次访问 views +2）；只有带
+	// { countView: true } 的页面渲染路径才 +1
+	if (options?.countView) {
+		db.user
+			.update({
+				where: { id: user.id },
+				data: { profileViews: { increment: 1 } },
+			})
+			.catch(() => {});
+	}
 
 	return {
 		...user,
@@ -322,7 +327,9 @@ export default async function PublicProfilePage({
 	const session = await getSession();
 	const currentUserId = session?.user?.id;
 
-	const user = await getUserProfile(username, currentUserId);
+	const user = await getUserProfile(username, currentUserId, {
+		countView: true,
+	});
 
 	if (!user) {
 		notFound();
