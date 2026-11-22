@@ -101,7 +101,10 @@ export function StageBar({ event }: { event: EventData }) {
 	// （vote 列原为死列）。推导口径（登记）：活动时间已过但 status 仍为
 	// PUBLISHED = 投票/评审期 → vote 列点亮；status=COMPLETED → result 列点亮。
 	// 其余阶段映射不变（stageOf 语义零改动）。
+	// SEOE-2（T-EVENTS-V32-04）：投票窗口仅对 HACKATHON 语义成立——非黑客松
+	// 活动结束后 stage 直接落 result（「已结束」列点亮），不再误亮「现场投票中」。
 	const isVotePhase =
+		event.type === "HACKATHON" &&
 		stage === "result" &&
 		event.status === "PUBLISHED" &&
 		new Date().getTime() >= new Date(event.endTime).getTime();
@@ -119,7 +122,16 @@ export function StageBar({ event }: { event: EventData }) {
 	};
 
 	// EV-1：当前阶段说明卡（vote 联动与列激活同口径）
-	const tip = STAGE_TIP[isVotePhase ? "vote" : stage];
+	// SEOE-2：非黑客松结束后「已结束」说明卡用中性文案
+	//（STAGE_TIP.result 的获奖语境只对黑客松成立）
+	const tip = isVotePhase
+		? STAGE_TIP.vote
+		: stage === "result" && event.type !== "HACKATHON"
+			? {
+					title: "活动已结束",
+					desc: "感谢大家的参与，期待下次活动再见！",
+				}
+			: STAGE_TIP[stage];
 
 	return (
 		<div>
