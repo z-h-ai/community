@@ -41,6 +41,12 @@ export interface HomeEventItem {
 	typeLabel: string;
 	isEnded: boolean;
 	/**
+	 * PV-ORG-013（T-ORG-V32-03 OR-4）：活动阶段（real 路径推导，demo 投影
+	 * 不填回落报名中口径）。近期列表 endTime >= now 恒成立，已开始未结束
+	 * 即进行中；COMPLETED 为已结束。
+	 */
+	phase?: "upcoming" | "ongoing" | "ended";
+	/**
 	 * GAP-07 报名面：已通过报名数 / 名额上限 / 当前用户报名态。
 	 * demo 从详情投影取数（approvedRegistrationCount/registration）；real 路径
 	 * 由 DB 聚合接线（返工）：registeredCount = EventRegistration(APPROVED) 计数、
@@ -393,24 +399,46 @@ async function loadFromReal(
 	formatDate: (value: string) => string,
 	typeLabel: (value: string) => string,
 ): Promise<HomeData> {
-	const [upcoming, completed, memberCount, projectCount, eventCount, wall] =
-		await Promise.all([
-			getEvents({ status: "PUBLISHED", limit: RECENT_EVENT_LIMIT }),
-			getEvents({
-				status: "COMPLETED",
-				showExpired: true,
-				limit: PAST_EVENT_LIMIT,
-			}),
-			db.user.count(),
-			db.project.count(),
-			db.event.count({ where: { status: "PUBLISHED" } }),
-			loadRealWall(),
-		]);
+	const [
+		upcoming,
+		completedRows,
+		memberCount,
+		projectCount,
+		eventCount,
+		wall,
+	] = await Promise.all([
+		getEvents({ status: "PUBLISHED", limit: RECENT_EVENT_LIMIT }),
+		// PV-ORG-012（T-ORG-V32-03 OR-4）：getEvents 把 status=COMPLETED
+		// 翻译成 where.status="PUBLISHED"（lib 禁改），往期直查 DB
+		// status=COMPLETED，取最近结束的场次
+		db.event.findMany({
+			where: { status: "COMPLETED" },
+			select: {
+				id: true,
+				shortId: true,
+				title: true,
+				type: true,
+				status: true,
+				startTime: true,
+				coverImage: true,
+				isOnline: true,
+				address: true,
+				organization: { select: { name: true } },
+				organizer: { select: { name: true } },
+			},
+			orderBy: [{ endTime: "desc" }],
+			take: PAST_EVENT_LIMIT,
+		}),
+		db.user.count(),
+		db.project.count(),
+		db.event.count({ where: { status: "PUBLISHED" } }),
+		loadRealWall(),
+	]);
 
 	// GAP-07/08 数据接线返工（QV FAIL#1/#2）：真实报名面 + 成员头像，全部
 	// 只读 DB 聚合，不建第二数据源、不改 API/权限。列表页只挂近期+往期共
 	// RECENT_EVENT_LIMIT+PAST_EVENT_LIMIT 场的报名聚合。
-	const listedIds = [...upcoming.events, ...completed.events].map(
+	const listedIds = [...upcoming.events, ...completedRows].map(
 		(event) => event.id,
 	);
 	const session = await getSession();
@@ -503,6 +531,12 @@ async function loadFromReal(
 		hostName: row.organization?.name ?? row.organizer?.name ?? null,
 		typeLabel: typeLabel(row.type),
 		isEnded: row.status === "COMPLETED",
+		phase:
+			row.status === "COMPLETED"
+				? "ended"
+				: new Date(row.startTime).getTime() <= Date.now()
+					? "ongoing"
+					: "upcoming",
 		registeredCount: countByEvent.get(row.id) ?? 0,
 		capacity: capacityByEvent.get(row.id) ?? null,
 		myRegistration: myRegistrationByEvent.get(row.id) ?? null,
@@ -511,9 +545,7 @@ async function loadFromReal(
 	const recentEvents = upcoming.events
 		.map(toEventItem)
 		.slice(0, RECENT_EVENT_LIMIT);
-	const pastEvents = completed.events
-		.map(toEventItem)
-		.slice(0, PAST_EVENT_LIMIT);
+	const pastEvents = completedRows.map(toEventItem);
 
 	const wallData: HomeWall | null =
 		wall.event && wall.items.length > 0

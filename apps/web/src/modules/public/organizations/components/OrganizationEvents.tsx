@@ -79,6 +79,37 @@ const statusStyles: Record<string, { label: string; className: string }> = {
 	},
 };
 
+/**
+ * PV-ORG-011（T-ORG-V32-03 OR-4）：PUBLISHED 只是上架口径，不代表「报名中」
+ * ——已过期的 PUBLISHED 活动卡仍亮橙标误导用户。卡片 chip 按时间推导：
+ * end < now → 已结束；start ≤ now ≤ end → 进行中；否则按 DB status 映射。
+ * 非 PUBLISHED 状态（COMPLETED/CANCELLED 等服务端口径）不参与推导。
+ */
+function resolveEventChip(event: {
+	status: string;
+	startTime: string;
+	endTime: string;
+}): { label: string; className: string } | undefined {
+	if (event.status !== "PUBLISHED") {
+		return statusStyles[event.status];
+	}
+	const now = Date.now();
+	const start = new Date(event.startTime).getTime();
+	const end = new Date(event.endTime).getTime();
+	if (Number.isFinite(end) && end < now) {
+		return statusStyles.COMPLETED;
+	}
+	if (
+		Number.isFinite(start) &&
+		start <= now &&
+		Number.isFinite(end) &&
+		now <= end
+	) {
+		return statusStyles.ONGOING;
+	}
+	return statusStyles.PUBLISHED;
+}
+
 function getEventTypeLabel(
 	value: string,
 	t: ReturnType<typeof useTranslations>,
@@ -232,7 +263,7 @@ export function OrganizationEvents({
 			) : (
 				<div className="space-y-2">
 					{events.map((event) => {
-						const status = statusStyles[event.status];
+						const status = resolveEventChip(event);
 						const venue = event.isOnline
 							? "线上活动"
 							: event.address || "地点待定";
