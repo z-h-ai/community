@@ -4,6 +4,10 @@ import {
 	demoEventDetailToCardEvent,
 	demoEventSummaryToCardEvent,
 } from "@/modules/public/events/components/demo-list-view";
+import {
+	SITE_FALLBACK_OG_IMAGE,
+	getSiteUrl,
+} from "@/modules/public/shared/lib/og-metadata";
 import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
 import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
@@ -13,11 +17,28 @@ import { getTranslations } from "next-intl/server";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+// SEOP-3（SEO-05）：列表页补 OG（原列表页完全无 og: 标签，社交分享无预览）
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations();
+	const title = t("tab_nav.events");
+	const description = "发现社区活动，报名参与线上线下共创";
 
 	return {
-		title: t("tab_nav.events"),
+		title,
+		description,
+		openGraph: {
+			title,
+			description,
+			url: `${getSiteUrl()}/events`,
+			type: "website",
+			images: [SITE_FALLBACK_OG_IMAGE],
+		},
+		twitter: {
+			card: "summary",
+			title,
+			description,
+			images: [SITE_FALLBACK_OG_IMAGE],
+		},
 	};
 }
 

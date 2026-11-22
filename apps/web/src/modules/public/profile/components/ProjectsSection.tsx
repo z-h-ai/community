@@ -12,6 +12,7 @@ import {
 	HH_TAG_INK,
 	HH_TAG_MUTED,
 } from "@/modules/public/profile/components/huahuo-profile";
+import { stripMarkdown } from "@/modules/public/shared/lib/og-metadata";
 import { projectStageLabels } from "@community/lib-shared/project-stage";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
@@ -53,21 +54,8 @@ function getSafeProjectTags(tags: any): string[] {
 	return tags.filter((tag) => typeof tag === "string");
 }
 
-/**
- * V31-02 AC-1：项目卡描述展示前剥离 Markdown 标记为纯文本再截断——
- * 花火原型卡片描述为纯文本语言（展示层剥，不动数据）。
- */
-function stripMarkdown(text: string): string {
-	return text
-		.replace(/^#{1,6}\s+/gm, "") // 行首标题 #
-		.replace(/\*\*([^*]*)\*\*/g, "$1") // 粗体 **
-		.replace(/__([^_]*)__/g, "$1") // 粗体 __
-		.replace(/`+/g, "") // 行内/围栏代码反引号
-		.replace(/\[([^\]]*)\]\(([^)]*)\)/g, "$1") // 链接 [text](url) → text
-		.replace(/^[-*+]\s+/gm, "") // 行首列表标记
-		.replace(/\s+/g, " ") // 换行与多空白折叠为单空格
-		.trim();
-}
+// V31-02 AC-1：项目卡描述展示前剥离 Markdown——实现收敛到
+// shared/lib/og-metadata.ts（SEOP-3 metadata description 同口径复用）
 
 /**
  * AC-12：项目卡协作者叠头像（值表 §10.2 `.stack`，原型 app.js:262 口径——
