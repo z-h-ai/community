@@ -23,8 +23,9 @@ export const organizationRouter = new Hono()
 			"query",
 			z.object({
 				query: z.string().optional(),
-				limit: z.string().optional().default("10").transform(Number),
-				offset: z.string().optional().default("0").transform(Number),
+				// ADMIN-04（工单 T-ADMIN-FIX-02）：非法分页参数 400，不再 transform(Number) 产 NaN 落 500
+				limit: z.coerce.number().int().min(0).default(10),
+				offset: z.coerce.number().int().min(0).default(0),
 			}),
 		),
 		describeRoute({

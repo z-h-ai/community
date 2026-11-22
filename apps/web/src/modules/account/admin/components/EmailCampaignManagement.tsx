@@ -130,6 +130,8 @@ export function EmailCampaignManagement() {
 				`/api/admin/emails/campaigns/${campaignId}/send`,
 				{
 					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ confirm: true }), // ADMIN-08: send 需显式确认
 				},
 			);
 			if (response.ok) {

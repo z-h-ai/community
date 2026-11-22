@@ -288,6 +288,8 @@ export function EmailManagementDashboard() {
 				`/api/admin/emails/campaigns/${pendingCampaignId}/send`,
 				{
 					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ confirm: true }), // ADMIN-08: send 需显式确认
 				},
 			);
 

@@ -1,10 +1,10 @@
-import { Hono } from "hono";
 import { auth } from "@community/lib-server/auth/auth";
-import { z } from "zod";
-import { zValidator } from "@hono/zod-validator";
 import { CommentQueries } from "@community/lib-server/database/prisma/queries/comments";
 import { SystemConfigService } from "@community/lib-server/system-config/service";
-import { CommentStatus, CommentEntityType } from "@prisma/client";
+import { zValidator } from "@hono/zod-validator";
+import { CommentEntityType, CommentStatus } from "@prisma/client";
+import { Hono } from "hono";
+import { z } from "zod";
 
 const app = new Hono();
 
@@ -28,6 +28,19 @@ async function requireSuperAdmin(c: any) {
 
 	return session;
 }
+
+// ADMIN-05（工单 T-ADMIN-FIX-02）：鉴权中间件——挂在 zValidator 之前，
+// 未授权用户带非法 body 时返回 401/403，而不是 400 + zod schema 泄露
+const requireSuperAdminMiddleware = async (
+	c: any,
+	next: () => Promise<void>,
+) => {
+	const result = await requireSuperAdmin(c);
+	if ((result as any).status) {
+		return result; // 401 未登录 / 403 权限不足
+	}
+	await next();
+};
 
 // 验证 schemas
 const batchUpdateSchema = z.object({
@@ -131,85 +144,123 @@ app.get("/stats", async (c) => {
 });
 
 // 批量更新评论状态
-app.post("/batch-update", zValidator("json", batchUpdateSchema), async (c) => {
-	const session = await requireSuperAdmin(c);
-	if (session.status) {
-		return session;
-	}
+app.post(
+	"/batch-update",
+	requireSuperAdminMiddleware,
+	zValidator("json", batchUpdateSchema),
+	async (c) => {
+		const session = await requireSuperAdmin(c);
+		if (session.status) {
+			return session;
+		}
 
-	try {
-		const { commentIds, status } = c.req.valid("json");
+		try {
+			const { commentIds, status } = c.req.valid("json");
 
-		await CommentQueries.batchUpdateStatus(commentIds, status);
+			// ADMIN-10：先统计实际命中的评论数，再执行更新，返回 {matched, updated} 计数
+			const { db } = await import(
+				"@community/lib-server/database/prisma/client"
+			);
+			const matched = await db.comment.count({
+				where: { id: { in: commentIds } },
+			});
 
-		// 记录管理员操作日志
-		const { db } = await import(
-			"@community/lib-server/database/prisma/client"
-		);
-		await db.adminLog.create({
-			data: {
-				adminId: session.user.id,
-				action: "BATCH_UPDATE_COMMENTS",
-				targetType: "comment",
-				targetId: commentIds.join(","),
-				details: {
-					commentIds,
-					newStatus: status,
-					timestamp: new Date().toISOString(),
-				},
-			},
-		});
+			const updateResult = await CommentQueries.batchUpdateStatus(
+				commentIds,
+				status,
+			);
 
-		return c.json({ success: true });
-	} catch (error) {
-		console.error("批量更新失败:", error);
-		return c.json({ error: "批量更新失败" }, 500);
-	}
-});
+			// 只对真实命中的评论写审计日志（原来对不存在的 id 也会写审计行）
+			if (updateResult.count > 0) {
+				await db.adminLog.create({
+					data: {
+						adminId: session.user.id,
+						action: "BATCH_UPDATE_COMMENTS",
+						targetType: "comment",
+						targetId: commentIds.join(","),
+						details: {
+							commentIds,
+							newStatus: status,
+							matched,
+							updated: updateResult.count,
+							timestamp: new Date().toISOString(),
+						},
+					},
+				});
+			}
+
+			return c.json({
+				success: true,
+				matched,
+				updated: updateResult.count,
+			});
+		} catch (error) {
+			console.error("批量更新失败:", error);
+			return c.json({ error: "批量更新失败" }, 500);
+		}
+	},
+);
 
 // 批量删除评论
-app.post("/batch-delete", zValidator("json", batchDeleteSchema), async (c) => {
-	const session = await requireSuperAdmin(c);
-	if (session.status) {
-		return session;
-	}
+app.post(
+	"/batch-delete",
+	requireSuperAdminMiddleware,
+	zValidator("json", batchDeleteSchema),
+	async (c) => {
+		const session = await requireSuperAdmin(c);
+		if (session.status) {
+			return session;
+		}
 
-	try {
-		const { commentIds } = c.req.valid("json");
+		try {
+			const { commentIds } = c.req.valid("json");
 
-		// 软删除评论
-		const { db } = await import(
-			"@community/lib-server/database/prisma/client"
-		);
-		await db.comment.updateMany({
-			where: { id: { in: commentIds } },
-			data: {
-				isDeleted: true,
-				deletedAt: new Date(),
-				deletedBy: session.user.id,
-			},
-		});
+			// ADMIN-10：软删除并返回真实计数 {matched, updated}
+			const { db } = await import(
+				"@community/lib-server/database/prisma/client"
+			);
+			const matched = await db.comment.count({
+				where: { id: { in: commentIds } },
+			});
 
-		// 记录管理员操作日志
-		await db.adminLog.create({
-			data: {
-				adminId: session.user.id,
-				action: "BATCH_DELETE_COMMENTS",
-				targetType: "comment",
-				targetId: commentIds.join(","),
-				details: {
-					commentIds,
-					timestamp: new Date().toISOString(),
+			const deleteResult = await db.comment.updateMany({
+				where: { id: { in: commentIds } },
+				data: {
+					isDeleted: true,
+					deletedAt: new Date(),
+					deletedBy: session.user.id,
 				},
-			},
-		});
+			});
 
-		return c.json({ success: true });
-	} catch (error) {
-		console.error("批量删除失败:", error);
-		return c.json({ error: "批量删除失败" }, 500);
-	}
-});
+			// 只对真实命中的评论写审计日志
+			if (deleteResult.count > 0) {
+				await db.adminLog.create({
+					data: {
+						adminId: session.user.id,
+						action: "BATCH_DELETE_COMMENTS",
+						targetType: "comment",
+						targetId: commentIds.join(","),
+						details: {
+							commentIds,
+							matched,
+							updated: deleteResult.count,
+							timestamp: new Date().toISOString(),
+						},
+					},
+				});
+			}
+
+			return c.json({
+				success: true,
+				matched,
+				updated: deleteResult.count,
+			});
+		} catch (error) {
+			console.error("批量删除失败:", error);
+			return c.json({ error: "批量删除失败" }, 500);
+		}
+	},
+);
 
 // 获取评论系统配置
 app.get("/config", async (c) => {
@@ -228,40 +279,45 @@ app.get("/config", async (c) => {
 });
 
 // 更新评论系统配置
-app.post("/config", zValidator("json", configUpdateSchema), async (c) => {
-	const session = await requireSuperAdmin(c);
-	if (session.status) {
-		return session;
-	}
+app.post(
+	"/config",
+	requireSuperAdminMiddleware,
+	zValidator("json", configUpdateSchema),
+	async (c) => {
+		const session = await requireSuperAdmin(c);
+		if (session.status) {
+			return session;
+		}
 
-	try {
-		const config = c.req.valid("json");
+		try {
+			const config = c.req.valid("json");
 
-		await SystemConfigService.setCommentConfig(config, session.user.id);
+			await SystemConfigService.setCommentConfig(config, session.user.id);
 
-		// 记录管理员操作日志
-		const { db } = await import(
-			"@community/lib-server/database/prisma/client"
-		);
-		await db.adminLog.create({
-			data: {
-				adminId: session.user.id,
-				action: "UPDATE_COMMENT_CONFIG",
-				targetType: "system_config",
-				targetId: "comment_config",
-				details: {
-					config,
-					timestamp: new Date().toISOString(),
+			// 记录管理员操作日志
+			const { db } = await import(
+				"@community/lib-server/database/prisma/client"
+			);
+			await db.adminLog.create({
+				data: {
+					adminId: session.user.id,
+					action: "UPDATE_COMMENT_CONFIG",
+					targetType: "system_config",
+					targetId: "comment_config",
+					details: {
+						config,
+						timestamp: new Date().toISOString(),
+					},
 				},
-			},
-		});
+			});
 
-		return c.json({ success: true });
-	} catch (error) {
-		console.error("更新配置失败:", error);
-		return c.json({ error: "更新配置失败" }, 500);
-	}
-});
+			return c.json({ success: true });
+		} catch (error) {
+			console.error("更新配置失败:", error);
+			return c.json({ error: "更新配置失败" }, 500);
+		}
+	},
+);
 
 // 获取单个评论详情（管理员视图）
 app.get("/:commentId", async (c) => {
@@ -318,6 +374,7 @@ app.get("/:commentId", async (c) => {
 // 更新单个评论状态
 app.put(
 	"/:commentId/status",
+	requireSuperAdminMiddleware,
 	zValidator(
 		"json",
 		z.object({
@@ -334,14 +391,24 @@ app.put(
 			const { commentId } = c.req.param();
 			const { status } = c.req.valid("json");
 
+			// ADMIN-04：先确认评论存在，不存在返回 404 而非 500
+			const { db } = await import(
+				"@community/lib-server/database/prisma/client"
+			);
+			const existing = await db.comment.findUnique({
+				where: { id: commentId },
+				select: { id: true },
+			});
+
+			if (!existing) {
+				return c.json({ error: "评论不存在" }, 404);
+			}
+
 			const updatedComment = await CommentQueries.update(commentId, {
 				status,
 			});
 
 			// 记录管理员操作日志
-			const { db } = await import(
-				"@community/lib-server/database/prisma/client"
-			);
 			await db.adminLog.create({
 				data: {
 					adminId: session.user.id,
@@ -374,12 +441,22 @@ app.delete("/:commentId", async (c) => {
 	try {
 		const { commentId } = c.req.param();
 
-		await CommentQueries.softDelete(commentId, session.user.id);
-
-		// 记录管理员操作日志
+		// ADMIN-04：先确认评论存在，不存在返回 404 而非 500
 		const { db } = await import(
 			"@community/lib-server/database/prisma/client"
 		);
+		const existing = await db.comment.findUnique({
+			where: { id: commentId },
+			select: { id: true },
+		});
+
+		if (!existing) {
+			return c.json({ error: "评论不存在" }, 404);
+		}
+
+		await CommentQueries.softDelete(commentId, session.user.id);
+
+		// 记录管理员操作日志
 		await db.adminLog.create({
 			data: {
 				adminId: session.user.id,
