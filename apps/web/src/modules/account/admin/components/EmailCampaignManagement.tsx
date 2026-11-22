@@ -58,6 +58,8 @@ interface EmailCampaign {
 	templateId: string;
 	recipientCount: number;
 	sentCount: number;
+	/** AD-2（T-ADMIN-V32-01）：列表 API 附带的 FAILED job 计数（现有值组合区分部分失败） */
+	failedJobs?: number;
 	deliveredCount: number;
 	openedCount: number;
 	clickedCount: number;
@@ -168,14 +170,19 @@ export function EmailCampaignManagement() {
 		}
 	};
 
-	const getStatusBadge = (status: string) => {
+	const getStatusBadge = (status: string, failedJobs = 0, sentCount = 0) => {
 		const statusConfig = {
 			DRAFT: { variant: "secondary" as const, text: "草稿" },
 			SCHEDULED: { variant: "default" as const, text: "已安排" },
 			SENDING: { variant: "destructive" as const, text: "发送中" },
 			COMPLETED: { variant: "outline" as const, text: "已完成" },
 			CANCELLED: { variant: "secondary" as const, text: "已取消" },
-			FAILED: { variant: "destructive" as const, text: "失败" },
+			// AD-2（T-ADMIN-V32-01）：FAILED 用现有值组合细分——
+			// FAILED + sentCount>0 + failedJobs>0 = 部分失败；sentCount=0 = 全部失败
+			FAILED:
+				sentCount > 0 && failedJobs > 0
+					? { variant: "destructive" as const, text: "部分失败" }
+					: { variant: "destructive" as const, text: "失败" },
 		};
 		return (
 			statusConfig[status as keyof typeof statusConfig] ||
@@ -403,6 +410,8 @@ export function EmailCampaignManagement() {
 							{filteredCampaigns.map((campaign) => {
 								const statusConfig = getStatusBadge(
 									campaign.status,
+									campaign.failedJobs ?? 0,
+									campaign.sentCount ?? 0,
 								);
 								return (
 									<TableRow key={campaign.id}>
@@ -436,6 +445,16 @@ export function EmailCampaignManagement() {
 													发送:{" "}
 													{campaign.sentCount.toLocaleString()}
 												</div>
+												{(campaign.failedJobs ?? 0) >
+													0 && (
+													<div className="text-destructive">
+														失败:{" "}
+														{(
+															campaign.failedJobs ??
+															0
+														).toLocaleString()}
+													</div>
+												)}
 												<div>
 													投递:{" "}
 													{campaign.deliveredCount.toLocaleString()}

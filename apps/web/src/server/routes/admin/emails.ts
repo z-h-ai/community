@@ -159,8 +159,30 @@ emailsRouter.get(
 				db.emailCampaign.count({ where }),
 			]);
 
+			// T-ADMIN-V32-01 AD-2（ADMIN-14 apps 侧）：CampaignStatus 无 PARTIAL 枚举值
+			// （prisma 红线），混合批次终态仍落 FAILED，用现有值组合区分：
+			//   部分失败 = FAILED + sentCount>0 + failedJobs>0
+			//   全部失败 = FAILED + sentCount=0
+			// 行级明细见 emailJob.status/errorMessage。此处给页内 campaign 附 failedJobs。
+			const failedGroups = campaigns.length
+				? await db.emailJob.groupBy({
+						by: ["campaignId"],
+						where: {
+							campaignId: { in: campaigns.map((c) => c.id) },
+							status: "FAILED",
+						},
+						_count: { _all: true },
+					})
+				: [];
+			const failedMap = new Map(
+				failedGroups.map((g) => [g.campaignId, g._count._all]),
+			);
+
 			return c.json({
-				campaigns,
+				campaigns: campaigns.map((c) => ({
+					...c,
+					failedJobs: failedMap.get(c.id) ?? 0,
+				})),
 				pagination: {
 					page: pageNum,
 					limit: limitNum,
