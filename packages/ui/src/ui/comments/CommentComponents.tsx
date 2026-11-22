@@ -1,5 +1,6 @@
 "use client";
 
+import type { CommentEntityType } from "@community/lib-shared/prisma-enums";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	DropdownMenu,
@@ -9,7 +10,6 @@ import {
 } from "@community/ui/ui/dropdown-menu";
 import { Skeleton } from "@community/ui/ui/skeleton";
 import { Textarea } from "@community/ui/ui/textarea";
-import type { CommentEntityType } from "@community/lib-shared/prisma-enums";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import {
@@ -128,15 +128,24 @@ export function CommentForm({
 		} catch (error) {
 			console.error("发表评论失败:", error);
 
-			// 检查是否为权限错误（403）
-			if (error instanceof Error && error.message.includes("403")) {
-				toast.error("发表评论需要成为社区成员，请联系社区负责人！");
-			} else if (error instanceof Response && error.status === 403) {
-				const errorData = await error.json().catch(() => ({}));
+			// 403 门槛语义不改（与后端文案一致）；失败时输入内容保留（不清空、不关表单），
+			// 并把真实的升级路径写进提示：组织申请审核通过自动升级（VFY-ORG-09）/
+			// 累计贡献满 50 积分（LEVEL_THRESHOLDS.MEMBER）
+			const is403 =
+				(error as { status?: number })?.status === 403 ||
+				(error instanceof Error && error.message.includes("403"));
+
+			if (is403) {
+				const reason =
+					error instanceof Error && !/403|HTTP/.test(error.message)
+						? error.message
+						: "发表评论需要成为社区成员，请联系社区负责人！";
 				toast.error(
-					errorData.error ||
-						"发表评论需要成为社区成员，请联系社区负责人！",
+					`${reason}可申请加入组织，审核通过后自动升级；或累计贡献满 50 积分成为社区成员。`,
 				);
+			} else if (error instanceof Response) {
+				const errorData = await error.json().catch(() => ({}));
+				toast.error(errorData.error || "发表评论失败，请重试");
 			} else {
 				toast.error("发表评论失败，请重试");
 			}

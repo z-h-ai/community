@@ -4534,6 +4534,7 @@
 		"title": "社区贡献任务"
 	},
 	"userProfile": {
+		"achievements": "成就",
 		"badgeRarity": {
 			"COMMON": "普通",
 			"EPIC": "史诗",
