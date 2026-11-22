@@ -7,6 +7,19 @@ import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
 
 export interface UserLevel {
 	membershipLevel?: MembershipLevel | null;
+	/**
+	 * 账号角色（better-auth user.role）。
+	 * super_admin / admin 属于管理侧，豁免新朋友门槛；
+	 * 调用方传入 role 才生效（见 canUserDoAction）。
+	 */
+	role?: string | null;
+}
+
+/**
+ * 管理侧角色判定（对照 apps/web/src/server/routes/permissions.ts 的 role 惯例）
+ */
+export function isPrivilegedRole(role: string | null | undefined): boolean {
+	return role === "admin" || role === "super_admin";
 }
 
 /**
@@ -79,6 +92,11 @@ export function canUserDoAction(
 	action: RestrictedAction,
 	config: VisitorRestrictionConfig = DEFAULT_VISITOR_RESTRICTIONS,
 ): { allowed: boolean; reason?: string } {
+	// 管理侧角色豁免新朋友门槛（SHELL-11）：super_admin/admin 不受 VISITOR 限制
+	if (isPrivilegedRole(userLevel.role)) {
+		return { allowed: true };
+	}
+
 	// 如果不是新朋友，则允许所有操作
 	if (!isVisitor(userLevel)) {
 		return { allowed: true };

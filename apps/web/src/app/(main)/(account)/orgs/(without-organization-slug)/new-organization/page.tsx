@@ -1,10 +1,6 @@
-import { config } from "@community/config";
-import { getOrganizationList, getSession } from "@shared/auth/lib/server";
-import { EnhancedCreateOrganizationForm } from "@account/organizations/components/EnhancedCreateOrganizationForm";
-import { redirect } from "next/navigation";
 import {
-	canUserDoAction,
 	RestrictedAction,
+	canUserDoAction,
 	getMembershipLevelName,
 } from "@/features/permissions";
 import {
@@ -14,10 +10,14 @@ import {
 	HH_MUTED_TEXT,
 	HH_TAG_MUTED,
 } from "@/modules/public/organizations/components/huahuo-organizations";
-import type { MembershipLevel } from "@prisma/client";
-import { Button } from "@community/ui/ui/button";
+import { EnhancedCreateOrganizationForm } from "@account/organizations/components/EnhancedCreateOrganizationForm";
+import { config } from "@community/config";
 import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import type { MembershipLevel } from "@prisma/client";
+import { getOrganizationList, getSession } from "@shared/auth/lib/server";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,10 @@ export default async function NewOrganizationPage() {
 
 	// 检查用户是否有创建组织的权限
 	const permissionCheck = canUserDoAction(
-		{ membershipLevel: session?.user?.membershipLevel as MembershipLevel },
+		{
+			membershipLevel: session?.user?.membershipLevel as MembershipLevel,
+			role: session?.user?.role, // SHELL-11: 管理侧角色豁免新朋友门槛
+		},
 		RestrictedAction.CREATE_ORGANIZATION,
 	);
 

@@ -15,7 +15,6 @@ import {
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
-import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth";
 import { getPurchases } from "./lib/purchases";
@@ -62,6 +61,44 @@ const consumeMiniBindToken = (bindToken: string) => {
 	}
 	miniBindTokens.delete(bindToken);
 	return payload;
+};
+
+/**
+ * 网关 provider 前置检查（只读 env，不写入）。
+ * 未配置时返回含缺失键名的错误文案；已配置返回 null。
+ * 对齐 packages/lib-server/src/payments/provider/{stripe,wechatpay} 的配置要求。
+ */
+const getGatewayConfigError = (): string | null => {
+	const preferredProvider = (
+		process.env.PREFERRED_PAYMENT_PROVIDER || "stripe"
+	).toLowerCase();
+
+	if (preferredProvider === "wechatpay") {
+		const missing: string[] = [];
+		if (!process.env.WECHAT_PAY_MCH_ID) {
+			missing.push("WECHAT_PAY_MCH_ID");
+		}
+		if (
+			!process.env.WECHAT_PAY_SERIAL_NO &&
+			!process.env.WECHAT_PAY_CERT_SERIAL_NO
+		) {
+			missing.push("WECHAT_PAY_SERIAL_NO");
+		}
+		if (
+			!process.env.WECHAT_PAY_API_KEY_V3 &&
+			!process.env.WECHAT_PAY_API_V3_KEY
+		) {
+			missing.push("WECHAT_PAY_API_KEY_V3");
+		}
+		return missing.length
+			? `payment gateway not configured: ${missing.join(", ")}`
+			: null;
+	}
+
+	if (!process.env.STRIPE_SECRET_KEY?.trim()) {
+		return "payment gateway not configured: STRIPE_SECRET_KEY";
+	}
+	return null;
 };
 
 const exchangeMiniProgramCode = async (code: string) => {
@@ -396,6 +433,7 @@ export const paymentsRouter = new Hono()
 		},
 	)
 	.get(
+		"/",
 		authMiddleware,
 		validator(
 			"query",
@@ -422,6 +460,25 @@ export const paymentsRouter = new Hono()
 		async (c) => {
 			const { organizationId } = c.req.valid("query");
 			const user = c.get("user");
+
+			// 组织维度查询仅限该组织 owner/admin（对齐同文件 portal 分支的成员校验惯例）
+			if (organizationId) {
+				const membership = await getOrganizationMembership(
+					organizationId,
+					user.id,
+				);
+				if (
+					!membership ||
+					(membership.role !== "owner" && membership.role !== "admin")
+				) {
+					return c.json(
+						{
+							error: "You don't have permission to view this organization's purchases",
+						},
+						403,
+					);
+				}
+			}
 
 			const purchases = await getPurchases(
 				organizationId
@@ -462,6 +519,17 @@ export const paymentsRouter = new Hono()
 				c.req.valid("query");
 			const user = c.get("user");
 
+			// 网关未配置前置检查：503 + 缺失键名，替代空体 500
+			const gatewayError = getGatewayConfigError();
+			if (gatewayError) {
+				logger.warn("Payment gateway not configured", {
+					userId: user.id,
+					provider:
+						process.env.PREFERRED_PAYMENT_PROVIDER || "stripe",
+				});
+				return c.json({ error: gatewayError }, 503);
+			}
+
 			const customerId = await getCustomerIdFromEntity(
 				organizationId
 					? {
@@ -477,7 +545,7 @@ export const paymentsRouter = new Hono()
 				: undefined;
 
 			if (organization === null) {
-				throw new HTTPException(404);
+				return c.json({ error: "Organization not found" }, 404);
 			}
 
 			try {
@@ -494,13 +562,16 @@ export const paymentsRouter = new Hono()
 				});
 
 				if (!checkoutLink) {
-					throw new HTTPException(500);
+					return c.json(
+						{ error: "Failed to create checkout link" },
+						500,
+					);
 				}
 
 				return c.json({ checkoutLink });
 			} catch (e) {
 				logger.error(e);
-				throw new HTTPException(500);
+				return c.json({ error: "Failed to create checkout link" }, 500);
 			}
 		},
 	)
@@ -529,10 +600,21 @@ export const paymentsRouter = new Hono()
 			const { purchaseId, redirectUrl } = c.req.valid("query");
 			const user = c.get("user");
 
+			// 网关未配置前置检查：503 + 缺失键名，替代空体 500
+			const gatewayError = getGatewayConfigError();
+			if (gatewayError) {
+				logger.warn("Payment gateway not configured", {
+					userId: user.id,
+					provider:
+						process.env.PREFERRED_PAYMENT_PROVIDER || "stripe",
+				});
+				return c.json({ error: gatewayError }, 503);
+			}
+
 			const purchase = await getPurchaseById(purchaseId);
 
 			if (!purchase) {
-				throw new HTTPException(403);
+				return c.json({ error: "Purchase not found" }, 403);
 			}
 
 			if (purchase.organizationId) {
@@ -542,12 +624,20 @@ export const paymentsRouter = new Hono()
 						user.id,
 					);
 				if (userOrganizationMembership?.role !== "owner") {
-					throw new HTTPException(403);
+					return c.json(
+						{
+							error: "Only the organization owner can access this purchase's portal",
+						},
+						403,
+					);
 				}
 			}
 
 			if (purchase.userId && purchase.userId !== user.id) {
-				throw new HTTPException(403);
+				return c.json(
+					{ error: "You don't have access to this purchase" },
+					403,
+				);
 			}
 
 			try {
@@ -558,13 +648,19 @@ export const paymentsRouter = new Hono()
 				});
 
 				if (!customerPortalLink) {
-					throw new HTTPException(500);
+					return c.json(
+						{ error: "Failed to create customer portal link" },
+						500,
+					);
 				}
 
 				return c.json({ customerPortalLink });
 			} catch (e) {
 				logger.error("Could not create customer portal link", e);
-				throw new HTTPException(500);
+				return c.json(
+					{ error: "Failed to create customer portal link" },
+					500,
+				);
 			}
 		},
 	);
