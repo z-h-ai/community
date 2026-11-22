@@ -70,7 +70,10 @@ interface OrganizationContribution {
 	description: string;
 	requestedCpValue: number;
 	approvedCpValue?: number;
-	status: "pending" | "organization_approved" | "approved" | "rejected";
+	// OR-1（T-ORG-V32-01）：状态值对齐后端 VFY-ORG-13 大写枚举口径
+	//（GET /:slug/contributions 返回 DB 原值 PENDING/APPROVED/REJECTED/REVISED），
+	// 原小写联合类型与全部字面量比较失配 → 各 tab 筛选恒空、计数恒 0
+	status: "PENDING" | "APPROVED" | "REJECTED" | "REVISED";
 	submittedAt: string;
 	reviewedAt?: string;
 	evidenceUrl?: string;
@@ -85,7 +88,7 @@ export function OrganizationContributionsAdmin() {
 	>([]);
 	const [loading, setLoading] = useState(true);
 	const [loadFailed, setLoadFailed] = useState(false);
-	const [activeTab, setActiveTab] = useState("pending");
+	const [activeTab, setActiveTab] = useState("PENDING");
 
 	useEffect(() => {
 		fetchContributions();
@@ -153,23 +156,26 @@ export function OrganizationContributionsAdmin() {
 
 	const getStatusBadge = (status: string) => {
 		// 值表 §10.5 三色标签（P041 先例，零红）：待审核 warn / 已批准 hot / 已拒绝 muted
+		// OR-1：键对齐大写枚举；原 organization_approved 在 DB 枚举中不存在
+		//（ContributionStatus = PENDING/APPROVED/REJECTED/REVISED），改映射真实
+		// REVISED「已修订」——原死 tab 恒空、REVISED 记录无处置身
 		const statusConfig = {
-			pending: {
+			PENDING: {
 				className: HH_TAG_WARN,
 				text: "待组织审核",
 				icon: Clock,
 			},
-			organization_approved: {
+			REVISED: {
 				className: HH_TAG_HOT,
-				text: "组织已批准",
+				text: "已修订",
 				icon: CheckCircle,
 			},
-			approved: {
+			APPROVED: {
 				className: HH_TAG_HOT,
 				text: "已批准",
 				icon: CheckCircle,
 			},
-			rejected: {
+			REJECTED: {
 				className: HH_TAG_MUTED,
 				text: "已拒绝",
 				icon: XCircle,
@@ -177,22 +183,21 @@ export function OrganizationContributionsAdmin() {
 		};
 		return (
 			statusConfig[status as keyof typeof statusConfig] ||
-			statusConfig.pending
+			statusConfig.PENDING
 		);
 	};
 
+	// OR-1：筛选比较与 tab 值统一对齐大写枚举
 	const getFilteredContributions = () => {
 		switch (activeTab) {
-			case "pending":
-				return contributions.filter((c) => c.status === "pending");
-			case "organization_approved":
-				return contributions.filter(
-					(c) => c.status === "organization_approved",
-				);
-			case "approved":
-				return contributions.filter((c) => c.status === "approved");
-			case "rejected":
-				return contributions.filter((c) => c.status === "rejected");
+			case "PENDING":
+				return contributions.filter((c) => c.status === "PENDING");
+			case "REVISED":
+				return contributions.filter((c) => c.status === "REVISED");
+			case "APPROVED":
+				return contributions.filter((c) => c.status === "APPROVED");
+			case "REJECTED":
+				return contributions.filter((c) => c.status === "REJECTED");
 			default:
 				return contributions;
 		}
@@ -234,10 +239,10 @@ export function OrganizationContributionsAdmin() {
 
 	const filteredContributions = getFilteredContributions();
 	const pendingCount = contributions.filter(
-		(c) => c.status === "pending",
+		(c) => c.status === "PENDING",
 	).length;
 	const totalCpValue = contributions
-		.filter((c) => c.status === "approved")
+		.filter((c) => c.status === "APPROVED")
 		.reduce((sum, c) => sum + (c.approvedCpValue || 0), 0);
 
 	return (
@@ -306,7 +311,7 @@ export function OrganizationContributionsAdmin() {
 							{contributions.length > 0
 								? Math.round(
 										(contributions.filter(
-											(c) => c.status === "approved",
+											(c) => c.status === "APPROVED",
 										).length /
 											contributions.length) *
 											100,
@@ -334,51 +339,49 @@ export function OrganizationContributionsAdmin() {
 					>
 						<TabsList className={HH_TABS_LIST}>
 							<TabsTrigger
-								value="pending"
+								value="PENDING"
 								className={HH_TABS_TRIGGER}
 							>
 								待审核 (
 								{
 									contributions.filter(
-										(c) => c.status === "pending",
+										(c) => c.status === "PENDING",
 									).length
 								}
 								)
 							</TabsTrigger>
 							<TabsTrigger
-								value="organization_approved"
+								value="REVISED"
 								className={HH_TABS_TRIGGER}
 							>
-								组织已批准 (
+								已修订 (
 								{
 									contributions.filter(
-										(c) =>
-											c.status ===
-											"organization_approved",
+										(c) => c.status === "REVISED",
 									).length
 								}
 								)
 							</TabsTrigger>
 							<TabsTrigger
-								value="approved"
+								value="APPROVED"
 								className={HH_TABS_TRIGGER}
 							>
 								已批准 (
 								{
 									contributions.filter(
-										(c) => c.status === "approved",
+										(c) => c.status === "APPROVED",
 									).length
 								}
 								)
 							</TabsTrigger>
 							<TabsTrigger
-								value="rejected"
+								value="REJECTED"
 								className={HH_TABS_TRIGGER}
 							>
 								已拒绝 (
 								{
 									contributions.filter(
-										(c) => c.status === "rejected",
+										(c) => c.status === "REJECTED",
 									).length
 								}
 								)
@@ -577,7 +580,7 @@ export function OrganizationContributionsAdmin() {
 																	<Eye className="w-4 h-4" />
 																</Button>
 																{contribution.status ===
-																	"pending" && (
+																	"PENDING" && (
 																	<>
 																		<Button
 																			size="sm"
