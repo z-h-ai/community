@@ -6,6 +6,7 @@ import { zValidator } from "@hono/zod-validator";
 import { getSession } from "@shared/auth/lib/server";
 import { Hono } from "hono";
 import { z } from "zod";
+import { isDevEmailCapture, writeDevOutbox } from "../../mail/dev-outbox";
 
 type Variables = {
 	session: any;
@@ -158,8 +159,30 @@ emailsRouter.get(
 				db.emailCampaign.count({ where }),
 			]);
 
+			// T-ADMIN-V32-01 AD-2（ADMIN-14 apps 侧）：CampaignStatus 无 PARTIAL 枚举值
+			// （prisma 红线），混合批次终态仍落 FAILED，用现有值组合区分：
+			//   部分失败 = FAILED + sentCount>0 + failedJobs>0
+			//   全部失败 = FAILED + sentCount=0
+			// 行级明细见 emailJob.status/errorMessage。此处给页内 campaign 附 failedJobs。
+			const failedGroups = campaigns.length
+				? await db.emailJob.groupBy({
+						by: ["campaignId"],
+						where: {
+							campaignId: { in: campaigns.map((c) => c.id) },
+							status: "FAILED",
+						},
+						_count: { _all: true },
+					})
+				: [];
+			const failedMap = new Map(
+				failedGroups.map((g) => [g.campaignId, g._count._all]),
+			);
+
 			return c.json({
-				campaigns,
+				campaigns: campaigns.map((c) => ({
+					...c,
+					failedJobs: failedMap.get(c.id) ?? 0,
+				})),
 				pagination: {
 					page: pageNum,
 					limit: limitNum,
@@ -882,15 +905,31 @@ async function processEmailQueue(campaignId: string) {
 						job.campaign.title,
 				};
 
-				await sendEmail({
-					to: job.recipient,
-					templateId: job.campaign.templateId as any,
-					context: emailContext as Omit<
-						unknown,
-						"locale" | "translations"
-					>,
-					locale: (job.user?.locale as "en" | "zh") || "en",
-				});
+				// T-ADMIN-V32-01 AD-3：dev 无 SMTP 时捕获到本地 outbox，不触外部 provider；
+				// ENABLE_EMAIL_IN_DEV=true 或 production 走原 sendEmail，行为不变
+				if (isDevEmailCapture()) {
+					const locale = (job.user?.locale as "en" | "zh") || "en";
+					await writeDevOutbox({
+						to: job.recipient,
+						subject: job.campaign.subject,
+						campaignId,
+						jobId: job.id,
+						templateId: job.campaign.templateId,
+						locale,
+						context: emailContext,
+						capturedAt: new Date().toISOString(),
+					});
+				} else {
+					await sendEmail({
+						to: job.recipient,
+						templateId: job.campaign.templateId as any,
+						context: emailContext as Omit<
+							unknown,
+							"locale" | "translations"
+						>,
+						locale: (job.user?.locale as "en" | "zh") || "en",
+					});
+				}
 
 				// 更新任务状态为已发送
 				await db.emailJob.update({

@@ -107,3 +107,6 @@ apps/web/public/*.txt
 
 # design migration QA 截图（体量大，仅本地保留，报告归档在 ~/reports/）
 docs/design-system/runs/**/shots/
+
+# dev email capture outbox (T-ADMIN-V32-01 AD-3，运行时生成不入库)
+.data/
