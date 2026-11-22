@@ -260,6 +260,7 @@ export async function generateMetadata({
 }: PublicProfilePageProps): Promise<Metadata> {
 	const { username } = await params;
 	const locale = await getLocale();
+	const session = await getSession();
 	const user = await getUserProfile(username);
 
 	if (!user) {
@@ -269,10 +270,23 @@ export async function generateMetadata({
 		};
 	}
 
+	// SEOP-1（SEO-01）：title 按目标用户动态生成——看别人主页不再叫「我的」；
+	// 自己视角才用「我的」，zh/en 双语随用户变化
 	const isZh = locale?.startsWith("zh");
+	const isSelf = session?.user?.id === user.id;
 	const defaultTitle = `${user.name} - ${user.userRoleString || "社区成员"} | 智回`;
-	const title = isZh ? "查看我的社区名片" : defaultTitle;
-	const description = user.bio || `${user.name}'s profile on Zhihui`;
+	const title = isSelf
+		? isZh
+			? "我的社区名片"
+			: defaultTitle
+		: isZh
+			? `${user.name} 的社区名片`
+			: defaultTitle;
+	const description =
+		user.bio ||
+		(isZh
+			? `${user.name} 的社区名片 | 智回`
+			: `${user.name}'s profile on Zhihui`);
 
 	return {
 		title,
