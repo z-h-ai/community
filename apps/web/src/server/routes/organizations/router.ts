@@ -65,6 +65,9 @@ const OrganizationCreateSchema = z.object({
 	coverImage: z.string().optional(),
 	audienceQrCode: z.string().optional(),
 	membershipRequirements: z.string().optional(),
+	// OR-2（T-ORG-V32-01）：创建入参支持私有组织（原强制 isPublic: true，
+	// 私有组织无法创建，GAP-06/07 的非成员 404/403 分支从未实际生效）
+	isPublic: z.boolean().optional(),
 });
 
 const MAX_APPLICATION_REASON_LENGTH = 2000;
@@ -580,7 +583,8 @@ export const organizationsRouter = new Hono()
 								audienceQrCode: organizationData.audienceQrCode,
 								membershipRequirements:
 									organizationData.membershipRequirements,
-								isPublic: true,
+								// OR-2：按入参落库，缺省公开（前端开关默认公开）
+								isPublic: organizationData.isPublic ?? true,
 								createdAt: new Date(),
 								members: {
 									create: {

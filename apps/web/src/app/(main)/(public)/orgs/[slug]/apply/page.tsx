@@ -1,5 +1,6 @@
 import { OrganizationApplicationForm } from "@/modules/public/organizations/components/OrganizationApplicationForm";
 import { db } from "@community/lib-server/database/prisma/client";
+import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -85,8 +86,32 @@ export default async function OrganizationApplicationPage({
 		select: { id: true, isPublic: true },
 	});
 
-	if (!organization || !organization.isPublic) {
+	if (!organization) {
 		return notFound();
+	}
+
+	// OR-2（T-ORG-V32-01）：私有组织语义——邀请是私有组织唯一入会路径，
+	// 带邀请参数的受邀人与本组织成员放行；其余非成员维持 notFound
+	//（不泄漏存在性，与 GAP-06 by-slug 口径一致）
+	if (!organization.isPublic) {
+		const isInvitee = Boolean(invitationCode || inviterId);
+		if (!isInvitee) {
+			const session = await getSession();
+			const viewerIsMember = session
+				? Boolean(
+						await db.member.findFirst({
+							where: {
+								organizationId: organization.id,
+								userId: session.user.id,
+							},
+							select: { id: true },
+						}),
+					)
+				: false;
+			if (!viewerIsMember) {
+				return notFound();
+			}
+		}
 	}
 
 	return (
