@@ -1,5 +1,6 @@
 import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
 import {
+	getSiteUrl,
 	SITE_FALLBACK_OG_IMAGE,
 	toMetaDescription,
 } from "@/modules/public/shared/lib/og-metadata";
@@ -158,6 +159,11 @@ export async function generateMetadata({
 	return {
 		title: pageTitle,
 		description,
+		// SEOP-5（SEO-04）：canonical 收敛到规范 shortId/id 形态——双标识
+		//（id 与 shortId 均可打开）只让一个 URL 进索引
+		alternates: {
+			canonical: `${getSiteUrl()}/projects/${project.shortId || project.id}`,
+		},
 		openGraph: {
 			title: shareTitle,
 			description,

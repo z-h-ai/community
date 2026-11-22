@@ -292,12 +292,18 @@ export async function generateMetadata({
 	return {
 		title,
 		description,
+		// SEOP-5（SEO-04）：canonical 收敛到规范 username 形态——大小写变体
+		//（/u/LINCHUAN）与 id 回退形态（/u/{id}）都指向 DB 实际 username，
+		// 避免搜索引擎重复收录
+		alternates: {
+			canonical: `${getSiteUrl()}/u/${user.username || user.id}`,
+		},
 		openGraph: {
 			title,
 			description,
 			type: "profile",
 			// SEOP-4（SEO-06）：og:url 走 env 基座（原硬编码生产域，本地/预览环境失真）
-			url: `${getSiteUrl()}/u/${user.username}`,
+			url: `${getSiteUrl()}/u/${user.username || user.id}`,
 		},
 		twitter: {
 			card: "summary",

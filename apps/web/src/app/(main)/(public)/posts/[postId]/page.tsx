@@ -4,6 +4,7 @@ import {
 	HH_PAGE_SHELL,
 } from "@/modules/public/posts/components/huahuo-posts";
 import {
+	getSiteUrl,
 	SITE_FALLBACK_OG_IMAGE,
 	toMetaDescription,
 } from "@/modules/public/shared/lib/og-metadata";
@@ -37,6 +38,10 @@ export async function generateMetadata({
 	return {
 		title: `${title} - 社区动态`,
 		description,
+		// SEOP-5（SEO-04）：canonical 收敛到规范 id 形态
+		alternates: {
+			canonical: `${getSiteUrl()}/posts/${postId}`,
+		},
 		openGraph: {
 			title: `${title} - 社区动态`,
 			description,
