@@ -37,6 +37,7 @@ import {
 	extractErrorMessage as extractTemplateErrorMessage,
 } from "@/modules/account/events/utils/template-helpers";
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
+import { GradientCover } from "@/modules/public/events/components/GradientCover";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
 import { cn } from "@community/lib-shared/utils";
@@ -563,15 +564,21 @@ export default function CreateEventPage() {
 														<div className="flex items-start gap-3">
 															{source.coverImage ? (
 																<div className="size-14 shrink-0 overflow-hidden rounded-[12px] bg-hh-fill">
-																	<img
-																		src={
+																	{/* EV-4：历史活动 coverImage 若是 404 的 COS 模板图，降级花火渐变 */}
+																	<GradientCover
+																		id={
+																			source.id
+																		}
+																		title={
+																			source.title
+																		}
+																		coverImage={
 																			source.coverImage
 																		}
+																		variant="thumb"
 																		alt={
 																			source.title
 																		}
-																		className="h-full w-full object-cover"
-																		loading="lazy"
 																	/>
 																</div>
 															) : (

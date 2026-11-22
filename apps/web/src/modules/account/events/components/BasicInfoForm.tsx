@@ -25,7 +25,6 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@community/ui/ui/form";
-import { ImageSelectorModal } from "@community/ui/ui/image-selector-modal";
 import { Input } from "@community/ui/ui/input";
 import {
 	Select,
@@ -48,6 +47,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Control, UseFormSetValue, UseFormWatch } from "react-hook-form";
 import { calculateEndTime } from "../utils/date-utils";
+import { ImageCoverSelector } from "./ImageCoverSelector";
 import type { EventFormData, EventSeriesOption } from "./types";
 
 interface Organization {
@@ -481,7 +481,7 @@ export function BasicInfoForm({
 					name="coverImage"
 					render={({ field }) => (
 						<FormItem>
-							<ImageSelectorModal
+							<ImageCoverSelector
 								label="封面图片"
 								value={field.value}
 								onChange={(value) => {
