@@ -601,7 +601,8 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 		const data = form.getValues();
 		const basicInfoData = {
 			name: data.name,
-			username: data.username,
+			// 未设置用户名时表单默认值为空串，剔除后上送避免后端 min(2) 400
+			username: data.username || undefined,
 			bio: data.bio,
 			region: data.region,
 			gender: data.gender,

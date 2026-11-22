@@ -19,7 +19,10 @@ const updateProfileSchema = z.object({
 			/^[a-zA-Z0-9][a-zA-Z0-9_]*[a-zA-Z0-9]$|^[a-zA-Z0-9]$/,
 			"Username can only contain letters, numbers, and underscores. Cannot start or end with underscore.",
 		)
-		.optional(),
+		.optional()
+		// 空串 = 未设置用户名（表单默认值序列化产物），放行到 handler 后按
+		// 真值跳过更新，避免未设置用户名的用户保存其他字段被 min(2) 拦成 400
+		.or(z.literal("")),
 	bio: z
 		.string()
 		.max(500, "Bio must be less than 500 characters")
@@ -242,7 +245,7 @@ export const profileRouter = new Hono()
 			const moderationResult = await validateProfileContent({
 				name: validatedData.name,
 				bio: validatedData.bio || undefined,
-				username: validatedData.username,
+				username: validatedData.username || undefined,
 				region: validatedData.region,
 				userRoleString: validatedData.userRoleString,
 				currentWorkOn: validatedData.currentWorkOn,
@@ -394,7 +397,9 @@ export const profileRouter = new Hono()
 			if (validatedData.name !== undefined) {
 				updateData.name = validatedData.name;
 			}
-			if (validatedData.username !== undefined) {
+			if (validatedData.username) {
+				// 真值判断：空串（未设置用户名）不写库，与上方查重/格式校验的
+				// `validatedData.username && ...` 口径一致
 				updateData.username = validatedData.username;
 			}
 			if (validatedData.bio !== undefined) {
