@@ -1,15 +1,16 @@
+import { canManageEvent } from "@/features/permissions/events";
 import { EventDetailsWrapper } from "@/modules/public/events/detail/EventDetailsWrapper";
 import { demoEventDetailToEventData } from "@/modules/public/events/detail/demo-view";
 import { SubmissionReadFail } from "@/modules/public/events/submissions/SubmissionReadFail";
+import { getSiteUrl } from "@/modules/public/shared/lib/og-metadata";
 import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
 import type { DemoEventDetail } from "@/server/demo/types";
 import {
 	getEventMetadataById,
 	getEventPublicById,
 } from "@community/lib-server/database";
-import { canManageEvent } from "@/features/permissions/events";
-import { getSession } from "@shared/auth/lib/server";
 import type { Prisma } from "@prisma/client";
+import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -74,6 +75,10 @@ export async function generateMetadata({
 		return {
 			title,
 			description,
+			// SEOP-5（SEO-04）：canonical 收敛到规范 id 形态（demo 投影同口径）
+			alternates: {
+				canonical: `${getSiteUrl()}/events/${demoEvent.id}`,
+			},
 			openGraph: {
 				title,
 				description,
@@ -142,6 +147,10 @@ export async function generateMetadata({
 		title,
 		description:
 			event.shortDescription?.slice(0, 160) || "No description available",
+		// SEOP-5（SEO-04）：canonical 收敛到规范 id 形态
+		alternates: {
+			canonical: `${getSiteUrl()}/events/${event.id}`,
+		},
 		openGraph: {
 			title: ogTitle,
 			description:

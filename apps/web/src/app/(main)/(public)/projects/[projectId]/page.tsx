@@ -1,4 +1,9 @@
 import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
+import {
+	getSiteUrl,
+	SITE_FALLBACK_OG_IMAGE,
+	toMetaDescription,
+} from "@/modules/public/shared/lib/og-metadata";
 import { db } from "@community/lib-server/database";
 import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
@@ -15,8 +20,11 @@ async function getProjectForMetadata(projectId: string) {
 	return await db.project.findFirst({
 		where: { OR: [{ id: projectId }, { shortId: projectId }] },
 		select: {
+			id: true,
+			shortId: true,
 			title: true,
 			description: true,
+			screenshots: true,
 		},
 	});
 }
@@ -140,21 +148,32 @@ export async function generateMetadata({
 		? `了解项目：${project.title}`
 		: `${project.title} | Community Projects`;
 	const shareTitle = isZh ? pageTitle : project.title;
-	const description =
-		project.description ||
-		(isZh ? "查看社区项目的详细介绍。" : "Explore this Zhihui project.");
+	const fallback = isZh
+		? "查看社区项目的详细介绍。"
+		: "Explore this Zhihui project.";
+	// SEOP-3（SEO-07）：description 剥 Markdown 取纯文本前 ~160 字
+	//（原样输出 "## 无障碍地图…" 原始语法）；og:image 用首张截图，缺省回全站兜底
+	const description = toMetaDescription(project.description, fallback);
+	const image = project.screenshots?.[0] || SITE_FALLBACK_OG_IMAGE;
 
 	return {
 		title: pageTitle,
 		description,
+		// SEOP-5（SEO-04）：canonical 收敛到规范 shortId/id 形态——双标识
+		//（id 与 shortId 均可打开）只让一个 URL 进索引
+		alternates: {
+			canonical: `${getSiteUrl()}/projects/${project.shortId || project.id}`,
+		},
 		openGraph: {
 			title: shareTitle,
 			description,
+			images: [image],
 		},
 		twitter: {
 			card: "summary_large_image",
 			title: shareTitle,
 			description,
+			images: [image],
 		},
 	};
 }

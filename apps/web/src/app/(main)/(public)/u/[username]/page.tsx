@@ -1,4 +1,4 @@
-import { APP_NAME, SITE_URL } from "@/lib/brand";
+import { APP_NAME } from "@/lib/brand";
 import { AchievementsSection } from "@/modules/public/profile/components/AchievementsSection";
 import { OrganizationsSection } from "@/modules/public/profile/components/OrganizationsSection";
 import { ProfileHeader } from "@/modules/public/profile/components/ProfileHeader";
@@ -11,6 +11,7 @@ import {
 } from "@/modules/public/profile/components/huahuo-profile";
 import type { UserProfile } from "@/modules/public/profile/types";
 import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
+import { getSiteUrl } from "@/modules/public/shared/lib/og-metadata";
 import { db } from "@community/lib-server/database";
 import { RESERVED_USERNAMES } from "@community/lib-shared/utils";
 import { getSession } from "@shared/auth/lib/server";
@@ -30,6 +31,7 @@ interface PublicProfilePageProps {
 async function getUserProfile(
 	username: string,
 	currentUserId?: string,
+	options?: { countView?: boolean },
 ): Promise<UserProfile | null> {
 	if (RESERVED_USERNAMES.includes(username.toLowerCase())) {
 		return null;
@@ -230,13 +232,17 @@ async function getUserProfile(
 		wechat: hasWechatInfo,
 	};
 
-	// Fire-and-forget view counter
-	db.user
-		.update({
-			where: { id: user.id },
-			data: { profileViews: { increment: 1 } },
-		})
-		.catch(() => {});
+	// SEOP-6（SEO-10）：浏览计数收敛到单一入口——generateMetadata 读取时
+	// 不计数（原实现 metadata 与页面各 +1，每次访问 views +2）；只有带
+	// { countView: true } 的页面渲染路径才 +1
+	if (options?.countView) {
+		db.user
+			.update({
+				where: { id: user.id },
+				data: { profileViews: { increment: 1 } },
+			})
+			.catch(() => {});
+	}
 
 	return {
 		...user,
@@ -261,6 +267,7 @@ export async function generateMetadata({
 }: PublicProfilePageProps): Promise<Metadata> {
 	const { username } = await params;
 	const locale = await getLocale();
+	const session = await getSession();
 	const user = await getUserProfile(username);
 
 	if (!user) {
@@ -270,19 +277,39 @@ export async function generateMetadata({
 		};
 	}
 
+	// SEOP-1（SEO-01）：title 按目标用户动态生成——看别人主页不再叫「我的」；
+	// 自己视角才用「我的」，zh/en 双语随用户变化
 	const isZh = locale?.startsWith("zh");
+	const isSelf = session?.user?.id === user.id;
 	const defaultTitle = `${user.name} - ${user.userRoleString || "社区成员"} | ${APP_NAME}`;
-	const title = isZh ? "查看我的社区名片" : defaultTitle;
-	const description = user.bio || `${user.name}'s profile on Zhihui`;
+	const title = isSelf
+		? isZh
+			? "我的社区名片"
+			: defaultTitle
+		: isZh
+			? `${user.name} 的社区名片`
+			: defaultTitle;
+	const description =
+		user.bio ||
+		(isZh
+			? `${user.name} 的社区名片 | ${APP_NAME}`
+			: `${user.name}'s profile on Huahuo COLLECTIVE`);
 
 	return {
 		title,
 		description,
+		// SEOP-5（SEO-04）：canonical 收敛到规范 username 形态——大小写变体
+		//（/u/LINCHUAN）与 id 回退形态（/u/{id}）都指向 DB 实际 username，
+		// 避免搜索引擎重复收录
+		alternates: {
+			canonical: `${getSiteUrl()}/u/${user.username || user.id}`,
+		},
 		openGraph: {
 			title,
 			description,
 			type: "profile",
-			url: `${SITE_URL}/u/${user.username}`,
+			// SEOP-4（SEO-06）：og:url 走 env 基座（原硬编码生产域，本地/预览环境失真）
+			url: `${getSiteUrl()}/u/${user.username || user.id}`,
 		},
 		twitter: {
 			card: "summary",
@@ -301,7 +328,9 @@ export default async function PublicProfilePage({
 	const session = await getSession();
 	const currentUserId = session?.user?.id;
 
-	const user = await getUserProfile(username, currentUserId);
+	const user = await getUserProfile(username, currentUserId, {
+		countView: true,
+	});
 
 	if (!user) {
 		notFound();

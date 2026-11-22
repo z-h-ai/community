@@ -3,11 +3,29 @@ import {
 	HH_PAGE_CANVAS,
 	HH_PAGE_SHELL,
 } from "@/modules/public/posts/components/huahuo-posts";
+import {
+	SITE_FALLBACK_OG_IMAGE,
+	getSiteUrl,
+} from "@/modules/public/shared/lib/og-metadata";
 import type { Metadata } from "next";
 
+// SEOP-3（SEO-05）：列表页补 OG（原列表页完全无 og: 标签，社交分享无预览）
 export const metadata: Metadata = {
 	title: "动态 - 社区",
 	description: "浏览社区动态，分享想法、学习笔记和作品",
+	openGraph: {
+		title: "动态 - 社区",
+		description: "浏览社区动态，分享想法、学习笔记和作品",
+		url: `${getSiteUrl()}/posts`,
+		type: "website",
+		images: [SITE_FALLBACK_OG_IMAGE],
+	},
+	twitter: {
+		card: "summary",
+		title: "动态 - 社区",
+		description: "浏览社区动态，分享想法、学习笔记和作品",
+		images: [SITE_FALLBACK_OG_IMAGE],
+	},
 };
 
 export default function PostsPage() {

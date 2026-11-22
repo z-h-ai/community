@@ -1,6 +1,7 @@
-import { config } from "@community/config";
-import { getBaseUrl } from "@community/lib-shared/utils";
 import { getAllPosts } from "@/modules/public/blog/utils/lib/posts";
+import { config } from "@community/config";
+import { db } from "@community/lib-server/database";
+import { getBaseUrl } from "@community/lib-shared/utils";
 import { allLegalPages } from "content-collections";
 import type { MetadataRoute } from "next";
 import { docsSource } from "./docs-source";
@@ -10,10 +11,71 @@ const localeKeys = Object.keys(config.i18n.locales);
 
 const staticMarketingPages = ["", "/changelog"];
 
+// SEOP-4（SEO-06）：内容页收录量级上限——社区 UGC 量增长后由分页/索引 sitemap 扩展
+const MAX_COMMUNITY_ENTITIES = 200;
+
 // Cache sitemap for 1 hour to avoid repeated compilation during build
-const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
+const CACHE_DURATION = 60 * 60 * 1000;
 let cachedSitemap: MetadataRoute.Sitemap | null = null;
 let lastCacheTime = 0;
+
+/**
+ * SEOP-4（SEO-06）：从 DB 取社区内容页（帖子/项目/活动/公开名片）。
+ * - 项目取 shortId 优先（与站内卡片链接 `/projects/${shortId || id}` 规范形态一致）
+ * - 名片只收 profilePublic 且 username 非空的用户（否则详情页 notFound，收了是死链）
+ * - DB 故障时返回空数组，保底静态页仍可收录（sitemap 不因 DB 挂而 500）
+ */
+async function getCommunityEntityPages(): Promise<
+	Array<{ path: string; lastModified: Date | null }>
+> {
+	try {
+		const [posts, projects, events, users] = await Promise.all([
+			db.post.findMany({
+				select: { id: true, updatedAt: true },
+				orderBy: { createdAt: "desc" },
+				take: MAX_COMMUNITY_ENTITIES,
+			}),
+			db.project.findMany({
+				select: { id: true, shortId: true, updatedAt: true },
+				orderBy: { createdAt: "desc" },
+				take: MAX_COMMUNITY_ENTITIES,
+			}),
+			db.event.findMany({
+				select: { id: true, updatedAt: true },
+				orderBy: { createdAt: "desc" },
+				take: MAX_COMMUNITY_ENTITIES,
+			}),
+			db.user.findMany({
+				where: { profilePublic: true, username: { not: null } },
+				select: { username: true, updatedAt: true },
+				orderBy: { createdAt: "desc" },
+				take: MAX_COMMUNITY_ENTITIES,
+			}),
+		]);
+
+		return [
+			...posts.map((row) => ({
+				path: `/posts/${row.id}`,
+				lastModified: row.updatedAt,
+			})),
+			...projects.map((row) => ({
+				path: `/projects/${row.shortId || row.id}`,
+				lastModified: row.updatedAt,
+			})),
+			...events.map((row) => ({
+				path: `/events/${row.id}`,
+				lastModified: row.updatedAt,
+			})),
+			...users.map((row) => ({
+				path: `/u/${row.username}`,
+				lastModified: row.updatedAt,
+			})),
+		];
+	} catch (error) {
+		console.error("[sitemap] community entities query failed:", error);
+		return [];
+	}
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const now = Date.now();
@@ -27,6 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	console.log("[sitemap] Generating fresh sitemap...");
 
 	const posts = await getAllPosts();
+	const communityPages = await getCommunityEntityPages();
 	const uniqueUrls = new Map<string, MetadataRoute.Sitemap[number]>();
 
 	const normalizePath = (path: string) => {
@@ -39,12 +102,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		return clean === "" ? "/" : clean;
 	};
 
-	const addUrl = (path: string) => {
+	const addUrl = (path: string, lastModified?: Date | null) => {
 		const url = new URL(normalizePath(path), baseUrl).href;
 		if (!uniqueUrls.has(url)) {
 			uniqueUrls.set(url, {
 				url,
-				lastModified: new Date(),
+				lastModified: lastModified || new Date(),
 			});
 		}
 	};
@@ -71,6 +134,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 				? page.slugs.slice(1)
 				: page.slugs;
 		addUrl(`/docs/${slugs.join("/")}`);
+	});
+
+	// SEOP-4（SEO-06）：补社区内容页（原 sitemap 只有营销/blog/legal/docs，
+	// 全部 /posts /projects /events /u 详情一条未收录）
+	communityPages.forEach((page) => {
+		addUrl(page.path, page.lastModified);
 	});
 
 	const sitemapData = Array.from(uniqueUrls.values());

@@ -11,10 +11,17 @@ import {
 	HH_PAGE_TITLE,
 } from "@account/settings/components/huahuo-settings";
 import { getSession } from "@shared/auth/lib/server";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import type { PropsWithChildren } from "react";
 import { SettingsMobileNav, SettingsNav } from "./SettingsNav";
+
+// SEOP-7（SEO-12）：设置整组 noindex（与 robots.txt Disallow: /settings 双保险，
+// 页面组仍可被直链访问，仅不入索引）
+export const metadata: Metadata = {
+	robots: { index: false, follow: false },
+};
 
 export default async function SettingsLayout({ children }: PropsWithChildren) {
 	const t = await getTranslations();
