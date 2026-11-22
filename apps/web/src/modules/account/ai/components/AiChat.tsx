@@ -1,9 +1,5 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
-import { Textarea } from "@community/ui/ui/textarea";
-import type { AiChatSchema } from "@community/lib-server/database/prisma/zod";
-import { cn } from "@community/lib-shared/utils";
 import {
 	aiChatListQueryKey,
 	useAiChatListQuery,
@@ -11,8 +7,12 @@ import {
 	useCreateAiChatMutation,
 } from "@account/ai/lib/api";
 import { SidebarContentLayout } from "@account/shared/components/SidebarContentLayout";
-import { useQueryClient } from "@tanstack/react-query";
 import { type UIMessage, useChat } from "@ai-sdk/react";
+import type { AiChatSchema } from "@community/lib-server/database/prisma/zod";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import { Textarea } from "@community/ui/ui/textarea";
+import { useQueryClient } from "@tanstack/react-query";
 import { TextStreamChatTransport } from "ai";
 import { PlusIcon, SendIcon } from "lucide-react";
 import { useFormatter } from "next-intl";
@@ -83,6 +83,42 @@ function getMessageText(message: UIMessage): string {
 		.join("");
 }
 
+/**
+ * 服务端 POST /api/ai/chats/:id/messages 契约为 `{ role, content }`（DB 落库同构），
+ * useChat 数据模型为 UIMessage（parts）——格式差异在本组件两侧归一，API 契约零变化。
+ * 发送侧：transport 层把 UIMessage parts 折叠回 content（否则 zod 拒收 400）。
+ */
+function toServerMessage(message: UIMessage): {
+	role: string;
+	content: string;
+} {
+	return {
+		role: message.role,
+		content: getMessageText(message),
+	};
+}
+
+/** 回读侧：DB content 格式消息补全为 UIMessage（text parts），供 getMessageText 渲染 */
+function toUIMessage(
+	message: { role?: unknown; content?: unknown; parts?: unknown },
+	index: number,
+): UIMessage {
+	if (Array.isArray(message.parts)) {
+		return message as UIMessage;
+	}
+	return {
+		id: `${typeof message.role === "string" ? message.role : "user"}-${index}`,
+		role: message.role === "assistant" ? "assistant" : "user",
+		parts: [
+			{
+				type: "text",
+				text:
+					typeof message.content === "string" ? message.content : "",
+			},
+		],
+	};
+}
+
 export function AiChat({ organizationId }: { organizationId?: string }) {
 	const formatter = useFormatter();
 	const queryClient = useQueryClient();
@@ -97,6 +133,9 @@ export function AiChat({ organizationId }: { organizationId?: string }) {
 			transport: new TextStreamChatTransport({
 				api: `/api/ai/chats/${chatId}/messages`,
 				credentials: "include",
+				prepareSendMessagesRequest: ({ messages }) => ({
+					body: { messages: messages.map(toServerMessage) },
+				}),
 			}),
 			messages: [],
 		});
@@ -105,7 +144,7 @@ export function AiChat({ organizationId }: { organizationId?: string }) {
 
 	useEffect(() => {
 		if (currentChat?.messages?.length) {
-			setMessages(currentChat.messages as unknown as UIMessage[]);
+			setMessages(currentChat.messages.map(toUIMessage));
 		}
 	}, [currentChat]);
 

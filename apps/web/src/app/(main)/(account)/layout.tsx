@@ -25,6 +25,16 @@ export default function UserLayout({ children }: PropsWithChildren) {
 		typeof pathname === "string" &&
 		/^\/events\/[^/]+\/submissions(?:\/.*)?$/.test(pathname);
 
+	// AuthWrapper 聚焦壳页（自带 Logo + minimal 页脚的自足壳）：不叠全站 full 页脚。
+	// 原项目 (account) 段无全站 Footer，HD-4 Footer 全站化时未排除聚焦壳页导致
+	// minimal + full 双页脚（PV-SHELL-2）；TopBar/TabBar 叠加为原项目既有形态，保留。
+	const isFocusShellPage =
+		typeof pathname === "string" &&
+		(/^\/onboarding(?:\/.*)?$/.test(pathname) ||
+			/^\/orgs\/(?:new-organization|organization-invitation\/)(?:.*)?$/.test(
+				pathname,
+			));
+
 	if (isSubmissionPage) {
 		return <div className="min-h-screen bg-background">{children}</div>;
 	}
@@ -33,7 +43,7 @@ export default function UserLayout({ children }: PropsWithChildren) {
 		<div className="flex min-h-screen w-full flex-col">
 			<TopBar />
 			<main className="min-w-0 flex-1">{children}</main>
-			<Footer />
+			{!isFocusShellPage && <Footer />}
 			<TabBar />
 		</div>
 	);
