@@ -1,4 +1,11 @@
+import { NotificationService } from "@/features/notifications/service";
 import { auth } from "@community/lib-server/auth";
+import { getCachedOrganizations } from "@community/lib-server/cache/organizations";
+import {
+	ContentType,
+	createContentValidator,
+	ensureImageSafe,
+} from "@community/lib-server/content-moderation";
 import { db } from "@community/lib-server/database";
 import { checkAndAwardAutoBadges } from "@community/lib-server/database/prisma/queries/badges";
 import {
@@ -6,14 +13,7 @@ import {
 	recordContribution,
 } from "@community/lib-server/database/prisma/queries/contributions";
 import { generateProjectShortId } from "@community/lib-server/database/prisma/queries/projects";
-import {
-	ContentType,
-	createContentValidator,
-	ensureImageSafe,
-} from "@community/lib-server/content-moderation";
-import { NotificationService } from "@/features/notifications/service";
-import { getCachedOrganizations } from "@community/lib-server/cache/organizations";
-import { ContributionType } from "@prisma/client";
+import { ContributionType, ProjectStage } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
 import { createProjectSchema, updateProjectSchema } from "./projects-schemas";
@@ -105,6 +105,13 @@ export const projectsRouter = new Hono()
 				stage !== "recruiting" &&
 				stage !== "featured"
 			) {
+				// PUBLIC-02 (VFY-PUBLIC-02): 非法 stage 原样透传 Prisma where.stage 会抛异常被 catch 统一成 500，
+				// 这里按 ProjectStage 枚举做白名单校验，非法值返回 400。
+				if (
+					!(Object.values(ProjectStage) as string[]).includes(stage)
+				) {
+					return c.json({ error: "Invalid stage filter" }, 400);
+				}
 				where.stage = stage;
 			}
 
@@ -575,6 +582,63 @@ export const projectsRouter = new Hono()
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
+	// PUBLIC-01 (VFY-PUBLIC-01): Hono 按注册顺序匹配，本路由必须注册在 .put("/projects/:id") 之前，
+	// 否则 PUT /projects/order 会被动态段截胡（id="order"）恒 404。
+	.put("/projects/order", async (c) => {
+		try {
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (!session?.user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			const body = await c.req.json();
+			const validatedData = updateProjectOrderSchema.parse(body);
+
+			// 预校验全部 projectId 存在且属于当前用户（缺失/越权→403，零写入）
+			const requestedIds = validatedData.projects.map(({ id }) => id);
+			const ownedCount = await db.project.count({
+				where: { id: { in: requestedIds }, userId: session.user.id },
+			});
+			if (ownedCount !== requestedIds.length) {
+				return c.json(
+					{ error: "Some projects not found or not owned by you" },
+					403,
+				);
+			}
+
+			// Update project orders in a transaction
+			await db.$transaction(
+				validatedData.projects.map(({ id, order }) =>
+					db.project.update({
+						where: {
+							id,
+							userId: session.user.id, // Ensure user owns the project
+						},
+						data: { order },
+					}),
+				),
+			);
+
+			return c.json({ success: true });
+		} catch (error) {
+			console.error("Error updating project order:", error);
+
+			if (error instanceof z.ZodError) {
+				return c.json(
+					{
+						error: "Invalid data",
+						details: error.issues,
+					},
+					400,
+				);
+			}
+
+			return c.json({ error: "Internal server error" }, 500);
+		}
+	})
 	.put("/projects/:id", async (c) => {
 		try {
 			const session = await auth.api.getSession({
@@ -864,49 +928,6 @@ export const projectsRouter = new Hono()
 			return c.json({ success: true });
 		} catch (error) {
 			console.error("Error deleting project:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
-	.put("/projects/order", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
-
-			if (!session?.user) {
-				return c.json({ error: "Unauthorized" }, 401);
-			}
-
-			const body = await c.req.json();
-			const validatedData = updateProjectOrderSchema.parse(body);
-
-			// Update project orders in a transaction
-			await db.$transaction(
-				validatedData.projects.map(({ id, order }) =>
-					db.project.update({
-						where: {
-							id,
-							userId: session.user.id, // Ensure user owns the project
-						},
-						data: { order },
-					}),
-				),
-			);
-
-			return c.json({ success: true });
-		} catch (error) {
-			console.error("Error updating project order:", error);
-
-			if (error instanceof z.ZodError) {
-				return c.json(
-					{
-						error: "Invalid data",
-						details: error.issues,
-					},
-					400,
-				);
-			}
-
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})

@@ -1,5 +1,3 @@
-import { SystemConfigService } from "@community/lib-server/system-config/service";
-import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import { NotificationService } from "@/features/notifications/service";
 import { RestrictedAction, canUserDoAction } from "@/features/permissions";
 import { auth } from "@community/lib-server/auth/auth";
@@ -9,6 +7,9 @@ import {
 } from "@community/lib-server/content-moderation";
 import { db } from "@community/lib-server/database/prisma/client";
 import { CommentQueries } from "@community/lib-server/database/prisma/queries/comments";
+import { SystemConfigService } from "@community/lib-server/system-config/service";
+import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import { calculateMembershipLevel } from "@community/lib-shared/level-utils";
 import { zValidator } from "@hono/zod-validator";
 import { CommentEntityType, CommentStatus } from "@prisma/client";
 import { Hono } from "hono";
@@ -159,7 +160,7 @@ app.post("/", zValidator("json", createCommentSchema), async (c) => {
 		// Check L0 user (VISITOR) permissions
 		const user = await db.user.findUnique({
 			where: { id: session.user.id },
-			select: { membershipLevel: true },
+			select: { membershipLevel: true, cpValue: true, role: true },
 		});
 
 		if (!user) {
@@ -167,7 +168,14 @@ app.post("/", zValidator("json", createCommentSchema), async (c) => {
 		}
 
 		const restrictions = await getVisitorRestrictionsConfig();
-		const membership = { membershipLevel: user.membershipLevel };
+		// PUBLIC-09 (VFY-PUBLIC-09): membershipLevel 列仅在新增贡献时由 updateUserCpValue 回填，
+		// 存量高 CP 用户该列可能仍为 NULL，被误判为新朋友（VISITOR）拒绝评论。
+		// 这里对 NULL 用户按 cpValue 实时换算等级（分级逻辑与 packages level-utils/contributions 一致）。
+		const membership = {
+			membershipLevel:
+				user.membershipLevel ?? calculateMembershipLevel(user.cpValue),
+			role: user.role, // SHELL-11: 管理侧角色豁免新朋友门槛
+		};
 		const { allowed, reason } = canUserDoAction(
 			membership,
 			RestrictedAction.CREATE_COMMENT,
@@ -294,6 +302,16 @@ app.put("/:commentId", zValidator("json", updateCommentSchema), async (c) => {
 		const { commentId } = c.req.param();
 		const data = c.req.valid("json");
 
+		// PUBLIC-08 (VFY-PUBLIC-08): 先判评论存在（含已软删），区分「不存在」（404）与「无权限」（403）；
+		// 原 canUserManageComment 对不存在的 id 也返回 false，导致 403/404 语义混用。
+		const existingComment = await db.comment.findUnique({
+			where: { id: commentId },
+			select: { id: true, isDeleted: true },
+		});
+		if (!existingComment || existingComment.isDeleted) {
+			return c.json({ error: "评论不存在" }, 404);
+		}
+
 		// 检查权限
 		const canManage = await CommentQueries.canUserManageComment(
 			commentId,
@@ -345,6 +363,18 @@ app.delete("/:commentId", async (c) => {
 
 		const { commentId } = c.req.param();
 
+		// PUBLIC-05/PUBLIC-08 (VFY-PUBLIC-05/08): 先判评论存在与软删状态——
+		// 不存在或已删除统一返回 404（对齐 GET /:commentId 语义），且已删除的评论不再进入
+		// softDeleteComment，防止对所属 POST 的 commentCount 二次 decrement 打成负数（apps 侧防重入，
+		// 上游 packages queries/comments.ts:329 的事务化为 REDLINE 不在本次范围）。
+		const existingComment = await db.comment.findUnique({
+			where: { id: commentId },
+			select: { id: true, isDeleted: true },
+		});
+		if (!existingComment || existingComment.isDeleted) {
+			return c.json({ error: "评论不存在" }, 404);
+		}
+
 		// 检查权限
 		const canManage = await CommentQueries.canUserManageComment(
 			commentId,
@@ -376,6 +406,17 @@ app.post("/:commentId/like", async (c) => {
 		}
 
 		const { commentId } = c.req.param();
+
+		// PUBLIC-04 (VFY-PUBLIC-04): toggle 前判评论存在且未软删，miss 返回 404
+		// （对齐 GET /:commentId 语义），原先直接透传 toggleCommentLike 会抛异常被 catch 统一成 500。
+		const existingComment = await db.comment.findUnique({
+			where: { id: commentId },
+			select: { id: true, isDeleted: true },
+		});
+		if (!existingComment || existingComment.isDeleted) {
+			return c.json({ error: "评论不存在" }, 404);
+		}
+
 		const result = await CommentQueries.toggleLike(
 			commentId,
 			session.user.id,

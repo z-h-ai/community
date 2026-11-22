@@ -1,12 +1,12 @@
+import { NotificationService } from "@/features/notifications/service";
 import { auth } from "@community/lib-server/auth";
 import { db } from "@community/lib-server/database";
 import {
 	buildPostListQuery,
 	postDetailSelect,
 } from "@community/lib-server/database/prisma/queries/posts";
-import { NotificationService } from "@/features/notifications/service";
-import { PostChannel } from "@prisma/client";
 import { zValidator } from "@hono/zod-validator";
+import { PostChannel } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -218,7 +218,11 @@ export const postsRouter = new Hono()
 				return c.json({ error: "Post not found" }, 404);
 			}
 
-			const isAdmin = session.user.role === "admin";
+			// PUBLIC-07 (VFY-PUBLIC-07): 原先只比较 "admin"，super_admin 落不进管理员分支（死代码），
+			// 超管删他人帖恒 403；对齐 permissions.ts 的双角色惯例。
+			const isAdmin = ["admin", "super_admin"].includes(
+				session.user.role,
+			);
 			if (existing.userId !== session.user.id && !isAdmin) {
 				return c.json({ error: "Forbidden" }, 403);
 			}
