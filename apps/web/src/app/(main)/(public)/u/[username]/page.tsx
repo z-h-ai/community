@@ -10,6 +10,7 @@ import {
 } from "@/modules/public/profile/components/huahuo-profile";
 import type { UserProfile } from "@/modules/public/profile/types";
 import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
+import { getSiteUrl } from "@/modules/public/shared/lib/og-metadata";
 import { db } from "@community/lib-server/database";
 import { RESERVED_USERNAMES } from "@community/lib-shared/utils";
 import { getSession } from "@shared/auth/lib/server";
@@ -295,7 +296,8 @@ export async function generateMetadata({
 			title,
 			description,
 			type: "profile",
-			url: `https://www.z-h-ai.com/u/${user.username}`,
+			// SEOP-4（SEO-06）：og:url 走 env 基座（原硬编码生产域，本地/预览环境失真）
+			url: `${getSiteUrl()}/u/${user.username}`,
 		},
 		twitter: {
 			card: "summary",
