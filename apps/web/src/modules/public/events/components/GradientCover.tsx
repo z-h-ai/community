@@ -1,0 +1,138 @@
+"use client";
+
+import { useState } from "react";
+
+/**
+ * EV-2（T-EVENTS-V32-01）：活动封面渐变 fallback——无封面图或图片加载失败时，
+ * 按活动 id hash 稳定选一套花火配色（原型 .cover.auto c0-c3，style.css:122-125）
+ * 渲染渐变底 + 装饰形 + 标题首字，不再空白/破图。同一活动刷新配色不变（hash 稳定）。
+ *
+ * 视觉值全部取自 DS 值表（docs/design-system/rules/huahuo-derived-v1.md §1.1/§2）：
+ * ink/orange/orange-d/orange-soft/paper + c1 shape #E89878；渐变为基色上的
+ * 统一光感 overlay（端点基色仍是 DS token）。
+ */
+
+/** 原型 app.js:156 hashOf——同式实现保证与原型 auto 封面同分布 */
+function hashOf(t: string): number {
+	return [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+}
+
+/** 四套配色（原型 .cover.c0-c3）：bg 底色 / fg 首字色 / shape 装饰形色与圆角 */
+const PALETTE = [
+	// c0：ink 底白字 + 橙圆
+	{
+		bg: "var(--hh-ink)",
+		fg: "#FFFFFF",
+		shape: "var(--hh-orange)",
+		shapeRadius: "9999px",
+		overlay: "rgba(255,255,255,0.10)",
+	},
+	// c1：橙底白字 + #E89878 圆角方（style.css:123）
+	{
+		bg: "var(--hh-orange)",
+		fg: "#FFFFFF",
+		shape: "#E89878",
+		shapeRadius: "30%",
+		overlay: "rgba(255,255,255,0.16)",
+	},
+	// c2：paper 底 ink 字 + ink 窄圆
+	{
+		bg: "var(--hh-paper)",
+		fg: "var(--hh-ink)",
+		shape: "var(--hh-ink)",
+		shapeRadius: "9999px",
+		overlay: "rgba(255,255,255,0.45)",
+	},
+	// c3：orange-soft 底 orange-d 字 + 橙左下 100% 圆角（style.css:125）
+	{
+		bg: "var(--hh-orange-soft)",
+		fg: "var(--hh-orange-d)",
+		shape: "var(--hh-orange)",
+		shapeRadius: "0 0 0 100%",
+		overlay: "rgba(255,255,255,0.30)",
+	},
+] as const;
+
+interface GradientCoverProps {
+	/** hash 源：传活动 id（或 shortId）——同一活动稳定同一套配色 */
+	id: string;
+	/** 首字来源：活动标题 */
+	title: string;
+	/** 封面图 URL；给出时先渲染图片，加载失败降级渐变 */
+	coverImage?: string;
+	/** poster=完整自动封面（装饰形 + 大首字）；thumb=小缩略（仅首字） */
+	variant?: "poster" | "thumb";
+	/** 外层尺寸/圆角由调用方给（如 aspect-[4/3]、h-14 w-14 rounded-[12px]） */
+	className?: string;
+	/** 图片 alt（渐变态无装饰语义；有 children 时容器不再 aria-hidden） */
+	alt?: string;
+	/** 覆盖层内容（如详情头图的黑渐变 overlay + 标题/按钮），图片与渐变两态都渲染 */
+	children?: React.ReactNode;
+}
+
+export function GradientCover({
+	id,
+	title,
+	coverImage,
+	variant = "poster",
+	className,
+	alt,
+	children,
+}: GradientCoverProps) {
+	const [imgFailed, setImgFailed] = useState(false);
+	const inner = children ? <>{children}</> : null;
+
+	if (coverImage && !imgFailed) {
+		return (
+			<>
+				{/* eslint-disable-next-line @next/next/no-img-element */}
+				<img
+					src={coverImage}
+					alt={alt ?? ""}
+					loading="lazy"
+					onError={() => setImgFailed(true)}
+					className={`h-full w-full object-cover ${className ?? ""}`}
+				/>
+				{inner}
+			</>
+		);
+	}
+
+	const c = PALETTE[hashOf(id) % PALETTE.length];
+	const initial = [...String(title).trim()][0] ?? "活";
+	const isThumb = variant === "thumb";
+
+	return (
+		<div
+			aria-hidden={children ? undefined : true}
+			className={`relative flex items-center justify-center overflow-hidden ${className ?? ""}`}
+			style={{
+				backgroundColor: c.bg,
+				backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0) 30%, ${c.overlay} 100%)`,
+			}}
+		>
+			{/* 装饰形（原型 .cover.auto .shape：右上溢出圆/方） */}
+			{!isThumb ? (
+				<span
+					className="absolute top-[-30%] right-[-18%] block aspect-square w-[70%]"
+					style={{ background: c.shape, borderRadius: c.shapeRadius }}
+				/>
+			) : null}
+			{/* 标题首字（原型 avatar 语言 name.slice(0,1)）；有 children（详情头图
+				overlay 自带标题）时退场避免叠字 */}
+			{!children ? (
+				<span
+					className={
+						isThumb
+							? "font-brand text-sm font-bold"
+							: "font-brand text-4xl font-bold tracking-tight"
+					}
+					style={{ color: c.fg }}
+				>
+					{initial}
+				</span>
+			) : null}
+			{inner}
+		</div>
+	);
+}

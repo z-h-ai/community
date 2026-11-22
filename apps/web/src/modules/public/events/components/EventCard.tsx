@@ -8,6 +8,7 @@ import { SettingsIcon, UsersIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
+import { GradientCover } from "./GradientCover";
 
 /**
  * P088 活动卡（花火形态）· 工单 IMPL-R1-01 任务 4
@@ -244,22 +245,15 @@ export function EventCard({
 
 			{/* 海报（4:3，值表 .gcard） */}
 			<div className="relative aspect-[4/3] overflow-hidden bg-hh-fill">
-				{coverImage ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
-						src={coverImage}
-						alt={event.title}
-						loading="lazy"
-						className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
-					/>
-				) : (
-					<div className="absolute inset-0 bg-hh-paper">
-						<span
-							aria-hidden="true"
-							className="absolute top-[-26%] right-[-14%] aspect-square w-[64%] rounded-full bg-hh-orange-soft"
-						/>
-					</div>
-				)}
+				{/* EV-2（T-EVENTS-V32-01）：封面统一走 GradientCover——无封面或加载
+					失败时按活动 id hash 稳定渐变 + 首字（原型 .cover.auto 语言） */}
+				<GradientCover
+					id={event.id}
+					title={event.title}
+					coverImage={coverImage}
+					alt={event.title}
+					className="absolute inset-0 transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
+				/>
 				{/* 类型标签（.tag ink） */}
 				<span
 					className={cn(

@@ -17,6 +17,7 @@ import {
 	groupEventsByMonth,
 } from "../lib/group-events-by-month";
 import { type EventCardEvent, getEventTypeLabel } from "./EventCard";
+import { GradientCover } from "./GradientCover";
 import {
 	HH_META_L,
 	HH_MONTH_COUNT,
@@ -128,20 +129,14 @@ function TimelineRow({
 				tabIndex={-1}
 				className={cn(HH_TL_POSTER, "relative block")}
 			>
-				{poster ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
-						src={poster}
-						alt=""
-						loading="lazy"
-						className="absolute inset-0 h-full w-full object-cover"
-					/>
-				) : (
-					<span
-						aria-hidden="true"
-						className="absolute top-[-26%] right-[-14%] block aspect-square w-[64%] rounded-full bg-hh-orange-soft"
-					/>
-				)}
+				{/* EV-2（T-EVENTS-V32-01）：无封面或加载失败 → hash 稳定渐变 + 首字 */}
+				<GradientCover
+					id={event.id}
+					title={event.title}
+					coverImage={poster}
+					variant="poster"
+					className="absolute inset-0"
+				/>
 			</Link>
 
 			{/* 主体列：tags + 标题 + meta-l（日期时间 · 地点 · countLine） */}

@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { EventCardEvent } from "./EventCard";
 import { getEventTypeLabel, getStatusStyle } from "./EventCard";
+import { GradientCover } from "./GradientCover";
 
 /**
  * P088 活动卡（移动紧凑版）· 工单 IMPL-R1-01 任务 4
@@ -73,20 +74,14 @@ export function EventCardCompact({
 			>
 				{/* 缩略图 56px 圆角 12px */}
 				<div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[12px] border border-hh-line bg-hh-fill">
-					{coverImage ? (
-						// eslint-disable-next-line @next/next/no-img-element
-						<img
-							src={coverImage}
-							alt={event.title}
-							loading="lazy"
-							className="h-full w-full object-cover"
-						/>
-					) : (
-						<span
-							aria-hidden="true"
-							className="absolute inset-0 bg-hh-paper"
-						/>
-					)}
+					{/* EV-2（T-EVENTS-V32-01）：无封面或加载失败 → hash 稳定渐变 + 首字（小缩略） */}
+					<GradientCover
+						id={event.id}
+						title={event.title}
+						coverImage={coverImage}
+						variant="thumb"
+						className="absolute inset-0"
+					/>
 					{event.featured ? (
 						<span className="absolute top-0.5 left-0.5 rounded-full bg-hh-primary px-1.5 py-0.5 text-[9px] font-bold text-hh-white uppercase">
 							{t("events.card.featured")}
