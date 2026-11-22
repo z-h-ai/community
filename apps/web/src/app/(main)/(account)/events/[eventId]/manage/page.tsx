@@ -168,7 +168,11 @@ export default function EventManagePage() {
 						onToggleRegistration={toggleRegistrationStatus}
 					/>
 
-					<EventStatusBanner event={event} />
+					<EventStatusBanner
+						event={event}
+						eventId={event.id}
+						onPublished={fetchEvent}
+					/>
 
 					<EventQuickStats
 						event={event}
