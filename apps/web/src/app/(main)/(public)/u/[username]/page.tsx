@@ -1,3 +1,4 @@
+import { APP_NAME, SITE_URL } from "@/lib/brand";
 import { AchievementsSection } from "@/modules/public/profile/components/AchievementsSection";
 import { OrganizationsSection } from "@/modules/public/profile/components/OrganizationsSection";
 import { ProfileHeader } from "@/modules/public/profile/components/ProfileHeader";
@@ -270,7 +271,7 @@ export async function generateMetadata({
 	}
 
 	const isZh = locale?.startsWith("zh");
-	const defaultTitle = `${user.name} - ${user.userRoleString || "社区成员"} | 智回`;
+	const defaultTitle = `${user.name} - ${user.userRoleString || "社区成员"} | ${APP_NAME}`;
 	const title = isZh ? "查看我的社区名片" : defaultTitle;
 	const description = user.bio || `${user.name}'s profile on Zhihui`;
 
@@ -281,7 +282,7 @@ export async function generateMetadata({
 			title,
 			description,
 			type: "profile",
-			url: `https://www.z-h-ai.com/u/${user.username}`,
+			url: `${SITE_URL}/u/${user.username}`,
 		},
 		twitter: {
 			card: "summary",

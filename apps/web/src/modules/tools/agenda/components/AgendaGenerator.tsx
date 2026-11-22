@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_URL } from "@/lib/brand";
 import { Input } from "@community/ui/ui/input";
 import {
 	Tabs,
@@ -917,7 +918,7 @@ export function AgendaGenerator() {
 																e.target.value,
 															)
 														}
-														placeholder="https://www.z-h-ai.com/..."
+														placeholder={`${SITE_URL}/...`}
 														readOnly={
 															qr.imagePath !==
 															undefined
