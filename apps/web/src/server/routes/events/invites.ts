@@ -1,15 +1,14 @@
+import { canManageEvent } from "@/features/permissions/events";
 import {
 	createChannelInvite,
+	findEventByIdOrShortId,
 	getOrCreateUserInvite,
 	listEventInvitesWithStats,
-	resolveEventIdentifier,
 } from "@community/lib-server/database";
-import { db } from "@community/lib-server/database/prisma/client";
-import { canManageEvent } from "@/features/permissions/events";
-import { authMiddleware } from "../../middleware/auth";
 import { Hono } from "hono";
-import { z } from "zod";
 import { validator } from "hono-openapi/zod";
+import { z } from "zod";
+import { authMiddleware } from "../../middleware/auth";
 
 const paramSchema = z.object({ eventId: z.string() });
 
@@ -27,8 +26,7 @@ export const eventInvitesRouter = new Hono()
 			const user = c.get("user");
 
 			// 确保活动存在，避免生成孤立邀请码
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventId),
+			const event = await findEventByIdOrShortId(eventId, {
 				select: { id: true },
 			});
 
@@ -54,8 +52,7 @@ export const eventInvitesRouter = new Hono()
 			const user = c.get("user");
 			const body = c.req.valid("json");
 
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventId),
+			const event = await findEventByIdOrShortId(eventId, {
 				select: { id: true },
 			});
 
@@ -91,8 +88,7 @@ export const eventInvitesRouter = new Hono()
 			const { eventId } = c.req.valid("param");
 			const user = c.get("user");
 
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventId),
+			const event = await findEventByIdOrShortId(eventId, {
 				select: { id: true },
 			});
 

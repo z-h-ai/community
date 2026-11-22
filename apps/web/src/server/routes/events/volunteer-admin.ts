@@ -1,9 +1,9 @@
 import { auth } from "@community/lib-server/auth";
-import { db, resolveEventIdentifier } from "@community/lib-server/database";
+import { db, findEventByIdOrShortId } from "@community/lib-server/database";
 import { zValidator } from "@hono/zod-validator";
+import { ContributionType, NotificationType } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
-import { ContributionType, NotificationType } from "@prisma/client";
 
 const approveVolunteerSchema = z.object({
 	volunteerRegistrationId: z.string(),
@@ -37,8 +37,7 @@ const app = new Hono()
 
 		try {
 			// 验证活动权限 - 只有活动组织者或组织管理员可以审核
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			const event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					shortId: true,
@@ -186,8 +185,7 @@ const app = new Hono()
 
 			try {
 				// 验证活动权限
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
+				const event = await findEventByIdOrShortId(eventIdentifier, {
 					select: {
 						id: true,
 						shortId: true,

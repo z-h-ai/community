@@ -25,6 +25,7 @@ import {
 import {
 	createEvent,
 	deleteEvent,
+	findEventByIdOrShortId,
 	getActiveEventHostSubscribers,
 	getEventById,
 	getEventPublicById,
@@ -33,7 +34,6 @@ import {
 	getEvents,
 	getOrganizationMembership,
 	incrementEventViewCount,
-	resolveEventIdentifier,
 	updateEvent,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
@@ -2924,8 +2924,7 @@ app.delete("/:id", async (c) => {
 
 		try {
 			// 获取活动详情
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			const event = await findEventByIdOrShortId(eventIdentifier, {
 				include: {
 					ticketTypes: true,
 					volunteerRoles: {
@@ -3064,8 +3063,7 @@ app.get("/:eventId/project-submissions", async (c) => {
 		} | null = null;
 
 		try {
-			event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					type: true,
@@ -3088,8 +3086,7 @@ app.get("/:eventId/project-submissions", async (c) => {
 
 			if (!isUnknownSubmissionsEnabledField) throw error;
 
-			event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					type: true,

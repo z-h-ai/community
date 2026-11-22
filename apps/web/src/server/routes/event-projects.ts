@@ -1,4 +1,3 @@
-import { config } from "@community/config";
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import {
 	canCastVote,
@@ -8,9 +7,10 @@ import {
 } from "@/features/event-submissions/server/public-voting-policy";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
-import { resolveEventIdentifier } from "@community/lib-server/database";
 import { zValidator } from "@hono/zod-validator";
 import type { Prisma, Project, SubmissionStatus } from "@prisma/client";
 import { Hono } from "hono";
@@ -170,8 +170,7 @@ const app = new Hono()
 			c.req.query("includePrivateFields") === "true";
 		const session = await getSession(c);
 
-		const event = await db.event.findUnique({
-			where: resolveEventIdentifier(eventIdParam),
+		const event = await findEventByIdOrShortId(eventIdParam, {
 			select: {
 				id: true,
 				type: true,
@@ -305,8 +304,7 @@ const app = new Hono()
 				const eventIdParam = c.req.param("eventId");
 				const payload = c.req.valid("json");
 
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdParam),
+				const event = await findEventByIdOrShortId(eventIdParam, {
 					select: {
 						id: true,
 						type: true,
@@ -885,8 +883,7 @@ const app = new Hono()
 	// Voting stats
 	.get("/events/:eventId/votes/stats", async (c) => {
 		const eventIdParam = c.req.param("eventId");
-		const resolvedEvent = await db.event.findUnique({
-			where: resolveEventIdentifier(eventIdParam),
+		const resolvedEvent = await findEventByIdOrShortId(eventIdParam, {
 			select: { id: true },
 		});
 		if (!resolvedEvent) {
@@ -958,8 +955,7 @@ const app = new Hono()
 			);
 		}
 
-		const resolvedEvent = await db.event.findUnique({
-			where: resolveEventIdentifier(eventIdParam),
+		const resolvedEvent = await findEventByIdOrShortId(eventIdParam, {
 			select: { id: true },
 		});
 		if (!resolvedEvent) {

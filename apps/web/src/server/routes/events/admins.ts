@@ -1,5 +1,6 @@
+import { canManageEventAdmins } from "@/features/permissions/events";
 import { auth } from "@community/lib-server/auth";
-import { resolveEventIdentifier } from "@community/lib-server/database";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma/client";
 import {
 	acceptEventAdminInvitation,
@@ -9,7 +10,6 @@ import {
 	rejectEventAdminInvitation,
 	removeEventAdmin,
 } from "@community/lib-server/database/prisma/queries/event-admins";
-import { canManageEventAdmins } from "@/features/permissions/events";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -30,8 +30,7 @@ const inviteAdminSchema = z
 const app = new Hono();
 
 async function resolveEventByIdentifier(eventIdentifier: string) {
-	return db.event.findUnique({
-		where: resolveEventIdentifier(eventIdentifier),
+	return findEventByIdOrShortId(eventIdentifier, {
 		select: { id: true, title: true },
 	});
 }

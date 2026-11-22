@@ -1,5 +1,5 @@
+import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma/client";
-import { resolveEventIdentifier } from "@community/lib-server/database";
 
 /**
  * 检查用户是否有权限管理指定活动
@@ -8,8 +8,7 @@ export async function canManageEvent(
 	eventId: string,
 	userId: string,
 ): Promise<boolean> {
-	const event = await db.event.findUnique({
-		where: resolveEventIdentifier(eventId),
+	const event = await findEventByIdOrShortId(eventId, {
 		select: {
 			id: true,
 			organizerId: true,
@@ -67,8 +66,7 @@ export async function canManageEventRegistrations(
 	eventId: string,
 	userId: string,
 ): Promise<boolean> {
-	const event = await db.event.findUnique({
-		where: resolveEventIdentifier(eventId),
+	const event = await findEventByIdOrShortId(eventId, {
 		select: {
 			id: true,
 			organizerId: true,
@@ -126,8 +124,7 @@ export async function canManageEventAdmins(
 	eventId: string,
 	userId: string,
 ): Promise<boolean> {
-	const event = await db.event.findUnique({
-		where: resolveEventIdentifier(eventId),
+	const event = await findEventByIdOrShortId(eventId, {
 		select: {
 			id: true,
 			organizerId: true,
@@ -207,8 +204,7 @@ export async function canViewEventDetails(
 	eventId: string,
 	userId: string,
 ): Promise<boolean> {
-	const event = await db.event.findUnique({
-		where: resolveEventIdentifier(eventId),
+	const event = await findEventByIdOrShortId(eventId, {
 		select: {
 			id: true,
 			status: true,

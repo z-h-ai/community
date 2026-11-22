@@ -1,5 +1,5 @@
 import { auth } from "@community/lib-server/auth/auth";
-import { resolveEventIdentifier } from "@community/lib-server/database";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -649,19 +649,21 @@ const app = new Hono()
 
 			try {
 				// 获取原始活动数据
-				const originalEvent = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
-					include: {
-						ticketTypes: true,
-						volunteerRoles: {
-							include: {
-								volunteerRole: true,
+				const originalEvent = await findEventByIdOrShortId(
+					eventIdentifier,
+					{
+						include: {
+							ticketTypes: true,
+							volunteerRoles: {
+								include: {
+									volunteerRole: true,
+								},
 							},
+							questions: true,
+							// schedules: true, // 如果有的话
 						},
-						questions: true,
-						// schedules: true, // 如果有的话
 					},
-				});
+				);
 
 				if (!originalEvent) {
 					throw new HTTPException(404, {

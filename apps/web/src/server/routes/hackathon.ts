@@ -5,7 +5,7 @@ import {
 	withHackathonConfigDefaults,
 } from "@/features/hackathon/config";
 import { auth } from "@community/lib-server/auth/auth";
-import { resolveEventIdentifier } from "@community/lib-server/database";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -47,8 +47,7 @@ const app = new Hono()
 		const eventIdentifier = c.req.param("eventId");
 
 		try {
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			const event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					title: true,
@@ -103,8 +102,7 @@ const app = new Hono()
 
 			try {
 				// 检查活动是否存在及权限
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
+				const event = await findEventByIdOrShortId(eventIdentifier, {
 					select: {
 						id: true,
 						type: true,
@@ -200,8 +198,7 @@ const app = new Hono()
 		const eventIdentifier = c.req.param("eventId");
 
 		try {
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			const event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					type: true,
@@ -357,8 +354,7 @@ const app = new Hono()
 
 			try {
 				// 检查活动和提交是否存在
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
+				const event = await findEventByIdOrShortId(eventIdentifier, {
 					select: {
 						id: true,
 						type: true,
@@ -643,8 +639,7 @@ const app = new Hono()
 
 			try {
 				// 检查活动是否存在及权限
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
+				const event = await findEventByIdOrShortId(eventIdentifier, {
 					select: {
 						id: true,
 						type: true,
