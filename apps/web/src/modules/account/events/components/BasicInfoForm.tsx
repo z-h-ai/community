@@ -258,8 +258,11 @@ export function BasicInfoForm({
 										外部活动不会显示主办方信息，因为实际主办方可能不是平台用户
 									</FormDescription>
 								) : organizations.length === 0 ? (
+									// FormDescription 渲染为 <p data-slot="form-description">，
+									// 内部不能再放块级 <div>（React hydration 报错，种子#3），
+									// 这里改用 block 化的 <span> 保持同样的换行布局。
 									<FormDescription className="space-y-2">
-										<div>
+										<span className="block">
 											目前只能以个人身份发起活动。如需代表组织发起活动，请先{" "}
 											<a
 												href="/orgs"
@@ -270,9 +273,9 @@ export function BasicInfoForm({
 												申请加入组织
 											</a>
 											。
-										</div>
+										</span>
 										{onRefreshOrganizations && (
-											<div>
+											<span className="block">
 												<Button
 													type="button"
 													variant="outline"
@@ -285,7 +288,7 @@ export function BasicInfoForm({
 													<ArrowPathIcon className="w-3 h-3 mr-1" />
 													刷新组织列表
 												</Button>
-											</div>
+											</span>
 										)}
 									</FormDescription>
 								) : null}

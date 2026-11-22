@@ -703,7 +703,10 @@ async function getEventEmailRecipients(
 
 const eventSchema = z
 	.object({
-		title: z.string().min(1, "Title is required"),
+		title: z
+			.string()
+			.min(1, "Title is required")
+			.max(200, "Title must be at most 200 characters"),
 		richContent: z.string().min(1, "Description is required"),
 		shortDescription: z
 			.string()
@@ -837,9 +840,10 @@ const eventSchema = z
 	)
 	.refine(
 		(data) => {
-			// Registration deadline should be before start time
+			// Registration deadline may equal start time (registration closes
+			// when the event starts); must not fall after it (VFY-EVENTS-08)
 			if (data.registrationDeadline) {
-				return data.registrationDeadline < data.startTime;
+				return data.registrationDeadline <= data.startTime;
 			}
 			return true;
 		},
@@ -885,129 +889,157 @@ const eventSchema = z
 		},
 	);
 
-const updateEventSchema = z.object({
-	title: z.string().min(1, "Title is required").optional(),
-	richContent: z.string().min(1, "Description is required").optional(),
-	shortDescription: z.string().max(200).optional(),
-	type: z.enum(["MEETUP", "HACKATHON"]).optional(),
-	status: z
-		.enum([
-			"DRAFT",
-			"PUBLISHED",
-			"REGISTRATION_CLOSED",
-			"ONGOING",
-			"COMPLETED",
-			"CANCELLED",
-		])
-		.optional(),
-	startTime: z
-		.string()
-		.transform((val) => new Date(val))
-		.optional(),
-	endTime: z
-		.string()
-		.transform((val) => new Date(val))
-		.optional(),
-	isOnline: z.boolean().optional(),
-	address: z.string().optional(),
-	organizationId: z.string().optional().nullable(),
-	seriesId: z.string().optional().nullable(),
-	onlineUrl: z
-		.string()
-		.optional()
-		.transform((val) => val?.trim() || undefined)
-		.refine((val) => {
-			if (val && val !== "") {
-				try {
-					new URL(val);
-					return true;
-				} catch {
-					return false;
+const updateEventSchema = z
+	.object({
+		title: z.string().min(1, "Title is required").optional(),
+		richContent: z.string().min(1, "Description is required").optional(),
+		shortDescription: z.string().max(200).optional(),
+		type: z.enum(["MEETUP", "HACKATHON"]).optional(),
+		status: z
+			.enum([
+				"DRAFT",
+				"PUBLISHED",
+				"REGISTRATION_CLOSED",
+				"ONGOING",
+				"COMPLETED",
+				"CANCELLED",
+			])
+			.optional(),
+		startTime: z
+			.string()
+			.transform((val) => new Date(val))
+			.optional(),
+		endTime: z
+			.string()
+			.transform((val) => new Date(val))
+			.optional(),
+		isOnline: z.boolean().optional(),
+		address: z.string().optional(),
+		organizationId: z.string().optional().nullable(),
+		seriesId: z.string().optional().nullable(),
+		onlineUrl: z
+			.string()
+			.optional()
+			.transform((val) => val?.trim() || undefined)
+			.refine((val) => {
+				if (val && val !== "") {
+					try {
+						new URL(val);
+						return true;
+					} catch {
+						return false;
+					}
 				}
+				return true;
+			}, "Online URL must be a valid URL"),
+		isExternalEvent: z.boolean().optional(),
+		externalUrl: z
+			.string()
+			.optional()
+			.transform((val) => val?.trim() || undefined)
+			.refine((val) => {
+				if (val && val !== "") {
+					try {
+						new URL(val);
+						return true;
+					} catch {
+						return false;
+					}
+				}
+				return true;
+			}, "External URL must be a valid URL"),
+		maxAttendees: z.number().positive().optional(),
+		registrationDeadline: z
+			.string()
+			.transform((val) => (val ? new Date(val) : undefined))
+			.optional(),
+		requireApproval: z.boolean().optional(),
+		registrationSuccessInfo: z.string().optional(),
+		registrationSuccessImage: z.string().optional(),
+		registrationPendingInfo: z.string().optional(),
+		registrationPendingImage: z.string().optional(),
+		requireProjectSubmission: z.boolean().optional(), // 作品关联设置
+		submissionsEnabled: z.boolean().optional(), // 活动插件：作品提交
+		askDigitalCardConsent: z.boolean().optional(), // 数字名片公开确认
+		coverImage: z.string().optional(),
+		tags: z.array(z.string()).optional(),
+		featured: z.boolean().optional(),
+		ticketTypes: z
+			.array(
+				z.object({
+					id: z.string().optional(), // 用于更新现有票种
+					name: z.string().min(1, "Ticket type name is required"),
+					description: z.string().optional(),
+					price: z.number().min(0).optional().nullable(),
+					maxQuantity: z.number().min(1).optional().nullable(),
+					isActive: z.boolean().default(true),
+					sortOrder: z.number().default(0),
+				}),
+			)
+			.optional(),
+		volunteerRoles: z
+			.array(
+				z.object({
+					volunteerRoleId: z.string(),
+					recruitCount: z.number().min(1),
+					description: z.string().optional(),
+					requireApproval: z.boolean().default(true),
+				}),
+			)
+			.optional(),
+		volunteerContactInfo: z.string().optional(),
+		volunteerWechatQrCode: z.string().optional(),
+		organizerContact: z.string().optional(),
+		hackathonConfig: HackathonConfigSchema.optional(),
+		questions: z
+			.array(
+				z.object({
+					id: z.string().optional(),
+					question: z.string().min(1, "Question is required"),
+					description: z.string().optional(),
+					type: z.enum([
+						"TEXT",
+						"TEXTAREA",
+						"SELECT",
+						"CHECKBOX",
+						"RADIO",
+					]),
+					required: z.boolean().optional().default(false),
+					options: z.array(z.string()).optional(),
+					order: z.number().int().min(0).optional(),
+				}),
+			)
+			.optional(),
+		registrationFieldConfig: registrationFieldConfigUpdateSchema,
+		submissionFormConfig: submissionFormConfigSchema,
+	})
+	.refine(
+		(data) => {
+			// Keep the same time integrity rule as create for partial updates
+			// where both fields are present in the payload (VFY-EVENTS-03)
+			if (data.startTime && data.endTime) {
+				return data.endTime > data.startTime;
 			}
 			return true;
-		}, "Online URL must be a valid URL"),
-	isExternalEvent: z.boolean().optional(),
-	externalUrl: z
-		.string()
-		.optional()
-		.transform((val) => val?.trim() || undefined)
-		.refine((val) => {
-			if (val && val !== "") {
-				try {
-					new URL(val);
-					return true;
-				} catch {
-					return false;
-				}
+		},
+		{
+			message: "End time must be after start time",
+			path: ["endTime"],
+		},
+	)
+	.refine(
+		(data) => {
+			// Deadline may equal start time, must not fall after it
+			if (data.registrationDeadline && data.startTime) {
+				return data.registrationDeadline <= data.startTime;
 			}
 			return true;
-		}, "External URL must be a valid URL"),
-	maxAttendees: z.number().positive().optional(),
-	registrationDeadline: z
-		.string()
-		.transform((val) => (val ? new Date(val) : undefined))
-		.optional(),
-	requireApproval: z.boolean().optional(),
-	registrationSuccessInfo: z.string().optional(),
-	registrationSuccessImage: z.string().optional(),
-	registrationPendingInfo: z.string().optional(),
-	registrationPendingImage: z.string().optional(),
-	requireProjectSubmission: z.boolean().optional(), // 作品关联设置
-	submissionsEnabled: z.boolean().optional(), // 活动插件：作品提交
-	askDigitalCardConsent: z.boolean().optional(), // 数字名片公开确认
-	coverImage: z.string().optional(),
-	tags: z.array(z.string()).optional(),
-	featured: z.boolean().optional(),
-	ticketTypes: z
-		.array(
-			z.object({
-				id: z.string().optional(), // 用于更新现有票种
-				name: z.string().min(1, "Ticket type name is required"),
-				description: z.string().optional(),
-				price: z.number().min(0).optional().nullable(),
-				maxQuantity: z.number().min(1).optional().nullable(),
-				isActive: z.boolean().default(true),
-				sortOrder: z.number().default(0),
-			}),
-		)
-		.optional(),
-	volunteerRoles: z
-		.array(
-			z.object({
-				volunteerRoleId: z.string(),
-				recruitCount: z.number().min(1),
-				description: z.string().optional(),
-				requireApproval: z.boolean().default(true),
-			}),
-		)
-		.optional(),
-	volunteerContactInfo: z.string().optional(),
-	volunteerWechatQrCode: z.string().optional(),
-	organizerContact: z.string().optional(),
-	hackathonConfig: HackathonConfigSchema.optional(),
-	questions: z
-		.array(
-			z.object({
-				id: z.string().optional(),
-				question: z.string().min(1, "Question is required"),
-				description: z.string().optional(),
-				type: z.enum([
-					"TEXT",
-					"TEXTAREA",
-					"SELECT",
-					"CHECKBOX",
-					"RADIO",
-				]),
-				required: z.boolean().optional().default(false),
-				options: z.array(z.string()).optional(),
-				order: z.number().int().min(0).optional(),
-			}),
-		)
-		.optional(),
-	registrationFieldConfig: registrationFieldConfigUpdateSchema,
-	submissionFormConfig: submissionFormConfigSchema,
-});
+		},
+		{
+			message: "Registration deadline must be before event start time",
+			path: ["registrationDeadline"],
+		},
+	);
 
 const getEventsSchema = z.object({
 	page: z
@@ -1442,7 +1474,7 @@ app.get(
 
 			const user = await db.user.findUnique({
 				where: { id: session.user.id },
-				select: { membershipLevel: true },
+				select: { membershipLevel: true, role: true },
 			});
 
 			if (!user) {
@@ -1457,7 +1489,7 @@ app.get(
 
 			const restrictions = await getVisitorRestrictionsConfig();
 			const { allowed, reason } = canUserDoAction(
-				{ membershipLevel: user.membershipLevel },
+				{ membershipLevel: user.membershipLevel, role: user.role },
 				RestrictedAction.CREATE_EVENT,
 				restrictions,
 			);
@@ -1561,7 +1593,7 @@ app.get("/copy-sources/:id", async (c) => {
 
 		const user = await db.user.findUnique({
 			where: { id: session.user.id },
-			select: { membershipLevel: true },
+			select: { membershipLevel: true, role: true },
 		});
 
 		if (!user) {
@@ -1576,7 +1608,7 @@ app.get("/copy-sources/:id", async (c) => {
 
 		const restrictions = await getVisitorRestrictionsConfig();
 		const { allowed, reason } = canUserDoAction(
-			{ membershipLevel: user.membershipLevel },
+			{ membershipLevel: user.membershipLevel, role: user.role },
 			RestrictedAction.CREATE_EVENT,
 			restrictions,
 		);
@@ -2315,6 +2347,38 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 					error: "Event not found",
 				},
 				404,
+			);
+		}
+
+		// Time integrity across partial updates: merge payload times with the
+		// persisted values so one-sided updates cannot persist an inverted
+		// range (VFY-EVENTS-03). Deadline may equal start time (VFY-EVENTS-08).
+		const nextStartTime = data.startTime ?? existingEvent.startTime;
+		const nextEndTime = data.endTime ?? existingEvent.endTime;
+		if (nextStartTime && nextEndTime && nextEndTime <= nextStartTime) {
+			return c.json(
+				{
+					success: false,
+					error: "End time must be after start time",
+					code: "INVALID_EVENT_TIME_RANGE",
+				},
+				400,
+			);
+		}
+		const nextRegistrationDeadline =
+			data.registrationDeadline ?? existingEvent.registrationDeadline;
+		if (
+			nextRegistrationDeadline &&
+			nextStartTime &&
+			nextRegistrationDeadline > nextStartTime
+		) {
+			return c.json(
+				{
+					success: false,
+					error: "Registration deadline must be before event start time",
+					code: "INVALID_REGISTRATION_DEADLINE",
+				},
+				400,
 			);
 		}
 

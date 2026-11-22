@@ -130,7 +130,10 @@ export default function CreateEventPage() {
 
 	// 检查用户是否有创建活动的权限
 	const permissionCheck = canUserDoAction(
-		{ membershipLevel: user?.membershipLevel as MembershipLevel },
+		{
+			membershipLevel: user?.membershipLevel as MembershipLevel,
+			role: user?.role, // SHELL-11: 管理侧角色豁免新朋友门槛
+		},
 		RestrictedAction.CREATE_EVENT,
 	);
 

@@ -1,16 +1,45 @@
-import { Hono } from "hono";
-import { zValidator } from "@hono/zod-validator";
-import { z } from "zod";
-import { resolveEventIdentifier } from "@community/lib-server/database";
-import { db } from "@community/lib-server/database/prisma";
-import { auth } from "@community/lib-server/auth/auth";
-import { HTTPException } from "hono/http-exception";
+import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
 	HackathonConfigSchema,
 	withHackathonConfigDefaults,
 } from "@/features/hackathon/config";
-import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { auth } from "@community/lib-server/auth/auth";
+import { resolveEventIdentifier } from "@community/lib-server/database";
+import { db } from "@community/lib-server/database/prisma";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
+
+// 部分键 PUT 与未知键（被 zod 剥离）原先都会整包覆盖 hackathonConfig，
+// 造成静默清空（VFY-EVENTS-10）。这里改为与库内配置 deep-merge：
+// 对象键一级合并、数组与标量整体替换、库内多余键（含 schema 外键）保留。
+const mergeHackathonConfig = (
+	existing: Record<string, unknown> | null,
+	incoming: Record<string, unknown>,
+): Record<string, unknown> => {
+	const merged: Record<string, unknown> = { ...(existing ?? {}) };
+	for (const [key, value] of Object.entries(incoming)) {
+		const current = merged[key];
+		if (
+			value !== null &&
+			typeof value === "object" &&
+			!Array.isArray(value) &&
+			current !== null &&
+			typeof current === "object" &&
+			!Array.isArray(current)
+		) {
+			merged[key] = {
+				...(current as Record<string, unknown>),
+				...(value as Record<string, unknown>),
+			};
+		} else {
+			merged[key] = value;
+		}
+	}
+	return merged;
+};
 
 const app = new Hono()
 	// 获取黑客松配置
@@ -81,6 +110,7 @@ const app = new Hono()
 						type: true,
 						organizerId: true,
 						organizationId: true,
+						hackathonConfig: true,
 					},
 				});
 
@@ -122,11 +152,24 @@ const app = new Hono()
 					});
 				}
 
-				// 更新黑客松配置
+				// 更新黑客松配置（deep-merge：仅部分键或含未知键的 PUT
+				// 不再整包清空库内配置，VFY-EVENTS-10）
+				const existingConfig =
+					typeof event.hackathonConfig === "object" &&
+					event.hackathonConfig !== null &&
+					!Array.isArray(event.hackathonConfig)
+						? (event.hackathonConfig as Record<string, unknown>)
+						: null;
+				const mergedConfig = mergeHackathonConfig(
+					existingConfig,
+					config as Record<string, unknown>,
+				);
+
 				const updatedEvent = await db.event.update({
 					where: { id: event.id },
 					data: {
-						hackathonConfig: config,
+						hackathonConfig:
+							mergedConfig as unknown as typeof config,
 					},
 					select: {
 						id: true,
