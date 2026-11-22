@@ -346,12 +346,14 @@ export function EmailCampaignManagement() {
 					{/* 搜索和筛选 */}
 					<div className="flex items-center space-x-4 mb-6">
 						<div className="relative flex-1">
-							<Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+							{/* pl-10! 压过页级叠压 HH_EMAILS_SCOPE 的 [&_input]:px-3.5（PV-ADMIN-001）；
+							    top-3.5 对齐叠压 h-11 输入框的图标垂直居中（h-10 时代为 top-3） */}
+							<Search className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
 							<Input
 								placeholder="搜索活动标题或主题..."
 								value={searchTerm}
 								onChange={(e) => setSearchTerm(e.target.value)}
-								className="pl-10"
+								className="pl-10!"
 							/>
 						</div>
 						<Select
