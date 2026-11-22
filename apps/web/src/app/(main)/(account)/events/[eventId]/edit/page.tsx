@@ -238,6 +238,35 @@ export default function EventEditPage() {
 		}
 	};
 
+	// 草稿横幅快速发布：仅置状态（status-only PUT），不携带表单字段；
+	// 未保存的表单修改仍需主提交「更新活动」写入
+	const [isBannerPublishing, setIsBannerPublishing] = useState(false);
+	const handleBannerPublish = async () => {
+		if (isBannerPublishing) return;
+		setIsBannerPublishing(true);
+		try {
+			const response = await fetch(`/api/events/${eventId}`, {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ status: "PUBLISHED" }),
+			});
+			if (!response.ok) {
+				const error = await response.json().catch(() => null);
+				throw new Error(error?.error || `HTTP ${response.status}`);
+			}
+			toast.success("活动已发布");
+			setEvent((prev) =>
+				prev ? { ...prev, status: "PUBLISHED" } : prev,
+			);
+		} catch (error) {
+			toast.error(
+				error instanceof Error ? error.message : "发布失败，请重试",
+			);
+		} finally {
+			setIsBannerPublishing(false);
+		}
+	};
+
 	const handleSubmit = async (
 		formData: any,
 		status: "DRAFT" | "PUBLISHED" = "PUBLISHED",
@@ -588,8 +617,12 @@ export default function EventEditPage() {
 												HH_BTN_SM,
 												"ml-auto",
 											)}
+											disabled={isBannerPublishing}
+											onClick={handleBannerPublish}
 										>
-											{t("publishEvent")}
+											{isBannerPublishing
+												? "发布中..."
+												: t("publishEvent")}
 										</Button>
 									)}
 								</div>
