@@ -1,19 +1,20 @@
 import { auth } from "@community/lib-server/auth";
+import { db } from "@community/lib-server/database";
 import {
+	awardBadge,
 	createBadge,
 	getActiveBadges,
-	awardBadge,
-	getUserBadges,
-	revokeBadge,
 	getBadgeHolders,
+	getUserBadges,
 	initializeDefaultBadges,
+	revokeBadge,
 } from "@community/lib-server/database/prisma/queries/badges";
 import {
-	hasPermission,
 	AdminPermission,
+	hasPermission,
 } from "@community/lib-shared/auth/permissions";
-import { BadgeRarity } from "@prisma/client";
 import { zValidator } from "@hono/zod-validator";
+import { BadgeRarity } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -94,6 +95,25 @@ export const badgesRouter = new Hono()
 
 			const data = c.req.valid("json");
 
+			// 存在性预检：不存在的 badgeId/userId 直接 404，避免 FK 违例被误判成 409（VFY-ACCOUNT-09）
+			const [badgeRecord, targetUser] = await Promise.all([
+				db.badge.findUnique({
+					where: { id: data.badgeId },
+					select: { id: true },
+				}),
+				db.user.findUnique({
+					where: { id: data.userId },
+					select: { id: true },
+				}),
+			]);
+
+			if (!badgeRecord) {
+				return c.json({ error: "Badge not found" }, 404);
+			}
+			if (!targetUser) {
+				return c.json({ error: "User not found" }, 404);
+			}
+
 			const userBadge = await awardBadge({
 				userId: data.userId,
 				badgeId: data.badgeId,
@@ -106,11 +126,21 @@ export const badgesRouter = new Hono()
 		} catch (error) {
 			console.error("Error awarding badge:", error);
 
+			// 真实重复颁发（badge/user 均存在时的显式冲突）→ 409
 			if (
 				error instanceof Error &&
-				error.message.includes("已拥有该勋章")
+				error.message === "用户已拥有该勋章"
 			) {
 				return c.json({ error: "用户已拥有该勋章" }, 409);
+			}
+
+			// Prisma 外键违例兜底（并发窗口下记录被删）→ 404
+			if (
+				typeof error === "object" &&
+				error !== null &&
+				(error as { code?: string }).code === "P2003"
+			) {
+				return c.json({ error: "Badge or user not found" }, 404);
 			}
 
 			return c.json({ error: "Internal server error" }, 500);
@@ -177,6 +207,20 @@ export const badgesRouter = new Hono()
 
 			const userId = c.req.param("userId");
 			const badgeId = c.req.param("badgeId");
+
+			// 先确认持有关系存在，未持有撤销返回 404 而非 500（VFY-ACCOUNT-10）
+			const userBadge = await db.userBadge.findUnique({
+				where: {
+					userId_badgeId: {
+						userId,
+						badgeId,
+					},
+				},
+			});
+
+			if (!userBadge) {
+				return c.json({ error: "User badge not found" }, 404);
+			}
 
 			await revokeBadge(userId, badgeId);
 

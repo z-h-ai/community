@@ -1,11 +1,11 @@
 import { config } from "@community/config";
 import type { Session } from "@community/lib-server/auth";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
+import { createModuleLogger } from "@community/lib-server/logs";
 import {
 	getSignedUploadUrl,
 	uploadFileToS3,
 } from "@community/lib-server/storage";
-import { createModuleLogger } from "@community/lib-server/logs";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
@@ -87,6 +87,24 @@ const ALLOWED_CONTENT_TYPES = new Map([
 
 // Maximum file path length
 const MAX_PATH_LENGTH = 512;
+
+// S3 存储必需的环境变量
+const S3_REQUIRED_ENV_KEYS = [
+	"S3_ENDPOINT",
+	"S3_ACCESS_KEY_ID",
+	"S3_SECRET_ACCESS_KEY",
+] as const;
+
+// S3 配置守卫：缺失时返回第一个缺失的键名（VFY-ACCOUNT-11/12）
+const getMissingS3EnvKey = (): string | null => {
+	for (const key of S3_REQUIRED_ENV_KEYS) {
+		const value = process.env[key];
+		if (!value || value.trim().length === 0) {
+			return key;
+		}
+	}
+	return null;
+};
 
 // Validate file path for security
 function validateFilePath(path: string): boolean {
@@ -335,6 +353,15 @@ export const uploadsRouter = new Hono<{
 				});
 			}
 
+			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-12）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
+			}
+
 			try {
 				const signedUrl = await getSignedUploadUrl(path, {
 					bucket: resolvedBucket,
@@ -440,6 +467,15 @@ export const uploadsRouter = new Hono<{
 				throw new HTTPException(403, {
 					message: "Insufficient permissions for this bucket",
 				});
+			}
+
+			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-11）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
 			}
 
 			try {

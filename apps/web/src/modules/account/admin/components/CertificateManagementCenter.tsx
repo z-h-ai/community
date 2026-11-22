@@ -211,7 +211,8 @@ export function CertificateManagementCenter() {
 			const response = await fetch("/api/badges");
 			if (response.ok) {
 				const data = await response.json();
-				setAwards(data.data || []);
+				// GET /api/badges 响应键为 badges（SHELL-17）
+				setAwards(data.badges || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch awards:", error);
@@ -245,6 +246,8 @@ export function CertificateManagementCenter() {
 	const handleCreateCertificate = async () => {
 		try {
 			const payload = {
+				// 真实路由为 POST /api/projects/:projectId/awards，body.projectId 必填（SHELL-14）
+				projectId: createForm.projectId,
 				awardId: createForm.awardId,
 				eventId:
 					createForm.eventId && createForm.eventId !== NO_EVENT_VALUE
@@ -257,7 +260,7 @@ export function CertificateManagementCenter() {
 			};
 
 			const response = await fetch(
-				`/api/certificates/projects/${createForm.projectId}/awards`,
+				`/api/projects/${createForm.projectId}/awards`,
 				{
 					method: "POST",
 					headers: {

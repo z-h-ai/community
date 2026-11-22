@@ -1,8 +1,8 @@
-import { db } from "@community/lib-server/database";
 import {
 	ContentType,
 	createContentValidator,
 } from "@community/lib-server/content-moderation";
+import { db } from "@community/lib-server/database";
 import { generateUsername, isValidUsername } from "@community/lib-shared/utils";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Hono } from "hono";
@@ -652,6 +652,42 @@ export const profileRouter = new Hono()
 	})
 	.get("/members", async (c) => {
 		try {
+			// 分页参数：limit 默认 50、上限 200，非法值返回 400（VFY-ACCOUNT-13）
+			const limitParam = c.req.query("limit");
+			const offsetParam = c.req.query("offset");
+
+			let limit = 50;
+			if (limitParam !== undefined && limitParam !== "") {
+				const parsedLimit = Number(limitParam);
+				if (
+					!Number.isInteger(parsedLimit) ||
+					parsedLimit < 1 ||
+					parsedLimit > 200
+				) {
+					return c.json(
+						{
+							error: "Invalid limit: must be an integer between 1 and 200",
+						},
+						400,
+					);
+				}
+				limit = parsedLimit;
+			}
+
+			let offset = 0;
+			if (offsetParam !== undefined && offsetParam !== "") {
+				const parsedOffset = Number(offsetParam);
+				if (!Number.isInteger(parsedOffset) || parsedOffset < 0) {
+					return c.json(
+						{
+							error: "Invalid offset: must be a non-negative integer",
+						},
+						400,
+					);
+				}
+				offset = parsedOffset;
+			}
+
 			const members = await db.user.findMany({
 				where: {
 					profilePublic: true, // Only show public profiles
@@ -690,9 +726,20 @@ export const profileRouter = new Hono()
 					},
 				},
 				orderBy: [{ joinedAt: "desc" }],
+				take: limit,
+				skip: offset,
 			});
 
-			return c.json({ members });
+			// showEmail=false 时剔除 email 字段（VFY-ACCOUNT-13）
+			const sanitizedMembers = members.map((member) => {
+				if (member.showEmail) {
+					return member;
+				}
+				const { email: _hiddenEmail, ...memberWithoutEmail } = member;
+				return memberWithoutEmail;
+			});
+
+			return c.json({ members: sanitizedMembers });
 		} catch (error) {
 			console.error("Error fetching members:", error);
 			return c.json({ error: "Internal server error" }, 500);

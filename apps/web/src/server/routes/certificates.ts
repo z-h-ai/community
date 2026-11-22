@@ -10,6 +10,30 @@ import { z } from "zod";
 
 const app = new Hono();
 
+// 判断用户是否可管理指定活动的颁奖：活动组织者/组织管理员/平台管理员
+const canManageEventAwards = async (
+	user: { id: string; role?: string | null },
+	event: { organizerId: string; organizationId: string | null },
+): Promise<boolean> => {
+	if (
+		hasPermission(user, AdminPermission.MANAGE_SYSTEM) ||
+		event.organizerId === user.id
+	) {
+		return true;
+	}
+	if (!event.organizationId) {
+		return false;
+	}
+	const membership = await db.member.findFirst({
+		where: {
+			organizationId: event.organizationId,
+			userId: user.id,
+			role: { in: ["owner", "admin"] },
+		},
+	});
+	return Boolean(membership);
+};
+
 // 证书生成 schema
 const generateCertificateSchema = z.object({
 	projectId: z.string(),
@@ -66,6 +90,49 @@ app.post(
 
 			if (!project) {
 				return c.json({ error: "Project not found" }, 404);
+			}
+
+			// 解析颁奖关联活动：优先请求体 eventId，其次作品最近的赛事提交
+			let awardEventId = data.eventId;
+			if (!awardEventId) {
+				const submission = await db.eventProjectSubmission.findFirst({
+					where: { projectId },
+					orderBy: { submittedAt: "desc" },
+					select: { eventId: true },
+				});
+				awardEventId = submission?.eventId;
+			}
+
+			// 颁奖权限：活动组织者/组织管理员/平台管理员（VFY-ACCOUNT-05）
+			if (awardEventId) {
+				const awardEvent = await db.event.findUnique({
+					where: { id: awardEventId },
+					select: {
+						id: true,
+						organizerId: true,
+						organizationId: true,
+					},
+				});
+				if (!awardEvent) {
+					return c.json({ error: "Event not found" }, 404);
+				}
+				const canAward = await canManageEventAwards(
+					session.user,
+					awardEvent,
+				);
+				if (!canAward) {
+					return c.json(
+						{
+							error: "Only the event organizer or a platform admin can award projects",
+						},
+						403,
+					);
+				}
+			} else if (
+				!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
+			) {
+				// 未关联活动的作品仅限平台管理员颁奖
+				return c.json({ error: "Forbidden" }, 403);
 			}
 
 			// 检查奖项是否存在
@@ -176,6 +243,41 @@ app.post(
 
 			if (!event) {
 				return c.json({ error: "Event not found" }, 404);
+			}
+
+			// 颁奖权限：活动组织者/组织管理员/平台管理员（VFY-ACCOUNT-06）
+			const canAward = await canManageEventAwards(session.user, event);
+			if (!canAward) {
+				return c.json(
+					{
+						error: "Only the event organizer or a platform admin can award projects",
+					},
+					403,
+				);
+			}
+
+			// 预校验全部 projectId 存在，缺失则整体拒绝且零写入（VFY-ACCOUNT-07）
+			const requestedProjectIds = Array.from(
+				new Set(awards.map((award) => award.projectId)),
+			);
+			const existingProjects = await db.project.findMany({
+				where: { id: { in: requestedProjectIds } },
+				select: { id: true },
+			});
+			const existingProjectIds = new Set(
+				existingProjects.map((project) => project.id),
+			);
+			const missingProjectIds = requestedProjectIds.filter(
+				(projectId) => !existingProjectIds.has(projectId),
+			);
+			if (missingProjectIds.length > 0) {
+				return c.json(
+					{
+						error: "Some projects do not exist",
+						missingProjectIds,
+					},
+					400,
+				);
 			}
 
 			// 批量创建获奖记录
@@ -419,7 +521,27 @@ app.patch(
 			const certificateId = c.req.param("certificateId");
 			const { certificateUrl } = c.req.valid("json");
 
-			const certificate = await db.projectAward.update({
+			const certificate = await db.projectAward.findUnique({
+				where: { id: certificateId },
+			});
+
+			if (!certificate) {
+				return c.json({ error: "Certificate not found" }, 404);
+			}
+
+			// 归属校验：仅颁发者本人或平台管理员可改证书 URL（VFY-ACCOUNT-03）
+			const isPlatformAdmin = hasPermission(
+				session.user,
+				AdminPermission.MANAGE_SYSTEM,
+			);
+			if (!isPlatformAdmin && certificate.awardedBy !== session.user.id) {
+				return c.json(
+					{ error: "Unauthorized to update this certificate" },
+					403,
+				);
+			}
+
+			const updatedCertificate = await db.projectAward.update({
 				where: { id: certificateId },
 				data: {
 					certificateUrl,
@@ -429,7 +551,7 @@ app.patch(
 
 			return c.json({
 				success: true,
-				data: certificate,
+				data: updatedCertificate,
 			});
 		} catch (error) {
 			console.error("Error updating certificate URL:", error);
