@@ -1,5 +1,6 @@
 "use client";
 
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
 import { cn } from "@community/lib-shared/utils";
 import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import Link from "next/link";
@@ -112,7 +113,7 @@ export function PostCard({ post }: PostCardProps) {
 					{post.content}
 				</p>
 
-				{/* Images */}
+				{/* Images（PB-1：加载失败/空地址渐变占位，seed=id+i 稳定配色） */}
 				{post.images.length > 0 && (
 					<div
 						className={`mt-3 grid gap-2 ${post.images.length === 1 ? "grid-cols-1" : post.images.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"}`}
@@ -122,14 +123,16 @@ export function PostCard({ post }: PostCardProps) {
 								key={i}
 								className="relative aspect-square overflow-hidden rounded-[12px] border border-hh-line bg-hh-fill"
 							>
-								<img
+								<GradientImage
 									src={img}
-									alt=""
-									className="h-full w-full object-cover"
-									loading="lazy"
+									seedId={`${post.id}#${i}`}
+									title={post.title || post.content}
+									className="absolute inset-0"
+									imgClassName="object-cover"
+									textClassName="text-3xl font-semibold"
 								/>
 								{i === 2 && post.images.length > 3 && (
-									<div className="absolute inset-0 flex items-center justify-center bg-black/40 text-lg font-bold text-white">
+									<div className="absolute inset-0 z-[1] flex items-center justify-center bg-black/40 text-lg font-bold text-white">
 										+{post.images.length - 3}
 									</div>
 								)}

@@ -192,6 +192,7 @@ export function ProjectDetailClient({
 							<ProjectScreenshots
 								screenshots={project.screenshots || []}
 								projectTitle={project.title}
+								seedId={project.id}
 							/>
 						</div>
 

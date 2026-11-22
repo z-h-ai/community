@@ -1,5 +1,6 @@
 "use client";
 
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
 import type { ProjectStage } from "@community/lib-shared/prisma-enums";
 import {
 	getProjectStageLabel,
@@ -104,25 +105,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
 			aria-label={project.title}
 			onClick={() => router.push(projectHref)}
 		>
-			{/* 封面（4:3，值表 .gcard 海报语言；渐变兜底层常驻，无图或图片加载失败时露出） */}
+			{/* 封面（4:3，值表 .gcard 海报语言；PB-1 渐变占位：无图/加载失败露 hash 渐变+标题首字） */}
 			<div className="relative aspect-[4/3] overflow-hidden bg-hh-fill">
-				<div className="absolute inset-0 bg-hh-paper">
-					<span
-						aria-hidden="true"
-						className="absolute top-[-26%] right-[-14%] aspect-square w-[64%] rounded-full bg-hh-orange-soft"
-					/>
-				</div>
-				{mainImage ? (
-					<img
-						src={mainImage}
-						alt={project.title}
-						loading="lazy"
-						onError={(e) => {
-							e.currentTarget.style.display = "none";
-						}}
-						className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
-					/>
-				) : null}
+				<GradientImage
+					src={mainImage}
+					seedId={project.id}
+					title={project.title}
+					className="absolute inset-0"
+					imgClassName="object-cover transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
+					alt={project.title}
+				/>
 				{/* 精选标签（实底橙 = 主推高亮） */}
 				{project.featured ? (
 					<span
