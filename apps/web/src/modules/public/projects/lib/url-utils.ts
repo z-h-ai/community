@@ -25,7 +25,9 @@ export function buildProjectsUrl(params: ProjectUrlParams = {}): string {
 	for (const key of orderedParams) {
 		const value = params[key];
 		if (value && value.trim() !== "") {
-			searchParams.set(key, encodeURIComponent(value.trim()));
+			// URLSearchParams.set 自带百分号编码；外层再 encodeURIComponent 会双重
+			// 编码（中文 → %25E5...，GAP-04 搜索框引爆，PV-PUBLIC-001）——直接存原文
+			searchParams.set(key, value.trim());
 		}
 	}
 
