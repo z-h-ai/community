@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_URL } from "@/lib/brand";
 import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
 import {
 	HH_BTN_SM,
@@ -814,7 +815,7 @@ export default function EventPhotosPage() {
 				return;
 		}
 	};
-	const shareQrCodeValue = shareQrUrl || "https://www.z-h-ai.com/events";
+	const shareQrCodeValue = shareQrUrl || `${SITE_URL}/events`;
 
 	const PhotoGrid = ({
 		photos,
