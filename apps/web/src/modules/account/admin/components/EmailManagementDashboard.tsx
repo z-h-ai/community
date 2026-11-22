@@ -49,7 +49,12 @@ const EMAIL_SCOPE_LINKS = [
 
 const isEmailScopeLinkActive = (pathname: string, href: string) => {
 	if (href === "/admin/emails/dashboard") {
-		return pathname === "/admin/emails" || pathname.startsWith(`${href}/`);
+		// dashboard 分支需含精确路径（直达 /admin/emails/dashboard 时「总览」应高亮，PV-ADMIN-002）
+		return (
+			pathname === href ||
+			pathname === "/admin/emails" ||
+			pathname.startsWith(`${href}/`)
+		);
 	}
 	return pathname === href || pathname.startsWith(`${href}/`);
 };
