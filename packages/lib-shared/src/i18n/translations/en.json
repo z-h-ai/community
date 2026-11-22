@@ -131,6 +131,7 @@
 			"bookmarks": "My Bookmarks",
 			"contributionManagement": "Contribution Management",
 			"eventManagement": "Event Management",
+			"following": "Following",
 			"memberManagement": "Member Management",
 			"organizationAdmin": "Organization Admin",
 			"organizationEvents": "Organization Events",
@@ -4628,6 +4629,10 @@
 		}
 	},
 	"userProfile": {
+		"achievements": "Achievements",
+		"badgesSection": "Badges",
+		"collaborationInfo": "Collaboration",
+		"editProfile": "Edit profile",
 		"featured": "Featured",
 		"memberSince": "Member since",
 		"organizations": "Organizations",
@@ -4645,7 +4650,9 @@
 		"skills": "Skills",
 		"statistics": "Statistics",
 		"viewProject": "View Project",
-		"views": "Views"
+		"views": "Views",
+		"whatIAmLookingFor": "What I'm looking for",
+		"whatICanOffer": "What I can offer"
 	},
 	"valueFuture": {
 		"futurePlans": {
