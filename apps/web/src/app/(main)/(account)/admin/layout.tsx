@@ -5,9 +5,16 @@ import {
 	isAdmin,
 } from "@community/lib-shared/auth/permissions";
 import { getSession } from "@shared/auth/lib/server";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { PropsWithChildren } from "react";
 import { AdminMobileNav, AdminNav } from "./AdminNav";
+
+// SEOP-7（SEO-12）：管理后台整组 noindex（与 robots.txt Disallow: /admin 双保险，
+// 页面组仍可被直链访问，仅不入索引）
+export const metadata: Metadata = {
+	robots: { index: false, follow: false },
+};
 
 /**
  * admin 共享壳（花火形态）· 工单 IMPL-R2-13（本文件 + AdminNav.tsx 归本单唯一所有）
