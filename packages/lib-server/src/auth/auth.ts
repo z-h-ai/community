@@ -1,9 +1,10 @@
 import { config } from "@community/config";
 import { db, getInvitationById } from "@community/lib-server/database";
 import { getUserByEmail } from "@community/lib-server/database";
-import type { Locale } from "@community/lib-shared/i18n";
 import { logger } from "@community/lib-server/logs";
 import { sendEmail } from "@community/lib-server/mail";
+import { isPlaceholderInvitationEmail } from "@community/lib-shared/auth/invitations";
+import type { Locale } from "@community/lib-shared/i18n";
 import { getBaseUrl } from "@community/lib-shared/utils";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -20,7 +21,6 @@ import {
 import { parse as parseCookies } from "cookie";
 import { nanoid } from "nanoid";
 import { updateSeatsInOrganizationSubscription } from "./lib/organization";
-import { isPlaceholderInvitationEmail } from "@community/lib-shared/auth/invitations";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -147,7 +147,10 @@ export const auth = betterAuth({
 		freshAge: 0,
 		cookieCache: {
 			enabled: true,
-			maxAge: config.auth.sessionCookieMaxAge,
+			// 缓存期必须远短于会话期：cookie 命中期间不查库，封禁/降权/登出吊销
+			// 在缓存窗口内不生效。原值与 expiresIn 同为 30 天，导致封禁后旧会话
+			// 最长 30 天仍可写数据（VFY-ADMIN-02/03）。收敛为 5 分钟。
+			maxAge: 300,
 		},
 	},
 	account: {
