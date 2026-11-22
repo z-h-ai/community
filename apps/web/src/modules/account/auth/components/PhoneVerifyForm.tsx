@@ -33,7 +33,7 @@ import { AlertTriangleIcon, ArrowLeftIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
@@ -61,7 +61,18 @@ type FormValues = {
  * 认证边界（ISOLATE）：`verifyPhoneOTP`/`sendPhoneOTP`、session 失效、
  * sendCardBack/profile 完整性回跳、redirectPath 组装零改动；错误呈现仅
  * 换视觉容器。真实短信不可用，验证码错误/过期路径以 UI 层自查为准。
+ *
+ * dev 验证码提示条：dev 无真实短信，验证码只写入服务端内存（dev-otp-store），
+ * 真人操作者在页面上无码可填、登录走不通。故 NODE_ENV !== "production" 且
+ * /api/dev-auth/otp 可达时，展示当前号码的验证码并支持一键填入；生产构建
+ * 常量折叠整段剔除，且该路由在 production 降级 404，双保险不泄漏。
  */
+const IS_DEV = process.env.NODE_ENV !== "production";
+
+interface DevOtpResponse {
+	otps?: Array<{ phoneNumber: string; code: string }>;
+}
+
 export function PhoneVerifyForm() {
 	const t = useTranslations();
 	const router = useRouter();
@@ -70,6 +81,7 @@ export function PhoneVerifyForm() {
 	const { user, loaded: sessionLoaded } = useSession();
 
 	const [otpCountdown, setOtpCountdown] = useState(60);
+	const [devOtp, setDevOtp] = useState<string | null>(null);
 	const phoneNumber = searchParams.get("phoneNumber");
 	const invitationId = searchParams.get("invitationId");
 	const redirectTo = searchParams.get("redirectTo");
@@ -119,6 +131,31 @@ export function PhoneVerifyForm() {
 			}
 		};
 	}, [otpCountdown]);
+
+	// dev：从 /api/dev-auth/otp 取当前号码最新验证码（最新在前，精确匹配号码）
+	const fetchDevOtp = useCallback(async () => {
+		if (!IS_DEV || !phoneNumber) {
+			return;
+		}
+		try {
+			const res = await fetch("/api/dev-auth/otp", {
+				cache: "no-store",
+			});
+			if (!res.ok) {
+				return;
+			}
+			const data = (await res.json()) as DevOtpResponse;
+			const hit = data.otps?.find((o) => o.phoneNumber === phoneNumber);
+			setDevOtp(hit?.code ?? null);
+		} catch {
+			// dev-only 辅助，失败静默不影响登录主流程
+		}
+	}, [phoneNumber]);
+
+	// 进入页面即查询一次（send-otp 成功后才跳转本页，此时服务端已写入验证码）
+	useEffect(() => {
+		void fetchDevOtp();
+	}, [fetchDevOtp]);
 
 	// 登录成功后的重定向逻辑
 	useEffect(() => {
@@ -187,6 +224,8 @@ export function PhoneVerifyForm() {
 		}
 
 		setOtpCountdown(60);
+		// 重发后服务端生成新验证码，同步刷新提示条
+		void fetchDevOtp();
 	};
 
 	const onSubmit: SubmitHandler<FormValues> = async (values) => {
@@ -292,6 +331,32 @@ export function PhoneVerifyForm() {
 				steps={[t("auth.login.phoneNumber"), t("auth.verify.code")]}
 				current={2}
 			/>
+
+			{/* dev 验证码提示条（ISOLATE：纯展示+本地表单赋值，不触碰认证接口语义） */}
+			{IS_DEV && devOtp ? (
+				<div
+					data-testid="dev-otp-hint"
+					className="flex items-center justify-between gap-3 rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] text-hh-orange-d"
+				>
+					<span className="min-w-0">
+						开发模式 · 未接真实短信，验证码
+						<code className="mx-1.5 font-brand text-base font-bold tracking-[0.2em]">
+							{devOtp}
+						</code>
+					</span>
+					<button
+						type="button"
+						onClick={() =>
+							form.setValue("otp", devOtp, {
+								shouldValidate: true,
+							})
+						}
+						className="shrink-0 rounded-full border border-hh-orange/40 px-3 py-1 text-xs font-semibold text-hh-orange-d transition-colors hover:bg-hh-orange/10"
+					>
+						一键填入
+					</button>
+				</div>
+			) : null}
 
 			<Form {...form}>
 				<form
