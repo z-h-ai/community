@@ -2,7 +2,6 @@ import { auth } from "@community/lib-server/auth";
 import { db } from "@community/lib-server/database";
 import {
 	adminAdjustUserCP,
-	adminBanUser,
 	adminUnbanUser,
 	getAdminUserDetail,
 	getAdminUsersList,
@@ -314,12 +313,30 @@ export const superAdminRouter = new Hono()
 					return c.json({ error: "User not found" }, 404);
 				}
 
-				const user = await adminBanUser(
-					session.user.id,
-					userId,
-					reason,
-					expiresAt,
-				);
+				// T-ADMIN-V32-01 AD-1：封禁即时踢下线——同一事务内置 banned 并吊销全部
+				// better-auth session 行（cookie 缓存回库后查不到 session → 立即 401）。
+				// packages 版 adminBanUser 只改 user 行且位于 packages/** 红线内不可改，
+				// 此处按其语义在调用点等效实现（banned 三字段 + logAdminAction），票底已登记建议下沉。
+				const user = await db.$transaction(async (tx) => {
+					const banned = await tx.user.update({
+						where: { id: userId },
+						data: {
+							banned: true,
+							banReason: reason,
+							banExpires: expiresAt,
+						},
+					});
+					await tx.session.deleteMany({ where: { userId } });
+					return banned;
+				});
+
+				await logAdminAction({
+					adminId: session.user.id,
+					action: "ban_user",
+					targetType: "user",
+					targetId: userId,
+					details: { reason, expiresAt },
+				});
 
 				return c.json({ user });
 			} catch (error) {
