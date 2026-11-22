@@ -19,6 +19,11 @@ import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
+import {
+	buildMockAiReply,
+	isAIMockEnabled,
+	mockTextStreamResponse,
+} from "./lib/ai-mock";
 import { verifyOrganizationMembership } from "./organizations/lib/membership";
 
 const MessageSchema = z.object({
@@ -345,9 +350,29 @@ export const aiRouter = new Hono()
 			// 用户消息请求时即落库，不等流结束，避免上游失败时输入静默丢失
 			await updateAiChat({ id, messages });
 
-			// AI 配置缺失前置检查（只读 env，不写入）：无 key/model 直接 503，不再返回空流
+			// AI 配置缺失前置检查（只读 env，不写入）：无 key/model 时——
+			// dev/非生产走 mock provider（不外呼，模板化回复文本流，消息照常
+			// 落库，T-SHELL-V32-01 SH-3）；生产环境保持 503。
 			const aiConfig = getAIConfig();
 			if (!aiConfig.apiKey || !aiConfig.model) {
+				if (isAIMockEnabled()) {
+					logger.info("AI mock provider responding", {
+						chatId: id,
+						userId: user.id,
+						hasApiKey: Boolean(aiConfig.apiKey),
+						hasModel: Boolean(aiConfig.model),
+					});
+					const mockReply = buildMockAiReply(messages);
+					await updateAiChat({
+						id,
+						messages: [
+							...messages,
+							{ role: "assistant", content: mockReply },
+						],
+					});
+					return mockTextStreamResponse(mockReply);
+				}
+
 				logger.warn("AI service not configured", {
 					chatId: id,
 					userId: user.id,

@@ -17,6 +17,13 @@ import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
 import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth";
+import {
+	completeMockCheckout,
+	completeMockEventOrder,
+	createMockCheckoutSession,
+	isMockPaymentDriver,
+	verifyMockCallback,
+} from "./lib/mock-driver";
 import { getPurchases } from "./lib/purchases";
 import {
 	type WechatPrepareHttpStatus,
@@ -69,6 +76,12 @@ const consumeMiniBindToken = (bindToken: string) => {
  * 对齐 packages/lib-server/src/payments/provider/{stripe,wechatpay} 的配置要求。
  */
 const getGatewayConfigError = (): string | null => {
+	// T-SHELL-V32-01 SH-2：PAYMENT_DRIVER=mock（仅非生产）视为已配置，
+	// 走 lib/mock-driver 的本地 mock 流程；未设置时保持原 env 检查不变。
+	if (isMockPaymentDriver()) {
+		return null;
+	}
+
 	const preferredProvider = (
 		process.env.PREFERRED_PAYMENT_PROVIDER || "stripe"
 	).toLowerCase();
@@ -548,6 +561,21 @@ export const paymentsRouter = new Hono()
 				return c.json({ error: "Organization not found" }, 404);
 			}
 
+			// T-SHELL-V32-01 SH-2：mock driver——本地生成模拟 checkout session
+			// （GET 返回的链接即完成回调，复刻 stripe completed 落库语义），不外呼。
+			if (isMockPaymentDriver()) {
+				const mockLink = createMockCheckoutSession({
+					type,
+					productId,
+					userId: user.id,
+					organizationId,
+					email: user.email,
+					name: user.name ?? "",
+					redirectUrl,
+				});
+				return c.json({ checkoutLink: mockLink });
+			}
+
 			try {
 				const checkoutLink = await createCheckoutLink({
 					type,
@@ -640,6 +668,16 @@ export const paymentsRouter = new Hono()
 				);
 			}
 
+			// T-SHELL-V32-01 SH-2：mock driver——返回站内模拟 portal 地址（200 JSON），
+			// 不请求 stripe billing portal。
+			if (isMockPaymentDriver()) {
+				const base =
+					process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+				return c.json({
+					customerPortalLink: `${base}/api/payments/mock/portal?purchaseId=${purchase.id}`,
+				});
+			}
+
 			try {
 				const customerPortalLink = await createCustomerPortalLink({
 					subscriptionId: purchase.subscriptionId ?? undefined,
@@ -662,5 +700,155 @@ export const paymentsRouter = new Hono()
 					500,
 				);
 			}
+		},
+	)
+	// —— T-SHELL-V32-01 SH-2 · PAYMENT_DRIVER=mock 专用端点（仅非生产生效）——
+	.get(
+		"/mock/checkout/:token",
+		describeRoute({
+			tags: ["Payments"],
+			summary: "[mock] Complete a mock checkout session",
+			description:
+				"PAYMENT_DRIVER=mock only. Visiting the mock checkout link completes the session: records the purchase (mirrors the Stripe checkout.session.completed flow) and returns JSON. No real charge.",
+		}),
+		async (c) => {
+			if (!isMockPaymentDriver()) {
+				return c.json(
+					{ error: "Mock payment driver is not enabled" },
+					404,
+				);
+			}
+			const token = c.req.param("token");
+			const result = await completeMockCheckout(token);
+			if (!result.ok) {
+				return c.json({ error: result.error }, result.status);
+			}
+			return c.json({
+				success: true,
+				purchaseId: result.purchaseId,
+				mock: true,
+			});
+		},
+	)
+	.get(
+		"/mock/portal",
+		authMiddleware,
+		describeRoute({
+			tags: ["Payments"],
+			summary: "[mock] Customer portal stub",
+			description:
+				"PAYMENT_DRIVER=mock only. Stub page returned in place of the Stripe billing portal.",
+		}),
+		(c) => {
+			if (!isMockPaymentDriver()) {
+				return c.json(
+					{ error: "Mock payment driver is not enabled" },
+					404,
+				);
+			}
+			return c.json({ success: true, mock: true, portal: true });
+		},
+	)
+	.post(
+		"/mock/event-order/callback",
+		validator(
+			"json",
+			z.object({
+				orderNo: z.string().min(1),
+				transactionId: z.string().min(1),
+				paidAt: z.string().datetime().optional(),
+				signature: z.string().min(1),
+			}),
+		),
+		describeRoute({
+			tags: ["Payments"],
+			summary: "[mock] Simulate a WeChat Pay success callback",
+			description:
+				"PAYMENT_DRIVER=mock only. HMAC-SHA256 signed payload (PAYMENT_MOCK_SECRET) drives markEventOrderPaid (PENDING→PAID + registration status). No real gateway call.",
+		}),
+		async (c) => {
+			if (!isMockPaymentDriver()) {
+				return c.json(
+					{ error: "Mock payment driver is not enabled" },
+					404,
+				);
+			}
+			const { orderNo, transactionId, paidAt, signature } =
+				c.req.valid("json");
+			const payload = [orderNo, transactionId].join("|");
+			if (!verifyMockCallback(payload, signature)) {
+				return c.json(
+					{ error: "Invalid mock callback signature" },
+					401,
+				);
+			}
+			const updated = await completeMockEventOrder({
+				orderNo,
+				transactionId,
+				paidAt: paidAt ? new Date(paidAt) : undefined,
+			});
+			if (!updated) {
+				return c.json({ error: "Order not found or not pending" }, 404);
+			}
+			return c.json({
+				success: true,
+				mock: true,
+				data: {
+					orderNo,
+					status: "status" in updated ? updated.status : "PAID",
+					registrationStatus:
+						"registrationStatus" in updated
+							? updated.registrationStatus
+							: undefined,
+				},
+			});
+		},
+	)
+	.get(
+		"/mock/native-pay",
+		validator(
+			"query",
+			z.object({
+				orderNo: z.string().min(1),
+				prepayId: z.string().min(1),
+				signature: z.string().min(1),
+			}),
+		),
+		describeRoute({
+			tags: ["Payments"],
+			summary: "[mock] Simulate scanning a NATIVE payment QR code",
+			description:
+				"PAYMENT_DRIVER=mock only. The mock NATIVE codeUrl points here; visiting it verifies the HMAC signature and completes the order (PENDING→PAID), mirroring the WeChat TRANSACTION.SUCCESS callback.",
+		}),
+		async (c) => {
+			if (!isMockPaymentDriver()) {
+				return c.json(
+					{ error: "Mock payment driver is not enabled" },
+					404,
+				);
+			}
+			const { orderNo, prepayId, signature } = c.req.valid("query");
+			if (!verifyMockCallback([orderNo, prepayId].join("|"), signature)) {
+				return c.json({ error: "Invalid mock payment signature" }, 401);
+			}
+			const updated = await completeMockEventOrder({
+				orderNo,
+				transactionId: prepayId,
+			});
+			if (!updated) {
+				return c.json({ error: "Order not found or not pending" }, 404);
+			}
+			return c.json({
+				success: true,
+				mock: true,
+				data: {
+					orderNo,
+					status: "status" in updated ? updated.status : "PAID",
+					registrationStatus:
+						"registrationStatus" in updated
+							? updated.registrationStatus
+							: undefined,
+				},
+			});
 		},
 	);
