@@ -2089,6 +2089,7 @@ export const organizationsRouter = new Hono()
 	)
 	.get(
 		"/:id",
+		optionalAuthMiddleware,
 		validator(
 			"param",
 			z.object({
@@ -2148,8 +2149,29 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
-			if (!organization || !organization.isPublic) {
+			if (!organization) {
 				return c.json({ error: "Organization not found" }, 404);
+			}
+
+			// PV-ORG-001（T-ORG-V32-02 · P059）：私有组织对成员放行——
+			// settings/general 以本端点回填表单，原 isPublic 一刀切 404 使
+			// owner 打开设置即空表单且有保存覆写风险；语义与 GAP-06 by-slug
+			// 一致（非成员/游客维持 404 不泄漏存在性）。公开组织行为不变。
+			if (!organization.isPublic) {
+				const viewer = c.get("user");
+				const membership = viewer
+					? await db.member.findFirst({
+							where: {
+								organizationId: organization.id,
+								userId: viewer.id,
+							},
+							select: { id: true },
+						})
+					: null;
+
+				if (!membership) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
 			}
 
 			const organizationWithUrls =
