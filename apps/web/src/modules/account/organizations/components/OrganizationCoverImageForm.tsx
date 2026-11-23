@@ -14,7 +14,7 @@ import {
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { getPublicStorageUrl } from "@community/lib-shared/storage/url";
+import { toModerationUrl } from "@/modules/shared/lib/storage-url";
 import { cn } from "@community/lib-shared/utils";
 import { Spinner } from "@community/ui/shared/Spinner";
 import {
@@ -73,10 +73,11 @@ export function OrganizationCoverImageForm() {
 		setUploading(true);
 		try {
 			const path = `cover-${activeOrganization.id}-${uuid()}.png`;
-			const { signedUrl } = await getSignedUploadUrlMutation.mutateAsync({
-				path,
-				bucket: config.storage.bucketNames.public,
-			});
+			const { signedUrl, publicUrl } =
+				await getSignedUploadUrlMutation.mutateAsync({
+					path,
+					bucket: config.storage.bucketNames.public,
+				});
 
 			const uploadResponse = await fetch(signedUrl, {
 				method: "PUT",
@@ -90,8 +91,16 @@ export function OrganizationCoverImageForm() {
 				throw new Error("Failed to upload image");
 			}
 
-			const imageUrl = `${config.storage.endpoints.public}/${path}`;
-			await requestImageModeration(imageUrl, "content");
+			// S3ACCT-1：审核预检 URL 用签名接口回传的 publicUrl（local driver
+			// 是同源回读路由），不再拼 COS 域导致审核拉取 404
+			await requestImageModeration(
+				toModerationUrl(
+					publicUrl,
+					config.storage.bucketNames.public,
+					path,
+				),
+				"content",
+			);
 
 			const updateResponse = await fetch(
 				`/api/organizations/${activeOrganization.id}`,
@@ -112,7 +121,9 @@ export function OrganizationCoverImageForm() {
 
 			toast.success("组织封面图更新成功");
 
-			const publicCoverUrl = getPublicStorageUrl(path) ?? imageUrl;
+			// S3ACCT-2：cache 预写用 publicUrl（local driver 同源回读路径），
+			// 与服务端 toLocalDisplayUrl 归一后的口径一致
+			const publicCoverUrl = publicUrl ?? path;
 			if (activeOrganization.slug) {
 				queryClient.setQueryData(
 					activeOrganizationQueryKey(activeOrganization.slug),

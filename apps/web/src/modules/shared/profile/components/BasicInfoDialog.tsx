@@ -1,5 +1,6 @@
 "use client";
 
+import { config } from "@community/config";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -143,7 +144,16 @@ export function BasicInfoDialog({
 	const debouncedCheckUsername = useDebounceCallback(checkUsername, 500);
 
 	const handleSave = async (data: BasicInfoFormValues) => {
-		const success = await onSave(data);
+		// S3ACCT-2：展示层归一过的同源回读路径（/api/uploads/file/<bucket>/...）
+		// 剥回存储 path 再入库，避免把展示 URL 当持久值写脏 DB
+		const readPrefix = `/api/uploads/file/${config.storage.bucketNames.public}/`;
+		const payload: BasicInfoFormValues = {
+			...data,
+			wechatQrCode: data.wechatQrCode?.startsWith(readPrefix)
+				? data.wechatQrCode.slice(readPrefix.length)
+				: data.wechatQrCode,
+		};
+		const success = await onSave(payload);
 		if (success) {
 			onOpenChange(false);
 		}

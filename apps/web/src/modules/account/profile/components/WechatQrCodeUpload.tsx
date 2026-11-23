@@ -5,6 +5,10 @@ import { HH_BTN_DANGER } from "@/modules/account/profile/components/huahuo-profi
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import {
+	toModerationUrl,
+	toStorageDisplayUrl,
+} from "@/modules/shared/lib/storage-url";
 import { cn } from "@community/lib-shared/utils";
 import { Spinner } from "@community/ui/shared/Spinner";
 import { Button } from "@community/ui/ui/button";
@@ -44,7 +48,7 @@ export function WechatQrCodeUpload({
 				const path = `wechat-qr/${userId}-${uuid()}.${extension}`;
 
 				// Get signed upload URL
-				const { signedUrl } =
+				const { signedUrl, publicUrl } =
 					await getSignedUploadUrlMutation.mutateAsync({
 						path,
 						bucket: config.storage.bucketNames.public,
@@ -64,11 +68,20 @@ export function WechatQrCodeUpload({
 					throw new Error("Failed to upload image");
 				}
 
-				const imageUrl = `${config.storage.endpoints.public}/${path}`;
-				await requestImageModeration(imageUrl, "content");
+				// S3ACCT-1：审核预检 URL 用签名接口回传的 publicUrl（local
+				// driver 是同源回读路由），不再拼 COS 域导致审核拉取 404
+				await requestImageModeration(
+					toModerationUrl(
+						publicUrl,
+						config.storage.bucketNames.public,
+						path,
+					),
+					"content",
+				);
 
-				// Success - return the path
-				onSuccess(path);
+				// Success - return the display URL（local driver 同源回读路径，
+				// S3 driver COS 绝对地址），与回显/入库剥前缀口径一致
+				onSuccess(publicUrl ?? path);
 				// Clean up preview after successful upload
 				if (preview) {
 					URL.revokeObjectURL(preview);
@@ -136,11 +149,9 @@ export function WechatQrCodeUpload({
 		};
 	}, [preview]);
 
-	const displayImage =
-		preview ||
-		(currentQrCode
-			? `${config.storage.endpoints.public}/${currentQrCode}`
-			: null);
+	// S3ACCT-2：回显 URL 统一口径——同源回读相对路径（local driver）与
+	// 绝对 URL 原样，裸存储 path 才拼 storage public 端点（S3 语义）
+	const displayImage = preview || toStorageDisplayUrl(currentQrCode);
 
 	return (
 		<div className="space-y-4">

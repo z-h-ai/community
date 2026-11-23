@@ -1,7 +1,7 @@
-import { config } from "@community/config";
 import { cn } from "@community/lib-shared/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { builtInAvatarPath } from "@shared/lib/avatar-policy";
+import { toStorageDisplayUrl } from "@/modules/shared/lib/storage-url";
 import { forwardRef, useMemo } from "react";
 
 /**
@@ -42,9 +42,9 @@ export const UserAvatar = forwardRef<
 
 	const avatarSrc = useMemo(() => {
 		if (avatarUrl) {
-			return avatarUrl.startsWith("http")
-				? avatarUrl
-				: `${config.storage.endpoints.public}/${avatarUrl}`;
+			// S3ACCT-2：同源回读相对路径（local driver 的 /api/uploads/file/...）
+			// 原样加载，不再误拼 COS 域；裸存储 path 仍拼 storage public 端点
+			return toStorageDisplayUrl(avatarUrl) ?? avatarUrl;
 		}
 		// 无上传头像 → 内置人物剪影（相对路径同源加载，SSR/CSR 一致）
 		if (userId) {

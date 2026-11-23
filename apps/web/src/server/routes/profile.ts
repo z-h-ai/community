@@ -7,6 +7,7 @@ import { generateUsername, isValidUsername } from "@community/lib-shared/utils";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Hono } from "hono";
 import { z } from "zod";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import { authMiddleware } from "../middleware/auth";
 
 const updateProfileSchema = z.object({
@@ -528,7 +529,7 @@ export const profileRouter = new Hono()
 					twitterUrl: updatedUser.twitterUrl,
 					websiteUrl: updatedUser.websiteUrl,
 					wechatId: updatedUser.wechatId,
-					wechatQrCode: updatedUser.wechatQrCode,
+					wechatQrCode: toLocalDisplayUrl(updatedUser.wechatQrCode),
 					profilePublic: updatedUser.profilePublic,
 					showEmail: updatedUser.showEmail,
 					showWechat: updatedUser.showWechat,
@@ -649,7 +650,13 @@ export const profileRouter = new Hono()
 				return c.json({ error: "User not found" }, 404);
 			}
 
-			return c.json({ user });
+			// S3ACCT-2：local driver 下裸 path 存储字段归一为同源回读相对路径
+			return c.json({
+				user: {
+					...user,
+					wechatQrCode: toLocalDisplayUrl(user.wechatQrCode),
+				},
+			});
 		} catch (error) {
 			console.error("Error fetching profile:", error);
 			return c.json({ error: "Internal server error" }, 500);

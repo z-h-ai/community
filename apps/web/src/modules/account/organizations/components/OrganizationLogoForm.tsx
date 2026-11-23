@@ -14,7 +14,7 @@ import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { authClient } from "@community/lib-client/auth/client";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { getPublicStorageUrl } from "@community/lib-shared/storage/url";
+import { toModerationUrl } from "@/modules/shared/lib/storage-url";
 import { Spinner } from "@community/ui/shared/Spinner";
 import {
 	Card,
@@ -66,10 +66,11 @@ export function OrganizationLogoForm() {
 		setUploading(true);
 		try {
 			const path = `${activeOrganization.id}-${uuid()}.png`;
-			const { signedUrl } = await getSignedUploadUrlMutation.mutateAsync({
-				path,
-				bucket: config.storage.bucketNames.public,
-			});
+			const { signedUrl, publicUrl } =
+				await getSignedUploadUrlMutation.mutateAsync({
+					path,
+					bucket: config.storage.bucketNames.public,
+				});
 
 			const response = await fetch(signedUrl, {
 				method: "PUT",
@@ -83,8 +84,16 @@ export function OrganizationLogoForm() {
 				throw new Error("Failed to upload image");
 			}
 
-			const imageUrl = `${config.storage.endpoints.public}/${path}`;
-			await requestImageModeration(imageUrl, "avatar");
+			// S3ACCT-1：审核预检 URL 用签名接口回传的 publicUrl（local driver
+			// 是同源回读路由），不再拼 COS 域导致审核拉取 404
+			await requestImageModeration(
+				toModerationUrl(
+					publicUrl,
+					config.storage.bucketNames.public,
+					path,
+				),
+				"avatar",
+			);
 
 			const { error } = await authClient.organization.update({
 				organizationId: activeOrganization.id,
@@ -99,7 +108,9 @@ export function OrganizationLogoForm() {
 
 			toast.success(t("settings.account.avatar.notifications.success"));
 
-			const publicLogoUrl = getPublicStorageUrl(path) ?? imageUrl;
+			// S3ACCT-2：cache 预写用 publicUrl（local driver 同源回读路径），
+			// 与服务端 toLocalDisplayUrl 归一后的口径一致
+			const publicLogoUrl = publicUrl ?? path;
 			if (activeOrganization.slug) {
 				queryClient.setQueryData(
 					activeOrganizationQueryKey(activeOrganization.slug),
