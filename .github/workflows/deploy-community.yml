@@ -32,12 +32,12 @@ jobs:
           # bundle 以 main 引用打包（chashao deploy.sh fetch "main:refs/remotes/bundle/main"）
           if [ "$SHA" = "none" ] || ! git cat-file -e "$SHA" 2>/dev/null; then
             echo "::notice::full bundle (builder base missing)"
-            git bundle create /tmp/deploy.bundle main:refs/heads/main
+            git bundle create /tmp/deploy.bundle HEAD:refs/heads/main
           elif [ "$(git rev-list --count "$SHA..HEAD")" = "0" ]; then
             echo "::notice::builder already up to date, no bundle"
             touch /tmp/deploy.bundle.skip
           else
-            git bundle create /tmp/deploy.bundle "$SHA..HEAD" main:refs/heads/main
+            git bundle create /tmp/deploy.bundle "$SHA..HEAD" HEAD:refs/heads/main
           fi
           echo "::notice::bundle target HEAD=$(git rev-parse --short HEAD) $(git log -1 --format=%s HEAD)"
           ls -lh /tmp/deploy.bundle* 2>/dev/null || true
