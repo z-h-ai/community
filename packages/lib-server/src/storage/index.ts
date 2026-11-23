@@ -76,6 +76,15 @@ const tencentCosMiddleware = {
 	},
 };
 
+/**
+ * 解析 S3_FORCE_PATH_STYLE 环境变量，决定 S3 请求的寻址方式：
+ * 默认（未设置或非 "true"）使用虚拟主机式 URL，保持腾讯 COS 原有行为不变；
+ * MinIO 等自建 S3 兼容服务没有虚拟主机桶域名，需显式设置
+ * S3_FORCE_PATH_STYLE=true 切换为 path-style（如 http://localhost:9000/bucket）。
+ */
+const resolveForcePathStyle = (): boolean =>
+	process.env.S3_FORCE_PATH_STYLE?.trim().toLowerCase() === "true";
+
 const getS3Client = () => {
 	if (s3Client) {
 		return s3Client;
@@ -101,7 +110,8 @@ const getS3Client = () => {
 	s3Client = new S3Client({
 		region: s3Region,
 		endpoint: s3Endpoint,
-		forcePathStyle: false, // 使用虚拟主机式 URL
+		// 默认虚拟主机式 URL（COS）；MinIO 等 path-style 场景经 S3_FORCE_PATH_STYLE=true 打开
+		forcePathStyle: resolveForcePathStyle(),
 		credentials: {
 			accessKeyId: s3AccessKeyId,
 			secretAccessKey: s3SecretAccessKey,
@@ -145,7 +155,7 @@ const getS3ClientForPresign = () => {
 	s3ClientForPresign = new S3Client({
 		region: s3Region,
 		endpoint: s3Endpoint,
-		forcePathStyle: false,
+		forcePathStyle: resolveForcePathStyle(),
 		credentials: {
 			accessKeyId: s3AccessKeyId,
 			secretAccessKey: s3SecretAccessKey,
