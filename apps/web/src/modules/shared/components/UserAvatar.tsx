@@ -42,8 +42,9 @@ export const UserAvatar = forwardRef<
 
 	const avatarSrc = useMemo(() => {
 		if (avatarUrl) {
-			// S3ACCT-2：同源回读相对路径（local driver 的 /api/uploads/file/...）
-			// 原样加载，不再误拼 COS 域；裸存储 path 仍拼 storage public 端点
+			// S3ACCT-2 × S3ADMIN-01 冲突合成（行为同义，取覆盖更全的统一函数）：
+			// 同源回读相对路径（local driver 的 /api/uploads/file/...）与绝对
+			// URL 原样加载，不再误拼 COS 域；裸存储 path 仍拼 storage public 端点
 			return toStorageDisplayUrl(avatarUrl) ?? avatarUrl;
 		}
 		// 无上传头像 → 内置人物剪影（相对路径同源加载，SSR/CSR 一致）

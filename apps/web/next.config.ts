@@ -10,6 +10,9 @@ const withNextIntl = nextIntlPlugin("./src/modules/i18n/request.ts");
 
 const nextConfig: NextConfig = {
 	output: "standalone", // 启用 standalone 模式
+	// 构建产物目录可用 NEXT_DIST_DIR 分流（同目录多 dev 实例时避免 .next/dev/lock
+	// 互斥锁冲突，如 e2e 独立端口实例）；未设置时保持默认 .next，行为不变
+	distDir: process.env.NEXT_DIST_DIR || ".next",
 	transpilePackages: [
 		"@community/ui",
 		"@community/lib-client",

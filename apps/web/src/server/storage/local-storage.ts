@@ -118,3 +118,23 @@ const EXTENSION_MIME: Record<string, string> = {
 export const guessLocalContentType = (filePath: string): string =>
 	EXTENSION_MIME[path.extname(filePath).toLowerCase()] ??
 	"application/octet-stream";
+
+// local driver 消费侧还原：packages 红线内的 withOrganizationPublicUrls
+//（lib-shared/storage/url）对相对路径一律拼 config.storage.endpoints.public，
+// 而 local driver 生效时该端点必为 COS fallback 域名（S3 env 全空），mock 形态
+// publicUrl（/api/uploads/file/...）被拼成「COS 域名 + 本站路由」死链。本 helper
+// 在 apps/web 路由层把误拼 URL 还原为同源相对路径；非 http 值与非 local driver
+// 下一律原样返回（S3 真实环境的绝对化语义不受影响）。
+export const restoreLocalPublicUrl = (
+	value: string | null | undefined,
+): string | null | undefined => {
+	if (!value || !value.startsWith("http")) {
+		return value;
+	}
+	if (resolveUploadDriver() !== "local") {
+		return value;
+	}
+	const marker = "/api/uploads/file/";
+	const index = value.indexOf(marker);
+	return index === -1 ? value : value.slice(index);
+};

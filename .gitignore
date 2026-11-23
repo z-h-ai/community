@@ -43,6 +43,10 @@ coverage
 # next.js
 .next/
 apps/web/.next/
+# NEXT_DIST_DIR 分流的独立构建目录（next.config.ts distDir 钩子），避免被
+# Tailwind auto source detection 扫到 Turbopack 运行中半截产物污染 CSS 候选
+apps/web/.next-dev*/
+.next-dev*/
 out/
 build
 .swc/

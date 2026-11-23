@@ -379,6 +379,186 @@ const countOutcome = (
 };
 
 export const devSeedRouter = new Hono()
+	// POST /dev-seed/s3-consumer - S3 mock（local driver）消费侧造数（dev-only，幂等）
+	//
+	// T-ADMIN-E2E-S3-01：后台无上传入口（调研确认），本域测 mock 形态 URL
+	// （publicUrl = /api/uploads/file/<bucket>/<path> 相对路径）在后台列表/详情的
+	// 回显。本端点只负责「建实体 + 绑 URL」：图片文件由调用方先经 PUT
+	// /api/uploads/file/<bucket>/<path> 上传（登录态），再把返回的 publicUrl 传进来，
+	// 与上传 driver 解耦。
+	//
+	// 守卫：实体标识（email/slug/nickname/name）必须带 `v32s3-admin-` 前缀，
+	// 防止误改非本票实体；重跑按 email / slug 幂等 upsert。
+	.post("/s3-consumer", async (c) => {
+		if (!isDevSeedEnabled()) {
+			return c.notFound();
+		}
+
+		const body = await c.req.json().catch(() => null);
+		if (!body || typeof body !== "object") {
+			return c.json({ error: "invalid json body" }, 400);
+		}
+
+		const users = Array.isArray(body.users) ? body.users : [];
+		const organizations = Array.isArray(body.organizations)
+			? body.organizations
+			: [];
+
+		// 前缀守卫：所有标识字段必须落在 v32s3-admin- 命名空间内
+		const PREFIX_S3 = "v32s3-admin-";
+		const hasPrefix = (value: unknown): value is string =>
+			typeof value === "string" && value.startsWith(PREFIX_S3);
+
+		interface SeededEntity {
+			id: string;
+			key: string;
+			imageField: string;
+			imageUrl: string;
+			outcome: SeedOutcome;
+		}
+
+		const seededUsers: SeededEntity[] = [];
+		const seededOrganizations: SeededEntity[] = [];
+
+		try {
+			for (const item of users) {
+				const email = item?.email;
+				const nickname = item?.nickname;
+				const imageUrl = item?.imageUrl;
+				if (!hasPrefix(email) || !hasPrefix(nickname)) {
+					return c.json(
+						{
+							error: `users[].email/nickname must start with ${PREFIX_S3}`,
+						},
+						400,
+					);
+				}
+				if (typeof imageUrl !== "string" || !imageUrl.startsWith("/")) {
+					return c.json(
+						{ error: "users[].imageUrl must be a relative URL" },
+						400,
+					);
+				}
+				const existing = await db.user.findUnique({
+					where: { email },
+					select: { id: true, image: true },
+				});
+				if (existing) {
+					await db.user.update({
+						where: { id: existing.id },
+						data: { name: nickname, image: imageUrl },
+					});
+					seededUsers.push({
+						id: existing.id,
+						key: email,
+						imageField: "image",
+						imageUrl,
+						outcome: "skipped",
+					});
+					continue;
+				}
+				const createdUser = await db.user.create({
+					data: {
+						// id 从 email 确定性派生（跨请求重跑不同集合也不主键冲突）
+						id: `v32s3-admin-user-${email
+							.slice(PREFIX_S3.length)
+							.replace(/[^a-zA-Z0-9-]/g, "-")}`,
+						email,
+						name: nickname,
+						emailVerified: true,
+						image: imageUrl,
+						createdAt: new Date(),
+						updatedAt: new Date(),
+					},
+				});
+				seededUsers.push({
+					id: createdUser.id,
+					key: email,
+					imageField: "image",
+					imageUrl,
+					outcome: "created",
+				});
+			}
+
+			for (const item of organizations) {
+				const slug = item?.slug;
+				const name = item?.name;
+				const logoUrl = item?.logoUrl;
+				if (!hasPrefix(slug) || !hasPrefix(name)) {
+					return c.json(
+						{
+							error: `organizations[].slug/name must start with ${PREFIX_S3}`,
+						},
+						400,
+					);
+				}
+				if (typeof logoUrl !== "string" || !logoUrl.startsWith("/")) {
+					return c.json(
+						{
+							error: "organizations[].logoUrl must be a relative URL",
+						},
+						400,
+					);
+				}
+				const existing = await db.organization.findUnique({
+					where: { slug },
+					select: { id: true },
+				});
+				if (existing) {
+					await db.organization.update({
+						where: { id: existing.id },
+						data: { name, logo: logoUrl },
+					});
+					seededOrganizations.push({
+						id: existing.id,
+						key: slug,
+						imageField: "logo",
+						imageUrl: logoUrl,
+						outcome: "skipped",
+					});
+					continue;
+				}
+				const createdOrg = await db.organization.create({
+					data: {
+						// id 从 slug 确定性派生（同上，防跨请求主键冲突）
+						id: `v32s3-admin-org-${slug
+							.slice(PREFIX_S3.length)
+							.replace(/[^a-zA-Z0-9-]/g, "-")}`,
+						name,
+						slug,
+						logo: logoUrl,
+						createdAt: new Date(),
+					},
+				});
+				seededOrganizations.push({
+					id: createdOrg.id,
+					key: slug,
+					imageField: "logo",
+					imageUrl: logoUrl,
+					outcome: "created",
+				});
+			}
+
+			logger.info(
+				`[DEV_SEED_S3] users=${seededUsers.length} organizations=${seededOrganizations.length}`,
+			);
+
+			return c.json(
+				{
+					ok: true,
+					note: "dev-only S3 mock 消费侧造数：实体已绑定 mock publicUrl（相对路径）",
+					prefix: PREFIX_S3,
+					users: seededUsers,
+					organizations: seededOrganizations,
+				},
+				200,
+				{ "Cache-Control": "no-store" },
+			);
+		} catch (error) {
+			logger.error(`[DEV_SEED_S3] failed: ${String(error)}`);
+			return c.json({ error: "dev-seed s3-consumer failed" }, 500);
+		}
+	})
 	// POST /dev-seed - 一键造数（dev-only，重跑幂等）
 	.post("/", async (c) => {
 		if (!isDevSeedEnabled()) {

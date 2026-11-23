@@ -13,6 +13,20 @@ import { validator } from "hono-openapi/zod";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { adminMiddleware } from "../../middleware/admin";
+import { restoreLocalPublicUrl } from "../../storage/local-storage";
+
+// local driver 消费侧还原（T-ADMIN-E2E-S3-01）：withOrganizationPublicUrls
+//（packages 红线）把 mock 相对路径 logo 拼上 COS fallback 域名成死链，出域前还原。
+// 与 withOrganizationPublicUrls 同一批四个 URL 字段，语义见 restoreLocalPublicUrl。
+const restoreOrganizationLocalPublicUrls = <T extends Record<string, any>>(
+	organization: T,
+): T => ({
+	...organization,
+	logo: restoreLocalPublicUrl(organization.logo),
+	coverImage: restoreLocalPublicUrl(organization.coverImage),
+	audienceQrCode: restoreLocalPublicUrl(organization.audienceQrCode),
+	memberQrCode: restoreLocalPublicUrl(organization.memberQrCode),
+});
 
 export const organizationRouter = new Hono()
 	.basePath("/organizations")
@@ -51,7 +65,12 @@ export const organizationRouter = new Hono()
 
 			const total = await countAllOrganizations({ query });
 
-			return c.json({ organizations, total });
+			return c.json({
+				organizations: organizations.map(
+					restoreOrganizationLocalPublicUrls,
+				),
+				total,
+			});
 		},
 	)
 	.get("/:id", async (c) => {
@@ -71,5 +90,5 @@ export const organizationRouter = new Hono()
 			throw new HTTPException(404);
 		}
 
-		return c.json(organization);
+		return c.json(restoreOrganizationLocalPublicUrls(organization));
 	});
