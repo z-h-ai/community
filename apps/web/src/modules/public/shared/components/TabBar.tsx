@@ -228,13 +228,22 @@ export function TabBar() {
 		if (tab.isAction) {
 			return isCreateOpen;
 		}
-		// 「发现」页签在任一栏目列表页（含偏好组织直达）都保持当前态（原版口径）
+		// 「发现」页签兜底口径（原版：任一栏目列表页保持当前态），但让位于
+		// 专属页签（工单 T-PUB-TABBAR-01 互斥：/events 等专属页不得双橙，
+		// 任意时刻至多一个页签高亮）
 		if (tab.key === "home") {
+			const exclusiveTabMatched = tabs.some(
+				(other) =>
+					other.key !== "home" &&
+					!other.isAction &&
+					normalizedPathname.startsWith(other.href),
+			);
 			return (
-				normalizedPathname === "/" ||
-				CATEGORY_PREFIXES.some((prefix) =>
-					normalizedPathname.startsWith(prefix),
-				)
+				!exclusiveTabMatched &&
+				(normalizedPathname === "/" ||
+					CATEGORY_PREFIXES.some((prefix) =>
+						normalizedPathname.startsWith(prefix),
+					))
 			);
 		}
 		return (
