@@ -8,14 +8,12 @@ import { db } from "@community/lib-server/database/prisma/client";
 import {
 	cancelTask,
 	claimTask,
-	createTask,
 	deleteTask,
 	getFeaturedTasks,
 	getTaskById,
 	getTaskStats,
 	getTasks,
 	getUserTaskStats,
-	reviewTask,
 	submitTask,
 	updateTask,
 } from "@community/lib-server/database/prisma/queries/tasks";
@@ -141,9 +139,15 @@ const parseTaskEnumList = <T extends string>(
 	return result;
 };
 
+// W3：探活端点仅限非生产环境（生产 404），口径对齐 dev-auth.ts 的 devOnly gate
+const devOnly = () => process.env.NODE_ENV !== "production";
+
 export const tasksRouter = new Hono()
-	// Test endpoint - 测试端点 (公开)
+	// Test endpoint - 测试端点 (dev-only)
 	.get("/test", async (c) => {
+		if (!devOnly()) {
+			return c.notFound();
+		}
 		return c.json({
 			message: "Tasks API is working!",
 			timestamp: new Date().toISOString(),
@@ -465,18 +469,40 @@ export const tasksRouter = new Hono()
 						400,
 					);
 				}
-
-				// 扣除用户CP余额（发布任务时预扣）
-				await db.user.update({
-					where: { id: session.user.id },
-					data: { cpValue: { decrement: data.cpReward } },
-				});
 			}
 
-			const task = await createTask({
-				...data,
-				publisherId: session.user.id,
-				isUserTask: !isAdminTask,
+			// W3：CP 预扣 + 任务创建包进同一交互式事务——旧实现先扣 CP 再 createTask，
+			// 两步之间失败（建任务异常）会出现「CP 已扣、任务未建且无补偿」。
+			// 取舍：queries/tasks.ts 的 createTask 属 packages/lib-server 红线（不能改造成
+			// 接收事务载体），故按其实现原样内联 tx.communityTask.create，字段 spread 与
+			// publisher include 均与旧返回结构一致，任务创建语义不变；事务内任一步失败
+			// 整体回滚，CP 与任务要么同时落库要么都不落库。
+			const task = await db.$transaction(async (tx) => {
+				// 扣除用户CP余额（发布任务时预扣）
+				if (!isAdminTask) {
+					await tx.user.update({
+						where: { id: session.user.id },
+						data: { cpValue: { decrement: data.cpReward } },
+					});
+				}
+
+				return tx.communityTask.create({
+					data: {
+						...data,
+						publisherId: session.user.id,
+						isUserTask: !isAdminTask,
+					},
+					include: {
+						publisher: {
+							select: {
+								id: true,
+								name: true,
+								image: true,
+								username: true,
+							},
+						},
+					},
+				});
 			});
 
 			return c.json({ task }, 201);
@@ -790,38 +816,70 @@ export const tasksRouter = new Hono()
 				);
 			}
 
-			const task = await reviewTask(taskId, data);
-
-			// 如果审核通过，给认领者发放CP奖励
-			if (data.status === TaskStatus.COMPLETED && task.assignee) {
-				await db.user.update({
-					where: { id: task.assignee.id },
-					data: { cpValue: { increment: task.cpReward } },
-				});
-
-				// 记录贡献
-				await db.contribution.create({
+			// W3：任务状态推进 + CP 发放/退还 + contribution 写入包进同一交互式事务——
+			// 旧实现 reviewTask 先把任务落成终态，再单独发 CP / 写 contribution，
+			// 任一后续步骤失败会出现「任务已 COMPLETED 但认领者拿不到 CP」
+			// 或「任务已 REJECTED 但发布者拿不到退款」的半提交状态。
+			// 取舍：queries/tasks.ts 的 reviewTask 属 packages/lib-server 红线（不能改造成
+			// 接收事务载体），故按其实现原样内联 tx.communityTask.update：where 锁
+			// SUBMITTED、reviewedAt/reviewNote 写法与 publisher/assignee include 均与
+			// 旧实现一致；事务内任一步失败整体回滚，任务保持 SUBMITTED，无 CP 净变动。
+			const task = await db.$transaction(async (tx) => {
+				const updatedTask = await tx.communityTask.update({
+					where: {
+						id: taskId,
+						status: "SUBMITTED", // 只能审核已提交的任务（与查询层 reviewTask 一致）
+					},
 					data: {
-						userId: task.assignee.id,
-						type: "OTHER" as any,
-						category: "任务完成",
-						description: `完成任务：${task.title}`,
-						cpValue: task.cpReward,
-						sourceId: task.id,
-						sourceType: "community_task",
-						isAutomatic: true,
-						status: "APPROVED" as any,
+						status: data.status,
+						reviewedAt: new Date(),
+						reviewNote: data.reviewNote,
+					},
+					include: {
+						publisher: true,
+						assignee: true,
 					},
 				});
-			}
 
-			// 如果审核被拒，返还发布者的CP（如果是用户任务）
-			if (data.status === TaskStatus.REJECTED && task.isUserTask) {
-				await db.user.update({
-					where: { id: task.publisherId },
-					data: { cpValue: { increment: task.cpReward } },
-				});
-			}
+				// 如果审核通过，给认领者发放CP奖励
+				if (
+					data.status === TaskStatus.COMPLETED &&
+					updatedTask.assignee
+				) {
+					await tx.user.update({
+						where: { id: updatedTask.assignee.id },
+						data: { cpValue: { increment: updatedTask.cpReward } },
+					});
+
+					// 记录贡献
+					await tx.contribution.create({
+						data: {
+							userId: updatedTask.assignee.id,
+							type: "OTHER" as any,
+							category: "任务完成",
+							description: `完成任务：${updatedTask.title}`,
+							cpValue: updatedTask.cpReward,
+							sourceId: updatedTask.id,
+							sourceType: "community_task",
+							isAutomatic: true,
+							status: "APPROVED" as any,
+						},
+					});
+				}
+
+				// 如果审核被拒，返还发布者的CP（如果是用户任务）
+				if (
+					data.status === TaskStatus.REJECTED &&
+					updatedTask.isUserTask
+				) {
+					await tx.user.update({
+						where: { id: updatedTask.publisherId },
+						data: { cpValue: { increment: updatedTask.cpReward } },
+					});
+				}
+
+				return updatedTask;
+			});
 
 			return c.json({ task });
 		} catch (error) {
