@@ -1786,13 +1786,27 @@ export const organizationsRouter = new Hono()
 						parseInvitationMetadata(updatedMetadata);
 				}
 
-				if (actingForTarget) {
+				// OR-4（T-ORG-RUNTIME-01）：站内邀请被邀人本人接受。占位邮箱邀请交给
+				// better-auth acceptInvitation 必 403（其强校验 invitation.email ===
+				// session.user.email，站内邀请的 email 是占位地址，永不相等），且失败
+				// 分支会误清 pendingInvitationId。与 GAP-02 代通过同理走自研事务：
+				// invitation accepted + member 创建 + 清挂起引用 + 游客升级。
+				const isSelfInAppAccept =
+					!actingForTarget &&
+					shouldRestrictToRecipient &&
+					invitationRecord.targetUserId === currentUser.id &&
+					isPlaceholderInvitationEmail(normalizedInvitationEmail);
+
+				if (actingForTarget || isSelfInAppAccept) {
 					// GAP-02：以目标成员身份落库（不走请求头会话的
 					// acceptInvitation——那会把当前操作的 admin 入组）。
 					// 与 better-auth organization 插件 accept 语义保持一致：
 					// invitation 置 accepted + member 关系创建。
 					// OR-2：目标已在上方解析（targetUserId 或按被邀邮箱反查）
-					const targetUserId = actingForTargetUserId as string;
+					// OR-4：本人接受时目标就是当前会话用户
+					const targetUserId = actingForTarget
+						? (actingForTargetUserId as string)
+						: currentUser.id;
 					const targetUserBefore = await db.user.findUnique({
 						where: { id: targetUserId },
 						select: { membershipLevel: true },
