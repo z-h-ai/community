@@ -140,6 +140,13 @@ const nextConfig: NextConfig = {
 			// 测试 S3 端点（NEXT_PUBLIC_S3_ENDPOINT 非空才追加；生产不注入即不开放）
 			...(s3ImageRemotePattern ? [s3ImageRemotePattern] : []),
 		],
+		// Next 16 optimizer 对私有/回环 IP 的防护独立于 remotePatterns：
+		// 本地 MinIO 测试端点（localhost 解析到 ::1/127.0.0.1）会被 optimizer
+		// 以 "resolved to private ip" 拒载（400 url parameter is not allowed），
+		// 该开关仅为此放行 optimizer 拉取；与测试端点注入同一条件门——仅
+		// NEXT_PUBLIC_S3_ENDPOINT 注入时开启，生产构建不注入保持默认 false，
+		// SSRF 防护不变。remotePatterns allowlist 仍严格限定单一 host。
+		dangerouslyAllowLocalIP: s3ImageRemotePattern !== null,
 	},
 	async redirects() {
 		return [
