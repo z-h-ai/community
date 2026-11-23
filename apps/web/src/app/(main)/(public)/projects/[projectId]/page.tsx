@@ -1,7 +1,7 @@
 import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
 import {
-	getSiteUrl,
 	SITE_FALLBACK_OG_IMAGE,
+	getSiteUrl,
 	toMetaDescription,
 } from "@/modules/public/shared/lib/og-metadata";
 import { db } from "@community/lib-server/database";
@@ -56,13 +56,29 @@ async function getProject(projectId: string) {
 		return null;
 	}
 
-	// Increment view count
-	await db.project.update({
-		where: { id: project.id },
-		data: { viewCount: { increment: 1 } },
-	});
+	// W2 评论计数统一口径：活路径写统一 comment 表（entityType=PROJECT），
+	// 旧 ProjectComment[] 关系（_count.comments）恒 0；按可见评论口径统计
+	//（status=ACTIVE 且未软删，与 queries/comments.ts getEntityCommentStats 一致）
+	const [commentCount] = await Promise.all([
+		db.comment.count({
+			where: {
+				entityType: "PROJECT",
+				entityId: project.id,
+				status: "ACTIVE",
+				isDeleted: false,
+			},
+		}),
+		// Increment view count
+		db.project.update({
+			where: { id: project.id },
+			data: { viewCount: { increment: 1 } },
+		}),
+	]);
 
-	return project;
+	return {
+		...project,
+		_count: { ...project._count, comments: commentCount },
+	};
 }
 
 async function getUserLike(projectId: string, userId?: string) {

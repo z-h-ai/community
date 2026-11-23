@@ -1375,11 +1375,16 @@ export const projectsRouter = new Hono()
 				},
 			});
 
+			// W2 owner 放行：作者本人查看自己的未完成/未公开作品不按公开口径 404
+			//（SSR findFirst 同样不过滤 isComplete/profilePublic，放行后两端口径一致，
+			// 避免「首屏正常、5 分钟后 refetch 变项目不存在」的分裂；非 owner 维持 404）
+			const isOwner = !!userId && project?.userId === userId;
+
 			if (
 				!project ||
 				!project.user ||
-				!project.user.profilePublic ||
-				!project.isComplete
+				(!isOwner &&
+					(!project.user.profilePublic || !project.isComplete))
 			) {
 				return c.json({ error: "Project not found" }, 404);
 			}

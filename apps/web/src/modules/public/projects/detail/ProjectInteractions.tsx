@@ -3,6 +3,7 @@
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 import { HeartIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -25,6 +26,12 @@ export function ProjectInteractions({
 	const [isLoading, setIsLoading] = useState(false);
 	const { toast } = useToast();
 	const router = useRouter();
+	const queryClient = useQueryClient();
+
+	// W2：互动后失效列表缓存（useProjects staleTime 5min），返回列表不回退旧点赞值
+	const invalidateProjectLists = () => {
+		queryClient.invalidateQueries({ queryKey: ["projects"] });
+	};
 
 	const handleLike = async () => {
 		if (!isLoggedIn) {
@@ -43,18 +50,19 @@ export function ProjectInteractions({
 				method: liked ? "DELETE" : "POST",
 			});
 
-			// 服务器已存在点赞（他端已赞/多窗口）：本地状态对齐真值
+			// 服务器已存在点赞（他端已赞/多窗口）：本地状态对齐真值；
+			// 服务器 likeCount 已含本次赞，本地再 +1 会翻倍（W2），重取对齐计数
 			if (response.status === 409) {
 				setLiked(true);
-				setLikeCount((prev) => prev + 1);
+				invalidateProjectLists();
 				return;
 			}
 
-			// 本地已赞但服务器无此赞：校正为未赞
+			// 本地已赞但服务器无此赞：校正为未赞，并重取真实计数
 			if (response.status === 404) {
 				if (liked) {
 					setLiked(false);
-					setLikeCount((prev) => prev - 1);
+					invalidateProjectLists();
 				} else {
 					toast({
 						title: "Error",
@@ -84,6 +92,7 @@ export function ProjectInteractions({
 
 			setLiked(!liked);
 			setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
+			invalidateProjectLists();
 		} catch (error) {
 			console.error("Error updating like:", error);
 			toast({

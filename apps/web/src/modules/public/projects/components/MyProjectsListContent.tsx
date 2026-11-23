@@ -95,6 +95,8 @@ export function MyProjectsListContent() {
 			{projects.map((project: any) => (
 				<ProjectCard
 					key={project.id}
+					// W2：自己的列表含未完成项目，公开互动接口会 404，抑制互动浮层
+					showInteractions={false}
 					project={{
 						...project,
 						user: {
