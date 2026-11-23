@@ -1,8 +1,11 @@
 "use client";
 
+import { useSession } from "@/modules/account/auth/hooks/use-session";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Bookmark, Heart, MessageCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useTogglePostBookmark, useTogglePostLike } from "../hooks/use-posts";
 import {
 	HH_INTERACT_BASE,
@@ -27,8 +30,18 @@ export function PostInteractions({
 	isBookmarked,
 	onCommentClick,
 }: PostInteractionsProps) {
+	const { user } = useSession();
+	const router = useRouter();
 	const likeMutation = useTogglePostLike();
 	const bookmarkMutation = useTogglePostBookmark();
+
+	// 未登录点击（W1）：401 不再静默——toast 提示并跳登录（对齐 ProjectInteractions 现有模式）
+	const requireLogin = () => {
+		if (user) return true;
+		toast.error("请先登录");
+		router.push("/auth/login");
+		return false;
+	};
 
 	return (
 		// 互动行：ghost 壳 + muted 基线；已赞/收藏 = 花火橙系强调（D-7 零红，原 red-500/amber-500 退出；
@@ -46,6 +59,7 @@ export function PostInteractions({
 				onClick={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
+					if (!requireLogin()) return;
 					likeMutation.mutate(postId);
 				}}
 				disabled={likeMutation.isPending}
@@ -98,6 +112,7 @@ export function PostInteractions({
 				onClick={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
+					if (!requireLogin()) return;
 					bookmarkMutation.mutate(postId);
 				}}
 				disabled={bookmarkMutation.isPending}
