@@ -45,6 +45,7 @@ import {
 } from "@community/lib-server/mail/events";
 import { getPublicStorageUrl } from "@community/lib-server/storage";
 import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import {
 	type RegistrationFieldConfig,
 	resolveRegistrationFieldConfig,
@@ -1917,6 +1918,13 @@ app.post("/", async (c) => {
 		const actingUserId = authContext.userId;
 
 		const data = validationResult.data;
+		const creatorUser =
+			authContext.type === "session"
+				? authContext.session.user
+				: undefined;
+		if (!isAdmin(creatorUser)) {
+			data.featured = false;
+		}
 
 		// 内容安全审核
 		const moderationResult = await validateEventContent({
@@ -2489,6 +2497,10 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 				},
 				403,
 			);
+		}
+
+		if (!isAdmin(session.user) && restUpdateData.featured !== undefined) {
+			restUpdateData.featured = false;
 		}
 
 		// If updating organizationId, verify user has access to the new organization
