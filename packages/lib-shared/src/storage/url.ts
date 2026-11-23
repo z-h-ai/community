@@ -18,6 +18,15 @@ export function getPublicStorageUrl(
 		return value;
 	}
 
+	// 同源完整路径直接回读（T-ORG-E2E-S3-01 S3ORG-1）：local driver 的
+	// publicUrl=/api/uploads/file/<bucket>/<path> 与 buildPublicUrl 兜底产物
+	// 都以 / 开头，是可直接回读的完整路径而非 bucket 相对 key。落库 key 由
+	// uploads 路由 validateFilePath 禁止以 / 开头，故以 / 开头的落库值不可能
+	// 是裸 key；再拼 endpoint 会产出外网断链（COS 域名下无此文件）。
+	if (value.startsWith("/")) {
+		return value;
+	}
+
 	const endpoint = config.storage.endpoints.public;
 
 	if (!endpoint) {
