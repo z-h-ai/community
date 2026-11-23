@@ -2307,6 +2307,15 @@ app.get("/:id", async (c) => {
 			);
 		}
 
+		// T-EV2-04: 详情响应强制不缓存，防止编辑后 HTTP/CDN 层回旧值（与列表 GET / 对齐）
+		c.header(
+			"Cache-Control",
+			"no-cache, no-store, must-revalidate, private, max-age=0",
+		);
+		c.header("Pragma", "no-cache");
+		c.header("Expires", "0");
+		c.header("Surrogate-Control", "no-store"); // 用于 EdgeOne 等 CDN
+
 		return c.json({
 			success: true,
 			data: eventWithAdminCheck,
@@ -2357,6 +2366,15 @@ app.get("/:id/detail", async (c) => {
 				404,
 			);
 		}
+
+		// T-EV2-04: 详情别名响应同样强制不缓存（与 GET /:id 对齐）
+		c.header(
+			"Cache-Control",
+			"no-cache, no-store, must-revalidate, private, max-age=0",
+		);
+		c.header("Pragma", "no-cache");
+		c.header("Expires", "0");
+		c.header("Surrogate-Control", "no-store"); // 用于 EdgeOne 等 CDN
 
 		return c.json({
 			success: true,
