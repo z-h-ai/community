@@ -2681,6 +2681,11 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 			? true
 			: (requestedSubmissionsEnabled ??
 				(typeChangedToHackathon ? true : undefined));
+		// 存量非 HACKATHON 活动唯一可达开闸路径：组织者显式开启作品提交时同步打开投稿闸门
+		const submissionsGateDefaults =
+			requestedSubmissionsEnabled === true
+				? { submissionsOpen: true }
+				: undefined;
 
 		const { submissionsEnabled: _ignored, ...restUpdateDataWithoutPlugin } =
 			restUpdateData;
@@ -2692,6 +2697,7 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 				registrationFieldConfig: registrationFieldConfig as any,
 			}),
 			...(hackathonControlDefaults ?? {}),
+			...(submissionsGateDefaults ?? {}),
 			...(normalizedHackathonConfig !== undefined && {
 				hackathonConfig:
 					normalizedHackathonConfig === null
