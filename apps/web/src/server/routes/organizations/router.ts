@@ -38,6 +38,20 @@ import { validator } from "hono-openapi/zod";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { authMiddleware, optionalAuthMiddleware } from "../../middleware/auth";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
+
+// S3ACCT-2：local driver 下展示 URL 归一（logo/cover/社群码转同源回读路径，
+// S3 driver 原样透传），包在 packages withOrganizationPublicUrls 出口外
+const withLocalDisplayUrls = (organization: Record<string, any>) => {
+	const normalized = withOrganizationPublicUrls(organization);
+	return {
+		...normalized,
+		logo: toLocalDisplayUrl(normalized.logo),
+		coverImage: toLocalDisplayUrl(normalized.coverImage),
+		audienceQrCode: toLocalDisplayUrl(normalized.audienceQrCode),
+		memberQrCode: toLocalDisplayUrl(normalized.memberQrCode),
+	};
+};
 
 // VFY-ORG-10：更新 schema 对齐 create 的长度边界（原先无 min/max，1 字 name / 20k summary 均被接受）
 const OrganizationUpdateSchema = z.object({
@@ -635,8 +649,7 @@ export const organizationsRouter = new Hono()
 					);
 				}
 
-				const organizationWithUrls =
-					withOrganizationPublicUrls(organization);
+				const organizationWithUrls = withLocalDisplayUrls(organization);
 				return c.json({
 					...organizationWithUrls,
 					membersCount: organization._count.members,
@@ -728,8 +741,7 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
-			const organizationWithUrls =
-				withOrganizationPublicUrls(organization);
+			const organizationWithUrls = withLocalDisplayUrls(organization);
 			return c.json({
 				...organizationWithUrls,
 				members,
@@ -2174,8 +2186,7 @@ export const organizationsRouter = new Hono()
 				}
 			}
 
-			const organizationWithUrls =
-				withOrganizationPublicUrls(organization);
+			const organizationWithUrls = withLocalDisplayUrls(organization);
 			return c.json({
 				...organizationWithUrls,
 				membersCount: organization._count.members,
@@ -2308,8 +2319,7 @@ export const organizationsRouter = new Hono()
 					},
 				});
 
-				const organizationWithUrls =
-					withOrganizationPublicUrls(organization);
+				const organizationWithUrls = withLocalDisplayUrls(organization);
 				return c.json({
 					...organizationWithUrls,
 					membersCount: organization._count.members,

@@ -13,6 +13,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 
 export async function generateMetadata() {
 	const t = await getTranslations();
@@ -85,6 +86,10 @@ export default async function ProfilePage({
 	if (!user) {
 		throw new Error("User not found");
 	}
+
+	// S3ACCT-2：local driver 下 DB 裸 path 的 wechatQrCode 归一为同源回读
+	// 相对路径（BasicInfoDialog 回显用）；S3 driver 原样透传
+	user.wechatQrCode = toLocalDisplayUrl(user.wechatQrCode) ?? null;
 
 	// 值表 §10.1 `.btn-ghost` + `.btn-sm`：32px 胶囊、surface 底 + --shadow
 	const viewProfileLink = user?.username && (
