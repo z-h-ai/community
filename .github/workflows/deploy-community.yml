@@ -22,7 +22,9 @@ jobs:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
         run: |
-          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          # runner 镜像更新后 herestring+install /dev/stdin 报 ENOENT，改 printf 直写
+          printf '%s' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           SHA=$($SSH status | tail -1)
           echo "builder HEAD: $SHA"
@@ -42,7 +44,8 @@ jobs:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
         run: |
-          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          printf '%s' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           if [ -f /tmp/deploy.bundle ]; then
             $SSH put-bundle < /tmp/deploy.bundle
@@ -54,7 +57,8 @@ jobs:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
         run: |
-          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          printf '%s' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           for i in $(seq 1 40); do
             sleep 45
