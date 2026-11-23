@@ -33,7 +33,7 @@ import {
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ChevronDown, ChevronRight, FileClock, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
 	HH_BTN_GHOST,
@@ -153,15 +153,21 @@ export function AuditLogPanel() {
 		[actionFilter, targetTypeFilter],
 	);
 
+	// N2（票J）：筛选 state 为唯一请求参数源——effect 在 setState 重渲染后才运行，
+	// fetchLogs 闭包必然持有最新 actionFilter/targetTypeFilter。原实现 onValueChange
+	// 同步调 handleFilterChange()，useCallback 闭包捕获旧 filter，首次请求不带新值，
+	// 需再点一次刷新才生效。手动刷新按钮保留（handleRefresh 用当前页码）。
+	const optionsCollectedRef = useRef(false);
 	useEffect(() => {
-		// 首次加载 limit 放大拉一屏用于收集筛选选项（端点 limit 上限 100）
-		fetchLogs(1, { collectOptions: true });
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
-
-	const handleFilterChange = () => {
+		// 首屏 limit 放大拉一屏收集筛选选项（端点 limit 上限 100）；
+		// 其后每次筛选变更立即回第 1 页以新值拉取
+		if (!optionsCollectedRef.current) {
+			optionsCollectedRef.current = true;
+			fetchLogs(1, { collectOptions: true });
+			return;
+		}
 		fetchLogs(1);
-	};
+	}, [fetchLogs]);
 
 	const handleRefresh = () => {
 		fetchLogs(page);
@@ -185,10 +191,7 @@ export function AuditLogPanel() {
 				<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
 					<Select
 						value={actionFilter}
-						onValueChange={(value) => {
-							setActionFilter(value);
-							handleFilterChange();
-						}}
+						onValueChange={setActionFilter}
 					>
 						<SelectTrigger
 							className={`${HH_SELECT_TRIGGER} h-11 w-[220px]`}
@@ -206,10 +209,7 @@ export function AuditLogPanel() {
 					</Select>
 					<Select
 						value={targetTypeFilter}
-						onValueChange={(value) => {
-							setTargetTypeFilter(value);
-							handleFilterChange();
-						}}
+						onValueChange={setTargetTypeFilter}
 					>
 						<SelectTrigger
 							className={`${HH_SELECT_TRIGGER} h-11 w-[220px]`}
