@@ -1,12 +1,12 @@
 "use client";
 
 import { UserAvatar } from "@/modules/shared/components/UserAvatar";
+import { toModerationUrl } from "@/modules/shared/lib/storage-url";
 import { useSession } from "@account/auth/hooks/use-session";
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { authClient } from "@community/lib-client/auth/client";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { toModerationUrl } from "@/modules/shared/lib/storage-url";
 import { Spinner } from "@community/ui/shared/Spinner";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";

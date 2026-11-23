@@ -6,7 +6,6 @@ import { UserRoleInput } from "@account/profile/components/UserRoleInput";
 import { UserAvatarUpload } from "@account/settings/components/UserAvatarUpload";
 import { authClient } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
-import { toast } from "sonner";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -27,6 +26,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod/v4";
 
 const formSchema = z.object({
