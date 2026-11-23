@@ -3,7 +3,7 @@
 import { cn } from "@community/lib-shared/utils";
 import type { PostChannel } from "@prisma/client";
 import { AlertCircle, Loader2, MessageCircle, PenSquare } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePostsFeed } from "../hooks/use-posts";
 import { PostCard } from "./PostCard";
 import { PostChannelFilter } from "./PostChannelFilter";
@@ -20,10 +20,23 @@ import {
 	HH_PILL_SELECTED,
 } from "./huahuo-posts";
 
-export function PostFeed() {
+interface PostFeedProps {
+	/** T-PUB-TABBAR-CREATE：?create=true 落地 /posts 时自动打开发帖弹窗（TabBar「发动态」直达） */
+	defaultCreateOpen?: boolean;
+}
+
+export function PostFeed({ defaultCreateOpen = false }: PostFeedProps) {
 	const [channel, setChannel] = useState<PostChannel | undefined>();
 	const [sort, setSort] = useState<"new" | "hot">("new");
-	const [showCreate, setShowCreate] = useState(false);
+	const [showCreate, setShowCreate] = useState(defaultCreateOpen);
+
+	// 同页软导航（/posts → /posts?create=true）不重挂载，useState 初值不生效；
+	// 只在参数 false→true 变化沿补开弹窗，关闭后 prop 维持 true 不会被强开
+	useEffect(() => {
+		if (defaultCreateOpen) {
+			setShowCreate(true);
+		}
+	}, [defaultCreateOpen]);
 
 	const {
 		data,
