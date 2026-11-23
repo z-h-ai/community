@@ -29,8 +29,11 @@ export function ProjectInteractions({
 	const queryClient = useQueryClient();
 
 	// W2：互动后失效列表缓存（useProjects staleTime 5min），返回列表不回退旧点赞值
+	// W7：补失效详情缓存（["project", projectId] staleTime 5min，写法同
+	// useProjectDetailQueries 的详情 query key），返回详情页不回退旧 likeCount
 	const invalidateProjectLists = () => {
 		queryClient.invalidateQueries({ queryKey: ["projects"] });
+		queryClient.invalidateQueries({ queryKey: ["project", projectId] });
 	};
 
 	const handleLike = async () => {
