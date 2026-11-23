@@ -1,5 +1,8 @@
-import type { OrganizationMetadata } from "@community/lib-server/auth";
 import { authClient } from "@community/lib-client/auth/client";
+import type {
+	OrganizationMemberRole,
+	OrganizationMetadata,
+} from "@community/lib-server/auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 // Re-export shared query keys and queries
@@ -186,6 +189,69 @@ export const useCreateOrganizationMutation = () => {
 			return data;
 		},
 	});
+};
+
+/*
+ * 成员角色/移除（T-ORG-RUNTIME-04）
+ * 统一走 Hono PATCH /api/organizations/:slug/members/:memberId/role 与
+ * DELETE /api/organizations/:slug/members/:memberId，不再经 better-auth
+ * organization.updateMemberRole / removeMember——后者服务端未配自定义
+ * permissions，admin 可授 admin（绕过 GAP-13）且无「保留≥1 管理者」保护。
+ * 非 2xx 错误形态复用 extractOrganizationApiError 抽取可读文案。
+ */
+export const updateOrganizationMemberRole = async ({
+	slug,
+	memberId,
+	role,
+}: {
+	slug: string;
+	memberId: string;
+	role: OrganizationMemberRole;
+}) => {
+	const response = await fetch(
+		`/api/organizations/${slug}/members/${memberId}/role`,
+		{
+			method: "PATCH",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ role }),
+		},
+	);
+
+	if (!response.ok) {
+		const errorBody = await response.json().catch(() => ({}));
+		throw new Error(
+			extractOrganizationApiError(errorBody) ??
+				"Failed to update member role",
+		);
+	}
+
+	return response.json();
+};
+
+export const removeOrganizationMember = async ({
+	slug,
+	memberId,
+}: {
+	slug: string;
+	memberId: string;
+}) => {
+	const response = await fetch(
+		`/api/organizations/${slug}/members/${memberId}`,
+		{
+			method: "DELETE",
+		},
+	);
+
+	if (!response.ok) {
+		const errorBody = await response.json().catch(() => ({}));
+		throw new Error(
+			extractOrganizationApiError(errorBody) ?? "Failed to remove member",
+		);
+	}
+
+	return response.json();
 };
 
 /*
