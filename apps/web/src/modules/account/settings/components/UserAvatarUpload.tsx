@@ -80,7 +80,11 @@ export function UserAvatarUpload({
 			);
 
 			const { error } = await authClient.updateUser({
-				image: path,
+				// 存 publicUrl（local driver 为 /api/uploads/file 同源回读路径，
+				// S3 driver 为 COS 绝对 URL）而非纯 path：toStorageDisplayUrl
+				// 只识别 http//与 / 开头，纯 path 会被拼回 S3 endpoint 导致
+				// local driver 下显示 404
+				image: publicUrl,
 			});
 
 			if (error) {
