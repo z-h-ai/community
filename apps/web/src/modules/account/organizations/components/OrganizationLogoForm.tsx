@@ -66,10 +66,11 @@ export function OrganizationLogoForm() {
 		setUploading(true);
 		try {
 			const path = `${activeOrganization.id}-${uuid()}.png`;
-			const { signedUrl } = await getSignedUploadUrlMutation.mutateAsync({
-				path,
-				bucket: config.storage.bucketNames.public,
-			});
+			const { signedUrl, publicUrl } =
+				await getSignedUploadUrlMutation.mutateAsync({
+					path,
+					bucket: config.storage.bucketNames.public,
+				});
 
 			const response = await fetch(signedUrl, {
 				method: "PUT",
@@ -86,10 +87,18 @@ export function OrganizationLogoForm() {
 			const imageUrl = `${config.storage.endpoints.public}/${path}`;
 			await requestImageModeration(imageUrl, "avatar");
 
+			// S3ORG-2（T-ORG-E2E-S3-01）：local driver 的 signedUrl 是同源相对
+			// 直传路径（此时 publicUrl 与之同值、可直接回读），落库它而非裸
+			// path——裸 path 回读拼 S3 公网 endpoint 在 local mock 下是断链。
+			// S3 模式 signedUrl 为 presigned 绝对地址，维持落库裸 path 契约。
+			const storedLogo = signedUrl.startsWith("/")
+				? (publicUrl ?? signedUrl)
+				: path;
+
 			const { error } = await authClient.organization.update({
 				organizationId: activeOrganization.id,
 				data: {
-					logo: path,
+					logo: storedLogo,
 				},
 			});
 
@@ -99,7 +108,7 @@ export function OrganizationLogoForm() {
 
 			toast.success(t("settings.account.avatar.notifications.success"));
 
-			const publicLogoUrl = getPublicStorageUrl(path) ?? imageUrl;
+			const publicLogoUrl = getPublicStorageUrl(storedLogo) ?? imageUrl;
 			if (activeOrganization.slug) {
 				queryClient.setQueryData(
 					activeOrganizationQueryKey(activeOrganization.slug),

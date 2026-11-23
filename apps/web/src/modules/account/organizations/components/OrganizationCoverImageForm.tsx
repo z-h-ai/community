@@ -73,10 +73,11 @@ export function OrganizationCoverImageForm() {
 		setUploading(true);
 		try {
 			const path = `cover-${activeOrganization.id}-${uuid()}.png`;
-			const { signedUrl } = await getSignedUploadUrlMutation.mutateAsync({
-				path,
-				bucket: config.storage.bucketNames.public,
-			});
+			const { signedUrl, publicUrl } =
+				await getSignedUploadUrlMutation.mutateAsync({
+					path,
+					bucket: config.storage.bucketNames.public,
+				});
 
 			const uploadResponse = await fetch(signedUrl, {
 				method: "PUT",
@@ -93,6 +94,14 @@ export function OrganizationCoverImageForm() {
 			const imageUrl = `${config.storage.endpoints.public}/${path}`;
 			await requestImageModeration(imageUrl, "content");
 
+			// S3ORG-3（T-ORG-E2E-S3-01）：local driver 的 signedUrl 是同源相对
+			// 直传路径（此时 publicUrl 与之同值、可直接回读），落库它而非裸
+			// path——裸 path 回读拼 S3 公网 endpoint 在 local mock 下是断链。
+			// S3 模式 signedUrl 为 presigned 绝对地址，维持落库裸 path 契约。
+			const storedCoverImage = signedUrl.startsWith("/")
+				? (publicUrl ?? signedUrl)
+				: path;
+
 			const updateResponse = await fetch(
 				`/api/organizations/${activeOrganization.id}`,
 				{
@@ -101,7 +110,7 @@ export function OrganizationCoverImageForm() {
 						"Content-Type": "application/json",
 					},
 					body: JSON.stringify({
-						coverImage: path,
+						coverImage: storedCoverImage,
 					}),
 				},
 			);
@@ -112,7 +121,8 @@ export function OrganizationCoverImageForm() {
 
 			toast.success("组织封面图更新成功");
 
-			const publicCoverUrl = getPublicStorageUrl(path) ?? imageUrl;
+			const publicCoverUrl =
+				getPublicStorageUrl(storedCoverImage) ?? imageUrl;
 			if (activeOrganization.slug) {
 				queryClient.setQueryData(
 					activeOrganizationQueryKey(activeOrganization.slug),
