@@ -289,6 +289,69 @@ export const extractOrganizationApiError = (
 	return undefined;
 };
 
+/*
+ * 组织邮件活动草稿创建（ORG-010 票C）
+ * POST /api/organizations/:slug/admin/emails/campaigns——字段集对齐服务端
+ * server/routes/organizations/emails.ts 的 createCampaignSchema（title/type/
+ * templateId/subject/content/audienceConfig 必填，description/scheduledAt 可选），
+ * scope=ORGANIZATION 与 status=DRAFT 由服务端落库。只建草稿，不触发发送；
+ * 非 2xx 复用 extractOrganizationApiError 抽取可读文案（含 ZodError 形态）。
+ */
+export type OrganizationEmailCampaignType =
+	| "NEWSLETTER"
+	| "NOTIFICATION"
+	| "MARKETING"
+	| "ANNOUNCEMENT";
+
+export interface CreateOrganizationEmailCampaignPayload {
+	title: string;
+	type: OrganizationEmailCampaignType;
+	templateId: string;
+	subject: string;
+	content: Record<string, unknown>;
+	audienceConfig: Record<string, unknown>;
+	description?: string;
+	scheduledAt?: string;
+}
+
+export interface OrganizationEmailCampaignDraft {
+	id: string;
+	title: string;
+	type: string;
+	status: string;
+	subject: string;
+}
+
+export const createOrganizationEmailCampaign = async ({
+	slug,
+	payload,
+}: {
+	slug: string;
+	payload: CreateOrganizationEmailCampaignPayload;
+}): Promise<OrganizationEmailCampaignDraft> => {
+	const response = await fetch(
+		`/api/organizations/${slug}/admin/emails/campaigns`,
+		{
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify(payload),
+		},
+	);
+
+	if (!response.ok) {
+		const errorBody = await response.json().catch(() => ({}));
+		throw new Error(
+			extractOrganizationApiError(errorBody) ??
+				"Failed to create email campaign",
+		);
+	}
+
+	const data = await response.json();
+	return data.campaign as OrganizationEmailCampaignDraft;
+};
+
 export const updateOrganizationMutationKey = ["update-organization"] as const;
 export const useUpdateOrganizationMutation = () => {
 	return useMutation({
