@@ -226,7 +226,9 @@ export function CertificateManagementCenter() {
 			const response = await fetch("/api/super-admin/projects");
 			if (response.ok) {
 				const data = await response.json();
-				setProjects(data.data || []);
+				// N1（票I）：该端点返回裸数组（EventsManagement/ProjectsManagement
+				// 均按裸数组消费），此前读 data.data → undefined → 作品下拉恒空。
+				setProjects(data.data || data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch projects:", error);
@@ -238,7 +240,8 @@ export function CertificateManagementCenter() {
 			const response = await fetch("/api/super-admin/events");
 			if (response.ok) {
 				const data = await response.json();
-				setEvents(data.data || []);
+				// N1（票I）：同 fetchProjects，裸数组端点兼容读法（活动下拉恒空同因）。
+				setEvents(data.data || data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch events:", error);
