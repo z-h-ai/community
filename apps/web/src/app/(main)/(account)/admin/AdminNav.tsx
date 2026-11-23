@@ -106,9 +106,15 @@ export function AdminNav() {
 					permission: AdminPermission.MANAGE_ORGANIZATIONS,
 				},
 				{
+					// AD-07（工单 T-ADMIN-IMPL-03，断点 D-2/D-9）：任务管理读/写端点
+					//（/api/tasks/admin 等）要求 MANAGE_SYSTEM，仅 super_admin 持有
+					//（operation_admin 无）。页面已加同权限门，nav 项同步过滤，
+					// operation_admin 不再点进死页；super_admin（含 legacy 'admin'
+					// 全集映射）视图零变化。
 					label: "任务",
 					href: "/admin/tasks",
 					icon: ClipboardListIcon,
+					permission: AdminPermission.MANAGE_SYSTEM,
 				},
 				{
 					label: "评论",
