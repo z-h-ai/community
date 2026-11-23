@@ -227,6 +227,21 @@ export const superAdminRouter = new Hono()
 				}),
 			]);
 
+			// AD-08：列表查询 getAdminUsersList 的 select 位于 packages/lib-server
+			// （prisma/queries/admin.ts，本单禁改域），不含 banExpires → 原响应透出后
+			// UI 读不到封禁到期时间。这里按当前页 id 二次取 banExpires 合并进响应，
+			// UI 字段名对齐 Prisma 的 banExpires（原 UI 读 bannedUntil 恒 undefined）。
+			const banExpiresById = new Map(
+				users.length
+					? (
+							await db.user.findMany({
+								where: { id: { in: users.map((u) => u.id) } },
+								select: { id: true, banExpires: true },
+							})
+						).map((row) => [row.id, row.banExpires])
+					: [],
+			);
+
 			// 转换数据格式以匹配前端期望
 			const transformedUsers = users.map((user) => ({
 				id: user.id,
@@ -237,6 +252,7 @@ export const superAdminRouter = new Hono()
 				cpValue: user.cpValue,
 				role: user.role,
 				isBanned: user?.banned || false, // 转换字段名，添加空值检查
+				banExpires: banExpiresById.get(user.id) ?? null, // AD-08：封禁到期时间透出
 				createdAt: user.createdAt.toISOString(),
 				totalContributions: user._count?.contributions || 0, // 转换字段名
 				approvedContributions: 0, // 这个需要单独查询
