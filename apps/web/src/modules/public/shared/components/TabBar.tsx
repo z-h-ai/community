@@ -1,7 +1,6 @@
 "use client";
 
 import {
-	CATEGORY_PREFIXES,
 	getGuestTabKeys,
 	getMobileHomeHref,
 	getUserTabKeys,
@@ -70,8 +69,6 @@ type TabKey =
 	| "me"
 	| "login";
 
-const LOCALE_PREFIX_PATTERN = /^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/;
-
 export function TabBar() {
 	const pathname = usePathname();
 	const router = useRouter();
@@ -86,10 +83,9 @@ export function TabBar() {
 	const isKeyboardVisible = useKeyboardDetection();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [viewportBottomOffset, setViewportBottomOffset] = useState(0);
-	const normalizedPathname = useMemo(() => {
-		const withoutLocalePrefix = pathname.replace(LOCALE_PREFIX_PATTERN, "");
-		return withoutLocalePrefix || "/";
-	}, [pathname]);
+	// 站点未启用 locale 前缀路由（/zh/me 实测 404）；原两位字母前缀正则会把
+	// /me 误剥成首页、/me/bookmarks 误剥成 /bookmarks，故直接透传 pathname。
+	const normalizedPathname = useMemo(() => pathname || "/", [pathname]);
 
 	useEffect(() => {
 		setIsWeChat(isWeChatBrowser());
@@ -228,14 +224,10 @@ export function TabBar() {
 		if (tab.isAction) {
 			return isCreateOpen;
 		}
-		// 「发现」页签在任一栏目列表页（含偏好组织直达）都保持当前态（原版口径）
+		// 3-Tab 策略下「首页」仅在站首页亮起；栏目页（/events 等）高亮由顶部
+		// MobileCategoryNav 承接，底部不再承载栏目高亮（避免双亮）。
 		if (tab.key === "home") {
-			return (
-				normalizedPathname === "/" ||
-				CATEGORY_PREFIXES.some((prefix) =>
-					normalizedPathname.startsWith(prefix),
-				)
-			);
+			return normalizedPathname === "/";
 		}
 		return (
 			tab.href !== "#create" && normalizedPathname.startsWith(tab.href)

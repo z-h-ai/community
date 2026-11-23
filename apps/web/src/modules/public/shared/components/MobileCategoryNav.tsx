@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useTranslations } from "next-intl";
 import { cn } from "@community/lib-shared/utils";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 const CATEGORY_ROUTES = [
 	{ key: "events", href: "/events" },
@@ -31,8 +31,6 @@ const CATEGORY_ROUTES = [
  */
 
 const LIST_PREFIXES = CATEGORY_ROUTES.map((r) => r.href);
-
-const LOCALE_PREFIX_PATTERN = /^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/;
 
 export function MobileCategoryNav({ className }: { className?: string }) {
 	const pathname = usePathname();
@@ -65,10 +63,9 @@ export function MobileCategoryNav({ className }: { className?: string }) {
 			: userOrgs[0].slug
 		: null;
 
-	const normalizedPathname = useMemo(() => {
-		const withoutLocale = pathname.replace(LOCALE_PREFIX_PATTERN, "");
-		return withoutLocale || "/";
-	}, [pathname]);
+	// 站点未启用 locale 前缀路由（/zh/me 实测 404）；原两位字母前缀正则会把
+	// /me 误剥成首页、/me/bookmarks 误剥成 /bookmarks，故直接透传 pathname。
+	const normalizedPathname = useMemo(() => pathname || "/", [pathname]);
 
 	const isListPage = LIST_PREFIXES.some(
 		(prefix) =>
