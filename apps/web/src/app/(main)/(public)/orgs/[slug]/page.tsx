@@ -10,8 +10,8 @@ import {
 } from "@community/lib-server/database/prisma/queries/organizations";
 import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { notFound, redirect } from "next/navigation";
 
 export const revalidate = 3600;
 
@@ -125,6 +125,13 @@ export default async function OrganizationPublicPage({
 	const isMember = !!membership;
 	const isMemberAdmin =
 		membership?.role === "owner" || membership?.role === "admin";
+
+	// 票A（ORG-001/012，诊断 #1 HIGH）：私有组织详情页补成员门槛——
+	// 与同目录 apply/invite-member 及 API by-slug（GAP-06）完全同口径：
+	// 非本组织成员（含匿名）notFound() 不泄漏存在性，本组织成员放行。
+	if (!organization.isPublic && !isMember) {
+		return notFound();
+	}
 
 	const fallbackTab: OrganizationTabKey = isMember ? "members" : "overview";
 	const activeTab = isOrganizationTabKey(tabValue) ? tabValue : fallbackTab;
