@@ -21,6 +21,7 @@ import {
 import { parse as parseCookies } from "cookie";
 import { nanoid } from "nanoid";
 import { updateSeatsInOrganizationSubscription } from "./lib/organization";
+import { organizationDirectTrackGuard } from "./lib/organization-direct-track-guard";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -162,6 +163,14 @@ export const auth = betterAuth({
 		},
 	},
 	hooks: {
+		// T-ACCT-GAP13-01：封堵 better-auth 组织管理端点双轨直调绕过。
+		// 受信 Origin 会话直调 /organization/update（绕过 Hono 长度/审核）与
+		// /organization/update-member-role（admin 非 owner 越权授 admin，GAP-13）
+		// 在此按 Hono 同口径收紧；其余认证端点零行为变化。见
+		// ./lib/organization-direct-track-guard.ts
+		before: createAuthMiddleware(async (ctx) => {
+			await organizationDirectTrackGuard(ctx as any);
+		}),
 		after: createAuthMiddleware(async (ctx) => {
 			if (ctx.path.startsWith("/organization/accept-invitation")) {
 				const { invitationId } = ctx.body;
