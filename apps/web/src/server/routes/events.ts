@@ -753,6 +753,7 @@ const eventSchema = z
 			.string()
 			.optional()
 			.transform((val) => (val && val.trim() !== "" ? val : undefined)),
+		contentImages: z.array(z.string()).default([]),
 		tags: z.array(z.string()).default([]),
 		featured: z.boolean().default(false),
 		status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"), // 新增status字段
@@ -962,7 +963,11 @@ const updateEventSchema = z
 		requireProjectSubmission: z.boolean().optional(), // 作品关联设置
 		submissionsEnabled: z.boolean().optional(), // 活动插件：作品提交
 		askDigitalCardConsent: z.boolean().optional(), // 数字名片公开确认
-		coverImage: z.string().optional(),
+		coverImage: z
+			.string()
+			.optional()
+			.transform((val) => (val?.trim() === "" ? undefined : val)),
+		contentImages: z.array(z.string()).optional(),
 		tags: z.array(z.string()).optional(),
 		featured: z.boolean().optional(),
 		ticketTypes: z
