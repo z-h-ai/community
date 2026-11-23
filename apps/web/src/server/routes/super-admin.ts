@@ -1545,6 +1545,35 @@ export const superAdminRouter = new Hono()
 		}
 	})
 
+	// AD09-01（票E）：奖项下拉数据源——证书颁发 POST /api/projects/:projectId/awards
+	// 服务端校验 awardId ∈ award 表；此前前端错用 GET /api/badges（badge 表）填充，
+	// 两表 id 交集为 0 → 颁发必 404。此端点提供 award 表真实数据源，
+	// 守卫口径与下方 GET /certificates 一致（VIEW_DASHBOARD / 403 同文案）。
+	.get("/awards", async (c) => {
+		try {
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (
+				!session?.user ||
+				!hasPermission(session.user, AdminPermission.VIEW_DASHBOARD)
+			) {
+				return c.json({ error: "Access denied" }, 403);
+			}
+
+			const awards = await db.award.findMany({
+				where: { isActive: true },
+				orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+			});
+
+			return c.json({ success: true, data: awards });
+		} catch (error) {
+			console.error("Error fetching awards:", error);
+			return c.json({ error: "Internal server error" }, 500);
+		}
+	})
+
 	// 获奖证书管理路由
 	// GET /certificates - 获取所有获奖证书
 	.get("/certificates", async (c) => {

@@ -208,11 +208,13 @@ export function CertificateManagementCenter() {
 
 	const fetchAwards = async () => {
 		try {
-			const response = await fetch("/api/badges");
+			// AD09-01（票E）：奖项下拉改用 award 表数据源。原 GET /api/badges 返回
+			// badge 表（两表 id 交集为 0），POST /api/projects/:projectId/awards
+			// 服务端校验 awardId ∈ award 表 → 此前颁发必 404。
+			const response = await fetch("/api/super-admin/awards");
 			if (response.ok) {
 				const data = await response.json();
-				// GET /api/badges 响应键为 badges（SHELL-17）
-				setAwards(data.badges || []);
+				setAwards(data.data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch awards:", error);
