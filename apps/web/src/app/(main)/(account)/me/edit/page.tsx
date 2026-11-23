@@ -80,6 +80,17 @@ export default async function ProfilePage({
 			whatICanOffer: true,
 			whatIAmLookingFor: true,
 			lifeStatus: true, // 当前状态
+			// 身份验证字段（S3ACCT-3：不查则 Identity 弹窗预填恒空、徽章恒
+			// 「未填写」）。安全边界：本页有 getSession 门槛（无 session 重定向
+			// /auth/login），且 where id = session.user.id，只回本人数据；
+			// 序列化进 RSC payload 的也仅是本人会话视角。
+			realName: true,
+			idCard: true,
+			idCardVerified: true,
+			shippingAddress: true,
+			shippingName: true,
+			shippingPhone: true,
+			identityVerifiedAt: true,
 		},
 	});
 
