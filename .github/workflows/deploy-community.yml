@@ -2,7 +2,7 @@ name: deploy-community
 
 on:
   push:
-    branches: [main]
+    branches: [main, "deploy/**"]
 
 concurrency:
   group: deploy-community
@@ -28,14 +28,15 @@ jobs:
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           SHA=$($SSH status | tail -1)
           echo "builder HEAD: $SHA"
+          # 部署内容固定 origin/main（构建机构建 main 语义不变）；触发分支可为 main 或 deploy/**
           if [ "$SHA" = "none" ] || ! git cat-file -e "$SHA" 2>/dev/null; then
             echo "::notice::full bundle (builder base missing)"
-            git bundle create /tmp/deploy.bundle main
-          elif [ "$(git rev-list --count "$SHA..main")" = "0" ]; then
+            git bundle create /tmp/deploy.bundle origin/main
+          elif [ "$(git rev-list --count "$SHA..origin/main")" = "0" ]; then
             echo "::notice::builder already up to date, no bundle"
             touch /tmp/deploy.bundle.skip
           else
-            git bundle create /tmp/deploy.bundle "$SHA..main"
+            git bundle create /tmp/deploy.bundle "$SHA..origin/main"
           fi
           ls -lh /tmp/deploy.bundle* 2>/dev/null || true
 
