@@ -6,6 +6,7 @@ import { UserRoleInput } from "@account/profile/components/UserRoleInput";
 import { UserAvatarUpload } from "@account/settings/components/UserAvatarUpload";
 import { authClient } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
+import { toast } from "sonner";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -202,8 +203,11 @@ export function OnboardingForm() {
 										onSuccess={() => {
 											return;
 										}}
-										onError={() => {
-											return;
+										onError={(message) => {
+											toast.error(
+												message ??
+													"头像上传失败，请重试",
+											);
 										}}
 									/>
 								</div>
