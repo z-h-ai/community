@@ -741,8 +741,10 @@ export function EventCreateForm({
 						volunteerRoles={volunteerRoles}
 					/>
 
-					{/* Submit Buttons */}
-					<div className="sticky bottom-0 z-10 border-t border-hh-line bg-hh-glass-tabs pb-2 pt-4 backdrop-blur-sm">
+					{/* Submit Buttons：移动端抬升至 TabBar 之上（86px = 12px 底距
+						+ 68px TabBar 高 + 6px 余量，与 MobileBottomToolbar/MobileCTA/
+						ProfileActions 同款公式），桌面 TabBar 隐藏后回贴 bottom-0 */}
+					<div className="sticky bottom-[calc(86px+env(safe-area-inset-bottom))] z-10 border-t border-hh-line bg-hh-glass-tabs pb-2 pt-4 backdrop-blur-sm lg:bottom-0">
 						<FormActions
 							onSubmit={onSubmit}
 							onSaveAsTemplate={onSaveAsTemplate}
