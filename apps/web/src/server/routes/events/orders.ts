@@ -77,8 +77,16 @@ const mapChannelToPaymentMethod = (channel: WechatPaymentChannel) =>
 		? "WECHAT_NATIVE"
 		: "WECHAT_JSAPI";
 
-const ensureEventAvailableForRegistration = async (eventId: string) => {
-	const event = await db.event.findUnique({
+// 业务拒绝统一以语义状态码返回（T-EVENTS-FIX-02 / VFY-EVENTS-01），
+// 不再走 throw → catch 一律 500 的路径。
+type EventOrderBusinessRejection = {
+	status: 400 | 404 | 409;
+	code: string;
+	error: string;
+};
+
+const getRegistrationGateEvent = (eventId: string) =>
+	db.event.findUnique({
 		where: { id: eventId },
 		select: {
 			id: true,
@@ -94,27 +102,75 @@ const ensureEventAvailableForRegistration = async (eventId: string) => {
 		},
 	});
 
+const ensureEventAvailableForRegistration = async (
+	eventId: string,
+): Promise<
+	| { ok: false; rejection: EventOrderBusinessRejection }
+	| {
+			ok: true;
+			event: NonNullable<
+				Awaited<ReturnType<typeof getRegistrationGateEvent>>
+			>;
+	  }
+> => {
+	const event = await getRegistrationGateEvent(eventId);
+
 	if (!event) {
-		throw new Error("活动不存在");
+		return {
+			ok: false,
+			rejection: {
+				status: 404,
+				code: "EVENT_NOT_FOUND",
+				error: "活动不存在",
+			},
+		};
 	}
 
 	if (event.status !== "PUBLISHED") {
-		throw new Error("活动暂未开放报名");
+		return {
+			ok: false,
+			rejection: {
+				status: 409,
+				code: "EVENT_NOT_OPEN_FOR_REGISTRATION",
+				error: "活动暂未开放报名",
+			},
+		};
 	}
 
 	if (event.type === "HACKATHON" && !event.registrationOpen) {
-		throw new Error("报名已截止");
+		return {
+			ok: false,
+			rejection: {
+				status: 409,
+				code: "REGISTRATION_CLOSED",
+				error: "报名已截止",
+			},
+		};
 	}
 
 	if (event.registrationDeadline && new Date() > event.registrationDeadline) {
-		throw new Error("报名已截止");
+		return {
+			ok: false,
+			rejection: {
+				status: 409,
+				code: "REGISTRATION_CLOSED",
+				error: "报名已截止",
+			},
+		};
 	}
 
 	if (event.isExternalEvent) {
-		throw new Error("外部活动请前往官方平台报名");
+		return {
+			ok: false,
+			rejection: {
+				status: 400,
+				code: "EXTERNAL_EVENT",
+				error: "外部活动请前往官方平台报名",
+			},
+		};
 	}
 
-	return event;
+	return { ok: true, event };
 };
 
 app.get("/:eventId/orders/pending", async (c) => {
@@ -339,7 +395,21 @@ app.post(
 				await cancelEventOrder(expiredPendingOrder.id, "EXPIRED");
 			}
 
-			const event = await ensureEventAvailableForRegistration(eventId);
+			const registrationGate =
+				await ensureEventAvailableForRegistration(eventId);
+
+			if (!registrationGate.ok) {
+				return c.json(
+					{
+						success: false,
+						error: registrationGate.rejection.error,
+						code: registrationGate.rejection.code,
+					},
+					registrationGate.rejection.status,
+				);
+			}
+
+			const event = registrationGate.event;
 
 			if (projectId) {
 				const project = await db.project.findUnique({
@@ -442,7 +512,7 @@ app.post(
 			const orderNo = generateEventOrderNo();
 			const expiredAt = buildOrderExpiration();
 
-			const { order } = await db.$transaction(async (tx) => {
+			const orderTransactionResult = await db.$transaction(async (tx) => {
 				const ticketType = await tx.eventTicketType.findFirst({
 					where: {
 						id: ticketTypeId,
@@ -458,7 +528,14 @@ app.post(
 				});
 
 				if (!ticketType) {
-					throw new Error("票种不存在或已下架");
+					return {
+						ok: false as const,
+						rejection: {
+							status: 404 as const,
+							code: "TICKET_TYPE_NOT_FOUND",
+							error: "票种不存在或已下架",
+						},
+					};
 				}
 
 				const existingRegistration =
@@ -476,17 +553,43 @@ app.post(
 					existingRegistration &&
 					existingRegistration.status !== "CANCELLED"
 				) {
-					throw new Error("你已报名该活动。");
+					return {
+						ok: false as const,
+						rejection: {
+							status: 409 as const,
+							code: "ALREADY_REGISTERED",
+							error: "你已报名该活动。",
+						},
+					};
 				}
 
-				const pricing = resolveTicketPricing({
-					basePrice: ticketType.price,
-					priceTiers: ticketType.priceTiers,
-					quantity,
-				});
+				let pricing;
+				try {
+					pricing = resolveTicketPricing({
+						basePrice: ticketType.price,
+						priceTiers: ticketType.priceTiers,
+						quantity,
+					});
+				} catch {
+					return {
+						ok: false as const,
+						rejection: {
+							status: 400 as const,
+							code: "QUANTITY_NOT_SUPPORTED",
+							error: "所选数量暂不支持购买，请选择可用的票档。",
+						},
+					};
+				}
 
 				if (pricing.totalAmount <= 0) {
-					throw new Error("免费票无需支付，请直接报名");
+					return {
+						ok: false as const,
+						rejection: {
+							status: 400 as const,
+							code: "FREE_TICKET_NOT_PURCHASABLE",
+							error: "免费票无需支付，请直接报名",
+						},
+					};
 				}
 
 				const hasTicketLimit =
@@ -496,7 +599,14 @@ app.post(
 					ticketType.currentQuantity + quantity >
 						ticketType.maxQuantity!
 				) {
-					throw new Error("库存不足");
+					return {
+						ok: false as const,
+						rejection: {
+							status: 409 as const,
+							code: "INSUFFICIENT_STOCK",
+							error: "库存不足",
+						},
+					};
 				}
 
 				if (event.maxAttendees) {
@@ -508,7 +618,14 @@ app.post(
 					const currentTotal =
 						totalQuantity._sum.currentQuantity ?? 0;
 					if (currentTotal + quantity > event.maxAttendees) {
-						throw new Error("活动报名名额已满");
+						return {
+							ok: false as const,
+							rejection: {
+								status: 409 as const,
+								code: "EVENT_AT_CAPACITY",
+								error: "活动报名名额已满",
+							},
+						};
 					}
 				}
 
@@ -526,7 +643,14 @@ app.post(
 					});
 
 					if (updated.count === 0) {
-						throw new Error("库存不足");
+						return {
+							ok: false as const,
+							rejection: {
+								status: 409 as const,
+								code: "INSUFFICIENT_STOCK",
+								error: "库存不足",
+							},
+						};
 					}
 				} else {
 					await tx.eventTicketType.update({
@@ -618,8 +742,21 @@ app.post(
 					});
 				}
 
-				return { order };
+				return { ok: true as const, order };
 			});
+
+			if (!orderTransactionResult.ok) {
+				return c.json(
+					{
+						success: false,
+						error: orderTransactionResult.rejection.error,
+						code: orderTransactionResult.rejection.code,
+					},
+					orderTransactionResult.rejection.status,
+				);
+			}
+
+			const { order } = orderTransactionResult;
 
 			logger.info("[MINI_BIND_SERVER] create-order:prepare:start", {
 				eventId,
@@ -1107,6 +1244,81 @@ app.post(
 						400,
 					);
 				}
+			}
+
+			// 业务预检：把 redeemOrderInvite（lib-server 内 throw）的业务分支
+			// 前置为语义状态码，避免正常拒绝被 catch 一律转 500（VFY-EVENTS-02）。
+			const orderInvite = await db.eventOrderInvite.findFirst({
+				where: { code },
+				select: {
+					id: true,
+					status: true,
+					order: {
+						select: {
+							id: true,
+							eventId: true,
+							status: true,
+						},
+					},
+				},
+			});
+
+			if (!orderInvite || orderInvite.order.eventId !== eventId) {
+				return c.json(
+					{
+						success: false,
+						error: "邀请链接无效或已过期。",
+						code: "INVITE_CODE_INVALID",
+					},
+					404,
+				);
+			}
+
+			if (orderInvite.status !== "PENDING") {
+				return c.json(
+					{
+						success: false,
+						error: "邀请链接已被使用或失效。",
+						code: "INVITE_CODE_ALREADY_USED",
+					},
+					409,
+				);
+			}
+
+			const existingRedeemRegistration =
+				await db.eventRegistration.findUnique({
+					where: {
+						eventId_userId: {
+							eventId,
+							userId: session.user.id,
+						},
+					},
+					select: { id: true, status: true },
+				});
+
+			if (
+				existingRedeemRegistration &&
+				existingRedeemRegistration.status !== "CANCELLED"
+			) {
+				return c.json(
+					{
+						success: false,
+						error: "你已报名该活动。",
+						code: "ALREADY_REGISTERED",
+					},
+					409,
+				);
+			}
+
+			if (orderInvite.order.status !== "PAID") {
+				return c.json(
+					{
+						success: false,
+						error: "该订单尚未完成支付。",
+						code: "ORDER_NOT_PAID",
+					},
+					409,
+				);
 			}
 
 			const registration = await redeemOrderInvite({

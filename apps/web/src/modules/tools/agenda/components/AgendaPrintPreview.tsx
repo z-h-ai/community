@@ -1,15 +1,16 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
+import { cn } from "@community/lib-shared/utils";
 import { Printer } from "lucide-react";
 import type { AgendaData } from "./AgendaGenerator";
+import {
+	HH_BTN_LG,
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_CARD_LABEL,
+	HH_H3,
+	HH_MUTED_TEXT,
+} from "../huahuo-agenda";
 
 interface AgendaPrintPreviewProps {
 	agendaData: AgendaData;
@@ -328,7 +329,7 @@ export function AgendaPrintPreview({ agendaData }: AgendaPrintPreviewProps) {
 <body>
     <div class="print-container">
         <div class="header">
-            <img src="/images/logo-white.png" alt="Logo" class="logo">
+            <img src="/images/logo-huahuo-light.svg" alt="花火 Collective" class="logo">
             <div class="header-content">
                 <h1>${agendaData.basicInfo.title}</h1>
                 <h3>${agendaData.basicInfo.subtitle}</h3>
@@ -443,25 +444,24 @@ export function AgendaPrintPreview({ agendaData }: AgendaPrintPreviewProps) {
 	};
 
 	return (
-		<Card className="border-2 border-purple-200 bg-purple-50/50">
-			<CardHeader className="text-center">
-				<CardTitle className="text-xl text-purple-900">
-					打印预览
-				</CardTitle>
-				<CardDescription className="text-purple-700">
-					在新窗口中预览并打印活动议程
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="text-center">
-				<Button
+		<div className={cn(HH_CARD, "mx-auto max-w-md text-center")}>
+			<p className={HH_CARD_LABEL}>打印</p>
+			<h3 className={cn(HH_H3, "mt-2")}>打印预览</h3>
+			<p className={cn(HH_MUTED_TEXT, "mt-1.5 text-[13px]")}>
+				在新窗口中预览并打印活动议程
+			</p>
+			<div className="mt-4">
+				{/* 写动作红线：「预览并打印」为既有外部生成动作（新窗口 + window.print），
+				    零点击取证、零新增能力；openPrintPreview/generatePrintHTML 零改动 */}
+				<button
+					type="button"
 					onClick={openPrintPreview}
-					size="lg"
-					className="w-full max-w-md h-12 text-lg font-semibold bg-purple-600 hover:bg-purple-700"
+					className={cn(HH_BTN_PRIMARY, HH_BTN_LG)}
 				>
-					<Printer className="mr-2 h-5 w-5" />
+					<Printer className="size-5" />
 					预览并打印
-				</Button>
-			</CardContent>
-		</Card>
+				</button>
+			</div>
+		</div>
 	);
 }

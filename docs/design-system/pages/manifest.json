@@ -1,0 +1,2369 @@
+{
+	"version": 3,
+	"route_count": 110,
+	"batches": [
+		{
+			"id": "B01",
+			"title": "首页与公共活动入口",
+			"page_ids": ["P070", "P072", "P088"],
+			"mock_domain": "home/events",
+			"depends_on": ["B02"],
+			"card": "batches/B01.md"
+		},
+		{
+			"id": "B02",
+			"title": "活动与投稿阅读链",
+			"page_ids": ["P081", "P086", "P084"],
+			"mock_domain": "event-submission",
+			"depends_on": [],
+			"card": "batches/B02.md"
+		},
+		{
+			"id": "B03",
+			"title": "认证入口与手机号",
+			"page_ids": ["P001", "P005", "P006", "P007"],
+			"mock_domain": "auth",
+			"depends_on": [],
+			"card": "batches/B03.md"
+		},
+		{
+			"id": "B04",
+			"title": "邮箱与找回",
+			"page_ids": ["P002", "P003", "P004", "P008"],
+			"mock_domain": "auth",
+			"depends_on": [],
+			"card": "batches/B04.md"
+		},
+		{
+			"id": "B05",
+			"title": "注册与资料收集",
+			"page_ids": ["P009", "P010", "P048"],
+			"mock_domain": "auth",
+			"depends_on": [],
+			"card": "batches/B05.md"
+		},
+		{
+			"id": "B06",
+			"title": "活动管理与创建",
+			"page_ids": ["P031", "P032", "P033", "P036", "P068"],
+			"mock_domain": "event-management",
+			"depends_on": ["B02"],
+			"card": "batches/B06.md"
+		},
+		{
+			"id": "B07",
+			"title": "投稿编辑、投票与轮播",
+			"page_ids": ["P034", "P035", "P085", "P087"],
+			"mock_domain": "event-submission",
+			"depends_on": ["B02"],
+			"card": "batches/B07.md"
+		},
+		{
+			"id": "B08",
+			"title": "系列活动",
+			"page_ids": ["P037", "P038", "P039", "P089", "P090"],
+			"mock_domain": "event-series",
+			"depends_on": ["B02"],
+			"card": "batches/B08.md"
+		},
+		{
+			"id": "B09",
+			"title": "活动现场与照片",
+			"page_ids": ["P077", "P078", "P079", "P082", "P083"],
+			"mock_domain": "event-operations",
+			"depends_on": ["B02"],
+			"card": "batches/B09.md"
+		},
+		{
+			"id": "B10",
+			"title": "资料与关注",
+			"page_ids": ["P042", "P043", "P044", "P045", "P046", "P110"],
+			"mock_domain": "members",
+			"depends_on": [],
+			"card": "batches/B10.md"
+		},
+		{
+			"id": "B11",
+			"title": "个人动态与消息",
+			"page_ids": ["P030", "P040", "P041", "P047"],
+			"mock_domain": "personal",
+			"depends_on": [],
+			"card": "batches/B11.md"
+		},
+		{
+			"id": "B12",
+			"title": "个人账号设置",
+			"page_ids": ["P063", "P064", "P065", "P066", "P067"],
+			"mock_domain": "account-settings",
+			"depends_on": [],
+			"card": "batches/B12.md"
+		},
+		{
+			"id": "B13",
+			"title": "组织发现与成员导航",
+			"page_ids": ["P094", "P097", "P098", "P099"],
+			"mock_domain": "organizations",
+			"depends_on": [],
+			"card": "batches/B13.md"
+		},
+		{
+			"id": "B14",
+			"title": "组织创建与邀请",
+			"page_ids": ["P049", "P050", "P051", "P095", "P096"],
+			"mock_domain": "org-invite",
+			"depends_on": ["B13"],
+			"card": "batches/B14.md"
+		},
+		{
+			"id": "B15",
+			"title": "组织运营与成员",
+			"page_ids": ["P052", "P053", "P058", "P060"],
+			"mock_domain": "org-ops",
+			"depends_on": ["B13"],
+			"card": "batches/B15.md"
+		},
+		{
+			"id": "B16",
+			"title": "组织设置与邮件",
+			"page_ids": ["P054", "P055", "P056", "P057", "P059"],
+			"mock_domain": "org-settings",
+			"depends_on": ["B13"],
+			"card": "batches/B16.md"
+		},
+		{
+			"id": "B17",
+			"title": "项目发现、详情与表单",
+			"page_ids": ["P061", "P062", "P102", "P103"],
+			"mock_domain": "projects",
+			"depends_on": ["B02"],
+			"card": "batches/B17.md"
+		},
+		{
+			"id": "B18",
+			"title": "任务流",
+			"page_ids": ["P105", "P106", "P107", "P108"],
+			"mock_domain": "tasks",
+			"depends_on": [],
+			"card": "batches/B18.md"
+		},
+		{
+			"id": "B19",
+			"title": "公开帖子、角色与榜单",
+			"page_ids": ["P091", "P092", "P100", "P101", "P104"],
+			"mock_domain": "community-content",
+			"depends_on": [],
+			"card": "batches/B19.md"
+		},
+		{
+			"id": "B20",
+			"title": "编辑内容与文档",
+			"page_ids": ["P069", "P073", "P074", "P075", "P093"],
+			"mock_domain": "editorial",
+			"depends_on": [],
+			"card": "batches/B20.md"
+		},
+		{
+			"id": "B21",
+			"title": "工具、错误与预览",
+			"page_ids": ["P071", "P076", "P080", "P109"],
+			"mock_domain": "utility",
+			"depends_on": [],
+			"card": "batches/B21.md"
+		},
+		{
+			"id": "B22",
+			"title": "站点总览与邮件",
+			"page_ids": ["P014", "P016", "P017", "P018", "P019", "P020"],
+			"mock_domain": "admin-platform",
+			"depends_on": [],
+			"card": "batches/B22.md"
+		},
+		{
+			"id": "B23",
+			"title": "用户与激励",
+			"page_ids": ["P011", "P012", "P015", "P022", "P028", "P029"],
+			"mock_domain": "admin-people",
+			"depends_on": [],
+			"card": "batches/B23.md"
+		},
+		{
+			"id": "B24",
+			"title": "内容与组织管理",
+			"page_ids": ["P013", "P021", "P023", "P024", "P025", "P026"],
+			"mock_domain": "admin-content",
+			"depends_on": ["B02", "B13"],
+			"card": "batches/B24.md"
+		},
+		{
+			"id": "B25",
+			"title": "后台模板核对",
+			"page_ids": ["P027"],
+			"mock_domain": "admin-templates",
+			"depends_on": ["B06"],
+			"card": "batches/B25.md"
+		}
+	],
+	"pages": [
+		{
+			"id": "P001",
+			"batch_id": "B03",
+			"route": "/auth/bind-phone",
+			"entry": "apps/web/src/app/(app)/auth/bind-phone/page.tsx",
+			"card": "cards/P001.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/BindPhoneForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "绑定手机号",
+			"kind": "auth",
+			"fixture_case": "有/无绑定、重复手机号",
+			"acceptance": "检查绑定表单和回到业务入口的状态。"
+		},
+		{
+			"id": "P002",
+			"batch_id": "B04",
+			"route": "/auth/email-verified",
+			"entry": "apps/web/src/app/(app)/auth/email-verified/page.tsx",
+			"card": "cards/P002.md",
+			"component_candidates": [
+				"apps/web/src/app/(app)/auth/email-verified/email-verified-client.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "邮箱验证结果",
+			"kind": "auth",
+			"fixture_case": "成功与无效回执",
+			"acceptance": "核对成功文本与后续导航。"
+		},
+		{
+			"id": "P003",
+			"batch_id": "B04",
+			"route": "/auth/forgot-password",
+			"entry": "apps/web/src/app/(app)/auth/forgot-password/page.tsx",
+			"card": "cards/P003.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/ForgotPasswordForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "忘记密码",
+			"kind": "auth",
+			"fixture_case": "已知/未知演示邮箱与请求失败",
+			"acceptance": "核查发送反馈，不发送邮件。"
+		},
+		{
+			"id": "P004",
+			"batch_id": "B04",
+			"route": "/auth/login/email",
+			"entry": "apps/web/src/app/(app)/auth/login/email/page.tsx",
+			"card": "cards/P004.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/EmailLoginForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "邮箱登录",
+			"kind": "auth",
+			"fixture_case": "正确与错误凭据",
+			"acceptance": "测试错误反馈、登录后原目标恢复。"
+		},
+		{
+			"id": "P005",
+			"batch_id": "B03",
+			"route": "/auth/login",
+			"entry": "apps/web/src/app/(app)/auth/login/page.tsx",
+			"card": "cards/P005.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/LoginMethodSelector.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "登录入口",
+			"kind": "auth",
+			"fixture_case": "认证入口配置及带参数回跳",
+			"acceptance": "逐一进入启用的登录方式。"
+		},
+		{
+			"id": "P006",
+			"batch_id": "B03",
+			"route": "/auth/login/phone",
+			"entry": "apps/web/src/app/(app)/auth/login/phone/page.tsx",
+			"card": "cards/P006.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/PhoneLoginForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "手机号登录",
+			"kind": "auth",
+			"fixture_case": "可用/格式错误号码",
+			"acceptance": "验证号码输入，再进入验证码页。"
+		},
+		{
+			"id": "P007",
+			"batch_id": "B03",
+			"route": "/auth/login/phone/verify",
+			"entry": "apps/web/src/app/(app)/auth/login/phone/verify/page.tsx",
+			"card": "cards/P007.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/PhoneVerifyForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "手机验证码",
+			"kind": "auth",
+			"fixture_case": "正确/过期验证码及回跳",
+			"acceptance": "核对错误、重试和成功去向。"
+		},
+		{
+			"id": "P008",
+			"batch_id": "B04",
+			"route": "/auth/reset-password",
+			"entry": "apps/web/src/app/(app)/auth/reset-password/page.tsx",
+			"card": "cards/P008.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/ResetPasswordForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "重置密码",
+			"kind": "auth",
+			"fixture_case": "有效/过期令牌",
+			"acceptance": "核查错误和恢复入口，禁止改真实账户。"
+		},
+		{
+			"id": "P009",
+			"batch_id": "B05",
+			"route": "/auth/signup",
+			"entry": "apps/web/src/app/(app)/auth/signup/page.tsx",
+			"card": "cards/P009.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/SignupForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "注册",
+			"kind": "auth",
+			"fixture_case": "启用和关闭注册、邀请参数",
+			"acceptance": "保留转登录分支与参数。"
+		},
+		{
+			"id": "P010",
+			"batch_id": "B05",
+			"route": "/auth/verify",
+			"entry": "apps/web/src/app/(app)/auth/verify/page.tsx",
+			"card": "cards/P010.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/auth/components/OtpForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(app)/layout.tsx",
+				"apps/web/src/app/(app)/auth/layout.tsx"
+			],
+			"title": "OTP验证",
+			"kind": "auth",
+			"fixture_case": "有效/错误验证码",
+			"acceptance": "核对输入、错误与验证后的路径。"
+		},
+		{
+			"id": "P011",
+			"batch_id": "B23",
+			"route": "/admin/badges",
+			"entry": "apps/web/src/app/(main)/(account)/admin/badges/page.tsx",
+			"card": "cards/P011.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/BadgeManagementCenter.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "管理徽章",
+			"kind": "ops",
+			"fixture_case": "已授予/无记录",
+			"acceptance": "核对徽章与对象关联及权限拒绝。"
+		},
+		{
+			"id": "P012",
+			"batch_id": "B23",
+			"route": "/admin/certificates",
+			"entry": "apps/web/src/app/(main)/(account)/admin/certificates/page.tsx",
+			"card": "cards/P012.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/CertificateManagementCenter.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "证书管理",
+			"kind": "ops",
+			"fixture_case": "有效证书/无证书",
+			"acceptance": "核对证书清单、关联对象及访问控制。"
+		},
+		{
+			"id": "P013",
+			"batch_id": "B24",
+			"route": "/admin/comments",
+			"entry": "apps/web/src/app/(main)/(account)/admin/comments/page.tsx",
+			"card": "cards/P013.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "评论管理",
+			"kind": "ops",
+			"fixture_case": "正常/待处理评论",
+			"acceptance": "核对筛选、详情、处理权限。"
+		},
+		{
+			"id": "P014",
+			"batch_id": "B22",
+			"route": "/admin/config",
+			"entry": "apps/web/src/app/(main)/(account)/admin/config/page.tsx",
+			"card": "cards/P014.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/SystemConfigCenter.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "系统配置",
+			"kind": "ops",
+			"fixture_case": "授权/只读配置",
+			"acceptance": "敏感项不回显；保留验证和保存确认。"
+		},
+		{
+			"id": "P015",
+			"batch_id": "B23",
+			"route": "/admin/contributions",
+			"entry": "apps/web/src/app/(main)/(account)/admin/contributions/page.tsx",
+			"card": "cards/P015.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/ContributionReviewCenter.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "贡献审核",
+			"kind": "ops",
+			"fixture_case": "待审核/已处理记录",
+			"acceptance": "筛选状态；副作用只在沙箱演示。"
+		},
+		{
+			"id": "P016",
+			"batch_id": "B22",
+			"route": "/admin/dashboard",
+			"entry": "apps/web/src/app/(main)/(account)/admin/dashboard/page.tsx",
+			"card": "cards/P016.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/SuperAdminDashboard.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "后台总览",
+			"kind": "ops",
+			"fixture_case": "非零/零聚合指标",
+			"acceptance": "对照各指标与其管理入口。"
+		},
+		{
+			"id": "P017",
+			"batch_id": "B22",
+			"route": "/admin/debug",
+			"entry": "apps/web/src/app/(main)/(account)/admin/debug/page.tsx",
+			"card": "cards/P017.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "权限诊断",
+			"kind": "ops",
+			"fixture_case": "两种演示身份及权限矩阵",
+			"acceptance": "身份摘要与权限布尔值一致，禁止使用真实账号信息。"
+		},
+		{
+			"id": "P018",
+			"batch_id": "B22",
+			"route": "/admin/emails/analytics",
+			"entry": "apps/web/src/app/(main)/(account)/admin/emails/analytics/page.tsx",
+			"card": "cards/P018.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/EmailAnalytics.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "站点邮件分析",
+			"kind": "ops",
+			"fixture_case": "有/无周期统计",
+			"acceptance": "检查时间筛选、图例和零值。"
+		},
+		{
+			"id": "P019",
+			"batch_id": "B22",
+			"route": "/admin/emails/campaigns",
+			"entry": "apps/web/src/app/(main)/(account)/admin/emails/campaigns/page.tsx",
+			"card": "cards/P019.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/EmailCampaignManagement.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "站点邮件活动",
+			"kind": "ops",
+			"fixture_case": "草稿/已发送记录",
+			"acceptance": "区分草稿与已发送，不触发投递。"
+		},
+		{
+			"id": "P020",
+			"batch_id": "B22",
+			"route": "/admin/emails/dashboard",
+			"entry": "apps/web/src/app/(main)/(account)/admin/emails/dashboard/page.tsx",
+			"card": "cards/P020.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/EmailManagementDashboard.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "站点邮件总览",
+			"kind": "ops",
+			"fixture_case": "本地发送汇总",
+			"acceptance": "核对概览与活动/分析入口。"
+		},
+		{
+			"id": "P021",
+			"batch_id": "B24",
+			"route": "/admin/events",
+			"entry": "apps/web/src/app/(main)/(account)/admin/events/page.tsx",
+			"card": "cards/P021.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/EventsManagement.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "站点活动管理",
+			"kind": "ops",
+			"fixture_case": "不同状态的活动",
+			"acceptance": "筛选状态并检查管理入口。"
+		},
+		{
+			"id": "P022",
+			"batch_id": "B23",
+			"route": "/admin/functional-roles",
+			"entry": "apps/web/src/app/(main)/(account)/admin/functional-roles/page.tsx",
+			"card": "cards/P022.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/SystemFunctionalRolesManagement.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "系统职能角色",
+			"kind": "ops",
+			"fixture_case": "已有/无角色记录",
+			"acceptance": "检查角色信息、管理权限和空态。"
+		},
+		{
+			"id": "P023",
+			"batch_id": "B24",
+			"route": "/admin/organizations/[id]",
+			"entry": "apps/web/src/app/(main)/(account)/admin/organizations/[id]/page.tsx",
+			"card": "cards/P023.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/organizations/OrganizationForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "后台组织编辑",
+			"kind": "form",
+			"fixture_case": "有效/无效组织 id",
+			"acceptance": "核对按 ID 的组织表单与返回组织列表。"
+		},
+		{
+			"id": "P024",
+			"batch_id": "B24",
+			"route": "/admin/organizations",
+			"entry": "apps/web/src/app/(main)/(account)/admin/organizations/page.tsx",
+			"card": "cards/P024.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/organizations/OrganizationList.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "后台组织列表",
+			"kind": "ops",
+			"fixture_case": "org-1 和空列表",
+			"acceptance": "从列表进入记录对应的后台编辑表单。"
+		},
+		{
+			"id": "P025",
+			"batch_id": "B24",
+			"route": "/admin/projects",
+			"entry": "apps/web/src/app/(main)/(account)/admin/projects/page.tsx",
+			"card": "cards/P025.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/ProjectsManagement.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "后台项目管理",
+			"kind": "ops",
+			"fixture_case": "proj-map 与独立项目",
+			"acceptance": "检索项目，核对所有者、状态。"
+		},
+		{
+			"id": "P026",
+			"batch_id": "B24",
+			"route": "/admin/tasks",
+			"entry": "apps/web/src/app/(main)/(account)/admin/tasks/page.tsx",
+			"card": "cards/P026.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/TaskManagementCenter.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "后台任务管理",
+			"kind": "ops",
+			"fixture_case": "可管理任务和无匹配",
+			"acceptance": "筛选任务并检查操作权限。"
+		},
+		{
+			"id": "P027",
+			"batch_id": "B25",
+			"route": "/admin/templates",
+			"entry": "apps/web/src/app/(main)/(account)/admin/templates/page.tsx",
+			"card": "cards/P027.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "后台模板管理",
+			"kind": "ops",
+			"fixture_case": "可编辑/无模板",
+			"acceptance": "模板动作应指向正确 templateId，空态可恢复。"
+		},
+		{
+			"id": "P028",
+			"batch_id": "B23",
+			"route": "/admin/users",
+			"entry": "apps/web/src/app/(main)/(account)/admin/users/page.tsx",
+			"card": "cards/P028.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/UserManagementCenter.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "用户管理",
+			"kind": "ops",
+			"fixture_case": "管理员与普通成员样本",
+			"acceptance": "筛选用户，核对身份和可见操作。"
+		},
+		{
+			"id": "P029",
+			"batch_id": "B23",
+			"route": "/admin/volunteer-roles",
+			"entry": "apps/web/src/app/(main)/(account)/admin/volunteer-roles/page.tsx",
+			"card": "cards/P029.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/admin/components/VolunteerRoleManagement.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+			],
+			"title": "志愿者角色管理",
+			"kind": "ops",
+			"fixture_case": "两条角色与空列表",
+			"acceptance": "角色和所属活动字段不串用。"
+		},
+		{
+			"id": "P030",
+			"batch_id": "B11",
+			"route": "/chatbot",
+			"entry": "apps/web/src/app/(main)/(account)/chatbot/page.tsx",
+			"card": "cards/P030.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/ai/components/AiChat.tsx",
+				"apps/web/src/modules/shared/components/PageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "对话工具",
+			"kind": "tool",
+			"fixture_case": "空会话、历史会话、本地错误回执",
+			"acceptance": "输入发送只走 mock 回执；结果区显示失败/重试。"
+		},
+		{
+			"id": "P031",
+			"batch_id": "B06",
+			"route": "/events/[eventId]/communications",
+			"entry": "apps/web/src/app/(main)/(account)/events/[eventId]/communications/page.tsx",
+			"card": "cards/P031.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/components/EventCommunicationsPage.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "活动沟通",
+			"kind": "ops",
+			"fixture_case": "有/无消息记录",
+			"acceptance": "核对活动范围和发送权限，不产生投递。"
+		},
+		{
+			"id": "P032",
+			"batch_id": "B06",
+			"route": "/events/[eventId]/edit",
+			"entry": "apps/web/src/app/(main)/(account)/events/[eventId]/edit/page.tsx",
+			"card": "cards/P032.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/components/EventCreateForm.tsx",
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "活动编辑",
+			"kind": "form",
+			"fixture_case": "本人可编辑、无权编辑",
+			"acceptance": "表单回填 ev-lab，失败时保留输入。"
+		},
+		{
+			"id": "P033",
+			"batch_id": "B06",
+			"route": "/events/[eventId]/manage",
+			"entry": "apps/web/src/app/(main)/(account)/events/[eventId]/manage/page.tsx",
+			"card": "cards/P033.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/components/EventAdminManager.tsx",
+				"apps/web/src/modules/account/events/components/EventCheckIn.tsx",
+				"apps/web/src/modules/account/events/components/EventCommunicationsPage.tsx",
+				"apps/web/src/modules/account/events/components/EventFeedback.tsx",
+				"apps/web/src/modules/account/events/components/EventInvitesTab.tsx",
+				"apps/web/src/modules/account/events/components/EventManageHeader.tsx",
+				"apps/web/src/modules/account/events/components/EventOverviewTab.tsx",
+				"apps/web/src/modules/account/events/components/EventQRGeneratorModal.tsx",
+				"apps/web/src/modules/account/events/components/EventQuickStats.tsx",
+				"apps/web/src/modules/account/events/components/EventRegistrationsTab.tsx",
+				"apps/web/src/modules/shared/events/components/EventShareModal.tsx",
+				"apps/web/src/modules/account/events/components/EventStatusBanner.tsx",
+				"apps/web/src/modules/account/events/components/HackathonManagement.tsx",
+				"apps/web/src/modules/account/events/components/QRScanner.tsx",
+				"apps/web/src/modules/account/events/components/SaveTemplateModal.tsx",
+				"apps/web/src/modules/account/events/components/VolunteerManagement.tsx",
+				"apps/web/src/modules/account/events/components/submissions/EventSubmissionsManager.tsx",
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "活动管理",
+			"kind": "ops",
+			"fixture_case": "可管理活动/受限用户",
+			"acceptance": "核对指标和管理 Tab，手机保留入口。"
+		},
+		{
+			"id": "P034",
+			"batch_id": "B07",
+			"route": "/events/[eventId]/submissions/[submissionId]/edit",
+			"entry": "apps/web/src/app/(main)/(account)/events/[eventId]/submissions/[submissionId]/edit/page.tsx",
+			"card": "cards/P034.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/components/submissions/EventSubmissionForm.tsx",
+				"apps/web/src/modules/account/events/components/submissions/SubmissionPageShell.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/events/[eventId]/submissions/layout.tsx"
+			],
+			"title": "编辑活动投稿",
+			"kind": "form",
+			"fixture_case": "sub-map 的本人及非作者",
+			"acceptance": "作者能读表单，错场次或权限不足不回显。"
+		},
+		{
+			"id": "P035",
+			"batch_id": "B07",
+			"route": "/events/[eventId]/submissions/new",
+			"entry": "apps/web/src/app/(main)/(account)/events/[eventId]/submissions/new/page.tsx",
+			"card": "cards/P035.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/components/submissions/EventSubmissionForm.tsx",
+				"apps/web/src/modules/account/events/components/submissions/SubmissionPageShell.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/events/[eventId]/submissions/layout.tsx"
+			],
+			"title": "新建活动投稿",
+			"kind": "form",
+			"fixture_case": "可提交的项目、不可提交状态",
+			"acceptance": "保留选择项目与活动关联。"
+		},
+		{
+			"id": "P036",
+			"batch_id": "B06",
+			"route": "/events/create",
+			"entry": "apps/web/src/app/(main)/(account)/events/create/page.tsx",
+			"card": "cards/P036.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/components/EventCreateForm.tsx",
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "创建活动",
+			"kind": "form",
+			"fixture_case": "空白/复制来源/模板",
+			"acceptance": "核对复制后的字段和创建表单，避免污染源活动。"
+		},
+		{
+			"id": "P037",
+			"batch_id": "B08",
+			"route": "/events/series/manage/[seriesId]/edit",
+			"entry": "apps/web/src/app/(main)/(account)/events/series/manage/[seriesId]/edit/page.tsx",
+			"card": "cards/P037.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/series/components/EventSeriesForm.tsx",
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "编辑系列",
+			"kind": "form",
+			"fixture_case": "已存在/未知系列 ID",
+			"acceptance": "核对回填、所属系列与无效记录反馈。"
+		},
+		{
+			"id": "P038",
+			"batch_id": "B08",
+			"route": "/events/series/manage/create",
+			"entry": "apps/web/src/app/(main)/(account)/events/series/manage/create/page.tsx",
+			"card": "cards/P038.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/series/components/EventSeriesForm.tsx",
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "创建系列",
+			"kind": "form",
+			"fixture_case": "空表单及冲突 slug",
+			"acceptance": "校验必填和表单错误反馈。"
+		},
+		{
+			"id": "P039",
+			"batch_id": "B08",
+			"route": "/events/series/manage",
+			"entry": "apps/web/src/app/(main)/(account)/events/series/manage/page.tsx",
+			"card": "cards/P039.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "管理系列",
+			"kind": "ops",
+			"fixture_case": "有/无系列记录",
+			"acceptance": "保留创建、编辑和关联正确的 seriesId。"
+		},
+		{
+			"id": "P040",
+			"batch_id": "B11",
+			"route": "/me/bookmarks",
+			"entry": "apps/web/src/app/(main)/(account)/me/bookmarks/page.tsx",
+			"card": "cards/P040.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx",
+				"apps/web/src/modules/public/events/components/event-bookmarks-tab.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "我的收藏",
+			"kind": "list",
+			"fixture_case": "已收藏项目/活动与空集合",
+			"acceptance": "检查标签内容、详情点击、无记录反馈。"
+		},
+		{
+			"id": "P041",
+			"batch_id": "B11",
+			"route": "/me/contributions",
+			"entry": "apps/web/src/app/(main)/(account)/me/contributions/page.tsx",
+			"card": "cards/P041.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/contributions/components/ContributionDashboard.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "我的贡献",
+			"kind": "list",
+			"fixture_case": "个人贡献与无记录",
+			"acceptance": "统计仅来自当前用户，检查空态与权限。"
+		},
+		{
+			"id": "P042",
+			"batch_id": "B10",
+			"route": "/me/edit",
+			"entry": "apps/web/src/app/(main)/(account)/me/edit/page.tsx",
+			"card": "cards/P042.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/profile/components/ProfileEditForm.tsx",
+				"apps/web/src/modules/account/settings/components/UserAvatarForm.tsx",
+				"apps/web/src/modules/shared/components/SettingsList.tsx",
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "编辑我的资料",
+			"kind": "form",
+			"fixture_case": "本人资料、长名称",
+			"acceptance": "头像与字段回填，回到公开资料一致。"
+		},
+		{
+			"id": "P043",
+			"batch_id": "B10",
+			"route": "/me/followers",
+			"entry": "apps/web/src/app/(main)/(account)/me/followers/page.tsx",
+			"card": "cards/P043.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "我的粉丝",
+			"kind": "list",
+			"fixture_case": "关注我的人/空列表",
+			"acceptance": "核对关系方向，点击正确用户。"
+		},
+		{
+			"id": "P044",
+			"batch_id": "B10",
+			"route": "/me/following",
+			"entry": "apps/web/src/app/(main)/(account)/me/following/page.tsx",
+			"card": "cards/P044.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "我的关注",
+			"kind": "list",
+			"fixture_case": "我关注的人/空列表",
+			"acceptance": "与粉丝相反方向，核对身份。"
+		},
+		{
+			"id": "P045",
+			"batch_id": "B10",
+			"route": "/me/interactive-users",
+			"entry": "apps/web/src/app/(main)/(account)/me/interactive-users/page.tsx",
+			"card": "cards/P045.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "互动用户",
+			"kind": "list",
+			"fixture_case": "两类关系/无互动",
+			"acceptance": "切换分类后关系集合与空态正确。"
+		},
+		{
+			"id": "P046",
+			"batch_id": "B10",
+			"route": "/me",
+			"entry": "apps/web/src/app/(main)/(account)/me/page.tsx",
+			"card": "cards/P046.md",
+			"component_candidates": [
+				"apps/web/src/modules/shared/level/components/LevelBadge.tsx",
+				"apps/web/src/modules/shared/organizations/components/OrganizationLogo.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "个人中心",
+			"kind": "profile",
+			"fixture_case": "本人、无组织、已加入组织",
+			"acceptance": "逐一验证资料摘要与功能入口。"
+		},
+		{
+			"id": "P047",
+			"batch_id": "B11",
+			"route": "/notifications",
+			"entry": "apps/web/src/app/(main)/(account)/notifications/page.tsx",
+			"card": "cards/P047.md",
+			"component_candidates": [
+				"apps/web/src/app/(main)/(account)/notifications/NotificationsMessageCenter.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "通知中心",
+			"kind": "list",
+			"fixture_case": "未读、已读及无通知",
+			"acceptance": "分类、反馈和关联跳转一致。"
+		},
+		{
+			"id": "P048",
+			"batch_id": "B05",
+			"route": "/onboarding",
+			"entry": "apps/web/src/app/(main)/(account)/onboarding/page.tsx",
+			"card": "cards/P048.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/onboarding/components/OnboardingForm.tsx",
+				"apps/web/src/modules/shared/components/AuthWrapper.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "首次引导",
+			"kind": "form",
+			"fixture_case": "资料待完善/已完成",
+			"acceptance": "已完成者按原逻辑跳转；待完善者见表单。"
+		},
+		{
+			"id": "P049",
+			"batch_id": "B14",
+			"route": "/orgs/new-organization",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/(without-organization-slug)/new-organization/page.tsx",
+			"card": "cards/P049.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/EnhancedCreateOrganizationForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/(without-organization-slug)/layout.tsx"
+			],
+			"title": "创建组织",
+			"kind": "form",
+			"fixture_case": "允许创建/达到限制",
+			"acceptance": "正确展示限制或表单。"
+		},
+		{
+			"id": "P050",
+			"batch_id": "B14",
+			"route": "/orgs/organization-invitation/[invitationId]/complete-profile",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/(without-organization-slug)/organization-invitation/[invitationId]/complete-profile/page.tsx",
+			"card": "cards/P050.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/InvitationProfileCompletionForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/(without-organization-slug)/layout.tsx"
+			],
+			"title": "邀请后补资料",
+			"kind": "form",
+			"fixture_case": "有效/过期邀请，缺资料用户",
+			"acceptance": "保留邀请 ID，完成后回到同一邀请。"
+		},
+		{
+			"id": "P051",
+			"batch_id": "B14",
+			"route": "/orgs/organization-invitation/[invitationId]",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/(without-organization-slug)/organization-invitation/[invitationId]/page.tsx",
+			"card": "cards/P051.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationInvitationModal.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/(without-organization-slug)/layout.tsx"
+			],
+			"title": "接受邀请入口",
+			"kind": "form",
+			"fixture_case": "有效/失效邀请，游客/成员",
+			"acceptance": "登录后保留邀请上下文；禁止真实写邀请。"
+		},
+		{
+			"id": "P052",
+			"batch_id": "B15",
+			"route": "/orgs/[slug]/settings/analytics",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/analytics/page.tsx",
+			"card": "cards/P052.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationAnalytics.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织分析",
+			"kind": "ops",
+			"fixture_case": "makers 的时间序列和零值",
+			"acceptance": "核对图表、汇总与组织隔离。"
+		},
+		{
+			"id": "P053",
+			"batch_id": "B15",
+			"route": "/orgs/[slug]/settings/contributions",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/contributions/page.tsx",
+			"card": "cards/P053.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationContributionsAdmin.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织贡献管理",
+			"kind": "ops",
+			"fixture_case": "两组织贡献记录",
+			"acceptance": "只见 makers 的记录；审核权限正确。"
+		},
+		{
+			"id": "P054",
+			"batch_id": "B16",
+			"route": "/orgs/[slug]/settings/danger-zone",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/danger-zone/page.tsx",
+			"card": "cards/P054.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/DeleteOrganizationForm.tsx",
+				"apps/web/src/modules/shared/components/SettingsList.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织危险设置",
+			"kind": "form",
+			"fixture_case": "组织所有者/普通成员",
+			"acceptance": "检查删除确认和权限；验证不触发删除。"
+		},
+		{
+			"id": "P055",
+			"batch_id": "B16",
+			"route": "/orgs/[slug]/settings/emails/analytics",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/emails/analytics/page.tsx",
+			"card": "cards/P055.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationEmailAnalytics.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织邮件分析",
+			"kind": "ops",
+			"fixture_case": "本组织/其他组织统计",
+			"acceptance": "图表只含本组织；零样本有说明。"
+		},
+		{
+			"id": "P056",
+			"batch_id": "B16",
+			"route": "/orgs/[slug]/settings/emails/campaigns",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/emails/campaigns/page.tsx",
+			"card": "cards/P056.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationEmailCampaigns.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织邮件活动",
+			"kind": "ops",
+			"fixture_case": "本组织草稿和已发送",
+			"acceptance": "查看或预览时不发送邮件。"
+		},
+		{
+			"id": "P057",
+			"batch_id": "B16",
+			"route": "/orgs/[slug]/settings/emails/dashboard",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/emails/dashboard/page.tsx",
+			"card": "cards/P057.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationEmailDashboard.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织邮件总览",
+			"kind": "ops",
+			"fixture_case": "按组织归属的统计",
+			"acceptance": "总览与组织内分析/活动路径一致。"
+		},
+		{
+			"id": "P058",
+			"batch_id": "B15",
+			"route": "/orgs/[slug]/settings/events",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/events/page.tsx",
+			"card": "cards/P058.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationEventsAdmin.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织活动管理",
+			"kind": "ops",
+			"fixture_case": "本组织活动和无活动",
+			"acceptance": "只列该组织；操作入口与身份匹配。"
+		},
+		{
+			"id": "P059",
+			"batch_id": "B16",
+			"route": "/orgs/[slug]/settings/general",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/general/page.tsx",
+			"card": "cards/P059.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/ChangeOrganizationNameForm.tsx",
+				"apps/web/src/modules/account/organizations/components/DeleteOrganizationForm.tsx",
+				"apps/web/src/modules/account/organizations/components/OrganizationCommunityForm.tsx",
+				"apps/web/src/modules/account/organizations/components/OrganizationCoverImageForm.tsx",
+				"apps/web/src/modules/account/organizations/components/OrganizationLogoForm.tsx",
+				"apps/web/src/modules/shared/components/SettingsList.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织一般设置",
+			"kind": "form",
+			"fixture_case": "组织 logo、封面、名称和权限",
+			"acceptance": "表单分组；危险操作继续有独立确认。"
+		},
+		{
+			"id": "P060",
+			"batch_id": "B15",
+			"route": "/orgs/[slug]/settings/members",
+			"entry": "apps/web/src/app/(main)/(account)/orgs/[slug]/settings/members/page.tsx",
+			"card": "cards/P060.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/organizations/components/OrganizationMembersBlock.tsx",
+				"apps/web/src/modules/account/organizations/components/OrganizationMembersAdmin.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx"
+			],
+			"title": "组织成员管理",
+			"kind": "ops",
+			"fixture_case": "组织管理员、普通成员和空集合",
+			"acceptance": "核对管理态/只读态及成员列表。"
+		},
+		{
+			"id": "P061",
+			"batch_id": "B17",
+			"route": "/projects/[projectId]/edit",
+			"entry": "apps/web/src/app/(main)/(account)/projects/[projectId]/edit/page.tsx",
+			"card": "cards/P061.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx",
+				"apps/web/src/app/(main)/(account)/projects/[projectId]/edit/ProjectEditForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "编辑项目",
+			"kind": "form",
+			"fixture_case": "proj-map 与非所有者",
+			"acceptance": "回填项目字段；拒绝无权者。"
+		},
+		{
+			"id": "P062",
+			"batch_id": "B17",
+			"route": "/projects/create",
+			"entry": "apps/web/src/app/(main)/(account)/projects/create/page.tsx",
+			"card": "cards/P062.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx",
+				"apps/web/src/app/(main)/(account)/projects/create/ProjectCreateForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "创建项目",
+			"kind": "form",
+			"fixture_case": "空表单、无效必填项",
+			"acceptance": "核对字段分组、校验与原去向。"
+		},
+		{
+			"id": "P063",
+			"batch_id": "B12",
+			"route": "/settings/danger-zone",
+			"entry": "apps/web/src/app/(main)/(account)/settings/danger-zone/page.tsx",
+			"card": "cards/P063.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/settings/components/DeleteAccountForm.tsx",
+				"apps/web/src/modules/shared/components/SettingsList.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/settings/layout.tsx"
+			],
+			"title": "账户危险设置",
+			"kind": "form",
+			"fixture_case": "演示会话和未登录",
+			"acceptance": "确认组件可见性，禁止真实删除。"
+		},
+		{
+			"id": "P064",
+			"batch_id": "B12",
+			"route": "/settings/general",
+			"entry": "apps/web/src/app/(main)/(account)/settings/general/page.tsx",
+			"card": "cards/P064.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/settings/components/ChangeEmailForm.tsx",
+				"apps/web/src/modules/account/settings/components/UserLanguageForm.tsx",
+				"apps/web/src/modules/shared/components/SettingsList.tsx",
+				"apps/web/src/modules/shared/components/SettingsItem.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/settings/layout.tsx"
+			],
+			"title": "账户常规设置",
+			"kind": "form",
+			"fixture_case": "语言、邮箱等偏好",
+			"acceptance": "核对设置回显、身份和验证。"
+		},
+		{
+			"id": "P065",
+			"batch_id": "B12",
+			"route": "/settings/notifications",
+			"entry": "apps/web/src/app/(main)/(account)/settings/notifications/page.tsx",
+			"card": "cards/P065.md",
+			"component_candidates": [
+				"apps/web/src/modules/shared/components/SettingsList.tsx",
+				"apps/web/src/modules/shared/components/SettingsItem.tsx",
+				"apps/web/src/app/(main)/(account)/settings/notifications/NotificationPreferencesForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/settings/layout.tsx"
+			],
+			"title": "通知偏好",
+			"kind": "form",
+			"fixture_case": "启用/禁用不同通知类型",
+			"acceptance": "多分组状态不互相覆盖。"
+		},
+		{
+			"id": "P066",
+			"batch_id": "B12",
+			"route": "/settings/privacy",
+			"entry": "apps/web/src/app/(main)/(account)/settings/privacy/page.tsx",
+			"card": "cards/P066.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/settings/components/PrivacySettingsForm.tsx",
+				"apps/web/src/modules/shared/components/SettingsList.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/settings/layout.tsx"
+			],
+			"title": "隐私设置",
+			"kind": "form",
+			"fixture_case": "公开/受限字段",
+			"acceptance": "预览实际可见边界。"
+		},
+		{
+			"id": "P067",
+			"batch_id": "B12",
+			"route": "/settings/security",
+			"entry": "apps/web/src/app/(main)/(account)/settings/security/page.tsx",
+			"card": "cards/P067.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/settings/components/ActiveSessionsBlock.tsx",
+				"apps/web/src/modules/account/settings/components/ChangePassword.tsx",
+				"apps/web/src/modules/account/settings/components/ConnectedAccountsBlock.tsx",
+				"apps/web/src/modules/account/settings/components/PasskeysBlock.tsx",
+				"apps/web/src/modules/account/settings/components/EventsTokenBlock.tsx",
+				"apps/web/src/modules/account/settings/components/PhoneNumberBindingBlock.tsx",
+				"apps/web/src/modules/account/settings/components/SetPassword.tsx",
+				"apps/web/src/modules/account/settings/components/TwoFactorBlock.tsx",
+				"apps/web/src/modules/shared/components/SettingsList.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/settings/layout.tsx"
+			],
+			"title": "安全设置",
+			"kind": "form",
+			"fixture_case": "有无密码、已绑定手机和会话",
+			"acceptance": "仅展示适用区块；凭据使用假数据。"
+		},
+		{
+			"id": "P068",
+			"batch_id": "B06",
+			"route": "/templates/[templateId]/edit",
+			"entry": "apps/web/src/app/(main)/(account)/templates/[templateId]/edit/page.tsx",
+			"card": "cards/P068.md",
+			"component_candidates": [
+				"apps/web/src/modules/account/events/components/EventCreateForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(account)/layout.tsx"
+			],
+			"title": "模板编辑",
+			"kind": "form",
+			"fixture_case": "有效模板/无权限",
+			"acceptance": "保留模板字段、组织和角色关联。"
+		},
+		{
+			"id": "P069",
+			"batch_id": "B20",
+			"route": "/docs/[[...path]]",
+			"entry": "apps/web/src/app/(main)/(docs)/docs/[[...path]]/page.tsx",
+			"card": "cards/P069.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(docs)/docs/[[...path]]/layout.tsx"
+			],
+			"title": "文档",
+			"kind": "reading",
+			"fixture_case": "已存在文档路径、无效路径",
+			"acceptance": "保留目录、正文、失效页面处理。"
+		},
+		{
+			"id": "P070",
+			"batch_id": "B01",
+			"route": "/",
+			"entry": "apps/web/src/app/(main)/(public)/(home)/page.tsx",
+			"card": "cards/P070.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/home/components/LandingPageSections.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "首页",
+			"kind": "home",
+			"fixture_case": "full 社区样本/empty/partial",
+			"acceptance": "点击近期活动到 ev-lab；作品墙使用投稿 ID。"
+		},
+		{
+			"id": "P071",
+			"batch_id": "B21",
+			"route": "/[...rest]",
+			"entry": "apps/web/src/app/(main)/(public)/[...rest]/page.tsx",
+			"card": "cards/P071.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "未知公开地址",
+			"kind": "fallback",
+			"fixture_case": "不存在地址",
+			"acceptance": "只核对 notFound 转交与恢复入口。"
+		},
+		{
+			"id": "P072",
+			"batch_id": "B01",
+			"route": "/about",
+			"entry": "apps/web/src/app/(main)/(public)/about/page.tsx",
+			"card": "cards/P072.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/home/components/LandingPageSections.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "关于",
+			"kind": "home",
+			"fixture_case": "与首页共享 LandingPageSections",
+			"acceptance": "核对共享变更联动，记录是否保留同版；勿默认独立文章。"
+		},
+		{
+			"id": "P073",
+			"batch_id": "B20",
+			"route": "/blog/[...path]",
+			"entry": "apps/web/src/app/(main)/(public)/blog/[...path]/page.tsx",
+			"card": "cards/P073.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/blog/components/PostContent.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "博客详情",
+			"kind": "reading",
+			"fixture_case": "仓库中真实文章路径/失效路径",
+			"acceptance": "保留文章正文和现有回退。"
+		},
+		{
+			"id": "P074",
+			"batch_id": "B20",
+			"route": "/blog",
+			"entry": "apps/web/src/app/(main)/(public)/blog/page.tsx",
+			"card": "cards/P074.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/blog/components/PostListItem.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "博客列表",
+			"kind": "list",
+			"fixture_case": "具名文章和无命中",
+			"acceptance": "进入现有文章并返回列表。"
+		},
+		{
+			"id": "P075",
+			"batch_id": "B20",
+			"route": "/changelog",
+			"entry": "apps/web/src/app/(main)/(public)/changelog/page.tsx",
+			"card": "cards/P075.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/changelog/components/ChangelogSection.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "更新日志",
+			"kind": "reading",
+			"fixture_case": "仓库已有条目和长正文",
+			"acceptance": "检查日期、文本层级与阅读宽度。"
+		},
+		{
+			"id": "P076",
+			"batch_id": "B21",
+			"route": "/contact",
+			"entry": "apps/web/src/app/(main)/(public)/contact/page.tsx",
+			"card": "cards/P076.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/home/components/ContactForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "联系我们",
+			"kind": "form",
+			"fixture_case": "联系开关开/关及无效输入",
+			"acceptance": "表单保留校验；禁用时按现有规则跳转，勿真实提交。"
+		},
+		{
+			"id": "P077",
+			"batch_id": "B09",
+			"route": "/events/[eventId]/awards-ceremony",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/awards-ceremony/page.tsx",
+			"card": "cards/P077.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "颁奖仪式",
+			"kind": "stage",
+			"fixture_case": "有奖项/无结果",
+			"acceptance": "保留全屏展示、播放暂停与返回。"
+		},
+		{
+			"id": "P078",
+			"batch_id": "B09",
+			"route": "/events/[eventId]/checkin",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/checkin/page.tsx",
+			"card": "cards/P078.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "签到",
+			"kind": "form",
+			"fixture_case": "已签到/未签到/无权限",
+			"acceptance": "状态切换演示不能写真实签到。"
+		},
+		{
+			"id": "P079",
+			"batch_id": "B09",
+			"route": "/events/[eventId]/countdown",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/countdown/page.tsx",
+			"card": "cards/P079.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "倒计时",
+			"kind": "stage",
+			"fixture_case": "固定时间及暂停状态",
+			"acceptance": "全屏和暂停恢复正确，时钟不随测试漂移。"
+		},
+		{
+			"id": "P080",
+			"batch_id": "B21",
+			"route": "/events/[eventId]/layout-preview",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/layout-preview/page.tsx",
+			"card": "cards/P080.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "活动布局预览",
+			"kind": "preview",
+			"fixture_case": "页内自带 mockEvent",
+			"acceptance": "复用其视觉样本，不作为全站真实活动读取入口。"
+		},
+		{
+			"id": "P081",
+			"batch_id": "B02",
+			"route": "/events/[eventId]",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/page.tsx",
+			"card": "cards/P081.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/events/detail/EventDetailsWrapper.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "活动详情",
+			"kind": "detail",
+			"fixture_case": "ev-lab、ev-next、错 ID",
+			"acceptance": "从社区首页进入；本场作品去对应 Gallery。"
+		},
+		{
+			"id": "P082",
+			"batch_id": "B09",
+			"route": "/events/[eventId]/photos",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/photos/page.tsx",
+			"card": "cards/P082.md",
+			"component_candidates": [
+				"apps/web/src/modules/shared/components/ConfirmationAlertProvider.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "活动相册",
+			"kind": "list",
+			"fixture_case": "有照片/无照片/无权上传",
+			"acceptance": "检查空态、查看、选择与权限。"
+		},
+		{
+			"id": "P083",
+			"batch_id": "B09",
+			"route": "/events/[eventId]/register",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/register/page.tsx",
+			"card": "cards/P083.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/events/detail/register/EventRegistrationPage.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "活动报名",
+			"kind": "form",
+			"fixture_case": "可报名/已报名/截止状态",
+			"acceptance": "保留登录和条件表单；不产生真实订单。"
+		},
+		{
+			"id": "P084",
+			"batch_id": "B02",
+			"route": "/events/[eventId]/submissions/[submissionId]",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/submissions/[submissionId]/page.tsx",
+			"card": "cards/P084.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/events/submissions/SubmissionDetail.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "投稿详情",
+			"kind": "detail",
+			"fixture_case": "sub-map 属于 ev-lab；错 eventId",
+			"acceptance": "核对成员、项目、来源活动、投票显示开关。"
+		},
+		{
+			"id": "P085",
+			"batch_id": "B07",
+			"route": "/events/[eventId]/submissions/[submissionId]/vote",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/submissions/[submissionId]/vote/page.tsx",
+			"card": "cards/P085.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/events/submissions/SubmissionQrVotePage.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "投稿投票入口",
+			"kind": "tool",
+			"fixture_case": "登录/未登录、投票开/关",
+			"acceptance": "保留回跳参数；禁止真实投票。"
+		},
+		{
+			"id": "P086",
+			"batch_id": "B02",
+			"route": "/events/[eventId]/submissions",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/submissions/page.tsx",
+			"card": "cards/P086.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/events/submissions/EventSubmissionsGallery.tsx",
+				"apps/web/src/modules/public/events/submissions/SubmissionsActionButton.tsx",
+				"apps/web/src/modules/public/events/submissions/ShareSubmissionsDialog.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "本场投稿",
+			"kind": "list",
+			"fixture_case": "ev-lab 六条与 ev-next 零条",
+			"acceptance": "正确过滤、空态；点击 sub-map 进入活动内详情。"
+		},
+		{
+			"id": "P087",
+			"batch_id": "B07",
+			"route": "/events/[eventId]/submissions/slides",
+			"entry": "apps/web/src/app/(main)/(public)/events/[eventId]/submissions/slides/page.tsx",
+			"card": "cards/P087.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/events/submissions/SubmissionsSlideDeck.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "投稿轮播",
+			"kind": "stage",
+			"fixture_case": "同场多条/零条投稿",
+			"acceptance": "切换幻灯只出现同一场投稿。"
+		},
+		{
+			"id": "P088",
+			"batch_id": "B01",
+			"route": "/events",
+			"entry": "apps/web/src/app/(main)/(public)/events/page.tsx",
+			"card": "cards/P088.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/events/components/EventsTabs.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "活动发现",
+			"kind": "list",
+			"fixture_case": "近期/往期/无匹配",
+			"acceptance": "进入 ev-lab，切换筛选清除条件。"
+		},
+		{
+			"id": "P089",
+			"batch_id": "B08",
+			"route": "/events/series/[slug]",
+			"entry": "apps/web/src/app/(main)/(public)/events/series/[slug]/page.tsx",
+			"card": "cards/P089.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "系列详情",
+			"kind": "detail",
+			"fixture_case": "系列 slug 与相关场次",
+			"acceptance": "保留关联活动、订阅状态及未知 slug 反馈。"
+		},
+		{
+			"id": "P090",
+			"batch_id": "B08",
+			"route": "/events/series",
+			"entry": "apps/web/src/app/(main)/(public)/events/series/page.tsx",
+			"card": "cards/P090.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "系列列表",
+			"kind": "list",
+			"fixture_case": "有/无系列",
+			"acceptance": "从系列卡带正确 slug 进入详情。"
+		},
+		{
+			"id": "P091",
+			"batch_id": "B19",
+			"route": "/insights",
+			"entry": "apps/web/src/app/(main)/(public)/insights/page.tsx",
+			"card": "cards/P091.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "社区洞察",
+			"kind": "ops",
+			"fixture_case": "聚合指标与零值",
+			"acceptance": "检查指标、进度、图区说明；非普通发现列表。"
+		},
+		{
+			"id": "P092",
+			"batch_id": "B19",
+			"route": "/leaderboard",
+			"entry": "apps/web/src/app/(main)/(public)/leaderboard/page.tsx",
+			"card": "cards/P092.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/leaderboard/LeaderboardPage.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "排行榜",
+			"kind": "ops",
+			"fixture_case": "有排名/并列或无结果",
+			"acceptance": "保留榜单类别、范围和社区规则。"
+		},
+		{
+			"id": "P093",
+			"batch_id": "B20",
+			"route": "/legal/[...path]",
+			"entry": "apps/web/src/app/(main)/(public)/legal/[...path]/page.tsx",
+			"card": "cards/P093.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/blog/components/PostContent.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "法律文档",
+			"kind": "reading",
+			"fixture_case": "合法内容路径、无效路径",
+			"acceptance": "保留实际条款正文和现有回退。"
+		},
+		{
+			"id": "P094",
+			"batch_id": "B13",
+			"route": "/members",
+			"entry": "apps/web/src/app/(main)/(public)/members/page.tsx",
+			"card": "cards/P094.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "成员入口",
+			"kind": "gate",
+			"fixture_case": "游客、无组织、多个组织及偏好 slug",
+			"acceptance": "分别验证登录、发现组织、进入偏好组织成员 Tab。"
+		},
+		{
+			"id": "P095",
+			"batch_id": "B14",
+			"route": "/orgs/[slug]/apply",
+			"entry": "apps/web/src/app/(main)/(public)/orgs/[slug]/apply/page.tsx",
+			"card": "cards/P095.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/organizations/components/OrganizationApplicationForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "申请组织",
+			"kind": "form",
+			"fixture_case": "允许申请/关闭申请",
+			"acceptance": "slug、表单、原状态反馈正确。"
+		},
+		{
+			"id": "P096",
+			"batch_id": "B14",
+			"route": "/orgs/[slug]/invite-member",
+			"entry": "apps/web/src/app/(main)/(public)/orgs/[slug]/invite-member/page.tsx",
+			"card": "cards/P096.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/organizations/components/OrganizationMemberInvitationForm.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "组织邀请成员",
+			"kind": "form",
+			"fixture_case": "有权/无权邀请",
+			"acceptance": "显示适用操作，邀请动作只在本地验证。"
+		},
+		{
+			"id": "P097",
+			"batch_id": "B13",
+			"route": "/orgs/[slug]/members",
+			"entry": "apps/web/src/app/(main)/(public)/orgs/[slug]/members/page.tsx",
+			"card": "cards/P097.md",
+			"component_candidates": [],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "组织成员兼容入口",
+			"kind": "redirect",
+			"fixture_case": "makers 和其他合法 slug",
+			"acceptance": "无独立页面：转向同组织 ?tab=members 并验证实际 Tab。"
+		},
+		{
+			"id": "P098",
+			"batch_id": "B13",
+			"route": "/orgs/[slug]",
+			"entry": "apps/web/src/app/(main)/(public)/orgs/[slug]/page.tsx",
+			"card": "cards/P098.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/organizations/components/OrganizationTabbedPage.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "组织公共详情",
+			"kind": "detail",
+			"fixture_case": "makers、无成员/无活动、未知 slug",
+			"acceptance": "切换 overview/events/members，刷新保留 URL 状态。"
+		},
+		{
+			"id": "P099",
+			"batch_id": "B13",
+			"route": "/orgs",
+			"entry": "apps/web/src/app/(main)/(public)/orgs/page.tsx",
+			"card": "cards/P099.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/organizations/components/OrganizationDiscovery.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "组织发现",
+			"kind": "list",
+			"fixture_case": "一个已加入和一个可发现组织的场景",
+			"acceptance": "从目录进入 makers；不改变首选组织行为。"
+		},
+		{
+			"id": "P100",
+			"batch_id": "B19",
+			"route": "/posts/[postId]",
+			"entry": "apps/web/src/app/(main)/(public)/posts/[postId]/page.tsx",
+			"card": "cards/P100.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/posts/components/PostDetail.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "帖子详情",
+			"kind": "detail",
+			"fixture_case": "post-lab、未知 ID",
+			"acceptance": "核对作者、正文、交互权限。"
+		},
+		{
+			"id": "P101",
+			"batch_id": "B19",
+			"route": "/posts",
+			"entry": "apps/web/src/app/(main)/(public)/posts/page.tsx",
+			"card": "cards/P101.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/posts/components/PostFeed.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "帖子动态",
+			"kind": "list",
+			"fixture_case": "post-lab 和空列表",
+			"acceptance": "点击进入对应详情，返回保留浏览状态。"
+		},
+		{
+			"id": "P102",
+			"batch_id": "B17",
+			"route": "/projects/[projectId]",
+			"entry": "apps/web/src/app/(main)/(public)/projects/[projectId]/page.tsx",
+			"card": "cards/P102.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/projects/detail/ProjectDetailClient.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "独立项目详情",
+			"kind": "detail",
+			"fixture_case": "proj-map 和 proj-library",
+			"acceptance": "项目详情与投稿详情语义分离；归属一致。"
+		},
+		{
+			"id": "P103",
+			"batch_id": "B17",
+			"route": "/projects",
+			"entry": "apps/web/src/app/(main)/(public)/projects/page.tsx",
+			"card": "cards/P103.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/projects/components/ProjectsTabs.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "项目发现",
+			"kind": "list",
+			"fixture_case": "含投稿关联和未投稿项目",
+			"acceptance": "项目卡进入 /projects/:projectId，不把项目总数当投稿数。"
+		},
+		{
+			"id": "P104",
+			"batch_id": "B19",
+			"route": "/roles",
+			"entry": "apps/web/src/app/(main)/(public)/roles/page.tsx",
+			"card": "cards/P104.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/functional-roles/components/FunctionalRolesDirectory.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "职能角色目录",
+			"kind": "list",
+			"fixture_case": "已设置/无角色",
+			"acceptance": "核对目录展示、角色说明与空态。"
+		},
+		{
+			"id": "P105",
+			"batch_id": "B18",
+			"route": "/tasks/[id]",
+			"entry": "apps/web/src/app/(main)/(public)/tasks/[id]/page.tsx",
+			"card": "cards/P105.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx",
+				"apps/web/src/modules/public/tasks/components/TaskDetail.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "任务详情",
+			"kind": "detail",
+			"fixture_case": "task-field 与未知任务",
+			"acceptance": "核对当前身份可用动作及返回。"
+		},
+		{
+			"id": "P106",
+			"batch_id": "B18",
+			"route": "/tasks/create",
+			"entry": "apps/web/src/app/(main)/(public)/tasks/create/page.tsx",
+			"card": "cards/P106.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/shared/components/MobilePageHeader.tsx",
+				"apps/web/src/modules/public/tasks/components/CreateTask.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "创建任务",
+			"kind": "form",
+			"fixture_case": "空表单和无效条件",
+			"acceptance": "校验必填，提交只用演示响应。"
+		},
+		{
+			"id": "P107",
+			"batch_id": "B18",
+			"route": "/tasks/mine",
+			"entry": "apps/web/src/app/(main)/(public)/tasks/mine/page.tsx",
+			"card": "cards/P107.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/tasks/components/MyTasks.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "我的任务",
+			"kind": "list",
+			"fixture_case": "与本人有关任务/空列表",
+			"acceptance": "按当前成员过滤，不混入其他人的任务。"
+		},
+		{
+			"id": "P108",
+			"batch_id": "B18",
+			"route": "/tasks",
+			"entry": "apps/web/src/app/(main)/(public)/tasks/page.tsx",
+			"card": "cards/P108.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/tasks/components/TasksTabs.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "任务列表",
+			"kind": "list",
+			"fixture_case": "task-field 和无匹配",
+			"acceptance": "筛选→详情→返回列表。"
+		},
+		{
+			"id": "P109",
+			"batch_id": "B21",
+			"route": "/tools/agenda-generator",
+			"entry": "apps/web/src/app/(main)/(public)/tools/agenda-generator/page.tsx",
+			"card": "cards/P109.md",
+			"component_candidates": [
+				"apps/web/src/modules/tools/agenda/components/AgendaGenerator.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "议程生成工具",
+			"kind": "tool",
+			"fixture_case": "有效、缺少输入、生成失败样例",
+			"acceptance": "保留输入、结果、错误反馈；离线执行演示。"
+		},
+		{
+			"id": "P110",
+			"batch_id": "B10",
+			"route": "/u/[username]",
+			"entry": "apps/web/src/app/(main)/(public)/u/[username]/page.tsx",
+			"card": "cards/P110.md",
+			"component_candidates": [
+				"apps/web/src/modules/public/profile/components/ProfileHeader.tsx",
+				"apps/web/src/modules/public/profile/components/ProjectsSection.tsx",
+				"apps/web/src/modules/public/profile/components/OrganizationsSection.tsx",
+				"apps/web/src/modules/public/profile/components/AchievementsSection.tsx"
+			],
+			"layout_chain": [
+				"apps/web/src/app/layout.tsx",
+				"apps/web/src/app/(main)/layout.tsx",
+				"apps/web/src/app/(main)/(public)/layout.tsx"
+			],
+			"title": "公开用户资料",
+			"kind": "profile",
+			"fixture_case": "lin、受隐私限制字段、未知用户",
+			"acceptance": "核对资料、项目、组织、成就及未找到。"
+		}
+	]
+}

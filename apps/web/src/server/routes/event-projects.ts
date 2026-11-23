@@ -1,4 +1,3 @@
-import { config } from "@community/config";
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import {
 	canCastVote,
@@ -8,15 +7,17 @@ import {
 } from "@/features/event-submissions/server/public-voting-policy";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
-import { resolveEventIdentifier } from "@community/lib-server/database";
 import { zValidator } from "@hono/zod-validator";
 import type { Prisma, Project, SubmissionStatus } from "@prisma/client";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
+import { resolveUploadDriver } from "../storage/local-storage";
 
 const PUBLIC_SUBMISSION_STATUSES: SubmissionStatus[] = [
 	"SUBMITTED",
@@ -31,7 +32,14 @@ const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 209_715_200);
 const attachmentSchema = z.object({
 	id: z.string().optional(),
 	fileName: z.string().min(1).max(255),
-	fileUrl: z.string().url(),
+	// mock（local driver）下前端上传拿到的是同源相对路径，
+	// z.url() 会拒掉整条提交；放宽为相对路径或合法 URL（S3EV-4）
+	fileUrl: z
+		.string()
+		.max(2048)
+		.refine((v) => v.startsWith("/") || URL.canParse(v), {
+			message: "附件地址格式不正确",
+		}),
 	fileType: z.string().min(1),
 	mimeType: z.string().min(1).max(255).optional(),
 	fileSize: z.number().int().min(0).max(MAX_FILE_SIZE),
@@ -170,8 +178,7 @@ const app = new Hono()
 			c.req.query("includePrivateFields") === "true";
 		const session = await getSession(c);
 
-		const event = await db.event.findUnique({
-			where: resolveEventIdentifier(eventIdParam),
+		const event = await findEventByIdOrShortId(eventIdParam, {
 			select: {
 				id: true,
 				type: true,
@@ -305,8 +312,7 @@ const app = new Hono()
 				const eventIdParam = c.req.param("eventId");
 				const payload = c.req.valid("json");
 
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdParam),
+				const event = await findEventByIdOrShortId(eventIdParam, {
 					select: {
 						id: true,
 						type: true,
@@ -885,8 +891,7 @@ const app = new Hono()
 	// Voting stats
 	.get("/events/:eventId/votes/stats", async (c) => {
 		const eventIdParam = c.req.param("eventId");
-		const resolvedEvent = await db.event.findUnique({
-			where: resolveEventIdentifier(eventIdParam),
+		const resolvedEvent = await findEventByIdOrShortId(eventIdParam, {
 			select: { id: true },
 		});
 		if (!resolvedEvent) {
@@ -958,8 +963,7 @@ const app = new Hono()
 			);
 		}
 
-		const resolvedEvent = await db.event.findUnique({
-			where: resolveEventIdentifier(eventIdParam),
+		const resolvedEvent = await findEventByIdOrShortId(eventIdParam, {
 			select: { id: true },
 		});
 		if (!resolvedEvent) {
@@ -1316,6 +1320,9 @@ function serializeSubmission(
 		if (!value) return value;
 		if (value.startsWith("http://") || value.startsWith("https://"))
 			return value;
+		// mock（local driver）下相对 URL 是同源回读路径，拼 COS endpoint 会
+		// 指向不可达域名，原样返回（S3EV-4）
+		if (resolveUploadDriver() === "local") return value;
 		const base = (config.storage.endpoints.public || "")
 			.trim()
 			.replace(/\/+$/, "");

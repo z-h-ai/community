@@ -1,17 +1,24 @@
 import { config } from "@community/config";
 import type { Session } from "@community/lib-server/auth";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
+import { createModuleLogger } from "@community/lib-server/logs";
 import {
 	getSignedUploadUrl,
 	uploadFileToS3,
 } from "@community/lib-server/storage";
-import { createModuleLogger } from "@community/lib-server/logs";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
+import {
+	guessLocalContentType,
+	localUploadUrl,
+	readLocalUpload,
+	resolveUploadDriver,
+	writeLocalUpload,
+} from "../storage/local-storage";
 
 const logger = createModuleLogger("uploads");
 
@@ -87,6 +94,24 @@ const ALLOWED_CONTENT_TYPES = new Map([
 
 // Maximum file path length
 const MAX_PATH_LENGTH = 512;
+
+// S3 存储必需的环境变量
+const S3_REQUIRED_ENV_KEYS = [
+	"S3_ENDPOINT",
+	"S3_ACCESS_KEY_ID",
+	"S3_SECRET_ACCESS_KEY",
+] as const;
+
+// S3 配置守卫：缺失时返回第一个缺失的键名（VFY-ACCOUNT-11/12）
+const getMissingS3EnvKey = (): string | null => {
+	for (const key of S3_REQUIRED_ENV_KEYS) {
+		const value = process.env[key];
+		if (!value || value.trim().length === 0) {
+			return key;
+		}
+	}
+	return null;
+};
 
 // Validate file path for security
 function validateFilePath(path: string): boolean {
@@ -335,6 +360,22 @@ export const uploadsRouter = new Hono<{
 				});
 			}
 
+			// local driver（UPLOAD_DRIVER=local 或 S3 env 缺失自动判定）：
+			// signedUrl 指向本地直传路由，publicUrl 同路径回读，前端流程零改动
+			if (resolveUploadDriver() === "local") {
+				const localUrl = localUploadUrl(resolvedBucket, path);
+				return c.json({ signedUrl: localUrl, publicUrl: localUrl });
+			}
+
+			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-12）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
+			}
+
 			try {
 				const signedUrl = await getSignedUploadUrl(path, {
 					bucket: resolvedBucket,
@@ -440,6 +481,32 @@ export const uploadsRouter = new Hono<{
 				throw new HTTPException(403, {
 					message: "Insufficient permissions for this bucket",
 				});
+			}
+
+			// local driver：写本地目录替代 uploadFileToS3，publicUrl 走本地回读路由
+			if (resolveUploadDriver() === "local") {
+				const buffer = Buffer.from(await file.arrayBuffer());
+				const written = await writeLocalUpload(
+					resolvedBucket,
+					path,
+					buffer,
+				);
+				if (!written) {
+					throw new HTTPException(400, {
+						message: "Invalid file path",
+					});
+				}
+				const fileUrl = localUploadUrl(resolvedBucket, path);
+				return c.json({ fileUrl, publicUrl: fileUrl });
+			}
+
+			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-11）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
 			}
 
 			try {
@@ -586,5 +653,85 @@ export const uploadsRouter = new Hono<{
 					},
 				});
 			}
+		},
+	)
+	// local driver 直传端点：signed-upload-url 在 local 模式下把此地址作为
+	// signedUrl 返回，前端照旧 xhr PUT 文件体；仅 local 模式可用
+	.put(
+		"/file/:bucket/:path{.+}",
+		authMiddleware,
+		describeRoute({
+			tags: ["Uploads"],
+			summary: "Local driver direct PUT upload",
+			description:
+				"Write the request body to the local upload directory (UPLOAD_DRIVER=local only)",
+		}),
+		async (c) => {
+			if (resolveUploadDriver() !== "local") {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+
+			const bucket = c.req.param("bucket");
+			const filePath = c.req.param("path");
+			const resolvedBucket = resolveBucketName(bucket);
+
+			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
+				throw new HTTPException(400, { message: "Bucket not allowed" });
+			}
+			if (!validateFilePath(filePath)) {
+				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+
+			const buffer = Buffer.from(await c.req.arrayBuffer());
+			const written = await writeLocalUpload(
+				resolvedBucket,
+				filePath,
+				buffer,
+			);
+			if (!written) {
+				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+			return c.json({
+				fileUrl: localUploadUrl(resolvedBucket, filePath),
+			});
+		},
+	)
+	// local driver 公开回读端点（对应 S3 的公开 endpoint），静态服务语义：
+	// 按 bucket/path 回读本地文件，Content-Type 按扩展名推断
+	.get(
+		"/file/:bucket/:path{.+}",
+		describeRoute({
+			tags: ["Uploads"],
+			summary: "Serve locally uploaded file",
+			description:
+				"Read a locally uploaded file by bucket and path (UPLOAD_DRIVER=local only)",
+		}),
+		async (c) => {
+			if (resolveUploadDriver() !== "local") {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+
+			const bucket = c.req.param("bucket");
+			const filePath = c.req.param("path");
+			const resolvedBucket = resolveBucketName(bucket);
+
+			// 公开端点：校验失败一律 404，不区分原因（不泄露路径信息）
+			if (
+				!ALLOWED_BUCKETS.has(resolvedBucket) ||
+				!validateFilePath(filePath)
+			) {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+
+			const content = await readLocalUpload(resolvedBucket, filePath);
+			if (!content) {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+			// Hono c.body 的 Data 形要求 Uint8Array<ArrayBuffer>（Buffer 的
+			// buffer 是 ArrayBufferLike），拷一层兜类型
+			return c.body(new Uint8Array(content), 200, {
+				"Content-Type": guessLocalContentType(filePath),
+				"Cache-Control": "public, max-age=31536000, immutable",
+			});
 		},
 	);

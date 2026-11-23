@@ -1,14 +1,15 @@
 "use client";
-import { authClient } from "@community/lib-client/auth/client";
-import { useSession } from "@account/auth/hooks/use-session";
-import { SettingsItem } from "@shared/components/SettingsItem";
 import { useRouter } from "@/hooks/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "@account/auth/hooks/use-session";
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
 import { Skeleton } from "@community/ui/ui/skeleton";
+import { SettingsItem } from "@shared/components/SettingsItem";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ComputerIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { HH_ICON_BTN } from "./huahuo-settings";
 
 export function ActiveSessionsBlock() {
 	const t = useTranslations();
@@ -84,16 +85,16 @@ export function ActiveSessionsBlock() {
 							className="flex justify-between gap-4"
 						>
 							<div className="flex gap-2">
-								<ComputerIcon className="size-6 shrink-0 text-primary/50" />
+								<ComputerIcon className="size-6 shrink-0 text-hh-muted" />
 								<div>
-									<strong className="block text-sm">
+									<strong className="block text-sm text-hh-ink">
 										{session.id === currentSession?.id
 											? t(
 													"settings.account.security.activeSessions.currentSession",
 												)
 											: session.ipAddress}
 									</strong>
-									<small className="block text-foreground/60 text-xs leading-tight break-all line-clamp-2">
+									<small className="block break-all text-xs leading-tight text-hh-muted line-clamp-2">
 										{session.userAgent}
 									</small>
 								</div>
@@ -101,7 +102,7 @@ export function ActiveSessionsBlock() {
 							<Button
 								variant="outline"
 								size="icon"
-								className="shrink-0"
+								className={HH_ICON_BTN}
 								onClick={() => revokeSession(session.token)}
 							>
 								<XIcon className="size-4" />

@@ -1,6 +1,17 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_INPUT,
+	HH_PILL,
+	HH_PILL_ON,
+	HH_TAG_HOT,
+} from "@/modules/account/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -192,7 +203,7 @@ export function SkillsManagementDialog({
 			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
-						<Star className="h-5 w-5" />
+						<Star className="h-5 w-5 text-hh-muted" />
 						技能管理
 					</DialogTitle>
 					<DialogDescription>
@@ -204,15 +215,17 @@ export function SkillsManagementDialog({
 					{/* 已选择的技能 */}
 					{localSkills.length > 0 && (
 						<div className="space-y-3">
-							<h4 className="font-medium text-sm">
+							<h4 className="text-sm font-bold text-hh-ink">
 								已选择的技能 ({localSkills.length})
 							</h4>
-							<div className="flex flex-wrap gap-2 p-3 bg-muted/30 rounded-lg min-h-[60px]">
+							<div className="flex min-h-[60px] flex-wrap gap-2 rounded-[14px] bg-hh-fill p-3">
 								{localSkills.map((skill) => (
-									<Badge
+									<span
 										key={skill}
-										variant="default"
-										className="text-sm pr-1 bg-primary/90 hover:bg-primary"
+										className={cn(
+											HH_TAG_HOT,
+											"h-7 gap-1 pr-1 text-[13px]",
+										)}
 									>
 										{skill}
 										<button
@@ -220,11 +233,11 @@ export function SkillsManagementDialog({
 											onClick={() =>
 												handleRemoveSkill(skill)
 											}
-											className="ml-1 hover:bg-white/20 rounded-full p-0.5"
+											className="ml-0.5 rounded-full p-0.5 transition-colors hover:bg-hh-orange/20"
 										>
 											<X className="h-3 w-3" />
 										</button>
-									</Badge>
+									</span>
 								))}
 							</div>
 						</div>
@@ -232,21 +245,23 @@ export function SkillsManagementDialog({
 
 					{/* 技能类别选择 */}
 					<div className="space-y-3">
-						<h4 className="font-medium text-sm">选择技能类别</h4>
+						<h4 className="text-sm font-bold text-hh-ink">
+							选择技能类别
+						</h4>
 						<div className="flex flex-wrap gap-2">
 							{Object.entries(SKILL_CATEGORIES).map(
 								([key, category]) => (
 									<Button
 										key={key}
 										type="button"
-										variant={
-											activeCategory === key
-												? "default"
-												: "outline"
-										}
+										variant="outline"
 										size="sm"
 										onClick={() => setActiveCategory(key)}
-										className="text-sm"
+										className={cn(
+											HH_PILL,
+											activeCategory === key &&
+												HH_PILL_ON,
+										)}
 									>
 										{category.label}
 									</Button>
@@ -257,7 +272,7 @@ export function SkillsManagementDialog({
 
 					{/* 当前类别的技能 */}
 					<div className="space-y-3">
-						<h4 className="font-medium text-sm">
+						<h4 className="text-sm font-bold text-hh-ink">
 							{
 								SKILL_CATEGORIES[
 									activeCategory as keyof typeof SKILL_CATEGORIES
@@ -265,7 +280,7 @@ export function SkillsManagementDialog({
 							}{" "}
 							技能
 						</h4>
-						<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-[200px] overflow-y-auto p-2 border rounded-lg">
+						<div className="grid max-h-[200px] grid-cols-2 gap-2 overflow-y-auto rounded-[14px] border border-hh-line p-2 md:grid-cols-3 lg:grid-cols-4">
 							{SKILL_CATEGORIES[
 								activeCategory as keyof typeof SKILL_CATEGORIES
 							]?.skills.map((skill) => {
@@ -274,11 +289,13 @@ export function SkillsManagementDialog({
 									<Button
 										key={skill}
 										type="button"
-										variant={
-											isSelected ? "default" : "outline"
-										}
+										variant="outline"
 										size="sm"
-										className="justify-start text-xs h-8 transition-colors"
+										className={cn(
+											"h-8 justify-start border-transparent bg-hh-fill text-xs text-hh-ink shadow-none transition-colors duration-200 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d",
+											isSelected &&
+												"bg-hh-selected text-hh-white hover:bg-hh-ink-2 hover:text-hh-white",
+										)}
 										onClick={() => handleSkillToggle(skill)}
 									>
 										{skill}
@@ -295,7 +312,9 @@ export function SkillsManagementDialog({
 
 					{/* 自定义技能输入 */}
 					<div className="space-y-3">
-						<h4 className="font-medium text-sm">添加自定义技能</h4>
+						<h4 className="text-sm font-bold text-hh-ink">
+							添加自定义技能
+						</h4>
 						<div className="flex gap-2">
 							<input
 								type="text"
@@ -308,7 +327,10 @@ export function SkillsManagementDialog({
 										handleAddCustomSkill();
 									}
 								}}
-								className="flex-1 px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+								className={cn(
+									HH_INPUT,
+									"h-10 flex-1 focus-visible:bg-hh-bg",
+								)}
 							/>
 							<Button
 								type="button"
@@ -331,6 +353,7 @@ export function SkillsManagementDialog({
 						variant="outline"
 						onClick={handleCancel}
 						disabled={isLoading}
+						className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 					>
 						取消
 					</Button>
@@ -338,6 +361,7 @@ export function SkillsManagementDialog({
 						type="button"
 						onClick={handleSave}
 						disabled={isLoading || !hasChanges}
+						className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
 					>
 						{isLoading ? "保存中..." : "保存技能"}
 					</Button>

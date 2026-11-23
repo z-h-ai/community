@@ -1,0 +1,419 @@
+{
+	"p046-me": {
+		"httpStatus": 200,
+		"finalUrl": "/me",
+		"redirected": false,
+		"canvas": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"mainBg": "rgba(0, 0, 0, 0)",
+			"wrapBgFound": true,
+			"numsFound": 0,
+			"numInfo": [],
+			"ctaCount": 1,
+			"ctaBg": "rgb(217, 119, 87)",
+			"ctaColor": "rgb(255, 255, 255)",
+			"ctaText": "编辑资料",
+			"atSublines": [],
+			"hhCanvasCls": ["bg-hh-bg"]
+		},
+		"red": {
+			"exactRedCount": 0,
+			"hits": []
+		},
+		"indigo": {
+			"indigoCount": 0,
+			"hits": []
+		},
+		"mob": {
+			"httpStatus": 200,
+			"finalUrl": "/me",
+			"canvas": "rgb(250, 250, 249)"
+		},
+		"consoleMob": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			}
+		],
+		"pageerrorMob": [],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			}
+		],
+		"pageerror": [],
+		"api": [
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/profile",
+			"401 GET http://localhost:9100/api/user/registrations",
+			"401 GET http://localhost:9100/api/user/events",
+			"401 GET http://localhost:9100/api/projects",
+			"401 GET http://localhost:9100/api/user/event-bookmarks",
+			"401 GET http://localhost:9100/api/user/project-bookmarks",
+			"401 GET http://localhost:9100/api/user/followed-users-excluding-mutual"
+		]
+	},
+	"p043-followers": {
+		"httpStatus": 200,
+		"finalUrl": "/me/followers",
+		"redirected": false,
+		"canvas": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"mainBg": "rgba(0, 0, 0, 0)",
+			"wrapBgFound": true,
+			"numsFound": 0,
+			"numInfo": [],
+			"ctaCount": 0,
+			"ctaBg": null,
+			"ctaColor": null,
+			"ctaText": null,
+			"atSublines": [],
+			"hhCanvasCls": ["bg-hh-bg"]
+		},
+		"red": {
+			"exactRedCount": 0,
+			"hits": []
+		},
+		"indigo": {
+			"indigoCount": 1,
+			"hits": [
+				{
+					"prop": "color",
+					"value": "rgb(79, 70, 229)",
+					"tag": "svg",
+					"cls": "lucide lucide-users-round h-4 w-4 text-primary"
+				}
+			]
+		},
+		"mob": {
+			"httpStatus": 200,
+			"finalUrl": "/me/followers",
+			"canvas": "rgb(250, 250, 249)"
+		},
+		"consoleMob": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			}
+		],
+		"pageerrorMob": [],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			}
+		],
+		"pageerror": [],
+		"api": [
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/user/followers?page=1&limit=20",
+			"401 GET http://localhost:9100/api/user/followers?page=1&limit=20"
+		]
+	},
+	"p044-following": {
+		"httpStatus": 200,
+		"finalUrl": "/me/following",
+		"redirected": false,
+		"canvas": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"mainBg": "rgba(0, 0, 0, 0)",
+			"wrapBgFound": true,
+			"numsFound": 0,
+			"numInfo": [],
+			"ctaCount": 0,
+			"ctaBg": null,
+			"ctaColor": null,
+			"ctaText": null,
+			"atSublines": [],
+			"hhCanvasCls": ["bg-hh-bg"]
+		},
+		"red": {
+			"exactRedCount": 0,
+			"hits": []
+		},
+		"indigo": {
+			"indigoCount": 1,
+			"hits": [
+				{
+					"prop": "color",
+					"value": "rgb(79, 70, 229)",
+					"tag": "svg",
+					"cls": "lucide lucide-users-round h-4 w-4 text-primary"
+				}
+			]
+		},
+		"mob": {
+			"httpStatus": 200,
+			"finalUrl": "/me/following",
+			"canvas": "rgb(250, 250, 249)"
+		},
+		"consoleMob": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			}
+		],
+		"pageerrorMob": [],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to fetch users"
+			}
+		],
+		"pageerror": [],
+		"api": [
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/user/following?page=1&limit=20",
+			"401 GET http://localhost:9100/api/user/following?page=1&limit=20"
+		]
+	},
+	"p045-interactive": {
+		"httpStatus": 200,
+		"finalUrl": "/me/interactive-users",
+		"redirected": false,
+		"canvas": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"mainBg": "rgba(0, 0, 0, 0)",
+			"wrapBgFound": true,
+			"numsFound": 0,
+			"numInfo": [],
+			"ctaCount": 0,
+			"ctaBg": null,
+			"ctaColor": null,
+			"ctaText": null,
+			"atSublines": [],
+			"hhCanvasCls": ["bg-hh-bg"]
+		},
+		"red": {
+			"exactRedCount": 0,
+			"hits": []
+		},
+		"indigo": {
+			"indigoCount": 0,
+			"hits": []
+		},
+		"mob": {
+			"httpStatus": 200,
+			"finalUrl": "/me/interactive-users",
+			"canvas": "rgb(250, 250, 249)"
+		},
+		"consoleMob": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			}
+		],
+		"pageerrorMob": [],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "error",
+				"text": "Query error: Error: Failed to fetch mutual friends\n    at useMutualFriendsQuery.useQuery (http://localhost:9100/_next/static/chunks/_cebd948b._.js:1204:27)"
+			}
+		],
+		"pageerror": [],
+		"api": [
+			"200 GET http://localhost:9100/api/version",
+			"401 GET http://localhost:9100/api/user/mutual-friends?limit=1",
+			"401 GET http://localhost:9100/api/user/interactive-users?limit=1",
+			"401 GET http://localhost:9100/api/user/mutual-friends?limit=1",
+			"401 GET http://localhost:9100/api/user/interactive-users?limit=1",
+			"401 GET http://localhost:9100/api/user/mutual-friends?limit=1",
+			"401 GET http://localhost:9100/api/user/interactive-users?limit=1",
+			"401 GET http://localhost:9100/api/user/mutual-friends?page=1&limit=20"
+		]
+	},
+	"p042-edit": {
+		"httpStatus": 200,
+		"finalUrl": "/auth/login",
+		"redirected": true,
+		"terminal": {
+			"serverError": false,
+			"loginWall": false,
+			"copy": "#nprogress{pointer-events:none}#nprogress .bar{background:var(--color-primary);position:fixed;z-index:1600;top: 0;left:0;width:100%;height:3px}#nprogress .peg{d"
+		},
+		"red": {
+			"exactRedCount": 0,
+			"hits": []
+		},
+		"mob": {
+			"httpStatus": 200,
+			"finalUrl": "/auth/login"
+		},
+		"consoleMob": [],
+		"pageerrorMob": [],
+		"console": [
+			{
+				"type": "warning",
+				"text": "Image with src \"/images/logo-black.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the aspect ratio."
+			}
+		],
+		"pageerror": [],
+		"api": [
+			"200 GET http://localhost:9100/api/version",
+			"200 GET http://localhost:9100/api/auth/get-session?disableCookieCache=true",
+			"200 GET http://localhost:9100/api/site-config/contact-form"
+		]
+	},
+	"p110-profile": {
+		"httpStatus": 500,
+		"finalUrl": "/u/lin",
+		"redirected": false,
+		"terminal": {
+			"serverError": true,
+			"loginWall": false,
+			"copy": "requestAnimationFrame(function(){$RT=performance.now()});self.__next_r=\"_jQxnbakWqXxJqFKgQhpW\"(self.__next_f=self.__next_f||[]).push([0])self.__next_f.push([1,\""
+		},
+		"red": {
+			"exactRedCount": 0,
+			"hits": []
+		},
+		"mob": {
+			"httpStatus": 500,
+			"finalUrl": "/u/lin"
+		},
+		"consoleMob": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "%o\n\n%s PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].user.findFirst()` invocation in\n/Users/haizhao/project/haizhao/workCtree/apps/web/.ne"
+			},
+			{
+				"type": "error",
+				"text": "PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].user.findFirst()` invocation in\n/Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/"
+			}
+		],
+		"pageerrorMob": [],
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "%o\n\n%s PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].user.findFirst()` invocation in\n/Users/haizhao/project/haizhao/workCtree/apps/web/.ne"
+			},
+			{
+				"type": "error",
+				"text": "PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].user.findFirst()` invocation in\n/Users/haizhao/project/haizhao/workCtree/apps/web/.next/dev/"
+			}
+		],
+		"pageerror": [],
+		"api": ["200 GET http://localhost:9100/api/version"]
+	}
+}

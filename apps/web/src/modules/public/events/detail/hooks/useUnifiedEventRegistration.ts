@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEventEngagement, useEventRegistration } from "./useEventQueries";
 import { useTranslations } from "next-intl";
-import { useMemo, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useEventEngagement, useEventRegistration } from "./useEventQueries";
 
 export interface UnifiedEventRegistrationProps {
 	event: {

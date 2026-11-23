@@ -1,19 +1,19 @@
-import { Button } from "@community/ui/ui/button";
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 
+/**
+ * P005 登录入口 · 移动端返回链接（工单 IMPL-R1-02 任务 3）
+ * 花火化：去按钮壳，改为 13px/600 muted 返回链接（hover ink），
+ * 仅移动端显示。目的地与文案不变（/，测试断言锁定）。
+ */
 export function MobileLoginHomeButton() {
 	return (
-		<Button
-			asChild
-			variant="outline"
-			size="sm"
-			className="mb-4 inline-flex h-8 rounded-full px-3 text-muted-foreground shadow-none transition-colors hover:text-foreground lg:hidden"
+		<Link
+			href="/"
+			className="mb-4 inline-flex h-8 items-center gap-1 rounded-full text-[13px] font-semibold text-hh-muted transition-colors duration-150 hover:text-hh-ink lg:hidden"
 		>
-			<Link href="/">
-				<ArrowLeftIcon className="size-4" />
-				返回首页
-			</Link>
-		</Button>
+			<ArrowLeftIcon className="size-4" />
+			返回首页
+		</Link>
 	);
 }

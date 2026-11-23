@@ -1,0 +1,257 @@
+{
+	"total": 50,
+	"pass": 50,
+	"fail": 0,
+	"results": [
+		{
+			"name": "[901] 首页 桌面导航 flex 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] 首页 TabBar 不渲染",
+			"pass": true,
+			"detail": "tabbar=false pos=fixed"
+		},
+		{
+			"name": "[901] 首页 main pb 0（lg:pb-0）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] 首页 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] 首页 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[901] wall 三列同行",
+			"pass": true,
+			"detail": "tops=1570,1570,1570"
+		},
+		{
+			"name": "[901] wall 列序 a<b<c",
+			"pass": true,
+			"detail": "lefts=32,365,625"
+		},
+		{
+			"name": "[901] wall d 第二行",
+			"pass": true,
+			"detail": "d.top=1915"
+		},
+		{
+			"name": "[901] wall a 跨行",
+			"pass": true,
+			"detail": "a.bottom=2244 b.bottom=1899"
+		},
+		{
+			"name": "[901] wall a/d 底对齐",
+			"pass": true,
+			"detail": "a=2244 d=2244"
+		},
+		{
+			"name": "[901] wall 1.3:1:1 比例",
+			"pass": true,
+			"detail": "a/b=1.300"
+		},
+		{
+			"name": "[901] wall b/c 等宽",
+			"pass": true,
+			"detail": "b=244 c=244"
+		},
+		{
+			"name": "[901] 活动列表 桌面导航 flex 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] 活动列表 TabBar 不渲染",
+			"pass": true,
+			"detail": "tabbar=false pos=fixed"
+		},
+		{
+			"name": "[901] 活动列表 main pb 0（lg:pb-0）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] 活动列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] 活动列表 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[901] 作品列表 桌面导航 flex 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] 作品列表 TabBar 不渲染",
+			"pass": true,
+			"detail": "tabbar=false pos=fixed"
+		},
+		{
+			"name": "[901] 作品列表 main pb 0（lg:pb-0）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] 作品列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] 作品列表 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[901] 任务列表 桌面导航 flex 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] 任务列表 TabBar 不渲染",
+			"pass": true,
+			"detail": "tabbar=false pos=fixed"
+		},
+		{
+			"name": "[901] 任务列表 main pb 0（lg:pb-0）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] 任务列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] 任务列表 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[900] 首页 桌面导航 hidden 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] 首页 TabBar 渲染 fixed",
+			"pass": true,
+			"detail": "tabbar=true pos=fixed"
+		},
+		{
+			"name": "[900] 首页 main pb 96px（pb-24 让位）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] 首页 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] 首页 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[900] wall 块间纵向堆叠",
+			"pass": true,
+			"detail": "tops=2011,2701,2701,3111"
+		},
+		{
+			"name": "[900] wall 边缘对齐（a.left==b.left 且 a.right==c.right）",
+			"pass": true,
+			"detail": "a[16,884] b.l=16 c.r=884"
+		},
+		{
+			"name": "[900] wall 首卡通栏（big 跨两列）",
+			"pass": true,
+			"detail": "a.w=868 b.w=426"
+		},
+		{
+			"name": "[900] 活动列表 桌面导航 hidden 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] 活动列表 TabBar 渲染 fixed",
+			"pass": true,
+			"detail": "tabbar=true pos=fixed"
+		},
+		{
+			"name": "[900] 活动列表 main pb 96px（pb-24 让位）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] 活动列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] 活动列表 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[900] 作品列表 桌面导航 hidden 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] 作品列表 TabBar 渲染 fixed",
+			"pass": true,
+			"detail": "tabbar=true pos=fixed"
+		},
+		{
+			"name": "[900] 作品列表 main pb 96px（pb-24 让位）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] 作品列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] 作品列表 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[900] 任务列表 桌面导航 hidden 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] 任务列表 TabBar 渲染 fixed",
+			"pass": true,
+			"detail": "tabbar=true pos=fixed"
+		},
+		{
+			"name": "[900] 任务列表 main pb 96px（pb-24 让位）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] 任务列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] 任务列表 无横向溢出",
+			"pass": true,
+			"detail": ""
+		}
+	]
+}

@@ -1,3 +1,17 @@
+import type { SubmissionFormConfig } from "@/features/event-submissions/types";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD_FLUSH,
+	HH_H3,
+} from "@/modules/account/events/components/huahuo-events";
+import type { FeedbackConfig } from "@community/lib-server/database/prisma/types/feedback";
+import { DEFAULT_PARTICIPATION_AGREEMENT_MARKDOWN } from "@community/lib-shared/events/event-work-agreements";
+import {
+	getPresetRegistrationFieldConfig,
+	registrationFieldKeys,
+} from "@community/lib-shared/events/registration-fields";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -10,12 +24,6 @@ import {
 } from "@community/ui/ui/dialog";
 import { Switch } from "@community/ui/ui/switch";
 import { Textarea } from "@community/ui/ui/textarea";
-import type { FeedbackConfig } from "@community/lib-server/database/prisma/types/feedback";
-import { DEFAULT_PARTICIPATION_AGREEMENT_MARKDOWN } from "@community/lib-shared/events/event-work-agreements";
-import {
-	getPresetRegistrationFieldConfig,
-	registrationFieldKeys,
-} from "@community/lib-shared/events/registration-fields";
 import {
 	ChatBubbleBottomCenterTextIcon,
 	CheckCircleIcon,
@@ -27,9 +35,10 @@ import {
 	UsersIcon,
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
+import type { Control, UseFormSetValue, UseFormWatch } from "react-hook-form";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { Control, UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { normalizeSubmissionFormConfig } from "../utils/submission-form";
 import {
 	AdvancedSettingsModal,
 	AdvancedSettingsSummary,
@@ -48,10 +57,9 @@ import {
 	RegistrationSuccessModal,
 	RegistrationSuccessSummary,
 } from "./RegistrationSuccessModal";
-import { TicketTypesModal, TicketTypesSummary } from "./TicketTypesModal";
 import { SubmissionFormConfigSection } from "./SubmissionFormConfigSection";
+import { TicketTypesModal, TicketTypesSummary } from "./TicketTypesModal";
 import { VolunteerModal, VolunteerSummary } from "./VolunteerModal";
-import type { SubmissionFormConfig } from "@/features/event-submissions/types";
 import type {
 	EventFormData,
 	Question,
@@ -59,7 +67,6 @@ import type {
 	VolunteerRole,
 } from "./types";
 import type { RegistrationFieldConfig } from "./types";
-import { normalizeSubmissionFormConfig } from "../utils/submission-form";
 
 interface OptionalConfigSectionProps {
 	control: Control<EventFormData>;
@@ -146,26 +153,29 @@ export function OptionalConfigSection({
 	).length;
 	const questionCount = questions.length;
 	const [registrationDialogOpen, setRegistrationDialogOpen] = useState(false);
-	const rowClassName = "flex items-start justify-between gap-3 px-4 py-3 ";
+	const rowClassName =
+		"flex items-start justify-between gap-3 px-4 py-3.5 md:px-6";
 
 	return (
-		<div className="border rounded-lg shadow-sm">
-			<div className="flex items-start justify-between p-4 border-b">
+		<div className={cn(HH_CARD_FLUSH, "bg-hh-surface")}>
+			<div className="flex items-start justify-between border-b border-hh-line p-4 md:px-6">
 				<div>
-					<h3 className="text-base font-semibold">可选配置</h3>
-					<p className="text-sm text-muted-foreground">
+					<h3 className={HH_H3}>可选配置</h3>
+					<p className="text-[13px] leading-[1.6] text-hh-muted">
 						根据需要配置票种、报名问题、志愿者招募和其他高级设置
 					</p>
 				</div>
 			</div>
 
-			<div className="divide-y">
+			<div className="divide-y divide-hh-line">
 				<div className={rowClassName}>
 					<div className="flex items-start gap-3 min-w-0">
-						<QuestionMarkCircleIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+						<QuestionMarkCircleIcon className="mt-0.5 size-4 shrink-0 text-hh-muted" />
 						<div>
-							<p className="font-medium">报名信息与问题</p>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-[15px] font-semibold text-hh-ink">
+								报名信息与问题
+							</p>
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
 								字段 {enabledFieldsCount} 展示 /{" "}
 								{requiredFieldsCount} 必填 · 问题{" "}
 								{questionCount} 个
@@ -182,12 +192,12 @@ export function OptionalConfigSection({
 									type="button"
 									size="sm"
 									variant="outline"
-									className="shrink-0"
+									className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 								>
 									编辑字段
 								</Button>
 							</DialogTrigger>
-							<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+							<DialogContent className="max-h-[80vh] max-w-4xl overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 								<DialogHeader>
 									<DialogTitle className="flex items-center gap-2">
 										<QuestionMarkCircleIcon className="w-5 h-5" />
@@ -198,8 +208,8 @@ export function OptionalConfigSection({
 									</DialogDescription>
 								</DialogHeader>
 								<div className="space-y-3">
-									<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-md border px-3 py-2">
-										<p className="text-sm text-muted-foreground">
+									<div className="flex flex-col gap-2 rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+										<p className="text-[13px] leading-[1.6] text-hh-muted">
 											一键切换字段模板
 										</p>
 										<div className="flex gap-2">
@@ -234,14 +244,14 @@ export function OptionalConfigSection({
 											return (
 												<div
 													key={key}
-													className="flex items-center justify-between rounded-md border px-3 py-2"
+													className="flex items-center justify-between rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2"
 												>
 													<div className="space-y-1">
-														<div className="text-sm font-medium">
+														<div className="text-[13px] font-bold text-hh-ink">
 															{fieldLabels[key] ||
 																key}
 														</div>
-														<div className="text-xs text-muted-foreground">
+														<div className="text-xs text-hh-muted">
 															{field.required
 																? "必填"
 																: field.enabled
@@ -251,7 +261,7 @@ export function OptionalConfigSection({
 													</div>
 													<div className="flex items-center gap-3">
 														<div className="flex items-center gap-1">
-															<span className="text-xs text-muted-foreground">
+															<span className="text-xs text-hh-muted">
 																展示
 															</span>
 															<Switch
@@ -264,11 +274,12 @@ export function OptionalConfigSection({
 																		"enabled",
 																	)
 																}
+																className="data-[state=checked]:bg-hh-primary"
 																aria-label={`切换${fieldLabels[key]}展示`}
 															/>
 														</div>
 														<div className="flex items-center gap-1">
-															<span className="text-xs text-muted-foreground">
+															<span className="text-xs text-hh-muted">
 																必填
 															</span>
 															<Switch
@@ -281,6 +292,7 @@ export function OptionalConfigSection({
 																		"required",
 																	)
 																}
+																className="data-[state=checked]:bg-hh-primary"
 																aria-label={`切换${fieldLabels[key]}必填`}
 															/>
 														</div>
@@ -291,13 +303,13 @@ export function OptionalConfigSection({
 									</div>
 
 									{eventType === "HACKATHON" && (
-										<div className="rounded-lg border p-3 space-y-3">
+										<div className="space-y-3 rounded-[14px] border border-hh-line bg-hh-bg p-3">
 											<div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
 												<div className="space-y-1">
-													<p className="font-medium">
+													<p className="text-[15px] font-semibold text-hh-ink">
 														参赛协议（Markdown）
 													</p>
-													<p className="text-sm text-muted-foreground">
+													<p className="text-[13px] leading-[1.6] text-hh-muted">
 														留空使用默认模板；将用于报名页的协议查看与同意勾选。
 													</p>
 												</div>
@@ -338,12 +350,12 @@ export function OptionalConfigSection({
 												rows={8}
 											/>
 
-											<div className="rounded-lg border bg-muted/30 p-3">
+											<div className="rounded-[14px] border border-hh-line bg-hh-fill p-3">
 												<p className="text-sm font-medium mb-2">
 													预览
 												</p>
 												<div className="max-h-64 overflow-y-auto">
-													<div className="prose prose-gray dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
+													<div className="prose text-hh-muted dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
 														<ReactMarkdown
 															remarkPlugins={[
 																remarkGfm,
@@ -366,7 +378,7 @@ export function OptionalConfigSection({
 								type="button"
 								size="sm"
 								variant="outline"
-								className="shrink-0"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 							>
 								编辑问题
 							</Button>
@@ -376,9 +388,11 @@ export function OptionalConfigSection({
 
 				<div className={rowClassName}>
 					<div className="flex items-start gap-3 min-w-0">
-						<UsersIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+						<UsersIcon className="mt-0.5 size-4 shrink-0 text-hh-muted" />
 						<div>
-							<p className="font-medium">票种设置</p>
+							<p className="text-[15px] font-semibold text-hh-ink">
+								票种设置
+							</p>
 							<TicketTypesSummary
 								ticketTypes={
 									(watch("ticketTypes") || []) as TicketType[]
@@ -406,9 +420,11 @@ export function OptionalConfigSection({
 				{requireApproval && (
 					<div className={rowClassName}>
 						<div className="flex items-start gap-3 min-w-0">
-							<ClockIcon className="w-4 h-4 text-amber-600 flex-shrink-0" />
+							<ClockIcon className="mt-0.5 size-4 shrink-0 text-hh-warn-text" />
 							<div>
-								<p className="font-medium">审核中提示</p>
+								<p className="text-[15px] font-semibold text-hh-ink">
+									审核中提示
+								</p>
 								<RegistrationPendingSummary
 									pendingInfo={watch(
 										"registrationPendingInfo",
@@ -428,7 +444,7 @@ export function OptionalConfigSection({
 								type="button"
 								size="sm"
 								variant="outline"
-								className="shrink-0"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 							>
 								编辑
 							</Button>
@@ -438,9 +454,11 @@ export function OptionalConfigSection({
 
 				<div className={rowClassName}>
 					<div className="flex items-start gap-3 min-w-0">
-						<CheckCircleIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+						<CheckCircleIcon className="mt-0.5 size-4 shrink-0 text-hh-muted" />
 						<div>
-							<p className="font-medium">报名成功提示</p>
+							<p className="text-[15px] font-semibold text-hh-ink">
+								报名成功提示
+							</p>
 							<RegistrationSuccessSummary
 								successInfo={watch("registrationSuccessInfo")}
 								successImage={watch("registrationSuccessImage")}
@@ -465,9 +483,11 @@ export function OptionalConfigSection({
 
 				<div className={rowClassName}>
 					<div className="flex items-start gap-3 min-w-0">
-						<UserGroupIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+						<UserGroupIcon className="mt-0.5 size-4 shrink-0 text-hh-muted" />
 						<div>
-							<p className="font-medium">招募志愿者</p>
+							<p className="text-[15px] font-semibold text-hh-ink">
+								招募志愿者
+							</p>
 							<VolunteerSummary
 								volunteerRoleData={
 									watch("volunteerRoles") || []
@@ -496,9 +516,11 @@ export function OptionalConfigSection({
 
 				<div className={rowClassName}>
 					<div className="flex items-start gap-3 min-w-0">
-						<ChatBubbleBottomCenterTextIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+						<ChatBubbleBottomCenterTextIcon className="mt-0.5 size-4 shrink-0 text-hh-muted" />
 						<div>
-							<p className="font-medium">活动反馈</p>
+							<p className="text-[15px] font-semibold text-hh-ink">
+								活动反馈
+							</p>
 							<FeedbackConfigSummary
 								feedbackConfig={
 									watch("feedbackConfig") as
@@ -532,9 +554,11 @@ export function OptionalConfigSection({
 
 				<div className={rowClassName}>
 					<div className="flex items-start gap-3 min-w-0">
-						<GlobeIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+						<GlobeIcon className="mt-0.5 size-4 shrink-0 text-hh-muted" />
 						<div>
-							<p className="font-medium">更多设置</p>
+							<p className="text-[15px] font-semibold text-hh-ink">
+								更多设置
+							</p>
 							<AdvancedSettingsSummary
 								tags={watch("tags") || []}
 								requireProjectSubmission={
@@ -587,18 +611,20 @@ export function OptionalConfigSection({
 				{eventType === "HACKATHON" && (
 					<div className={rowClassName}>
 						<div className="flex items-start gap-3 min-w-0">
-							<CodeBracketSquareIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+							<CodeBracketSquareIcon className="mt-0.5 size-4 shrink-0 text-hh-muted" />
 							<div>
 								<div className="flex items-center gap-2">
-									<p className="font-medium">黑客松设置</p>
+									<p className="text-[15px] font-semibold text-hh-ink">
+										黑客松设置
+									</p>
 									<Badge
-										variant="secondary"
-										className="bg-purple-100 text-purple-800 text-xs"
+										variant="outline"
+										className="inline-flex h-6 shrink-0 items-center rounded-full bg-hh-orange-soft px-2.5 text-xs font-semibold whitespace-nowrap text-hh-orange-d"
 									>
 										Beta功能
 									</Badge>
 								</div>
-								<p className="text-sm text-muted-foreground">
+								<p className="text-[13px] leading-[1.6] text-hh-muted">
 									团队规模与评审配置
 								</p>
 							</div>
@@ -609,12 +635,12 @@ export function OptionalConfigSection({
 									type="button"
 									size="sm"
 									variant="outline"
-									className="shrink-0"
+									className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 								>
 									编辑
 								</Button>
 							</DialogTrigger>
-							<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+							<DialogContent className="max-h-[80vh] max-w-4xl overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 								<DialogHeader>
 									<DialogTitle className="flex items-center gap-2">
 										<CodeBracketSquareIcon className="w-5 h-5" />

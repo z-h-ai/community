@@ -1,6 +1,37 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
+import { useDebounce } from "@/hooks/use-debounce";
+import {
+	HH_BTN_LG,
+	HH_CHIP,
+	HH_FIELD_ERROR,
+	HH_FIELD_HELP,
+	HH_FIELD_LABEL,
+	HH_INPUT,
+	HH_STEP_CURRENT,
+	HH_STEP_DONE,
+	HH_STEP_TODO,
+	HH_STEP_TRACK_DONE,
+	HH_STEP_TRACK_TODO,
+	HH_TEXTAREA,
+} from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CHIP_DEFAULT,
+	HH_CHIP_SELECTED,
+	HH_MUTED_TEXT,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
+import {
+	organizationListQueryKey,
+	useCreateOrganizationMutation,
+} from "@account/organizations/lib/api";
+import { TAG_PRESETS } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -14,16 +45,10 @@ import {
 import { ImageUpload } from "@community/ui/ui/image-upload";
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
-import { useDebounce } from "@/hooks/use-debounce";
-import { TAG_PRESETS } from "@community/lib-shared/utils";
-import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
-import {
-	organizationListQueryKey,
-	useCreateOrganizationMutation,
-} from "@account/organizations/lib/api";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "@/hooks/router";
+import { cn } from "@community/lib-shared/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { ExternalLink, Link } from "lucide-react";
@@ -51,6 +76,8 @@ const formSchema = z.object({
 	logo: z.string().optional(),
 	audienceQrCode: z.string().optional(),
 	membershipRequirements: z.string().optional(),
+	// OR-2（T-ORG-V32-01）：创建入参支持私有组织（后端缺省公开）
+	isPublic: z.boolean(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -80,6 +107,7 @@ export function EnhancedCreateOrganizationForm({
 			logo: "",
 			audienceQrCode: "",
 			membershipRequirements: "",
+			isPublic: true,
 		},
 	});
 
@@ -189,33 +217,37 @@ export function EnhancedCreateOrganizationForm({
 
 	return (
 		<div className="mx-auto w-full max-w-2xl">
-			{/* 进度指示器 */}
+			{/* 进度指示器（值表 §11.3：复用 §10.7 .stagebar 语言——已完成 ink、当前 orange、未到 fill） */}
 			<div className="mb-8">
 				<div className="flex items-center justify-between mb-4">
 					{[1, 2, 3, 4].map((step, index) => (
 						<div key={step} className="flex items-center flex-1">
 							<div
-								className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-									step <= currentStep
-										? "bg-blue-600 text-white"
-										: "bg-muted text-muted-foreground"
-								}`}
+								className={cn(
+									"flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-200",
+									step < currentStep
+										? HH_STEP_DONE
+										: step === currentStep
+											? HH_STEP_CURRENT
+											: HH_STEP_TODO,
+								)}
 							>
 								{step}
 							</div>
 							{index < 3 && (
 								<div
-									className={`flex-1 h-0.5 mx-2 ${
+									className={cn(
+										"mx-2 h-0.5 flex-1 rounded-full transition-colors duration-200",
 										step < currentStep
-											? "bg-blue-600"
-											: "bg-muted"
-									}`}
+											? HH_STEP_TRACK_DONE
+											: HH_STEP_TRACK_TODO,
+									)}
 								/>
 							)}
 						</div>
 					))}
 				</div>
-				<div className="flex justify-between text-xs text-muted-foreground">
+				<div className="flex justify-between text-xs text-hh-muted">
 					<span>基础信息</span>
 					<span>标签选择</span>
 					<span>视觉内容</span>
@@ -224,8 +256,8 @@ export function EnhancedCreateOrganizationForm({
 			</div>
 
 			<div className="text-center mb-8">
-				<h1 className="font-bold text-2xl md:text-3xl">创建社区组织</h1>
-				<p className="mt-2 text-foreground/60">
+				<h1 className={HH_PAGE_TITLE}>创建社区组织</h1>
+				<p className={cn(HH_PAGE_SUB, "mt-2")}>
 					填写详细信息来创建一个专业的社区组织，让更多人了解和加入你的社区
 				</p>
 			</div>
@@ -234,14 +266,19 @@ export function EnhancedCreateOrganizationForm({
 				<form onSubmit={onSubmit} className="space-y-8">
 					{/* 基础信息 */}
 					<div className="space-y-6">
-						<div className="border-b pb-2">
-							<h2 className="text-xl font-semibold text-foreground flex items-center">
-								<div className="w-6 h-6 rounded-full bg-blue-600 text-white text-sm flex items-center justify-center mr-3 font-medium">
+						<div className="border-b border-hh-line pb-2">
+							<h2
+								className={cn(
+									HH_SEC_TITLE,
+									"flex items-center",
+								)}
+							>
+								<div className="mr-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-hh-ink text-xs font-bold text-hh-white">
 									1
 								</div>
 								基础信息
 							</h2>
-							<p className="text-sm text-muted-foreground ml-9 mt-1">
+							<p className={cn(HH_MUTED_TEXT, "ml-9 mt-1")}>
 								基本的组织信息，包括名称、介绍和地址
 							</p>
 						</div>
@@ -251,38 +288,41 @@ export function EnhancedCreateOrganizationForm({
 							name="name"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium text-foreground">
+									<FormLabel className={HH_FIELD_LABEL}>
 										组织名称{" "}
-										<span className="text-red-500">*</span>
+										<span className="text-hh-orange">
+											*
+										</span>
 									</FormLabel>
 									<FormControl>
 										<Input
 											{...field}
 											placeholder="输入组织名称"
+											className={HH_INPUT}
 										/>
 									</FormControl>
-									<FormDescription>
+									<FormDescription className={HH_FIELD_HELP}>
 										这是你的组织对外展示的名称
 									</FormDescription>
 
 									{/* Slug预览 */}
 									{organizationName &&
 										organizationName.trim().length >= 3 && (
-											<div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+											<div className="mt-3 rounded-[14px] border border-hh-line bg-hh-orange-soft p-3">
 												<div className="flex items-center gap-2 text-sm">
-													<Link className="h-4 w-4 text-blue-600" />
-													<span className="font-medium text-blue-900">
+													<Link className="h-4 w-4 text-hh-orange-d" />
+													<span className="font-bold text-hh-orange-d">
 														URL预览:
 													</span>
 												</div>
 												<div className="mt-1">
-													<code className="text-sm bg-white px-2 py-1 rounded border text-blue-800">
+													<code className="rounded-[8px] border border-hh-line bg-hh-surface px-2 py-1 text-sm text-hh-orange-d">
 														/orgs/
 														{slugPreview ||
 															"abc123"}
 													</code>
 												</div>
-												<div className="flex items-center gap-1 mt-2 text-xs text-blue-600">
+												<div className="mt-2 flex items-center gap-1 text-xs text-hh-orange-d">
 													<ExternalLink className="h-3 w-3" />
 													<span>
 														将自动生成6位短链接，用户可通过此链接访问组织页面
@@ -291,7 +331,7 @@ export function EnhancedCreateOrganizationForm({
 											</div>
 										)}
 
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -301,7 +341,7 @@ export function EnhancedCreateOrganizationForm({
 							name="summary"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium text-foreground">
+									<FormLabel className={HH_FIELD_LABEL}>
 										一句话介绍
 									</FormLabel>
 									<FormControl>
@@ -309,15 +349,16 @@ export function EnhancedCreateOrganizationForm({
 											{...field}
 											placeholder="用一句话简洁地介绍你的组织..."
 											maxLength={100}
+											className={HH_INPUT}
 										/>
 									</FormControl>
-									<FormDescription>
+									<FormDescription className={HH_FIELD_HELP}>
 										简洁的一句话介绍，将在组织列表和首页显示
-										<span className="text-xs text-muted-foreground ml-2">
+										<span className="ml-2 text-xs text-hh-muted">
 											({(summary || "").length}/100)
 										</span>
 									</FormDescription>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -327,9 +368,11 @@ export function EnhancedCreateOrganizationForm({
 							name="description"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium text-foreground">
+									<FormLabel className={HH_FIELD_LABEL}>
 										组织介绍{" "}
-										<span className="text-red-500">*</span>
+										<span className="text-hh-orange">
+											*
+										</span>
 									</FormLabel>
 									<FormControl>
 										<Textarea
@@ -337,15 +380,16 @@ export function EnhancedCreateOrganizationForm({
 											placeholder="详细介绍你的组织，包括组织的目标、活动内容、文化特色等..."
 											rows={4}
 											maxLength={1000}
+											className={HH_TEXTAREA}
 										/>
 									</FormControl>
-									<FormDescription>
+									<FormDescription className={HH_FIELD_HELP}>
 										支持 Markdown 格式，至少20个字符
-										<span className="text-xs text-muted-foreground ml-2">
+										<span className="ml-2 text-xs text-hh-muted">
 											({(description || "").length}/1000)
 										</span>
 									</FormDescription>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -355,20 +399,23 @@ export function EnhancedCreateOrganizationForm({
 							name="location"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium text-foreground">
+									<FormLabel className={HH_FIELD_LABEL}>
 										组织地址{" "}
-										<span className="text-red-500">*</span>
+										<span className="text-hh-orange">
+											*
+										</span>
 									</FormLabel>
 									<FormControl>
 										<Input
 											{...field}
 											placeholder="例如：北京市海淀区中关村 或 线上社区"
+											className={HH_INPUT}
 										/>
 									</FormControl>
-									<FormDescription>
+									<FormDescription className={HH_FIELD_HELP}>
 										填写组织的主要活动地点或地区
 									</FormDescription>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -376,14 +423,19 @@ export function EnhancedCreateOrganizationForm({
 
 					{/* 标签选择 */}
 					<div className="space-y-4">
-						<div className="border-b pb-2">
-							<h2 className="text-xl font-semibold text-foreground flex items-center">
-								<div className="w-6 h-6 rounded-full bg-blue-600 text-white text-sm flex items-center justify-center mr-3 font-medium">
+						<div className="border-b border-hh-line pb-2">
+							<h2
+								className={cn(
+									HH_SEC_TITLE,
+									"flex items-center",
+								)}
+							>
+								<div className="mr-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-hh-ink text-xs font-bold text-hh-white">
 									2
 								</div>
 								标签选择
 							</h2>
-							<p className="text-sm text-muted-foreground ml-9 mt-1">
+							<p className={cn(HH_MUTED_TEXT, "ml-9 mt-1")}>
 								选择合适的标签帮助他人更好地发现你的组织
 							</p>
 						</div>
@@ -392,33 +444,34 @@ export function EnhancedCreateOrganizationForm({
 							name="tags"
 							render={() => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium text-foreground">
+									<FormLabel className={HH_FIELD_LABEL}>
 										组织标签{" "}
-										<span className="text-red-500">*</span>
+										<span className="text-hh-orange">
+											*
+										</span>
 									</FormLabel>
-									<FormDescription>
+									<FormDescription className={HH_FIELD_HELP}>
 										选择标签帮助他人更好地发现你的组织（至少1个，最多10个）
 									</FormDescription>
 
 									{/* 已选标签 */}
 									{selectedTags.length > 0 && (
-										<div className="flex flex-wrap gap-2 p-3 bg-muted rounded-md">
+										<div className="flex flex-wrap gap-2 rounded-[14px] bg-hh-fill p-3">
 											{selectedTags.map((tag) => (
-												<Badge
+												<span
 													key={tag}
-													variant="secondary"
-													className="flex items-center gap-1"
+													className={HH_TAG_MUTED}
 												>
 													{tag}
 													<X
-														className="h-3 w-3 cursor-pointer"
+														className="h-3 w-3 cursor-pointer transition-colors hover:text-hh-orange-d"
 														onClick={(e) => {
 															e.preventDefault();
 															e.stopPropagation();
 															removeTag(tag);
 														}}
 													/>
-												</Badge>
+												</span>
 											))}
 										</div>
 									)}
@@ -429,38 +482,41 @@ export function EnhancedCreateOrganizationForm({
 											([category, tags]) => (
 												<div
 													key={category}
-													className="bg-muted p-4 rounded-lg"
+													className="rounded-[14px] bg-hh-fill p-4"
 												>
-													<h4 className="text-sm font-medium mb-3 text-foreground">
+													<h4 className="mb-3 text-sm font-bold text-hh-ink">
 														{category}
 													</h4>
 													<div className="flex flex-wrap gap-2">
-														{tags.map((tag) => (
-															<Badge
-																key={tag}
-																variant={
-																	selectedTags.includes(
-																		tag,
-																	)
-																		? "default"
-																		: "outline"
-																}
-																className="cursor-pointer hover:shadow-sm transition-shadow"
-																onClick={() =>
-																	selectedTags.includes(
-																		tag,
-																	)
-																		? removeTag(
-																				tag,
-																			)
-																		: addTag(
-																				tag,
-																			)
-																}
-															>
-																{tag}
-															</Badge>
-														))}
+														{tags.map((tag) => {
+															const selected =
+																selectedTags.includes(
+																	tag,
+																);
+															return (
+																<button
+																	key={tag}
+																	type="button"
+																	className={cn(
+																		HH_CHIP,
+																		selected
+																			? HH_CHIP_SELECTED
+																			: HH_CHIP_DEFAULT,
+																	)}
+																	onClick={() =>
+																		selected
+																			? removeTag(
+																					tag,
+																				)
+																			: addTag(
+																					tag,
+																				)
+																	}
+																>
+																	{tag}
+																</button>
+															);
+														})}
 													</div>
 												</div>
 											),
@@ -469,8 +525,8 @@ export function EnhancedCreateOrganizationForm({
 
 									{/* 自定义标签 */}
 									{selectedTags.length < 10 && (
-										<div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-											<h4 className="text-sm font-medium mb-3 text-blue-700">
+										<div className="rounded-[14px] border border-hh-line bg-hh-fill p-4">
+											<h4 className="mb-3 text-sm font-bold text-hh-ink">
 												添加自定义标签
 											</h4>
 											<div className="flex gap-3">
@@ -488,13 +544,19 @@ export function EnhancedCreateOrganizationForm({
 															addCustomTag();
 														}
 													}}
-													className="flex-1"
+													className={cn(
+														HH_INPUT,
+														"flex-1",
+													)}
 												/>
 												<Button
 													type="button"
 													onClick={addCustomTag}
 													variant="outline"
-													className="whitespace-nowrap"
+													className={cn(
+														HH_BTN_GHOST,
+														"whitespace-nowrap",
+													)}
 												>
 													添加
 												</Button>
@@ -502,7 +564,7 @@ export function EnhancedCreateOrganizationForm({
 										</div>
 									)}
 
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -510,14 +572,19 @@ export function EnhancedCreateOrganizationForm({
 
 					{/* 视觉内容 */}
 					<div className="space-y-6">
-						<div className="border-b pb-2">
-							<h2 className="text-xl font-semibold text-foreground flex items-center">
-								<div className="w-6 h-6 rounded-full bg-blue-600 text-white text-sm flex items-center justify-center mr-3 font-medium">
+						<div className="border-b border-hh-line pb-2">
+							<h2
+								className={cn(
+									HH_SEC_TITLE,
+									"flex items-center",
+								)}
+							>
+								<div className="mr-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-hh-ink text-xs font-bold text-hh-white">
 									3
 								</div>
 								视觉内容
 							</h2>
-							<p className="text-sm text-muted-foreground ml-9 mt-1">
+							<p className={cn(HH_MUTED_TEXT, "ml-9 mt-1")}>
 								上传组织标识，提升品牌形象
 							</p>
 						</div>
@@ -538,7 +605,7 @@ export function EnhancedCreateOrganizationForm({
 											moderationMode="avatar"
 										/>
 									</FormControl>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -546,14 +613,19 @@ export function EnhancedCreateOrganizationForm({
 
 					{/* 社区管理 */}
 					<div className="space-y-6">
-						<div className="border-b pb-2">
-							<h2 className="text-xl font-semibold text-foreground flex items-center">
-								<div className="w-6 h-6 rounded-full bg-blue-600 text-white text-sm flex items-center justify-center mr-3 font-medium">
+						<div className="border-b border-hh-line pb-2">
+							<h2
+								className={cn(
+									HH_SEC_TITLE,
+									"flex items-center",
+								)}
+							>
+								<div className="mr-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-hh-ink text-xs font-bold text-hh-white">
 									4
 								</div>
 								社区管理
 							</h2>
-							<p className="text-sm text-muted-foreground ml-9 mt-1">
+							<p className={cn(HH_MUTED_TEXT, "ml-9 mt-1")}>
 								设置社区管理相关信息
 							</p>
 						</div>
@@ -572,7 +644,7 @@ export function EnhancedCreateOrganizationForm({
 											onRemove={() => field.onChange("")}
 										/>
 									</FormControl>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -582,7 +654,7 @@ export function EnhancedCreateOrganizationForm({
 							name="membershipRequirements"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium text-foreground">
+									<FormLabel className={HH_FIELD_LABEL}>
 										加入条件
 									</FormLabel>
 									<FormControl>
@@ -591,11 +663,12 @@ export function EnhancedCreateOrganizationForm({
 											placeholder="描述加入组织的条件和要求，例如：技能要求、活跃度要求等..."
 											rows={3}
 											maxLength={500}
+											className={HH_TEXTAREA}
 										/>
 									</FormControl>
-									<FormDescription>
+									<FormDescription className={HH_FIELD_HELP}>
 										支持 Markdown 格式，留空表示无特殊要求
-										<span className="text-xs text-muted-foreground ml-2">
+										<span className="ml-2 text-xs text-hh-muted">
 											(
 											{
 												(membershipRequirements || "")
@@ -604,7 +677,61 @@ export function EnhancedCreateOrganizationForm({
 											/500)
 										</span>
 									</FormDescription>
-									<FormMessage />
+									<FormMessage className={HH_FIELD_ERROR} />
+								</FormItem>
+							)}
+						/>
+
+						{/* OR-2（T-ORG-V32-01）：公开/私有开关（默认公开）——
+							私有组织不出现在发现列表，仅成员与受邀者可见；
+							选项语言复用 §10.3 chip（选中 orange 底白字） */}
+						<FormField
+							control={form.control}
+							name="isPublic"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel className={HH_FIELD_LABEL}>
+										组织可见性
+									</FormLabel>
+									<FormDescription className={HH_FIELD_HELP}>
+										{field.value
+											? "公开组织：所有人可见，出现在组织列表，可申请加入"
+											: "私有组织：不出现在组织列表，仅本组织成员与受邀者可通过链接访问"}
+									</FormDescription>
+									<FormControl>
+										<div className="flex gap-2">
+											{[
+												{
+													value: true,
+													label: "公开组织",
+												},
+												{
+													value: false,
+													label: "私有组织",
+												},
+											].map((option) => (
+												<button
+													key={String(option.value)}
+													type="button"
+													className={cn(
+														HH_CHIP,
+														field.value ===
+															option.value
+															? HH_CHIP_SELECTED
+															: HH_CHIP_DEFAULT,
+													)}
+													onClick={() =>
+														field.onChange(
+															option.value,
+														)
+													}
+												>
+													{option.label}
+												</button>
+											))}
+										</div>
+									</FormControl>
+									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}
 						/>
@@ -615,14 +742,14 @@ export function EnhancedCreateOrganizationForm({
 							type="button"
 							variant="outline"
 							onClick={() => router.back()}
-							className="flex-1"
+							className={cn(HH_BTN_GHOST, "flex-1")}
 						>
 							取消
 						</Button>
 						<Button
 							type="submit"
 							disabled={form.formState.isSubmitting}
-							className="flex-1"
+							className={cn(HH_BTN_PRIMARY, HH_BTN_LG, "flex-1")}
 						>
 							{form.formState.isSubmitting
 								? "创建中..."

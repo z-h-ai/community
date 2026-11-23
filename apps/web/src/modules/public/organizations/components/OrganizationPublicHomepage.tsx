@@ -23,6 +23,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
+import { toast } from "sonner";
 import { useOrganizationBySlug } from "../hooks/useOrganizationBySlug";
 import { MemberList } from "./MemberCard";
 import { OrganizationEvents } from "./OrganizationEvents";
@@ -182,7 +183,7 @@ export function OrganizationPublicHomepage({
 			}
 		} else {
 			navigator.clipboard.writeText(window.location.href);
-			alert(t("public.linkCopied"));
+			toast.success(t("public.linkCopied"));
 		}
 	};
 
@@ -551,7 +552,7 @@ export function OrganizationPublicHomepage({
 									<Loader2 className="h-5 w-5 animate-spin text-gray-400" />
 								</div>
 							) : functionalRolesErrorMessage ? (
-								<p className="text-sm text-red-600">
+								<p className="text-sm text-hh-orange-d">
 									{functionalRolesErrorMessage}
 								</p>
 							) : (

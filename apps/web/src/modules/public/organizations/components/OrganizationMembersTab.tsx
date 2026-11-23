@@ -5,9 +5,19 @@ import {
 	SORT_OPTIONS,
 	useOrganizationMembers,
 } from "@account/organizations/hooks/use-organization-members";
+import { cn } from "@community/lib-shared/utils";
 import { MemberList } from "@community/ui/shared/MemberList";
 import { Loader2, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
+import {
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_MUTED_TEXT,
+	HH_NOTICE,
+	HH_PILL,
+} from "./huahuo-organizations";
 
 interface OrganizationMembersTabProps {
 	slug: string;
@@ -15,6 +25,18 @@ interface OrganizationMembersTabProps {
 	isMemberAdmin: boolean;
 }
 
+/**
+ * P098 members tab · 工单 IMPL-R1-09（花火形态）
+ *
+ * 视觉：非成员门/加载失败 = §10.2 `.card.dashed` 空态标准容器与 §10.3
+ * `.notice`；「登录后查看」「邀请成员」主操作 = §10.1 `.btn-primary .btn-sm`
+ * 橙胶囊（C-05：主行动=orange）；「管理成员」= `.btn-ghost .btn-sm`。
+ * 行为零变化红线：成员可见性门（isMember）、登录 redirect 参数、邀请/管理
+ * 去向、useOrganizationMembers 取数全部保持。
+ * 依赖登记：成员卡网格本体是 packages/ui/shared/MemberList.tsx（禁碰，
+ * 1407 行共享件，me/followers 等多页消费），本批不动，旧视觉随依赖登记
+ * 留待后续批次处理。
+ */
 export function OrganizationMembersTab({
 	slug,
 	isMember,
@@ -32,18 +54,16 @@ export function OrganizationMembersTab({
 
 	if (!isMember) {
 		return (
-			<div className="rounded-xl border border-border bg-card p-8 text-center">
-				<Users className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-				<h3 className="mb-2 text-lg font-semibold text-foreground">
-					加入组织后查看成员
-				</h3>
-				<p className="mx-auto mb-5 max-w-lg text-sm text-muted-foreground">
+			<div className={cn(HH_CARD_DASHED, "py-12")}>
+				<Users className="mx-auto mb-3 h-10 w-10 text-hh-muted" />
+				<h3 className={cn(HH_H3, "mb-2")}>加入组织后查看成员</h3>
+				<p className={cn(HH_MUTED_TEXT, "mx-auto mb-6 max-w-lg")}>
 					成员列表仅对组织成员开放。加入后可查看完整成员信息并参与协作。
 				</p>
 				{!user ? (
 					<Link
 						href={`/auth/login?redirectTo=/orgs/${slug}?tab=members`}
-						className="inline-flex rounded-md bg-black px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_SM, "mx-auto")}
 					>
 						登录后查看
 					</Link>
@@ -55,36 +75,28 @@ export function OrganizationMembersTab({
 	if (loading) {
 		return (
 			<div className="flex items-center justify-center py-16">
-				<Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+				<Loader2 className="h-6 w-6 animate-spin text-hh-muted" />
 			</div>
 		);
 	}
 
 	if (error || !organization) {
-		return (
-			<div className="rounded-xl border border-border bg-card p-8 text-center">
-				<p className="text-sm text-muted-foreground">
-					成员数据加载失败，请稍后重试。
-				</p>
-			</div>
-		);
+		return <div className={HH_NOTICE}>成员数据加载失败，请稍后重试。</div>;
 	}
 
 	return (
 		<div className="space-y-4">
 			<div className="flex items-center justify-between gap-3">
 				<div>
-					<h3 className="text-lg font-semibold text-foreground">
-						成员列表
-					</h3>
-					<p className="text-sm text-muted-foreground">
+					<h3 className={HH_H3}>成员列表</h3>
+					<p className={cn(HH_MUTED_TEXT, "mt-0.5")}>
 						共 {sortedMembers.length} 位成员
 					</p>
 				</div>
 				<div className="flex items-center gap-2">
 					<Link
 						href={`/orgs/${slug}/invite-member`}
-						className="inline-flex items-center gap-1.5 rounded-md bg-black px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
 					>
 						<UserPlus className="h-3.5 w-3.5" />
 						邀请成员
@@ -92,7 +104,7 @@ export function OrganizationMembersTab({
 					{isMemberAdmin ? (
 						<Link
 							href={`/orgs/${slug}/settings/members`}
-							className="inline-flex rounded-md border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+							className={cn(HH_PILL)}
 						>
 							管理成员
 						</Link>

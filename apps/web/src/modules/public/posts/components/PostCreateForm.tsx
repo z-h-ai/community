@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@community/ui/ui/button";
+import { cn } from "@community/lib-shared/utils";
 import {
 	Dialog,
 	DialogContent,
@@ -9,7 +8,6 @@ import {
 	DialogTitle,
 } from "@community/ui/ui/dialog";
 import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Select,
 	SelectContent,
@@ -17,41 +15,116 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
+import { Textarea } from "@community/ui/ui/textarea";
 import type { PostChannel } from "@prisma/client";
-import { useCreatePost } from "../hooks/use-posts";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import {
+	postMutationErrorMessage,
+	useCreatePost,
+	useUpdatePost,
+} from "../hooks/use-posts";
 import { POST_CHANNELS, type PostChannelKey } from "../lib/post-channels";
+import {
+	HH_BTN_GHOST,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_TITLE,
+	HH_INPUT,
+	HH_SELECT_TRIGGER,
+	HH_TEXTAREA,
+} from "./huahuo-posts";
+
+/** 编辑模式回填值（来自帖子详情；不含 images——PUT 不带该字段，服务端保留原配图） */
+export interface PostFormInitialValue {
+	title: string;
+	content: string;
+	channel: PostChannel;
+}
 
 interface PostCreateFormProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** 传入即为编辑模式：提交 PUT /api/posts/:id */
+	postId?: string;
+	initialValue?: PostFormInitialValue;
 }
 
-export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
+export function PostCreateForm({
+	open,
+	onOpenChange,
+	postId,
+	initialValue,
+}: PostCreateFormProps) {
+	const isEdit = !!postId;
 	const [title, setTitle] = useState("");
 	const [content, setContent] = useState("");
 	const [channel, setChannel] = useState<PostChannel>("CHAT");
 	const createPost = useCreatePost();
+	const updatePost = useUpdatePost();
+	const isPending = createPost.isPending || updatePost.isPending;
+
+	// Dialog 关闭不卸载 state，只在 open 的 false→true 沿回填/重置；父组件重渲染带来的
+	// initialValue 新引用（inline 对象）不重置，避免打字中被清稿
+	const wasOpenRef = useRef(false);
+	useEffect(() => {
+		if (!open) {
+			wasOpenRef.current = false;
+			return;
+		}
+		if (wasOpenRef.current) return;
+		wasOpenRef.current = true;
+		setTitle(initialValue?.title ?? "");
+		setContent(initialValue?.content ?? "");
+		setChannel(initialValue?.channel ?? "CHAT");
+	}, [open, initialValue]);
 
 	const handleSubmit = async () => {
 		if (!content.trim()) return;
 
-		await createPost.mutateAsync({
-			title: title.trim() || undefined,
-			content: content.trim(),
-			channel,
-		});
-
-		setTitle("");
-		setContent("");
-		setChannel("CHAT");
-		onOpenChange(false);
+		try {
+			if (isEdit && postId) {
+				// title 传 null 显式清空（服务端 title||null 落库）；images/link 不传保持原值
+				await updatePost.mutateAsync({
+					postId,
+					data: {
+						title: title.trim() || null,
+						content: content.trim(),
+						channel,
+					},
+				});
+				toast.success("帖子已更新");
+			} else {
+				await createPost.mutateAsync({
+					title: title.trim() || undefined,
+					content: content.trim(),
+					channel,
+				});
+				setTitle("");
+				setContent("");
+				setChannel("CHAT");
+				toast.success("发布成功");
+			}
+			onOpenChange(false);
+		} catch (error) {
+			// 失败不再静默（原 await 无 catch，401/500 成为 unhandled rejection 无任何反馈）
+			toast.error(
+				postMutationErrorMessage(
+					error,
+					isEdit ? "更新失败，请重试" : "发布失败，请重试",
+				),
+			);
+		}
 	};
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-lg">
+			{/* 值表 §10.6 `.box`：surface/圆角 24/padding 30/--shadow-lg（HH_DIALOG_CONTENT 作用域覆盖，原 bg-background 玻璃盒退出） */}
+			<DialogContent className={cn(HH_DIALOG_CONTENT, "sm:max-w-lg")}>
 				<DialogHeader>
-					<DialogTitle>发布帖子</DialogTitle>
+					<DialogTitle className={HH_DIALOG_TITLE}>
+						{isEdit ? "编辑帖子" : "发布帖子"}
+					</DialogTitle>
 				</DialogHeader>
 
 				<div className="space-y-4">
@@ -59,7 +132,8 @@ export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
 						value={channel}
 						onValueChange={(v) => setChannel(v as PostChannel)}
 					>
-						<SelectTrigger>
+						{/* 值表 §10.3 `.select` token 档：44px/圆角 14/带边/底 bg */}
+						<SelectTrigger className={HH_SELECT_TRIGGER}>
 							<SelectValue placeholder="选择频道" />
 						</SelectTrigger>
 						<SelectContent>
@@ -87,6 +161,7 @@ export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
 						value={title}
 						onChange={(e) => setTitle(e.target.value)}
 						maxLength={200}
+						className={HH_INPUT}
 					/>
 
 					<Textarea
@@ -95,21 +170,31 @@ export function PostCreateForm({ open, onOpenChange }: PostCreateFormProps) {
 						onChange={(e) => setContent(e.target.value)}
 						rows={6}
 						maxLength={10000}
+						className={HH_TEXTAREA}
 					/>
 
 					<div className="flex justify-end gap-2">
-						<Button
-							variant="outline"
+						<button
+							type="button"
 							onClick={() => onOpenChange(false)}
+							className={HH_BTN_GHOST}
 						>
 							取消
-						</Button>
-						<Button
+						</button>
+						<button
+							type="button"
 							onClick={handleSubmit}
-							disabled={!content.trim() || createPost.isPending}
+							disabled={!content.trim() || isPending}
+							className={HH_DIALOG_ACTION}
 						>
-							{createPost.isPending ? "发布中..." : "发布"}
-						</Button>
+							{isPending
+								? isEdit
+									? "保存中..."
+									: "发布中..."
+								: isEdit
+									? "保存"
+									: "发布"}
+						</button>
 					</div>
 				</div>
 			</DialogContent>

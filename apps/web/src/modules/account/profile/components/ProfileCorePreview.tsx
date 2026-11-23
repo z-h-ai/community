@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle, Edit, Plus, User } from "lucide-react";
+import { HH_BTN_PRIMARY } from "@/modules/account/auth/components/huahuo-form";
+import { cn } from "@community/lib-shared/utils";
 import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
@@ -10,6 +11,14 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
+import { AlertCircle, Edit, Plus, User } from "lucide-react";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_H3,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+} from "./huahuo-profile";
 
 interface ProfileCorePreviewProps {
 	bio?: string | null;
@@ -49,11 +58,21 @@ export function ProfileCorePreview({
 
 	const statusInfo = getLifeStatusDisplay(lifeStatus);
 
+	// 值表 §10.3 .field label：13px/700 --ink（卡内字段小标）
+	const fieldLabelClass = "mb-1 block text-[13px] font-bold text-hh-ink";
+	// 值表 §10.2 卡内字段格：14px 圆角 fill 底（AC-08，去 dark: 分支）
+	const fieldPanelClass = "rounded-[14px] bg-hh-fill p-3";
+
 	if (!hasBasicInfo) {
 		return (
-			<Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card">
-				<CardHeader className="border-b border-border pb-3 dark:border-border">
-					<CardTitle className="flex items-center justify-between text-base">
+			<Card className={cn(HH_CARD, "gap-4")}>
+				<CardHeader className="border-b border-hh-line pb-3">
+					<CardTitle
+						className={cn(
+							HH_H3,
+							"flex items-center justify-between",
+						)}
+					>
 						<div className="flex items-center gap-2">
 							<User className="h-4 w-4" />
 							核心档案
@@ -63,7 +82,10 @@ export function ProfileCorePreview({
 							variant="outline"
 							size="sm"
 							onClick={onManageCore}
-							className="h-8 rounded-full border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+							className={cn(
+								HH_BTN_SM,
+								"rounded-full border border-hh-line bg-hh-surface font-semibold text-hh-ink shadow-hh hover:bg-hh-fill hover:shadow-hh-lg",
+							)}
 						>
 							<Plus className="mr-1 h-3 w-3" />
 							完善档案
@@ -71,24 +93,29 @@ export function ProfileCorePreview({
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="pt-4">
-					<div className="rounded-md bg-muted p-6 text-center dark:bg-secondary">
+					<div className="rounded-[14px] bg-hh-fill p-6 text-center">
 						<div className="space-y-3">
-							<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card dark:border-border dark:bg-card">
-								<AlertCircle className="h-6 w-6 text-muted-foreground dark:text-muted-foreground" />
+							<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-hh-line bg-hh-surface">
+								<AlertCircle className="h-6 w-6 text-hh-muted" />
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm font-bold text-foreground">
+								<p className="text-sm font-bold text-hh-ink">
 									核心档案信息待完善
 								</p>
-								<p className="text-xs text-muted-foreground dark:text-muted-foreground">
+								<p className="text-xs leading-[1.6] text-hh-muted">
 									缺少：{missingInfo.join("、")}
 								</p>
 							</div>
+							{/* AC-16：bg-black/gray-800 → 值表 §10.1 .btn-primary */}
 							<Button
 								type="button"
 								size="sm"
 								onClick={onManageCore}
-								className="mt-2 h-8 rounded-full bg-black px-4 text-xs font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-muted"
+								className={cn(
+									HH_BTN_PRIMARY,
+									HH_BTN_SM,
+									"mt-2",
+								)}
 							>
 								<Plus className="mr-1 h-3 w-3" />
 								完善档案
@@ -101,17 +128,17 @@ export function ProfileCorePreview({
 	}
 
 	return (
-		<Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card">
-			<CardHeader className="border-b border-border pb-3 dark:border-border">
-				<CardTitle className="flex items-center justify-between text-base">
+		<Card className={cn(HH_CARD, "gap-4")}>
+			<CardHeader className="border-b border-hh-line pb-3">
+				<CardTitle
+					className={cn(HH_H3, "flex items-center justify-between")}
+				>
 					<div className="flex items-center gap-2">
 						<User className="h-4 w-4" />
 						核心档案
 						{missingInfo.length > 0 && (
-							<Badge
-								variant="outline"
-								className="border-amber-200 bg-amber-50 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:border-amber-900/60 dark:bg-amber-900/20 dark:text-amber-300"
-							>
+							// 值表 §10.5 .tag.warn：#FFF4D6/#8A6400（花火唯一警告色对）
+							<Badge variant="outline" className={HH_TAG_WARN}>
 								待完善
 							</Badge>
 						)}
@@ -121,7 +148,10 @@ export function ProfileCorePreview({
 						variant="outline"
 						size="sm"
 						onClick={onManageCore}
-						className="h-8 rounded-full border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted dark:border-border dark:bg-card dark:text-white dark:hover:bg-[#1A1A1A]"
+						className={cn(
+							HH_BTN_SM,
+							"rounded-full border border-hh-line bg-hh-surface font-semibold text-hh-ink shadow-hh hover:bg-hh-fill hover:shadow-hh-lg",
+						)}
 					>
 						<Edit className="mr-1 h-3 w-3" />
 						编辑档案
@@ -132,10 +162,8 @@ export function ProfileCorePreview({
 				<div className="space-y-4">
 					{bio && (
 						<div>
-							<label className="mb-1 block text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
-								个人简介
-							</label>
-							<p className="text-sm leading-relaxed text-foreground">
+							<label className={fieldLabelClass}>个人简介</label>
+							<p className="text-sm leading-[1.6] text-hh-ink">
 								{truncateText(bio, 80)}
 							</p>
 						</div>
@@ -144,30 +172,30 @@ export function ProfileCorePreview({
 					{(userRoleString || currentWorkOn || lifeStatus) && (
 						<div className="grid grid-cols-1 gap-3 md:grid-cols-3">
 							{userRoleString && (
-								<div className="rounded-md bg-muted p-3 dark:bg-secondary">
-									<label className="mb-1 block text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+								<div className={fieldPanelClass}>
+									<label className={fieldLabelClass}>
 										主要角色
 									</label>
-									<p className="text-sm font-bold text-foreground">
+									<p className="text-sm font-bold text-hh-ink">
 										{userRoleString}
 									</p>
 								</div>
 							)}
 
 							{currentWorkOn && (
-								<div className="rounded-md bg-muted p-3 dark:bg-secondary">
-									<label className="mb-1 block text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+								<div className={fieldPanelClass}>
+									<label className={fieldLabelClass}>
 										当前在做
 									</label>
-									<p className="text-sm text-foreground">
+									<p className="text-sm text-hh-ink">
 										{truncateText(currentWorkOn, 30)}
 									</p>
 								</div>
 							)}
 
 							{lifeStatus && (
-								<div className="rounded-md bg-muted p-3 dark:bg-secondary">
-									<label className="mb-1 block text-[11px] font-mono uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
+								<div className={fieldPanelClass}>
+									<label className={fieldLabelClass}>
 										当前状态
 									</label>
 									{statusInfo &&
@@ -175,7 +203,7 @@ export function ProfileCorePreview({
 										statusInfo.label && (
 											<Badge
 												variant={statusInfo.variant}
-												className="rounded-md border-border bg-card px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground"
+												className={HH_TAG_MUTED}
 											>
 												{statusInfo.label}
 											</Badge>
@@ -186,21 +214,21 @@ export function ProfileCorePreview({
 					)}
 
 					{missingInfo.length > 0 && (
-						<div className="mt-4 border-t border-border pt-3 dark:border-border">
-							<div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-300">
+						<div className="mt-4 border-t border-hh-line pt-3">
+							<div className="flex items-center gap-2 text-xs text-hh-warn-text">
 								<AlertCircle className="h-3 w-3" />
 								<span>还需完善：{missingInfo.join("、")}</span>
 							</div>
 						</div>
 					)}
 
-					<div className="mt-3 border-t border-border pt-3 dark:border-border hidden md:block">
+					<div className="mt-3 hidden border-t border-hh-line pt-3 md:block">
 						<Button
 							type="button"
 							variant="ghost"
 							size="sm"
 							onClick={onManageCore}
-							className="h-auto p-0 text-xs font-bold text-muted-foreground hover:bg-transparent hover:text-foreground dark:text-muted-foreground dark:hover:text-white"
+							className="h-auto p-0 text-[13px] font-semibold text-hh-muted hover:bg-transparent hover:text-hh-ink"
 						>
 							查看和编辑完整档案 →
 						</Button>

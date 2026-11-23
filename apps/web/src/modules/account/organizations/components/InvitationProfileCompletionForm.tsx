@@ -8,15 +8,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
 import { toast } from "sonner";
-import { Alert, AlertDescription, AlertTitle } from "@community/ui/ui/alert";
-import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
 import {
 	Form,
 	FormControl,
@@ -28,6 +20,21 @@ import {
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
+import {
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_SEC_TITLE,
+	HH_TAG_WARN,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import {
+	HH_BTN_LG,
+	HH_FIELD_ERROR,
+	HH_FIELD_LABEL,
+	HH_INPUT,
+	HH_NOTICE,
+	HH_NOTICE_WARN,
+	HH_TEXTAREA,
+} from "@/modules/public/organizations/components/huahuo-org-forms";
 import { UserRoleInput } from "@account/profile/components/UserRoleInput";
 import { SimpleLifeStatusSelector } from "@account/profile/components/SimpleLifeStatusSelector";
 import { cn } from "@community/lib-shared/utils";
@@ -258,61 +265,66 @@ export function InvitationProfileCompletionForm({
 			<div>
 				<Link
 					href={invitationPath}
-					className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+					className="inline-flex items-center gap-2 text-sm text-hh-muted transition-colors hover:text-hh-ink"
 				>
 					<ArrowLeftIcon className="h-4 w-4" /> 返回邀请详情
 				</Link>
 			</div>
 
-			<Card>
-				<CardHeader>
-					<div className="flex flex-col gap-4">
-						<div className="flex items-center gap-3">
-							<OrganizationLogo
-								name={organizationName}
-								logoUrl={organizationLogo}
-								className="size-12"
-							/>
-							<div className="flex-1">
-								<CardTitle className="text-xl">
-									完善资料以加入 {organizationName}
-								</CardTitle>
-							</div>
+			<div className={HH_CARD}>
+				<div className="mb-6 flex flex-col gap-4">
+					<div className="flex items-center gap-3">
+						<OrganizationLogo
+							name={organizationName}
+							logoUrl={organizationLogo}
+							className="size-12"
+						/>
+						<div className="flex-1">
+							<h1 className={HH_SEC_TITLE}>
+								完善资料以加入 {organizationName}
+							</h1>
 						</div>
-						{formattedExpiry && (
-							<div className="flex items-center gap-2 rounded-md bg-muted px-3 py-1.5 text-sm text-muted-foreground w-fit">
-								<ClockIcon className="h-4 w-4" />
-								邀请有效期至 {formattedExpiry}
-							</div>
-						)}
 					</div>
-				</CardHeader>
-				<CardContent className="space-y-6">
+					{formattedExpiry && (
+						<div className="flex w-fit items-center gap-2 rounded-full bg-hh-fill px-3 py-1.5 text-xs font-semibold text-hh-muted">
+							<ClockIcon className="h-3.5 w-3.5" />
+							邀请有效期至 {formattedExpiry}
+						</div>
+					)}
+				</div>
+				<div className="space-y-6">
 					{missingFields.length > 0 && (
-						<Alert className="border-amber-200 bg-amber-50 text-amber-900">
-							<AlertTitle className="flex items-center gap-2 text-sm font-medium">
+						<div
+							className={cn(
+								HH_NOTICE_WARN,
+								"flex flex-col gap-2",
+							)}
+							role="alert"
+						>
+							<div className="flex items-center gap-2 text-sm font-medium">
 								<UserCheck className="h-4 w-4" />
 								完善以下信息即可完成加入
-							</AlertTitle>
-							<AlertDescription className="mt-2 flex flex-wrap gap-2 text-sm">
+							</div>
+							<div className="flex flex-wrap gap-2">
 								{missingFields.map((field) => (
-									<Badge
-										key={field}
-										variant="outline"
-										className="border-amber-200 bg-white/70 text-amber-900"
-									>
+									<span key={field} className={HH_TAG_WARN}>
 										{field}
-									</Badge>
+									</span>
 								))}
-							</AlertDescription>
-						</Alert>
+							</div>
+						</div>
 					)}
 
 					{serverError && (
-						<Alert variant="destructive">
-							<AlertTitle>提交失败</AlertTitle>
-							<AlertDescription>{serverError}</AlertDescription>
-						</Alert>
+						<div
+							className={cn(HH_NOTICE, "flex items-start gap-2")}
+							role="alert"
+						>
+							<span className="mt-0.5 shrink-0">提交失败</span>
+							<span className="min-w-0 flex-1">
+								{serverError}
+							</span>
+						</div>
 					)}
 
 					<Form {...form}>
@@ -326,9 +338,11 @@ export function InvitationProfileCompletionForm({
 									name="email"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												邮箱{" "}
-												<span className="text-destructive">
+												<span className="text-hh-orange">
 													*
 												</span>
 											</FormLabel>
@@ -336,9 +350,12 @@ export function InvitationProfileCompletionForm({
 												<Input
 													{...field}
 													autoComplete="email"
+													className={HH_INPUT}
 												/>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
@@ -348,9 +365,11 @@ export function InvitationProfileCompletionForm({
 									name="phoneNumber"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												手机号{" "}
-												<span className="text-destructive">
+												<span className="text-hh-orange">
 													*
 												</span>
 											</FormLabel>
@@ -359,9 +378,12 @@ export function InvitationProfileCompletionForm({
 													{...field}
 													inputMode="tel"
 													autoComplete="tel"
+													className={HH_INPUT}
 												/>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
@@ -381,14 +403,16 @@ export function InvitationProfileCompletionForm({
 										name="lifeStatus"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel>
+												<FormLabel
+													className={HH_FIELD_LABEL}
+												>
 													人生状态{" "}
-													<span className="text-destructive">
+													<span className="text-hh-orange">
 														*
 													</span>
 												</FormLabel>
 												<FormControl>
-													<div className="rounded-md border border-input p-3">
+													<div className="rounded-[14px] border border-hh-line p-3">
 														<SimpleLifeStatusSelector
 															lifeStatus={
 																field.value
@@ -403,7 +427,9 @@ export function InvitationProfileCompletionForm({
 														/>
 													</div>
 												</FormControl>
-												<FormMessage />
+												<FormMessage
+													className={HH_FIELD_ERROR}
+												/>
 											</FormItem>
 										)}
 									/>
@@ -414,20 +440,27 @@ export function InvitationProfileCompletionForm({
 									name="bio"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												个人简介{" "}
-												<span className="text-destructive">
+												<span className="text-hh-orange">
 													*
 												</span>
 											</FormLabel>
 											<FormControl>
 												<Textarea
 													{...field}
-													className="min-h-[140px]"
+													className={cn(
+														HH_TEXTAREA,
+														"min-h-[140px]",
+													)}
 													placeholder="介绍一下您的背景、经验与兴趣..."
 												/>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
@@ -437,23 +470,30 @@ export function InvitationProfileCompletionForm({
 									name="currentWorkOn"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												当前在做{" "}
-												<span className="text-destructive">
+												<span className="text-hh-orange">
 													*
 												</span>
 											</FormLabel>
 											<FormControl>
 												<Textarea
 													{...field}
-													className="min-h-[90px]"
+													className={cn(
+														HH_TEXTAREA,
+														"min-h-[90px]",
+													)}
 													placeholder="例如：在做AI产品"
 													maxLength={
 														PROFILE_LIMITS.currentWorkOnMax
 													}
 												/>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
@@ -463,7 +503,9 @@ export function InvitationProfileCompletionForm({
 									name="wechatId"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>
+											<FormLabel
+												className={HH_FIELD_LABEL}
+											>
 												微信号（选填）
 											</FormLabel>
 											<FormControl>
@@ -471,21 +513,24 @@ export function InvitationProfileCompletionForm({
 													{...field}
 													value={field.value ?? ""}
 													placeholder="用于管理员快速联系你"
+													className={HH_INPUT}
 												/>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
 							</div>
 
 							<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-								<p className="flex items-center gap-2 text-sm text-muted-foreground">
+								<p className="flex items-center gap-2 text-sm text-hh-muted">
 									<ShieldCheck className="h-4 w-4" />
 									手机号和微信默认不会公开展示，其他信息会在个人资料中展示。您可以随时在
 									<Link
 										href="/settings/privacy"
-										className="text-primary hover:underline mx-1"
+										className="mx-1 text-hh-orange underline-offset-2 hover:text-hh-orange-d hover:underline"
 									>
 										隐私设置
 									</Link>
@@ -493,10 +538,15 @@ export function InvitationProfileCompletionForm({
 								</p>
 								<Button
 									type="submit"
-									className={cn("min-w-40", {
-										"opacity-80":
-											isSubmitting || isAccepting,
-									})}
+									className={cn(
+										HH_BTN_PRIMARY,
+										HH_BTN_LG,
+										"min-w-40",
+										{
+											"opacity-80":
+												isSubmitting || isAccepting,
+										},
+									)}
 									disabled={isSubmitting || isAccepting}
 								>
 									{isSubmitting || isAccepting ? (
@@ -511,8 +561,8 @@ export function InvitationProfileCompletionForm({
 							</div>
 						</form>
 					</Form>
-				</CardContent>
-			</Card>
+				</div>
+			</div>
 		</div>
 	);
 }

@@ -1,8 +1,7 @@
 "use client";
 
-import { config } from "@community/config";
-import { cn } from "@community/lib-shared/utils";
 import { useContactFormConfig } from "@/hooks/useSiteConfig";
+import { config } from "@community/config";
 import { Logo } from "@community/ui/shared/Logo";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -16,33 +15,42 @@ export function Footer({ variant = "full" }: FooterProps) {
 	const { data: contactFormConfig } = useContactFormConfig();
 
 	if (variant === "minimal") {
+		// 值表 §2.2 页脚语言（style.css:50-53）：13px / var(--muted)、上边框
+		// 1px var(--line)（全出血）。S-04 登记② 旧语言 text-foreground/60 text-xs
+		// 清除（工单 IMPL-S-05 任务 2）；布局内距（py-6 / pb-24 md:pb-6）与
+		// DOM 文案保持不变，仅换文字/分隔线视觉语言。
 		return (
-			<footer
-				className={cn(
-					"container max-w-6xl py-6 text-center text-foreground/60 text-xs pb-24 md:pb-6",
-				)}
-			>
-				<span>
-					<a
-						href="https://01mvp.com"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Powered by 01MVP
-					</a>
-				</span>
-				<span className="opacity-50"> | </span>
-				<Link href="/legal/privacy-policy">
-					{t("common.menu.privacy")}
-				</Link>
-				<span className="opacity-50"> | </span>
-				<Link href="/legal/terms">{t("common.menu.terms")}</Link>
+			<footer className="w-full border-t border-hh-line">
+				<div className="container max-w-6xl py-6 text-center text-[13px] text-hh-muted pb-24 md:pb-6">
+					<span>
+						<a
+							href="https://01mvp.com"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Powered by 01MVP
+						</a>
+					</span>
+					<span className="opacity-50"> | </span>
+					<Link href="/legal/privacy-policy">
+						{t("common.menu.privacy")}
+					</Link>
+					<span className="opacity-50"> | </span>
+					<Link href="/legal/terms">{t("common.menu.terms")}</Link>
+				</div>
 			</footer>
 		);
 	}
 
+	/*
+	 * full 变体（T-SHELL-FIX-01，RUN-20261119-HH3A · QV T-SHELL-QV-01 FAIL#1）：
+	 * 旧语言 text-[11px] + text-muted-foreground(zinc) 清除，换值表 §2.2 页脚语言
+	 * （style.css:50-53：13px / var(--muted)、上边框 1px var(--line)、链接 hover ink）。
+	 * DOM/链接集（blog/changelog/legal/contact/ICP 备案/Powered by）保持不变；
+	 * 移动端 pb-24 让位 fixed TabBar 的既有口径保留。
+	 */
 	return (
-		<footer className="border-t border-border bg-background pb-24 pt-8 text-[11px] text-muted-foreground lg:pb-8">
+		<footer className="border-t border-hh-line bg-hh-bg pb-24 pt-8 text-[13px] text-hh-muted lg:pb-8">
 			<div className="container flex flex-col gap-6">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 					<div>
@@ -52,39 +60,44 @@ export function Footer({ variant = "full" }: FooterProps) {
 							{t("common.menu.allrights")}
 						</p>
 					</div>
-					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold uppercase tracking-wider">
-						<Link href="/blog">{t("common.menu.blog")}</Link>
-						<Link href="/changelog">
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+						<Link href="/blog" className="hover:text-hh-ink">
+							{t("common.menu.blog")}
+						</Link>
+						<Link href="/changelog" className="hover:text-hh-ink">
 							{t("common.menu.changelog")}
 						</Link>
-						<Link href="/legal/privacy-policy">
+						<Link
+							href="/legal/privacy-policy"
+							className="hover:text-hh-ink"
+						>
 							{t("common.menu.privacy")}
 						</Link>
-						<Link href="/legal/terms">
+						<Link href="/legal/terms" className="hover:text-hh-ink">
 							{t("common.menu.terms")}
 						</Link>
 						{contactFormConfig.enabled ? (
-							<Link href="/contact">
+							<Link href="/contact" className="hover:text-hh-ink">
 								{t("common.menu.contact")}
 							</Link>
 						) : null}
 					</div>
 				</div>
 
-				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
 					<a
 						href="https://beian.miit.gov.cn"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="hover:text-foreground"
+						className="hover:text-hh-ink"
 					>
-					粤ICP备2025404568号-1
-				</a>
-				<a
+						粤ICP备2025404568号-1
+					</a>
+					<a
 						href="https://01mvp.com"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="hover:text-foreground"
+						className="hover:text-hh-ink"
 					>
 						Powered by 01MVP
 					</a>

@@ -1,5 +1,9 @@
 "use client";
 
+import { EmailComposerForm } from "@/modules/account/emails/components/EmailComposerForm";
+import type { EmailTemplateOption } from "@/modules/account/emails/components/EmailComposerForm";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
 import {
 	Card,
 	CardContent,
@@ -7,13 +11,20 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Button } from "@community/ui/ui/button";
-import { Label } from "@community/ui/ui/label";
 import { Checkbox } from "@community/ui/ui/checkbox";
-import { EmailComposerForm } from "@/modules/account/emails/components/EmailComposerForm";
-import type { EmailTemplateOption } from "@/modules/account/emails/components/EmailComposerForm";
-import { Mail, Send, Users, Building2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@community/ui/ui/dialog";
+import { Label } from "@community/ui/ui/label";
+import { Building2, Mail, Send, Users } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface User {
 	id: string;
@@ -25,6 +36,50 @@ interface Organization {
 	id: string;
 	name: string;
 	memberCount: number;
+}
+
+// FE-1（工单 T-ADMIN-V31-01 HD-6a）：邮件域三页互链条（P020 入口核对）。
+// pill 语言同 AdminNav（选中 = selected 底白字，hover = orange-soft/orange-d）；
+// 「总览」同时覆盖 /admin/emails 入口页与 /admin/emails/dashboard 直达页。
+const EMAIL_SCOPE_LINKS = [
+	{ href: "/admin/emails/dashboard", label: "总览" },
+	{ href: "/admin/emails/analytics", label: "分析" },
+	{ href: "/admin/emails/campaigns", label: "活动" },
+];
+
+const isEmailScopeLinkActive = (pathname: string, href: string) => {
+	if (href === "/admin/emails/dashboard") {
+		// dashboard 分支需含精确路径（直达 /admin/emails/dashboard 时「总览」应高亮，PV-ADMIN-002）
+		return (
+			pathname === href ||
+			pathname === "/admin/emails" ||
+			pathname.startsWith(`${href}/`)
+		);
+	}
+	return pathname === href || pathname.startsWith(`${href}/`);
+};
+
+function EmailScopeNav() {
+	const pathname = usePathname();
+
+	return (
+		<nav className="flex flex-wrap items-center gap-1">
+			{EMAIL_SCOPE_LINKS.map((link) => (
+				<Link
+					key={link.href}
+					href={link.href}
+					className={cn(
+						"inline-flex h-7 items-center rounded-full px-3 text-xs font-semibold transition-[background,color] duration-150 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
+						isEmailScopeLinkActive(pathname, link.href)
+							? "bg-hh-selected text-hh-white"
+							: "text-hh-muted hover:bg-hh-orange-soft hover:text-hh-orange-d",
+					)}
+				>
+					{link.label}
+				</Link>
+			))}
+		</nav>
+	);
 }
 
 export function EmailManagementDashboard() {
@@ -40,6 +95,14 @@ export function EmailManagementDashboard() {
 	const [selectAllUsers, setSelectAllUsers] = useState(false);
 	const [loading, setLoading] = useState(false);
 	const [sending, setSending] = useState(false);
+	// ADM-03（工单 T-ADMIN-FIX-01）：建活动 + 群发一条龙拆两步确认——
+	// 第一步确认创建活动（POST /campaigns），第二步确认发送（POST /send）；
+	// 两个端点与 payload 均零改动，只加确认分支。
+	const [createDialogOpen, setCreateDialogOpen] = useState(false);
+	const [sendDialogOpen, setSendDialogOpen] = useState(false);
+	const [pendingCampaignId, setPendingCampaignId] = useState<string | null>(
+		null,
+	);
 
 	// 邮件模板选项
 	const emailTemplates: EmailTemplateOption[] = [
@@ -143,7 +206,15 @@ export function EmailManagementDashboard() {
 		}
 	};
 
-	const handleSendEmail = async () => {
+	// 估算本次覆盖的收件人数（直选用户 + 所选组织成员数），用于二次确认文案
+	const estimatedRecipients =
+		selectedUsers.length +
+		organizations
+			.filter((org) => selectedOrganizations.includes(org.id))
+			.reduce((sum, org) => sum + org.memberCount, 0);
+
+	// 第一步：校验 + 打开「创建活动」确认弹窗
+	const handleSendEmail = () => {
 		if (!templateType || !subject || !content) {
 			alert("请填写所有必填字段");
 			return;
@@ -153,6 +224,13 @@ export function EmailManagementDashboard() {
 			alert("请选择至少一个用户或组织");
 			return;
 		}
+
+		setCreateDialogOpen(true);
+	};
+
+	// 第二步：确认后创建邮件活动（端点与 payload 不变），再弹出发送二次确认
+	const handleCreateCampaign = async () => {
+		setCreateDialogOpen(false);
 
 		try {
 			setSending(true);
@@ -188,12 +266,35 @@ export function EmailManagementDashboard() {
 			}
 
 			const { campaign } = await createResponse.json();
+			setPendingCampaignId(campaign.id);
+			setSendDialogOpen(true);
+		} catch (error) {
+			console.error("Failed to create campaign:", error);
+			alert(
+				`发送失败: ${error instanceof Error ? error.message : "未知错误"}`,
+			);
+		} finally {
+			setSending(false);
+		}
+	};
 
-			// 发送邮件
+	// 第三步：发送二次确认后才调用既有发送端点
+	const handleConfirmSend = async () => {
+		setSendDialogOpen(false);
+
+		if (!pendingCampaignId) {
+			return;
+		}
+
+		try {
+			setSending(true);
+
 			const sendResponse = await fetch(
-				`/api/admin/emails/campaigns/${campaign.id}/send`,
+				`/api/admin/emails/campaigns/${pendingCampaignId}/send`,
 				{
 					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ confirm: true }), // ADMIN-08: send 需显式确认
 				},
 			);
 
@@ -219,6 +320,7 @@ export function EmailManagementDashboard() {
 			);
 		} finally {
 			setSending(false);
+			setPendingCampaignId(null);
 		}
 	};
 
@@ -237,8 +339,10 @@ export function EmailManagementDashboard() {
 
 	return (
 		<div className="p-6 space-y-6">
+			{/* FE-1（工单 T-ADMIN-V31-01）：三页互链条，挂页头最上，不重构既有布局 */}
+			<EmailScopeNav />
 			<div>
-				<h1 className="text-3xl font-bold">邮件发送</h1>
+				<h2 className="text-3xl font-bold">邮件发送</h2>
 				<p className="text-muted-foreground mt-2">
 					选择模板，填写内容，选择收件人并发送邮件
 				</p>
@@ -412,6 +516,77 @@ export function EmailManagementDashboard() {
 					</div>
 				</CardContent>
 			</Card>
+
+			{/* ADM-03（工单 T-ADMIN-FIX-01）：第一步确认——创建邮件活动（POST /campaigns） */}
+			<Dialog
+				open={createDialogOpen}
+				onOpenChange={(open) => {
+					if (!open) {
+						setCreateDialogOpen(false);
+					}
+				}}
+			>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>确认创建邮件活动</DialogTitle>
+						<DialogDescription>
+							即将创建活动「{subject}」，收件范围为{" "}
+							{selectedUsers.length} 位直选用户与{" "}
+							{selectedOrganizations.length}{" "}
+							个组织的成员，预计覆盖 {estimatedRecipients} 人。
+							<br />
+							创建成功后仍需二次确认，邮件才会发出。
+						</DialogDescription>
+					</DialogHeader>
+					<DialogFooter>
+						<Button
+							variant="outline"
+							onClick={() => setCreateDialogOpen(false)}
+						>
+							取消
+						</Button>
+						<Button
+							onClick={handleCreateCampaign}
+							disabled={sending}
+						>
+							{sending ? "创建中..." : "确认创建"}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+
+			{/* ADM-03（工单 T-ADMIN-FIX-01）：第二步确认——发送邮件（POST /send） */}
+			<Dialog
+				open={sendDialogOpen}
+				onOpenChange={(open) => {
+					if (!open) {
+						setSendDialogOpen(false);
+					}
+				}}
+			>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>确认发送邮件</DialogTitle>
+						<DialogDescription>
+							活动已创建完成，确认后邮件将立即进入发送队列，预计发送给{" "}
+							{estimatedRecipients} 位收件人。
+							<br />
+							发送后无法撤回，请确认收件范围无误。
+						</DialogDescription>
+					</DialogHeader>
+					<DialogFooter>
+						<Button
+							variant="outline"
+							onClick={() => setSendDialogOpen(false)}
+						>
+							取消
+						</Button>
+						<Button onClick={handleConfirmSend} disabled={sending}>
+							{sending ? "发送中..." : "确认发送"}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }

@@ -1,6 +1,13 @@
 "use client";
 
-import { Alert } from "@community/ui/ui/alert";
+import { useRouter } from "@/hooks/router";
+import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
+import { useSession } from "@account/auth/hooks/use-session";
+import { sessionQueryKey } from "@account/auth/lib/api";
+import { config } from "@community/config";
+import { authClient } from "@community/lib-client/auth/client";
+import { AppErrorHandler } from "@community/lib-client/error/handler";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -9,15 +16,9 @@ import {
 	FormItem,
 	FormLabel,
 	FormMessage,
+	useFormField,
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
-import { config } from "@community/config";
-import { useRouter } from "@/hooks/router";
-import { authClient } from "@community/lib-client/auth/client";
-import { AppErrorHandler } from "@community/lib-client/error/handler";
-import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
-import { sessionQueryKey } from "@account/auth/lib/api";
-import { useSession } from "@account/auth/hooks/use-session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -32,7 +33,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { SubmitHandler } from "react-hook-form";
+import type { ControllerRenderProps, SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { withQuery } from "ufo";
 import { z } from "zod/v4";
@@ -44,6 +45,117 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+/**
+ * 花火表单语言（工单 IMPL-R2-02 · P004）· 视觉真值
+ * docs/design-system/rules/huahuo-derived-v1.md（下称「值表」）：
+ * - 输入（§10.3 .input）：高 44px、左右 14px、圆角 14px、1px --line、底 --bg；
+ *   focus 边 --orange + 环 rgba(217,119,87,.15) + 底 #fff；`.input.err` 边橙 +
+ *   底 --orange-soft（经 FormControl aria-invalid 驱动，共享 Input 禁改）。
+ * - 字段（§10.3 .field）：label 13px/700、下距 8px；辅助 small 12px --muted。
+ * - 提示条（§10.3 .notice）：12px 16px、圆角 14px、13px；花火无红/绿语义 token
+ *   （§1.2），错误用唯一警示对 --warn-bg/--warn-text，成功/信息用
+ *   --orange-soft/--orange-d，不引入红色。
+ * - 主按钮（§10.1 .btn + 46px 宽 100% 推导值）：orange 底白字 14px/600、
+ *   胶囊、投影 --shadow-primary（hover .38）、disabled opacity .4、:active .97。
+ * - 标题（§2.2 .h1）：30px/800/1.2/-.01em --ink；副文 14px --muted。
+ * - 认证边界（ISOLATE）：本文件只动视觉类名与展示结构，useSession 重定向、
+ *   authClient 提交、错误码分流、重新发送验证邮件逻辑零改动。
+ */
+const HH_INPUT =
+	"h-11 rounded-[14px] border-hh-line bg-hh-bg px-3.5 text-[15px] text-hh-ink placeholder:text-hh-muted shadow-none focus-visible:border-hh-orange focus-visible:bg-hh-surface focus-visible:ring-hh-orange/15 aria-invalid:border-hh-orange aria-invalid:bg-hh-orange-soft aria-invalid:ring-hh-orange/15";
+const HH_LABEL =
+	"text-[13px] font-bold text-hh-ink data-[error=true]:text-hh-orange-d";
+const HH_MESSAGE = "text-[13px] text-hh-orange-d";
+const HH_NOTICE_ERROR =
+	"flex items-start gap-2 rounded-[14px] bg-hh-warn-bg px-4 py-3 text-[13px] leading-[1.6] text-hh-warn-text";
+const HH_NOTICE_OK =
+	"flex items-start gap-2 rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] leading-[1.6] text-hh-orange-d";
+const HH_SUBMIT =
+	"h-[46px] w-full rounded-full bg-none bg-hh-orange text-sm font-semibold text-hh-white shadow-hh-primary transition-[box-shadow,transform,opacity] duration-200 ease-hh hover:bg-hh-orange hover:shadow-[var(--hh-shadow-primary-hover)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none outline-none focus-visible:shadow-[var(--hh-focus-ring)]";
+const HH_GHOST_SM =
+	"inline-flex h-8 items-center justify-center gap-1 rounded-full bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh transition-[box-shadow,transform] duration-200 ease-hh outline-none hover:shadow-hh-lg active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
+
+/**
+ * FIX-R2-03（QA-04 缺陷 D1）· aria-invalid 直落 <input> 本体。
+ * Radix Slot 只把 FormControl 的 id / aria-describedby / aria-invalid
+ * 合并到直接 DOM 子元素；本页图标/显隐按钮定位包了 div.relative，
+ * aria-invalid 落在包装层上，共享 Input 的 aria-invalid:* 变体永不激活
+ * （失焦后边/底色回退 line/hh-bg）。与 P008 ResetPasswordField 同构：
+ * 用共享 form.tsx 导出的 useFormField 重建同一套接线，把 id、
+ * aria-describedby、aria-invalid 直写进 <Input>；视觉值仍取 HH_INPUT
+ * 的橙系错误态（边 --orange #D97757、底 --orange-soft #FBEFE9），
+ * 正常态零改动、不引入红色。
+ */
+function EmailFieldControl({
+	field,
+	placeholder,
+}: {
+	field: ControllerRenderProps<FormValues, "email">;
+	placeholder: string;
+}) {
+	const { error, formItemId, formDescriptionId, formMessageId } =
+		useFormField();
+
+	return (
+		<div className="relative">
+			<MailboxIcon className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-hh-muted" />
+			<Input
+				id={formItemId}
+				className={cn(HH_INPUT, "pl-10")}
+				placeholder={placeholder}
+				autoComplete="email"
+				{...field}
+				aria-describedby={
+					!error
+						? formDescriptionId
+						: `${formDescriptionId} ${formMessageId}`
+				}
+				aria-invalid={!!error}
+			/>
+		</div>
+	);
+}
+
+function PasswordFieldControl({
+	field,
+}: {
+	field: ControllerRenderProps<FormValues, "password">;
+}) {
+	const [showPassword, setShowPassword] = useState(false);
+	const { error, formItemId, formDescriptionId, formMessageId } =
+		useFormField();
+
+	return (
+		<div className="relative">
+			<Input
+				id={formItemId}
+				type={showPassword ? "text" : "password"}
+				className={cn(HH_INPUT, "pr-11")}
+				autoComplete="current-password"
+				{...field}
+				aria-describedby={
+					!error
+						? formDescriptionId
+						: `${formDescriptionId} ${formMessageId}`
+				}
+				aria-invalid={!!error}
+			/>
+			<button
+				type="button"
+				onClick={() => setShowPassword(!showPassword)}
+				aria-label={showPassword ? "隐藏密码" : "显示密码"}
+				className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-hh-muted transition-colors duration-200 ease-hh outline-none hover:text-hh-orange-d focus-visible:ring-[3px] focus-visible:ring-hh-orange/15"
+			>
+				{showPassword ? (
+					<EyeOffIcon className="size-4" />
+				) : (
+					<EyeIcon className="size-4" />
+				)}
+			</button>
+		</div>
+	);
+}
+
 export function EmailLoginForm() {
 	const t = useTranslations();
 	const { getAuthErrorMessage } = useAuthErrorMessages();
@@ -52,7 +164,6 @@ export function EmailLoginForm() {
 	const searchParams = useSearchParams();
 	const { user, loaded: sessionLoaded } = useSession();
 
-	const [showPassword, setShowPassword] = useState(false);
 	const [isResendingVerification, setIsResendingVerification] =
 		useState(false);
 	const [verificationEmailSent, setVerificationEmailSent] = useState(false);
@@ -305,63 +416,56 @@ export function EmailLoginForm() {
 			<div className="mb-6">
 				<Link
 					href={`/auth/login${searchParams.toString() ? `?${searchParams.toString()}` : ""}`}
-					className="inline-flex items-center text-sm text-muted-foreground hover:text-black dark:hover:text-white transition-colors"
+					className="inline-flex items-center gap-1.5 text-[13px] text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-ink"
 				>
-					<ArrowLeftIcon className="mr-1 size-4" />
+					<ArrowLeftIcon className="size-4" />
 					{t("auth.login.backToLoginMethods")}
 				</Link>
 			</div>
 
-			<h1 className="font-brand font-bold text-2xl tracking-tight text-foreground">
+			<h1 className="font-brand text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink">
 				{t("auth.login.emailLogin")}
 			</h1>
-			<p className="mt-1 mb-6 text-sm text-muted-foreground">
+			<p className="mt-1.5 mb-6 text-sm text-hh-muted">
 				{t("auth.login.emailLoginSubtitle")}
 			</p>
 
 			<Form {...form}>
 				<form
-					className="space-y-4"
+					className="flex flex-col gap-[18px]"
 					onSubmit={form.handleSubmit(onSubmit)}
 				>
 					{form.formState.isSubmitted &&
 						form.formState.errors.root?.message && (
-							<Alert variant="destructive">
-								<AlertTriangleIcon />
-								<div className="text-sm font-medium">
+							<div className={HH_NOTICE_ERROR} role="alert">
+								<AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
+								<div className="font-medium">
 									{form.formState.errors.root.message}
 								</div>
-							</Alert>
+							</div>
 						)}
 
 					{verificationEmailSent && (
-						<Alert
-							variant="default"
-							className="border-green-200 bg-green-50 text-green-800"
-						>
-							<MailboxIcon />
+						<div className={HH_NOTICE_OK}>
+							<MailboxIcon className="mt-0.5 size-4 shrink-0" />
 							<div>
-								<div className="font-medium text-sm">
+								<div className="font-semibold">
 									验证邮件已发送！
 								</div>
-								<p className="text-sm text-green-700 mt-1">
+								<p className="mt-1 opacity-80">
 									请检查您的邮箱（包括垃圾邮件文件夹），点击验证链接完成验证后即可登录。
 								</p>
 							</div>
-						</Alert>
+						</div>
 					)}
 
 					{emailNotVerifiedError &&
 						!form.formState.errors.root?.message && (
-							<Alert variant="destructive">
-								<AlertTriangleIcon />
-								<div className="space-y-3">
-									<p className="text-sm">
-										请先验证您的邮箱后再登录
-									</p>
-									<Button
-										variant="outline"
-										size="sm"
+							<div className={HH_NOTICE_ERROR} role="alert">
+								<AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
+								<div className="flex-1 space-y-2.5">
+									<p>请先验证您的邮箱后再登录</p>
+									<button
 										type="button"
 										onClick={() =>
 											handleResendVerificationEmail(
@@ -369,44 +473,44 @@ export function EmailLoginForm() {
 											)
 										}
 										disabled={isResendingVerification}
-										className="h-8 text-xs"
+										className={cn(
+											HH_GHOST_SM,
+											"text-hh-warn-text",
+										)}
 									>
 										{isResendingVerification ? (
 											<>
-												<Loader2Icon className="mr-1 size-3 animate-spin" />
+												<Loader2Icon className="size-3 animate-spin" />
 												发送中...
 											</>
 										) : (
 											<>
-												<MailboxIcon className="mr-1 size-3" />
+												<MailboxIcon className="size-3" />
 												重新发送验证邮件
 											</>
 										)}
-									</Button>
+									</button>
 								</div>
-							</Alert>
+							</div>
 						)}
 
 					<FormField
 						control={form.control}
 						name="email"
 						render={({ field }) => (
-							<FormItem>
-								<FormLabel>{t("auth.login.email")}</FormLabel>
+							<FormItem className="gap-2">
+								<FormLabel className={HH_LABEL}>
+									{t("auth.login.email")}
+								</FormLabel>
 								<FormControl>
-									<div className="relative">
-										<MailboxIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-										<Input
-											{...field}
-											className="pl-10"
-											placeholder={t(
-												"auth.login.emailInputPlaceholder",
-											)}
-											autoComplete="email"
-										/>
-									</div>
+									<EmailFieldControl
+										field={field}
+										placeholder={t(
+											"auth.login.emailInputPlaceholder",
+										)}
+									/>
 								</FormControl>
-								<FormMessage />
+								<FormMessage className={HH_MESSAGE} />
 							</FormItem>
 						)}
 					/>
@@ -415,57 +519,33 @@ export function EmailLoginForm() {
 						control={form.control}
 						name="password"
 						render={({ field }) => (
-							<FormItem>
-								<div className="flex justify-between gap-4">
-									<FormLabel>
+							<FormItem className="gap-2">
+								<div className="flex items-baseline justify-between gap-4">
+									<FormLabel className={HH_LABEL}>
 										{t("auth.signup.password")}
 									</FormLabel>
 									<Link
 										href="/auth/forgot-password"
-										className="text-foreground/60 text-xs"
+										className="text-xs text-hh-muted underline-offset-2 transition-colors duration-200 ease-hh hover:text-hh-orange-d hover:underline"
 									>
 										{t("auth.login.forgotPassword")}
 									</Link>
 								</div>
 								<FormControl>
-									<div className="relative">
-										<Input
-											type={
-												showPassword
-													? "text"
-													: "password"
-											}
-											className="pr-10"
-											{...field}
-											autoComplete="current-password"
-										/>
-										<button
-											type="button"
-											onClick={() =>
-												setShowPassword(!showPassword)
-											}
-											className="absolute inset-y-0 right-0 flex items-center pr-4 text-primary text-xl"
-										>
-											{showPassword ? (
-												<EyeOffIcon className="size-4" />
-											) : (
-												<EyeIcon className="size-4" />
-											)}
-										</button>
-									</div>
+									<PasswordFieldControl field={field} />
 								</FormControl>
-								<FormMessage />
+								<FormMessage className={HH_MESSAGE} />
 							</FormItem>
 						)}
 					/>
 
 					<Button
-						className="w-full bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 font-bold text-sm shadow-sm transition-colors"
+						className={HH_SUBMIT}
 						type="submit"
 						disabled={form.formState.isSubmitting}
 					>
 						{form.formState.isSubmitting && (
-							<Loader2Icon className="mr-2 size-4 animate-spin" />
+							<Loader2Icon className="size-4 animate-spin" />
 						)}
 						{t("auth.login.submit")}
 					</Button>
@@ -474,7 +554,7 @@ export function EmailLoginForm() {
 
 			{config.auth.enableSignup && (
 				<div className="mt-6 text-center text-sm">
-					<span className="text-muted-foreground">
+					<span className="text-hh-muted">
 						{t("auth.login.dontHaveAnAccount")}{" "}
 					</span>
 					<Link
@@ -482,7 +562,7 @@ export function EmailLoginForm() {
 							"/auth/signup",
 							Object.fromEntries(searchParams.entries()),
 						)}
-						className="font-bold text-foreground hover:underline"
+						className="font-bold text-hh-ink underline-offset-2 hover:underline"
 					>
 						{t("auth.login.createAnAccount")}
 					</Link>

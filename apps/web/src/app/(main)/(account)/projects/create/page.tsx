@@ -1,9 +1,9 @@
 "use client";
 
+import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { Button } from "@community/ui/ui/button";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { ArrowLeft } from "lucide-react";
-import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -82,38 +82,38 @@ export default function CreateProjectPage() {
 	return (
 		<>
 			<MobilePageHeader title={t("projects.create.title")} />
-			<div className="container mx-auto px-4 py-8">
-				<div className="max-w-4xl mx-auto">
+			<div className="min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]">
+				<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
 					{/* Breadcrumb and Back Button */}
 					<div className="mb-6">
 						<Button
 							variant="ghost"
 							onClick={() => router.back()}
-							className="mb-4 hidden lg:inline-flex"
+							className="mb-4 hidden rounded-full text-hh-muted shadow-none hover:bg-hh-fill hover:text-hh-ink lg:inline-flex"
 						>
-							<ArrowLeft className="h-4 w-4 mr-2" />
+							<ArrowLeft className="mr-2 h-4 w-4" />
 							返回
 						</Button>
 
-						<nav className="flex text-sm text-muted-foreground mb-4">
+						<nav className="mb-4 flex items-center gap-2 text-[13px] text-hh-muted">
 							<Link
 								href="/projects"
-								className="hover:text-foreground transition-colors"
+								className="transition-colors duration-200 ease-hh hover:text-hh-ink"
 							>
 								{t("projects.create.breadcrumb.projects")}
 							</Link>
-							<span className="mx-2">/</span>
-							<span className="text-foreground">
+							<span className="text-hh-muted/50">/</span>
+							<span className="font-semibold text-hh-ink">
 								{t("projects.create.breadcrumb.createNew")}
 							</span>
 						</nav>
 					</div>
 
 					<div className="mb-8">
-						<h1 className="text-3xl font-bold tracking-tight">
+						<h1 className="text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink">
 							{t("projects.create.title")}
 						</h1>
-						<p className="text-muted-foreground mt-2">
+						<p className="mt-1.5 text-sm leading-[1.6] text-hh-muted">
 							{t("projects.create.subtitle")}
 						</p>
 					</div>

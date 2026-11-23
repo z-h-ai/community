@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -9,10 +10,10 @@ import {
 	DialogTitle,
 } from "@community/ui/ui/dialog";
 import { Drawer, DrawerContent } from "@community/ui/ui/drawer";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
+import QRCode from "react-qr-code";
 
 interface EventInfo {
 	startTime: string;
@@ -33,6 +34,8 @@ interface RegistrationSuccessModalProps {
 	pendingImage?: string;
 	onShowQR?: () => void;
 	eventInfo?: EventInfo;
+	/** G-10：活动详情页路径（如 `/events/{id}`），用于 QR 分享卡与「上传本场作品」next-step */
+	eventHref?: string;
 }
 
 export function RegistrationSuccessModal({
@@ -47,6 +50,7 @@ export function RegistrationSuccessModal({
 	pendingImage,
 	onShowQR,
 	eventInfo,
+	eventHref,
 }: RegistrationSuccessModalProps) {
 	const isMobile = useIsMobile();
 	// Determine if we should show pending state (for approval-required events with PENDING status)
@@ -66,11 +70,11 @@ export function RegistrationSuccessModal({
 	const renderHeader = (withDialogSemantics: boolean) => (
 		<div className="flex items-center gap-2 sm:gap-3 mb-2">
 			{isPendingState ? (
-				<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-yellow-500 flex items-center justify-center flex-shrink-0">
+				<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-hh-orange flex items-center justify-center flex-shrink-0">
 					<span className="text-white text-sm font-bold">⏳</span>
 				</div>
 			) : (
-				<CheckCircleIcon className="h-7 w-7 sm:h-8 sm:w-8 text-green-600 flex-shrink-0" />
+				<CheckCircleIcon className="h-7 w-7 sm:h-8 sm:w-8 text-hh-orange-d flex-shrink-0" />
 			)}
 			<div className="flex-1 min-w-0">
 				{withDialogSemantics ? (
@@ -78,8 +82,8 @@ export function RegistrationSuccessModal({
 						<DialogTitle
 							className={`text-base sm:text-lg font-semibold ${
 								isPendingState
-									? "text-yellow-800"
-									: "text-green-800"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{titleText}
@@ -87,8 +91,8 @@ export function RegistrationSuccessModal({
 						<DialogDescription
 							className={`text-xs sm:text-sm ${
 								isPendingState
-									? "text-yellow-600"
-									: "text-green-600"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{descriptionText}
@@ -99,8 +103,8 @@ export function RegistrationSuccessModal({
 						<p
 							className={`text-base sm:text-lg font-semibold ${
 								isPendingState
-									? "text-yellow-800"
-									: "text-green-800"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{titleText}
@@ -108,8 +112,8 @@ export function RegistrationSuccessModal({
 						<p
 							className={`text-xs sm:text-sm ${
 								isPendingState
-									? "text-yellow-600"
-									: "text-green-600"
+									? "text-hh-warn-text"
+									: "text-hh-orange-d"
 							}`}
 						>
 							{descriptionText}
@@ -123,19 +127,19 @@ export function RegistrationSuccessModal({
 	const importantInfoCard = (
 		<div
 			className={`border rounded-lg overflow-hidden ${
-				isPendingState ? "border-yellow-200" : "border-gray-200"
+				isPendingState ? "border-hh-warn-text" : "border-hh-line"
 			}`}
 		>
 			<div
 				className={`px-3 sm:px-4 py-2 sm:py-3 border-b ${
 					isPendingState
-						? "bg-yellow-100 border-yellow-200"
-						: "bg-gray-100 border-gray-200"
+						? "bg-hh-warn-bg border-hh-warn-text"
+						: "bg-hh-fill border-hh-line"
 				}`}
 			>
 				<h4
 					className={`text-sm sm:text-base font-semibold flex items-center gap-2 ${
-						isPendingState ? "text-yellow-900" : "text-gray-900"
+						isPendingState ? "text-hh-warn-text" : "text-hh-ink"
 					}`}
 				>
 					<span className="text-base sm:text-lg">
@@ -148,16 +152,16 @@ export function RegistrationSuccessModal({
 			</div>
 			<div
 				className={`p-3 sm:p-4 space-y-3 sm:space-y-4 ${
-					isPendingState ? "bg-yellow-50" : "bg-gray-50"
+					isPendingState ? "bg-hh-warn-bg" : "bg-hh-fill"
 				}`}
 			>
 				{/* 文字信息 */}
 				{displayInfo?.trim() ? (
-					<div className="text-xs sm:text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+					<div className="text-xs sm:text-sm text-hh-ink leading-relaxed whitespace-pre-wrap">
 						{displayInfo}
 					</div>
 				) : (
-					<div className="text-xs sm:text-sm text-gray-700 space-y-2">
+					<div className="text-xs sm:text-sm text-hh-muted space-y-2">
 						{isPendingState ? (
 							<>
 								<p>⏳ 您的报名申请正在审核中</p>
@@ -225,7 +229,7 @@ export function RegistrationSuccessModal({
 						onShowQR();
 					}}
 					variant="outline"
-					className="px-6 sm:px-8 py-2 font-medium w-full sm:w-auto border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+					className="px-6 sm:px-8 py-2 font-medium w-full sm:w-auto border-hh-line text-hh-muted hover:bg-hh-fill hover:text-hh-ink"
 					size="lg"
 				>
 					查看电子票
@@ -235,8 +239,8 @@ export function RegistrationSuccessModal({
 				onClick={onClose}
 				className={`px-6 sm:px-8 py-2 text-white font-medium w-full sm:w-auto ${
 					isPendingState
-						? "bg-yellow-600 hover:bg-yellow-700"
-						: "bg-black hover:bg-gray-800"
+						? "bg-hh-orange hover:bg-hh-orange"
+						: "bg-hh-ink hover:bg-hh-ink-2"
 				}`}
 				size="lg"
 			>
@@ -245,7 +249,108 @@ export function RegistrationSuccessModal({
 		</div>
 	);
 
-	const infoSection = importantInfoCard;
+	// G-10（T-EVENTS-V31-01）：花火原型报名成功态的 next-steps + QR 分享卡
+	// （huahuo event.js:41-55 / style.css:344-349）。
+	// 仅报名成功（非审核中）且已知活动路径时展示。
+	const showSuccessExtras = !isPendingState && Boolean(eventHref);
+
+	// Google Calendar 模板链接的 UTC 紧凑日期（yyyyMMddTHHmmssZ）
+	const toGcalDate = (value: string) =>
+		new Date(value)
+			.toISOString()
+			.replace(/[-:]/g, "")
+			.replace(/\.\d{3}/, "");
+	const gcalUrl =
+		eventInfo && eventHref
+			? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&dates=${toGcalDate(eventInfo.startTime)}/${toGcalDate(eventInfo.endTime)}&location=${encodeURIComponent(eventInfo.isOnline ? "线上活动" : eventInfo.address || "")}`
+			: null;
+	const qrValue =
+		eventHref && typeof window !== "undefined"
+			? `${window.location.origin}${eventHref}`
+			: eventHref;
+
+	// 原型 .next-steps：fill 底 rounded-[14px] 行块，hover orange-soft，图标 26px 白底块
+	const nextStepRowClass =
+		"flex w-full items-center gap-2.5 rounded-[14px] bg-hh-fill px-3 py-2.5 text-left text-[13px] font-semibold text-hh-ink transition-colors hover:bg-hh-orange-soft hover:text-hh-orange-d";
+	const nextStepIconClass =
+		"grid h-[26px] w-[26px] shrink-0 place-items-center rounded-lg bg-white text-[13px] not-italic";
+
+	const nextStepsCard = showSuccessExtras ? (
+		<div className="grid gap-2">
+			{gcalUrl ? (
+				<a
+					href={gcalUrl}
+					target="_blank"
+					rel="noreferrer"
+					className={nextStepRowClass}
+				>
+					<span className={nextStepIconClass} aria-hidden="true">
+						📅
+					</span>
+					加到日历，前一天提醒
+				</a>
+			) : null}
+			<a href="/settings/profile" className={nextStepRowClass}>
+				<span className={nextStepIconClass} aria-hidden="true">
+					✎
+				</span>
+				完善资料，让队友认识你
+			</a>
+			{registrationStatus === "APPROVED" && eventHref ? (
+				<a
+					href={`${eventHref}/submissions/new`}
+					className={nextStepRowClass}
+				>
+					<span className={nextStepIconClass} aria-hidden="true">
+						＋
+					</span>
+					上传本场作品
+				</a>
+			) : null}
+		</div>
+	) : null;
+
+	// 原型 .qr-mini：QR 92px 白底圆角 + 「拉朋友一起来 / 扫码直达这一场」
+	const qrShareCard =
+		showSuccessExtras && qrValue ? (
+			<div className="flex items-center gap-3.5 rounded-[14px] border border-hh-line px-4 py-3">
+				<div className="w-[92px] shrink-0 rounded-xl bg-white p-1.5 shadow-hh">
+					<QRCode
+						value={qrValue}
+						size={80}
+						style={{ width: "100%" }}
+					/>
+				</div>
+				<div className="min-w-0">
+					<p className="text-[14px] font-bold text-hh-ink">
+						拉朋友一起来
+					</p>
+					<p className="mt-0.5 mb-2 text-[12px] text-hh-muted">
+						扫码直达这一场
+					</p>
+					{onShowQR && registrationStatus === "APPROVED" ? (
+						<button
+							type="button"
+							onClick={() => {
+								onClose();
+								onShowQR();
+							}}
+							className="text-[12px] font-semibold text-hh-orange-d hover:underline"
+						>
+							查看我的签到电子票 →
+						</button>
+					) : null}
+				</div>
+			</div>
+		) : null;
+
+	const infoSection = (
+		<>
+			{importantInfoCard}
+			{nextStepsCard}
+			{qrShareCard}
+		</>
+	);
 
 	if (isMobile) {
 		return (

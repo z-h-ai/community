@@ -3,10 +3,9 @@
 import { Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
 
-import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import { Card, CardContent } from "@community/ui/ui/card";
 
+import { HH_BTN_GHOST, HH_CARD_WORK } from "../../hh-style";
 import { SectionCard } from "../common/SectionCard";
 
 type Work = {
@@ -147,15 +146,15 @@ export function WorksSection({
 			{works.length > 0 ? (
 				<div className="space-y-3">
 					{works.slice(0, 3).map((work, idx) => (
-						<Card
+						<div
 							key={`${work.title}-${idx}`}
-							className="group overflow-hidden cursor-pointer transition-all hover:shadow-md hover:border-primary/20"
+							className={`group cursor-pointer overflow-hidden p-2.5 transition-all duration-200 ease-hh hover:-translate-y-0.5 hover:shadow-hh-lg ${HH_CARD_WORK}`}
 							onClick={() => handleCardClick(work.href)}
 						>
-							<CardContent className="p-3">
+							<div className="p-0.5">
 								<div className="flex items-center gap-3">
 									{/* Thumbnail */}
-									<div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+									<div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[12px] border border-hh-line bg-hh-fill">
 										{work.cover ? (
 											<Image
 												src={work.cover}
@@ -164,7 +163,7 @@ export function WorksSection({
 												className="object-cover transition-transform duration-500 group-hover:scale-105"
 											/>
 										) : (
-											<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-muted-foreground">
+											<div className="flex h-full w-full items-center justify-center bg-hh-paper text-hh-muted">
 												<ImageIcon className="h-5 w-5 opacity-70" />
 											</div>
 										)}
@@ -173,42 +172,39 @@ export function WorksSection({
 									{/* Content */}
 									<div className="min-w-0 flex-1 flex flex-col gap-1">
 										<div className="flex items-center gap-2 flex-wrap">
-											<h4 className="line-clamp-1 font-semibold leading-tight group-hover:text-primary transition-colors text-sm md:text-base">
+											<h4 className="line-clamp-1 text-sm font-semibold leading-tight text-hh-ink transition-colors duration-200 ease-hh group-hover:text-hh-orange-d md:text-base">
 												{work.title}
 											</h4>
 										</div>
 
-										<div className="flex items-center gap-2 text-xs text-muted-foreground">
+										<div className="flex items-center gap-2 text-xs text-hh-muted">
 											<span className="truncate">
 												{work.owner}
 											</span>
 											{work.stage && (
 												<>
 													<span>·</span>
-													<Badge
-														variant="secondary"
-														className="h-5 px-1.5 font-normal text-[10px]"
-													>
+													<span className="inline-flex h-5 items-center rounded-full bg-hh-fill px-2 text-[10px] font-semibold text-hh-muted">
 														{work.stage}
-													</Badge>
+													</span>
 												</>
 											)}
 										</div>
 									</div>
 								</div>
-							</CardContent>
-						</Card>
+							</div>
+						</div>
 					))}
 				</div>
 			) : (
-				<p className="text-sm text-muted-foreground">
+				<p className="rounded-[16px] border border-dashed border-hh-line bg-hh-fill px-6 py-10 text-center text-sm text-hh-muted">
 					暂未提交作品，入口保留。
 				</p>
 			)}
-			<div className="flex flex-wrap gap-2">
+			<div className="flex flex-wrap gap-2 pt-1">
 				<Button
-					variant="outline"
-					className="gap-2"
+					variant="ghost"
+					className={HH_BTN_GHOST}
 					onClick={handleSubmit}
 				>
 					提交/修改作品

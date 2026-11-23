@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@community/ui/ui/button";
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@community/ui/ui/dialog";
+	HH_BTN,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_DANGER,
+	HH_DANGER_TEXT,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
+import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -20,11 +22,20 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
+import { Button } from "@community/ui/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@community/ui/ui/dialog";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
-import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
-import { useTranslations } from "next-intl";
 import { format } from "date-fns";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { toast } from "sonner";
 
 const currencyFormatter = new Intl.NumberFormat("zh-CN", {
@@ -226,7 +237,7 @@ export function RegistrationDetailsDialog({
 
 	return (
 		<>
-			<DialogContent className="max-w-2xl">
+			<DialogContent className="max-w-2xl rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<div className="max-h-[90vh] overflow-y-auto">
 					{/* Navigation buttons */}
 					{allRegistrations &&
@@ -242,7 +253,7 @@ export function RegistrationDetailsDialog({
 								>
 									← 上一个
 								</Button>
-								<span className="text-sm text-muted-foreground">
+								<span className="text-[13px] leading-[1.6] text-hh-muted">
 									{currentIndex + 1} /{" "}
 									{allRegistrations.length}
 								</span>
@@ -260,14 +271,16 @@ export function RegistrationDetailsDialog({
 							</div>
 						)}
 					<DialogHeader>
-						<DialogTitle>{registration.user.name}</DialogTitle>
-						<DialogDescription>
+						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+							{registration.user.name}
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							{t("registrations.dialog.title")}
 						</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-4">
 						<div>
-							<h4 className="font-medium mb-2">
+							<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
 								{t("registrations.dialog.contactInformation")}
 							</h4>
 							<div className="space-y-1 text-sm">
@@ -301,7 +314,9 @@ export function RegistrationDetailsDialog({
 						</div>
 
 						<div>
-							<h4 className="font-medium mb-2">用户详情</h4>
+							<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
+								用户详情
+							</h4>
 							<div className="space-y-1 text-sm">
 								{registration.user.userRoleString && (
 									<p>
@@ -335,15 +350,17 @@ export function RegistrationDetailsDialog({
 						</div>
 
 						<div>
-							<h4 className="font-medium mb-2">屏幕展示偏好</h4>
+							<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
+								屏幕展示偏好
+							</h4>
 							<div className="space-y-1 text-sm">
 								<p>
 									<strong>允许屏幕展示自我介绍</strong>{" "}
 									<span
 										className={
 											registration.allowDigitalCardDisplay
-												? "text-green-600"
-												: "text-muted-foreground"
+												? "font-semibold text-hh-ink"
+												: "text-[13px] leading-[1.6] text-hh-muted"
 										}
 									>
 										{registration.allowDigitalCardDisplay ===
@@ -360,7 +377,7 @@ export function RegistrationDetailsDialog({
 
 						{registration.order && (
 							<div>
-								<h4 className="font-medium mb-2">
+								<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
 									{t("registrations.dialog.order.title")}
 								</h4>
 								<div className="space-y-1 text-sm">
@@ -453,7 +470,7 @@ export function RegistrationDetailsDialog({
 
 						{questionsToDisplay.length > 0 && (
 							<div>
-								<h4 className="font-medium mb-2">
+								<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
 									{t("registrations.dialog.questionAnswers")}
 								</h4>
 								<div className="space-y-3">
@@ -464,18 +481,18 @@ export function RegistrationDetailsDialog({
 										return (
 											<div
 												key={question.id}
-												className="border rounded-lg p-3"
+												className="rounded-[14px] border border-hh-line bg-hh-bg p-3"
 											>
-												<p className="font-medium text-sm">
+												<p className="text-[15px] font-semibold text-hh-ink">
 													{question.question}
 													{question.required && (
-														<span className="text-red-500 ml-1">
+														<span className="ml-1 text-hh-orange-d">
 															*
 														</span>
 													)}
 												</p>
 												<p
-													className={`mt-1 text-sm ${answer ? "text-muted-foreground" : "text-muted-foreground italic"}`}
+													className={`mt-1 text-[13px] leading-[1.6] ${answer ? "text-hh-muted" : "text-hh-muted italic"}`}
 												>
 													{answer || "未回答"}
 												</p>
@@ -488,10 +505,11 @@ export function RegistrationDetailsDialog({
 					</div>
 
 					{/* 操作按钮 */}
-					<div className="flex justify-end gap-2 pt-4 border-t">
+					<div className="flex justify-end gap-2 border-t border-hh-line pt-4">
 						{registration.status === "PENDING" && (
 							<>
 								<Button
+									className={cn(HH_BTN_PRIMARY)}
 									onClick={() =>
 										onUpdateStatus(
 											registration.user.id,
@@ -505,6 +523,7 @@ export function RegistrationDetailsDialog({
 								</Button>
 								<Button
 									variant="outline"
+									className={cn(HH_BTN_GHOST, HH_DANGER_TEXT)}
 									onClick={() =>
 										onUpdateStatus(
 											registration.user.id,
@@ -520,6 +539,7 @@ export function RegistrationDetailsDialog({
 						)}
 						{registration.status === "REJECTED" && (
 							<Button
+								className={cn(HH_BTN_PRIMARY)}
 								onClick={() =>
 									onUpdateStatus(
 										registration.user.id,
@@ -534,6 +554,7 @@ export function RegistrationDetailsDialog({
 							registration.status === "PENDING") && (
 							<Button
 								variant="destructive"
+								className={cn(HH_BTN, HH_BTN_DANGER)}
 								onClick={() => setShowCancelDialog(true)}
 							>
 								取消报名
@@ -545,10 +566,12 @@ export function RegistrationDetailsDialog({
 
 			{/* 取消报名确认对话框 */}
 			<Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-				<DialogContent>
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 					<DialogHeader>
-						<DialogTitle>取消报名确认</DialogTitle>
-						<DialogDescription>
+						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+							取消报名确认
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							您确定要取消 {registration.user.name} 的报名吗？
 							参与者将收到取消通知。
 						</DialogDescription>
@@ -569,6 +592,7 @@ export function RegistrationDetailsDialog({
 					<DialogFooter>
 						<Button
 							variant="outline"
+							className={cn(HH_BTN_GHOST)}
 							onClick={() => {
 								setShowCancelDialog(false);
 								setCancelReason("");
@@ -578,6 +602,7 @@ export function RegistrationDetailsDialog({
 						</Button>
 						<Button
 							variant="destructive"
+							className={cn(HH_BTN, HH_BTN_DANGER)}
 							onClick={() => {
 								if (cancelReason.trim()) {
 									onCancelRegistration(

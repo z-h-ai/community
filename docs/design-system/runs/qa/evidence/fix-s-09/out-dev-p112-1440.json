@@ -1,0 +1,21 @@
+{
+	"total": 2,
+	"pass": 2,
+	"fail": 0,
+	"results": [
+		{
+			"tag": "dev-p112",
+			"vp": 1440,
+			"name": "P112 register 无DB未捕获 throw → P112 边界渲染",
+			"pass": true,
+			"detail": "http=500 p112=true retry=true refresh=true"
+		},
+		{
+			"tag": "dev-p112",
+			"vp": 1440,
+			"name": "P112 重试·故障持续保持错误态不白屏(URL 保持)",
+			"pass": true,
+			"detail": "clicked=true p112Still=true bodyLen=201794 url=http://localhost:9970/events/ev-lab/register"
+		}
+	]
+}

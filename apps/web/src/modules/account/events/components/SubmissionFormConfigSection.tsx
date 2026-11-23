@@ -1,5 +1,10 @@
 "use client";
 
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import { HH_BTN_SM } from "@/modules/account/events/components/huahuo-events";
+
+import type { SubmissionFormConfig } from "@/features/event-submissions/types";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -9,7 +14,6 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
-import type { SubmissionFormConfig } from "@/features/event-submissions/types";
 import { FileText } from "lucide-react";
 import { SubmissionFormConfigEditor } from "./SubmissionFormConfigEditor";
 
@@ -79,14 +83,14 @@ function SubmissionFormConfigSummary({
 
 	if (!submissionsEnabled) {
 		return (
-			<p className="text-sm text-muted-foreground">
+			<p className="text-[13px] leading-[1.6] text-hh-muted">
 				未开启作品提交 · {fieldText} · {baseFieldText}
 			</p>
 		);
 	}
 
 	return (
-		<p className="text-sm text-muted-foreground">
+		<p className="text-[13px] leading-[1.6] text-hh-muted">
 			{fieldText} · {baseFieldText} · {authorizationText}
 		</p>
 	);
@@ -100,9 +104,11 @@ export function SubmissionFormConfigSection({
 	return (
 		<div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
 			<div className="flex items-start gap-3 min-w-0">
-				<FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+				<FileText className="w-4 h-4 flex-shrink-0 text-hh-muted" />
 				<div>
-					<p className="font-medium">作品提交表单</p>
+					<p className="text-[15px] font-semibold text-hh-ink">
+						作品提交表单
+					</p>
 					<SubmissionFormConfigSummary
 						submissionFormConfig={submissionFormConfig}
 						submissionsEnabled={submissionsEnabled}
@@ -116,18 +122,22 @@ export function SubmissionFormConfigSection({
 						type="button"
 						size="sm"
 						variant="outline"
-						className="shrink-0 w-full sm:w-auto"
+						className={cn(
+							HH_BTN_GHOST,
+							HH_BTN_SM,
+							"w-full shrink-0 sm:w-auto",
+						)}
 					>
 						编辑
 					</Button>
 				</DialogTrigger>
-				<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto p-4 sm:p-6">
+				<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 					<DialogHeader>
-						<DialogTitle className="flex items-center gap-2">
+						<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							<FileText className="w-5 h-5" />
 							作品提交表单配置
 						</DialogTitle>
-						<DialogDescription>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
 							配置参赛者提交作品时需要填写的额外字段，如智能体链接、演示视频等
 						</DialogDescription>
 					</DialogHeader>

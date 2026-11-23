@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -10,10 +9,11 @@ import {
 	DialogTitle,
 } from "@community/ui/ui/dialog";
 import { Label } from "@community/ui/ui/label";
-import { Mail, Copy, Check, MessageCircle } from "lucide-react";
-import Image from "next/image";
-import { toast } from "sonner";
+import { Check, Copy, Mail, MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface ContactOrganizerDialogProps {
 	open: boolean;
@@ -70,15 +70,15 @@ export function ContactOrganizerDialog({
 					{hasOrganizerContact ? (
 						// 显示 organizerContact 原始内容
 						<div className="space-y-3">
-							<div className="flex items-center gap-2 sm:gap-3 p-3 rounded-lg bg-gray-50">
-								<div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-									<MessageCircle className="w-4 h-4 text-gray-700" />
+							<div className="flex items-center gap-2 sm:gap-3 p-3 rounded-lg bg-hh-fill">
+								<div className="w-9 h-9 rounded-full bg-hh-fill flex items-center justify-center flex-shrink-0">
+									<MessageCircle className="w-4 h-4 text-hh-muted" />
 								</div>
 								<div className="flex-1 min-w-0 overflow-hidden">
 									<Label className="text-xs text-muted-foreground">
 										主办方联系方式
 									</Label>
-									<div className="text-sm text-gray-900 whitespace-pre-wrap break-all">
+									<div className="text-sm text-hh-ink whitespace-pre-wrap break-all">
 										{contact}
 									</div>
 								</div>
@@ -99,15 +99,15 @@ export function ContactOrganizerDialog({
 					) : email ? (
 						// 显示发起人的邮箱（作为备用联系方式）
 						<div className="space-y-3">
-							<div className="flex items-center gap-2 sm:gap-3 p-3 rounded-lg bg-gray-50">
-								<div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-									<Mail className="w-4 h-4 text-gray-700" />
+							<div className="flex items-center gap-2 sm:gap-3 p-3 rounded-lg bg-hh-fill">
+								<div className="w-9 h-9 rounded-full bg-hh-fill flex items-center justify-center flex-shrink-0">
+									<Mail className="w-4 h-4 text-hh-muted" />
 								</div>
 								<div className="flex-1 min-w-0 overflow-hidden">
 									<Label className="text-xs text-muted-foreground">
 										发起人邮箱
 									</Label>
-									<div className="text-sm text-gray-900 truncate">
+									<div className="text-sm text-hh-ink truncate">
 										{email}
 									</div>
 								</div>
@@ -137,7 +137,7 @@ export function ContactOrganizerDialog({
 
 					{wechatQr && (
 						<div className="text-center space-y-3">
-							<p className="text-sm text-gray-700">
+							<p className="text-sm text-hh-muted">
 								或扫码添加/进群
 							</p>
 							<div className="inline-block p-3 bg-white rounded-lg border">

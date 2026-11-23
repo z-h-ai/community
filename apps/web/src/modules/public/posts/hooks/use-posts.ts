@@ -1,12 +1,12 @@
 "use client";
 
+import type { PostChannel } from "@prisma/client";
 import {
 	useInfiniteQuery,
 	useMutation,
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import type { PostChannel } from "@prisma/client";
 
 interface PostFeedParams {
 	channel?: PostChannel;
@@ -98,6 +98,33 @@ export function useTogglePostBookmark() {
 	});
 }
 
+export function useUpdatePost() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({
+			postId,
+			data,
+		}: {
+			postId: string;
+			data: {
+				title?: string | null;
+				content?: string;
+				channel?: PostChannel;
+			};
+		}) =>
+			fetchJson(`/api/posts/${postId}`, {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(data),
+			}),
+		onSuccess: () => {
+			// feed + detail 同族 key，一次失效让列表与详情页同步回源
+			queryClient.invalidateQueries({ queryKey: ["posts"] });
+		},
+	});
+}
+
 export function useDeletePost() {
 	const queryClient = useQueryClient();
 
@@ -105,7 +132,29 @@ export function useDeletePost() {
 		mutationFn: (postId: string) =>
 			fetchJson(`/api/posts/${postId}`, { method: "DELETE" }),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["posts", "feed"] });
+			// 原 ["posts","feed"] 范围不含 ["posts","detail"]，删帖后详情缓存残留
+			queryClient.invalidateQueries({ queryKey: ["posts"] });
 		},
 	});
+}
+
+/**
+ * 把 fetchJson 抛出的错误翻译成可读 toast 文案（服务端 error 原文多为英文状态短语）。
+ * 未知文案回落到调用方给的中文 fallback，避免把 "Internal server error" 直出给用户。
+ */
+export function postMutationErrorMessage(
+	error: unknown,
+	fallback: string,
+): string {
+	const raw = error instanceof Error ? error.message : "";
+	switch (raw) {
+		case "Unauthorized":
+			return "请先登录";
+		case "Forbidden":
+			return "没有权限执行该操作";
+		case "Invalid data":
+			return "内容不合规，请检查后重试";
+		default:
+			return raw || fallback;
+	}
 }

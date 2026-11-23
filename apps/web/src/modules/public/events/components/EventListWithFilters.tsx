@@ -1,74 +1,80 @@
 "use client";
 
-import { CardSkeleton } from "@/modules/public/shared/components/CardSkeleton";
-import { EmptyState } from "@/modules/public/shared/components/EmptyState";
-import { useEventsListQuery } from "@community/lib-client/api/api-hooks";
-import type { EventListItem } from "@community/lib-shared/api/api-fetchers";
-import { Button } from "@community/ui/ui/button";
-import { CalendarIcon } from "@heroicons/react/24/outline";
-import { useTranslations } from "next-intl";
 import {
-	type ReadonlyURLSearchParams,
-	useRouter,
-	useSearchParams,
-} from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { EventCard } from "./EventCard";
-import { EventCardCompact } from "./EventCardCompact";
+	HH_CARD_DASHED,
+	HH_SEC_TITLE,
+} from "@/modules/account/events/components/huahuo-events";
+import {
+	type DemoEventsListPayload,
+	useDemoEventsListQuery,
+} from "@/modules/public/events/components/demo-list-view";
+import {
+	QueryErrorState,
+	useQueryErrorCopy,
+} from "@/modules/public/events/components/query-error-state";
+import { CardSkeleton } from "@/modules/public/shared/components/CardSkeleton";
+import { useSession } from "@/modules/shared/auth/hooks/use-session";
+import {
+	useEventsListQuery,
+	useUserRegistrationsQuery,
+} from "@community/lib-client/api/api-hooks";
+import type { EventListItem } from "@community/lib-shared/api/api-fetchers";
+import { cn } from "@community/lib-shared/utils";
+import { useTranslations } from "next-intl";
+import { Suspense, useMemo, useState } from "react";
+import { type RegistrationState, eventCta, stageOf } from "../lib/event-stage";
+import { sortEventsForTimeline } from "../lib/group-events-by-month";
+import { EventCard, getEventTypeLabel } from "./EventCard";
+import { EventFeaturedHero } from "./EventFeaturedHero";
+import { EventStagePills, type StageFilter } from "./EventStagePills";
+import { EventTimelineList } from "./EventTimelineList";
+import {
+	type EventListSort,
+	type EventListView,
+	EventToolbar,
+} from "./EventToolbar";
+
+/**
+ * P088 活动列表 · 按花火参考原型重构（推荐大卡轮播 + 工具栏 + 状态 pills +
+ * 月份分组时间线/网格双视图）。
+ *
+ * 布局真值：/Users/haizhao/project/haizhao/huahuo-site/events.html（推荐 .feat、
+ * 工具栏 .bar、pills、时间线 .tl、行卡 grid 84px 1fr auto、月份分组标题）。
+ *
+ * 数据面（行为收敛）：单查询 `GET /api/events?status=PUBLISHED&showExpired=true
+ * &limit=100` 一次取全量，搜索/类型/排序/阶段/视图全部客户端派生（原型同为纯
+ * 客户端 hit()）；旧 `?status=`/`?hostType=` URL 同步撤除（无任何入链引用），
+ * `?tab=my|manage` 仍由 EventsTabs 承担。demo 源：SSR 投影 active/completed
+ * 两段合并后统一走同一状态机（缺 maxAttendees/registrationDeadline 自然降级）。
+ *
+ * SSR 水合：`now` 在挂载时固定一次（useState 惰性初始化），月份分组走业务时区
+ * 墙钟（Asia/Shanghai），SSR/CSR 输出一致。
+ */
 
 type Event = EventListItem;
 
-interface EventFilters {
-	selectedStatus: string;
-	selectedHostType: "organization" | "individual" | "all";
+const FEATURED_LIMIT = 5;
+
+/** 阶段筛选（原型 hit()）：all 或四态之一 */
+function matchStage(event: Event, stage: StageFilter, now: Date) {
+	if (stage === "all") return true;
+	return stageOf(event, now) === stage;
 }
 
-function prioritizeOrganizationHostedEvents(events: Event[]) {
-	return [...events].sort((a, b) => {
-		const aPriority = a.organization ? 0 : 1;
-		const bPriority = b.organization ? 0 : 1;
-		return aPriority - bPriority;
-	});
-}
-
-function getFiltersFromSearchParams(
-	searchParams: ReadonlyURLSearchParams | null,
-): EventFilters {
-	const hostTypeParam = searchParams?.get("hostType");
-	const selectedHostType =
-		hostTypeParam === "individual"
-			? "individual"
-			: hostTypeParam === "organization"
-				? "organization"
-				: "all";
-
-	return {
-		selectedStatus: searchParams?.get("status") || "active",
-		selectedHostType,
-	};
-}
-
-function buildSearchParams(filters: EventFilters) {
-	const params = new URLSearchParams();
-
-	if (filters.selectedStatus && filters.selectedStatus !== "active") {
-		params.append("status", filters.selectedStatus);
-	}
-	if (
-		filters.selectedHostType === "individual" ||
-		filters.selectedHostType === "organization"
-	) {
-		params.append("hostType", filters.selectedHostType);
-	}
-
-	return params;
-}
-
-function areFiltersEqual(a: EventFilters, b: EventFilters) {
-	return (
-		a.selectedStatus === b.selectedStatus &&
-		a.selectedHostType === b.selectedHostType
-	);
+function matchQuery(event: Event, query: string) {
+	const q = query.trim().toLowerCase();
+	if (!q) return true;
+	return [
+		event.title,
+		event.shortDescription,
+		event.address,
+		event.type,
+		...event.tags,
+	]
+		.filter(Boolean)
+		.join(" ")
+		.toLowerCase()
+		.includes(q);
 }
 
 function LoadingSkeleton() {
@@ -80,303 +86,257 @@ function LoadingSkeleton() {
 	);
 }
 
-function EventListContent() {
-	const searchParams = useSearchParams();
-	const router = useRouter();
+function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 	const t = useTranslations();
+	const { user } = useSession();
+	const errorCopy = useQueryErrorCopy();
 
-	const [filters, setFilters] = useState<EventFilters>(() =>
-		getFiltersFromSearchParams(searchParams),
-	);
-	const [urlFilters, setUrlFilters] = useState<EventFilters>(filters);
+	const demoList = demo?.status === "ready" ? demo : null;
+	const demoSceneFailed = demo?.status === "error";
 
-	const filtersRef = useRef(filters);
-	const searchParamsString = searchParams?.toString() ?? "";
+	// 挂载时固定：阶段/月份分组在同一渲染内自洽，避免 SSR/CSR 时间差抖动
+	const [now] = useState(() => new Date());
 
-	useEffect(() => {
-		filtersRef.current = filters;
-	}, [filters]);
+	const [query, setQuery] = useState("");
+	const [type, setType] = useState("");
+	const [sort, setSort] = useState<EventListSort>("near");
+	const [view, setView] = useState<EventListView>("tl");
+	const [stage, setStage] = useState<StageFilter>("all");
 
-	useEffect(() => {
-		const nextFilters = getFiltersFromSearchParams(searchParams);
-		if (!areFiltersEqual(nextFilters, filtersRef.current)) {
-			filtersRef.current = nextFilters;
-			setFilters(nextFilters);
-			setUrlFilters(nextFilters);
-		}
-	}, [searchParamsString]);
-
-	useEffect(() => {
-		const params = buildSearchParams(urlFilters);
-		const nextSearch = params.toString();
-		const currentSearch = searchParamsString;
-
-		if (nextSearch === currentSearch) return;
-
-		const newURL = nextSearch ? `?${nextSearch}` : "";
-		router.push(`/events${newURL}`);
-	}, [router, searchParamsString, urlFilters]);
-
-	const updateFilter = (key: keyof EventFilters, value: string) => {
-		const nextFilters = { ...filtersRef.current, [key]: value };
-		filtersRef.current = nextFilters;
-		setFilters(nextFilters);
-		setUrlFilters(nextFilters);
-	};
-
-	const handleStatusChange = (value: string) => {
-		updateFilter("selectedStatus", value);
-	};
-
-	const eventsQueryParams = {
-		status:
-			filters.selectedStatus === "all"
-				? undefined
-				: filters.selectedStatus === "completed"
-					? "COMPLETED"
-					: "PUBLISHED",
-		showExpired:
-			filters.selectedStatus === "all" ||
-			filters.selectedStatus === "completed"
-				? true
-				: undefined,
-		hostType: (filters.selectedHostType === "individual"
-			? "individual"
-			: filters.selectedHostType === "organization"
-				? "organization"
-				: undefined) as "organization" | "individual" | undefined,
-	};
-
+	// live 单查询：一次取全量（PUBLISHED 含未开始/进行中/已过期，showExpired 放行过期）
 	const {
-		data: hostTypeEvents = [],
-		isLoading: hostTypeEventsLoading,
-		error: hostTypeEventsError,
-	} = useEventsListQuery(eventsQueryParams);
-
-	const shouldUseClientHostTypeFallback = Boolean(
-		hostTypeEventsError && eventsQueryParams.hostType,
+		data: liveEvents = [],
+		isLoading: liveLoading,
+		error: liveError,
+		refetch: liveRefetch,
+	} = useEventsListQuery(
+		{ status: "PUBLISHED", showExpired: true, limit: 100 },
+		{ enabled: !demo },
 	);
 
-	const { data: fallbackEvents = [], isLoading: fallbackEventsLoading } =
-		useEventsListQuery(
-			{
-				...eventsQueryParams,
-				hostType: undefined,
-			},
-			{ enabled: shouldUseClientHostTypeFallback },
-		);
+	// demo 两段查询（FIX-R1-02 口径保持）：SSR 投影 initialData + /api/demo/* 复核
+	const {
+		data: demoActiveEvents = [],
+		isLoading: demoActiveLoading,
+		isError: demoActiveError,
+		refetch: demoActiveRefetch,
+	} = useDemoEventsListQuery("active", {
+		enabled: Boolean(demoList),
+		initialData: demoList?.active,
+	});
+	const {
+		data: demoCompletedEvents = [],
+		isError: demoCompletedError,
+		refetch: demoCompletedRefetch,
+	} = useDemoEventsListQuery("completed", {
+		enabled: Boolean(demoList),
+		initialData: demoList?.completed,
+	});
 
-	const events = useMemo(() => {
-		const sourceEvents = shouldUseClientHostTypeFallback
-			? fallbackEvents
-			: hostTypeEvents;
-
-		const sortedSourceEvents =
-			filters.selectedHostType === "all"
-				? prioritizeOrganizationHostedEvents(sourceEvents)
-				: sourceEvents;
-
-		if (!shouldUseClientHostTypeFallback) {
-			return sortedSourceEvents;
-		}
-
-		if (filters.selectedHostType === "organization") {
-			return sortedSourceEvents.filter((event) =>
-				Boolean(event.organization),
+	const baseEvents = useMemo(() => {
+		if (demoList) {
+			// active 在前（时间线「未结束在前」排序仍会重排，这里只管合并去重）
+			const seen = new Set<string>();
+			return [...demoActiveEvents, ...demoCompletedEvents].filter(
+				(event) => {
+					if (seen.has(event.id)) return false;
+					seen.add(event.id);
+					return true;
+				},
 			);
 		}
+		return liveEvents;
+	}, [demoActiveEvents, demoCompletedEvents, demoList, liveEvents]);
 
-		if (filters.selectedHostType === "individual") {
-			return sortedSourceEvents.filter((event) => !event.organization);
+	const eventsLoading = demoList ? demoActiveLoading : liveLoading;
+	const listError = demo
+		? demoSceneFailed ||
+			((demoActiveError || demoCompletedError) && baseEvents.length === 0)
+		: liveError;
+	const refetchListError = () => {
+		if (demo) {
+			if (demoSceneFailed) return;
+			void demoActiveRefetch();
+			void demoCompletedRefetch();
+			return;
 		}
-
-		return sortedSourceEvents;
-	}, [
-		fallbackEvents,
-		filters.selectedHostType,
-		hostTypeEvents,
-		shouldUseClientHostTypeFallback,
-	]);
-
-	const eventsLoading =
-		hostTypeEventsLoading ||
-		(shouldUseClientHostTypeFallback && fallbackEventsLoading);
-
-	const isActiveInsufficient =
-		!eventsLoading &&
-		events.length < 3 &&
-		filters.selectedStatus === "active";
-
-	const { data: pastEventsRaw = [], isLoading: pastEventsLoading } =
-		useEventsListQuery(
-			{
-				status: "COMPLETED",
-				showExpired: true,
-				hostType: shouldUseClientHostTypeFallback
-					? undefined
-					: eventsQueryParams.hostType,
-			},
-			{ enabled: isActiveInsufficient },
-		);
-
-	const pastEvents = useMemo(() => {
-		const sortedPastEvents =
-			filters.selectedHostType === "all"
-				? prioritizeOrganizationHostedEvents(pastEventsRaw)
-				: pastEventsRaw;
-
-		if (!shouldUseClientHostTypeFallback) {
-			return sortedPastEvents;
-		}
-
-		if (filters.selectedHostType === "organization") {
-			return sortedPastEvents.filter((event) =>
-				Boolean(event.organization),
-			);
-		}
-
-		if (filters.selectedHostType === "individual") {
-			return sortedPastEvents.filter((event) => !event.organization);
-		}
-
-		return sortedPastEvents;
-	}, [
-		filters.selectedHostType,
-		pastEventsRaw,
-		shouldUseClientHostTypeFallback,
-	]);
-
-	const statusOptions = [
-		{ value: "active", label: t("events.status.active") },
-		{ value: "completed", label: t("events.status.completed") },
-	];
-
-	const hostTypeOptions = [
-		{ value: "all", label: t("events.filters.hostAll") },
-		{ value: "organization", label: t("events.filters.hostOrganizations") },
-		{ value: "individual", label: t("events.filters.hostIndividuals") },
-	];
-
-	const handleHostTypeChange = (value: string) => {
-		updateFilter("selectedHostType", value);
+		liveRefetch();
 	};
 
-	const showPastFallback = isActiveInsufficient && pastEvents.length > 0;
-	const pastFillCount = Math.max(0, 3 - events.length);
-	const recentPastEvents = pastEvents.slice(0, pastFillCount);
+	// 我的报名状态（CTA「✓ 已报名」分支）：游客关停（端点 401）
+	const { data: registrations = [] } = useUserRegistrationsQuery({
+		enabled: Boolean(user),
+	});
+	const registrationByEvent = useMemo(() => {
+		const map = new Map<string, RegistrationState>();
+		for (const registration of registrations as Array<{
+			eventId?: string;
+			status?: string;
+		}>) {
+			if (
+				registration.eventId &&
+				(registration.status === "APPROVED" ||
+					registration.status === "PENDING" ||
+					registration.status === "WAITLISTED")
+			) {
+				map.set(registration.eventId, registration.status);
+			}
+		}
+		return map;
+	}, [registrations]);
+
+	// 派生链：阶段 → 类型 → 搜索 → 排序（原型 render() 同序）
+	const stageFiltered = useMemo(
+		() => baseEvents.filter((event) => matchStage(event, stage, now)),
+		[baseEvents, stage, now],
+	);
+	const typeFiltered = useMemo(
+		() =>
+			type
+				? stageFiltered.filter((event) => event.type === type)
+				: stageFiltered,
+		[stageFiltered, type],
+	);
+	const filtered = useMemo(
+		() => typeFiltered.filter((event) => matchQuery(event, query)),
+		[typeFiltered, query],
+	);
+	const sorted = useMemo(
+		() => sortEventsForTimeline(filtered, sort, now),
+		[filtered, sort, now],
+	);
+
+	// 推荐选集（原型 FEAT）：非结束场次按开始时间正序，封顶 5
+	const featured = useMemo(
+		() =>
+			baseEvents
+				.filter((event) => stageOf(event, now) !== "result")
+				.sort(
+					(a, b) =>
+						new Date(a.startTime).getTime() -
+						new Date(b.startTime).getTime(),
+				)
+				.slice(0, FEATURED_LIMIT),
+		[baseEvents, now],
+	);
+
+	// pills 计数与页头 countLine（基于 base 全集，原型口径同）
+	const counts = useMemo(() => {
+		const result: Record<StageFilter, number> = {
+			all: baseEvents.length,
+			signup: 0,
+			soon: 0,
+			live: 0,
+			result: 0,
+		};
+		for (const event of baseEvents) {
+			result[stageOf(event, now)] += 1;
+		}
+		return result;
+	}, [baseEvents, now]);
+
+	const typeOptions = useMemo(() => {
+		const seen = new Set<string>();
+		for (const event of baseEvents) {
+			if (event.type) seen.add(event.type);
+		}
+		return [...seen];
+	}, [baseEvents]);
+
+	const formatType = (value: string) =>
+		getEventTypeLabel(value, (key) => t(key));
 
 	return (
-		<div className="space-y-4">
-			{/* Filter pills */}
-			<div className="glass-panel rounded-[1.5rem] px-3 py-3">
-				<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-					{statusOptions.map((option) => (
-						<Button
-							key={option.value}
-							variant={
-								filters.selectedStatus === option.value
-									? "default"
-									: "outline"
-							}
-							size="sm"
-							onClick={() => handleStatusChange(option.value)}
-							className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
-						>
-							{option.label}
-						</Button>
-					))}
-					<div className="mx-1 h-5 w-px bg-border/70" />
-					{hostTypeOptions.map((option) => (
-						<Button
-							key={option.value}
-							variant={
-								filters.selectedHostType === option.value
-									? "default"
-									: "outline"
-							}
-							size="sm"
-							onClick={() => handleHostTypeChange(option.value)}
-							className="flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
-						>
-							{option.label}
-						</Button>
-					))}
-				</div>
-			</div>
-			{eventsLoading ? (
-				<LoadingSkeleton />
-			) : events.length === 0 ? (
-				<EmptyState
-					icon={<CalendarIcon className="h-8 w-8" />}
-					title={t("events.emptyState.title")}
-					description={
-						filters.selectedStatus !== "active"
-							? t("events.emptyState.tryAdjustFilters")
-							: t("events.emptyState.noEventsYet")
-					}
+		<div>
+			{/* 推荐活动（原型 secTitle('推荐活动') + .card.feat 轮播） */}
+			{featured.length > 0 ? (
+				<section className="mb-8" data-testid="events-featured-section">
+					<h3 className={cn(HH_SEC_TITLE, "mb-4")}>
+						{t("events.list.sectionFeatured")}
+					</h3>
+					<EventFeaturedHero
+						events={featured}
+						registrationByEvent={registrationByEvent}
+					/>
+				</section>
+			) : null}
+
+			{/* 全部活动（工具栏 + pills + 列表） */}
+			<section data-testid="events-list-section">
+				<h3 className={cn(HH_SEC_TITLE, "mb-4")}>
+					{t("events.list.sectionAll")}
+					<span className="ml-2 text-[13px] font-medium text-hh-muted">
+						{t("events.list.countLine", {
+							total: counts.all,
+							signup: counts.signup,
+						})}
+					</span>
+				</h3>
+
+				<EventToolbar
+					query={query}
+					onQueryChange={setQuery}
+					type={type}
+					onTypeChange={setType}
+					typeOptions={typeOptions}
+					sort={sort}
+					onSortChange={setSort}
+					view={view}
+					onViewChange={setView}
+					formatType={formatType}
 				/>
-			) : (
-				<>
-					{/* Desktop: grid cards */}
-					<div className="hidden sm:grid grid-cols-2 gap-4 lg:grid-cols-3">
-						{events.map((event: Event) => (
+				<EventStagePills value={stage} onChange={setStage} />
+
+				{eventsLoading ? (
+					<LoadingSkeleton />
+				) : listError && baseEvents.length === 0 ? (
+					<QueryErrorState
+						kicker={errorCopy.kicker}
+						title={errorCopy.title}
+						description={t("events.emptyState.tryAdjustFilters")}
+						retryLabel={errorCopy.retry}
+						onRetry={refetchListError}
+					/>
+				) : sorted.length === 0 ? (
+					/* 原型 `.card.dashed` 空态 */
+					<div className={HH_CARD_DASHED}>
+						<h3 className="text-base font-bold text-hh-ink">
+							{t("events.emptyState.title")}
+						</h3>
+						<p className="mt-1 text-sm text-hh-muted">
+							{t("events.list.emptyFiltered")}
+						</p>
+					</div>
+				) : view === "tl" ? (
+					<EventTimelineList
+						events={sorted}
+						registrationByEvent={registrationByEvent}
+					/>
+				) : (
+					/* 网格视图（原型 g3）：响应式 1/2/3 列 */
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{sorted.map((event) => (
 							<EventCard key={event.id} event={event} />
 						))}
 					</div>
-					{/* Mobile: compact list */}
-					<div className="flex flex-col gap-3 sm:hidden">
-						{events.map((event: Event) => (
-							<EventCardCompact key={event.id} event={event} />
-						))}
-					</div>
-				</>
-			)}
-
-			{/* Past events fallback when no upcoming events */}
-			{showPastFallback && (
-				<div className="space-y-4">
-					<div className="flex items-center justify-between">
-						<p className="text-sm text-muted-foreground">
-							{t("events.pastEventsFallback.title")}
-						</p>
-						<Button
-							variant="outline"
-							size="sm"
-							className="flex-shrink-0 rounded-full text-xs"
-							onClick={() => handleStatusChange("completed")}
-						>
-							{t("events.pastEventsFallback.viewAll")}
-						</Button>
-					</div>
-					{pastEventsLoading ? (
-						<LoadingSkeleton />
-					) : (
-						<>
-							<div className="hidden sm:grid grid-cols-2 gap-4 lg:grid-cols-3">
-								{recentPastEvents.map((event: Event) => (
-									<EventCard key={event.id} event={event} />
-								))}
-							</div>
-							<div className="flex flex-col gap-3 sm:hidden">
-								{recentPastEvents.map((event: Event) => (
-									<EventCardCompact
-										key={event.id}
-										event={event}
-									/>
-								))}
-							</div>
-						</>
-					)}
-				</div>
-			)}
+				)}
+			</section>
 		</div>
 	);
 }
 
-export function EventListWithFilters() {
+export function EventListWithFilters({
+	demo,
+}: {
+	/** demo 源投影（DEMO_JSON 开启时由 events/page.tsx 传入；undefined = live，行为不变） */
+	demo?: DemoEventsListPayload;
+}) {
 	return (
 		<Suspense fallback={<LoadingSkeleton />}>
-			<EventListContent />
+			<EventListContent demo={demo} />
 		</Suspense>
 	);
 }
+
+// CTA 构造在 TimelineRow/Hero 内完成；这里保留导出供潜在测试复用
+export { eventCta };

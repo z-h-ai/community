@@ -32,6 +32,9 @@ export function ColorModeToggle() {
 		return <MoonIcon className="size-4" />;
 	};
 
+	// 值表控件语言（工单 IMPL-S-05 任务 3，S-04 登记③）：.pill/.btn-ghost
+	// （style.css:62,69）surface 底 + ink 字 + 1px line 边；hover 底 var(--fill)
+	// （§1.3 顶栏项 / pill hover style.css:42,71）；focus 橙边 + 橙 15% 环（§10.3）。
 	return (
 		<Button
 			variant="ghost"
@@ -39,6 +42,7 @@ export function ColorModeToggle() {
 			onClick={cycleTheme}
 			data-test="color-mode-toggle"
 			aria-label="Color mode"
+			className="border-hh-line bg-hh-surface text-hh-ink hover:bg-hh-fill hover:text-hh-ink focus-visible:border-hh-orange focus-visible:ring-hh-orange/15"
 		>
 			{getIcon()}
 		</Button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "@/hooks/router";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -17,12 +19,20 @@ import {
 	FormLabel,
 } from "@community/ui/ui/form";
 import { Switch } from "@community/ui/ui/switch";
-import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
+import {
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_FIELD_LABEL,
+	HH_GROUP_HELP,
+	HH_SWITCH,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+} from "./huahuo-settings";
 
 const privacySettingsSchema = z.object({
 	profilePublic: z.boolean(),
@@ -43,6 +53,7 @@ interface PrivacySettingsFormProps {
 export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 	const t = useTranslations();
 	const { toast } = useToast();
+	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
 
 	const form = useForm<PrivacySettingsFormData>({
@@ -73,11 +84,15 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 				title: t("settings.privacy.saveSuccess"),
 				description: t("settings.privacy.saveSuccessDescription"),
 			});
+
+			// 刷新 RSC：隐私设置存库后页面上的开关/下游展示（如主页公开态）
+			// 依赖服务端回读，不刷新则界面停留在旧状态
+			router.refresh();
 		} catch (error) {
+			// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 			toast({
 				title: t("settings.privacy.saveError"),
 				description: t("settings.privacy.saveErrorDescription"),
-				variant: "destructive",
 			});
 		} finally {
 			setIsLoading(false);
@@ -85,10 +100,12 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 	};
 
 	return (
-		<Card>
+		<Card className={HH_CARD}>
 			<CardHeader>
-				<CardTitle>{t("privacySettings.title")}</CardTitle>
-				<CardDescription>
+				<CardTitle className="text-base leading-[1.4] font-bold text-hh-ink">
+					{t("privacySettings.title")}
+				</CardTitle>
+				<CardDescription className={HH_GROUP_HELP}>
 					{t("privacySettings.description")}
 				</CardDescription>
 			</CardHeader>
@@ -102,12 +119,14 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 							control={form.control}
 							name="profilePublic"
 							render={({ field }) => (
-								<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+								<FormItem className="flex flex-row items-center justify-between rounded-[14px] border border-hh-line bg-hh-surface p-4">
 									<div className="space-y-0.5">
-										<FormLabel className="text-base">
+										<FormLabel className={HH_FIELD_LABEL}>
 											{t("profile.privacy.publicProfile")}
 										</FormLabel>
-										<FormDescription>
+										<FormDescription
+											className={HH_GROUP_HELP}
+										>
 											{t(
 												"profile.privacy.publicProfileDescription",
 											)}
@@ -115,6 +134,7 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 									</div>
 									<FormControl>
 										<Switch
+											className={HH_SWITCH}
 											checked={field.value}
 											onCheckedChange={field.onChange}
 										/>
@@ -127,15 +147,18 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 							control={form.control}
 							name="showEmail"
 							render={({ field }) => (
-								<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+								<FormItem className="flex flex-row items-center justify-between rounded-[14px] border border-hh-line bg-hh-surface p-4">
 									<div className="space-y-0.5">
-										<FormLabel className="text-base">
+										<FormLabel className={HH_FIELD_LABEL}>
 											{t("profile.privacy.showEmail")}
-											<span className="ml-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+											{/* 值表 §10.5 `.tag.hot`：默认公开 */}
+											<span className={HH_TAG_HOT}>
 												默认: 公开
 											</span>
 										</FormLabel>
-										<FormDescription>
+										<FormDescription
+											className={HH_GROUP_HELP}
+										>
 											{t(
 												"profile.privacy.showEmailDescription",
 											)}
@@ -155,15 +178,18 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 							control={form.control}
 							name="showWechat"
 							render={({ field }) => (
-								<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+								<FormItem className="flex flex-row items-center justify-between rounded-[14px] border border-hh-line bg-hh-surface p-4">
 									<div className="space-y-0.5">
-										<FormLabel className="text-base">
+										<FormLabel className={HH_FIELD_LABEL}>
 											{t("profile.privacy.showWechat")}
-											<span className="ml-2 text-xs bg-muted text-foreground px-2 py-1 rounded">
+											{/* 值表 §10.5 `.tag`：默认私密 */}
+											<span className={HH_TAG_MUTED}>
 												默认: 私密
 											</span>
 										</FormLabel>
-										<FormDescription>
+										<FormDescription
+											className={HH_GROUP_HELP}
+										>
 											{t(
 												"profile.privacy.showWechatDescription",
 											)}
@@ -179,11 +205,11 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 							)}
 						/>
 
-						<div className="pt-4 border-t">
+						<div className="border-t border-hh-line pt-4">
 							<Button
 								type="submit"
 								disabled={isLoading}
-								className="w-full"
+								className={`${HH_BTN_PRIMARY} w-full`}
 							>
 								{isLoading
 									? t("settings.privacy.saving")

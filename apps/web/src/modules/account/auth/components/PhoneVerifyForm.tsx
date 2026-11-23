@@ -1,6 +1,19 @@
 "use client";
 
-import { Alert } from "@community/ui/ui/alert";
+import { useRouter } from "@/hooks/router";
+import { useSession } from "@account/auth/hooks/use-session";
+import { sessionQueryKey } from "@account/auth/lib/api";
+import { config } from "@community/config";
+import { authClient } from "@community/lib-client/auth/client";
+import {
+	sendPhoneOTP,
+	verifyPhoneOTP,
+} from "@community/lib-client/auth/phone-api";
+import {
+	AppErrorHandler,
+	ErrorType,
+} from "@community/lib-client/error/handler";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -14,35 +27,51 @@ import {
 	InputOTPGroup,
 	InputOTPSlot,
 } from "@community/ui/ui/input-otp";
-import { config } from "@community/config";
-import { useRouter } from "@/hooks/router";
-import {
-	sendPhoneOTP,
-	verifyPhoneOTP,
-} from "@community/lib-client/auth/phone-api";
-import {
-	AppErrorHandler,
-	ErrorType,
-} from "@community/lib-client/error/handler";
-import { sessionQueryKey } from "@account/auth/lib/api";
-import { useSession } from "@account/auth/hooks/use-session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon, ArrowLeftIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
-import { authClient } from "@community/lib-client/auth/client";
+import {
+	HH_BTN_LG,
+	HH_BTN_PRIMARY,
+	HH_FIELD_ERROR,
+	HhNotice,
+	HhStagebar,
+	hhOtpSlotClass,
+} from "./huahuo-form";
 
-const formSchema = z.object({
-	otp: z.string().length(6, "请输入6位验证码"),
-});
+type FormValues = {
+	otp: string;
+};
 
-type FormValues = z.infer<typeof formSchema>;
+/**
+ * P007 手机验证码 · 工单 IMPL-R1-02 任务 3/5
+ *
+ * 视觉迁移：OTP 槽位走花火输入语言（44px/圆角 14/1px line/active 橙边橙环，
+ * 错误态橙边 + orange-soft 底，见值表 §10.3 `.input`/`.input.err` 派生），
+ * 倒计时 13px muted、重发为橙深文字按钮、主按钮 46px orange（§11.3 推导）、
+ * 整页错误 `.notice`。
+ *
+ * 认证边界（ISOLATE）：`verifyPhoneOTP`/`sendPhoneOTP`、session 失效、
+ * sendCardBack/profile 完整性回跳、redirectPath 组装零改动；错误呈现仅
+ * 换视觉容器。真实短信不可用，验证码错误/过期路径以 UI 层自查为准。
+ *
+ * dev 验证码提示条：dev 无真实短信，验证码只写入服务端内存（dev-otp-store），
+ * 真人操作者在页面上无码可填、登录走不通。故 NODE_ENV !== "production" 且
+ * /api/dev-auth/otp 可达时，展示当前号码的验证码并支持一键填入；生产构建
+ * 常量折叠整段剔除，且该路由在 production 降级 404，双保险不泄漏。
+ */
+const IS_DEV = process.env.NODE_ENV !== "production";
+
+interface DevOtpResponse {
+	otps?: Array<{ phoneNumber: string; code: string }>;
+}
 
 export function PhoneVerifyForm() {
 	const t = useTranslations();
@@ -52,6 +81,7 @@ export function PhoneVerifyForm() {
 	const { user, loaded: sessionLoaded } = useSession();
 
 	const [otpCountdown, setOtpCountdown] = useState(60);
+	const [devOtp, setDevOtp] = useState<string | null>(null);
 	const phoneNumber = searchParams.get("phoneNumber");
 	const invitationId = searchParams.get("invitationId");
 	const redirectTo = searchParams.get("redirectTo");
@@ -63,11 +93,19 @@ export function PhoneVerifyForm() {
 		: (redirectTo ?? config.auth.redirectAfterSignIn);
 
 	const form = useForm<FormValues>({
-		resolver: zodResolver(formSchema),
+		resolver: zodResolver(
+			z.object({
+				otp: z
+					.string()
+					.length(6, t("auth.login.errors.enterSixDigitCode")),
+			}),
+		),
 		defaultValues: {
 			otp: "",
 		},
 	});
+
+	const otpError = form.formState.errors.otp?.message;
 
 	// 如果没有手机号，返回上一页
 	useEffect(() => {
@@ -93,6 +131,31 @@ export function PhoneVerifyForm() {
 			}
 		};
 	}, [otpCountdown]);
+
+	// dev：从 /api/dev-auth/otp 取当前号码最新验证码（最新在前，精确匹配号码）
+	const fetchDevOtp = useCallback(async () => {
+		if (!IS_DEV || !phoneNumber) {
+			return;
+		}
+		try {
+			const res = await fetch("/api/dev-auth/otp", {
+				cache: "no-store",
+			});
+			if (!res.ok) {
+				return;
+			}
+			const data = (await res.json()) as DevOtpResponse;
+			const hit = data.otps?.find((o) => o.phoneNumber === phoneNumber);
+			setDevOtp(hit?.code ?? null);
+		} catch {
+			// dev-only 辅助，失败静默不影响登录主流程
+		}
+	}, [phoneNumber]);
+
+	// 进入页面即查询一次（send-otp 成功后才跳转本页，此时服务端已写入验证码）
+	useEffect(() => {
+		void fetchDevOtp();
+	}, [fetchDevOtp]);
 
 	// 登录成功后的重定向逻辑
 	useEffect(() => {
@@ -161,6 +224,8 @@ export function PhoneVerifyForm() {
 		}
 
 		setOtpCountdown(60);
+		// 重发后服务端生成新验证码，同步刷新提示条
+		void fetchDevOtp();
 	};
 
 	const onSubmit: SubmitHandler<FormValues> = async (values) => {
@@ -237,40 +302,75 @@ export function PhoneVerifyForm() {
 
 	return (
 		<div>
-			<div className="mb-6">
+			<div className="mb-5">
 				<Link
 					href={`/auth/login/phone${searchParams.toString() ? `?${searchParams.toString()}` : ""}`}
-					className="inline-flex items-center text-sm text-muted-foreground hover:text-black dark:hover:text-white transition-colors"
+					className="inline-flex items-center gap-1 text-[13px] font-semibold text-hh-muted transition-colors duration-150 hover:text-hh-ink"
 				>
-					<ArrowLeftIcon className="mr-1 size-4" />
+					<ArrowLeftIcon className="size-4" />
 					{t("auth.login.backToModifyPhone")}
 				</Link>
 			</div>
 
-			<div className="text-center mb-8">
-				<h1 className="font-brand font-bold text-2xl tracking-tight text-foreground mb-3">
+			<div className="mb-7 text-center">
+				{/* 值表 §2.2 .h1：30px/800/1.2/-.01em（AC-03） */}
+				<h1 className="mb-2 font-brand text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink">
 					{t("auth.login.enterVerificationCode")}
 				</h1>
-				<p className="text-sm text-muted-foreground">
+				<p className="text-[13px] text-hh-muted">
 					{t("auth.login.verificationCodeSentTo")}{" "}
-					<span className="font-medium text-foreground">
+					<span className="font-semibold text-hh-ink">
 						{phoneNumber}
 					</span>
 				</p>
 			</div>
 
+			{/* AC-24 stagebar（值表 §11.3）：手机号（已完成）→ 验证码（当前） */}
+			<HhStagebar
+				className="mb-7"
+				steps={[t("auth.login.phoneNumber"), t("auth.verify.code")]}
+				current={2}
+			/>
+
+			{/* dev 验证码提示条（ISOLATE：纯展示+本地表单赋值，不触碰认证接口语义） */}
+			{IS_DEV && devOtp ? (
+				<div
+					data-testid="dev-otp-hint"
+					className="flex items-center justify-between gap-3 rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] text-hh-orange-d"
+				>
+					<span className="min-w-0">
+						开发模式 · 未接真实短信，验证码
+						<code className="mx-1.5 font-brand text-base font-bold tracking-[0.2em]">
+							{devOtp}
+						</code>
+					</span>
+					<button
+						type="button"
+						onClick={() =>
+							form.setValue("otp", devOtp, {
+								shouldValidate: true,
+							})
+						}
+						className="shrink-0 rounded-full border border-hh-orange/40 px-3 py-1 text-xs font-semibold text-hh-orange-d transition-colors hover:bg-hh-orange/10"
+					>
+						一键填入
+					</button>
+				</div>
+			) : null}
+
 			<Form {...form}>
 				<form
-					className="space-y-6"
+					className="space-y-5"
 					onSubmit={form.handleSubmit(onSubmit)}
 				>
 					{form.formState.errors.root?.message && (
-						<Alert variant="destructive">
-							<AlertTriangleIcon />
-							<div className="text-sm font-medium">
+						<HhNotice
+							icon={<AlertTriangleIcon className="size-4" />}
+						>
+							<span className="font-medium">
 								{form.formState.errors.root.message}
-							</div>
-						</Alert>
+							</span>
+						</HhNotice>
 					)}
 
 					<FormField
@@ -286,42 +386,31 @@ export function PhoneVerifyForm() {
 											maxLength={6}
 										>
 											<InputOTPGroup className="gap-1.5 sm:gap-2">
-												<InputOTPSlot
-													index={0}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={1}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={2}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={3}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={4}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
-												<InputOTPSlot
-													index={5}
-													className="w-10 h-10 sm:w-12 sm:h-12 text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
-												/>
+												{[0, 1, 2, 3, 4, 5].map(
+													(index) => (
+														<InputOTPSlot
+															key={index}
+															index={index}
+															className={hhOtpSlotClass(
+																Boolean(
+																	otpError,
+																),
+															)}
+														/>
+													),
+												)}
 											</InputOTPGroup>
 										</InputOTP>
 									</div>
 								</FormControl>
-								<FormMessage />
+								<FormMessage className={HH_FIELD_ERROR} />
 							</FormItem>
 						)}
 					/>
 
 					<div className="text-center">
 						{otpCountdown > 0 ? (
-							<div className="text-sm text-muted-foreground">
+							<div className="text-[13px] text-hh-muted">
 								{otpCountdown}
 								{t("auth.login.resendCodeIn")}
 							</div>
@@ -332,7 +421,7 @@ export function PhoneVerifyForm() {
 								type="button"
 								onClick={handleResendCode}
 								disabled={form.formState.isSubmitting}
-								className="text-sm"
+								className="text-[13px] font-semibold text-hh-orange-d hover:no-underline"
 							>
 								{t("auth.login.resendVerificationCode")}
 							</Button>
@@ -340,12 +429,12 @@ export function PhoneVerifyForm() {
 					</div>
 
 					<Button
-						className="w-full bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 font-bold text-sm shadow-sm transition-colors"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_LG)}
 						type="submit"
 						disabled={form.formState.isSubmitting}
 					>
 						{form.formState.isSubmitting && (
-							<Loader2Icon className="mr-2 size-4 animate-spin" />
+							<Loader2Icon className="mr-1 size-4 animate-spin" />
 						)}
 						{t("auth.login.verifyAndLogin")}
 					</Button>

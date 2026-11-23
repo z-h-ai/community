@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作品 · 花火 Collective</title>
+<link rel="icon" href="assets/spark.svg"><link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div class="page-head"><h1 class="h1">社区作品</h1><p>每一场 Build Hour 里，1 小时做出来的东西。</p></div>
+<div class="pills" id="filter" style="margin-bottom:20px"></div>
+<label class="search" style="margin-bottom:12px"><span id="sic"></span><input id="q" placeholder="搜索作品名、队名或介绍…" oninput="render()"></label>
+<div class="notice">报名确认后才能上传那一场的作品，统筹审核通过后上墙。投票只在活动现场开放：确认到场的人每人 3 票，不能投自己。</div>
+<div id="head"></div>
+<div class="grid g3" id="list"></div>
+<script src="assets/app.js"></script>
+<script>
+shell('works');
+document.getElementById('sic').innerHTML = icon('search');
+let cur = qs('event') || 'all';
+function render() {
+  const opts = [['all', '全部作品'], ...EVENTS.filter(e => !e.demo).map(e => [e.id, `${e.vol} · ${e.kw}`])];
+  const q = document.getElementById('q').value.trim();
+  const list = works().filter(w => (cur === 'all' || w.eventId === cur) && (!q || [w.title, w.team, w.desc].join(' ').includes(q))).sort((a, b) => votesOf(b) - votesOf(a));
+  document.getElementById('filter').innerHTML = opts.map(([id, t]) => `<button class="pill ${cur === id ? 'on' : ''}" onclick="cur='${id}';render()">${esc(t)} (${works().filter(w => id === 'all' || w.eventId === id).length})</button>`).join('');
+  document.getElementById('head').innerHTML = secTitle(`所有作品 · ${list.length}`, `<button class="btn btn-primary btn-sm only-desktop" onclick="openUpload(cur === 'all' ? '' : cur)">上传作品</button>`);
+  fade(document.getElementById('list'));
+  document.getElementById('list').innerHTML = list.length ? list.map(w => workCard(w)).join('')
+    : `<div class="card dashed" style="grid-column:1/-1"><h3 class="h3">没有找到相关作品</h3><p class="muted" style="font-size:14px;margin:4px 0 16px">这一场还没有作品，参加过的朋友可以先传一个。</p><button class="btn btn-primary only-desktop" onclick="openUpload(cur === 'all' ? '' : cur)">上传作品</button></div>`;
+}
+render();
+window.onWorks = render; window.onAuth = render;
+</script>
+</body></html>

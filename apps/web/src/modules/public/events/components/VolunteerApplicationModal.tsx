@@ -1,16 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
 import {
 	Dialog,
 	DialogContent,
@@ -18,8 +15,11 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
-import { toast } from "sonner";
+import { Label } from "@community/ui/ui/label";
+import { Textarea } from "@community/ui/ui/textarea";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
 import { parseRegistrationError } from "./registrationErrorUtils";
 
 interface VolunteerRole {
@@ -214,7 +214,7 @@ export function VolunteerApplicationModal({
 										<Label className="text-sm font-medium">
 											本次活动特殊要求
 										</Label>
-										<p className="text-xs text-blue-600 bg-blue-50 p-2 rounded mt-1">
+										<p className="text-xs text-hh-orange-d bg-hh-orange-soft p-2 rounded mt-1">
 											📝 {eventVolunteerRole.description}
 										</p>
 									</div>
@@ -240,7 +240,7 @@ export function VolunteerApplicationModal({
 									className="text-sm font-medium"
 								>
 									申请说明{" "}
-									<span className="text-red-500">*</span>
+									<span className="text-hh-orange-d">*</span>
 								</Label>
 								<Textarea
 									id="note"
@@ -280,7 +280,7 @@ export function VolunteerApplicationModal({
 						<div className="text-center space-y-3 py-6">
 							<div className="text-6xl">✅</div>
 							<div>
-								<h3 className="text-lg font-medium text-green-600">
+								<h3 className="text-lg font-medium text-hh-orange-d">
 									申请已提交
 								</h3>
 								<p className="text-sm text-muted-foreground mt-1">

@@ -1,0 +1,272 @@
+{
+	"total": 53,
+	"pass": 53,
+	"fail": 0,
+	"results": [
+		{
+			"name": "[1440] 故障 ON → P111 渲染（服务端错误）",
+			"pass": true,
+			"detail": "http=500 p111=true"
+		},
+		{
+			"name": "[1440] 故障 ON 页尾出现（/ × GUEST）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] 重试·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "bodyLen=147"
+		},
+		{
+			"name": "[1440] 重试·故障解除内容恢复（wall 5 卡）",
+			"pass": true,
+			"detail": "recovered=true 91ms p111Gone=true"
+		},
+		{
+			"name": "[1440] 恢复后墙顺序==oracle.wall",
+			"pass": true,
+			"detail": "got=[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\"] want=[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\"]"
+		},
+		{
+			"name": "[1440] 恢复后 URL 保持 /（不跳首页）",
+			"pass": true,
+			"detail": "http://localhost:9970/"
+		},
+		{
+			"name": "[1440] 恢复后页尾出现（/ × GUEST）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] 恢复后无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] 故障 ON → P111 渲染（服务端错误）",
+			"pass": true,
+			"detail": "http=500 p111=true"
+		},
+		{
+			"name": "[390] 故障 ON 页尾出现（/ × GUEST）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] 重试·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "bodyLen=155"
+		},
+		{
+			"name": "[390] 重试·故障解除内容恢复（wall 5 卡）",
+			"pass": true,
+			"detail": "recovered=true 197ms p111Gone=true"
+		},
+		{
+			"name": "[390] 恢复后墙顺序==oracle.wall",
+			"pass": true,
+			"detail": "got=[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\"] want=[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\"]"
+		},
+		{
+			"name": "[390] 恢复后 URL 保持 /（不跳首页）",
+			"pass": true,
+			"detail": "http://localhost:9970/"
+		},
+		{
+			"name": "[390] 恢复后页尾出现（/ × GUEST）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] 恢复后无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P071catch-all 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=活动|作品|动态|任务|排行榜|更多|登录||404||页面未找到||你要访问的页面不存在，或已被移"
+		},
+		{
+			"name": "[1440] P071catch-all 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P071catch-all 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P071catch-all 壳互斥（桌面导航 flex）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P081错eventId 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=活动|作品|动态|任务|排行榜|更多|登录||404||页面未找到||你要访问的页面不存在，或已被移"
+		},
+		{
+			"name": "[1440] P081错eventId 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P081错eventId 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P081错eventId 壳互斥（桌面导航 flex）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P114保留用户名 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=活动|作品|动态|任务|排行榜|更多|登录||404||个人主页未找到||你要查看的主页不存在，或已"
+		},
+		{
+			"name": "[1440] P114保留用户名 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P114保留用户名 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P114保留用户名 壳互斥（桌面导航 flex）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] P114 内容形态（个人主页未找到/原因清单）",
+			"pass": true,
+			"detail": "活动|作品|动态|任务|排行榜|更多|登录||404||个人主页未找到||你要查看的主页不存在，或已被设为私密。||· "
+		},
+		{
+			"name": "[1440] P114不存在用户名 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=活动|作品|动态|任务|排行榜|更多|登录||404||个人主页未找到||你要查看的主页不存在，或已"
+		},
+		{
+			"name": "[1440] P114不存在用户名 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P114不存在用户名 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[1440] P114不存在用户名 壳互斥（桌面导航 flex）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false"
+		},
+		{
+			"name": "[1440] 壳抽验·首页壳互斥（桌面 flex+无 TabBar / 顶栏 68px±2）",
+			"pass": true,
+			"detail": "nav=flex tabbar=false h=69px"
+		},
+		{
+			"name": "[390] P071catch-all 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=登录||404||页面未找到||你要访问的页面不存在，或已被移动。||返回首页|活动|作品|组织|任"
+		},
+		{
+			"name": "[390] P071catch-all 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P071catch-all 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P071catch-all 壳互斥（桌面导航 none+无双导航叠加）",
+			"pass": true,
+			"detail": "nav=none tabbar=true"
+		},
+		{
+			"name": "[390] P081错eventId 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=登录||404||页面未找到||你要访问的页面不存在，或已被移动。||返回首页"
+		},
+		{
+			"name": "[390] P081错eventId 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P081错eventId 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P081错eventId 壳互斥（桌面导航 none+无双导航叠加）",
+			"pass": true,
+			"detail": "nav=none tabbar=false（TabBar 注册隐藏=HEAD 基线正则）"
+		},
+		{
+			"name": "[390] P114保留用户名 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=登录||404||个人主页未找到||你要查看的主页不存在，或已被设为私密。||· 该用户名不存在|·"
+		},
+		{
+			"name": "[390] P114保留用户名 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P114保留用户名 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P114保留用户名 壳互斥（桌面导航 none+无双导航叠加）",
+			"pass": true,
+			"detail": "nav=none tabbar=false（TabBar 注册隐藏=HEAD 基线正则）"
+		},
+		{
+			"name": "[390] P114 内容形态（个人主页未找到/原因清单）",
+			"pass": true,
+			"detail": "登录||404||个人主页未找到||你要查看的主页不存在，或已被设为私密。||· 该用户名不存在|· 该主页已被设为私密"
+		},
+		{
+			"name": "[390] P114不存在用户名 404 终态真渲染",
+			"pass": true,
+			"detail": "http=404 txt=登录||404||个人主页未找到||你要查看的主页不存在，或已被设为私密。||· 该用户名不存在|·"
+		},
+		{
+			"name": "[390] P114不存在用户名 页尾不出现（非 /）",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P114不存在用户名 无横向溢出",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"name": "[390] P114不存在用户名 壳互斥（桌面导航 none+无双导航叠加）",
+			"pass": true,
+			"detail": "nav=none tabbar=false（TabBar 注册隐藏=HEAD 基线正则）"
+		},
+		{
+			"name": "[390] 壳抽验·首页壳互斥（桌面 flex+无 TabBar / 顶栏 68px±2）",
+			"pass": true,
+			"detail": "nav=none tabbar=true h=57px"
+		},
+		{
+			"name": "fixture readFail 还原逐字节核对（sha256）",
+			"pass": true,
+			"detail": "c46ea73f732d263f"
+		}
+	]
+}

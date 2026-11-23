@@ -14,9 +14,8 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { ManagementButton } from "./ManagementButton";
-import { Button } from "@community/ui/ui/button";
 import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -24,6 +23,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@community/ui/ui/dropdown-menu";
+import { HH_BTN_ICON_SM, HH_GLASS_PANEL } from "../hh-style";
+import { ManagementButton } from "./ManagementButton";
 import type { EventData } from "./types";
 
 interface HeroProps {
@@ -75,16 +76,18 @@ export function Hero({
 	const t = useTranslations();
 
 	return (
-		<nav className="glass-panel sticky top-0 z-50 mx-3 mt-3 flex h-14 items-center justify-between rounded-[1.5rem] px-4 backdrop-blur lg:mx-8 lg:px-5">
+		<nav
+			className={`${HH_GLASS_PANEL} spring-press sticky top-0 z-50 mx-3 mt-3 flex h-14 items-center justify-between rounded-[24px] px-4 lg:mx-auto lg:max-w-[1120px] lg:px-5`}
+		>
 			<div className="flex items-center gap-3">
 				<Link
 					href="/events"
-					className="spring-press flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-elevated)] transition-colors hover:text-[var(--brand-main)]"
+					className="spring-press flex h-9 w-9 items-center justify-center rounded-full bg-hh-fill text-hh-ink transition-colors duration-200 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d"
 					aria-label={t("events.backToEventsList")}
 				>
 					<ArrowLeft className="h-4 w-4" />
 				</Link>
-				<span className="max-w-[180px] truncate font-brand text-sm font-bold text-foreground sm:max-w-xs lg:text-base">
+				<span className="max-w-[180px] truncate font-brand text-sm font-bold text-hh-ink sm:max-w-xs lg:text-base">
 					{event.title}
 				</span>
 			</div>
@@ -120,13 +123,13 @@ export function Hero({
 					<Button
 						variant="ghost"
 						size="sm"
-						className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+						className="!h-9 !rounded-full !px-3 !text-xs !font-semibold !text-hh-muted hover:!bg-hh-fill hover:!text-hh-ink"
 						onClick={onToggleLike}
 					>
 						<Heart
 							className={cn(
 								"h-3.5 w-3.5",
-								isLiked && "fill-current text-foreground",
+								isLiked && "fill-current text-hh-orange-d",
 							)}
 						/>
 						<span>
@@ -138,13 +141,13 @@ export function Hero({
 					<Button
 						variant="ghost"
 						size="sm"
-						className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+						className="!h-9 !rounded-full !px-3 !text-xs !font-semibold !text-hh-muted hover:!bg-hh-fill hover:!text-hh-ink"
 						onClick={onToggleBookmark}
 					>
 						<Bookmark
 							className={cn(
 								"h-3.5 w-3.5",
-								isBookmarked && "fill-current text-foreground",
+								isBookmarked && "fill-current text-hh-ink",
 							)}
 						/>
 						<span>{t("common.save")}</span>
@@ -152,7 +155,7 @@ export function Hero({
 					<Button
 						variant="ghost"
 						size="sm"
-						className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+						className="!h-9 !rounded-full !px-3 !text-xs !font-semibold !text-hh-muted hover:!bg-hh-fill hover:!text-hh-ink"
 						onClick={onShare}
 					>
 						<Share2 className="h-3.5 w-3.5" />
@@ -165,7 +168,7 @@ export function Hero({
 							<Button
 								variant="ghost"
 								size="icon"
-								className="h-8 w-8"
+								className={HH_BTN_ICON_SM}
 							>
 								<MoreHorizontal className="h-4 w-4" />
 							</Button>
@@ -221,26 +224,26 @@ export function Hero({
 					<Button
 						variant="ghost"
 						size="icon"
-						className="h-8 w-8 text-muted-foreground hover:text-foreground"
+						className={HH_BTN_ICON_SM}
 						onClick={onToggleLike}
 					>
 						<Heart
 							className={cn(
 								"h-4 w-4",
-								isLiked && "fill-current text-foreground",
+								isLiked && "fill-current text-hh-orange-d",
 							)}
 						/>
 					</Button>
 					<Button
 						variant="ghost"
 						size="icon"
-						className="h-8 w-8 text-muted-foreground hover:text-foreground"
+						className={HH_BTN_ICON_SM}
 						onClick={onToggleBookmark}
 					>
 						<Bookmark
 							className={cn(
 								"h-4 w-4",
-								isBookmarked && "fill-current text-foreground",
+								isBookmarked && "fill-current text-hh-ink",
 							)}
 						/>
 					</Button>

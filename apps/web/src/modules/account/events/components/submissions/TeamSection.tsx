@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Users } from "lucide-react";
+import { Crown, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,6 +9,17 @@ import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 
 import type { UserSearchResult } from "@/features/event-submissions/types";
+import { cn } from "@community/lib-shared/utils";
+
+import {
+	HH_BTN_SM,
+	HH_CARD_SOFT,
+	HH_PILL,
+	HH_PILLS,
+	HH_PILL_ON,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+import { HH_BTN_ICON_SM } from "@/modules/public/events/submissions/hh-style";
 import { UserSearchCombobox } from "./UserSearchCombobox";
 
 interface TeamSectionProps {
@@ -62,16 +73,21 @@ export function TeamSection({
 
 	return (
 		<div className="space-y-4">
-			<div className="rounded-lg border p-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between bg-muted/30">
+			<div
+				className={cn(
+					HH_CARD_SOFT,
+					"flex flex-col gap-3 rounded-[16px] p-3 md:flex-row md:items-center md:justify-between",
+				)}
+			>
 				<div className="flex items-center gap-3">
-					<div className="rounded-full bg-primary/10 p-2">
-						<Crown className="h-4 w-4 text-primary" />
+					<div className="rounded-full bg-hh-orange-soft p-2">
+						<Crown className="size-4 text-hh-orange-d" />
 					</div>
 					<div>
-						<p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
+						<p className="text-xs font-bold uppercase tracking-[0.12em] text-hh-muted">
 							队长
 						</p>
-						<div className="flex items-center gap-2 mt-1">
+						<div className="mt-1 flex items-center gap-2">
 							<Avatar className="h-8 w-8">
 								<AvatarImage src={leader?.image ?? undefined} />
 								<AvatarFallback>
@@ -79,11 +95,11 @@ export function TeamSection({
 								</AvatarFallback>
 							</Avatar>
 							<div>
-								<p className="text-sm font-medium">
+								<p className="text-sm font-semibold text-hh-ink">
 									{leader?.name ?? "未选择"}
 								</p>
 								{leader?.username && (
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										@{leader.username}
 									</p>
 								)}
@@ -109,27 +125,36 @@ export function TeamSection({
 			<div className="space-y-3">
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-2">
-						<Users className="h-4 w-4 text-muted-foreground" />
-						<p className="text-sm font-medium">团队成员</p>
-						<Badge variant="secondary">
+						<Users className="size-4 text-hh-muted" />
+						<p className="text-sm font-semibold text-hh-ink">
+							团队成员
+						</p>
+						<Badge className={HH_TAG_MUTED}>
 							{members.length} / {maxMembers}
 						</Badge>
 					</div>
-					<div className="flex gap-2">
+					{/* 值表 §10.4 .pill：选中 ink 底白字（C-05，selected≠orange） */}
+					<div className={HH_PILLS}>
 						<Button
-							variant={
-								memberScope === "event" ? "default" : "outline"
-							}
+							variant="ghost"
 							size="sm"
+							className={cn(
+								HH_PILL,
+								HH_BTN_SM,
+								memberScope === "event" && HH_PILL_ON,
+							)}
 							onClick={() => setMemberScope("event")}
 						>
 							活动报名者
 						</Button>
 						<Button
-							variant={
-								memberScope === "global" ? "default" : "outline"
-							}
+							variant="ghost"
 							size="sm"
+							className={cn(
+								HH_PILL,
+								HH_BTN_SM,
+								memberScope === "global" && HH_PILL_ON,
+							)}
 							onClick={() => setMemberScope("global")}
 						>
 							全站用户
@@ -146,37 +171,42 @@ export function TeamSection({
 
 				<div className="flex flex-wrap gap-2">
 					{members.length === 0 && (
-						<p className="text-sm text-muted-foreground">
+						<p className="text-[13px] text-hh-muted">
 							尚未添加队员，最多可添加 {maxMembers} 人
 						</p>
 					)}
 					{members.map((member) => (
 						<div
 							key={member.id}
-							className="flex items-center gap-2 rounded-full border px-3 py-1"
+							className="flex items-center gap-2 rounded-full border border-hh-line bg-hh-surface py-1 pl-1 pr-1.5 shadow-hh"
 						>
-							<Avatar className="h-6 w-6">
+							<Avatar className="h-7 w-7">
 								<AvatarImage src={member.image ?? undefined} />
 								<AvatarFallback>
 									{member.name?.slice(0, 2) ?? "?"}
 								</AvatarFallback>
 							</Avatar>
 							<div className="text-sm">
-								<p className="font-medium leading-none">
+								<p className="font-semibold leading-none text-hh-ink">
 									{member.name}
 								</p>
 								{member.username && (
-									<p className="text-xs text-muted-foreground">
+									<p className="mt-0.5 text-xs text-hh-muted">
 										@{member.username}
 									</p>
 								)}
 							</div>
 							<Button
 								variant="ghost"
-								size="sm"
+								size="icon"
+								className={cn(
+									HH_BTN_ICON_SM,
+									"!size-7 hover:!text-hh-orange-d",
+								)}
 								onClick={() => handleRemoveMember(member.id)}
+								aria-label={`移除队员 ${member.name}`}
 							>
-								移除
+								<X className="size-3.5" />
 							</Button>
 						</div>
 					))}

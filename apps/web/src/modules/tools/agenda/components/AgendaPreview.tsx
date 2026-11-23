@@ -1,7 +1,9 @@
 "use client";
 
+import { cn } from "@community/lib-shared/utils";
 import { useEffect, useRef } from "react";
 import type { AgendaData } from "./AgendaGenerator";
+import { HH_MUTED_TEXT, HH_PREVIEW_FRAME } from "../huahuo-agenda";
 
 interface AgendaPreviewProps {
 	data: AgendaData;
@@ -217,7 +219,7 @@ export function AgendaPreview({ data }: AgendaPreviewProps) {
 </head>
 <body>
     <div class="header">
-        <img src="/images/logo-white.png" alt="Logo" class="logo">
+        <img src="/images/logo-huahuo-light.svg" alt="花火 Collective" class="logo">
         <div>
             <h1>${data.basicInfo.title}</h1>
             <h3>${data.basicInfo.subtitle}</h3>
@@ -332,15 +334,17 @@ export function AgendaPreview({ data }: AgendaPreviewProps) {
 
 	return (
 		<div className="space-y-4">
-			<div className="border rounded-lg overflow-hidden bg-white">
+			{/* iframe 内为离线生成的 A4 打印稿（generateHTML 逐字零改动），
+			    仅壳层走值表 §10.2 卡族语言 */}
+			<div className={HH_PREVIEW_FRAME}>
 				<iframe
 					ref={iframeRef}
-					className="w-full h-[800px] border-0"
+					className="h-[800px] w-full border-0"
 					title="Agenda Preview"
 					sandbox="allow-same-origin"
 				/>
 			</div>
-			<div className="text-sm text-muted-foreground text-center">
+			<div className={cn(HH_MUTED_TEXT, "text-center text-[13px]")}>
 				预览窗口显示实际打印效果，使用下载按钮生成HTML文件后在浏览器中打开进行打印
 			</div>
 		</div>

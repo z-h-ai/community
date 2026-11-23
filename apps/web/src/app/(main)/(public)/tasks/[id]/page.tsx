@@ -1,4 +1,8 @@
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import {
+	HH_PAGE_CANVAS,
+	HH_PAGE_SHELL,
+} from "@/modules/public/tasks/components/huahuo-tasks";
 import { TaskDetail } from "@/modules/public/tasks/components/TaskDetail";
 
 // Enable ISR: Revalidate every 30 minutes for tasks
@@ -16,8 +20,10 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
 	return (
 		<>
 			<MobilePageHeader title="任务详情" />
-			<div className="mx-auto max-w-6xl px-4 pb-20 pt-5 lg:px-8 lg:pb-16 lg:pt-6">
-				<TaskDetail taskId={id} />
+			<div className={HH_PAGE_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<TaskDetail taskId={id} />
+				</div>
 			</div>
 		</>
 	);

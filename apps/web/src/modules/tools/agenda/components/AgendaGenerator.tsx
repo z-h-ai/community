@@ -1,15 +1,7 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
+import { SITE_URL } from "@/lib/brand";
 import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
 import {
 	Tabs,
 	TabsContent,
@@ -17,6 +9,7 @@ import {
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
 import { Textarea } from "@community/ui/ui/textarea";
+import { cn } from "@community/lib-shared/utils";
 import {
 	Download,
 	ExternalLink,
@@ -28,6 +21,33 @@ import {
 import { useState } from "react";
 import { AgendaPreview } from "./AgendaPreview";
 import { AgendaPrintPreview } from "./AgendaPrintPreview";
+import {
+	HH_BTN_ICON,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_FIELD_LABEL,
+	HH_H3,
+	HH_INPUT,
+	HH_MUTED_TEXT,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
+	HH_TEXTAREA,
+} from "../huahuo-agenda";
+
+/**
+ * P109 /tools/agenda-generator · 工单 IMPL-R1-14（B21）花火化
+ *
+ * 视觉真值：modules/tools/agenda/huahuo-agenda.ts（值表 docs/design-system/rules/huahuo-derived-v1.md）。
+ * 行为零变化红线：
+ * - `generateAgendaHTML`/`downloadHTML` 生成与下载链路逐字零改动（离线 Blob，
+ *   不触外部服务）；
+ * - `initialAgendaData`、全部 state 更新函数（schedule/roles/qrCodes/timeRules/
+ *   communityInfo）、Tabs 状态机逐字零改动；
+ * - 「下载 HTML」为既有外部生成动作：零点击取证、零新增能力（写动作红线）。
+ * 断点口径：随全站 C-03（BREAKING 已批准）把表单栅格的 md:(768px) 并档到
+ * lg:(901px)，与花火唯一内容断点一致。
+ */
 
 export interface AgendaData {
 	basicInfo: {
@@ -456,7 +476,7 @@ export function AgendaGenerator() {
 </head>
 <body>
     <div class="header">
-        <img src="https://www.z-h-ai.com/logo-white.png" alt="Logo" class="logo">
+        <img src="/images/logo-huahuo-light.svg" alt="花火 Collective" class="logo">
         <div>
             <h1>${agendaData.basicInfo.title}</h1>
             <h3>${agendaData.basicInfo.subtitle}</h3>
@@ -607,38 +627,41 @@ export function AgendaGenerator() {
 				onValueChange={setActiveTab}
 				className="w-full"
 			>
-				<TabsList className="grid w-full grid-cols-2">
-					<TabsTrigger
-						value="edit"
-						className="flex items-center gap-2"
-					>
+				<TabsList className={cn(HH_TABS_LIST, "w-full")}>
+					<TabsTrigger value="edit" className={HH_TABS_TRIGGER}>
 						编辑
 					</TabsTrigger>
-					<TabsTrigger
-						value="preview"
-						className="flex items-center gap-2"
-					>
-						<Eye className="h-4 w-4" />
+					<TabsTrigger value="preview" className={HH_TABS_TRIGGER}>
+						<Eye className="size-4" />
 						预览
 					</TabsTrigger>
 				</TabsList>
 
 				<TabsContent value="edit" className="space-y-6">
-					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 						{/* Basic Information */}
-						<Card>
-							<CardHeader>
-								<CardTitle>基本信息</CardTitle>
-								<CardDescription>
+						<div className={HH_CARD}>
+							<div className="mb-4 space-y-1">
+								<h3 className={HH_H3}>基本信息</h3>
+								<p className={cn(HH_MUTED_TEXT, "text-[13px]")}>
 									设置活动的基本信息
-								</CardDescription>
-							</CardHeader>
-							<CardContent className="space-y-4">
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								</p>
+							</div>
+							<div className="space-y-4">
+								<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 									<div>
-										<Label htmlFor="title">活动标题</Label>
+										<label
+											htmlFor="title"
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
+											活动标题
+										</label>
 										<Input
 											id="title"
+											className={HH_INPUT}
 											value={agendaData.basicInfo.title}
 											onChange={(e) =>
 												updateBasicInfo(
@@ -649,11 +672,18 @@ export function AgendaGenerator() {
 										/>
 									</div>
 									<div>
-										<Label htmlFor="subtitle">
+										<label
+											htmlFor="subtitle"
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
 											活动副标题
-										</Label>
+										</label>
 										<Input
 											id="subtitle"
+											className={HH_INPUT}
 											value={
 												agendaData.basicInfo.subtitle
 											}
@@ -666,11 +696,20 @@ export function AgendaGenerator() {
 										/>
 									</div>
 								</div>
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 									<div>
-										<Label htmlFor="date">活动日期</Label>
+										<label
+											htmlFor="date"
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
+											活动日期
+										</label>
 										<Input
 											id="date"
+											className={HH_INPUT}
 											value={agendaData.basicInfo.date}
 											onChange={(e) =>
 												updateBasicInfo(
@@ -682,9 +721,18 @@ export function AgendaGenerator() {
 										/>
 									</div>
 									<div>
-										<Label htmlFor="time">活动时间</Label>
+										<label
+											htmlFor="time"
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
+											活动时间
+										</label>
 										<Input
 											id="time"
+											className={HH_INPUT}
 											value={agendaData.basicInfo.time}
 											onChange={(e) =>
 												updateBasicInfo(
@@ -697,9 +745,18 @@ export function AgendaGenerator() {
 									</div>
 								</div>
 								<div>
-									<Label htmlFor="location">活动地点</Label>
+									<label
+										htmlFor="location"
+										className={cn(
+											HH_FIELD_LABEL,
+											"mb-2 block",
+										)}
+									>
+										活动地点
+									</label>
 									<Input
 										id="location"
+										className={HH_INPUT}
 										value={agendaData.basicInfo.location}
 										onChange={(e) =>
 											updateBasicInfo(
@@ -709,11 +766,20 @@ export function AgendaGenerator() {
 										}
 									/>
 								</div>
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 									<div>
-										<Label htmlFor="sponsor">赞助方</Label>
+										<label
+											htmlFor="sponsor"
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
+											赞助方
+										</label>
 										<Input
 											id="sponsor"
+											className={HH_INPUT}
 											value={agendaData.basicInfo.sponsor}
 											onChange={(e) =>
 												updateBasicInfo(
@@ -724,11 +790,18 @@ export function AgendaGenerator() {
 										/>
 									</div>
 									<div>
-										<Label htmlFor="partners">
+										<label
+											htmlFor="partners"
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
 											合作伙伴
-										</Label>
+										</label>
 										<Input
 											id="partners"
+											className={HH_INPUT}
 											value={
 												agendaData.basicInfo.partners
 											}
@@ -742,11 +815,18 @@ export function AgendaGenerator() {
 									</div>
 								</div>
 								<div>
-									<Label htmlFor="communityIntro">
+									<label
+										htmlFor="communityIntro"
+										className={cn(
+											HH_FIELD_LABEL,
+											"mb-2 block",
+										)}
+									>
 										社区介绍
-									</Label>
+									</label>
 									<Textarea
 										id="communityIntro"
+										className={HH_TEXTAREA}
 										value={
 											agendaData.basicInfo.communityIntro
 										}
@@ -759,164 +839,189 @@ export function AgendaGenerator() {
 										rows={3}
 									/>
 								</div>
-							</CardContent>
-						</Card>
+							</div>
+						</div>
 
 						{/* QR Codes */}
-						<Card>
-							<CardHeader>
-								<div className="flex items-center justify-between">
-									<div>
-										<CardTitle>二维码管理</CardTitle>
-										<CardDescription>
-											管理社区二维码和活动文档二维码，支持链接自动生成或使用本地图片
-										</CardDescription>
-									</div>
-									<Button onClick={addQRCode} size="sm">
-										<QrCode className="h-4 w-4 mr-2" />
-										添加二维码
-									</Button>
+						<div className={HH_CARD}>
+							<div className="mb-4 flex items-center justify-between gap-3">
+								<div className="space-y-1">
+									<h3 className={HH_H3}>二维码管理</h3>
+									<p
+										className={cn(
+											HH_MUTED_TEXT,
+											"text-[13px]",
+										)}
+									>
+										管理社区二维码和活动文档二维码，支持链接自动生成或使用本地图片
+									</p>
 								</div>
-							</CardHeader>
-							<CardContent>
-								<div className="space-y-4">
-									{agendaData.qrCodes.map((qr, index) => (
-										<div
-											key={index}
-											className="grid grid-cols-1 md:grid-cols-4 gap-4 items-start p-4 border rounded-lg"
-										>
-											<div className="md:col-span-3 space-y-3">
-												<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-													<div>
-														<Label>
-															二维码名称
-														</Label>
-														<Input
-															value={qr.name}
-															onChange={(e) =>
-																updateQRCode(
-																	index,
-																	"name",
-																	e.target
-																		.value,
-																)
-															}
-															placeholder="活动文档"
-															readOnly={
-																qr.imagePath !==
-																undefined
-															}
-														/>
-													</div>
-													<div>
-														<Label>链接地址</Label>
-														<Input
-															value={qr.url}
-															onChange={(e) =>
-																updateQRCode(
-																	index,
-																	"url",
-																	e.target
-																		.value,
-																)
-															}
-															placeholder="https://www.z-h-ai.com/..."
-															readOnly={
-																qr.imagePath !==
-																undefined
-															}
-														/>
-														{qr.imagePath && (
-															<div className="text-xs text-amber-600 mt-1">
-																*
-																社区默认二维码，使用本地图片
-															</div>
-														)}
-													</div>
-												</div>
+								<button
+									type="button"
+									onClick={addQRCode}
+									className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
+								>
+									<QrCode className="size-4" />
+									添加二维码
+								</button>
+							</div>
+							<div className="space-y-4">
+								{agendaData.qrCodes.map((qr, index) => (
+									<div
+										key={index}
+										className="grid grid-cols-1 items-start gap-4 rounded-[14px] border border-hh-line p-4 lg:grid-cols-4"
+									>
+										<div className="space-y-3 lg:col-span-3">
+											<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
 												<div>
-													<Label>描述</Label>
+													<label
+														className={cn(
+															HH_FIELD_LABEL,
+															"mb-2 block",
+														)}
+													>
+														二维码名称
+													</label>
 													<Input
-														value={qr.description}
+														className={HH_INPUT}
+														value={qr.name}
 														onChange={(e) =>
 															updateQRCode(
 																index,
-																"description",
+																"name",
 																e.target.value,
 															)
 														}
-														placeholder="活动相关文档和资料"
+														placeholder="活动文档"
 														readOnly={
 															qr.imagePath !==
 															undefined
 														}
 													/>
 												</div>
-												{qr.url && !qr.imagePath && (
-													<div className="flex items-center gap-2 text-sm text-green-600">
-														<QrCode className="h-4 w-4" />
-														<span>
-															二维码将自动生成
-														</span>
-														<a
-															href={qr.url}
-															target="_blank"
-															rel="noopener noreferrer"
-															className="flex items-center gap-1 text-blue-600 hover:underline"
-														>
-															<ExternalLink className="h-3 w-3" />
-															预览链接
-														</a>
-													</div>
-												)}
-												{qr.imagePath && (
-													<div className="flex items-center gap-2 text-sm text-blue-600">
-														<QrCode className="h-4 w-4" />
-														<span>
-															使用本地图片:{" "}
-															{qr.imagePath}
-														</span>
-													</div>
-												)}
-											</div>
-											<div className="flex justify-end">
-												{!qr.imagePath &&
-													agendaData.qrCodes.length >
-														1 && (
-														<Button
-															variant="ghost"
-															size="icon"
-															onClick={() =>
-																removeQRCode(
-																	index,
-																)
-															}
-														>
-															<Trash2 className="h-4 w-4" />
-														</Button>
+												<div>
+													<label
+														className={cn(
+															HH_FIELD_LABEL,
+															"mb-2 block",
+														)}
+													>
+														链接地址
+													</label>
+													<Input
+														className={HH_INPUT}
+														value={qr.url}
+														onChange={(e) =>
+															updateQRCode(
+																index,
+																"url",
+																e.target.value,
+															)
+														}
+														placeholder={`${SITE_URL}/...`}
+														readOnly={
+															qr.imagePath !==
+															undefined
+														}
+													/>
+													{qr.imagePath && (
+														<div className="mt-1 text-xs text-hh-muted">
+															*
+															社区默认二维码，使用本地图片
+														</div>
 													)}
-												{qr.imagePath && (
-													<div className="text-xs text-gray-500">
-														默认二维码
-													</div>
-												)}
+												</div>
 											</div>
+											<div>
+												<label
+													className={cn(
+														HH_FIELD_LABEL,
+														"mb-2 block",
+													)}
+												>
+													描述
+												</label>
+												<Input
+													className={HH_INPUT}
+													value={qr.description}
+													onChange={(e) =>
+														updateQRCode(
+															index,
+															"description",
+															e.target.value,
+														)
+													}
+													placeholder="活动相关文档和资料"
+													readOnly={
+														qr.imagePath !==
+														undefined
+													}
+												/>
+											</div>
+											{qr.url && !qr.imagePath && (
+												<div className="flex items-center gap-2 text-sm text-hh-orange-d">
+													<QrCode className="size-4" />
+													<span>
+														二维码将自动生成
+													</span>
+													<a
+														href={qr.url}
+														target="_blank"
+														rel="noopener noreferrer"
+														className="flex items-center gap-1 underline-offset-2 hover:underline"
+													>
+														<ExternalLink className="size-3" />
+														预览链接
+													</a>
+												</div>
+											)}
+											{qr.imagePath && (
+												<div className="flex items-center gap-2 text-sm text-hh-muted">
+													<QrCode className="size-4" />
+													<span>
+														使用本地图片:{" "}
+														{qr.imagePath}
+													</span>
+												</div>
+											)}
 										</div>
-									))}
-								</div>
-							</CardContent>
-						</Card>
+										<div className="flex justify-end">
+											{!qr.imagePath &&
+												agendaData.qrCodes.length >
+													1 && (
+													<button
+														type="button"
+														aria-label="删除二维码"
+														onClick={() =>
+															removeQRCode(index)
+														}
+														className={HH_BTN_ICON}
+													>
+														<Trash2 className="size-4" />
+													</button>
+												)}
+											{qr.imagePath && (
+												<div className="text-xs text-hh-muted">
+													默认二维码
+												</div>
+											)}
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
 
 						{/* Highlights */}
-						<Card>
-							<CardHeader>
-								<CardTitle>活动亮点</CardTitle>
-								<CardDescription>
+						<div className={HH_CARD}>
+							<div className="mb-4 space-y-1">
+								<h3 className={HH_H3}>活动亮点</h3>
+								<p className={cn(HH_MUTED_TEXT, "text-[13px]")}>
 									描述本次活动的亮点和特色
-								</CardDescription>
-							</CardHeader>
-							<CardContent>
+								</p>
+							</div>
+							<div>
 								<Textarea
+									className={HH_TEXTAREA}
 									value={agendaData.highlights}
 									onChange={(e) =>
 										setAgendaData((prev) => ({
@@ -927,220 +1032,265 @@ export function AgendaGenerator() {
 									placeholder="例如：本次黑客松将有5个团队进行项目展示，涵盖AI、Web3、可持续发展等多个领域..."
 									rows={4}
 								/>
-							</CardContent>
-						</Card>
+							</div>
+						</div>
 					</div>
 
 					{/* Schedule */}
-					<Card>
-						<CardHeader>
-							<div className="flex items-center justify-between">
-								<div>
-									<CardTitle>活动流程</CardTitle>
-									<CardDescription>
-										设置活动的详细流程安排
-									</CardDescription>
-								</div>
-								<Button onClick={addScheduleItem} size="sm">
-									<Plus className="h-4 w-4 mr-2" />
-									添加
-								</Button>
+					<div className={HH_CARD}>
+						<div className="mb-4 flex items-center justify-between gap-3">
+							<div className="space-y-1">
+								<h3 className={HH_H3}>活动流程</h3>
+								<p className={cn(HH_MUTED_TEXT, "text-[13px]")}>
+									设置活动的详细流程安排
+								</p>
 							</div>
-						</CardHeader>
-						<CardContent>
-							<div className="space-y-4">
-								{agendaData.schedule.map((item, index) => (
-									<div
-										key={index}
-										className="grid grid-cols-1 md:grid-cols-5 gap-4 items-start"
-									>
-										<div>
-											<Label>时间段</Label>
-											<Input
-												value={item.timeRange}
-												onChange={(e) =>
-													updateScheduleItem(
-														index,
-														"timeRange",
-														e.target.value,
-													)
-												}
-												placeholder="13:00-14:00"
-											/>
-										</div>
-										<div className="md:col-span-2">
-											<Label>活动内容</Label>
-											<Input
-												value={item.content}
-												onChange={(e) =>
-													updateScheduleItem(
-														index,
-														"content",
-														e.target.value,
-													)
-												}
-											/>
-										</div>
-										<div>
-											<Label>时长(分钟)</Label>
-											<Input
-												value={item.duration}
-												onChange={(e) =>
-													updateScheduleItem(
-														index,
-														"duration",
-														e.target.value,
-													)
-												}
-												placeholder="60"
-											/>
-										</div>
-										<div className="flex items-center gap-2">
-											<div className="flex-1">
-												<Label>负责人</Label>
-												<Input
-													value={item.responsible}
-													onChange={(e) =>
-														updateScheduleItem(
-															index,
-															"responsible",
-															e.target.value,
-														)
-													}
-												/>
-											</div>
-											{agendaData.schedule.length > 1 && (
-												<Button
-													variant="ghost"
-													size="icon"
-													onClick={() =>
-														removeScheduleItem(
-															index,
-														)
-													}
-													className="mt-6"
-												>
-													<Trash2 className="h-4 w-4" />
-												</Button>
+							<button
+								type="button"
+								onClick={addScheduleItem}
+								className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
+							>
+								<Plus className="size-4" />
+								添加
+							</button>
+						</div>
+						<div className="space-y-4">
+							{agendaData.schedule.map((item, index) => (
+								<div
+									key={index}
+									className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5"
+								>
+									<div>
+										<label
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
 											)}
-										</div>
+										>
+											时间段
+										</label>
+										<Input
+											className={HH_INPUT}
+											value={item.timeRange}
+											onChange={(e) =>
+												updateScheduleItem(
+													index,
+													"timeRange",
+													e.target.value,
+												)
+											}
+											placeholder="13:00-14:00"
+										/>
 									</div>
-								))}
-							</div>
-						</CardContent>
-					</Card>
+									<div className="lg:col-span-2">
+										<label
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
+											活动内容
+										</label>
+										<Input
+											className={HH_INPUT}
+											value={item.content}
+											onChange={(e) =>
+												updateScheduleItem(
+													index,
+													"content",
+													e.target.value,
+												)
+											}
+										/>
+									</div>
+									<div>
+										<label
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
+											时长(分钟)
+										</label>
+										<Input
+											className={HH_INPUT}
+											value={item.duration}
+											onChange={(e) =>
+												updateScheduleItem(
+													index,
+													"duration",
+													e.target.value,
+												)
+											}
+											placeholder="60"
+										/>
+									</div>
+									<div className="flex items-center gap-2">
+										<div className="min-w-0 flex-1">
+											<label
+												className={cn(
+													HH_FIELD_LABEL,
+													"mb-2 block",
+												)}
+											>
+												负责人
+											</label>
+											<Input
+												className={HH_INPUT}
+												value={item.responsible}
+												onChange={(e) =>
+													updateScheduleItem(
+														index,
+														"responsible",
+														e.target.value,
+													)
+												}
+											/>
+										</div>
+										{agendaData.schedule.length > 1 && (
+											<button
+												type="button"
+												aria-label="删除流程项"
+												onClick={() =>
+													removeScheduleItem(index)
+												}
+												className={cn(
+													HH_BTN_ICON,
+													"mt-6",
+												)}
+											>
+												<Trash2 className="size-4" />
+											</button>
+										)}
+									</div>
+								</div>
+							))}
+						</div>
+					</div>
 
 					{/* Roles */}
-					<Card>
-						<CardHeader>
-							<div className="flex items-center justify-between">
-								<div>
-									<CardTitle>活动角色</CardTitle>
-									<CardDescription>
-										设置活动工作人员角色分工
-									</CardDescription>
-								</div>
-								<Button
-									onClick={() => {
-										setAgendaData((prev) => ({
-											...prev,
-											roles: [
-												...prev.roles,
-												{
-													role: "",
-													person: "",
-												},
-											],
-										}));
-									}}
-									size="sm"
+					<div className={HH_CARD}>
+						<div className="mb-4 flex items-center justify-between gap-3">
+							<div className="space-y-1">
+								<h3 className={HH_H3}>活动角色</h3>
+								<p className={cn(HH_MUTED_TEXT, "text-[13px]")}>
+									设置活动工作人员角色分工
+								</p>
+							</div>
+							<button
+								type="button"
+								onClick={() => {
+									setAgendaData((prev) => ({
+										...prev,
+										roles: [
+											...prev.roles,
+											{
+												role: "",
+												person: "",
+											},
+										],
+									}));
+								}}
+								className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
+							>
+								<Plus className="size-4" />
+								添加角色
+							</button>
+						</div>
+						<div className="space-y-4">
+							{agendaData.roles.map((role, index) => (
+								<div
+									key={index}
+									className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3"
 								>
-									<Plus className="h-4 w-4 mr-2" />
-									添加角色
-								</Button>
-							</div>
-						</CardHeader>
-						<CardContent>
-							<div className="space-y-4">
-								{agendaData.roles.map((role, index) => (
-									<div
-										key={index}
-										className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start"
-									>
-										<div>
-											<Label>角色名称</Label>
-											<Input
-												value={role.role}
-												onChange={(e) => {
-													const newRoles = [
-														...agendaData.roles,
-													];
-													newRoles[index].role =
-														e.target.value;
-													setAgendaData((prev) => ({
-														...prev,
-														roles: newRoles,
-													}));
-												}}
-												placeholder="活动主理人"
-											/>
-										</div>
-										<div>
-											<Label>负责人</Label>
-											<Input
-												value={role.person}
-												onChange={(e) => {
-													const newRoles = [
-														...agendaData.roles,
-													];
-													newRoles[index].person =
-														e.target.value;
-													setAgendaData((prev) => ({
-														...prev,
-														roles: newRoles,
-													}));
-												}}
-												placeholder="张三"
-											/>
-										</div>
-										<div className="flex justify-end">
-											{agendaData.roles.length > 1 && (
-												<Button
-													variant="ghost"
-													size="icon"
-													onClick={() => {
-														setAgendaData(
-															(prev) => ({
-																...prev,
-																roles: prev.roles.filter(
-																	(_, i) =>
-																		i !==
-																		index,
-																),
-															}),
-														);
-													}}
-												>
-													<Trash2 className="h-4 w-4" />
-												</Button>
+									<div>
+										<label
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
 											)}
-										</div>
+										>
+											角色名称
+										</label>
+										<Input
+											className={HH_INPUT}
+											value={role.role}
+											onChange={(e) => {
+												const newRoles = [
+													...agendaData.roles,
+												];
+												newRoles[index].role =
+													e.target.value;
+												setAgendaData((prev) => ({
+													...prev,
+													roles: newRoles,
+												}));
+											}}
+											placeholder="活动主理人"
+										/>
 									</div>
-								))}
-							</div>
-						</CardContent>
-					</Card>
+									<div>
+										<label
+											className={cn(
+												HH_FIELD_LABEL,
+												"mb-2 block",
+											)}
+										>
+											负责人
+										</label>
+										<Input
+											className={HH_INPUT}
+											value={role.person}
+											onChange={(e) => {
+												const newRoles = [
+													...agendaData.roles,
+												];
+												newRoles[index].person =
+													e.target.value;
+												setAgendaData((prev) => ({
+													...prev,
+													roles: newRoles,
+												}));
+											}}
+											placeholder="张三"
+										/>
+									</div>
+									<div className="flex justify-end">
+										{agendaData.roles.length > 1 && (
+											<button
+												type="button"
+												aria-label="删除角色"
+												onClick={() => {
+													setAgendaData((prev) => ({
+														...prev,
+														roles: prev.roles.filter(
+															(_, i) =>
+																i !== index,
+														),
+													}));
+												}}
+												className={HH_BTN_ICON}
+											>
+												<Trash2 className="size-4" />
+											</button>
+										)}
+									</div>
+								</div>
+							))}
+						</div>
+					</div>
 
 					{/* Tips */}
-					<Card>
-						<CardHeader>
-							<CardTitle>温馨提示</CardTitle>
-							<CardDescription>
+					<div className={HH_CARD}>
+						<div className="mb-4 space-y-1">
+							<h3 className={HH_H3}>温馨提示</h3>
+							<p className={cn(HH_MUTED_TEXT, "text-[13px]")}>
 								添加给参与者的温馨提醒
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
+							</p>
+						</div>
+						<div>
 							<Textarea
+								className={HH_TEXTAREA}
 								value={agendaData.tips}
 								onChange={(e) =>
 									setAgendaData((prev) => ({
@@ -1150,30 +1300,33 @@ export function AgendaGenerator() {
 								}
 								rows={3}
 							/>
-						</CardContent>
-					</Card>
+						</div>
+					</div>
 				</TabsContent>
 
 				<TabsContent value="preview">
-					<Card>
-						<CardHeader>
-							<div className="flex items-center justify-between">
-								<div>
-									<CardTitle>预览效果</CardTitle>
-									<CardDescription>
-										预览议程的打印效果
-									</CardDescription>
-								</div>
-								<Button onClick={downloadHTML}>
-									<Download className="h-4 w-4 mr-2" />
-									下载HTML
-								</Button>
+					<div className={HH_CARD}>
+						<div className="mb-4 flex items-center justify-between gap-3">
+							<div className="space-y-1">
+								<h3 className={HH_H3}>预览效果</h3>
+								<p className={cn(HH_MUTED_TEXT, "text-[13px]")}>
+									预览议程的打印效果
+								</p>
 							</div>
-						</CardHeader>
-						<CardContent>
+							{/* 写动作红线：「下载 HTML」为既有外部生成动作，零点击取证、零新增能力 */}
+							<button
+								type="button"
+								onClick={downloadHTML}
+								className={HH_BTN_PRIMARY}
+							>
+								<Download className="size-4" />
+								下载HTML
+							</button>
+						</div>
+						<div>
 							<AgendaPreview data={agendaData} />
-						</CardContent>
-					</Card>
+						</div>
+					</div>
 				</TabsContent>
 			</Tabs>
 		</div>

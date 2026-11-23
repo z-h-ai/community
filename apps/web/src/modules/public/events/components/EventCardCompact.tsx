@@ -1,7 +1,8 @@
 "use client";
 
+import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
+import { cn } from "@community/lib-shared/utils";
 import { Card } from "@community/ui/ui/card";
-import Link from "next/link";
 import {
 	CalendarIcon,
 	MapPinIcon,
@@ -9,10 +10,19 @@ import {
 	UsersIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import type { EventCardEvent } from "./EventCard";
 import { getEventTypeLabel, getStatusStyle } from "./EventCard";
-import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
-import { registrationStatusStyles } from "@/modules/shared/lib/badge-styles";
+import { GradientCover } from "./GradientCover";
+
+/**
+ * P088 活动卡（移动紧凑版）· 工单 IMPL-R1-01 任务 4
+ *
+ * 视觉：卡片语言 `.card`（圆角 20px、1px --line、surface、--shadow；hover 升
+ * --shadow-lg）、缩略图 56px 圆角 12px、标签沿用 EventCard 的花火状态色
+ * （hot/tag/tag.warn —— shared badge-styles 禁改，本地映射）。
+ * QA-01：整卡 `min-w-0`，标题/地点 `line-clamp-1`/`truncate`，390 视口不撑宽。
+ */
 
 interface EventCardCompactProps {
 	event: EventCardEvent;
@@ -21,6 +31,18 @@ interface EventCardCompactProps {
 	/** URL to manage page for "manage" tab */
 	manageUrl?: string;
 }
+
+const REGISTRATION_TAG_CLASS: Record<string, string> = {
+	APPROVED: "bg-hh-orange-soft text-hh-orange-d",
+	PENDING: "bg-hh-warn-bg text-hh-warn-text",
+	WAITLISTED: "bg-hh-fill text-hh-muted",
+	REJECTED: "bg-hh-fill text-hh-muted",
+	CANCELLED: "bg-hh-fill text-hh-muted",
+};
+
+const TAG_BASE = cn(
+	"inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] font-semibold whitespace-nowrap",
+);
 
 export function EventCardCompact({
 	event,
@@ -36,106 +58,113 @@ export function EventCardCompact({
 		? t("events.onlineEvent")
 		: event.address || t("events.addressTBD");
 
-	const statusStyle = getStatusStyle(event.status);
+	const statusStyle = getStatusStyle(event.status, t);
 
 	return (
-		<Card className="group w-full overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift">
+		<Card
+			className={cn(
+				"group relative w-full min-w-0 overflow-hidden rounded-[20px] border border-hh-line bg-hh-surface p-0 shadow-hh",
+				"transition-[box-shadow] duration-[250ms] ease-hh hover:shadow-hh-lg",
+			)}
+		>
 			<Link
 				href={`/events/${event.shortId || event.id}`}
-				className="block min-h-[44px]"
+				aria-label={event.title}
+				className="flex min-h-[44px] min-w-0 items-start gap-3 p-3 outline-none"
 			>
-				<div className="flex items-start gap-3 p-3">
-					<div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-						{coverImage ? (
-							<img
-								src={coverImage}
-								alt={event.title}
-								className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-							/>
+				{/* 缩略图 56px 圆角 12px */}
+				<div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[12px] border border-hh-line bg-hh-fill">
+					{/* EV-2（T-EVENTS-V32-01）：无封面或加载失败 → hash 稳定渐变 + 首字（小缩略） */}
+					<GradientCover
+						id={event.id}
+						title={event.title}
+						coverImage={coverImage}
+						variant="thumb"
+						className="absolute inset-0"
+					/>
+					{event.featured ? (
+						<span className="absolute top-0.5 left-0.5 rounded-full bg-hh-primary px-1.5 py-0.5 text-[9px] font-bold text-hh-white uppercase">
+							{t("events.card.featured")}
+						</span>
+					) : null}
+				</div>
+
+				<div className="flex min-w-0 flex-1 flex-col gap-1">
+					{/* 标签行 */}
+					<div className="flex min-w-0 flex-wrap items-center gap-1">
+						<span
+							className={cn(TAG_BASE, "bg-hh-fill text-hh-muted")}
+						>
+							{getEventTypeLabel(event.type, t)}
+						</span>
+						{statusStyle ? (
+							<span
+								className={cn(TAG_BASE, statusStyle.className)}
+							>
+								{statusStyle.label}
+							</span>
 						) : null}
-						{event.featured ? (
-							<span className="absolute left-0.5 top-0.5 rounded bg-black/80 px-1 py-0.5 text-[8px] font-bold uppercase text-white backdrop-blur">
-								Top
+						{registrationStatus ? (
+							<span
+								className={cn(
+									TAG_BASE,
+									REGISTRATION_TAG_CLASS[
+										registrationStatus
+									] ?? REGISTRATION_TAG_CLASS.CANCELLED,
+								)}
+							>
+								{registrationStatus}
 							</span>
 						) : null}
 					</div>
 
-					<div className="min-w-0 flex-1 space-y-1">
-						{/* Badges row */}
-						<div className="flex flex-wrap items-center gap-1">
-							<span className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-tight text-foreground/80 border border-border">
-								{getEventTypeLabel(event.type, t)}
-							</span>
-							{statusStyle ? (
-								<span
-									className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${statusStyle.className}`}
-								>
-									{statusStyle.label}
-								</span>
-							) : null}
-							{registrationStatus ? (
-								<span
-									className={`rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${registrationStatusStyles[registrationStatus] || registrationStatusStyles.CANCELLED}`}
-								>
-									{registrationStatus}
-								</span>
-							) : null}
-						</div>
+					{/* 标题 */}
+					<h3 className="line-clamp-1 text-[15px] leading-tight font-bold text-hh-ink">
+						{event.title}
+					</h3>
 
-						{/* Title */}
-						<h3 className="line-clamp-1 font-brand text-sm font-bold leading-tight text-foreground">
-							{event.title}
-						</h3>
+					{event.series ? (
+						<p className="truncate text-[11px] font-semibold text-hh-muted">
+							{event.series.title}
+						</p>
+					) : null}
 
-						{event.series ? (
-							<div className="text-[10px] font-semibold text-muted-foreground">
-								系列：{event.series.title}
-							</div>
-						) : null}
+					{/* 元信息 */}
+					<div className="flex min-w-0 items-center gap-3 text-[12px] text-hh-muted">
+						<span className="flex min-w-0 shrink-0 items-center gap-1">
+							<CalendarIcon className="h-3 w-3 shrink-0" />
+							<span className="truncate">
+								{formatEventDateShort(event.startTime, locale)}
+							</span>
+						</span>
+						<span className="flex min-w-0 items-center gap-1">
+							<MapPinIcon className="h-3 w-3 shrink-0" />
+							<span className="truncate">{venue}</span>
+						</span>
+					</div>
 
-						{/* Meta */}
-						<div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
-							<span className="flex items-center gap-1">
-								<CalendarIcon className="h-3 w-3" />
-								<span className="truncate">
-									{formatEventDateShort(
-										event.startTime,
-										locale,
-									)}
-								</span>
-							</span>
-							<span className="flex items-center gap-1">
-								<MapPinIcon className="h-3 w-3" />
-								<span className="truncate max-w-[120px]">
-									{venue}
-								</span>
-							</span>
-						</div>
-
-						{/* Footer */}
-						<div className="flex items-center justify-between border-t border-border/50 pt-1">
-							<span className="truncate text-[10px] font-medium text-muted-foreground">
-								{event.organization?.name ||
-									event.organizer?.name}
-							</span>
-							<span className="flex items-center gap-1 font-mono text-[10px] font-bold text-muted-foreground">
-								<UsersIcon className="h-3 w-3" />
-								{event._count.registrations}
-							</span>
-						</div>
+					{/* Footer */}
+					<div className="flex min-w-0 items-center justify-between gap-2 border-t border-hh-line pt-1 text-[11px]">
+						<span className="truncate text-hh-muted">
+							{event.organization?.name || event.organizer?.name}
+						</span>
+						<span className="flex shrink-0 items-center gap-1 font-semibold text-hh-muted">
+							<UsersIcon className="h-3 w-3" />
+							{event._count.registrations}
+						</span>
 					</div>
 				</div>
 			</Link>
 
-			{/* Manage action bar */}
+			{/* 管理入口 */}
 			{manageUrl ? (
-				<div className="border-t border-border/50 px-3 py-1.5">
+				<div className="border-t border-hh-line px-3 py-1.5">
 					<Link
 						href={manageUrl}
-						className="flex items-center justify-center gap-1.5 rounded-md bg-muted px-3 py-1 text-xs font-bold text-foreground transition-colors hover:bg-muted/80"
+						className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-hh-fill px-3.5 text-[13px] font-semibold text-hh-ink transition-colors duration-200 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d"
 						onClick={(e) => e.stopPropagation()}
 					>
-						<SettingsIcon className="h-3 w-3" />
+						<SettingsIcon className="h-3.5 w-3.5" />
 						{t("eventManagement.manage")}
 					</Link>
 				</div>

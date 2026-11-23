@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@community/lib-shared/utils";
+import { HH_BTN_DANGER_TEXT } from "@account/organizations/components/huahuo-org-settings";
 import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import {
@@ -69,21 +70,25 @@ export function OrgSettingsNav({ slug }: { slug: string }) {
 		pathname === href || pathname.startsWith(`${href}/`);
 
 	return (
-		<nav className="space-y-1">
+		// 值表 §9.2 顶栏菜单项语言：36px 高、横 14px、圆角 10px、14px/600
+		<nav className="flex flex-col gap-1">
 			{navItems.map((item) => (
 				<NextLink
 					key={item.href}
 					href={item.href}
 					className={cn(
-						"flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+						"flex h-9 items-center gap-3 rounded-[10px] px-3.5 text-sm font-semibold transition-[background,color] duration-150 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
 						isActive(item.href)
-							? "bg-black text-white dark:bg-white dark:text-black"
-							: item.danger
-								? "text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/50"
-								: "text-gray-600 hover:bg-gray-50 hover:text-black dark:text-muted-foreground dark:hover:bg-[#1A1A1A] dark:hover:text-white",
+							? // C-05：选中态 = ink 底白字（不是橙）
+								"bg-hh-selected text-hh-white hover:bg-hh-ink-2"
+							: cn(
+									"text-hh-muted hover:bg-hh-fill hover:text-hh-ink",
+									// §11.4 危险区：动作文字 orange-d，不引入红色
+									item.danger && HH_BTN_DANGER_TEXT,
+								),
 					)}
 				>
-					<item.icon className="w-5 h-5 shrink-0 text-center" />
+					<item.icon className="h-5 w-5 shrink-0" />
 					{item.label}
 				</NextLink>
 			))}
@@ -99,21 +104,24 @@ export function OrgSettingsMobileNav({ slug }: { slug: string }) {
 		pathname === href || pathname.startsWith(`${href}/`);
 
 	return (
-		<div className="flex gap-1 overflow-x-auto no-scrollbar pb-1 text-sm bg-gray-100/50 dark:bg-[#1F1F1F] p-1 rounded-lg mb-4">
+		// 值表 §10.4 `.pills` 容器语言：fill 底、圆角 16px、gap 8px、横向滚动
+		<div className="mb-4 flex w-full touch-manipulation gap-2 overflow-x-auto rounded-[16px] bg-hh-fill p-1 text-sm no-scrollbar">
 			{navItems.map((item) => (
 				<NextLink
 					key={item.href}
 					href={item.href}
 					className={cn(
-						"flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium text-xs whitespace-nowrap transition-colors",
+						// 值表 §10.4 `.pill`：32px、横 14px、13px/600、圆角 999
+						"flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-[background,color] duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
 						isActive(item.href)
-							? "bg-card text-foreground shadow-sm border border-border"
-							: item.danger
-								? "text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
-								: "text-muted-foreground hover:bg-gray-200/50 dark:hover:bg-[#262626] hover:text-black dark:hover:text-white",
+							? "bg-hh-selected text-hh-white hover:bg-hh-ink-2"
+							: cn(
+									"text-hh-muted hover:bg-hh-surface hover:text-hh-ink",
+									item.danger && HH_BTN_DANGER_TEXT,
+								),
 					)}
 				>
-					<item.icon className="w-4 h-4" />
+					<item.icon className="h-4 w-4" />
 					<span>{item.label}</span>
 				</NextLink>
 			))}

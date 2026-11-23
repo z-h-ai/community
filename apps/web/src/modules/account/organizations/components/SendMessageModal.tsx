@@ -1,9 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { HH_FIELD_ERROR } from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_GROUP_TITLE,
+	HH_INPUT,
+	HH_NOTICE,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
+	HH_TEXTAREA,
+} from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Dialog,
 	DialogContent,
@@ -11,7 +20,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
+import { Input } from "@community/ui/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@community/ui/ui/tabs";
+import { Textarea } from "@community/ui/ui/textarea";
+import { useState } from "react";
 
 interface SendMessageModalProps {
 	open: boolean;
@@ -36,9 +48,15 @@ export function SendMessageModal({
 	const [subject, setSubject] = useState("");
 	const [content, setContent] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
+	// GAP-18：错误反馈开关——只在尝试提交后亮橙（必填判定 disabled 逻辑零改动）
+	const [submitAttempted, setSubmitAttempted] = useState(false);
+
+	const subjectMissing = submitAttempted && !subject.trim();
+	const contentMissing = submitAttempted && !content.trim();
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+		setSubmitAttempted(true);
 		if (!subject.trim() || !content.trim()) return;
 
 		setIsLoading(true);
@@ -46,6 +64,7 @@ export function SendMessageModal({
 			await onSendMessage(messageType, subject, content);
 			setSubject("");
 			setContent("");
+			setSubmitAttempted(false);
 		} finally {
 			setIsLoading(false);
 		}
@@ -66,59 +85,100 @@ export function SendMessageModal({
 
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<div className="space-y-2">
-						<label className="text-sm font-medium">消息类型</label>
+						<label className={HH_GROUP_TITLE}>消息类型</label>
 						<Tabs
 							value={messageType}
 							onValueChange={(value) =>
 								setMessageType(value as "EMAIL" | "SMS")
 							}
 						>
-							<TabsList className="grid w-full grid-cols-2">
-								<TabsTrigger value="EMAIL">邮件</TabsTrigger>
-								<TabsTrigger value="SMS">短信</TabsTrigger>
+							<TabsList
+								className={cn(
+									HH_TABS_LIST,
+									"grid w-full grid-cols-2",
+								)}
+							>
+								<TabsTrigger
+									value="EMAIL"
+									className={HH_TABS_TRIGGER}
+								>
+									邮件
+								</TabsTrigger>
+								<TabsTrigger
+									value="SMS"
+									className={HH_TABS_TRIGGER}
+								>
+									短信
+								</TabsTrigger>
 							</TabsList>
 						</Tabs>
 					</div>
 
 					<div className="space-y-2">
-						<label
-							htmlFor="subject"
-							className="text-sm font-medium"
-						>
+						<label htmlFor="subject" className={HH_GROUP_TITLE}>
 							{messageType === "EMAIL" ? "邮件主题" : "消息标题"}
 						</label>
 						<Input
 							id="subject"
 							value={subject}
 							onChange={(e) => setSubject(e.target.value)}
+							aria-invalid={subjectMissing || undefined}
+							aria-describedby={
+								subjectMissing ? "subject-error" : undefined
+							}
 							placeholder={
 								messageType === "EMAIL"
 									? "输入邮件主题..."
 									: "输入消息标题..."
 							}
+							className={HH_INPUT}
 							required
 						/>
+						{subjectMissing && (
+							<p
+								id="subject-error"
+								className={HH_FIELD_ERROR}
+								role="alert"
+							>
+								请输入
+								{messageType === "EMAIL"
+									? "邮件主题"
+									: "消息标题"}
+							</p>
+						)}
 					</div>
 
 					<div className="space-y-2">
-						<label
-							htmlFor="content"
-							className="text-sm font-medium"
-						>
+						<label htmlFor="content" className={HH_GROUP_TITLE}>
 							消息内容
 						</label>
 						<Textarea
 							id="content"
 							value={content}
 							onChange={(e) => setContent(e.target.value)}
+							aria-invalid={contentMissing || undefined}
+							aria-describedby={
+								contentMissing ? "content-error" : undefined
+							}
 							placeholder="输入消息内容..."
 							rows={6}
+							className={HH_TEXTAREA}
 							required
 						/>
+						{contentMissing && (
+							<p
+								id="content-error"
+								className={HH_FIELD_ERROR}
+								role="alert"
+							>
+								请输入消息内容
+							</p>
+						)}
 					</div>
 
-					<div className="rounded-lg border border-border bg-accent/50 p-3">
-						<p className="text-sm text-muted-foreground">
+					{/* 值表 §10.3 .notice：橙浅底提示条 */}
+					<div className={HH_NOTICE}>
+						<p className="text-[13px] leading-[1.6]">
 							<strong>提醒：</strong>
 							{messageType === "EMAIL"
 								? "邮件将发送给所有有邮箱地址的成员"
@@ -130,6 +190,7 @@ export function SendMessageModal({
 						<Button
 							type="button"
 							variant="outline"
+							className={HH_BTN_GHOST}
 							onClick={() => onOpenChange(false)}
 							disabled={isLoading}
 						>
@@ -137,6 +198,7 @@ export function SendMessageModal({
 						</Button>
 						<Button
 							type="submit"
+							className={HH_BTN_PRIMARY}
 							disabled={
 								isLoading || !subject.trim() || !content.trim()
 							}

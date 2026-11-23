@@ -277,15 +277,9 @@ export function CommentSystem({
 			} catch (error) {
 				console.error("提交评论失败:", error);
 
-				// 检查是否为权限错误（403）
-				if (error instanceof Error && (error as any).status === 403) {
-					toast.error(
-						error.message ||
-							"发表评论需要成为社区成员，请联系社区负责人！",
-					);
-				} else {
-					throw error;
-				}
+				// 失败统一向上抛给表单处理（含 403 门槛提示）：提交未成功绝不清空输入、
+				// 不弹成功 toast（原实现 403 在此被吞掉，表单误判成功导致输入被清空）
+				throw error;
 			} finally {
 				setSubmitting(false);
 			}

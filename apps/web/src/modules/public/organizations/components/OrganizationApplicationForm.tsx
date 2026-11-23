@@ -1,20 +1,33 @@
 "use client";
 
-import { BasicInfoDialog } from "@shared/profile/components/BasicInfoDialog";
-import { ProfileCompletionNotice } from "@shared/profile/components/ProfileCompletionNotice";
+import { useToast } from "@/hooks/use-toast";
 import { ProfileCoreDialog } from "@/modules/account/profile/components/ProfileCoreDialog";
 import { ProfileCorePreview } from "@/modules/account/profile/components/ProfileCorePreview";
 import { BasicInfoSection } from "@/modules/account/profile/components/sections/BasicInfoSection";
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
+	HH_BTN_LG,
+	HH_GROUP_LABEL,
+	HH_SELECT_TRIGGER,
+} from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_MUTED_TEXT,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import { cn } from "@community/lib-shared/utils";
+import {
+	type ProfileRequirementStatus,
+	type UserProfileValidation,
+	validateProfileForOrganizationApplication,
+} from "@community/lib-shared/utils/profile-validation";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
+import { Button } from "@community/ui/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -28,12 +41,8 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@community/ui/ui/popover";
-import {
-	type ProfileRequirementStatus,
-	type UserProfileValidation,
-	validateProfileForOrganizationApplication,
-} from "@community/lib-shared/utils/profile-validation";
-import { cn } from "@community/lib-shared/utils";
+import { BasicInfoDialog } from "@shared/profile/components/BasicInfoDialog";
+import { ProfileCompletionNotice } from "@shared/profile/components/ProfileCompletionNotice";
 import {
 	ArrowLeft,
 	Check,
@@ -48,7 +57,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 
 interface OrganizationMember {
 	id: string;
@@ -410,6 +418,9 @@ export function OrganizationApplicationForm({
 			});
 
 			if (response.ok) {
+				// GAP-37：提交成功后清理 URL 邀请参数（invited-code/inviteby），
+				// 防刷新后带着邀请参数回到表单或重复提交
+				router.replace(`/orgs/${slug}/apply`);
 				setSubmitted(true);
 				return;
 			}
@@ -544,21 +555,23 @@ export function OrganizationApplicationForm({
 
 	if (loading || profileLoading || membershipLoading) {
 		return (
-			<div className="min-h-screen flex items-center justify-center">
-				<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+			<div className="flex min-h-screen items-center justify-center">
+				<div className="h-8 w-8 animate-spin rounded-full border-b-2 border-hh-orange" />
 			</div>
 		);
 	}
 
 	if (organizationNotFound) {
 		return (
-			<div className="container max-w-2xl pt-16 pb-16">
-				<h1 className="text-2xl font-semibold">组织不存在或未公开</h1>
-				<p className="mt-3 text-muted-foreground">
-					请检查链接是否正确，或联系组织管理员确认组织状态。
-				</p>
+			<div className="mx-auto w-full max-w-2xl px-4 pt-3 pb-16 lg:pt-9">
+				<div className={cn(HH_CARD_DASHED, "space-y-3")}>
+					<h1 className={HH_H3}>组织不存在或未公开</h1>
+					<p className={HH_MUTED_TEXT}>
+						请检查链接是否正确，或联系组织管理员确认组织状态。
+					</p>
+				</div>
 				<div className="mt-6">
-					<Button asChild>
+					<Button asChild className={HH_BTN_GHOST}>
 						<Link href="/">返回首页</Link>
 					</Button>
 				</div>
@@ -574,9 +587,13 @@ export function OrganizationApplicationForm({
 
 	if (membershipStatus?.isMember) {
 		return (
-			<div className="container max-w-4xl pt-16 pb-16">
+			<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
 				<div className="mb-6">
-					<Button variant="ghost" className="gap-2" asChild>
+					<Button
+						variant="ghost"
+						className={cn(HH_BTN_GHOST, "gap-2")}
+						asChild
+					>
 						<Link href={orgDetailsHref}>
 							<ArrowLeft className="h-4 w-4" />
 							返回组织详情
@@ -584,15 +601,15 @@ export function OrganizationApplicationForm({
 					</Button>
 				</div>
 
-				<div className="text-center py-8">
-					<CheckCircle className="h-12 w-12 text-primary mx-auto mb-3" />
-					<h1 className="font-brand font-bold text-2xl mb-3">
+				<div className="py-8 text-center">
+					<CheckCircle className="mx-auto mb-3 h-12 w-12 text-hh-orange" />
+					<h1 className={cn(HH_PAGE_TITLE, "mb-3")}>
 						您已经是 {organization.name} 的成员
 					</h1>
-					<div className="text-sm text-muted-foreground mb-6 space-y-1">
+					<div className="mb-6 space-y-1 text-sm text-hh-muted">
 						<p>
 							您的角色：
-							<span className="font-medium text-foreground">
+							<span className="font-medium text-hh-ink">
 								{membershipStatus.memberRole === "owner"
 									? "组织所有者"
 									: membershipStatus.memberRole === "admin"
@@ -605,7 +622,7 @@ export function OrganizationApplicationForm({
 						{membershipStatus.memberSince && (
 							<p>
 								加入时间：
-								<span className="font-medium text-foreground">
+								<span className="font-medium text-hh-ink">
 									{new Date(
 										membershipStatus.memberSince,
 									).toLocaleDateString("zh-CN")}
@@ -614,50 +631,48 @@ export function OrganizationApplicationForm({
 						)}
 					</div>
 
-					<Card className="max-w-2xl mx-auto">
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<MessageSquare className="h-5 w-5" />
-								组织主页
-							</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<div className="text-center space-y-4">
-								<p className="text-muted-foreground">
-									您可以访问组织主页，查看组织的最新动态、活动和成员信息。
-								</p>
+					<div className={cn(HH_CARD, "mx-auto max-w-2xl")}>
+						<div className="mb-6 flex items-center gap-2">
+							<MessageSquare className="h-5 w-5 text-hh-orange" />
+							<h2 className={HH_SEC_TITLE}>组织主页</h2>
+						</div>
+						<div className="space-y-4 text-center">
+							<p className={HH_MUTED_TEXT}>
+								您可以访问组织主页，查看组织的最新动态、活动和成员信息。
+							</p>
 
-								<div className="flex justify-center gap-4">
-									<Button asChild>
-										<Link href={orgDetailsHref}>
-											查看组织详情
-										</Link>
-									</Button>
-									<Button variant="outline" asChild>
-										<Link
-											href={`/orgs/${organization.slug}`}
-										>
-											进入组织管理
-										</Link>
-									</Button>
-								</div>
-
-								{organization.memberQrCode && (
-									<div className="flex justify-center mt-6">
-										<div className="relative w-full max-w-48 aspect-square">
-											<Image
-												src={organization.memberQrCode}
-												alt="组织成员群二维码"
-												fill
-												className="object-contain border rounded-lg"
-												sizes="192px"
-											/>
-										</div>
-									</div>
-								)}
+							<div className="flex justify-center gap-4">
+								<Button asChild className={HH_BTN_PRIMARY}>
+									<Link href={orgDetailsHref}>
+										查看组织详情
+									</Link>
+								</Button>
+								<Button
+									variant="outline"
+									asChild
+									className={HH_BTN_GHOST}
+								>
+									<Link href={`/orgs/${organization.slug}`}>
+										进入组织管理
+									</Link>
+								</Button>
 							</div>
-						</CardContent>
-					</Card>
+
+							{organization.memberQrCode && (
+								<div className="mt-6 flex justify-center">
+									<div className="relative aspect-square w-full max-w-48 overflow-hidden rounded-[14px] border border-hh-line">
+										<Image
+											src={organization.memberQrCode}
+											alt="组织成员群二维码"
+											fill
+											className="object-contain"
+											sizes="192px"
+										/>
+									</div>
+								</div>
+							)}
+						</div>
+					</div>
 				</div>
 			</div>
 		);
@@ -665,9 +680,13 @@ export function OrganizationApplicationForm({
 
 	if (submitted) {
 		return (
-			<div className="container max-w-4xl pt-16 pb-16">
+			<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
 				<div className="mb-6">
-					<Button variant="ghost" className="gap-2" asChild>
+					<Button
+						variant="ghost"
+						className={cn(HH_BTN_GHOST, "gap-2")}
+						asChild
+					>
 						<Link href={orgDetailsHref}>
 							<ArrowLeft className="h-4 w-4" />
 							{t("backToDetails")}
@@ -675,13 +694,13 @@ export function OrganizationApplicationForm({
 					</Button>
 				</div>
 
-				<div className="text-center py-8">
-					<CheckCircle className="h-12 w-12 text-primary mx-auto mb-3" />
-					<h1 className="font-brand font-bold text-2xl mb-3">
+				<div className="py-8 text-center">
+					<CheckCircle className="mx-auto mb-3 h-12 w-12 text-hh-orange" />
+					<h1 className={cn(HH_PAGE_TITLE, "mb-3")}>
 						{t("submitted.title")}
 					</h1>
 					<p
-						className="text-sm text-muted-foreground mb-6"
+						className={cn(HH_MUTED_TEXT, "mb-6")}
 						dangerouslySetInnerHTML={{
 							__html: t("submitted.description", {
 								name: organization.name,
@@ -689,50 +708,48 @@ export function OrganizationApplicationForm({
 						}}
 					/>
 
-					<Card className="max-w-2xl mx-auto">
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<MessageSquare className="h-5 w-5" />
-								加入社区群组
-							</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<div className="text-center space-y-4">
-								<p className="text-muted-foreground">
-									在等待审核期间，欢迎先加入我们的观众群/开放群，了解更多组织动态和活动信息。
-								</p>
+					<div className={cn(HH_CARD, "mx-auto max-w-2xl")}>
+						<div className="mb-6 flex items-center gap-2">
+							<MessageSquare className="h-5 w-5 text-hh-orange" />
+							<h2 className={HH_SEC_TITLE}>加入社区群组</h2>
+						</div>
+						<div className="space-y-4 text-center">
+							<p className={HH_MUTED_TEXT}>
+								在等待审核期间，欢迎先加入我们的观众群/开放群，了解更多组织动态和活动信息。
+							</p>
 
-								{organization.audienceQrCode && (
-									<div className="flex justify-center">
-										<div className="relative w-full max-w-48 aspect-square">
-											<Image
-												src={
-													organization.audienceQrCode
-												}
-												alt="观众群二维码"
-												fill
-												className="object-contain border rounded-lg"
-												sizes="192px"
-											/>
-										</div>
+							{organization.audienceQrCode && (
+								<div className="flex justify-center">
+									<div className="relative aspect-square w-full max-w-48 overflow-hidden rounded-[14px] border border-hh-line">
+										<Image
+											src={organization.audienceQrCode}
+											alt="观众群二维码"
+											fill
+											className="object-contain"
+											sizes="192px"
+										/>
 									</div>
-								)}
+								</div>
+							)}
 
-								<p className="text-sm text-muted-foreground">
-									扫描二维码加入社区群组，第一时间获取审核结果通知
-								</p>
-							</div>
-						</CardContent>
-					</Card>
+							<p className={HH_MUTED_TEXT}>
+								扫描二维码加入社区群组，第一时间获取审核结果通知
+							</p>
+						</div>
+					</div>
 				</div>
 			</div>
 		);
 	}
 
 	return (
-		<div className="container max-w-4xl pt-16 pb-16">
+		<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
 			<div className="mb-6">
-				<Button variant="ghost" className="gap-2" asChild>
+				<Button
+					variant="ghost"
+					className={cn(HH_BTN_GHOST, "gap-2")}
+					asChild
+				>
 					<Link href={orgDetailsHref}>
 						<ArrowLeft className="h-4 w-4" />
 						{t("backToDetails")}
@@ -741,18 +758,18 @@ export function OrganizationApplicationForm({
 			</div>
 
 			<div className="mb-8">
-				<div className="flex items-center gap-4 mb-4">
+				<div className="mb-4 flex items-center gap-4">
 					<Avatar className="h-14 w-14">
 						<AvatarImage src={organization.logo || ""} />
-						<AvatarFallback className="text-lg">
+						<AvatarFallback className="bg-hh-primary text-lg font-bold text-hh-white">
 							{organization.name.charAt(0)}
 						</AvatarFallback>
 					</Avatar>
 					<div>
-						<h1 className="font-brand font-bold text-2xl">
+						<h1 className={HH_PAGE_TITLE}>
 							{t("title", { name: organization.name })}
 						</h1>
-						<p className="text-muted-foreground mt-1">
+						<p className="mt-1 text-sm leading-[1.6] text-hh-muted">
 							{organization.summary || t("subtitle")}
 						</p>
 					</div>
@@ -761,9 +778,9 @@ export function OrganizationApplicationForm({
 				{organization.tags.length > 0 && (
 					<div className="flex flex-wrap gap-2">
 						{organization.tags.slice(0, 5).map((tag) => (
-							<Badge key={tag} variant="outline">
+							<span key={tag} className={HH_TAG_MUTED}>
 								{tag}
-							</Badge>
+							</span>
 						))}
 					</div>
 				)}
@@ -815,24 +832,26 @@ export function OrganizationApplicationForm({
 						/>
 					</div>
 
-					<Card>
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<Heart className="h-5 w-5" />
-								{t("form.title")}
-							</CardTitle>
-							<CardDescription>
+					<div className={HH_CARD}>
+						<div className="mb-6">
+							<div className="mb-1 flex items-center gap-2">
+								<Heart className="h-5 w-5 text-hh-orange" />
+								<h2 className={HH_SEC_TITLE}>
+									{t("form.title")}
+								</h2>
+							</div>
+							<p className={HH_MUTED_TEXT}>
 								{t("form.description")}
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
+							</p>
+						</div>
+						<div>
 							<form onSubmit={handleSubmit} className="space-y-6">
 								<div className="space-y-3">
-									<div className="text-sm font-medium">
+									<div className={HH_GROUP_LABEL}>
 										{t("form.inviterTitle")}
 									</div>
 									{!inviterLocked && (
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs text-hh-muted">
 											{t("form.inviterHelp")}
 										</p>
 									)}
@@ -844,7 +863,10 @@ export function OrganizationApplicationForm({
 											<Button
 												variant="outline"
 												role="combobox"
-												className="w-full justify-between"
+												className={cn(
+													HH_SELECT_TRIGGER,
+													"justify-between",
+												)}
 												disabled={
 													inviterLocked ||
 													inviterOptions.length === 0
@@ -859,7 +881,7 @@ export function OrganizationApplicationForm({
 																	""
 																}
 															/>
-															<AvatarFallback className="text-xs">
+															<AvatarFallback className="bg-hh-primary text-xs text-hh-white">
 																{(
 																	selectedInviter.name ||
 																	selectedInviter.username ||
@@ -877,7 +899,7 @@ export function OrganizationApplicationForm({
 														</span>
 													</div>
 												) : (
-													<span className="text-muted-foreground">
+													<span className="text-hh-muted">
 														{inviterLocked
 															? t(
 																	"form.inviterLockedLabel",
@@ -941,7 +963,7 @@ export function OrganizationApplicationForm({
 																						""
 																					}
 																				/>
-																				<AvatarFallback className="text-xs">
+																				<AvatarFallback className="bg-hh-primary text-xs text-hh-white">
 																					{(
 																						member.name ||
 																						member.username ||
@@ -958,7 +980,7 @@ export function OrganizationApplicationForm({
 																						"未命名"}
 																				</div>
 																				{member.username && (
-																					<div className="text-xs text-muted-foreground">
+																					<div className="text-xs text-hh-muted">
 																						@
 																						{
 																							member.username
@@ -977,19 +999,23 @@ export function OrganizationApplicationForm({
 										)}
 									</Popover>
 									{inviterLocked ? (
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs text-hh-muted">
 											{t("form.inviterLockedHint")}
 										</p>
 									) : null}
 								</div>
 
-								<p className="text-xs text-muted-foreground">
+								<p className="text-xs text-hh-muted">
 									{t("form.activityRequirement")}
 								</p>
 
 								<Button
 									type="submit"
-									className="w-full"
+									className={cn(
+										HH_BTN_PRIMARY,
+										HH_BTN_LG,
+										"w-full",
+									)}
 									size="lg"
 									disabled={
 										isSubmitting ||
@@ -999,29 +1025,29 @@ export function OrganizationApplicationForm({
 								>
 									{isSubmitting ? (
 										<>
-											<div className="animate-spin rounded-full h-4 w-4 border-b-2 border-border mr-2" />
+											<div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-hh-orange" />
 											{t("form.submitting")}
 										</>
 									) : (
 										<>
-											<Send className="h-4 w-4 mr-2" />
+											<Send className="mr-2 h-4 w-4" />
 											{t("form.submit")}
 										</>
 									)}
 								</Button>
 								{profileIncomplete && (
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										{t("form.profileIncompleteHint")}
 									</p>
 								)}
 								{!inviterId && (
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										{t("form.submitHintInviter")}
 									</p>
 								)}
 							</form>
-						</CardContent>
-					</Card>
+						</div>
+					</div>
 
 					<BasicInfoDialog
 						open={basicInfoDialogOpen}
@@ -1056,42 +1082,40 @@ export function OrganizationApplicationForm({
 				</div>
 
 				<div className="space-y-6">
-					<Card>
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<MessageSquare className="h-5 w-5" />
-								社区群组
-							</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<p className="text-sm text-muted-foreground mb-4">
+					<div className={HH_CARD}>
+						<div className="mb-6 flex items-center gap-2">
+							<MessageSquare className="h-5 w-5 text-hh-orange" />
+							<h2 className={HH_SEC_TITLE}>社区群组</h2>
+						</div>
+						<div>
+							<p className={cn(HH_MUTED_TEXT, "mb-4")}>
 								提交申请后，建议先加入社区群组了解更多信息
 							</p>
 							<div className="space-y-3">
 								{organization.audienceQrCode && (
 									<div className="text-center">
-										<div className="relative w-full max-w-32 mx-auto aspect-square mb-3">
+										<div className="relative mx-auto mb-3 aspect-square w-full max-w-32 overflow-hidden rounded-[14px] border border-hh-line">
 											<Image
 												src={
 													organization.audienceQrCode
 												}
 												alt="观众群二维码"
 												fill
-												className="object-contain border rounded-lg"
+												className="object-contain"
 												sizes="128px"
 											/>
 										</div>
-										<p className="text-xs text-muted-foreground">
+										<p className="text-xs text-hh-muted">
 											扫描二维码加入观众群，获取组织动态
 										</p>
 									</div>
 								)}
-								<div className="text-center text-sm text-muted-foreground pt-3 border-t">
+								<div className="border-t border-hh-line pt-3 text-center text-sm text-hh-muted">
 									审核通过后会通过邮件通知您
 								</div>
 							</div>
-						</CardContent>
-					</Card>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>

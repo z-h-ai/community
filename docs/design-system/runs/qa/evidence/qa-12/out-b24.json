@@ -1,0 +1,373 @@
+[
+	{
+		"id": "P013",
+		"path": "/admin/comments",
+		"asserts": [
+			{
+				"name": "评论行菜单打开（含查看详情）",
+				"pass": true,
+				"detail": "[\"查看详情\",\"隐藏\",\"拒绝\",\"删除\"]"
+			},
+			{
+				"name": "查看详情弹窗打开",
+				"pass": true,
+				"detail": "{\"w\":512,\"title\":\"评论详情\"}"
+			},
+			{
+				"name": "PATCH/DELETE 0（审核动作零点击）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "红仅 registeredRed（packages/ui destructive，登记）+ 零靛蓝",
+				"pass": true,
+				"detail": "red=0 registeredRed=false indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"rows": 3,
+		"menu": ["查看详情", "隐藏", "拒绝", "删除"],
+		"detailDialog": {
+			"w": 512,
+			"title": "评论详情"
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0,
+			"legacyIndigoCount": 0,
+			"red": []
+		}
+	},
+	{
+		"id": "P021",
+		"path": "/admin/events",
+		"asserts": [
+			{
+				"name": "检索「黑客松」卡片数收窄（客户端过滤）",
+				"pass": true,
+				"detail": "3→2"
+			},
+			{
+				"name": "全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "红/靛蓝仅 registered（EventsManagement 旧语言，R2-14 §4.1 登记）",
+				"pass": true,
+				"detail": "red=1 regRed=true indigo=6 regIndigo=true"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"filter": {
+			"before": 3,
+			"after": 2
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 1,
+			"indigoCount": 6,
+			"red": [
+				{
+					"prop": "background-color",
+					"value": "rgb(220, 38, 38)",
+					"tag": "BUTTON",
+					"cls": "spring-press inline-flex items-center justify-center whitespace-nowrap border border-transparent font-semibold transition-all disabled:pointer-events-none disab",
+					"text": "删除",
+					"inToast": false
+				}
+			],
+			"indigo": [
+				{
+					"prop": "svgc:stroke",
+					"value": "lab(44.0605 29.0279 -86.0352)",
+					"tag": "svg",
+					"cls": "[object SVGAnimatedString]",
+					"text": "",
+					"inToast": false
+				},
+				{
+					"prop": "color",
+					"value": "lab(44.0605 29.0279 -86.0352)",
+					"tag": "P",
+					"cls": "text-xl sm:text-2xl font-bold text-blue-600",
+					"text": "4",
+					"inToast": false
+				}
+			]
+		}
+	},
+	{
+		"id": "P023",
+		"form": "valid",
+		"path": "/admin/organizations/org_qa12_huahuo",
+		"asserts": [
+			{
+				"name": "有效 id：编辑组织表单渲染（≥1 输入框）",
+				"pass": true,
+				"detail": "inputs=2 snippet=活动 | 作品 | 动态 | 任务 | 排行榜 | 更多 | 观 | 观澜超管QA12 | 超级管理员 | 社区管理与运"
+			},
+			{
+				"name": "回填留空=已登记基线缺陷复现（R2-14 §4.2，非新增）",
+				"pass": true,
+				"detail": "{\"value\":\"\",\"placeholder\":\"\"}"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"state": {
+			"inputs": 2,
+			"hasError": false
+		},
+		"backfill": {
+			"value": "",
+			"placeholder": ""
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P023",
+		"form": "invalid",
+		"path": "/admin/organizations/qa12-org-not-exist",
+		"asserts": [
+			{
+				"name": "无效 id：落创建形态（不崩溃、无错误页）",
+				"pass": true,
+				"detail": "inputs=1 snippet=活动 | 作品 | 动态 | 任务 | 排行榜 | 更多 | 观 | 观澜超管QA12 | 超级管理员 | 社区管理与运"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"httpStatus": 200,
+		"state": {
+			"inputs": 1,
+			"hasError": false
+		},
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P024",
+		"path": "/admin/organizations",
+		"asserts": [
+			{
+				"name": "组织检索「花火社区」命中种子组织",
+				"pass": true,
+				"detail": "hit=true"
+			},
+			{
+				"name": "列表→编辑真实点击链（slow render ≤9s，基线 prefetch 缺陷）",
+				"pass": true,
+				"detail": "/admin/organizations/org_qa12_huahuo?backTo=%2Fadmin%2Forganizations?query=%25E8%258A%25B1%25E7%2581%25AB%25E7%25A4%25BE%25E5%258C%25BA → http://localhost:9960/admin/organizations/org_qa12_huahuo?backTo=%2Fadmin%2Forganizations?query=%25E8%258A%25B1%25E7%2581%25AB%25E7%25A4%25BE%25E5%258C%25BA (3545ms)"
+			},
+			{
+				"name": "全程 0 写请求",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "零红零靛蓝(白名单外)",
+				"pass": true,
+				"detail": "red=0 indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"filter": {
+			"before": 0,
+			"after": true
+		},
+		"clickChain": {
+			"href": "/admin/organizations/org_qa12_huahuo?backTo=%2Fadmin%2Forganizations?query=%25E8%258A%25B1%25E7%2581%25AB%25E7%25A4%25BE%25E5%258C%25BA",
+			"landed": "http://localhost:9960/admin/organizations/org_qa12_huahuo?backTo=%2Fadmin%2Forganizations?query=%25E8%258A%25B1%25E7%2581%25AB%25E7%25A4%25BE%25E5%258C%25BA",
+			"elapsedMs": 3545
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 0,
+			"indigoCount": 0
+		}
+	},
+	{
+		"id": "P025",
+		"path": "/admin/projects",
+		"asserts": [
+			{
+				"name": "FUNDING 徽章 = indigo 工具类（O-6 禁改域遗留证据，lab 形态）",
+				"pass": true,
+				"detail": "{\"text\":\"💼 融资扩张\",\"bg\":\"lab(91.6577 1.04591 -12.7199)\",\"color\":\"lab(26.6645 37.9804 -68.6402)\",\"cls\":\"inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none [&>svg]:size-3 [&>svg]:pointer-events-none border-border [a&]:hover:bg-muted/80 bg-indigo-100 text-indigo-800\"}"
+			},
+			{
+				"name": "检索「萤火」命中且其余卡被过滤",
+				"pass": true,
+				"detail": "filtered=true"
+			},
+			{
+				"name": "全程 0 写请求（精选/删除零点击）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "红/靛蓝仅 registered（ProjectsManagement 旧语言，R2-14 §4.1 登记）",
+				"pass": true,
+				"detail": "red=1 regRed=true indigo=8 regIndigo=true"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"fundingBadge": {
+			"text": "💼 融资扩张",
+			"bg": "lab(91.6577 1.04591 -12.7199)",
+			"color": "lab(26.6645 37.9804 -68.6402)",
+			"cls": "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none [&>svg]:size-3 [&>svg]:pointer-events-none border-border [a&]:hover:bg-muted/80 bg-indigo-100 text-indigo-800"
+		},
+		"filtered": true,
+		"writes": [],
+		"scan": {
+			"redCount": 1,
+			"indigoCount": 8,
+			"legacyIndigoCount": 0,
+			"red": [
+				{
+					"prop": "background-color",
+					"value": "rgb(220, 38, 38)",
+					"tag": "BUTTON",
+					"cls": "spring-press inline-flex items-center justify-center whitespace-nowrap border border-transparent font-semibold transition-all disabled:pointer-events-none disab",
+					"text": "删除",
+					"inToast": false
+				}
+			],
+			"legacyIndigo": []
+		},
+		"registeredIndigoNote": [
+			{
+				"prop": "svgc:stroke",
+				"value": "lab(44.0605 29.0279 -86.0352)",
+				"tag": "svg",
+				"cls": "[object SVGAnimatedString]",
+				"text": "",
+				"inToast": false
+			},
+			{
+				"prop": "color",
+				"value": "lab(44.0605 29.0279 -86.0352)",
+				"tag": "P",
+				"cls": "text-xl sm:text-2xl font-bold text-blue-600",
+				"text": "0",
+				"inToast": false
+			},
+			{
+				"prop": "color",
+				"value": "lab(26.6645 37.9804 -68.6402)",
+				"tag": "SPAN",
+				"cls": "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider lead",
+				"text": "💼 融资扩张",
+				"inToast": false
+			},
+			{
+				"prop": "color",
+				"value": "lab(30.2514 27.7853 -70.2699)",
+				"tag": "SPAN",
+				"cls": "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider lead",
+				"text": "付费",
+				"inToast": false
+			}
+		]
+	},
+	{
+		"id": "P026",
+		"path": "/admin/tasks",
+		"asserts": [
+			{
+				"name": "任务页签渲染（≥3 个）",
+				"pass": true,
+				"detail": "[\"全部\",\"草稿\",\"已发布\",\"已完成\",\"已取消\"]"
+			},
+			{
+				"name": "页签切换触发任务 GET 重取",
+				"pass": true,
+				"detail": "2→3"
+			},
+			{
+				"name": "全程 0 写请求（更新状态零点击）",
+				"pass": true,
+				"detail": "[]"
+			},
+			{
+				"name": "红仅 registeredRed（删除/取消，R2-14 §4.1 禁改域）+ 零靛蓝",
+				"pass": true,
+				"detail": "red=4 registeredRed=true indigo=0"
+			},
+			{
+				"name": "画布 #FAFAF8 族",
+				"pass": true,
+				"detail": "body=rgb(250, 250, 249)"
+			}
+		],
+		"tabs": ["全部", "草稿", "已发布", "已完成", "已取消"],
+		"refetch": {
+			"before": 2,
+			"after": 3
+		},
+		"writes": [],
+		"scan": {
+			"redCount": 4,
+			"indigoCount": 0,
+			"red": [
+				{
+					"prop": "background-color",
+					"value": "rgb(220, 38, 38)",
+					"tag": "BUTTON",
+					"cls": "spring-press inline-flex items-center justify-center whitespace-nowrap border border-transparent font-semibold transition-all disabled:pointer-events-none disab",
+					"text": "",
+					"inToast": false
+				},
+				{
+					"prop": "svgc:fill",
+					"value": "rgb(220, 38, 38)",
+					"tag": "svg",
+					"cls": "[object SVGAnimatedString]",
+					"text": "",
+					"inToast": true
+				}
+			]
+		}
+	}
+]

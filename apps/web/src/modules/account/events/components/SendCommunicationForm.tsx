@@ -1,37 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod/v4";
-import { Button } from "@community/ui/ui/button";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
 import {
-	Form,
-	FormControl,
-	FormDescription,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from "@community/ui/ui/form";
-import { Input } from "@community/ui/ui/input";
-import { ImageUpload } from "@community/ui/ui/image-upload";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@community/ui/ui/select";
-import { Textarea } from "@community/ui/ui/textarea";
-import { Checkbox } from "@community/ui/ui/checkbox";
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_HEAD,
+	HH_H3,
+	HH_NOTICE,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+	hhStatusTagClass,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
+import { Alert, AlertDescription } from "@community/ui/ui/alert";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -43,16 +29,47 @@ import {
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
 import { Badge } from "@community/ui/ui/badge";
-import { Progress } from "@community/ui/ui/progress";
-import { Alert, AlertDescription } from "@community/ui/ui/alert";
+import { Button } from "@community/ui/ui/button";
 import {
-	Mail,
-	Send,
-	Users,
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import { Checkbox } from "@community/ui/ui/checkbox";
+import {
+	Form,
+	FormControl,
+	FormDescription,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@community/ui/ui/form";
+import { ImageUpload } from "@community/ui/ui/image-upload";
+import { Input } from "@community/ui/ui/input";
+import { Progress } from "@community/ui/ui/progress";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@community/ui/ui/select";
+import { Textarea } from "@community/ui/ui/textarea";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
 	AlertCircle,
 	CheckCircle,
+	Mail,
 	Search,
+	Send,
+	Users,
 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod/v4";
 
 const RECIPIENT_SCOPE = {
 	ALL: "ALL",
@@ -285,26 +302,33 @@ export function SendCommunicationForm({
 	const subjectLength = watchedSubject?.length || 0;
 
 	return (
-		<Card className={className}>
-			<CardHeader className="space-y-3 lg:space-y-4">
+		<Card className={cn(HH_CARD, className)}>
+			<CardHeader
+				className={cn(
+					HH_CARD_HEAD,
+					"space-y-3 border-b-0 lg:space-y-4",
+				)}
+			>
 				<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
 					<div className="space-y-1.5">
-						<CardTitle className="flex items-center gap-2 text-lg lg:text-xl">
+						<CardTitle
+							className={cn(HH_H3, "flex items-center gap-2")}
+						>
 							<Send className="h-4 w-4 lg:h-5 lg:w-5" />
 							<span>发送通知邮件</span>
 						</CardTitle>
-						<CardDescription className="space-y-1 text-xs lg:text-sm">
+						<CardDescription className="space-y-1 text-[13px] leading-[1.6] text-hh-muted">
 							<div>向 {eventTitle} 的参与者发送邮件通知</div>
-							<div className="text-amber-600">
+							<div className="text-hh-warn-text">
 								⚠️
 								系统会自动跳过虚拟邮箱（@wechat.app）或无效邮箱
 							</div>
-							<div className="text-blue-600">
+							<div className="text-hh-orange-d">
 								🖼️ 支持上传一张通知图片，邮件中会展示
 							</div>
 						</CardDescription>
 					</div>
-					<div className="flex items-center gap-1.5 text-xs text-muted-foreground lg:text-sm">
+					<div className="flex items-center gap-1.5 text-xs text-hh-muted lg:text-sm">
 						<Users className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
 						<span>{participantCount} 名参与者</span>
 					</div>
@@ -312,11 +336,9 @@ export function SendCommunicationForm({
 
 				<div className="space-y-2">
 					<div className="flex items-center justify-between text-xs lg:text-sm">
-						<span className="text-muted-foreground">
-							发送次数限制
-						</span>
+						<span className="text-hh-muted">发送次数限制</span>
 						<div className="flex items-center gap-2">
-							<span className="font-medium text-xs lg:text-sm">
+							<span className="text-xs font-semibold text-hh-ink lg:text-sm">
 								{limitInfo.totalUsed} / {limitInfo.maxAllowed}
 							</span>
 							<Badge
@@ -325,7 +347,12 @@ export function SendCommunicationForm({
 										? "default"
 										: "destructive"
 								}
-								className="text-[10px] lg:text-xs"
+								className={cn(
+									limitInfo.canSend
+										? HH_TAG_HOT
+										: HH_TAG_WARN,
+									"text-xs",
+								)}
 							>
 								剩余 {limitInfo.remainingCount} 次
 							</Badge>
@@ -340,9 +367,9 @@ export function SendCommunicationForm({
 				</div>
 
 				{!limitInfo.canSend && (
-					<Alert variant="destructive">
+					<Alert variant="destructive" className={HH_NOTICE}>
 						<AlertCircle className="h-4 w-4" />
-						<AlertDescription className="text-xs lg:text-sm">
+						<AlertDescription className="text-[13px] leading-[1.6] lg:text-sm">
 							该活动已达到最大通信次数限制（{limitInfo.maxAllowed}{" "}
 							次），无法继续发送消息。
 						</AlertDescription>
@@ -361,18 +388,16 @@ export function SendCommunicationForm({
 							name="type"
 							render={() => (
 								<FormItem>
-									<FormLabel className="text-sm lg:text-base">
-										通信类型
-									</FormLabel>
+									<FormLabel>通信类型</FormLabel>
 									<FormControl>
-										<div className="rounded-lg border bg-muted p-2.5 lg:p-3">
+										<div className="rounded-[14px] border border-hh-line bg-hh-fill p-2.5 lg:p-3">
 											<div className="flex items-center gap-2">
-												<Mail className="h-3.5 w-3.5 flex-shrink-0 text-primary lg:h-4 lg:w-4" />
+												<Mail className="h-3.5 w-3.5 flex-shrink-0 text-hh-orange-d lg:h-4 lg:w-4" />
 												<div className="min-w-0">
-													<div className="text-sm font-medium lg:text-base">
+													<div className="text-sm font-semibold text-hh-ink lg:text-base">
 														邮件通知
 													</div>
-													<div className="text-[10px] text-muted-foreground lg:text-xs">
+													<div className="text-xs text-hh-muted">
 														发送到用户邮箱
 													</div>
 												</div>
@@ -389,9 +414,7 @@ export function SendCommunicationForm({
 							name="recipientScope"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm lg:text-base">
-										发送范围
-									</FormLabel>
+									<FormLabel>发送范围</FormLabel>
 									<Select
 										onValueChange={(value) =>
 											field.onChange(
@@ -401,7 +424,7 @@ export function SendCommunicationForm({
 										value={field.value}
 									>
 										<FormControl>
-											<SelectTrigger className="text-sm lg:text-base">
+											<SelectTrigger>
 												<SelectValue placeholder="选择发送范围" />
 											</SelectTrigger>
 										</FormControl>
@@ -448,7 +471,7 @@ export function SendCommunicationForm({
 											</SelectItem>
 										</SelectContent>
 									</Select>
-									<FormDescription className="text-xs lg:text-sm">
+									<FormDescription>
 										无效邮箱会自动跳过，不会报错中断。
 									</FormDescription>
 									<FormMessage />
@@ -508,10 +531,10 @@ export function SendCommunicationForm({
 									return (
 										<FormItem>
 											<FormLabel>选择参与者</FormLabel>
-											<div className="space-y-3 rounded-lg border p-3">
+											<div className="space-y-3 rounded-[14px] border border-hh-line p-3">
 												<div className="flex flex-col gap-2 lg:flex-row lg:items-center">
 													<div className="relative flex-1">
-														<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+														<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hh-muted" />
 														<Input
 															value={
 																participantSearch
@@ -523,7 +546,7 @@ export function SendCommunicationForm({
 																)
 															}
 															placeholder="搜索姓名或邮箱"
-															className="pl-9 text-sm lg:text-base"
+															className="pl-9"
 														/>
 													</div>
 													<div className="flex gap-2 lg:flex-shrink-0">
@@ -534,7 +557,11 @@ export function SendCommunicationForm({
 															onClick={
 																selectAllVisibleSendable
 															}
-															className="flex-1 text-xs lg:flex-none lg:text-sm"
+															className={cn(
+																HH_BTN_GHOST,
+																HH_BTN_SM,
+																"flex-1 lg:flex-none",
+															)}
 														>
 															全选可发送
 														</Button>
@@ -547,16 +574,20 @@ export function SendCommunicationForm({
 																	[],
 																)
 															}
-															className="flex-1 text-xs lg:flex-none lg:text-sm"
+															className={cn(
+																HH_BTN_GHOST,
+																HH_BTN_SM,
+																"flex-1 lg:flex-none",
+															)}
 														>
 															清空
 														</Button>
 													</div>
 												</div>
-												<div className="max-h-56 space-y-2 overflow-y-auto rounded-md border bg-muted/30 p-2">
+												<div className="max-h-56 space-y-2 overflow-y-auto rounded-[14px] border border-hh-line bg-hh-fill p-2">
 													{filteredParticipants.length ===
 														0 && (
-														<p className="text-sm text-muted-foreground">
+														<p className="text-[13px] leading-[1.6] text-hh-muted">
 															没有匹配的参与者
 														</p>
 													)}
@@ -566,7 +597,7 @@ export function SendCommunicationForm({
 																key={
 																	participant.userId
 																}
-																className="flex flex-col gap-2 rounded-md border bg-background p-2 lg:flex-row lg:items-center lg:justify-between"
+																className="flex flex-col gap-2 rounded-[14px] border border-hh-line bg-hh-surface p-2 lg:flex-row lg:items-center lg:justify-between"
 															>
 																<div className="flex min-w-0 flex-1 items-center gap-2">
 																	<Checkbox
@@ -585,15 +616,15 @@ export function SendCommunicationForm({
 																		disabled={
 																			!participant.isSendableEmail
 																		}
-																		className="flex-shrink-0"
+																		className="flex-shrink-0 data-[state=checked]:border-hh-primary data-[state=checked]:bg-hh-primary data-[state=checked]:text-hh-white"
 																	/>
 																	<div className="min-w-0 flex-1">
-																		<p className="truncate text-sm font-medium">
+																		<p className="truncate text-[15px] font-semibold text-hh-ink">
 																			{
 																				participant.name
 																			}
 																		</p>
-																		<p className="truncate text-xs text-muted-foreground">
+																		<p className="truncate text-[13px] leading-[1.6] text-hh-muted">
 																			{participant.email ||
 																				"无邮箱"}
 																		</p>
@@ -602,7 +633,9 @@ export function SendCommunicationForm({
 																<div className="flex flex-wrap items-center gap-1 pl-6 lg:ml-2 lg:pl-0">
 																	<Badge
 																		variant="outline"
-																		className="text-[10px]"
+																		className={hhStatusTagClass(
+																			participant.status,
+																		)}
 																	>
 																		{participant.status ===
 																		"APPROVED"
@@ -612,7 +645,9 @@ export function SendCommunicationForm({
 																	{participant.checkedIn && (
 																		<Badge
 																			variant="outline"
-																			className="text-[10px]"
+																			className={
+																				HH_TAG_MUTED
+																			}
 																		>
 																			已签到
 																		</Badge>
@@ -620,7 +655,9 @@ export function SendCommunicationForm({
 																	{!participant.isSendableEmail && (
 																		<Badge
 																			variant="destructive"
-																			className="text-[10px]"
+																			className={
+																				HH_TAG_WARN
+																			}
 																		>
 																			无效邮箱
 																		</Badge>
@@ -651,22 +688,19 @@ export function SendCommunicationForm({
 							name="subject"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm lg:text-base">
-										消息主题
-									</FormLabel>
+									<FormLabel>消息主题</FormLabel>
 									<FormControl>
 										<Input
 											placeholder="请输入消息主题"
 											{...field}
 											maxLength={200}
-											className="text-sm lg:text-base"
 										/>
 									</FormControl>
-									<FormDescription className="flex justify-between text-xs lg:text-sm">
+									<FormDescription className="flex justify-between">
 										<span>
 											简洁明了的主题有助于提高消息打开率
 										</span>
-										<span className="text-[10px] text-muted-foreground lg:text-xs">
+										<span className="text-xs text-hh-muted tabular-nums">
 											{subjectLength}/200
 										</span>
 									</FormDescription>
@@ -680,20 +714,18 @@ export function SendCommunicationForm({
 							name="content"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm lg:text-base">
-										消息内容
-									</FormLabel>
+									<FormLabel>消息内容</FormLabel>
 									<FormControl>
 										<Textarea
 											placeholder="请输入邮件内容..."
-											className="min-h-[100px] resize-none text-sm lg:min-h-[120px] lg:text-base"
+											className="min-h-[100px] resize-none lg:min-h-[120px]"
 											{...field}
 											maxLength={2000}
 										/>
 									</FormControl>
-									<FormDescription className="flex justify-between text-xs lg:text-sm">
+									<FormDescription className="flex justify-between">
 										<span>支持换行，会保持原有格式</span>
-										<span className="text-[10px] text-muted-foreground lg:text-xs">
+										<span className="text-xs text-hh-muted tabular-nums">
 											{contentLength}/2000
 										</span>
 									</FormDescription>
@@ -719,12 +751,12 @@ export function SendCommunicationForm({
 											className="p-3 lg:p-4"
 										/>
 									</FormControl>
-									<FormDescription className="flex justify-between text-xs lg:text-sm">
+									<FormDescription className="flex justify-between">
 										<span>
 											不上传也可正常发送，仅发送文字消息
 										</span>
 										{watchedImageUrl ? (
-											<span className="text-[10px] text-muted-foreground lg:text-xs">
+											<span className="text-xs text-hh-muted">
 												已上传图片
 											</span>
 										) : null}
@@ -742,12 +774,15 @@ export function SendCommunicationForm({
 									!limitInfo.canSend ||
 									isSubmitting
 								}
-								className="w-full min-w-[120px] lg:w-auto"
+								className={cn(
+									HH_BTN_PRIMARY,
+									"min-w-[120px] lg:h-10",
+								)}
 								size="lg"
 							>
 								{isSubmitting ? (
 									<>
-										<div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
+										<div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-hh-white" />
 										发送中...
 									</>
 								) : (
@@ -762,30 +797,30 @@ export function SendCommunicationForm({
 				</Form>
 
 				<AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
-					<AlertDialogContent>
+					<AlertDialogContent className="max-h-[90vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 						<AlertDialogHeader>
-							<AlertDialogTitle className="flex items-center space-x-2">
+							<AlertDialogTitle className="flex items-center space-x-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 								{formData && getTypeIcon()}
 								<span>
 									确认发送{formData && getTypeLabel()}
 								</span>
 							</AlertDialogTitle>
 							<AlertDialogDescription asChild>
-								<div className="space-y-3">
+								<div className="space-y-3 text-[13px] leading-[1.6] text-hh-muted">
 									<p>
 										您即将向活动参与者发送提醒，请确认以下信息：
 									</p>
 
 									{formData && (
-										<div className="bg-muted p-3 rounded-md space-y-2 text-sm">
+										<div className="space-y-2 rounded-[14px] bg-hh-fill p-3 text-sm">
 											<div>
-												<span className="font-medium">
+												<span className="font-semibold text-hh-ink">
 													类型：
 												</span>
 												<span>{getTypeLabel()}</span>
 											</div>
 											<div>
-												<span className="font-medium">
+												<span className="font-semibold text-hh-ink">
 													发送范围：
 												</span>
 												<span>
@@ -795,7 +830,7 @@ export function SendCommunicationForm({
 												</span>
 											</div>
 											<div>
-												<span className="font-medium">
+												<span className="font-semibold text-hh-ink">
 													预计可发送：
 												</span>
 												<span>
@@ -808,7 +843,7 @@ export function SendCommunicationForm({
 											{formData.recipientScope ===
 												RECIPIENT_SCOPE.SELECTED && (
 												<div>
-													<span className="font-medium">
+													<span className="font-semibold text-hh-ink">
 														已选择参与者：
 													</span>
 													<span>
@@ -820,18 +855,18 @@ export function SendCommunicationForm({
 												</div>
 											)}
 											<div>
-												<span className="font-medium">
+												<span className="font-semibold text-hh-ink">
 													主题：
 												</span>
-												<span className="text-foreground">
+												<span className="text-hh-ink">
 													{formData.subject}
 												</span>
 											</div>
 											<div>
-												<span className="font-medium">
+												<span className="font-semibold text-hh-ink">
 													内容预览：
 												</span>
-												<div className="text-foreground bg-card p-2 rounded border mt-1 max-h-20 overflow-y-auto whitespace-pre-wrap">
+												<div className="mt-1 max-h-20 overflow-y-auto rounded-[14px] border border-hh-line bg-hh-surface p-2 whitespace-pre-wrap text-hh-ink">
 													{formData.content.length >
 													100
 														? `${formData.content.substring(0, 100)}...`
@@ -840,21 +875,21 @@ export function SendCommunicationForm({
 											</div>
 											{formData.imageUrl && (
 												<div>
-													<span className="font-medium">
+													<span className="font-semibold text-hh-ink">
 														图片预览：
 													</span>
 													<img
 														src={formData.imageUrl}
 														alt="提醒图片预览"
-														className="mt-1 h-24 w-full rounded-md border object-cover"
+														className="mt-1 h-24 w-full rounded-[14px] border border-hh-line object-cover"
 													/>
 												</div>
 											)}
 										</div>
 									)}
 
-									<div className="flex items-start space-x-2 text-sm text-amber-600">
-										<AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+									<div className="flex items-start space-x-2 text-hh-warn-text">
+										<AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
 										<div className="space-y-1">
 											<p>
 												发送后无法撤回，请仔细检查消息内容。此操作将消耗
@@ -864,7 +899,7 @@ export function SendCommunicationForm({
 												</strong>{" "}
 												次机会。
 											</p>
-											<p className="text-amber-700">
+											<p>
 												⚠️
 												无效邮箱（包括虚拟邮箱）会自动跳过。
 											</p>
@@ -884,12 +919,12 @@ export function SendCommunicationForm({
 							>
 								{isSubmitting ? (
 									<>
-										<div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+										<div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-hh-white" />
 										发送中
 									</>
 								) : (
 									<>
-										<CheckCircle className="h-4 w-4 mr-2" />
+										<CheckCircle className="mr-2 h-4 w-4" />
 										确认发送
 									</>
 								)}

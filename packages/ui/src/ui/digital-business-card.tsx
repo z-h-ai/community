@@ -120,16 +120,16 @@ export function DigitalBusinessCard({
 				<div className="mt-4 flex justify-center">
 					{forExport ? (
 						<img
-							src="/images/logo-black.png"
-							alt="Community Logo"
+							src="/images/logo-huahuo-light.svg"
+							alt="花火 Collective"
 							className="w-20 h-20 object-contain opacity-80"
 							crossOrigin="anonymous"
 						/>
 					) : (
 						<div className="relative w-20 h-20 opacity-80">
 							<Image
-								src="/images/logo-black.png"
-								alt="Community Logo"
+								src="/images/logo-huahuo-light.svg"
+								alt="花火 Collective"
 								fill
 								className="object-contain"
 								priority

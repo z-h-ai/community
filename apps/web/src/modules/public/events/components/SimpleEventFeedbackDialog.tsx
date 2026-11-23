@@ -1,5 +1,9 @@
 "use client";
 
+import type {
+	CustomAnswers,
+	FeedbackConfig,
+} from "@community/lib-server/database/prisma/types/feedback";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -7,12 +11,12 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
+import { Label } from "@community/ui/ui/label";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@community/ui/ui/popover";
-import { Label } from "@community/ui/ui/label";
 import { Textarea } from "@community/ui/ui/textarea";
 import { StarIcon as StarOutlineIcon } from "@heroicons/react/24/outline";
 import { StarIcon } from "@heroicons/react/24/solid";
@@ -22,10 +26,6 @@ import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import { CustomFeedbackField } from "./CustomFeedbackField";
-import type {
-	FeedbackConfig,
-	CustomAnswers,
-} from "@community/lib-server/database/prisma/types/feedback";
 
 interface SimpleEventFeedbackDialogProps {
 	open: boolean;
@@ -237,7 +237,7 @@ export function SimpleEventFeedbackDialog({
 					{/* 评分 */}
 					<div className="space-y-2">
 						<Label className="text-sm font-medium">
-							总体评分 <span className="text-red-500">*</span>
+							总体评分 <span className="text-hh-orange-d">*</span>
 						</Label>
 						<div className="flex items-center gap-1">
 							{[1, 2, 3, 4, 5].map((star) => {
@@ -255,9 +255,9 @@ export function SimpleEventFeedbackDialog({
 										className="p-0.5 hover:scale-110 transition-transform"
 									>
 										{isFilled ? (
-											<StarIcon className="w-6 h-6 text-yellow-400" />
+											<StarIcon className="w-6 h-6 text-hh-orange" />
 										) : (
-											<StarOutlineIcon className="w-6 h-6 text-gray-300" />
+											<StarOutlineIcon className="w-6 h-6 text-hh-muted" />
 										)}
 									</button>
 								);
@@ -326,13 +326,13 @@ export function SimpleEventFeedbackDialog({
 							tabIndex={0}
 							role="button"
 							aria-pressed={wouldRecommend}
-							className="flex items-center space-x-2 p-2 rounded-lg border border-gray-200 hover:border-primary/50 hover:bg-primary/5 cursor-pointer transition-all"
+							className="flex items-center space-x-2 p-2 rounded-lg border border-hh-line hover:border-primary/50 hover:bg-primary/5 cursor-pointer transition-all"
 						>
 							<input
 								type="checkbox"
 								checked={wouldRecommend}
 								readOnly
-								className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary focus:ring-1 cursor-pointer"
+								className="w-4 h-4 rounded border-hh-line text-primary focus:ring-primary focus:ring-1 cursor-pointer"
 							/>
 							<span className="text-sm">
 								是的，我会推荐给朋友

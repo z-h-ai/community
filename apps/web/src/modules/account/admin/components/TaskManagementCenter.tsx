@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -10,12 +9,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
 import {
 	Dialog,
 	DialogContent,
@@ -33,19 +26,32 @@ import {
 	TableRow,
 } from "@community/ui/ui/table";
 import {
-	CheckSquare,
-	Plus,
-	Edit,
-	Trash2,
-	Eye,
-	Users,
-	Clock,
-	CheckCircle,
-	XCircle,
-	AlertTriangle,
-} from "lucide-react";
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
 import { format } from "date-fns";
+import {
+	AlertTriangle,
+	CheckCircle,
+	CheckSquare,
+	Clock,
+	Edit,
+	Eye,
+	Plus,
+	Trash2,
+	Users,
+	XCircle,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import {
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+	HH_TAG_WARN,
+} from "./huahuo-admin-people";
 
 interface CommunityTask {
 	id: string;
@@ -94,30 +100,36 @@ interface TaskStats {
 	pendingSubmissions: number;
 }
 
+/**
+ * 状态/优先级徽章色：值表 §10.5 标签四族（D-7 零红零彩虹）。
+ * 口径（工单 T-ADMIN-FIX-01 ADM-01a）：活跃/高优 = HH_TAG_HOT（orange-soft）、
+ * 中性 = HH_TAG_SOFT（fill）/HH_TAG_MUTED、紧急待处理 = HH_TAG_WARN
+ * （#FFF4D6/#8A6400 唯一警告对），全程不引入红绿。
+ */
 const STATUS_CONFIG = {
-	DRAFT: { label: "草稿", color: "bg-muted text-foreground", icon: Edit },
+	DRAFT: { label: "草稿", color: HH_TAG_MUTED, icon: Edit },
 	PUBLISHED: {
 		label: "已发布",
-		color: "bg-blue-100 text-blue-800",
+		color: HH_TAG_HOT,
 		icon: CheckCircle,
 	},
 	COMPLETED: {
 		label: "已完成",
-		color: "bg-green-100 text-green-800",
+		color: HH_TAG_SOFT,
 		icon: CheckCircle,
 	},
 	CANCELLED: {
 		label: "已取消",
-		color: "bg-red-100 text-red-800",
+		color: HH_TAG_MUTED,
 		icon: XCircle,
 	},
 };
 
 const PRIORITY_CONFIG = {
-	LOW: { label: "低", color: "bg-muted text-foreground" },
-	MEDIUM: { label: "中", color: "bg-yellow-100 text-yellow-800" },
-	HIGH: { label: "高", color: "bg-red-100 text-red-800" },
-	URGENT: { label: "紧急", color: "bg-purple-100 text-purple-800" },
+	LOW: { label: "低", color: HH_TAG_MUTED },
+	MEDIUM: { label: "中", color: HH_TAG_SOFT },
+	HIGH: { label: "高", color: HH_TAG_HOT },
+	URGENT: { label: "紧急", color: HH_TAG_WARN },
 };
 
 export function TaskManagementCenter() {
@@ -183,6 +195,9 @@ export function TaskManagementCenter() {
 				toast.success("状态更新成功");
 				fetchTasks();
 				fetchStats();
+			} else if (response.status === 403) {
+				// FE-4：403 不再吞错，明确无权限反馈
+				toast.error("无权限执行此操作");
 			} else {
 				toast.error("状态更新失败");
 			}
@@ -207,6 +222,9 @@ export function TaskManagementCenter() {
 				toast.success("任务删除成功");
 				fetchTasks();
 				fetchStats();
+			} else if (response.status === 403) {
+				// FE-4：403 不再吞错，明确无权限反馈
+				toast.error("无权限执行此操作");
 			} else {
 				toast.error("删除失败");
 			}
@@ -338,9 +356,9 @@ export function TaskManagementCenter() {
 			{/* 页头 */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+					<h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
 						任务管理中心
-					</h1>
+					</h2>
 					<p className="text-muted-foreground mt-2">
 						管理社区贡献任务的发布、审核和统计
 					</p>
@@ -387,7 +405,7 @@ export function TaskManagementCenter() {
 							<CardTitle className="text-sm font-medium">
 								已完成
 							</CardTitle>
-							<CheckCircle className="h-4 w-4 text-green-500" />
+							<CheckCircle className="h-4 w-4 text-hh-orange-d" />
 						</CardHeader>
 						<CardContent>
 							<div className="text-2xl font-bold">
@@ -400,7 +418,7 @@ export function TaskManagementCenter() {
 							<CardTitle className="text-sm font-medium">
 								待审核
 							</CardTitle>
-							<Clock className="h-4 w-4 text-yellow-500" />
+							<Clock className="h-4 w-4 text-hh-warn-text" />
 						</CardHeader>
 						<CardContent>
 							<div className="text-2xl font-bold">

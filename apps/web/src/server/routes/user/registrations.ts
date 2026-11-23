@@ -1,18 +1,23 @@
 import { auth } from "@community/lib-server/auth";
 import {
+	db,
+	findEventInviteByCode,
+	getEventById,
 	getUserEventRegistrations,
 	registerForEvent,
-	getEventById,
 	updateRegistrationStatus,
-	findEventInviteByCode,
 } from "@community/lib-server/database";
 import {
-	sendEventRegistrationConfirmation,
 	sendEventRegistrationApproved,
+	sendEventRegistrationConfirmation,
 } from "@community/lib-server/mail/events";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
+import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
-import { zValidator } from "@hono/zod-validator";
 
 const getRegistrationsSchema = z.object({
 	status: z
@@ -221,6 +226,75 @@ app.put("/:id", zValidator("json", updateRegistrationSchema), async (c) => {
 
 		const registrationId = c.req.param("id");
 		const data = c.req.valid("json");
+
+		const registration = await db.eventRegistration.findUnique({
+			where: { id: registrationId },
+			include: {
+				event: {
+					select: {
+						id: true,
+						title: true,
+						startTime: true,
+						endTime: true,
+						isOnline: true,
+						onlineUrl: true,
+						address: true,
+						organizerId: true,
+						organizationId: true,
+					},
+				},
+			},
+		});
+
+		if (!registration) {
+			return c.json(
+				{
+					success: false,
+					error: "Registration not found",
+				},
+				404,
+			);
+		}
+
+		const isPlatformAdmin = hasPermission(
+			session.user,
+			AdminPermission.MANAGE_SYSTEM,
+		);
+		const isOrganizer = registration.event.organizerId === session.user.id;
+		const isOrganizationAdmin = registration.event.organizationId
+			? Boolean(
+					await db.member.findFirst({
+						where: {
+							organizationId: registration.event.organizationId,
+							userId: session.user.id,
+							role: { in: ["owner", "admin"] },
+						},
+					}),
+				)
+			: false;
+		const canManage = isOrganizer || isOrganizationAdmin || isPlatformAdmin;
+
+		// 报名人本人只能取消自己的报名，不得推进审批状态
+		if (registration.userId === session.user.id) {
+			if (data.status !== "CANCELLED") {
+				return c.json(
+					{
+						success: false,
+						error: "Participants can only cancel their own registration",
+					},
+					403,
+				);
+			}
+		} else if (!canManage) {
+			// 非本人仅限活动组织者/组织管理员/平台管理员操作
+			return c.json(
+				{
+					success: false,
+					error: "You don't have permission to update this registration",
+				},
+				403,
+			);
+		}
 
 		const updatedRegistration = await updateRegistrationStatus(
 			registrationId,

@@ -1,16 +1,38 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Badge } from "@community/ui/ui/badge";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
+import { useConfirmationAlert } from "@/modules/shared/components/ConfirmationAlertProvider";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
+import { useSession } from "@community/lib-client/auth/client";
+import { cn } from "@community/lib-shared/utils";
 import { CommentSection } from "@community/ui/ui/comments";
 import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
+import {
+	postMutationErrorMessage,
+	useDeletePost,
+	usePostDetail,
+} from "../hooks/use-posts";
 import { POST_CHANNELS, type PostChannelKey } from "../lib/post-channels";
+import { PostCreateForm } from "./PostCreateForm";
 import { PostInteractions } from "./PostInteractions";
-import { usePostDetail } from "../hooks/use-posts";
-import { useSession } from "@community/lib-client/auth/client";
-import { Loader2 } from "lucide-react";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_INTERACTIVE,
+	HH_CARD_LABEL,
+	HH_CARD_SOFT,
+	HH_H3,
+	HH_META,
+	HH_MUTED_TEXT,
+	HH_PAGE_TITLE,
+	HH_TAG_MUTED,
+} from "./huahuo-posts";
 
 interface PostDetailProps {
 	postId: string;
@@ -19,8 +41,12 @@ interface PostDetailProps {
 export function PostDetail({ postId }: PostDetailProps) {
 	const { data: post, isLoading } = usePostDetail(postId);
 	const { data: session } = useSession();
+	const router = useRouter();
 	const [commentCount, setCommentCount] = useState<number | null>(null);
+	const [showEdit, setShowEdit] = useState(false);
 	const queryClient = useQueryClient();
+	const deletePost = useDeletePost();
+	const { confirm } = useConfirmationAlert();
 
 	const handleCountChange = useCallback(
 		(count: number) => {
@@ -49,14 +75,15 @@ export function PostDetail({ postId }: PostDetailProps) {
 	if (isLoading) {
 		return (
 			<div className="flex justify-center py-12">
-				<Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+				<Loader2 className="h-6 w-6 animate-spin text-hh-muted" />
 			</div>
 		);
 	}
 
 	if (!post) {
+		// 未知 ID 空态：行为与基线一致（页内兜底文案，无路由变更）
 		return (
-			<div className="py-12 text-center text-muted-foreground">
+			<div className={cn(HH_MUTED_TEXT, "py-12 text-center")}>
 				帖子不存在或已被删除
 			</div>
 		);
@@ -64,10 +91,34 @@ export function PostDetail({ postId }: PostDetailProps) {
 
 	const channel = POST_CHANNELS[post.channel as PostChannelKey];
 	const ChannelIcon = channel?.icon;
+	const isAuthor = !!session?.user?.id && post.userId === session.user.id;
+
+	// 删除走全局确认链（(main) layout 已挂 ConfirmationAlertProvider）；destructive 按仓库先例（DeleteOrganizationForm）
+	const handleDelete = () => {
+		confirm({
+			title: "删除帖子",
+			message: "删除后无法恢复，确定要删除这条帖子吗？",
+			confirmLabel: "删除",
+			destructive: true,
+			onConfirm: async () => {
+				try {
+					await deletePost.mutateAsync(post.id);
+					toast.success("帖子已删除");
+					router.push("/posts");
+				} catch (error) {
+					toast.error(
+						postMutationErrorMessage(error, "删除失败，请重试"),
+					);
+				}
+			},
+		});
+	};
 
 	return (
-		<div className="mx-auto max-w-3xl space-y-6">
-			<div className="glass-panel rounded-[2rem] p-5 sm:p-6">
+		// 值表 §11.2 长文阅读列推导：版心内收窄 720px 居中（原 max-w-3xl 同族收窄）
+		<div className="mx-auto w-full max-w-[720px] space-y-6">
+			{/* 正文卡：值表 §10.2 `.card`（HH_CARD，原 glass-panel rounded-[2rem] p-5 sm:p-6 退出） */}
+			<div className={HH_CARD}>
 				<div className="flex items-start gap-3">
 					<Link
 						href={
@@ -79,73 +130,102 @@ export function PostDetail({ postId }: PostDetailProps) {
 						<UserAvatar
 							name={post.user.name}
 							avatarUrl={post.user.image}
+							userId={post.user.id}
 							className="h-11 w-11"
 						/>
 					</Link>
 					<div className="min-w-0 flex-1">
 						<div className="flex flex-wrap items-center gap-2">
-							<span className="font-semibold text-foreground">
+							<span className="text-sm font-semibold text-hh-ink">
 								{post.user.name}
 							</span>
 							{channel ? (
-								<Badge
-									variant="secondary"
-									className="gap-1 rounded-full px-2 py-0.5 text-[10px]"
-								>
+								<span className={HH_TAG_MUTED}>
 									{ChannelIcon ? (
 										<ChannelIcon
 											className={`h-3 w-3 ${channel.color}`}
 										/>
 									) : null}
 									{channel.label}
-								</Badge>
+								</span>
 							) : null}
 						</div>
-						<p className="mt-1 font-mono text-[11px] text-muted-foreground">
+						<p
+							className={cn(
+								HH_META,
+								"mt-1 font-brand tabular-nums",
+							)}
+						>
 							{new Date(post.createdAt).toLocaleString("zh-CN")}
 						</p>
 					</div>
+					{isAuthor ? (
+						// 作者操作入口（W1）：编辑复用发帖表单弹窗，删除走全局确认链
+						<div className="ml-auto flex shrink-0 gap-2">
+							<button
+								type="button"
+								onClick={() => setShowEdit(true)}
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							>
+								<Pencil className="h-3.5 w-3.5" />
+								编辑
+							</button>
+							<button
+								type="button"
+								onClick={handleDelete}
+								disabled={deletePost.isPending}
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							>
+								<Trash2 className="h-3.5 w-3.5" />
+								删除
+							</button>
+						</div>
+					) : null}
 				</div>
 
+				{/* 帖题 = §2.2 `.h1`（HH_PAGE_TITLE 30/800，原 3xl/4xl 退出） */}
 				{post.title ? (
-					<h1 className="mt-5 font-brand text-3xl font-bold leading-tight text-foreground sm:text-4xl">
-						{post.title}
-					</h1>
+					<h1 className={cn(HH_PAGE_TITLE, "mt-5")}>{post.title}</h1>
 				) : null}
 
-				<div className="mt-5 whitespace-pre-wrap text-base leading-8 text-foreground/90">
+				<div className="mt-5 text-base leading-8 whitespace-pre-wrap text-hh-ink/90">
 					{post.content}
 				</div>
 
+				{/* 配图：值表 §10.3 `.drop`/媒体 16px 圆角语言（原 glass-panel rounded-[1.5rem] 退出）；PB-1 渐变占位 */}
 				{post.images?.length > 0 ? (
 					<div className="mt-6 grid gap-3">
 						{post.images.map((img: string, i: number) => (
-							<img
+							<GradientImage
 								key={i}
 								src={img}
-								alt=""
-								className="glass-panel w-full rounded-[1.5rem]"
-								loading="lazy"
+								seedId={`${postId}#${i}`}
+								title={post.title}
+								className="aspect-video w-full rounded-[16px] border border-hh-line bg-hh-fill"
+								imgClassName="object-cover"
 							/>
 						))}
 					</div>
 				) : null}
 
+				{/* 关联项目卡：§10.2 `.card.soft` + `a.card` hover（原 glass-panel glass-panel-hover rounded-[1.5rem] 退出） */}
 				{post.linkedProject ? (
 					<Link
 						href={`/projects/${post.linkedProject.shortId || post.linkedProject.id}`}
-						className="glass-panel glass-panel-hover mt-6 block rounded-[1.5rem] px-4 py-4 text-sm text-muted-foreground"
+						className={cn(
+							HH_CARD_SOFT,
+							HH_CARD_INTERACTIVE,
+							"mt-6 block",
+						)}
 					>
-						<span className="section-kicker text-foreground/70">
-							Linked project
-						</span>
-						<p className="mt-2 text-base font-semibold text-foreground">
+						<span className={HH_CARD_LABEL}>关联项目</span>
+						<p className={cn(HH_H3, "mt-2")}>
 							{post.linkedProject.title}
 						</p>
 					</Link>
 				) : null}
 
-				<div className="mt-6 border-t border-border/70 pt-4">
+				<div className="mt-6 border-t border-hh-line pt-4">
 					<PostInteractions
 						postId={post.id}
 						likeCount={post.likeCount}
@@ -156,7 +236,8 @@ export function PostDetail({ postId }: PostDetailProps) {
 				</div>
 			</div>
 
-			<div className="glass-panel rounded-[2rem] p-5 sm:p-6">
+			{/* 评论区卡：值表 §10.2 `.card`（原 glass-panel rounded-[2rem] p-5 sm:p-6 退出；CommentSection 共享件本体消费不改） */}
+			<div className={HH_CARD}>
 				<CommentSection
 					entityType="POST"
 					entityId={post.id}
@@ -167,6 +248,18 @@ export function PostDetail({ postId }: PostDetailProps) {
 					onCountChange={handleCountChange}
 				/>
 			</div>
+
+			{/* 编辑弹窗：复用发帖表单（编辑模式提交 PUT /api/posts/:id，成功 invalidate ["posts"] 后关闭） */}
+			<PostCreateForm
+				open={showEdit}
+				onOpenChange={setShowEdit}
+				postId={post.id}
+				initialValue={{
+					title: post.title ?? "",
+					content: post.content,
+					channel: post.channel,
+				}}
+			/>
 		</div>
 	);
 }

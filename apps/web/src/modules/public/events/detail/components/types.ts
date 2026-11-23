@@ -34,6 +34,8 @@ export interface EventData {
 	isEventAdmin?: boolean;
 	registrationOpen?: boolean;
 	submissionsOpen?: boolean;
+	/** demo 投影提供的已通过报名人数（真实路径来自 registrations 过滤，不带此字段） */
+	approvedRegistrationCount?: number;
 	hackathonConfig?: HackathonConfig;
 	organizer: {
 		id: string;

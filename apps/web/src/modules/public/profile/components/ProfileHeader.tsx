@@ -1,14 +1,19 @@
 "use client";
 
+import {
+	HH_PSTATS,
+	HH_STAT_LABEL,
+	HH_STAT_NUM,
+} from "@/modules/public/profile/components/huahuo-profile";
 import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
 import { ArrowLeft } from "lucide-react";
-import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 import type { UserProfile } from "../types";
-import { ProfileIdentity } from "./ProfileIdentity";
+import { ProfileActions } from "./ProfileActions";
 import { ProfileCollaboration } from "./ProfileCollaboration";
 import { ProfileContactCard } from "./ProfileContactCard";
-import { ProfileActions } from "./ProfileActions";
+import { ProfileIdentity } from "./ProfileIdentity";
 import { ProfileQRDialog } from "./ProfileQRDialog";
 
 interface ProfileHeaderProps {
@@ -19,6 +24,10 @@ interface ProfileHeaderProps {
 		collaborationInfo: string;
 		whatICanOffer: string;
 		whatIAmLookingFor: string;
+		statsViews: string;
+		statsProjects: string;
+		statsOrganizations: string;
+		statsBadges: string;
 	};
 	profileUser: ProfileUser;
 }
@@ -48,12 +57,15 @@ export function ProfileHeader({
 
 	return (
 		<>
-			{/* Floating nav buttons - mobile only */}
-			<div className="fixed top-4 left-4 z-50 flex items-center gap-2 lg:hidden">
+			{/* Floating nav buttons - mobile only（V31-04：top-4→top-[81px]——
+			    壳层 sticky TopBar 玻璃层高 57px 且 z-40，原 top-4 使圆徽与玻璃
+			    叠加、TopBar logo 笔画从钮后露出成「切平」观感；下移到 TopBar
+			    与 hero 卡顶（57+12=69px）之下 12px，任何滚动位置零重叠） */}
+			<div className="fixed top-[81px] left-4 z-50 flex items-center gap-2 lg:hidden">
 				{returnTo && (
 					<a
 						href={returnTo}
-						className="flex items-center justify-center w-12 h-12 rounded-full bg-card border border-border hover:bg-muted transition-colors shadow-md"
+						className="flex size-12 items-center justify-center rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg"
 						aria-label={backLabel}
 						title={backLabel}
 					>
@@ -63,7 +75,7 @@ export function ProfileHeader({
 				)}
 				<a
 					href="/"
-					className="flex items-center justify-center w-12 h-12 rounded-full bg-card border border-border hover:bg-muted transition-colors shadow-md"
+					className="flex size-12 items-center justify-center rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg"
 					aria-label="返回首页"
 					title="返回首页"
 				>
@@ -79,7 +91,7 @@ export function ProfileHeader({
 			{returnTo && (
 				<a
 					href={returnTo}
-					className="hidden lg:inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
+					className="mb-4 hidden items-center gap-1.5 text-sm text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-ink lg:inline-flex"
 				>
 					<ArrowLeft className="h-4 w-4" />
 					{backLabel}
@@ -114,6 +126,43 @@ export function ProfileHeader({
 						profileUser={profileUser}
 						onShowQR={() => setShowQR(true)}
 					/>
+
+					{/* AC-11：值表 §10.2 `.pstats` 统计带（浏览/作品/组织/勋章），
+					    `.num` 30px/800 font-brand + small 12px muted，上边 1px line 分隔 */}
+					<div className={HH_PSTATS}>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{(user.profileViews ?? 0).toLocaleString()}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsViews}
+							</small>
+						</div>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{user.projects.length}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsProjects}
+							</small>
+						</div>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{user.members?.length ?? 0}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsOrganizations}
+							</small>
+						</div>
+						<div>
+							<div className={HH_STAT_NUM}>
+								{user.userBadges?.length ?? 0}
+							</div>
+							<small className={HH_STAT_LABEL}>
+								{translations.statsBadges}
+							</small>
+						</div>
+					</div>
 
 					<ProfileQRDialog
 						username={user.username || ""}

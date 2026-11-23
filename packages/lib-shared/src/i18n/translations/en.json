@@ -131,6 +131,7 @@
 			"bookmarks": "My Bookmarks",
 			"contributionManagement": "Contribution Management",
 			"eventManagement": "Event Management",
+			"following": "Following",
 			"memberManagement": "Member Management",
 			"organizationAdmin": "Organization Admin",
 			"organizationEvents": "Organization Events",
@@ -914,6 +915,59 @@
 		"views": "views"
 	},
 	"events": {
+		"list": {
+			"sectionFeatured": "Featured Events",
+			"sectionAll": "All Events",
+			"countLine": "{total} events · {signup} open for signup",
+			"search": "Search events",
+			"searchPlaceholder": "Search events, topics, venues…",
+			"filterType": "Filter by type",
+			"allTypes": "All types",
+			"sort": "Sort",
+			"sortNear": "By date · soonest first",
+			"sortHot": "By registrations",
+			"viewTimeline": "Timeline",
+			"viewGrid": "Grid",
+			"stageFilterLabel": "Filter by stage",
+			"stageAll": "All",
+			"stage": {
+				"signup": "Open",
+				"soon": "Coming soon",
+				"live": "Happening",
+				"result": "Past"
+			},
+			"monthGroup": "{month}/{year}",
+			"monthCount": "· {n} events",
+			"weekday": {
+				"sun": "Sun",
+				"mon": "Mon",
+				"tue": "Tue",
+				"wed": "Wed",
+				"thu": "Thu",
+				"fri": "Fri",
+				"sat": "Sat"
+			},
+			"cta": {
+				"signup": "Sign up",
+				"seatsLeft": "{n} seats left",
+				"soon": "View details",
+				"live": "Happening",
+				"result": "View recap",
+				"details": "Event details"
+			},
+			"reg": {
+				"approved": "Registered",
+				"pending": "Pending",
+				"waitlisted": "Waitlisted"
+			},
+			"countSoon": "Signups open once topics are set",
+			"countJoined": "{n} signed up",
+			"countNone": "No signups yet",
+			"emptyFiltered": "Try different filters.",
+			"featuredLabel": "Featured events carousel",
+			"featuredDot": "Event {n}",
+			"viewToggle": "View toggle"
+		},
 		"viewMode": {
 			"card": "Card View",
 			"compact": "Compact View"
@@ -4575,6 +4629,10 @@
 		}
 	},
 	"userProfile": {
+		"achievements": "Achievements",
+		"badgesSection": "Badges",
+		"collaborationInfo": "Collaboration",
+		"editProfile": "Edit profile",
 		"featured": "Featured",
 		"memberSince": "Member since",
 		"organizations": "Organizations",
@@ -4592,7 +4650,9 @@
 		"skills": "Skills",
 		"statistics": "Statistics",
 		"viewProject": "View Project",
-		"views": "Views"
+		"views": "Views",
+		"whatIAmLookingFor": "What I'm looking for",
+		"whatICanOffer": "What I can offer"
 	},
 	"valueFuture": {
 		"futurePlans": {

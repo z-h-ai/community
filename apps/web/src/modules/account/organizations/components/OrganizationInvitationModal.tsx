@@ -1,13 +1,25 @@
 "use client";
 
-import { Alert, AlertDescription } from "@community/ui/ui/alert";
 import { Button } from "@community/ui/ui/button";
-import { Badge } from "@community/ui/ui/badge";
-import { authClient } from "@community/lib-client/auth/client";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { organizationListQueryKey } from "@account/organizations/lib/api";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_H3,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_WARN,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import {
+	HH_NOTICE_SOFT,
+	HH_NOTICE_WARN,
+} from "@/modules/public/organizations/components/huahuo-org-forms";
 import { useRouter } from "@/hooks/router";
 import { useQueryClient } from "@tanstack/react-query";
+import { cn } from "@community/lib-shared/utils";
 import { CheckIcon, ClockIcon, InfoIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, type ElementType } from "react";
@@ -16,34 +28,36 @@ import { toast } from "sonner";
 type StatusDisplay = {
 	label: string;
 	icon: ElementType;
-	variant: "default" | "secondary" | "destructive" | "outline";
+	/** 花火标签三色映射（值表 §10.5/§10.9）：pending→warn、accepted→hot、
+	 * rejected/cancelled→默认（花火无红色系，终态一律 muted 默认标签）。 */
+	className: string;
 };
 
 const statusDisplayMap: Record<string, StatusDisplay> = {
 	pending: {
 		label: "待处理",
 		icon: ClockIcon,
-		variant: "outline",
+		className: HH_TAG_WARN,
 	},
 	accepted: {
 		label: "已接受",
 		icon: CheckIcon,
-		variant: "secondary",
+		className: HH_TAG_HOT,
 	},
 	rejected: {
 		label: "已拒绝",
 		icon: XIcon,
-		variant: "destructive",
+		className: HH_TAG_MUTED,
 	},
 	cancelled: {
 		label: "已撤回",
 		icon: XIcon,
-		variant: "secondary",
+		className: HH_TAG_MUTED,
 	},
 	canceled: {
 		label: "已撤回",
 		icon: XIcon,
-		variant: "secondary",
+		className: HH_TAG_MUTED,
 	},
 };
 
@@ -98,7 +112,7 @@ export function OrganizationInvitationModal({
 		return {
 			label: status,
 			icon: InfoIcon,
-			variant: "outline",
+			className: HH_TAG_MUTED,
 		};
 	}, [status]);
 
@@ -143,13 +157,25 @@ export function OrganizationInvitationModal({
 				return;
 			}
 
-			const { error } = await authClient.organization.rejectInvitation({
-				invitationId,
-			});
-
-			if (error) {
-				throw error;
+			// OR-4（T-ORG-RUNTIME-01）：拒绝走自研端点（org admin 或目标本人
+			// targetUserId 匹配即可，不依赖邮箱）。better-auth rejectInvitation
+			// 强校验 invitation.email === session.user.email，站内邀请的 email
+			// 是占位地址，本人拒绝必 403。
+			const response = await fetch(
+				`/api/organizations/invitations/${invitationId}/reject`,
+				{
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) {
+				throw new Error(data.error || "拒绝邀请失败");
 			}
+
+			await queryClient.invalidateQueries({
+				queryKey: organizationListQueryKey,
+			});
 
 			router.replace("/");
 		} catch (error) {
@@ -163,44 +189,42 @@ export function OrganizationInvitationModal({
 
 	return (
 		<div>
-			<h1 className="font-bold text-xl md:text-2xl">
+			<h1 className={HH_PAGE_TITLE}>
 				{t("organizations.invitationModal.title")}
 			</h1>
-			<p className="mt-1 mb-6 text-foreground/60">
+			<p className={cn(HH_PAGE_SUB, "mb-6")}>
 				{t("organizations.invitationModal.description", {
 					organizationName,
 				})}
 			</p>
 
-			<div className="mb-6 flex items-center gap-3 rounded-lg border p-3">
+			<div className="mb-6 flex items-center gap-3 rounded-[24px] border border-hh-line bg-hh-surface p-4 shadow-hh">
 				<OrganizationLogo
 					name={organizationName}
 					logoUrl={logoUrl}
 					className="size-12"
 				/>
 				<div className="flex-1">
-					<strong className="font-medium text-lg">
-						{organizationName}
-					</strong>
-					<div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+					<strong className={HH_H3}>{organizationName}</strong>
+					<div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-hh-muted">
 						{statusDisplay ? (
-							<Badge variant={statusDisplay.variant}>
-								<statusDisplay.icon className="mr-1 h-3.5 w-3.5" />
+							<span className={statusDisplay.className}>
+								<statusDisplay.icon className="mr-1 size-3.5" />
 								{statusDisplay.label}
-							</Badge>
+							</span>
 						) : null}
 						{expiryText ? (
 							<span>过期时间：{expiryText}</span>
 						) : null}
 					</div>
 					{(targetUserName || targetUserEmail) && (
-						<p className="mt-2 text-sm text-muted-foreground">
+						<p className="mt-2 text-sm text-hh-muted">
 							此邀请针对：
-							<span className="font-medium text-foreground">
+							<span className="font-medium text-hh-ink">
 								{targetUserName || targetUserEmail}
 							</span>
 							{targetUserName && targetUserEmail ? (
-								<span className="ml-1 text-muted-foreground">
+								<span className="ml-1 text-hh-muted">
 									({targetUserEmail})
 								</span>
 							) : null}
@@ -210,24 +234,22 @@ export function OrganizationInvitationModal({
 			</div>
 
 			{infoMessage ? (
-				<Alert
-					className={
-						canRespond
-							? "mb-6"
-							: "mb-6 border-amber-200 bg-amber-50 text-amber-900"
-					}
+				<div
+					className={cn(
+						"mb-6 flex items-start gap-2",
+						canRespond ? HH_NOTICE_SOFT : HH_NOTICE_WARN,
+					)}
+					role="alert"
 				>
-					<AlertDescription className="flex items-start gap-2 text-sm">
-						<InfoIcon className="mt-0.5 h-4 w-4 flex-shrink-0" />
-						<span>{infoMessage}</span>
-					</AlertDescription>
-				</Alert>
+					<InfoIcon className="mt-0.5 size-4 shrink-0" />
+					<span className="min-w-0 flex-1">{infoMessage}</span>
+				</div>
 			) : null}
 
 			{canRespond ? (
 				<div className="flex gap-2">
 					<Button
-						className="flex-1"
+						className={cn(HH_BTN_GHOST, "flex-1")}
 						variant="outline"
 						onClick={() => handleResponse(false)}
 						disabled={submitting === "reject"}
@@ -236,7 +258,7 @@ export function OrganizationInvitationModal({
 						{t("organizations.invitationModal.decline")}
 					</Button>
 					<Button
-						className="flex-1"
+						className={cn(HH_BTN_PRIMARY, "flex-1")}
 						onClick={() => handleResponse(true)}
 						disabled={submitting === "accept"}
 					>
@@ -248,6 +270,7 @@ export function OrganizationInvitationModal({
 				<div className="flex justify-end">
 					<Button
 						variant="secondary"
+						className={HH_BTN_GHOST}
 						onClick={() => router.replace("/")}
 					>
 						返回社区

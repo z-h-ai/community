@@ -40,6 +40,18 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_INPUT,
+	HH_META,
+	HH_NOTICE,
+	HH_PANEL,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
+} from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 
 const INVITABLE_ROLES: OrganizationMemberRole[] = ["member", "admin"];
 
@@ -203,22 +215,20 @@ export function InviteMemberForm({
 					: "邀请链接已生成";
 		const actionIcon =
 			action === "email" ? (
-				<Mail className="h-4 w-4 text-primary" />
+				<Mail className="h-4 w-4 text-hh-orange-d" />
 			) : action === "in-app" ? (
-				<Bell className="h-4 w-4 text-primary" />
+				<Bell className="h-4 w-4 text-hh-orange-d" />
 			) : (
-				<Link2 className="h-4 w-4 text-primary" />
+				<Link2 className="h-4 w-4 text-hh-orange-d" />
 			);
 
 		return (
-			<div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
+			<div className={HH_PANEL}>
 				<div className="flex items-center gap-2 text-sm font-medium">
 					{actionIcon}
 					<span>{actionLabel}</span>
 				</div>
-				<p className="text-xs text-muted-foreground">
-					链接将在 {expiresLabel} 过期
-				</p>
+				<p className={HH_META}>链接将在 {expiresLabel} 过期</p>
 				{action === "email" && invitation.email && (
 					<p className="text-sm">
 						已发送至：
@@ -241,32 +251,31 @@ export function InviteMemberForm({
 								invitation.targetUser.username}
 						</span>
 						{invitation.targetUser.email && (
-							<span className="text-muted-foreground">
+							<span className="text-sm text-hh-muted">
 								({invitation.targetUser.email})
 							</span>
 						)}
 					</div>
 				)}
 				<div className="space-y-1">
-					<Label className="text-xs text-muted-foreground">
-						邀请链接
-					</Label>
+					<Label className={HH_META}>邀请链接</Label>
 					<div className="flex flex-col gap-2 sm:flex-row">
 						<Input
 							readOnly
 							value={invitation.shareUrl}
-							className="font-mono text-xs"
+							className={cn(HH_INPUT, "font-mono text-xs")}
 						/>
 						<Button
 							type="button"
 							variant="outline"
 							size="sm"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 							onClick={() => handleCopy(invitation.shareUrl)}
 						>
 							<Copy className="mr-1 h-4 w-4" /> 复制链接
 						</Button>
 					</div>
-					<p className="text-xs text-muted-foreground">
+					<p className={HH_META}>
 						分享给未完成资料的成员时，也可以提醒他们尽快完善资料
 					</p>
 				</div>
@@ -281,10 +290,18 @@ export function InviteMemberForm({
 			layout="stacked"
 		>
 			<Tabs defaultValue="link" className="w-full">
-				<TabsList className="grid w-full grid-cols-3">
-					<TabsTrigger value="link">邀请链接</TabsTrigger>
-					<TabsTrigger value="email">邮箱邀请</TabsTrigger>
-					<TabsTrigger value="in-app">站内邀请</TabsTrigger>
+				<TabsList
+					className={cn(HH_TABS_LIST, "grid w-full grid-cols-3")}
+				>
+					<TabsTrigger value="link" className={HH_TABS_TRIGGER}>
+						邀请链接
+					</TabsTrigger>
+					<TabsTrigger value="email" className={HH_TABS_TRIGGER}>
+						邮箱邀请
+					</TabsTrigger>
+					<TabsTrigger value="in-app" className={HH_TABS_TRIGGER}>
+						站内邀请
+					</TabsTrigger>
 				</TabsList>
 
 				<TabsContent value="link" className="space-y-4">
@@ -302,13 +319,14 @@ export function InviteMemberForm({
 								allowedRoles={INVITABLE_ROLES}
 							/>
 						</div>
-						<p className="text-xs text-muted-foreground">
+						<p className={HH_META}>
 							生成链接后分享给对方，完成资料后即可加入组织
 						</p>
 					</div>
 					<div className="flex justify-end">
 						<Button
 							type="button"
+							className={HH_BTN_PRIMARY}
 							onClick={handleLinkGeneration}
 							disabled={pendingAction !== null}
 						>
@@ -381,6 +399,7 @@ export function InviteMemberForm({
 							<div className="flex justify-end">
 								<Button
 									type="submit"
+									className={HH_BTN_PRIMARY}
 									disabled={pendingAction !== null}
 								>
 									{pendingAction === "email" &&
@@ -454,7 +473,10 @@ export function InviteMemberForm({
 
 							<Button
 								type="submit"
-								className="flex items-center"
+								className={cn(
+									HH_BTN_PRIMARY,
+									"flex items-center",
+								)}
 								disabled={
 									pendingAction !== null || !selectedUser
 								}
@@ -476,7 +498,9 @@ export function InviteMemberForm({
 					</Form>
 
 					{selectedUser && (
-						<div className="flex items-center justify-between rounded-md border border-primary/50 bg-primary/5 p-3 text-sm">
+						<div
+							className={cn(HH_NOTICE, "justify-between text-sm")}
+						>
 							<div className="flex items-center gap-2">
 								<Avatar className="h-8 w-8">
 									<AvatarImage src={selectedUser.image} />
@@ -485,10 +509,10 @@ export function InviteMemberForm({
 									</AvatarFallback>
 								</Avatar>
 								<div>
-									<p className="font-medium leading-tight">
+									<p className="text-sm font-semibold leading-tight text-hh-ink">
 										{selectedUser.name}
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className={HH_META}>
 										{selectedUser.username &&
 											`@${selectedUser.username}`}
 									</p>
@@ -498,6 +522,7 @@ export function InviteMemberForm({
 								type="button"
 								variant="ghost"
 								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 								onClick={clearSelection}
 							>
 								清除

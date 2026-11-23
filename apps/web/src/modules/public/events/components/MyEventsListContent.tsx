@@ -1,6 +1,16 @@
 "use client";
 
-import { Card, CardContent } from "@community/ui/ui/card";
+import {
+	QueryErrorState,
+	useQueryErrorCopy,
+} from "@/modules/public/events/components/query-error-state";
+import { CardSkeleton } from "@/modules/public/shared/components/CardSkeleton";
+import {
+	useUserEventsQuery,
+	useUserRegistrationsQuery,
+} from "@community/lib-client/api/api-hooks";
+import { cn } from "@community/lib-shared/utils";
+import { Card } from "@community/ui/ui/card";
 import {
 	Tabs,
 	TabsContent,
@@ -10,14 +20,20 @@ import {
 import { CalendarIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import {
-	useUserRegistrationsQuery,
-	useUserEventsQuery,
-} from "@community/lib-client/api/api-hooks";
 import { EventCard } from "./EventCard";
 import type { EventCardEvent } from "./EventCard";
 import { EventCardCompact } from "./EventCardCompact";
-import { CardSkeleton } from "@/modules/public/shared/components/CardSkeleton";
+
+/**
+ * P088 我的/管理的活动列表 · 工单 IMPL-R1-01 任务 4–6
+ *
+ * 视觉：内层页签沿用 `.seg` 分段语言（容器 surface 圆角 999 + 1px --line +
+ * --shadow，选中底 --ink 字白 —— C-05 内容区选中 ≠ orange）。
+ * 空态：虚线卡片（--line-dash-strong）+ 圆形图标位，主行动「去看活动」→ /events。
+ * 错误态（F-06）：useUserRegistrationsQuery / useUserEventsQuery 失败渲染
+ * QueryErrorState + refetch 重试，不再静默空白。
+ * tab=my/manage 降级行为保持：showTabs=false 时只渲染对应内容（游客自然不达）。
+ */
 
 interface Event {
 	id: string;
@@ -78,18 +94,38 @@ function LoadingSkeleton() {
 	);
 }
 
+const SEG_TRIGGER_CLASS = cn(
+	"inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5",
+	"text-[13px] font-semibold text-hh-muted whitespace-nowrap",
+	"outline-none transition-colors duration-200 ease-hh",
+	"hover:text-hh-ink focus-visible:ring-[3px] focus-visible:ring-hh-primary/40",
+	"data-[state=active]:bg-hh-selected data-[state=active]:text-hh-white data-[state=active]:hover:text-hh-white",
+);
+
+const SEG_COUNT_CLASS =
+	"ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-hh-white/20 px-1 text-[11px] font-bold tabular-nums";
+
 export function MyEventsListContent({
 	defaultTab = "organized",
 	showTabs = true,
 }: MyEventsListContentProps) {
 	const t = useTranslations();
+	const errorCopy = useQueryErrorCopy();
 	const [activeTab, setActiveTab] = useState<string>(defaultTab);
 
-	const { data: registrations = [], isLoading: registrationsLoading } =
-		useUserRegistrationsQuery();
+	const {
+		data: registrations = [],
+		isLoading: registrationsLoading,
+		error: registrationsError,
+		refetch: registrationsRefetch,
+	} = useUserRegistrationsQuery();
 
-	const { data: organizedEvents = [], isLoading: organizedEventsLoading } =
-		useUserEventsQuery();
+	const {
+		data: organizedEvents = [],
+		isLoading: organizedEventsLoading,
+		error: organizedEventsError,
+		refetch: organizedEventsRefetch,
+	} = useUserEventsQuery();
 
 	useEffect(() => {
 		if (!showTabs) {
@@ -116,25 +152,37 @@ export function MyEventsListContent({
 		window.history.pushState(null, "", `#${newHash}`);
 	};
 
+	// F-06：当前页签对应查询失败时给重试态
+	const activeError =
+		activeTab === "organized" ? organizedEventsError : registrationsError;
+	const activeRefetch =
+		activeTab === "organized"
+			? organizedEventsRefetch
+			: registrationsRefetch;
+
 	const isLoading = registrationsLoading || organizedEventsLoading;
 
 	const renderEmptyState = (type: "registered" | "organized") => (
-		<Card className="border-dashed">
-			<CardContent className="p-8 sm:p-12 text-center">
-				<div className="max-w-md mx-auto">
-					<div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-						<CalendarIcon className="w-8 h-8 text-muted-foreground" />
-					</div>
-					<h3 className="text-lg font-medium mb-2">
-						{t("eventManagement.noEvents")}
-					</h3>
-					<p className="text-muted-foreground mb-6 text-sm sm:text-base leading-relaxed">
-						{type === "registered"
-							? t("eventManagement.noRegisteredEvents")
-							: t("eventManagement.noOrganizedEvents")}
-					</p>
+		<Card className="flex w-full flex-col items-center rounded-[24px] border border-[var(--hh-line-dash-strong)] border-dashed bg-hh-surface p-8 text-center shadow-none sm:p-12">
+			<div className="mx-auto flex w-full max-w-md flex-col items-center">
+				<div className="flex h-16 w-16 items-center justify-center rounded-full bg-hh-fill">
+					<CalendarIcon className="h-8 w-8 text-hh-muted" />
 				</div>
-			</CardContent>
+				<h3 className="mt-4 mb-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+					{t("eventManagement.noEvents")}
+				</h3>
+				<p className="mb-6 text-sm leading-relaxed text-hh-muted sm:text-base">
+					{type === "registered"
+						? t("eventManagement.noRegisteredEvents")
+						: t("eventManagement.noOrganizedEvents")}
+				</p>
+				<a
+					href="/events"
+					className="inline-flex h-10 items-center justify-center rounded-full bg-hh-primary px-[18px] text-sm font-semibold text-hh-white shadow-hh-primary transition-shadow duration-200 ease-hh outline-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40 hover:shadow-[var(--hh-shadow-primary-hover)]"
+				>
+					{t("tab_nav.events")}
+				</a>
+			</div>
 		</Card>
 	);
 
@@ -149,7 +197,7 @@ export function MyEventsListContent({
 		return (
 			<>
 				{/* Desktop: grid cards */}
-				<div className="hidden sm:grid grid-cols-2 gap-4 lg:grid-cols-3">
+				<div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
 					{events.map((event) => (
 						<EventCard
 							key={event.id}
@@ -203,27 +251,25 @@ export function MyEventsListContent({
 				className="w-full"
 			>
 				{showTabs && (
-					<TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-6">
+					<TabsList className="mx-auto mb-6 grid w-full max-w-md grid-cols-2 rounded-full border border-hh-line bg-hh-surface p-1 shadow-hh">
 						<TabsTrigger
 							value="organized"
-							id="organized"
-							className="text-sm"
+							className={SEG_TRIGGER_CLASS}
 						>
-							我管理的活动
+							{t("eventManagement.organizedEvents")}
 							{organizedEvents.length > 0 && (
-								<span className="ml-2 text-xs bg-primary/20 px-1.5 py-0.5 rounded">
+								<span className={SEG_COUNT_CLASS}>
 									{organizedEvents.length}
 								</span>
 							)}
 						</TabsTrigger>
 						<TabsTrigger
 							value="registered"
-							id="registered"
-							className="text-sm"
+							className={SEG_TRIGGER_CLASS}
 						>
-							我参与的活动
+							{t("eventManagement.registeredEvents")}
 							{registrations.length > 0 && (
-								<span className="ml-2 text-xs bg-primary/20 px-1.5 py-0.5 rounded">
+								<span className={SEG_COUNT_CLASS}>
 									{registrations.length}
 								</span>
 							)}
@@ -235,6 +281,21 @@ export function MyEventsListContent({
 					<div className="mt-6">
 						<LoadingSkeleton />
 					</div>
+				) : activeError &&
+					(activeTab === "organized"
+						? organizedEvents
+						: registeredEvents
+					).length === 0 ? (
+					<TabsContent value={activeTab} className="mt-0">
+						<QueryErrorState
+							kicker={errorCopy.kicker}
+							title={errorCopy.title}
+							retryLabel={errorCopy.retry}
+							onRetry={() => {
+								void activeRefetch();
+							}}
+						/>
+					</TabsContent>
 				) : (
 					<>
 						<TabsContent value="organized" className="mt-0">

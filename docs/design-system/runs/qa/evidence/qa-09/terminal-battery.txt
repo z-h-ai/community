@@ -1,0 +1,35 @@
+# QA-09 匿名终态 curl 电池 · 采集 2026-11-18 10:23:16 · 9602 端口 demo-off 无库（等价基线环境）
+/chatbot                   500 -> 
+/me/bookmarks              200 -> 
+/me/contributions          200 -> 
+/notifications             307 -> http://127.0.0.1:9602/auth/login
+/settings/general          307 -> http://127.0.0.1:9602/auth/login
+/settings/danger-zone      307 -> http://127.0.0.1:9602/auth/login
+/settings/security         307 -> http://127.0.0.1:9602/auth/login
+/settings/notifications    307 -> http://127.0.0.1:9602/auth/login
+/settings/privacy          307 -> http://127.0.0.1:9602/auth/login
+/members                   200 -> 
+/orgs                      200 -> 
+/orgs/makers               500 -> 
+/auth/signin               404 -> 
+
+# P097 服务端 307 头（9600 fixture 库环境，2026-11-18 18:13 采集，原始捕获回写）
+== GET /orgs/makers/members ==
+HTTP/1.1 307 Temporary Redirect
+location: /orgs/makers?tab=members
+Cache-Control: no-store, must-revalidate
+X-Powered-By: Next.js
+
+== GET /settings/danger-zone ==
+HTTP/1.1 307 Temporary Redirect
+location: /auth/login
+Cache-Control: no-store, must-revalidate
+X-Powered-By: Next.js
+
+== GET /notifications ==
+HTTP/1.1 307 Temporary Redirect
+location: /auth/login
+Cache-Control: no-store, must-revalidate
+
+# 登录接口实证（fixture 库 + better-auth credential）
+POST /api/auth/sign-in/email {lin-qa09@example.test} -> 200 + Set-Cookie better-auth.session_token（已采集，见 probes/out-b-auth.json loginStatus=200 ×17）

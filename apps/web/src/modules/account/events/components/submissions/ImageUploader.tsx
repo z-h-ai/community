@@ -1,12 +1,17 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { ImagePlus, X, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import {
+	HH_BTN_GHOST_SM,
+	HH_BTN_ICON_SM,
+} from "@/modules/public/events/submissions/hh-style";
 import { config } from "@community/config";
 import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import { Input } from "@community/ui/ui/input";
+import { ImagePlus, Loader2, X } from "lucide-react";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
 
 interface ImageUploaderProps {
 	eventId: string;
@@ -90,16 +95,19 @@ export function ImageUploader({
 				<img
 					src={value}
 					alt="Uploaded"
-					className="max-w-[200px] max-h-[200px] rounded-lg border object-cover"
+					className="max-h-[200px] max-w-[200px] rounded-[16px] border border-hh-line object-cover"
 				/>
 				<Button
 					type="button"
-					variant="destructive"
+					variant="ghost"
 					size="icon"
-					className="absolute -top-2 -right-2 h-6 w-6"
+					className={cn(
+						HH_BTN_ICON_SM,
+						"absolute -top-2 -right-2 bg-hh-surface shadow-hh hover:!text-hh-orange-d",
+					)}
 					onClick={handleRemove}
 				>
-					<X className="h-4 w-4" />
+					<X className="size-4" />
 				</Button>
 			</div>
 		);
@@ -118,19 +126,21 @@ export function ImageUploader({
 			<label htmlFor={`image-upload-${eventId}`}>
 				<Button
 					type="button"
-					variant="outline"
+					variant="ghost"
+					size="sm"
 					disabled={isUploading}
+					className={HH_BTN_GHOST_SM}
 					asChild
 				>
 					<span className="cursor-pointer">
 						{isUploading ? (
 							<>
-								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								<Loader2 className="mr-2 size-4 animate-spin" />
 								上传中...
 							</>
 						) : (
 							<>
-								<ImagePlus className="mr-2 h-4 w-4" />
+								<ImagePlus className="mr-2 size-4" />
 								{placeholder || "上传图片"}
 							</>
 						)}

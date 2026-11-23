@@ -3,6 +3,7 @@
 import type React from "react";
 import { useState } from "react";
 
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Sheet,
@@ -10,8 +11,14 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@community/ui/ui/sheet";
-import { cn } from "@community/lib-shared/utils";
-import { LayoutDashboard, ScanLine, Share2, Trophy } from "lucide-react";
+import {
+	LayoutDashboard,
+	MoreHorizontal,
+	ScanLine,
+	Share2,
+	Trophy,
+} from "lucide-react";
+import { HH_BTN_PRIMARY } from "../../hh-style";
 
 type MoreAction = {
 	key: string;
@@ -27,6 +34,8 @@ export function MobileCTA({
 	eventId,
 	isEventAdmin,
 	registerLabel,
+	metaLabel,
+	eventTitle,
 	onRegister,
 	onCancel,
 	onShare,
@@ -47,6 +56,10 @@ export function MobileCTA({
 	eventId: string;
 	isEventAdmin?: boolean;
 	registerLabel: string;
+	/** mbar small 行：日期 · 剩余席位（值表 §10.6 .mbar） */
+	metaLabel?: string;
+	/** mbar b 行：活动名 */
+	eventTitle?: string;
 	onRegister: () => void;
 	onCancel: () => void;
 	onShare: () => void;
@@ -137,59 +150,76 @@ export function MobileCTA({
 
 	return (
 		<>
+			{/* 移动端底部报名条（值表 §9.4/§10.6 .mbar，style.css:377）：
+				fixed 下 calc(86px + safe-area)、z 45、圆角 20px、
+				padding 10px 10px 10px 18px；用户裁决（2026-11-20）原版 ink 黑条
+				改 surface 白条（TabBar 同款视觉语言，全站无黑块）；
+				small 日期/席位 + b 活动名双行 */}
 			<div
-				className={cn(
-					"fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 shadow-lift lg:hidden",
-				)}
+				className="fixed inset-x-3 z-[45] lg:hidden"
 				style={{
-					paddingBottom:
-						"max(1rem, calc(env(safe-area-inset-bottom) + 0.75rem))",
+					bottom: "calc(86px + env(safe-area-inset-bottom, 0px))",
 				}}
 			>
-				<div className="container max-w-6xl py-3">
-					<div className="flex gap-2">
-						{isEventAdmin ? (
-							<Button
-								className="h-11 shrink-0 px-3 text-sm font-semibold"
-								onClick={handleManage}
-							>
-								<LayoutDashboard className="mr-1.5 h-4 w-4" />
-								管理
-							</Button>
+				<div className="flex items-center gap-2 rounded-[20px] bg-hh-surface p-2 pl-[18px] text-hh-ink shadow-hh-lg">
+					<div className="min-w-0 flex-1">
+						{metaLabel ? (
+							<small className="block text-[11px] leading-[1.4] text-hh-muted">
+								{metaLabel}
+							</small>
 						) : null}
-						<Button
-							variant="outline"
-							className="h-11 px-3"
-							onClick={() => setIsMoreOpen(true)}
-						>
-							更多
-						</Button>
-						<Button
-							variant="outline"
-							className="h-11 w-11 px-0 shrink-0"
-							onClick={onShare}
-						>
-							<Share2 className="h-5 w-5" />
-						</Button>
-						<Button
-							className="h-11 flex-1 text-sm font-semibold"
-							onClick={onRegister}
-							disabled={registerDisabled}
-						>
-							{registerLabel}
-						</Button>
+						<b className="block truncate text-sm leading-[1.4] font-semibold">
+							{eventTitle ?? registerLabel}
+						</b>
 					</div>
+					{isEventAdmin ? (
+						<Button
+							variant="ghost"
+							className="!h-10 !w-10 !shrink-0 !rounded-full !border-transparent !bg-transparent !p-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
+							onClick={handleManage}
+							aria-label="后台管理"
+						>
+							<LayoutDashboard className="h-4 w-4" />
+						</Button>
+					) : null}
+					<Button
+						variant="ghost"
+						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
+						onClick={() => setIsMoreOpen(true)}
+						aria-label="更多操作"
+					>
+						<MoreHorizontal className="h-4 w-4" />
+					</Button>
+					<Button
+						variant="ghost"
+						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
+						onClick={onShare}
+						aria-label="分享"
+					>
+						<Share2 className="h-4 w-4" />
+					</Button>
+					<Button
+						variant="ghost"
+						className={`${HH_BTN_PRIMARY} shrink-0`}
+						onClick={onRegister}
+						disabled={registerDisabled}
+					>
+						{registerLabel}
+					</Button>
 				</div>
 			</div>
 
 			<Sheet open={isMoreOpen} onOpenChange={setIsMoreOpen}>
-				<SheetContent side="bottom" className="rounded-t-lg pb-6">
+				<SheetContent
+					side="bottom"
+					className="rounded-t-[24px] border-hh-line bg-hh-surface pb-6"
+				>
 					<SheetHeader className="text-left">
 						<SheetTitle>更多操作</SheetTitle>
 					</SheetHeader>
 					<div className="mt-4 space-y-2">
 						{moreActions.length === 0 ? (
-							<p className="text-sm text-muted-foreground">
+							<p className="text-sm text-hh-muted">
 								暂无更多操作
 							</p>
 						) : (
@@ -198,7 +228,7 @@ export function MobileCTA({
 									key={action.key}
 									variant="ghost"
 									className={cn(
-										"w-full justify-start rounded-md border border-border text-sm",
+										"w-full justify-start rounded-md border border-hh-line text-sm",
 										action.key === "cancel" &&
 											"text-destructive hover:bg-destructive/10 hover:text-destructive",
 									)}

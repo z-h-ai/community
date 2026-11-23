@@ -1,0 +1,33 @@
+
+> community@ type-check /Users/haizhao/project/haizhao/workCtree
+> turbo run type-check --filter=web
+
+• turbo 2.8.3
+• Packages in scope: web
+• Running type-check in 1 packages
+• Remote caching disabled, using shared worktree cache
+web:type-check: cache miss, executing 15bc3340f97704d8
+web:type-check: 
+web:type-check: > web@1.0.0 type-check /Users/haizhao/project/haizhao/workCtree/apps/web
+web:type-check: > pnpm run db:generate && tsc --noEmit
+web:type-check: 
+web:type-check: 
+web:type-check: > web@1.0.0 db:generate /Users/haizhao/project/haizhao/workCtree/apps/web
+web:type-check: > prisma generate --no-hints --config=./prisma.config.ts
+web:type-check: 
+web:type-check: Loaded Prisma config from prisma.config.ts.
+web:type-check: 
+web:type-check: Prisma schema loaded from ../../packages/lib-server/src/database/prisma/schema.prisma.
+web:type-check: 
+web:type-check: ✔ Generated Prisma Client (v7.3.0) to ./../../node_modules/.pnpm/@prisma+client@7.3.0_prisma@7.3.0_@types+react@19.1.3_react-dom@19.2.4_react@19.2.4__react@19_q7tw3bsivdzgd6t5eyntax4uaq/node_modules/@prisma/client in 264ms
+web:type-check: 
+web:type-check: ✔ Generated Zod Prisma Types to ./../../packages/lib-server/src/database/prisma/zod in 848ms
+web:type-check: 
+web:type-check: ✔ Generated Prisma Json Types Generator (4.1.1) to ./../../packages/lib-server/src/database/prisma in 513ms
+web:type-check: 
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    5.859s 
+
+typecheck exit=0

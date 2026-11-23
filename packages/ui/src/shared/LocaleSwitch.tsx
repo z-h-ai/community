@@ -26,10 +26,18 @@ export function LocaleSwitch({
 	const currentLocale = useLocale();
 	const [value, setValue] = useState<string>(currentLocale);
 
+	// 值表控件语言（工单 IMPL-S-05 任务 3，S-04 登记③）：.pill/.btn-ghost
+	// surface 底 + ink 字 + 1px line 边；hover 底 var(--fill)；focus 橙边 +
+	// 橙 15% 环（§10.3）。
 	return (
 		<DropdownMenu modal={false}>
 			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="icon" aria-label="Language">
+				<Button
+					variant="ghost"
+					size="icon"
+					aria-label="Language"
+					className="border-hh-line bg-hh-surface text-hh-ink hover:bg-hh-fill hover:text-hh-ink focus-visible:border-hh-orange focus-visible:ring-hh-orange/15"
+				>
 					<LanguagesIcon className="size-4" />
 				</Button>
 			</DropdownMenuTrigger>

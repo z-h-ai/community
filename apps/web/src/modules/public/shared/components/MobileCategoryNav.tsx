@@ -16,11 +16,25 @@ const CATEGORY_ROUTES = [
 	{ key: "posts", href: "/posts" },
 ] as const;
 
+/**
+ * 移动端栏目滚动条（花火化）· 工单 IMPL-S-01（C-02 裁决建议）
+ *
+ * 功能与出现位置保持不变（CLAUDE.md 业务规则：列表页与组织详情页出现），
+ * 视觉按值表推导：
+ * - 栏目项 = .pills 语言（style.css:68-73）：高 32px、padding 0 14px、圆角 999px、
+ *   13px/600、surface 底 + --shadow；hover 底 fill；选中 = ink 底白字
+ *   （§1.3/C-04：内容区控件选中一律 ink，非 orange）。
+ * - 吸顶容器 = .tabs 毛玻璃（style.css:389）：rgba(250,250,248,.94) + blur 10px
+ *   + 0 8px 12px -10px rgba(20,20,19,.12)；容器圆角 24px（.card 语言，无源参考·推导）。
+ * - 顶栏接入：sticky top 由 layout 侧（S-02）经 className 传入（如 "top-14"），
+ *   本组件默认保持 top-0 不变，避免在 TopBar 接线前出现空档。
+ */
+
 const LIST_PREFIXES = CATEGORY_ROUTES.map((r) => r.href);
 
 const LOCALE_PREFIX_PATTERN = /^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/;
 
-export function MobileCategoryNav() {
+export function MobileCategoryNav({ className }: { className?: string }) {
 	const pathname = usePathname();
 	const t = useTranslations("tab_nav");
 	const { user } = useSession();
@@ -162,8 +176,8 @@ export function MobileCategoryNav() {
 	};
 
 	return (
-		<div className="sticky top-0 z-30 px-3 pt-3 lg:hidden">
-			<div className="glass-panel flex gap-2 overflow-x-auto rounded-[1.5rem] px-3 py-2 no-scrollbar">
+		<div className={cn("sticky top-0 z-30 px-3 pt-3 lg:hidden", className)}>
+			<div className="scrollbar-hide no-scrollbar flex gap-2 overflow-x-auto rounded-[24px] border border-hh-line bg-hh-glass-tabs px-3 py-2 shadow-hh-tabs backdrop-blur-[10px]">
 				{CATEGORY_ROUTES.map(({ key, href }) => {
 					const isActive = normalizedPathname.startsWith(href);
 					const targetHref =
@@ -174,11 +188,12 @@ export function MobileCategoryNav() {
 						<Link
 							key={key}
 							href={targetHref}
+							aria-current={isActive ? "page" : undefined}
 							className={cn(
-								"spring-press flex-shrink-0 rounded-full px-3 py-2 text-xs font-semibold tracking-wide transition-all whitespace-nowrap",
+								"spring-press flex h-8 shrink-0 items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 ease-hh",
 								isActive
-									? "bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
-									: "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+									? "bg-hh-selected text-hh-white"
+									: "bg-hh-surface text-hh-muted shadow-hh hover:bg-hh-fill hover:text-hh-ink",
 							)}
 						>
 							{labelMap[key]}

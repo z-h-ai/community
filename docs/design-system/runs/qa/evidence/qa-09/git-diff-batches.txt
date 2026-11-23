@@ -1,0 +1,98 @@
+# QA-09 施工域 diff 取证 · 采集 2026-11-18 10:22:16 · 工作树 HEAD 700a74e（未提交）
+
+## 1. S-06 MobilePageHeader
+ .../public/shared/components/MobilePageHeader.tsx  | 23 +++++++++++++++++++---
+ 1 file changed, 20 insertions(+), 3 deletions(-)
+旧 token 残留检查（应为 0）:
+1
+消费方（应全部零 diff）:
+apps/web/src/app/(main)/(account)/settings/layout.tsx diff=2
+apps/web/src/app/(main)/(account)/projects/[projectId]/edit/page.tsx diff=0
+apps/web/src/app/(main)/(account)/projects/create/page.tsx diff=0
+apps/web/src/app/(main)/(account)/orgs/[slug]/settings/layout.tsx diff=0
+apps/web/src/app/(main)/(account)/me/followers/page.tsx diff=2
+apps/web/src/app/(main)/(account)/me/interactive-users/page.tsx diff=2
+apps/web/src/app/(main)/(account)/me/edit/page.tsx diff=2
+apps/web/src/app/(main)/(account)/me/bookmarks/page.tsx diff=2
+apps/web/src/app/(main)/(account)/me/following/page.tsx diff=2
+apps/web/src/app/(main)/(account)/events/series/manage/page.tsx diff=2
+apps/web/src/app/(main)/(account)/events/series/manage/[seriesId]/edit/page.tsx diff=2
+apps/web/src/app/(main)/(account)/events/series/manage/create/page.tsx diff=2
+apps/web/src/app/(main)/(account)/events/[eventId]/edit/page.tsx diff=2
+apps/web/src/app/(main)/(account)/events/[eventId]/manage/page.tsx diff=2
+apps/web/src/app/(main)/(account)/events/create/page.tsx diff=2
+apps/web/src/app/(main)/(public)/tasks/[id]/page.tsx diff=0
+apps/web/src/app/(main)/(public)/tasks/create/page.tsx diff=0
+apps/web/src/modules/public/organizations/components/OrganizationPublicHomepage.tsx diff=0
+apps/web/src/modules/public/shared/components/MobilePageHeader.tsx diff=2
+
+## 2. B11 七文件（IMPL-R1-08 白名单）
+ apps/web/src/app/(main)/(account)/chatbot/page.tsx |  35 +-
+ .../src/app/(main)/(account)/me/bookmarks/page.tsx | 312 +++++++++++-------
+ .../app/(main)/(account)/me/contributions/page.tsx |  15 +-
+ .../notifications/NotificationsMessageCenter.tsx   | 305 ++++++++++-------
+ .../app/(main)/(account)/notifications/page.tsx    |  88 ++---
+ .../src/modules/account/ai/components/AiChat.tsx   | 176 +++++++---
+ .../components/ContributionDashboard.tsx           | 366 +++++++++++++--------
+ 7 files changed, 819 insertions(+), 478 deletions(-)
+
+## 3. B12 二十一文件（IMPL-R2-08 白名单：20 改 + huahuo-settings.ts 新增）
+ .../app/(main)/(account)/settings/SettingsNav.tsx  | 48 +++++++-----
+ .../(main)/(account)/settings/danger-zone/page.tsx |  2 +-
+ .../app/(main)/(account)/settings/general/page.tsx | 18 +++--
+ .../src/app/(main)/(account)/settings/layout.tsx   | 29 +++++---
+ .../notifications/NotificationPreferencesForm.tsx  | 43 +++++++----
+ .../(account)/settings/notifications/page.tsx      | 22 +++---
+ .../app/(main)/(account)/settings/privacy/page.tsx |  2 +-
+ .../(main)/(account)/settings/security/page.tsx    | 16 ++--
+ .../settings/components/ActiveSessionsBlock.tsx    | 17 +++--
+ .../settings/components/ChangeEmailForm.tsx        | 15 +++-
+ .../account/settings/components/ChangePassword.tsx | 24 ++++--
+ .../settings/components/ConnectedAccountsBlock.tsx | 19 +++--
+ .../settings/components/DeleteAccountForm.tsx      | 43 ++++++++---
+ .../settings/components/EventsTokenBlock.tsx       | 60 +++++++++------
+ .../account/settings/components/PasskeysBlock.tsx  | 21 ++++--
+ .../components/PhoneNumberBindingBlock.tsx         | 85 +++++++++++++++-------
+ .../settings/components/PrivacySettingsForm.tsx    | 54 +++++++++-----
+ .../account/settings/components/SetPassword.tsx    | 14 +++-
+ .../account/settings/components/TwoFactorBlock.tsx | 35 ++++++---
+ .../settings/components/UserLanguageForm.tsx       | 10 ++-
+ 20 files changed, 373 insertions(+), 204 deletions(-)
+?? apps/web/src/modules/account/settings/components/huahuo-settings.ts
+禁改文件零 diff（输出空 = 通过）:
+(禁改检查结束)
+
+## 4. B13 十文件（IMPL-R1-09 白名单：9 改 + huahuo-organizations.ts 新增）
+ apps/web/src/app/(main)/(public)/members/page.tsx  |  50 ++--
+ apps/web/src/app/(main)/(public)/orgs/page.tsx     |  56 +++--
+ .../components/OrganizationDiscovery.tsx           | 273 ++++++++++++---------
+ .../components/OrganizationEvents.tsx              | 167 +++++++------
+ .../components/OrganizationMembersTab.tsx          |  54 ++--
+ .../components/OrganizationMobileBottomToolbar.tsx |  21 +-
+ .../components/OrganizationOverview.tsx            |  75 +++---
+ .../components/OrganizationTabbedPage.tsx          |  63 +++--
+ .../organizations/components/OrganizationTabs.tsx  |  44 +++-
+ 9 files changed, 490 insertions(+), 313 deletions(-)
+?? apps/web/src/modules/public/organizations/components/huahuo-organizations.ts
+P097 /orgs/[slug]/members/page.tsx 零 diff:
+(P097 检查结束，无输出=零 diff)
+orgs/[slug]/page.tsx（P098 页面文件）diff:
+(空=零 diff，P098 全部经组件层)
+
+## 5. TabBar 判例源码（S-02 既有裁决：组织详情不渲染 TabBar 非缺陷）
+170:	const isOrganizationDetailPage = /^\/orgs\/[^/]+\/?$/.test(
+212:		isOrganizationDetailPage ||
+		[t],
+	);
+
+	if (
+		isUserProfilePage ||
+		isEventDetailPage ||
+		isProjectDetailPage ||
+		isOrganizationDetailPage ||
+		isCreatePage
+	) {
+		return null;
+	}
+
+	/* 栏目集合 = community 真实栏目（原 MobileCategoryNav 的 CATEGORY_ROUTES） */

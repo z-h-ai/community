@@ -1,5 +1,13 @@
 "use client";
 
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { ParticipantInterests } from "@/modules/public/events/components/participant-interests";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
+import {
+	formatEventDateLong,
+	formatEventTime,
+} from "@/modules/shared/lib/format-event-date";
+import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 import { Badge } from "@community/ui/ui/badge";
 import {
 	Card,
@@ -8,25 +16,17 @@ import {
 	CardTitle,
 } from "@community/ui/ui/card";
 import { ParticipantAvatars } from "@community/ui/ui/participant-avatars";
-import { ParticipantInterests } from "@/modules/public/events/components/participant-interests";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
-import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
 import {
 	CalendarIcon,
 	ClockIcon,
 	GlobeAltIcon,
 	MapPinIcon,
-	UsersIcon,
 	UserIcon,
+	UsersIcon,
 } from "@heroicons/react/24/outline";
+import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
-import {
-	formatEventDateLong,
-	formatEventTime,
-} from "@/modules/shared/lib/format-event-date";
 
 interface EventInfoCardProps {
 	event: {
@@ -308,6 +308,7 @@ export function EventInfoCard({
 													event.organizer.image
 												}
 												className="h-4 w-4"
+												userId={event.organizer.id}
 											/>
 											<span className="text-xs text-muted-foreground truncate">
 												{t("events.organizer")}:{" "}
@@ -321,6 +322,7 @@ export function EventInfoCard({
 											name={event.organizer.name}
 											avatarUrl={event.organizer.image}
 											className="h-5 w-5"
+											userId={event.organizer.id}
 										/>
 										<div className="flex-1 min-w-0">
 											<div className="text-sm font-medium truncate">

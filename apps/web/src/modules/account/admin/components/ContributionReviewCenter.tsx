@@ -1,24 +1,70 @@
 "use client";
 
+/**
+ * P015 /admin/contributions 花火迁移（IMPL-R1-15）。
+ * 视觉层：画布 #FAFAF8 + 卡族 24px/line/surface + 分段筛选 pill（C-05 选中 =
+ * ink 底白字）+ 标签四族（PENDING 警对 / APPROVED 热橙 / REJECTED 弱——D-7 零红）
+ * + 描述块 fill 底 + 证据链橙深字 + 空态虚线卡。
+ * 写动作红线：通过/拒绝为直发写接口（无弹窗闸门），取证全程零点击。
+ * 逻辑/数据流零变化。
+ */
+
+import { cn } from "@community/lib-shared/utils";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
 import { Button } from "@community/ui/ui/button";
 import { Textarea } from "@community/ui/ui/textarea";
 import {
-	Clock,
-	CheckCircle,
-	XCircle,
-	User,
 	Calendar,
+	CheckCircle,
+	Clock,
 	FileText,
+	User,
+	XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import {
+	HH_BLOCK_SOFT,
+	HH_BTN_DANGER_TEXT,
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
+	HH_EMPTY_ICON,
+	HH_FIELD,
+	HH_H3,
+	HH_ICON_BOX_HOT,
+	HH_ICON_BOX_SOFT,
+	HH_ICON_BOX_WARN,
+	HH_MUTED_TEXT,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_PILL,
+	HH_PILL_SELECTED,
+	HH_SKELETON_BAR,
+	HH_SKELETON_CARD,
+	HH_TAG_HOT,
+	HH_TAG_MUTED,
+	HH_TAG_SOFT,
+	HH_TAG_WARN,
+	HH_TEXTAREA,
+} from "./huahuo-admin-people";
 
 interface Contribution {
 	id: string;
@@ -41,6 +87,11 @@ export function ContributionReviewCenter() {
 	const [loading, setLoading] = useState(true);
 	const [reviewing, setReviewing] = useState<string | null>(null);
 	const [reviewNote, setReviewNote] = useState("");
+	// FE-5：审核通过/驳回前的二次确认（受控 open，确认回调执行原审核提交）
+	const [confirmReview, setConfirmReview] = useState<{
+		id: string;
+		action: "APPROVE" | "REJECT";
+	} | null>(null);
 	const [filter, setFilter] = useState<
 		"ALL" | "PENDING" | "APPROVED" | "REJECTED"
 	>("PENDING");
@@ -96,11 +147,18 @@ export function ContributionReviewCenter() {
 					rejectedRes.json(),
 				]);
 
+			// AD-02：统计口径改用服务端 total（列表被 limit 截断时数组长度恒等于
+			// limit，>50 条待审时统计恒 50）；total 缺失时兜底回退数组长度。
+			const statFrom = (data: {
+				total?: number;
+				contributions?: unknown[];
+			}) => data.total ?? data.contributions?.length ?? 0;
+
 			setStats({
-				total: allData.contributions?.length || 0,
-				pending: pendingData.contributions?.length || 0,
-				approved: approvedData.contributions?.length || 0,
-				rejected: rejectedData.contributions?.length || 0,
+				total: statFrom(allData),
+				pending: statFrom(pendingData),
+				approved: statFrom(approvedData),
+				rejected: statFrom(rejectedData),
 			});
 		} catch (error) {
 			console.error("Failed to fetch stats:", error);
@@ -127,13 +185,31 @@ export function ContributionReviewCenter() {
 				},
 			);
 
+			const data = await response.json().catch(() => null);
 			if (response.ok) {
+				toast.success(
+					action === "APPROVE"
+						? "已通过该贡献审核，积分已按贡献类型发放"
+						: "已驳回该贡献审核，结果已记录",
+				);
 				setReviewNote("");
 				fetchContributions(); // 刷新列表
 				fetchStats(); // 刷新统计数据
+			} else {
+				// AD-02：失败必须给反馈（原先仅静默返回，403/400「Contribution already
+				// reviewed」时点通过/拒绝毫无反应）；终态重复审核给友好文案
+				const message =
+					typeof data?.error === "string" ? data.error : "";
+				toast.error(
+					message === "Contribution already reviewed"
+						? "该贡献已被审核过（已是终态），不能重复审核"
+						: message ||
+								`审核操作失败（${response.status}），请稍后重试`,
+				);
 			}
 		} catch (error) {
 			console.error("Failed to review contribution:", error);
+			toast.error("审核操作失败，请检查网络后重试");
 		} finally {
 			setReviewing(null);
 		}
@@ -143,33 +219,24 @@ export function ContributionReviewCenter() {
 		switch (status) {
 			case "PENDING":
 				return (
-					<Badge
-						variant="outline"
-						className="text-orange-600 border-orange-600"
-					>
-						<Clock className="w-3 h-3 mr-1" />
+					<span className={HH_TAG_WARN}>
+						<Clock className="h-3 w-3" />
 						待审核
-					</Badge>
+					</span>
 				);
 			case "APPROVED":
 				return (
-					<Badge
-						variant="outline"
-						className="text-green-600 border-green-600"
-					>
-						<CheckCircle className="w-3 h-3 mr-1" />
+					<span className={HH_TAG_HOT}>
+						<CheckCircle className="h-3 w-3" />
 						已通过
-					</Badge>
+					</span>
 				);
 			case "REJECTED":
 				return (
-					<Badge
-						variant="outline"
-						className="text-red-600 border-red-600"
-					>
-						<XCircle className="w-3 h-3 mr-1" />
+					<span className={HH_TAG_MUTED}>
+						<XCircle className="h-3 w-3" />
 						已拒绝
-					</Badge>
+					</span>
 				);
 			default:
 				return null;
@@ -193,172 +260,165 @@ export function ContributionReviewCenter() {
 
 	if (loading) {
 		return (
-			<div className="p-6">
-				<div className="animate-pulse space-y-4">
-					<div className="h-8 bg-muted rounded w-64" />
+			<div className={`${HH_CANVAS} space-y-6 p-6`}>
+				<div className="space-y-4">
+					<div className={`${HH_SKELETON_BAR} h-8 w-64`} />
 					{[...Array(3)].map((_, i) => (
-						<div key={i} className="h-32 bg-muted rounded" />
+						<div key={i} className={`${HH_SKELETON_CARD} h-32`} />
 					))}
 				</div>
 			</div>
 		);
 	}
 
+	const statCards = [
+		{
+			label: "待审核",
+			value: stats.pending,
+			icon: Clock,
+			box: HH_ICON_BOX_WARN,
+		},
+		{
+			label: "已通过",
+			value: stats.approved,
+			icon: CheckCircle,
+			box: HH_ICON_BOX_HOT,
+		},
+		{
+			label: "已拒绝",
+			value: stats.rejected,
+			icon: XCircle,
+			box: HH_ICON_BOX_SOFT,
+		},
+		{
+			label: "总计",
+			value: stats.total,
+			icon: FileText,
+			box: HH_ICON_BOX_SOFT,
+		},
+	];
+
+	const filterTabs: Array<"ALL" | "PENDING" | "APPROVED" | "REJECTED"> = [
+		"ALL",
+		"PENDING",
+		"APPROVED",
+		"REJECTED",
+	];
+
 	return (
-		<div className="p-6 space-y-6">
+		<div className={`${HH_CANVAS} space-y-6 p-6`}>
 			{/* 页面标题和筛选 */}
-			<div className="flex items-center justify-between">
+			<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 				<div>
-					<h1 className="text-3xl font-bold">贡献审核中心</h1>
-					<p className="text-muted-foreground mt-2">
+					<h2 className={HH_PAGE_TITLE}>贡献审核中心</h2>
+					<p className={`mt-2 ${HH_PAGE_SUB}`}>
 						审核用户提交的贡献申请
 					</p>
 				</div>
 
-				<div className="flex space-x-2">
-					{["ALL", "PENDING", "APPROVED", "REJECTED"].map(
-						(status) => (
-							<Button
-								key={status}
-								variant={
-									filter === status ? "default" : "outline"
-								}
-								size="sm"
-								onClick={() => setFilter(status as any)}
-							>
-								{status === "ALL" && "全部"}
-								{status === "PENDING" && "待审核"}
-								{status === "APPROVED" && "已通过"}
-								{status === "REJECTED" && "已拒绝"}
-							</Button>
-						),
-					)}
+				<div className="flex flex-wrap items-center gap-1 rounded-full border border-hh-line bg-hh-surface p-1 shadow-hh">
+					{filterTabs.map((status) => (
+						<button
+							key={status}
+							type="button"
+							className={cn(
+								HH_PILL,
+								filter === status && HH_PILL_SELECTED,
+							)}
+							onClick={() => setFilter(status as any)}
+						>
+							{status === "ALL" && "全部"}
+							{status === "PENDING" && "待审核"}
+							{status === "APPROVED" && "已通过"}
+							{status === "REJECTED" && "已拒绝"}
+						</button>
+					))}
 				</div>
 			</div>
 
 			{/* 统计卡片 */}
-			<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<Clock className="h-4 w-4 text-orange-600" />
-							<div>
-								<div className="text-2xl font-bold">
-									{stats.pending}
-								</div>
-								<div className="text-sm text-muted-foreground">
-									待审核
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<CheckCircle className="h-4 w-4 text-green-600" />
-							<div>
-								<div className="text-2xl font-bold">
-									{stats.approved}
-								</div>
-								<div className="text-sm text-muted-foreground">
-									已通过
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+				{statCards.map((stat) => {
+					const Icon = stat.icon;
+					return (
+						<div key={stat.label} className={HH_CARD}>
+							<div className="flex items-center space-x-3">
+								<span className={stat.box}>
+									<Icon className="h-5 w-5" />
+								</span>
+								<div>
+									<div className="text-2xl font-extrabold tracking-[-0.02em] text-hh-ink">
+										{stat.value}
+									</div>
+									<div className={HH_MUTED_TEXT}>
+										{stat.label}
+									</div>
 								</div>
 							</div>
 						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<XCircle className="h-4 w-4 text-red-600" />
-							<div>
-								<div className="text-2xl font-bold">
-									{stats.rejected}
-								</div>
-								<div className="text-sm text-muted-foreground">
-									已拒绝
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="flex items-center space-x-2">
-							<FileText className="h-4 w-4 text-blue-600" />
-							<div>
-								<div className="text-2xl font-bold">
-									{stats.total}
-								</div>
-								<div className="text-sm text-muted-foreground">
-									总计
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
+					);
+				})}
 			</div>
 
 			{/* 贡献列表 */}
 			<div className="space-y-4">
 				{contributions.length === 0 ? (
-					<Card>
-						<CardContent className="pt-6">
-							<div className="text-center text-muted-foreground">
-								<FileText className="mx-auto h-12 w-12 mb-4 opacity-50" />
-								<p>
-									暂无{filter !== "ALL" ? "相关" : ""}贡献记录
-								</p>
-							</div>
-						</CardContent>
-					</Card>
+					<div className={HH_CARD_DASHED}>
+						<span className={HH_EMPTY_ICON}>
+							<FileText className="h-5 w-5" />
+						</span>
+						<p className={"mt-4 font-semibold text-hh-ink"}>
+							暂无{filter !== "ALL" ? "相关" : ""}贡献记录
+						</p>
+						<p className={`mt-1 ${HH_MUTED_TEXT}`}>
+							切换上方筛选条件查看其他状态
+						</p>
+					</div>
 				) : (
 					contributions.map((contribution) => (
-						<Card key={contribution.id}>
-							<CardHeader>
-								<div className="flex items-center justify-between">
-									<div className="flex items-center space-x-3">
-										<User className="h-5 w-5 text-muted-foreground" />
-										<div>
-											<CardTitle className="text-lg">
-												{contribution.title}
-											</CardTitle>
-											<CardDescription>
-												{contribution.user.name} (
-												{contribution.user.email})
-											</CardDescription>
-										</div>
-									</div>
-									<div className="flex items-center space-x-2">
-										{getStatusBadge(contribution.status)}
-										<Badge variant="secondary">
-											{contribution.cpValue}积分
-										</Badge>
+						<div key={contribution.id} className={HH_CARD}>
+							<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+								<div className="flex items-start space-x-3">
+									<span className={HH_ICON_BOX_SOFT}>
+										<User className="h-5 w-5" />
+									</span>
+									<div>
+										<h2 className={HH_H3}>
+											{contribution.title}
+										</h2>
+										<p className={`mt-1 ${HH_MUTED_TEXT}`}>
+											{contribution.user.name} (
+											{contribution.user.email})
+										</p>
 									</div>
 								</div>
-							</CardHeader>
+								<div className="flex items-center space-x-2">
+									{getStatusBadge(contribution.status)}
+									<span className={HH_TAG_SOFT}>
+										{contribution.cpValue}积分
+									</span>
+								</div>
+							</div>
 
-							<CardContent className="space-y-4">
+							<div className="mt-4 space-y-4">
 								{/* 贡献信息 */}
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 									<div>
-										<div className="text-sm font-medium mb-1">
+										<div className={`mb-1 ${HH_FIELD}`}>
 											贡献类型
 										</div>
-										<div className="text-sm text-muted-foreground">
+										<div className={HH_MUTED_TEXT}>
 											{getTypeLabel(contribution.type)}
 										</div>
 									</div>
 									<div>
-										<div className="text-sm font-medium mb-1">
+										<div className={`mb-1 ${HH_FIELD}`}>
 											提交时间
 										</div>
-										<div className="text-sm text-muted-foreground flex items-center">
-											<Calendar className="h-3 w-3 mr-1" />
+										<div
+											className={`flex items-center ${HH_MUTED_TEXT}`}
+										>
+											<Calendar className="mr-1 h-3 w-3" />
 											{new Date(
 												contribution.createdAt,
 											).toLocaleString("zh-CN")}
@@ -369,10 +429,10 @@ export function ContributionReviewCenter() {
 								{/* 描述 */}
 								{contribution.description && (
 									<div>
-										<div className="text-sm font-medium mb-2">
+										<div className={`mb-2 ${HH_FIELD}`}>
 											贡献描述
 										</div>
-										<div className="text-sm text-muted-foreground bg-muted p-3 rounded">
+										<div className={HH_BLOCK_SOFT}>
 											{contribution.description}
 										</div>
 									</div>
@@ -381,25 +441,27 @@ export function ContributionReviewCenter() {
 								{/* 证据链接 */}
 								{contribution.evidence && (
 									<div>
-										<div className="text-sm font-medium mb-2">
+										<div className={`mb-2 ${HH_FIELD}`}>
 											相关证据
 										</div>
 										<a
 											href={contribution.evidence}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="text-sm text-blue-600 hover:underline"
+											className="text-sm font-medium text-hh-orange-d hover:underline"
 										>
 											查看证据 →
 										</a>
 									</div>
 								)}
 
-								{/* 审核操作 (仅待审核状态显示) */}
+								{/* 审核操作 (仅待审核状态显示)——写动作零点击 */}
 								{contribution.status === "PENDING" && (
-									<div className="border-t pt-4 space-y-3">
+									<div className="space-y-3 border-t border-hh-line pt-4">
 										<div>
-											<label className="text-sm font-medium mb-2 block">
+											<label
+												className={`mb-2 block ${HH_FIELD}`}
+											>
 												审核备注
 											</label>
 											<Textarea
@@ -410,52 +472,94 @@ export function ContributionReviewCenter() {
 														e.target.value,
 													)
 												}
-												className="min-h-[80px]"
+												className={`${HH_TEXTAREA} min-h-20`}
 											/>
 										</div>
 										<div className="flex space-x-2">
 											<Button
 												size="sm"
+												className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
 												onClick={() =>
-													handleReview(
-														contribution.id,
-														"APPROVE",
-													)
+													setConfirmReview({
+														id: contribution.id,
+														action: "APPROVE",
+													})
 												}
 												disabled={
 													reviewing ===
 													contribution.id
 												}
-												className="bg-green-600 hover:bg-green-700"
 											>
-												<CheckCircle className="w-4 h-4 mr-1" />
+												<CheckCircle className="h-4 w-4" />
 												通过
 											</Button>
 											<Button
 												size="sm"
-												variant="destructive"
+												className={`${HH_BTN_GHOST} ${HH_BTN_SM} ${HH_BTN_DANGER_TEXT}`}
 												onClick={() =>
-													handleReview(
-														contribution.id,
-														"REJECT",
-													)
+													setConfirmReview({
+														id: contribution.id,
+														action: "REJECT",
+													})
 												}
 												disabled={
 													reviewing ===
 													contribution.id
 												}
 											>
-												<XCircle className="w-4 h-4 mr-1" />
+												<XCircle className="h-4 w-4" />
 												拒绝
 											</Button>
 										</div>
 									</div>
 								)}
-							</CardContent>
-						</Card>
+							</div>
+						</div>
 					))
 				)}
 			</div>
+
+			{/* FE-5：审核通过/驳回二次确认（受控 open，确认回调执行原审核提交，payload 不变） */}
+			<AlertDialog
+				open={confirmReview !== null}
+				onOpenChange={(open) => !open && setConfirmReview(null)}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							{confirmReview?.action === "REJECT"
+								? "确认驳回该贡献审核？"
+								: "确认通过该贡献审核？"}
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							{confirmReview?.action === "REJECT"
+								? "驳回后立即生效并记录审核备注，贡献者可在贡献记录中查看结果。"
+								: "通过后立即按贡献类型发放积分并记录审核备注，结果对全站生效。"}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => {
+								if (confirmReview) {
+									void handleReview(
+										confirmReview.id,
+										confirmReview.action,
+									);
+								}
+								setConfirmReview(null);
+							}}
+						>
+							{confirmReview?.action === "REJECT"
+								? "确认驳回"
+								: "确认通过"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

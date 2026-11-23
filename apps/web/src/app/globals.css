@@ -10,6 +10,157 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/*
+ * 花火设计基线 v1（工单 IMPL-S-01 · 角色 S）
+ * 视觉真值来源：docs/design-system/rules/huahuo-derived-v1.md（v1，下称「值表」）。
+ * 落地约定：
+ * 1. 值表 §1.1 的花火 :root 原始变量统一加 `--hh-` 前缀落地（--ink → --hh-ink …），
+ *    避免与 styles/theme.css 既有双主题变量（--muted 等）同名冲突而污染未迁移页面
+ *    （openspec design.md D-1 明确禁止复用/覆盖既有 shadcn 槽位）。
+ * 2. 语义别名 `--color-hh-*` 在下方 @theme 映射为 Tailwind 工具类
+ *    （bg-hh-primary / bg-hh-selected / text-hh-muted / border-hh-line …）。
+ *    C-05 裁决：primary/cta = orange，selected = ink，两者不互相映射。
+ * 3. 本次只落地花火浅色单主题，不激活深色主题；既有双主题变量保留不删。
+ */
+
+/* Manrope 可变字体，本地资源（值表 §2.1，reference/huahuo/assets/style.css:2） */
+@font-face {
+	font-family: "Manrope";
+	src: url("/fonts/Manrope.ttf") format("truetype");
+	font-weight: 200 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	/* 值表 §1.1 花火 12 变量（§1 命名 → --hh- 前缀） */
+	--hh-ink: #141413;
+	--hh-ink-2: #2a2926;
+	--hh-paper: #f0eee6;
+	--hh-orange: #d97757;
+	--hh-orange-d: #b95e40;
+	--hh-orange-soft: #fbefe9;
+	--hh-bg: #fafaf8;
+	--hh-surface: #ffffff;
+	--hh-fill: #f4f3ef;
+	--hh-muted: #71706b;
+	--hh-line: rgba(20, 20, 19, 0.08);
+	--hh-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+	/* 值表 §1.2 硬编码色/投影具名登记（不落魔法值） */
+	--hh-on-accent: #ffffff;
+	--hh-cover-shape: #e89878;
+	--hh-warn-bg: #fff4d6;
+	--hh-warn-text: #8a6400;
+	--hh-shadow: 0 1px 2px rgba(20, 20, 19, 0.04),
+		0 0 0 1px rgba(20, 20, 19, 0.05);
+	--hh-shadow-lg: 0 12px 40px rgba(20, 20, 19, 0.07),
+		0 0 0 1px rgba(20, 20, 19, 0.05);
+	--hh-shadow-primary: 0 6px 16px rgba(217, 119, 87, 0.28);
+	--hh-shadow-primary-hover: 0 8px 22px rgba(217, 119, 87, 0.38);
+	--hh-focus-ring: 0 0 0 3px rgba(217, 119, 87, 0.15);
+	--hh-line-dash-strong: rgba(20, 20, 19, 0.2);
+	--hh-scrim: rgba(20, 20, 19, 0.35);
+	--hh-line-orange-dash: rgba(217, 119, 87, 0.6);
+	--hh-glass-topbar: rgba(250, 250, 248, 0.88);
+	--hh-glass-tabs: rgba(250, 250, 248, 0.94);
+	--hh-on-ink-muted: rgba(255, 255, 255, 0.62);
+	--hh-on-orange-muted: rgba(255, 255, 255, 0.8);
+	--hh-on-ink-faint: rgba(255, 255, 255, 0.5);
+	--hh-on-ink-label: rgba(255, 255, 255, 0.85);
+	--hh-on-ink-chip: rgba(255, 255, 255, 0.1);
+	--hh-on-ink-track: rgba(255, 255, 255, 0.12);
+	--hh-on-ink-progress: rgba(255, 255, 255, 0.15);
+	--hh-glass-arrow: rgba(255, 255, 255, 0.9);
+	--hh-shadow-toast: 0 8px 30px rgba(0, 0, 0, 0.18);
+	--hh-shadow-mbar: 0 12px 30px rgba(0, 0, 0, 0.25);
+	--hh-shadow-poster: 0 24px 50px rgba(0, 0, 0, 0.4);
+	--hh-shadow-poster-head: 0 20px 44px rgba(0, 0, 0, 0.5);
+	--hh-shadow-poster-feat: 0 14px 32px rgba(20, 20, 19, 0.16);
+	--hh-shadow-poster-mini: 0 14px 30px rgba(0, 0, 0, 0.18);
+	--hh-shadow-tabs: 0 8px 12px -10px rgba(20, 20, 19, 0.12);
+	--hh-track-cnav: rgba(128, 128, 128, 0.35);
+}
+
+/*
+ * Tailwind v4 主题映射（真实生效处；tailwind.config.ts 与其保持镜像）。
+ */
+@theme {
+	/* C-03 / design.md D-2（BREAKING，已批准）：lg 由 1024px → 901px，
+	 * 使既有 lg:hidden / hidden lg:block 语义对齐花火唯一断点 900/901。 */
+	--breakpoint-lg: 901px;
+
+	/* 全站字体（FND-01）：Manrope + 中文栈，弃用 Inter / Space Grotesk */
+	--font-sans:
+		"Manrope", "PingFang SC", "Noto Sans SC", "Source Han Sans SC",
+		"Microsoft YaHei", sans-serif;
+	--font-brand:
+		"Manrope", "PingFang SC", "Noto Sans SC", "Source Han Sans SC",
+		"Microsoft YaHei", sans-serif;
+
+	/* 花火语义色板（值表 §1.1/§1.2） */
+	--color-hh-ink: var(--hh-ink);
+	--color-hh-ink-2: var(--hh-ink-2);
+	--color-hh-paper: var(--hh-paper);
+	--color-hh-orange: var(--hh-orange);
+	--color-hh-orange-d: var(--hh-orange-d);
+	--color-hh-orange-soft: var(--hh-orange-soft);
+	--color-hh-bg: var(--hh-bg);
+	--color-hh-surface: var(--hh-surface);
+	--color-hh-fill: var(--hh-fill);
+	--color-hh-muted: var(--hh-muted);
+	--color-hh-line: var(--hh-line);
+	/* C-05：primary/cta（主行动）= orange，selected（列表页签/筛选选中）= ink */
+	--color-hh-primary: var(--hh-orange);
+	--color-hh-cta: var(--hh-orange);
+	--color-hh-selected: var(--hh-ink);
+	--color-hh-warn-bg: var(--hh-warn-bg);
+	--color-hh-warn-text: var(--hh-warn-text);
+	--color-hh-white: var(--hh-on-accent);
+	--color-hh-glass-topbar: var(--hh-glass-topbar);
+	--color-hh-glass-tabs: var(--hh-glass-tabs);
+	--color-hh-glass-arrow: var(--hh-glass-arrow);
+	--color-hh-scrim: var(--hh-scrim);
+	--color-hh-on-ink-muted: var(--hh-on-ink-muted);
+	--color-hh-on-ink-faint: var(--hh-on-ink-faint);
+	--color-hh-on-ink-label: var(--hh-on-ink-label);
+	--color-hh-on-ink-chip: var(--hh-on-ink-chip);
+	--color-hh-on-ink-track: var(--hh-on-ink-track);
+	--color-hh-on-orange-muted: var(--hh-on-orange-muted);
+
+	/* 花火阴影（值表 §6） */
+	--shadow-hh: var(--hh-shadow);
+	--shadow-hh-lg: var(--hh-shadow-lg);
+	--shadow-hh-primary: var(--hh-shadow-primary);
+	--shadow-hh-tabs: var(--hh-shadow-tabs);
+	--shadow-hh-toast: var(--hh-shadow-toast);
+	--shadow-hh-mbar: var(--hh-shadow-mbar);
+
+	/* 全站缓动（值表 §7：--ease cubic-bezier(.2,.8,.2,1)） */
+	--ease-hh: var(--hh-ease);
+
+	/* 花火动效（值表 §7 动画清单；MAJOR 返工：裸 @keyframes 会被 Tailwind v4
+	 * 产物裁剪，须在 @theme 内注册 --animate-* token + keyframes 才进产物，
+	 * 消费点用 animate-prog / animate-pop utility）：
+	 * prog — 轮播指示器进度填充（GAP-02，6s linear forwards 对齐 AUTOPLAY_MS=6000
+	 * 与 reference style.css:321-323）；
+	 * pop  — 投票/点赞点击弹跳（GAP-14，40% 时 scale 1.18，reference style.css:134）。 */
+	--animate-prog: prog 6s linear forwards;
+	--animate-pop: pop 0.4s ease;
+
+	@keyframes prog {
+		to {
+			width: 100%;
+		}
+	}
+
+	@keyframes pop {
+		40% {
+			transform: scale(1.18);
+		}
+	}
+}
+
 @layer base {
 	html {
 		background-color: var(--background);
@@ -17,6 +168,9 @@
 
 	body {
 		@apply bg-background text-foreground font-sans antialiased;
+		/* 花火正文基线：15px/1.6/400（值表 §2.2 body，reference style.css:14） */
+		font-size: 15px;
+		line-height: 1.6;
 	}
 
 	::selection {
@@ -85,8 +239,9 @@ input[cmdk-input] {
 	padding-bottom: max(3rem, env(safe-area-inset-bottom));
 }
 
-/* 移动端隐藏文档页面右侧目录区域 */
-@media (max-width: 1023px) {
+/* 移动端隐藏文档页面右侧目录区域（IMPL-S-02：断点随壳层收敛到 lg=901px，
+ * 即 <901px 隐藏 TOC / ≥901px 显示，避免与旧 lg=1024 双断点并存） */
+@media (max-width: 900px) {
 	[data-toc] {
 		display: none !important;
 	}

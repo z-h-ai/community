@@ -1,5 +1,15 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CHIP_DEFAULT,
+	HH_CHIP_SELECTED,
+	HH_H3,
+	HH_MUTED_TEXT_EMPTY,
+	HH_TAG_MUTED,
+} from "@/modules/public/projects/components/huahuo-projects";
+import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -145,8 +155,8 @@ export function ProjectMilestoneSelectorModal({
 		<div className="space-y-4">
 			{showTitle && (
 				<div>
-					<h4 className="font-medium text-sm mb-1">作品里程碑</h4>
-					<p className="text-xs text-muted-foreground">
+					<h4 className={cn(HH_H3, "mb-1")}>作品里程碑</h4>
+					<p className={HH_MUTED_TEXT_EMPTY}>
 						选择你已经完成的里程碑
 					</p>
 				</div>
@@ -157,17 +167,17 @@ export function ProjectMilestoneSelectorModal({
 					<Button
 						type="button"
 						variant="outline"
-						className="w-full justify-start"
+						className={cn(HH_BTN_GHOST, "w-full justify-start")}
 						onClick={handleOpenDialog}
 					>
-						<Plus className="h-4 w-4 mr-2" />
+						<Plus className="mr-2 h-4 w-4" />
 						{completedMilestones.length > 0
 							? `已选择 ${completedMilestones.length} 个里程碑`
 							: "选择作品里程碑"}
 					</Button>
 				</DialogTrigger>
 
-				<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+				<DialogContent className="max-h-[80vh] max-w-4xl overflow-y-auto">
 					<DialogHeader>
 						<DialogTitle>选择作品里程碑</DialogTitle>
 						<DialogDescription>
@@ -176,7 +186,7 @@ export function ProjectMilestoneSelectorModal({
 					</DialogHeader>
 
 					<div className="mt-4">
-						<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+						<div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
 							{MILESTONE_OPTIONS.map((milestone) => {
 								const isSelected = tempSelected.includes(
 									milestone.id,
@@ -189,26 +199,27 @@ export function ProjectMilestoneSelectorModal({
 									>
 										<button
 											type="button"
-											className={`flex items-center gap-2 px-3 py-2 rounded border transition-all duration-200 hover:shadow-sm w-full text-left ${
+											className={cn(
+												"flex w-full items-center gap-2 rounded-[14px] border px-3 py-2 text-left transition-[border-color,background-color,box-shadow] duration-200 ease-hh hover:shadow-hh",
 												isSelected
-													? "bg-green-50 border-green-300 text-green-800"
-													: "bg-white border-gray-300 hover:border-gray-400"
-											}`}
+													? HH_CHIP_SELECTED
+													: HH_CHIP_DEFAULT,
+											)}
 											onClick={() =>
 												toggleMilestone(milestone.id)
 											}
 										>
 											{isSelected ? (
-												<CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
+												<CheckCircle2 className="h-4 w-4 flex-shrink-0" />
 											) : (
-												<Circle className="h-4 w-4 text-gray-400 flex-shrink-0" />
+												<Circle className="h-4 w-4 flex-shrink-0" />
 											)}
 											<span
-												className={`text-sm font-medium truncate ${
-													isSelected
-														? "text-green-800"
-														: "text-gray-900"
-												}`}
+												className={cn(
+													"truncate text-sm font-medium",
+													isSelected &&
+														"text-hh-white",
+												)}
 											>
 												{milestone.label}
 											</span>
@@ -216,9 +227,9 @@ export function ProjectMilestoneSelectorModal({
 
 										{/* Tooltip */}
 										{activeMilestone === milestone.id && (
-											<div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-1 z-50 px-2 py-1 bg-gray-900 text-white text-xs rounded shadow-lg whitespace-nowrap max-w-xs">
+											<div className="absolute top-full left-1/2 z-50 mt-1 max-w-xs -translate-x-1/2 rounded-[10px] bg-hh-ink px-2 py-1 text-xs whitespace-nowrap text-hh-white shadow-hh-lg">
 												{milestone.description}
-												<div className="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-b-2 border-transparent border-b-gray-900" />
+												<div className="absolute bottom-full left-1/2 h-0 w-0 -translate-x-1/2 border-r-2 border-b-2 border-l-2 border-transparent border-b-hh-ink" />
 											</div>
 										)}
 									</div>
@@ -228,8 +239,8 @@ export function ProjectMilestoneSelectorModal({
 					</div>
 
 					{tempSelected.length > 0 && (
-						<div className="mt-4 p-4 bg-gray-50 rounded-lg">
-							<p className="text-sm font-medium text-gray-700 mb-2">
+						<div className="mt-4 rounded-[14px] bg-hh-fill p-4">
+							<p className="mb-2 text-sm font-semibold text-hh-ink">
 								已选择的里程碑 ({tempSelected.length})：
 							</p>
 							<div className="flex flex-wrap gap-2">
@@ -245,7 +256,7 @@ export function ProjectMilestoneSelectorModal({
 										<Badge
 											key={milestoneId}
 											variant="secondary"
-											className="bg-green-100 text-green-800"
+											className={HH_TAG_MUTED}
 										>
 											{milestone.label}
 										</Badge>
@@ -260,10 +271,15 @@ export function ProjectMilestoneSelectorModal({
 							type="button"
 							variant="outline"
 							onClick={handleCancel}
+							className="rounded-full text-hh-muted shadow-none hover:bg-hh-fill hover:text-hh-ink"
 						>
 							取消
 						</Button>
-						<Button type="button" onClick={handleConfirm}>
+						<Button
+							type="button"
+							onClick={handleConfirm}
+							className={HH_BTN_PRIMARY}
+						>
 							确认选择
 						</Button>
 					</DialogFooter>
@@ -273,7 +289,7 @@ export function ProjectMilestoneSelectorModal({
 			{/* 显示已选择的里程碑 */}
 			{completedMilestones.length > 0 && (
 				<div className="mt-4">
-					<p className="text-sm text-muted-foreground mb-2">
+					<p className={cn(HH_MUTED_TEXT_EMPTY, "mb-2")}>
 						已完成的里程碑 ({completedMilestones.length})：
 					</p>
 					<div className="flex flex-wrap gap-2">
@@ -281,7 +297,7 @@ export function ProjectMilestoneSelectorModal({
 							<Badge
 								key={milestone.id}
 								variant="secondary"
-								className="bg-green-100 text-green-800"
+								className={HH_TAG_MUTED}
 							>
 								{milestone.label}
 							</Badge>

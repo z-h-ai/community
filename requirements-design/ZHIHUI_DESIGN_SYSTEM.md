@@ -2,6 +2,8 @@
 
 > 本规范确立了智回（面向 AI 创造者的社区与共创平台）的视觉标准与交互组件库准则。系统全面采用双主题模式：在 Light Mode（浅色模式）下呈现专业高效的「陶瓷白 (Porcelain)」，在 Dark Mode（深色模式）下呈现前卫神秘的「暗黑紫晶 (Midnight Amethyst)」。
 
+> **[迁移适用说明 · feature/huahuo-full-ui]** 本次全站设计迁移（花火视觉）期间，新顶栏、字体、色彩、间距、圆角、组件与响应式规则一律以 `DESIGN_MIGRATION.md` → `docs/design-system/rules/full-style.md` 为准；本文件的陶瓷白/暗黑紫晶主题、紫外发光与弹簧交互在迁移工单范围内不再作为视觉来源，产品语义与权限仍以 community 实际模型为准。
+
 ## 1. 设计核心理念 (Design Philosophy)
 
 1. **为创造与阅读让步**：避免多余的点缀。所有的边框、卡片背景应当呈现半透明材质，让页面焦点集中在用户产生的作品（Projects）、思考（Posts）和活动（Events）上。

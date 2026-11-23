@@ -1,24 +1,53 @@
 "use client";
-import { TAG_PRESETS } from "@community/lib-shared/utils";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "@/hooks/router";
+import { HH_FIELD_ERROR } from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_GROUP_TITLE,
+	HH_H3,
+	HH_INPUT,
+	HH_META,
+	HH_MUTED_TEXT,
+	HH_TAG_SOFT,
+	HH_TEXTAREA,
+} from "@account/organizations/components/huahuo-org-settings";
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
 import { organizationListQueryKey } from "@account/organizations/lib/api";
-import { SettingsItem } from "@shared/components/SettingsItem";
-import { useRouter } from "@/hooks/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { TAG_PRESETS } from "@community/lib-shared/utils";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
-import { Badge } from "@community/ui/ui/badge";
+import {
+	Card,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
 import { ImageUpload } from "@community/ui/ui/image-upload";
-import { ContactInfoEditor } from "./ContactInfoEditor";
+import { Input } from "@community/ui/ui/input";
+import { Textarea } from "@community/ui/ui/textarea";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod/v4";
-import { useState, useEffect } from "react";
+import { ContactInfoEditor } from "./ContactInfoEditor";
+
+/**
+ * 值表 §10.3 多选 chip `.chips`（B14 huahuo-org-forms.HH_CHIP 同值复写，取值源
+ * 唯一：36px 高、横 14px、圆角 999、13px/600；`:checked + span` 底 var(--orange)
+ * 字白 = 选中 CTA 橙）。常量模块不跨域 import（B15 域注释同口径）。
+ */
+const HH_CHIP_BASE =
+	"inline-flex h-9 shrink-0 cursor-pointer select-none items-center gap-1 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]";
+const HH_CHIP_SELECTED = "border-transparent bg-hh-primary text-hh-white";
+const HH_CHIP_DEFAULT =
+	"border-transparent bg-hh-fill text-hh-ink hover:bg-hh-orange-soft hover:text-hh-orange-d";
 
 const formSchema = z.object({
 	summary: z.string().optional(),
@@ -93,7 +122,11 @@ export function OrganizationCommunityForm() {
 
 	const addTag = (tag: string) => {
 		if (tag && !selectedTags.includes(tag)) {
-			form.setValue("tags", [...selectedTags, tag]);
+			// PV-ORG-004（T-ORG-V32-02 · P059）：补 shouldDirty 与 removeTag
+			// 对称——否则只加标签时表单非 dirty、保存钮永不可用
+			form.setValue("tags", [...selectedTags, tag], {
+				shouldDirty: true,
+			});
 		}
 	};
 
@@ -141,227 +174,289 @@ export function OrganizationCommunityForm() {
 		}
 	});
 
+	// 值表 §11.4 设置页推导：区块 = .card + `.field label` 13px/700 + `.field small`
+	// 12px muted；表单控件全量 HH_INPUT/HH_TEXTAREA（focus 橙边橙环）；预设标签
+	// = `.chips`（选中橙底白字）；保存 = `.btn-primary .btn-sm`。
+	// fetchOrganizationData/PUT /api/organizations/:id 调用链零改动。
 	return (
-		<SettingsItem title="社区信息设置">
-			{dataLoading ? (
-				<div className="flex items-center justify-center p-8">
-					<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-					<span className="ml-2">加载中...</span>
-				</div>
-			) : (
-				<form onSubmit={onSubmit} className="space-y-6 w-full">
-					{/* Summary */}
-					<div>
-						<Label htmlFor="summary">组织一句话介绍</Label>
-						<Input
-							id="summary"
-							{...form.register("summary")}
-							placeholder="用一句话简洁地介绍你的组织..."
-							className="mt-1 w-full"
-						/>
-						<p className="text-sm text-muted-foreground mt-1">
-							这将在组织列表和首页标题下显示
-						</p>
+		<Card className={HH_CARD}>
+			<CardHeader>
+				<CardTitle className={HH_H3}>社区信息设置</CardTitle>
+			</CardHeader>
+			<CardContent>
+				{dataLoading ? (
+					<div className="flex items-center justify-center p-8">
+						<div className="h-8 w-8 animate-spin rounded-full border-b-2 border-hh-primary" />
+						<span className={cn("ml-2", HH_MUTED_TEXT)}>
+							加载中...
+						</span>
 					</div>
-
-					{/* Description */}
-					<div>
-						<Label htmlFor="description">
-							组织介绍 (支持 Markdown)
-						</Label>
-						<Textarea
-							id="description"
-							{...form.register("description")}
-							placeholder="描述您的组织，使用 Markdown 格式..."
-							rows={6}
-							className="mt-1 w-full"
-						/>
-					</div>
-
-					{/* Location */}
-					<div>
-						<Label htmlFor="location">组织地址</Label>
-						<Input
-							id="location"
-							{...form.register("location")}
-							placeholder="例如：北京市海淀区中关村 或 线上社区"
-							className="mt-1 w-full"
-						/>
-						<p className="text-sm text-muted-foreground mt-1">
-							填写组织的主要活动地点或地区
-						</p>
-					</div>
-
-					{/* Tags */}
-					<div>
-						<Label>组织标签</Label>
-						<div className="mt-2 space-y-4">
-							{/* Selected tags */}
-							{selectedTags.length > 0 && (
-								<div className="flex flex-wrap gap-2">
-									{selectedTags.map((tag) => (
-										<Badge
-											key={tag}
-											variant="secondary"
-											className="flex items-center gap-1 text-xs"
-										>
-											{tag}
-											<X
-												className="h-3 w-3 cursor-pointer"
-												onClick={(e) => {
-													e.preventDefault();
-													e.stopPropagation();
-													removeTag(tag);
-												}}
-											/>
-										</Badge>
-									))}
-								</div>
+				) : (
+					<form onSubmit={onSubmit} className="w-full space-y-6">
+						{/* Summary */}
+						<div>
+							<label className={HH_GROUP_TITLE} htmlFor="summary">
+								组织一句话介绍
+							</label>
+							<Input
+								id="summary"
+								{...form.register("summary")}
+								aria-invalid={!!form.formState.errors.summary}
+								placeholder="用一句话简洁地介绍你的组织..."
+								className={cn("mt-1.5 w-full", HH_INPUT)}
+							/>
+							{form.formState.errors.summary && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.summary.message}
+								</p>
 							)}
+							<p className={cn("mt-1.5", HH_META)}>
+								这将在组织列表和首页标题下显示
+							</p>
+						</div>
 
-							{/* Preset tags */}
-							{Object.entries(TAG_PRESETS).map(
-								([category, tags]) => (
-									<div key={category}>
-										<h4 className="text-sm font-medium mb-2">
-											{category}
-										</h4>
-										<div className="flex flex-wrap gap-2">
-											{tags.map((tag) => (
-												<Badge
-													key={tag}
-													variant={
-														selectedTags.includes(
-															tag,
-														)
-															? "default"
-															: "outline"
-													}
-													className="cursor-pointer text-xs"
-													onClick={() =>
-														selectedTags.includes(
-															tag,
-														)
-															? removeTag(tag)
-															: addTag(tag)
-													}
+						{/* Description */}
+						<div>
+							<label
+								className={HH_GROUP_TITLE}
+								htmlFor="description"
+							>
+								组织介绍 (支持 Markdown)
+							</label>
+							<Textarea
+								id="description"
+								{...form.register("description")}
+								aria-invalid={
+									!!form.formState.errors.description
+								}
+								placeholder="描述您的组织，使用 Markdown 格式..."
+								rows={6}
+								className={cn("mt-1.5 w-full", HH_TEXTAREA)}
+							/>
+							{form.formState.errors.description && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.description.message}
+								</p>
+							)}
+						</div>
+
+						{/* Location */}
+						<div>
+							<label
+								className={HH_GROUP_TITLE}
+								htmlFor="location"
+							>
+								组织地址
+							</label>
+							<Input
+								id="location"
+								{...form.register("location")}
+								aria-invalid={!!form.formState.errors.location}
+								placeholder="例如：北京市海淀区中关村 或 线上社区"
+								className={cn("mt-1.5 w-full", HH_INPUT)}
+							/>
+							{form.formState.errors.location && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.location.message}
+								</p>
+							)}
+							<p className={cn("mt-1.5", HH_META)}>
+								填写组织的主要活动地点或地区
+							</p>
+						</div>
+
+						{/* Tags */}
+						<div>
+							<span className={HH_GROUP_TITLE}>组织标签</span>
+							<div className="mt-2 space-y-4">
+								{/* Selected tags（值表 §10.5 `.tag`：fill 底 ink 字 + 可移除） */}
+								{selectedTags.length > 0 && (
+									<div className="flex flex-wrap gap-2">
+										{selectedTags.map((tag) => (
+											<span
+												key={tag}
+												className={HH_TAG_SOFT}
+											>
+												{tag}
+												<button
+													type="button"
+													aria-label={`移除标签 ${tag}`}
+													className="cursor-pointer text-hh-muted transition-colors duration-150 hover:text-hh-ink"
+													onClick={(e) => {
+														e.preventDefault();
+														e.stopPropagation();
+														removeTag(tag);
+													}}
 												>
-													{tag}
-												</Badge>
-											))}
-										</div>
+													<X className="h-3 w-3" />
+												</button>
+											</span>
+										))}
 									</div>
-								),
-							)}
+								)}
 
-							{/* Custom tag input */}
-							<div className="flex flex-col sm:flex-row gap-2">
-								<Input
-									placeholder="添加自定义标签..."
-									value={newTag}
-									onChange={(e) => setNewTag(e.target.value)}
-									onKeyPress={(e) => {
-										if (e.key === "Enter") {
-											e.preventDefault();
-											addCustomTag();
+								{/* Preset tags（值表 §10.3 `.chips`：选中橙底白字） */}
+								{Object.entries(TAG_PRESETS).map(
+									([category, tags]) => (
+										<div key={category}>
+											<h4
+												className={cn(
+													"mb-2",
+													HH_GROUP_TITLE,
+												)}
+											>
+												{category}
+											</h4>
+											<div className="flex flex-wrap gap-2">
+												{tags.map((tag) => {
+													const isSelected =
+														selectedTags.includes(
+															tag,
+														);
+													return (
+														<button
+															key={tag}
+															type="button"
+															aria-pressed={
+																isSelected
+															}
+															className={cn(
+																HH_CHIP_BASE,
+																isSelected
+																	? HH_CHIP_SELECTED
+																	: HH_CHIP_DEFAULT,
+															)}
+															onClick={() =>
+																isSelected
+																	? removeTag(
+																			tag,
+																		)
+																	: addTag(
+																			tag,
+																		)
+															}
+														>
+															{tag}
+														</button>
+													);
+												})}
+											</div>
+										</div>
+									),
+								)}
+
+								{/* Custom tag input */}
+								<div className="flex flex-col gap-2 sm:flex-row">
+									<Input
+										placeholder="添加自定义标签..."
+										value={newTag}
+										onChange={(e) =>
+											setNewTag(e.target.value)
 										}
-									}}
-									className="flex-1"
-								/>
-								<Button
-									type="button"
-									onClick={addCustomTag}
-									size="sm"
-									className="w-full sm:w-auto"
-								>
-									添加
-								</Button>
+										onKeyPress={(e) => {
+											if (e.key === "Enter") {
+												e.preventDefault();
+												addCustomTag();
+											}
+										}}
+										className={cn("flex-1", HH_INPUT)}
+									/>
+									<Button
+										type="button"
+										onClick={addCustomTag}
+										size="sm"
+										variant="outline"
+										className={`${HH_BTN_GHOST} ${HH_BTN_SM} w-full sm:w-auto`}
+									>
+										添加
+									</Button>
+								</div>
 							</div>
 						</div>
-					</div>
 
-					{/* QR Codes */}
-					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-						<div>
-							<ImageUpload
-								label="观众群二维码"
-								value={form.watch("audienceQrCode")}
-								onChange={(url) =>
-									form.setValue("audienceQrCode", url, {
-										shouldDirty: true,
-									})
-								}
-								onRemove={() =>
-									form.setValue("audienceQrCode", "", {
-										shouldDirty: true,
-									})
-								}
-								description="公开展示的微信群二维码，建议尺寸 400x400 像素"
-								acceptedFileTypes={[
-									"image/jpeg",
-									"image/jpg",
-									"image/png",
-									"image/webp",
-								]}
-								maxSizeInMB={2}
-								bucketType="public"
-							/>
+						{/* QR Codes */}
+						<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+							<div>
+								<ImageUpload
+									label="观众群二维码"
+									value={form.watch("audienceQrCode")}
+									onChange={(url) =>
+										form.setValue("audienceQrCode", url, {
+											shouldDirty: true,
+										})
+									}
+									onRemove={() =>
+										form.setValue("audienceQrCode", "", {
+											shouldDirty: true,
+										})
+									}
+									description="公开展示的微信群二维码，建议尺寸 400x400 像素"
+									acceptedFileTypes={[
+										"image/jpeg",
+										"image/jpg",
+										"image/png",
+										"image/webp",
+									]}
+									maxSizeInMB={2}
+									bucketType="public"
+								/>
+							</div>
+
+							<div>
+								<ImageUpload
+									label="成员群二维码"
+									value={form.watch("memberQrCode")}
+									onChange={(url) =>
+										form.setValue("memberQrCode", url, {
+											shouldDirty: true,
+										})
+									}
+									onRemove={() =>
+										form.setValue("memberQrCode", "", {
+											shouldDirty: true,
+										})
+									}
+									description="仅社区成员可见的微信群二维码，建议尺寸 400x400 像素"
+									acceptedFileTypes={[
+										"image/jpeg",
+										"image/jpg",
+										"image/png",
+										"image/webp",
+									]}
+									maxSizeInMB={2}
+									bucketType="public"
+								/>
+							</div>
 						</div>
 
-						<div>
-							<ImageUpload
-								label="成员群二维码"
-								value={form.watch("memberQrCode")}
-								onChange={(url) =>
-									form.setValue("memberQrCode", url, {
-										shouldDirty: true,
-									})
-								}
-								onRemove={() =>
-									form.setValue("memberQrCode", "", {
-										shouldDirty: true,
-									})
-								}
-								description="仅社区成员可见的微信群二维码，建议尺寸 400x400 像素"
-								acceptedFileTypes={[
-									"image/jpeg",
-									"image/jpg",
-									"image/png",
-									"image/webp",
-								]}
-								maxSizeInMB={2}
-								bucketType="public"
-							/>
-						</div>
-					</div>
-
-					{/* Contact Info */}
-					<ContactInfoEditor
-						value={form.watch("contactInfo")}
-						onChange={(contactInfo) =>
-							form.setValue("contactInfo", contactInfo, {
-								shouldDirty: true,
-							})
-						}
-					/>
-
-					<div className="flex justify-end">
-						<Button
-							type="submit"
-							size="sm"
-							className="w-full sm:w-auto"
-							disabled={
-								form.formState.isSubmitting ||
-								!form.formState.isDirty
+						{/* Contact Info */}
+						<ContactInfoEditor
+							value={form.watch("contactInfo")}
+							onChange={(contactInfo) =>
+								form.setValue("contactInfo", contactInfo, {
+									shouldDirty: true,
+								})
 							}
-						>
-							{form.formState.isSubmitting
-								? "保存中..."
-								: "保存设置"}
-						</Button>
-					</div>
-				</form>
-			)}
-		</SettingsItem>
+						/>
+
+						<div className="flex justify-end">
+							<Button
+								type="submit"
+								size="sm"
+								className={`${HH_BTN_PRIMARY} ${HH_BTN_SM} w-full sm:w-auto`}
+								disabled={
+									form.formState.isSubmitting ||
+									!form.formState.isDirty
+								}
+							>
+								{form.formState.isSubmitting
+									? "保存中..."
+									: "保存设置"}
+							</Button>
+						</div>
+					</form>
+				)}
+			</CardContent>
+		</Card>
 	);
 }

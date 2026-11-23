@@ -144,14 +144,43 @@ export function generateEventShortId(): string {
 }
 
 /**
- * Resolve an event identifier that could be either a shortId or a CUID.
- * CUIDs are 25 chars starting with 'c'; shortIds are 8 chars.
- * Returns a Prisma where clause.
+ * Deprecated: 已由 findEventByIdOrShortId 取代（形状启发式无法精确区分
+ * 自定义 id 与 shortId，猜错一侧会 404）。保留导出以防遗漏调用点编译失败。
  */
 export function resolveEventIdentifier(identifier: string) {
 	// CUIDs are 25 chars and start with 'c'
 	const isCuid = identifier.length === 25 && identifier.startsWith("c");
 	return isCuid ? { id: identifier } : { shortId: identifier };
+}
+
+/**
+ * 按 id 或 shortId 双查活动。shortId 有 7 字符（seed 硬编码）与 8 字符
+ * （nanoid 生成）两种，且存在 demo-ev-lab 等自定义 id，形状启发式
+ * （resolveEventIdentifier）无法精确区分，猜错一侧时按另一侧补查。
+ */
+export async function findEventByIdOrShortId<
+	const TArgs extends Omit<Prisma.EventFindUniqueArgs, "where">,
+>(
+	identifier: string,
+	args?: TArgs,
+): Promise<Prisma.EventGetPayload<TArgs> | null> {
+	const looksLikeCuid =
+		identifier.length === 25 && identifier.startsWith("c");
+	const query = (
+		where: Prisma.EventWhereUniqueInput,
+	): Promise<Prisma.EventGetPayload<TArgs> | null> =>
+		db.event.findUnique({
+			...args,
+			where,
+		} as TArgs &
+			Prisma.EventFindUniqueArgs) as Promise<Prisma.EventGetPayload<TArgs> | null>;
+	const first = await query(
+		looksLikeCuid ? { id: identifier } : { shortId: identifier },
+	);
+	if (first !== null) {
+		return first;
+	}
+	return query(looksLikeCuid ? { shortId: identifier } : { id: identifier });
 }
 
 // Event queries
@@ -174,6 +203,7 @@ export async function createEvent(data: {
 	registrationDeadline?: Date;
 	requireApproval: boolean;
 	coverImage?: string;
+	contentImages?: string[];
 	tags: string[];
 	featured?: boolean;
 	status?: EventStatus; // 新增 status 参数
@@ -229,6 +259,7 @@ export async function createEvent(data: {
 		ticketTypes,
 		volunteerRoles,
 		status = "PUBLISHED",
+		contentImages,
 		requireProjectSubmission,
 		submissionsEnabled,
 		askDigitalCardConsent,
@@ -261,6 +292,7 @@ export async function createEvent(data: {
 			...eventData,
 			shortId: generateEventShortId(),
 			status,
+			contentImages: contentImages ?? [],
 			requireProjectSubmission,
 			submissionsEnabled,
 			askDigitalCardConsent,
@@ -636,11 +668,9 @@ export async function getEventById(
 	options?: GetEventByIdOptions,
 ): Promise<EventByIdAdmin | EventByIdBase | null> {
 	const includeAdminData = options?.includeAdminData ?? true;
-	const where = resolveEventIdentifier(id);
 
 	if (includeAdminData) {
-		const event = await db.event.findUnique({
-			where,
+		const event = await findEventByIdOrShortId(id, {
 			include: eventByIdAdminInclude,
 		});
 
@@ -696,8 +726,7 @@ export async function getEventById(
 		return event;
 	}
 
-	const event = await db.event.findUnique({
-		where,
+	const event = await findEventByIdOrShortId(id, {
 		include: eventByIdBaseInclude,
 	});
 
@@ -712,8 +741,7 @@ export async function getEventById(
 export async function getEventPublicById(
 	id: string,
 ): Promise<EventByIdPublic | null> {
-	const event = await db.event.findUnique({
-		where: resolveEventIdentifier(id),
+	const event = await findEventByIdOrShortId(id, {
 		include: eventByIdPublicInclude,
 	});
 
@@ -725,8 +753,7 @@ export async function getEventPublicById(
 }
 
 export async function getEventMetadataById(id: string) {
-	return db.event.findUnique({
-		where: resolveEventIdentifier(id),
+	return findEventByIdOrShortId(id, {
 		select: {
 			id: true,
 			shortId: true,
@@ -982,6 +1009,7 @@ export async function updateEvent(
 		registrationDeadline: Date;
 		requireApproval: boolean;
 		coverImage: string;
+		contentImages: string[];
 		tags: string[];
 		featured: boolean;
 		requireProjectSubmission: boolean;
@@ -1029,9 +1057,7 @@ export async function updateEvent(
 	}>,
 ) {
 	// Resolve identifier (could be shortId or CUID) to the actual event record ID
-	const whereClause = resolveEventIdentifier(identifier);
-	const existingRecord = await db.event.findUnique({
-		where: whereClause,
+	const existingRecord = await findEventByIdOrShortId(identifier, {
 		select: { id: true },
 	});
 	if (!existingRecord) {
@@ -1378,16 +1404,26 @@ export async function updateEvent(
 }
 
 export async function deleteEvent(identifier: string) {
-	const where = resolveEventIdentifier(identifier);
+	const event = await findEventByIdOrShortId(identifier, {
+		select: { id: true },
+	});
+	if (!event) {
+		throw new Error(`Event not found: ${identifier}`);
+	}
 	return await db.event.delete({
-		where,
+		where: { id: event.id },
 	});
 }
 
 export async function incrementEventViewCount(identifier: string) {
-	const where = resolveEventIdentifier(identifier);
+	const event = await findEventByIdOrShortId(identifier, {
+		select: { id: true },
+	});
+	if (!event) {
+		throw new Error(`Event not found: ${identifier}`);
+	}
 	return await db.event.update({
-		where,
+		where: { id: event.id },
 		data: {
 			viewCount: {
 				increment: 1,

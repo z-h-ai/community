@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>现场大屏 · 花火 Collective</title>
+<link rel="icon" href="assets/spark.svg"><link rel="stylesheet" href="assets/style.css">
+<style>
+  /* 投影用：一屏放下，字号按视口缩放 */
+  body { background: var(--paper); height: 100vh; overflow: hidden; }
+  .scr { height: 100vh; display: grid; grid-template-rows: auto 1fr auto; gap: 2.4vh; padding: 3.2vh 3.2vw; }
+  .top { display: flex; align-items: center; gap: 2vw; }
+  .top img.logo { height: 3.4vh; }
+  .top .ttl { font-size: 2.2vh; font-weight: 700; flex: 1; }
+  .top .tag { height: 3.6vh; font-size: 1.8vh; padding: 0 1.4vh; }
+  .grid2 { display: grid; grid-template-columns: 32vw 1fr; gap: 2.4vw; min-height: 0; }
+  .panel { background: #fff; border-radius: 3vh; padding: 3.6vh; min-height: 0; overflow: hidden; position: relative; }
+  .qrbox { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .qr { width: min(24vw, 46vh); margin: 2.4vh auto; }
+  .big { font-size: 5vh; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+  .sub { font-size: 2.2vh; color: var(--muted); }
+  .rank li { grid-template-columns: 5vh 1fr 9vh; padding: 1.5vh 0; gap: 1.6vh; }
+  .rank .no { font-size: 3.4vh; } .rank .n { font-size: 3.6vh; }
+  .rank b { font-size: 2.6vh; } .rank .muted { font-size: 1.8vh !important; }
+  .rank .bar { height: 1.1vh; }
+  .podium { height: 100%; align-items: end; gap: 1.6vw; }
+  .podium .pd { padding: 3vh 2vh; } .podium .pd.p1 { padding: 6vh 2vh; }
+  .podium .pd .rk { font-size: 2.4vh; } .podium .pd h4 { font-size: 3.4vh; } .podium .pd p { font-size: 2vh !important; }
+  .foot { display: flex; gap: 1.2vw; align-items: center; font-size: 1.8vh; color: var(--muted); }
+  .foot .sp-item { font-size: 1.7vh; } .foot .sp-item img { width: 3vh; height: 3vh; }
+  .fs { position: fixed; right: 16px; bottom: 16px; opacity: .4; } .fs:hover { opacity: 1; }
+  .spark { position: absolute; width: 30vh; right: -8vh; bottom: -8vh; opacity: .12; pointer-events: none; }
+</style>
+</head><body>
+<div class="scr">
+  <div class="top"><img class="logo" src="assets/logo-light.svg" alt="花火 Collective"><div class="ttl" id="ttl"></div><span class="tag hot" id="stTag"></span></div>
+  <div class="grid2">
+    <div class="panel qrbox" id="left"></div>
+    <div class="panel" id="right"></div>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+<div class="toast" id="toast"></div>
+<button class="btn btn-ghost btn-sm fs" onclick="document.documentElement.requestFullscreen?.()">全屏</button>
+<script src="assets/qrcode.js"></script>
+<script src="assets/app.js"></script>
+<script>
+const E = evById(qs('id')) || EVENTS[0];
+document.title = `${E.vol} 现场大屏 · 花火 Collective`;
+// 二维码指向本场活动页（投票阶段直接跳到作品区）
+function qrSVG(url) { const q = qrcode(0, 'M'); q.addData(encodeURI(decodeURI(url))); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }
+const base = location.href.replace(/screen\.html.*$/, '');
+let last = '';
+function render() {
+  const st = stageOf(E), list = ranking(E.id);
+  document.getElementById('ttl').textContent = `${E.vol} · ${E.short}`;
+  document.getElementById('stTag').textContent = STAGE_TAG[st];
+  const L = {
+    signup: ['扫码报名', `已有 ${regCount(E)} 人报名`, 'event.html?id=' + E.id + '#signup'],
+    confirm: ['扫码看活动', '名单确认中', 'event.html?id=' + E.id],
+    live: ['做完扫码上传', '审核通过后进入投票', 'event.html?id=' + E.id + '#evWorks'],
+    vote: ['扫码投票', '每人 3 票 · 不投自己队', 'event.html?id=' + E.id + '#evWorks'],
+    result: ['扫码看全部作品', '感谢每一支队伍', 'event.html?id=' + E.id + '#rank'],
+  }[st] || ['扫码看活动', '', 'event.html?id=' + E.id];
+  const left = `<div class="big">${L[0]}</div><div class="qr">${qrSVG(base + L[2])}</div><div class="sub">${L[1]}</div>`;
+  if (left !== last) { document.getElementById('left').innerHTML = left; last = left; }
+  const max = Math.max(1, ...list.map(votesOf));
+  const right = document.getElementById('right');
+  if (st === 'result' && list.length) {
+    right.innerHTML = `<div class="sub" style="margin-bottom:1vh">比赛结果</div><div class="big" style="margin-bottom:2vh">恭喜获奖队伍 🎉</div>
+      <div class="podium" style="height:calc(100% - 14vh)">${[1, 0, 2].map(i => list[i] ? `<div class="pd ${i ? '' : 'p1'}"><div class="rk">${['🥇 第一名', '🥈 第二名', '🥉 第三名'][i]}${i ? '' : ' · 人气王'}</div><h4>${esc(list[i].title)}</h4><p class="muted">${esc(list[i].team)} · ${votesOf(list[i])} 票</p></div>` : '<div></div>').join('')}</div>`;
+  } else if (['vote', 'live'].includes(st) && list.length) {
+    right.innerHTML = `<div style="display:flex;align-items:center;gap:1vw;margin-bottom:1vh"><span class="big" style="font-size:3.4vh">${st === 'vote' ? '实时排行' : '已提交的作品'}</span>${st === 'vote' ? '<i class="dot" style="width:1.4vh;height:1.4vh;border-radius:50%;background:var(--orange);animation:pulse 1.6s infinite"></i>' : ''}</div>
+      <ol class="rank">${list.slice(0, 6).map((w, i) => `<li><span class="no">${i + 1}</span><div><b>${esc(w.title)}</b> <span class="muted">${esc(w.team)}</span><div class="bar"><i style="width:${st === 'vote' ? votesOf(w) / max * 100 : 0}%"></i></div></div><span class="n">${st === 'vote' ? votesOf(w) : ''}</span></li>`).join('')}</ol>`;
+  } else {
+    right.innerHTML = `<img class="spark" src="assets/spark-light.svg" alt=""><div class="sub">${esc(E.dateText)} ${esc(E.time)} · ${esc(E.place)}</div>
+      <div class="big" style="font-size:7vh;margin:3vh 0">${E.title.map(esc).join('<br>')}</div>
+      <div class="sub">${(E.how || []).map((h, i) => `0${i + 1} ${esc(h[0])}`).join('　·　')}</div>`;
+  }
+  document.getElementById('foot').innerHTML = `<span>主办 花火 Collective</span>${sponsorHTML(E, true)}<span style="margin-left:auto">${E.prize ? '🏆 ' + E.prize.map(esc).join(' · ') : ''}</span>`;
+}
+render(); setInterval(render, 2000); addEventListener('storage', render);
+</script>
+</body></html>

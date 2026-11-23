@@ -1,22 +1,19 @@
+import { NotificationService } from "@/features/notifications/service";
 import { auth } from "@community/lib-server/auth";
+import { getCachedOrganizations } from "@community/lib-server/cache/organizations";
+import {
+	ContentType,
+	createContentValidator,
+	ensureImageSafe,
+} from "@community/lib-server/content-moderation";
 import { db } from "@community/lib-server/database";
 import { checkAndAwardAutoBadges } from "@community/lib-server/database/prisma/queries/badges";
 import {
 	CP_VALUES,
 	recordContribution,
 } from "@community/lib-server/database/prisma/queries/contributions";
-import {
-	generateProjectShortId,
-	resolveProjectIdentifier,
-} from "@community/lib-server/database/prisma/queries/projects";
-import {
-	ContentType,
-	createContentValidator,
-	ensureImageSafe,
-} from "@community/lib-server/content-moderation";
-import { NotificationService } from "@/features/notifications/service";
-import { getCachedOrganizations } from "@community/lib-server/cache/organizations";
-import { ContributionType } from "@prisma/client";
+import { generateProjectShortId } from "@community/lib-server/database/prisma/queries/projects";
+import { ContributionType, ProjectStage } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
 import { createProjectSchema, updateProjectSchema } from "./projects-schemas";
@@ -49,13 +46,8 @@ function calculateProjectCompletion(data: {
 	return { completionScore, isComplete };
 }
 
-const createCommentSchema = z.object({
-	content: z
-		.string()
-		.min(1, "Comment cannot be empty")
-		.max(1000, "Comment too long"),
-});
-
+// 旧 createCommentSchema 已随 POST /projects/:id/comments 孤儿路由一并删除（唯一调用方），
+// 项目评论创建统一由 /api/comments（routes/comments.ts createCommentSchema）承接。
 const updateProjectOrderSchema = z.object({
 	projects: z.array(
 		z.object({
@@ -108,6 +100,13 @@ export const projectsRouter = new Hono()
 				stage !== "recruiting" &&
 				stage !== "featured"
 			) {
+				// PUBLIC-02 (VFY-PUBLIC-02): 非法 stage 原样透传 Prisma where.stage 会抛异常被 catch 统一成 500，
+				// 这里按 ProjectStage 枚举做白名单校验，非法值返回 400。
+				if (
+					!(Object.values(ProjectStage) as string[]).includes(stage)
+				) {
+					return c.json({ error: "Invalid stage filter" }, 400);
+				}
 				where.stage = stage;
 			}
 
@@ -359,7 +358,8 @@ export const projectsRouter = new Hono()
 			// Get project belonging to the user
 			const project = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					userId: session.user.id,
 				},
 			});
@@ -577,6 +577,63 @@ export const projectsRouter = new Hono()
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
+	// PUBLIC-01 (VFY-PUBLIC-01): Hono 按注册顺序匹配，本路由必须注册在 .put("/projects/:id") 之前，
+	// 否则 PUT /projects/order 会被动态段截胡（id="order"）恒 404。
+	.put("/projects/order", async (c) => {
+		try {
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (!session?.user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			const body = await c.req.json();
+			const validatedData = updateProjectOrderSchema.parse(body);
+
+			// 预校验全部 projectId 存在且属于当前用户（缺失/越权→403，零写入）
+			const requestedIds = validatedData.projects.map(({ id }) => id);
+			const ownedCount = await db.project.count({
+				where: { id: { in: requestedIds }, userId: session.user.id },
+			});
+			if (ownedCount !== requestedIds.length) {
+				return c.json(
+					{ error: "Some projects not found or not owned by you" },
+					403,
+				);
+			}
+
+			// Update project orders in a transaction
+			await db.$transaction(
+				validatedData.projects.map(({ id, order }) =>
+					db.project.update({
+						where: {
+							id,
+							userId: session.user.id, // Ensure user owns the project
+						},
+						data: { order },
+					}),
+				),
+			);
+
+			return c.json({ success: true });
+		} catch (error) {
+			console.error("Error updating project order:", error);
+
+			if (error instanceof z.ZodError) {
+				return c.json(
+					{
+						error: "Invalid data",
+						details: error.issues,
+					},
+					400,
+				);
+			}
+
+			return c.json({ error: "Internal server error" }, 500);
+		}
+	})
 	.put("/projects/:id", async (c) => {
 		try {
 			const session = await auth.api.getSession({
@@ -619,7 +676,8 @@ export const projectsRouter = new Hono()
 			// Check if project belongs to user
 			const existingProject = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					userId: session.user.id,
 				},
 			});
@@ -831,7 +889,8 @@ export const projectsRouter = new Hono()
 			// Check if project belongs to user
 			const existingProject = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					userId: session.user.id,
 				},
 			});
@@ -864,49 +923,6 @@ export const projectsRouter = new Hono()
 			return c.json({ success: true });
 		} catch (error) {
 			console.error("Error deleting project:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
-	.put("/projects/order", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
-
-			if (!session?.user) {
-				return c.json({ error: "Unauthorized" }, 401);
-			}
-
-			const body = await c.req.json();
-			const validatedData = updateProjectOrderSchema.parse(body);
-
-			// Update project orders in a transaction
-			await db.$transaction(
-				validatedData.projects.map(({ id, order }) =>
-					db.project.update({
-						where: {
-							id,
-							userId: session.user.id, // Ensure user owns the project
-						},
-						data: { order },
-					}),
-				),
-			);
-
-			return c.json({ success: true });
-		} catch (error) {
-			console.error("Error updating project order:", error);
-
-			if (error instanceof z.ZodError) {
-				return c.json(
-					{
-						error: "Invalid data",
-						details: error.issues,
-					},
-					400,
-				);
-			}
-
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
@@ -963,9 +979,10 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Check if project exists and is public
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					OR: [{ id: projectId }, { shortId: projectId }],
 					user: { profilePublic: true },
 					isComplete: true, // 确保是高完成度作品
 				},
@@ -1065,8 +1082,9 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Resolve project identifier
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				select: { id: true },
 			});
 
@@ -1126,7 +1144,8 @@ export const projectsRouter = new Hono()
 			// Check if project exists and is public
 			const project = await db.project.findFirst({
 				where: {
-					...resolveProjectIdentifier(projectId),
+					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
+					OR: [{ id: projectId }, { shortId: projectId }],
 					user: { profilePublic: true },
 					isComplete: true, // 确保是高完成度作品
 				},
@@ -1185,8 +1204,9 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Resolve project identifier
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				select: { id: true },
 			});
 
@@ -1224,98 +1244,9 @@ export const projectsRouter = new Hono()
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
-	.post("/projects/:id/comments", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
-
-			if (!session?.user) {
-				return c.json({ error: "Unauthorized" }, 401);
-			}
-
-			const projectId = c.req.param("id");
-			const body = await c.req.json();
-			const validatedData = createCommentSchema.parse(body);
-
-			// Check if project exists and is public
-			const project = await db.project.findFirst({
-				where: {
-					...resolveProjectIdentifier(projectId),
-					user: { profilePublic: true },
-					isComplete: true, // 确保是高完成度作品
-				},
-			});
-
-			if (!project) {
-				return c.json({ error: "Project not found" }, 404);
-			}
-
-			// Create comment
-			const comment = await db.$transaction(async (tx) => {
-				const newComment = await tx.projectComment.create({
-					data: {
-						projectId: project.id,
-						userId: session.user.id,
-						content: validatedData.content,
-					},
-					include: {
-						user: {
-							select: {
-								id: true,
-								name: true,
-								username: true,
-								image: true,
-							},
-						},
-					},
-				});
-
-				await tx.project.update({
-					where: { id: project.id },
-					data: { commentCount: { increment: 1 } },
-				});
-
-				return newComment;
-			});
-
-			// 创建通知
-			try {
-				// 不给自己发通知
-				if (project.userId !== session.user.id) {
-					await NotificationService.notifyProjectComment(
-						project.shortId || project.id,
-						project.title,
-						project.userId,
-						session.user.id,
-						session.user.name,
-					);
-				}
-			} catch (notificationError) {
-				console.error(
-					"Error creating project comment notification:",
-					notificationError,
-				);
-				// 不阻断评论创建流程
-			}
-
-			return c.json({ comment });
-		} catch (error) {
-			console.error("Error creating comment:", error);
-
-			if (error instanceof z.ZodError) {
-				return c.json(
-					{
-						error: "Invalid data",
-						details: error.issues,
-					},
-					400,
-				);
-			}
-
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+	// 旧 POST /projects/:id/comments 孤儿路由已删除：全站零调用方（前端评论统一走
+	// /api/comments，unified comment 表），且该路由写旧 projectComment 表并递增
+	// project.commentCount，会造成「评论区不可见但计数 +1」的口径分叉。
 	.get("/projects/public/detail/:id", async (c) => {
 		try {
 			const session = await auth.api.getSession({
@@ -1326,8 +1257,9 @@ export const projectsRouter = new Hono()
 			const userId = session?.user?.id;
 
 			// Get project with user information and counts
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				include: {
 					user: {
 						select: {
@@ -1348,11 +1280,16 @@ export const projectsRouter = new Hono()
 				},
 			});
 
+			// W2 owner 放行：作者本人查看自己的未完成/未公开作品不按公开口径 404
+			//（SSR findFirst 同样不过滤 isComplete/profilePublic，放行后两端口径一致，
+			// 避免「首屏正常、5 分钟后 refetch 变项目不存在」的分裂；非 owner 维持 404）
+			const isOwner = !!userId && project?.userId === userId;
+
 			if (
 				!project ||
 				!project.user ||
-				!project.user.profilePublic ||
-				!project.isComplete
+				(!isOwner &&
+					(!project.user.profilePublic || !project.isComplete))
 			) {
 				return c.json({ error: "Project not found" }, 404);
 			}
@@ -1364,29 +1301,47 @@ export const projectsRouter = new Hono()
 			});
 
 			// Get user interactions if logged in
-			const [userLike, userBookmark] = userId
-				? await Promise.all([
-						db.projectLike.findUnique({
+			// W4 评论计数统一口径：活路径写统一 comment 表（entityType=PROJECT），
+			// 旧 ProjectComment[] 关系（_count.comments）恒 0；按可见评论口径并行统计
+			//（status=ACTIVE 且未软删，与 SSR page.tsx getProject、queries/comments.ts
+			// getEntityCommentStats 一致），覆盖响应中 _count.comments，避免 5 分钟后
+			// refetch 以恒 0 的旧表计数覆盖 SSR 首屏真实值（前端 ProjectHero 读
+			// _count.comments，响应形状不变，前端零改动）
+			const [userLike, userBookmark, commentCount] = await Promise.all([
+				userId
+					? db.projectLike.findUnique({
 							where: {
 								projectId_userId: {
 									projectId: project.id,
 									userId,
 								},
 							},
-						}),
-						db.projectBookmark.findUnique({
+						})
+					: null,
+				userId
+					? db.projectBookmark.findUnique({
 							where: {
 								projectId_userId: {
 									projectId: project.id,
 									userId,
 								},
 							},
-						}),
-					])
-				: [null, null];
+						})
+					: null,
+				db.comment.count({
+					where: {
+						entityType: "PROJECT",
+						entityId: project.id,
+						status: "ACTIVE",
+						isDeleted: false,
+					},
+				}),
+			]);
 
 			return c.json({
 				...project,
+				// 统一评论表口径覆盖旧 _count.comments（ProjectComment 行数，恒 0）
+				_count: { ...project._count, comments: commentCount },
 				userLike: !!userLike,
 				userBookmark: !!userBookmark,
 			});
@@ -1400,8 +1355,9 @@ export const projectsRouter = new Hono()
 			const projectId = c.req.param("id");
 
 			// Get the project to find the user ID
+			// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 			const project = await db.project.findFirst({
-				where: resolveProjectIdentifier(projectId),
+				where: { OR: [{ id: projectId }, { shortId: projectId }] },
 				select: {
 					id: true,
 					userId: true,

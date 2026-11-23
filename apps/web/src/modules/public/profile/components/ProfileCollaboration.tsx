@@ -1,5 +1,7 @@
 "use client";
 
+import { HH_CARD_SOFT } from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { TruncatedText } from "@community/ui/ui/truncated-text";
 import { ChevronDown, Lightbulb, Search } from "lucide-react";
 import { useState } from "react";
@@ -30,14 +32,17 @@ export function ProfileCollaboration({
 			<button
 				type="button"
 				onClick={() => setIsOpen(!isOpen)}
-				className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-full"
+				className="flex w-full items-center gap-2 text-sm text-hh-muted transition-colors duration-200 ease-hh hover:text-hh-ink"
 			>
-				<span className="font-brand text-xs font-bold uppercase tracking-wide text-gray-400">
+				<span className="font-brand text-xs font-bold uppercase tracking-[0.14em] text-hh-orange">
 					{translations.collaborationInfo}
 				</span>
-				<div className="h-px bg-gray-100 flex-1" />
+				<div className="h-px flex-1 bg-hh-line" />
 				<ChevronDown
-					className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+					className={cn(
+						"h-4 w-4 transition-transform duration-200",
+						isOpen ? "rotate-180" : "",
+					)}
 				/>
 			</button>
 
@@ -50,12 +55,12 @@ export function ProfileCollaboration({
 			>
 				<div className="space-y-3">
 					{whatICanOffer && (
-						<div className="bg-white rounded-lg border border-gray-200 p-3">
+						<div className={cn(HH_CARD_SOFT, "p-3.5 shadow-none")}>
 							<div className="flex items-center gap-2 mb-2">
-								<div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-									<Lightbulb className="w-3 h-3 text-muted-foreground" />
+								<div className="flex size-6 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange">
+									<Lightbulb className="h-3 w-3" />
 								</div>
-								<h4 className="text-xs font-bold uppercase tracking-wider text-gray-400">
+								<h4 className="font-brand text-xs font-bold uppercase tracking-[0.14em] text-hh-ink">
 									{translations.whatICanOffer}
 								</h4>
 							</div>
@@ -63,17 +68,17 @@ export function ProfileCollaboration({
 								text={whatICanOffer}
 								maxLines={6}
 								maxLength={300}
-								className="text-sm leading-relaxed text-muted-foreground pl-8"
+								className="pl-8 text-sm leading-[1.7] text-hh-muted"
 							/>
 						</div>
 					)}
 					{whatIAmLookingFor && (
-						<div className="bg-white rounded-lg border border-gray-200 p-3">
+						<div className={cn(HH_CARD_SOFT, "p-3.5 shadow-none")}>
 							<div className="flex items-center gap-2 mb-2">
-								<div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-									<Search className="w-3 h-3 text-muted-foreground" />
+								<div className="flex size-6 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange">
+									<Search className="h-3 w-3" />
 								</div>
-								<h4 className="text-xs font-bold uppercase tracking-wider text-gray-400">
+								<h4 className="font-brand text-xs font-bold uppercase tracking-[0.14em] text-hh-ink">
 									{translations.whatIAmLookingFor}
 								</h4>
 							</div>
@@ -81,7 +86,7 @@ export function ProfileCollaboration({
 								text={whatIAmLookingFor}
 								maxLines={6}
 								maxLength={300}
-								className="text-sm leading-relaxed text-muted-foreground pl-8"
+								className="pl-8 text-sm leading-[1.7] text-hh-muted"
 							/>
 						</div>
 					)}

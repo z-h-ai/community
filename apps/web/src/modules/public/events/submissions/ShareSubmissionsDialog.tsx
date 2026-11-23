@@ -14,6 +14,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
+import {
+	HH_BTN_GHOST,
+	HH_MODAL_CONTENT,
+	HH_MODAL_DESC,
+	HH_MODAL_HEADER,
+	HH_MODAL_TITLE,
+} from "./hh-style";
 
 import { Copy, Download, Link2, QrCode, Share2 } from "lucide-react";
 
@@ -151,36 +158,45 @@ export function ShareSubmissionsDialog() {
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
-				<Button variant="outline" size="lg" className="gap-2">
+				<Button
+					variant="ghost"
+					size="lg"
+					className={`${HH_BTN_GHOST} gap-2`}
+				>
 					<Share2 className="h-4 w-4" />
 					分享
 				</Button>
 			</DialogTrigger>
-			<DialogContent className="sm:max-w-md">
-				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<Link2 className="h-5 w-5" />
+			{/* 弹层规范（值表 §10.6）：scrim 模糊 + 24px 圆角 + 30px 内距 + ink 标题 */}
+			<DialogContent className={`${HH_MODAL_CONTENT} sm:max-w-md`}>
+				<DialogHeader className={HH_MODAL_HEADER}>
+					<DialogTitle
+						className={`${HH_MODAL_TITLE} flex items-center gap-2`}
+					>
+						<Link2 className="h-5 w-5 text-hh-orange-d" />
 						分享作品广场
 					</DialogTitle>
-					<DialogDescription>
+					<DialogDescription className={HH_MODAL_DESC}>
 						复制链接或二维码，分享给朋友。
 					</DialogDescription>
 				</DialogHeader>
 
 				<div className="space-y-5">
 					<div className="space-y-2">
-						<div className="text-sm font-medium">链接</div>
+						<div className="text-[13px] font-semibold text-hh-ink">
+							链接
+						</div>
 						<div className="flex gap-2">
 							<Input
-								className="flex-1 min-w-0"
+								className="!h-10 min-w-0 flex-1 !rounded-[12px] !border-hh-line !bg-hh-fill !text-[13px] !text-hh-ink"
 								value={shareUrl}
 								readOnly
 							/>
 							<Button
 								type="button"
-								variant="outline"
+								variant="ghost"
 								size="icon"
-								className="shrink-0"
+								className="!size-10 shrink-0 !rounded-full !border-transparent !bg-hh-surface !text-hh-ink !shadow-hh hover:!bg-hh-fill hover:!shadow-hh-lg"
 								onClick={() => copyText(shareUrl)}
 								disabled={!shareUrl}
 								aria-label="复制链接"
@@ -190,15 +206,15 @@ export function ShareSubmissionsDialog() {
 						</div>
 					</div>
 
-					<div className="space-y-3 border-t pt-4">
-						<div className="text-sm font-medium flex items-center gap-2">
+					<div className="space-y-3 border-t border-hh-line pt-4">
+						<div className="flex items-center gap-2 text-[13px] font-semibold text-hh-ink">
 							<QrCode className="h-4 w-4" />
 							二维码
 						</div>
 
 						<div
 							ref={qrRef}
-							className="mx-auto w-fit rounded-lg border bg-white p-4"
+							className="mx-auto w-fit rounded-[16px] border border-hh-line bg-white p-4"
 						>
 							<QRCode
 								value={shareUrl || " "}
@@ -210,8 +226,8 @@ export function ShareSubmissionsDialog() {
 						<div className="flex gap-2">
 							<Button
 								type="button"
-								variant="outline"
-								className="flex-1 gap-2"
+								variant="ghost"
+								className={`${HH_BTN_GHOST} flex-1 gap-2`}
 								onClick={async () => {
 									if (!qrRef.current) return;
 									await copyQrCodeAsImage(qrRef.current);
@@ -223,8 +239,8 @@ export function ShareSubmissionsDialog() {
 							</Button>
 							<Button
 								type="button"
-								variant="outline"
-								className="flex-1 gap-2"
+								variant="ghost"
+								className={`${HH_BTN_GHOST} flex-1 gap-2`}
 								onClick={() => {
 									if (!qrRef.current) return;
 									downloadQrCodePng(

@@ -1,9 +1,10 @@
 import { config } from "@community/config";
 import { db, getInvitationById } from "@community/lib-server/database";
 import { getUserByEmail } from "@community/lib-server/database";
-import type { Locale } from "@community/lib-shared/i18n";
 import { logger } from "@community/lib-server/logs";
 import { sendEmail } from "@community/lib-server/mail";
+import { isPlaceholderInvitationEmail } from "@community/lib-shared/auth/invitations";
+import type { Locale } from "@community/lib-shared/i18n";
 import { getBaseUrl } from "@community/lib-shared/utils";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -20,7 +21,7 @@ import {
 import { parse as parseCookies } from "cookie";
 import { nanoid } from "nanoid";
 import { updateSeatsInOrganizationSubscription } from "./lib/organization";
-import { isPlaceholderInvitationEmail } from "@community/lib-shared/auth/invitations";
+import { organizationDirectTrackGuard } from "./lib/organization-direct-track-guard";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -147,7 +148,10 @@ export const auth = betterAuth({
 		freshAge: 0,
 		cookieCache: {
 			enabled: true,
-			maxAge: config.auth.sessionCookieMaxAge,
+			// 缓存期必须远短于会话期：cookie 命中期间不查库，封禁/降权/登出吊销
+			// 在缓存窗口内不生效。原值与 expiresIn 同为 30 天，导致封禁后旧会话
+			// 最长 30 天仍可写数据（VFY-ADMIN-02/03）。收敛为 5 分钟。
+			maxAge: 300,
 		},
 	},
 	account: {
@@ -159,6 +163,14 @@ export const auth = betterAuth({
 		},
 	},
 	hooks: {
+		// T-ACCT-GAP13-01：封堵 better-auth 组织管理端点双轨直调绕过。
+		// 受信 Origin 会话直调 /organization/update（绕过 Hono 长度/审核）与
+		// /organization/update-member-role（admin 非 owner 越权授 admin，GAP-13）
+		// 在此按 Hono 同口径收紧；其余认证端点零行为变化。见
+		// ./lib/organization-direct-track-guard.ts
+		before: createAuthMiddleware(async (ctx) => {
+			await organizationDirectTrackGuard(ctx as any);
+		}),
 		after: createAuthMiddleware(async (ctx) => {
 			if (ctx.path.startsWith("/organization/accept-invitation")) {
 				const { invitationId } = ctx.body;
@@ -512,10 +524,26 @@ export const auth = betterAuth({
 	},
 	emailVerification: {
 		sendOnSignUp: config.auth.enableSignup,
-		sendVerificationEmail: async (
-			{ user: { email, name }, url }: any,
-			request: any,
-		) => {
+		sendVerificationEmail: async ({ user, url }: any, request: any) => {
+			// dev 无真实邮件通道：注册即自动标记已验证，保证邮箱注册→登录全流程可用
+			if (process.env.NODE_ENV !== "production" && user?.id) {
+				try {
+					await db.user.update({
+						where: { id: user.id },
+						data: { emailVerified: true },
+					});
+					logger.info(
+						`[DEV_MAIL] auto-verified email for user ${user.id} (${user.email})`,
+					);
+				} catch (e) {
+					logger.warn(
+						`[DEV_MAIL] auto-verify failed for user ${user?.id}:`,
+						e,
+					);
+				}
+				return;
+			}
+			const { email, name } = user;
 			const locale = getLocaleFromRequest(request);
 
 			// 为验证URL添加自定义回调参数，指向邮箱验证成功页面
@@ -650,6 +678,12 @@ export const auth = betterAuth({
 		// 手机号验证插件 - 替代自定义实现
 		phoneNumber({
 			sendOTP: async ({ phoneNumber, code }, request) => {
+				// dev 无真实短信通道：验证码写入 dev 存储，经 /api/dev-auth/otp 查询
+				if (process.env.NODE_ENV !== "production") {
+					const { rememberDevOtp } = await import("./dev-otp-store");
+					rememberDevOtp(phoneNumber, code);
+					return;
+				}
 				const { sendVerificationCodeSMS } = await import(
 					"@community/lib-server/sms"
 				);
@@ -659,6 +693,12 @@ export const auth = betterAuth({
 				}
 			},
 			sendPasswordResetOTP: async ({ phoneNumber, code }, request) => {
+				// dev 无真实短信通道：同上写入 dev 存储
+				if (process.env.NODE_ENV !== "production") {
+					const { rememberDevOtp } = await import("./dev-otp-store");
+					rememberDevOtp(phoneNumber, code);
+					return;
+				}
 				const { sendVerificationCodeSMS } = await import(
 					"@community/lib-server/sms"
 				);

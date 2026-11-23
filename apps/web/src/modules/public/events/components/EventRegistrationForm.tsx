@@ -1,12 +1,25 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
 import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_CARD_BODY,
+	HH_CARD_FLUSH,
+	HH_CARD_HEAD,
+	HH_H3,
+	HH_NOTICE,
+} from "@/modules/account/events/components/huahuo-events";
+import { resolveParticipationAgreementMarkdown } from "@community/lib-shared/events/event-work-agreements";
+import { resolveRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
+import { cn } from "@community/lib-shared/utils";
+import {
+	type PhoneValidationResult,
+	validateFullPhoneNumber,
+} from "@community/lib-shared/utils/phone-validation";
+import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
+import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
 import {
 	Dialog,
@@ -14,25 +27,34 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
-import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
-import { Label } from "@community/ui/ui/label";
-import { resolveParticipationAgreementMarkdown } from "@community/lib-shared/events/event-work-agreements";
 import {
-	validateFullPhoneNumber,
-	type PhoneValidationResult,
-} from "@community/lib-shared/utils/phone-validation";
-import { resolveRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
-import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
+	Form,
+	FormControl,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@community/ui/ui/form";
+import { Label } from "@community/ui/ui/label";
+import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
 import { useTranslations } from "next-intl";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
+import { MiniProgramUpgradePrompt } from "./MiniProgramUpgradePrompt";
+import { PaymentModal, type PaymentOrderData } from "./PaymentModal";
 import { ProfileSection } from "./ProfileSection";
 import { ProjectSection } from "./ProjectSection";
-import { TicketSelection } from "./TicketSelection";
 import { QuestionsForm } from "./QuestionsForm";
+import { TicketSelection } from "./TicketSelection";
+import { WeChatBindingPrompt } from "./WeChatBindingPrompt";
+import {
+	parseRegistrationErrorPayload,
+	resolveRegistrationErrorMessage,
+} from "./registrationErrorUtils";
 import type {
 	EventRegistration,
 	Project,
@@ -40,18 +62,31 @@ import type {
 	TicketType,
 	UserProfile,
 } from "./types";
-import { PaymentModal, type PaymentOrderData } from "./PaymentModal";
 import { useTicketSelection } from "./useTicketSelection";
-import { MiniProgramUpgradePrompt } from "./MiniProgramUpgradePrompt";
-import { WeChatBindingPrompt } from "./WeChatBindingPrompt";
-import {
-	parseRegistrationErrorPayload,
-	resolveRegistrationErrorMessage,
-} from "./registrationErrorUtils";
 import {
 	buildWechatPaymentClientContext,
 	buildWechatPaymentClientContextQuery,
 } from "./wechat-payment-client-context";
+
+/**
+ * P083 活动报名表单（花火形态）· 工单 IMPL-R1-06
+ *
+ * 视觉真值：docs/design-system/rules/huahuo-derived-v1.md（值表）+ B06
+ * 已签收管理页语言（huahuo-events.ts 只 import 不改）+ auth 域按钮常量：
+ * - 分节卡（§11.3 长表单推导）：.gcard 壳（HH_CARD_FLUSH）+ 标题行
+ *   （HH_CARD_HEAD + §2.2 .h3）+ 字段区（HH_CARD_BODY）。
+ * - 必填星号：--orange-d（§10.3 .field 必填标记），替换旧 red-500。
+ * - 表单错误态（§10.3）：字段经 FormField/useFormField 接线——label 随
+ *   data-error 换 orange-d、控件 aria-invalid 橙描边 + orange-soft 底、
+ *   FormMessage 内联错误（FormMessage/orange-d 已在 packages/ui 落地）；
+ *   校验时机、拦截顺序与文案零改动（内联错误与原 toast 并存同文案）。
+ * - 协议正文（§2.1）：prose 降饱和为 ink/ink-2 + orange-d 链接，去 gray/invert。
+ * - 底部操作条（§11.3 推导）：sticky 吸底 + bg-hh-bg + 1px line 上边 +
+ *   安全区；取消 .btn-ghost、提交主操作橙胶囊（§10.1 40px）——提交语义、
+ *   按钮状态（isSubmitting/requireApproval 文案）零改动。
+ * - 子区块（ProfileSection/ProjectSection/TicketSelection/QuestionsForm）
+ *   为 B01 详情弹窗共用组件，本工单不改。
+ */
 
 interface EventRegistrationFormProps {
 	event: {
@@ -111,11 +146,22 @@ export function EventRegistrationForm({
 	const [miniProgramUpgradeMessage, setMiniProgramUpgradeMessage] = useState<
 		string | null
 	>(null);
-	const [allowDigitalCardDisplay, setAllowDigitalCardDisplay] = useState<
-		boolean | null
-	>(null);
-	const [agreedParticipationAgreement, setAgreedParticipationAgreement] =
-		useState(false);
+	// 必选项（数字名片展示 / 参赛协议）迁为 react-hook-form 字段：
+	// useFormField 接线（label htmlFor/id + aria-invalid + 内联错误态），
+	// 取值语义不变（boolean | null / boolean），提交拦截顺序与文案零改动。
+	const form = useForm<{
+		allowDigitalCardDisplay: boolean | null;
+		agreedParticipationAgreement: boolean;
+	}>({
+		defaultValues: {
+			allowDigitalCardDisplay: null,
+			agreedParticipationAgreement: false,
+		},
+	});
+	const allowDigitalCardDisplay = form.watch("allowDigitalCardDisplay");
+	const agreedParticipationAgreement = form.watch(
+		"agreedParticipationAgreement",
+	);
 	const [
 		participationAgreementDialogOpen,
 		setParticipationAgreementDialogOpen,
@@ -520,6 +566,9 @@ export function EventRegistrationForm({
 		e.preventDefault();
 
 		if (participationAgreementEnabled && !agreedParticipationAgreement) {
+			form.setError("agreedParticipationAgreement", {
+				message: t("validation.acceptParticipationAgreement"),
+			});
 			toast.error(t("validation.acceptParticipationAgreement"));
 			return;
 		}
@@ -554,6 +603,9 @@ export function EventRegistrationForm({
 		}
 		// Validate digital card consent if required
 		if (event.askDigitalCardConsent && allowDigitalCardDisplay === null) {
+			form.setError("allowDigitalCardDisplay", {
+				message: t("validation.selectDigitalCardConsent"),
+			});
 			toast.error(t("validation.selectDigitalCardConsent"));
 			return;
 		}
@@ -1005,270 +1057,313 @@ export function EventRegistrationForm({
 
 	return (
 		<>
-			<form onSubmit={handleSubmit} className="space-y-6">
-				{/* Profile Section */}
-				<Card>
-					<CardHeader>
-						<CardTitle className="text-lg">个人信息</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<ProfileSection
-							userProfile={userProfile}
-							showInlineProfileEdit={showInlineProfileEdit}
-							editingProfile={editingProfile}
-							phoneValidation={phoneValidation}
-							emailError={emailError}
-							savingProfile={savingProfile}
-							profileLoading={profileLoading}
-							fieldConfig={fieldConfig}
-							onToggleInlineEdit={setShowInlineProfileEdit}
-							onSaveProfile={handleSaveProfile}
-							onUpdateEditingProfile={(profile) =>
-								setEditingProfile((prev) => ({
-									...prev,
-									...profile,
-								}))
-							}
-							onPhoneNumberChange={handlePhoneNumberChange}
-							onEmailChange={(value) => {
-								setEmailError(null);
-								setEditingProfile((prev) => ({
-									...prev,
-									email: value,
-								}));
-							}}
-							onLifeStatusChange={(value) =>
-								setEditingProfile((prev) => ({
-									...prev,
-									lifeStatus: value,
-								}))
-							}
-						/>
-					</CardContent>
-				</Card>
-
-				{/* Project Selection - Only show if required */}
-				{event.requireProjectSubmission && (
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-lg">项目选择</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<ProjectSection
-								projects={projects}
-								projectsLoading={projectsLoading}
-								selectedProjectId={selectedProjectId}
-								showInlineProjectEdit={showInlineProjectEdit}
-								editingProject={editingProject}
-								savingProject={savingProject}
-								onProjectSelect={setSelectedProjectId}
-								onRefreshProjects={fetchUserProjects}
-								onCreateNewProject={() => {
-									router.push(
-										`/projects/create?returnTo=${encodeURIComponent(pathname)}`,
-									);
-								}}
-								onToggleInlineEdit={setShowInlineProjectEdit}
-								onSaveProject={handleSaveProject}
-								onUpdateEditingProject={(project) =>
-									setEditingProject((prev) => ({
+			<Form {...form}>
+				<form onSubmit={handleSubmit} className="space-y-5">
+					{/* Profile Section（§11.3 长表单分节卡） */}
+					<div className={HH_CARD_FLUSH}>
+						<div className={HH_CARD_HEAD}>
+							<h2 className={HH_H3}>个人信息</h2>
+						</div>
+						<div className={HH_CARD_BODY}>
+							<ProfileSection
+								userProfile={userProfile}
+								showInlineProfileEdit={showInlineProfileEdit}
+								editingProfile={editingProfile}
+								phoneValidation={phoneValidation}
+								emailError={emailError}
+								savingProfile={savingProfile}
+								profileLoading={profileLoading}
+								fieldConfig={fieldConfig}
+								onToggleInlineEdit={setShowInlineProfileEdit}
+								onSaveProfile={handleSaveProfile}
+								onUpdateEditingProfile={(profile) =>
+									setEditingProfile((prev) => ({
 										...prev,
-										...project,
+										...profile,
+									}))
+								}
+								onPhoneNumberChange={handlePhoneNumberChange}
+								onEmailChange={(value) => {
+									setEmailError(null);
+									setEditingProfile((prev) => ({
+										...prev,
+										email: value,
+									}));
+								}}
+								onLifeStatusChange={(value) =>
+									setEditingProfile((prev) => ({
+										...prev,
+										lifeStatus: value,
 									}))
 								}
 							/>
-						</CardContent>
-					</Card>
-				)}
+						</div>
+					</div>
 
-				{giftCode && (
-					<Card>
-						<CardContent className="pt-6">
-							<div className="text-sm text-muted-foreground">
-								当前使用赠票链接报名，票种与数量已由赠票确定。
+					{/* Project Selection - Only show if required */}
+					{event.requireProjectSubmission && (
+						<div className={HH_CARD_FLUSH}>
+							<div className={HH_CARD_HEAD}>
+								<h2 className={HH_H3}>项目选择</h2>
 							</div>
-						</CardContent>
-					</Card>
-				)}
-
-				{/* Ticket Type Selection */}
-				{!giftCode && availableTicketTypes.length > 0 && (
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-lg">票种选择</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<TicketSelection
-								availableTicketTypes={availableTicketTypes}
-								selectedTicketType={selectedTicketType}
-								onTicketTypeChange={setSelectedTicketType}
-								selectedQuantity={selectedQuantity}
-								onQuantityChange={setSelectedQuantity}
-							/>
-						</CardContent>
-					</Card>
-				)}
-
-				{/* Digital Card Consent */}
-				{event.askDigitalCardConsent && (
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-lg">
-								数字名片展示
-							</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<div className="space-y-3">
-								<Label className="text-sm font-medium">
-									是否愿意在现场屏幕中公开自我介绍并展示数字名片
-									<span className="text-red-500 ml-1">*</span>
-								</Label>
-								<RadioGroup
-									value={
-										allowDigitalCardDisplay === null
-											? ""
-											: String(allowDigitalCardDisplay)
+							<div className={HH_CARD_BODY}>
+								<ProjectSection
+									projects={projects}
+									projectsLoading={projectsLoading}
+									selectedProjectId={selectedProjectId}
+									showInlineProjectEdit={
+										showInlineProjectEdit
 									}
-									onValueChange={(value) =>
-										setAllowDigitalCardDisplay(
-											value === "true",
-										)
+									editingProject={editingProject}
+									savingProject={savingProject}
+									onProjectSelect={setSelectedProjectId}
+									onRefreshProjects={fetchUserProjects}
+									onCreateNewProject={() => {
+										router.push(
+											`/projects/create?returnTo=${encodeURIComponent(pathname)}`,
+										);
+									}}
+									onToggleInlineEdit={
+										setShowInlineProjectEdit
 									}
-								>
-									<div className="flex items-center space-x-2">
-										<RadioGroupItem
-											value="true"
-											id="consent-yes"
-										/>
-										<Label
-											htmlFor="consent-yes"
-											className="font-normal cursor-pointer"
-										>
-											非常愿意
-										</Label>
-									</div>
-									<div className="flex items-center space-x-2">
-										<RadioGroupItem
-											value="false"
-											id="consent-no"
-										/>
-										<Label
-											htmlFor="consent-no"
-											className="font-normal cursor-pointer"
-										>
-											下次一定
-										</Label>
-									</div>
-								</RadioGroup>
-							</div>
-						</CardContent>
-					</Card>
-				)}
-
-				{/* Questions */}
-				{event.questions.length > 0 && (
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-lg">报名信息</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<QuestionsForm
-								questions={event.questions}
-								answers={answers}
-								onAnswerChange={handleAnswerChange}
-							/>
-						</CardContent>
-					</Card>
-				)}
-
-				{participationAgreementEnabled && (
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-lg">参赛协议</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<div className="flex items-start gap-3">
-								<Checkbox
-									id="participation-agreement"
-									checked={agreedParticipationAgreement}
-									onCheckedChange={(checked) =>
-										setAgreedParticipationAgreement(
-											checked === true,
-										)
+									onSaveProject={handleSaveProject}
+									onUpdateEditingProject={(project) =>
+										setEditingProject((prev) => ({
+											...prev,
+											...project,
+										}))
 									}
 								/>
-								<div className="space-y-1">
-									<Label
-										htmlFor="participation-agreement"
-										className="cursor-pointer"
-									>
-										我已阅读并同意《参赛协议》
-										<span className="text-red-500 ml-1">
-											*
-										</span>
-									</Label>
-									<Button
-										type="button"
-										variant="link"
-										className="h-auto p-0 text-sm"
-										onClick={() =>
-											setParticipationAgreementDialogOpen(
-												true,
-											)
-										}
-									>
-										查看《参赛协议》
-									</Button>
-								</div>
 							</div>
+						</div>
+					)}
 
-							<Dialog
-								open={participationAgreementDialogOpen}
-								onOpenChange={
-									setParticipationAgreementDialogOpen
-								}
-							>
-								<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-									<DialogHeader>
-										<DialogTitle>参赛协议</DialogTitle>
-									</DialogHeader>
-									<div className="prose prose-gray dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
-										<ReactMarkdown
-											remarkPlugins={[remarkGfm]}
-										>
-											{participationAgreementMarkdown}
-										</ReactMarkdown>
-									</div>
-								</DialogContent>
-							</Dialog>
-						</CardContent>
-					</Card>
-				)}
+					{giftCode && (
+						<div className={HH_NOTICE}>
+							当前使用赠票链接报名，票种与数量已由赠票确定。
+						</div>
+					)}
 
-				{/* Form Actions */}
-				<div className="flex gap-4 pt-4 sticky bottom-0 bg-gray-50 pb-safe-bottom">
-					<Button
-						type="button"
-						variant="outline"
-						onClick={onCancel}
-						disabled={isSubmitting}
-						className="flex-1"
-					>
-						取消
-					</Button>
-					<Button
-						type="submit"
-						disabled={isSubmitting}
-						className="flex-1"
-					>
-						{isSubmitting
-							? t("submitting")
-							: event.requireApproval
-								? "提交申请"
-								: "确认报名"}
-					</Button>
-				</div>
-			</form>
+					{/* Ticket Type Selection */}
+					{!giftCode && availableTicketTypes.length > 0 && (
+						<div className={HH_CARD_FLUSH}>
+							<div className={HH_CARD_HEAD}>
+								<h2 className={HH_H3}>票种选择</h2>
+							</div>
+							<div className={HH_CARD_BODY}>
+								<TicketSelection
+									availableTicketTypes={availableTicketTypes}
+									selectedTicketType={selectedTicketType}
+									onTicketTypeChange={setSelectedTicketType}
+									selectedQuantity={selectedQuantity}
+									onQuantityChange={setSelectedQuantity}
+								/>
+							</div>
+						</div>
+					)}
+
+					{/* Digital Card Consent（useFormField 接线 + 值表错误态） */}
+					{event.askDigitalCardConsent && (
+						<div className={HH_CARD_FLUSH}>
+							<div className={HH_CARD_HEAD}>
+								<h2 className={HH_H3}>数字名片展示</h2>
+							</div>
+							<div className={HH_CARD_BODY}>
+								<FormField
+									control={form.control}
+									name="allowDigitalCardDisplay"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel className="text-sm font-semibold">
+												是否愿意在现场屏幕中公开自我介绍并展示数字名片
+												<span
+													className="ml-1 text-hh-orange-d"
+													aria-hidden
+												>
+													*
+												</span>
+											</FormLabel>
+											<FormControl>
+												<RadioGroup
+													value={
+														field.value === null
+															? ""
+															: String(
+																	field.value,
+																)
+													}
+													onValueChange={(value) => {
+														form.clearErrors(
+															"allowDigitalCardDisplay",
+														);
+														field.onChange(
+															value === "true",
+														);
+													}}
+												>
+													<div className="flex items-center gap-2">
+														<RadioGroupItem
+															value="true"
+															id="consent-yes"
+														/>
+														<Label
+															htmlFor="consent-yes"
+															className="cursor-pointer font-normal"
+														>
+															非常愿意
+														</Label>
+													</div>
+													<div className="flex items-center gap-2">
+														<RadioGroupItem
+															value="false"
+															id="consent-no"
+														/>
+														<Label
+															htmlFor="consent-no"
+															className="cursor-pointer font-normal"
+														>
+															下次一定
+														</Label>
+													</div>
+												</RadioGroup>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
+						</div>
+					)}
+
+					{/* Questions */}
+					{event.questions.length > 0 && (
+						<div className={HH_CARD_FLUSH}>
+							<div className={HH_CARD_HEAD}>
+								<h2 className={HH_H3}>报名信息</h2>
+							</div>
+							<div className={HH_CARD_BODY}>
+								<QuestionsForm
+									questions={event.questions}
+									answers={answers}
+									onAnswerChange={handleAnswerChange}
+								/>
+							</div>
+						</div>
+					)}
+
+					{participationAgreementEnabled && (
+						<div className={HH_CARD_FLUSH}>
+							<div className={HH_CARD_HEAD}>
+								<h2 className={HH_H3}>参赛协议</h2>
+							</div>
+							<div className={HH_CARD_BODY}>
+								<FormField
+									control={form.control}
+									name="agreedParticipationAgreement"
+									render={({ field }) => (
+										<FormItem>
+											<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+												<FormControl>
+													<Checkbox
+														id="participation-agreement"
+														checked={field.value}
+														onCheckedChange={(
+															checked,
+														) => {
+															form.clearErrors(
+																"agreedParticipationAgreement",
+															);
+															field.onChange(
+																checked ===
+																	true,
+															);
+														}}
+													/>
+												</FormControl>
+												<div className="flex-1 space-y-1">
+													<FormLabel
+														htmlFor="participation-agreement"
+														className="cursor-pointer font-normal"
+													>
+														我已阅读并同意《参赛协议》
+														<span
+															className="ml-1 text-hh-orange-d"
+															aria-hidden
+														>
+															*
+														</span>
+													</FormLabel>
+													<Button
+														type="button"
+														variant="link"
+														className="h-auto p-0 text-sm"
+														onClick={() =>
+															setParticipationAgreementDialogOpen(
+																true,
+															)
+														}
+													>
+														查看《参赛协议》
+													</Button>
+												</div>
+											</div>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<Dialog
+									open={participationAgreementDialogOpen}
+									onOpenChange={
+										setParticipationAgreementDialogOpen
+									}
+								>
+									<DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+										<DialogHeader>
+											<DialogTitle>参赛协议</DialogTitle>
+										</DialogHeader>
+										{/* §2.1 文档排版：ink/ink-2 正文 + orange-d 链接，去 gray/invert */}
+										<div className="prose prose-headings:text-hh-ink prose-p:text-hh-ink-2 prose-strong:text-hh-ink prose-a:text-hh-orange-d prose-code:text-hh-orange-d prose-li:text-hh-ink-2 prose-pre:bg-hh-fill prose-pre:text-hh-ink-2 max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
+											<ReactMarkdown
+												remarkPlugins={[remarkGfm]}
+											>
+												{participationAgreementMarkdown}
+											</ReactMarkdown>
+										</div>
+									</DialogContent>
+								</Dialog>
+							</div>
+						</div>
+					)}
+
+					{/* Form Actions（§11.3 吸底操作条：bg-hh-bg + 1px line + 安全区） */}
+					<div className="sticky bottom-0 z-10 -mx-4 flex gap-4 border-t border-hh-line bg-hh-bg px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:-mx-6 lg:px-6">
+						<Button
+							type="button"
+							variant="outline"
+							onClick={onCancel}
+							disabled={isSubmitting}
+							className={cn(HH_BTN_GHOST, "flex-1")}
+						>
+							取消
+						</Button>
+						<Button
+							type="submit"
+							disabled={isSubmitting}
+							className={cn(
+								HH_BTN_PRIMARY,
+								"bg-none flex-1 shadow-hh-primary hover:shadow-[var(--hh-shadow-primary-hover)]",
+							)}
+						>
+							{isSubmitting
+								? t("submitting")
+								: event.requireApproval
+									? "提交申请"
+									: "确认报名"}
+						</Button>
+					</div>
+				</form>
+			</Form>
 
 			{paymentOrder && (
 				<PaymentModal

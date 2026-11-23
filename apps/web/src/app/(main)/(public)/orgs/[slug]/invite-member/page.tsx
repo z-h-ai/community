@@ -1,8 +1,9 @@
 import { OrganizationMemberInvitationForm } from "@/modules/public/organizations/components/OrganizationMemberInvitationForm";
 import { db } from "@community/lib-server/database/prisma/client";
+import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 
 interface InviteMemberPageProps {
 	params: Promise<{ slug: string }>;
@@ -78,8 +79,29 @@ export default async function InviteMemberPage({
 		select: { id: true, isPublic: true },
 	});
 
-	if (!organization || !organization.isPublic) {
+	if (!organization) {
 		return notFound();
+	}
+
+	// OR-2（T-ORG-V32-01）：邀请成员页是管理员邀人入口，私有组织对
+	// 本组织成员放行（表单内部另有 admin 级校验）；非成员 notFound
+	// 不泄漏存在性。原 isPublic 一刀切会把私有组织管理员自己挡在门外。
+	if (!organization.isPublic) {
+		const session = await getSession();
+		const viewerIsMember = session
+			? Boolean(
+					await db.member.findFirst({
+						where: {
+							organizationId: organization.id,
+							userId: session.user.id,
+						},
+						select: { id: true },
+					}),
+				)
+			: false;
+		if (!viewerIsMember) {
+			return notFound();
+		}
 	}
 
 	return <OrganizationMemberInvitationForm slug={slug} />;

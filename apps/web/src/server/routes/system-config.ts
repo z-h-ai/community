@@ -1,17 +1,17 @@
+import { DEFAULT_VISITOR_RESTRICTIONS } from "@/features/permissions";
+import { DEFAULT_CONTACT_FORM_CONFIG } from "@community/config/constants";
 import { auth } from "@community/lib-server/auth";
-import {
-	AdminPermission,
-	hasPermission,
-} from "@community/lib-shared/auth/permissions";
 import {
 	getSystemConfig,
 	updateSystemConfig,
 } from "@community/lib-server/database/prisma/queries/admin";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
-import { DEFAULT_CONTACT_FORM_CONFIG } from "@community/config/constants";
-import { DEFAULT_VISITOR_RESTRICTIONS } from "@/features/permissions";
 
 const updateConfigSchema = z.object({
 	value: z.any(),
@@ -46,6 +46,23 @@ const DEFAULT_CONFIGS = {
 	visitor_restrictions: DEFAULT_VISITOR_RESTRICTIONS,
 	contact_form: DEFAULT_CONTACT_FORM_CONFIG,
 };
+
+// ADMIN-13a/13b（工单 T-ADMIN-FIX-02）：配置 key 白名单，admin 与 super-admin 两个入口共用
+export function isSystemConfigKey(key: string): boolean {
+	return key in DEFAULT_CONFIGS;
+}
+
+// ADMIN-07（工单 T-ADMIN-FIX-02）：per-key value 校验——
+// DEFAULT_CONFIGS 中所有 key 的默认值都是对象结构，value 必须是对象（含 passthrough 字段），
+// 传字符串/数组/标量直接 400，防止把配置写成字符串导致消费方（maintenance_mode 等）崩溃
+const objectConfigValueSchema = z.object({}).passthrough();
+
+export function validateConfigValue(key: string, value: unknown): boolean {
+	if (!(key in DEFAULT_CONFIGS)) {
+		return false;
+	}
+	return objectConfigValueSchema.safeParse(value).success;
+}
 
 export const systemConfigRouter = new Hono()
 	// GET /config - 获取所有配置
@@ -92,6 +109,12 @@ export const systemConfigRouter = new Hono()
 			}
 
 			const key = c.req.param("key");
+
+			// ADMIN-13a：未知 key 返回 404（原来返回 200 {hasCustomValue:false}）
+			if (!isSystemConfigKey(key)) {
+				return c.json({ error: "Config key not found" }, 404);
+			}
+
 			const value = await getSystemConfig(key);
 			const defaultValue =
 				DEFAULT_CONFIGS[key as keyof typeof DEFAULT_CONFIGS];
@@ -128,8 +151,16 @@ export const systemConfigRouter = new Hono()
 			const { value, description } = c.req.valid("json");
 
 			// 验证配置键是否存在于默认配置中
-			if (!(key in DEFAULT_CONFIGS)) {
+			if (!isSystemConfigKey(key)) {
 				return c.json({ error: "Invalid config key" }, 400);
+			}
+
+			// ADMIN-07：object 型配置 key 的 value 必须是对象，非法类型返回 400
+			if (!validateConfigValue(key, value)) {
+				return c.json(
+					{ error: `Config value for "${key}" must be an object` },
+					400,
+				);
 			}
 
 			const config = await updateSystemConfig(

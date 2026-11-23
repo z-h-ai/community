@@ -1,4 +1,26 @@
 "use client";
+
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_BODY,
+	HH_CARD_DASHED,
+	HH_CARD_HEAD,
+	HH_DANGER_TEXT,
+	HH_H3,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import type {
+	SubmissionBaseFieldConfig,
+	SubmissionBaseFieldKey,
+	SubmissionFieldType,
+	SubmissionFormConfig,
+	SubmissionFormField,
+} from "@/features/event-submissions/types";
+import { DEFAULT_WORK_AUTHORIZATION_AGREEMENT_MARKDOWN } from "@community/lib-shared/events/event-work-agreements";
+import { cn } from "@community/lib-shared/utils";
 import {
 	Accordion,
 	AccordionContent,
@@ -25,15 +47,6 @@ import {
 } from "@community/ui/ui/select";
 import { Switch } from "@community/ui/ui/switch";
 import { Textarea } from "@community/ui/ui/textarea";
-import type {
-	SubmissionBaseFieldConfig,
-	SubmissionBaseFieldKey,
-	SubmissionFieldType,
-	SubmissionFormConfig,
-	SubmissionFormField,
-} from "@/features/event-submissions/types";
-import { DEFAULT_WORK_AUTHORIZATION_AGREEMENT_MARKDOWN } from "@community/lib-shared/events/event-work-agreements";
-import { cn } from "@community/lib-shared/utils";
 import {
 	ChevronDown,
 	ChevronUp,
@@ -371,23 +384,26 @@ export function SubmissionFormConfigEditor({
 	};
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>自定义提交字段</CardTitle>
-				<CardDescription>
+		<Card className={cn(HH_CARD, "p-0")}>
+			<CardHeader className={HH_CARD_HEAD}>
+				<CardTitle className={HH_H3}>自定义提交字段</CardTitle>
+				<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 					配置作品提交时需要收集的额外信息。这些字段将显示在基础信息之后。
 				</CardDescription>
 			</CardHeader>
-			<CardContent className="space-y-4">
+			<CardContent className={cn(HH_CARD_BODY, "space-y-4")}>
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-					<div className="flex items-center justify-between rounded-lg border p-3">
+					<div className="flex items-center justify-between rounded-[14px] border border-hh-line bg-hh-bg p-3">
 						<div className="space-y-1">
-							<p className="font-medium">宣传授权确认</p>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-[15px] font-semibold text-hh-ink">
+								宣传授权确认
+							</p>
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
 								可选，关闭后不再展示“是否授权用于宣传”问题
 							</p>
 						</div>
 						<Switch
+							className="data-[state=checked]:bg-hh-primary"
 							checked={settings.communityUseAuthorizationEnabled}
 							onCheckedChange={(checked) =>
 								updateSettings({
@@ -398,13 +414,13 @@ export function SubmissionFormConfigEditor({
 					</div>
 				</div>
 
-				<div className="rounded-lg border p-3 space-y-3">
+				<div className="space-y-3 rounded-[14px] border border-hh-line bg-hh-bg p-3">
 					<div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
 						<div className="space-y-1">
-							<p className="font-medium">
+							<p className="text-[15px] font-semibold text-hh-ink">
 								作品授权协议（Markdown）
 							</p>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
 								留空使用默认模板；将用于作品提交页「授权说明」的协议查看入口。
 							</p>
 						</div>
@@ -434,10 +450,12 @@ export function SubmissionFormConfigEditor({
 						rows={8}
 					/>
 
-					<div className="rounded-lg border bg-muted/30 p-3">
-						<p className="text-sm font-medium mb-2">预览</p>
+					<div className="rounded-[14px] border border-hh-line bg-hh-fill p-3">
+						<p className="mb-2 text-sm font-semibold text-hh-ink">
+							预览
+						</p>
 						<div className="max-h-64 overflow-y-auto">
-							<div className="prose prose-gray dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
+							<div className="prose text-hh-muted dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
 								<ReactMarkdown remarkPlugins={[remarkGfm]}>
 									{resolvedWorkAuthorizationAgreementMarkdown}
 								</ReactMarkdown>
@@ -448,8 +466,10 @@ export function SubmissionFormConfigEditor({
 
 				<div className="space-y-3">
 					<div>
-						<p className="font-medium">基础字段</p>
-						<p className="text-sm text-muted-foreground">
+						<p className="text-[15px] font-semibold text-hh-ink">
+							基础字段
+						</p>
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							配置作品提交表单内置字段的展示、文案与必填规则
 						</p>
 					</div>
@@ -476,20 +496,20 @@ export function SubmissionFormConfigEditor({
 						).map(({ key, title, showPlaceholder }) => (
 							<div
 								key={key}
-								className="rounded-lg border p-3 space-y-3"
+								className="space-y-3 rounded-[14px] border border-hh-line bg-hh-bg p-3"
 							>
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
 									<div className="min-w-0">
-										<p className="font-medium">{title}</p>
-										<p className="text-xs text-muted-foreground">
+										<p className="text-[15px] font-semibold text-hh-ink">
+											{title}
+										</p>
+										<p className="text-xs leading-[1.6] text-hh-muted">
 											{key}
 										</p>
 									</div>
 									<div className="flex items-center gap-4">
 										<div className="flex items-center gap-2">
-											<Label className="text-sm">
-												显示
-											</Label>
+											<Label>显示</Label>
 											<Switch
 												checked={
 													baseFields[key].enabled ??
@@ -503,9 +523,7 @@ export function SubmissionFormConfigEditor({
 											/>
 										</div>
 										<div className="flex items-center gap-2">
-											<Label className="text-sm">
-												必填
-											</Label>
+											<Label>必填</Label>
 											<Switch
 												checked={
 													(baseFields[key].required ??
@@ -606,9 +624,13 @@ export function SubmissionFormConfigEditor({
 				</div>
 
 				{fields.length === 0 ? (
-					<div className="text-center py-8 text-muted-foreground">
-						<p>暂无自定义字段</p>
-						<p className="text-sm">点击下方按钮添加字段</p>
+					<div className={HH_CARD_DASHED}>
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
+							暂无自定义字段
+						</p>
+						<p className="text-[13px] leading-[1.6] text-hh-muted">
+							点击下方按钮添加字段
+						</p>
 					</div>
 				) : (
 					<Accordion type="multiple" className="space-y-2">
@@ -616,25 +638,25 @@ export function SubmissionFormConfigEditor({
 							<AccordionItem
 								key={field.key}
 								value={field.key}
-								className="border rounded-lg px-4"
+								className="rounded-[14px] border border-hh-line bg-hh-surface px-4"
 							>
-								<AccordionTrigger className="hover:no-underline py-3">
+								<AccordionTrigger className="py-3 hover:no-underline">
 									<div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 										<div className="flex min-w-0 items-center gap-2">
-											<GripVertical className="h-4 w-4 text-muted-foreground" />
+											<GripVertical className="h-4 w-4 text-hh-muted" />
 											<div className="min-w-0">
 												<p
 													className={cn(
-														"font-medium truncate",
+														"truncate text-[15px] font-semibold text-hh-ink",
 														field.enabled ===
 															false &&
-															"text-muted-foreground line-through",
+															"text-hh-muted line-through",
 													)}
 												>
 													{field.label ||
 														"未命名字段"}
 												</p>
-												<p className="text-xs text-muted-foreground">
+												<p className="text-xs leading-[1.6] text-hh-muted">
 													{
 														FIELD_TYPES.find(
 															(t) =>
@@ -652,6 +674,7 @@ export function SubmissionFormConfigEditor({
 														? "secondary"
 														: "outline"
 												}
+												className={cn(HH_TAG_MUTED)}
 											>
 												{field.enabled === false
 													? "已停用"
@@ -663,6 +686,7 @@ export function SubmissionFormConfigEditor({
 														? "default"
 														: "secondary"
 												}
+												className={cn(HH_TAG_MUTED)}
 											>
 												{field.required
 													? "必填"
@@ -675,19 +699,20 @@ export function SubmissionFormConfigEditor({
 														? "secondary"
 														: "outline"
 												}
+												className={cn(HH_TAG_MUTED)}
 											>
 												{field.publicVisible === false
 													? "仅管理员"
 													: "公开显示"}
 											</Badge>
-											<span className="text-[11px] text-muted-foreground">
+											<span className="text-[11px] leading-[1.6] text-hh-muted tabular-nums">
 												#{index + 1}
 											</span>
 										</div>
 									</div>
 								</AccordionTrigger>
 								<AccordionContent className="space-y-4 pt-3">
-									<div className="flex flex-col gap-3 rounded-md border bg-muted/50 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+									<div className="flex flex-col gap-3 rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
 										<div className="flex flex-wrap items-center gap-4">
 											<div className="flex items-center gap-2">
 												<Switch
@@ -764,6 +789,11 @@ export function SubmissionFormConfigEditor({
 												type="button"
 												variant="ghost"
 												size="icon"
+												className={cn(
+													HH_BTN_GHOST,
+													HH_BTN_SM,
+													"text-hh-muted",
+												)}
 												onClick={() =>
 													moveField(index, "up")
 												}
@@ -776,6 +806,11 @@ export function SubmissionFormConfigEditor({
 												type="button"
 												variant="ghost"
 												size="icon"
+												className={cn(
+													HH_BTN_GHOST,
+													HH_BTN_SM,
+													"text-hh-muted",
+												)}
 												onClick={() =>
 													moveField(index, "down")
 												}
@@ -793,7 +828,11 @@ export function SubmissionFormConfigEditor({
 												onClick={() =>
 													removeField(index)
 												}
-												className="text-destructive hover:text-destructive"
+												className={cn(
+													HH_BTN_GHOST,
+													HH_DANGER_TEXT,
+													HH_BTN_SM,
+												)}
 												title="删除字段"
 											>
 												<Trash2 className="h-4 w-4" />
@@ -816,7 +855,7 @@ export function SubmissionFormConfigEditor({
 												}
 												placeholder="如: agentName"
 											/>
-											<p className="text-xs text-muted-foreground">
+											<p className="text-xs leading-[1.6] text-hh-muted">
 												英文标识，用于数据存储
 											</p>
 										</div>
@@ -898,7 +937,7 @@ export function SubmissionFormConfigEditor({
 											<div className="space-y-2">
 												{(field.options || [])
 													.length === 0 && (
-													<p className="text-sm text-muted-foreground">
+													<p className="text-[13px] leading-[1.6] text-hh-muted">
 														还没有选项，点击下方按钮添加
 													</p>
 												)}
@@ -924,6 +963,11 @@ export function SubmissionFormConfigEditor({
 																type="button"
 																variant="ghost"
 																size="icon"
+																className={cn(
+																	HH_BTN_GHOST,
+																	HH_DANGER_TEXT,
+																	HH_BTN_SM,
+																)}
 																onClick={() =>
 																	removeOption(
 																		index,
@@ -959,7 +1003,7 @@ export function SubmissionFormConfigEditor({
 
 				{/* 快捷添加预设字段 */}
 				<div className="space-y-2">
-					<p className="text-sm text-muted-foreground">
+					<p className="text-[13px] leading-[1.6] text-hh-muted">
 						快速添加常用字段：
 					</p>
 					<div className="flex flex-wrap gap-2">

@@ -1,13 +1,12 @@
 "use client";
 
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
 import { Button } from "@community/ui/ui/button";
+import { HH_BTN_GHOST_SM, HH_CARD } from "../../hh-style";
 
+/**
+ * 区块卡（花火 §10.1 .card + §10.3 .btn-sm）：
+ * surface 底 / line 边 / 24px 圆角 / shadow-hh，标题区用 .sec-title 语言。
+ */
 export function SectionCard({
 	id,
 	title,
@@ -26,17 +25,16 @@ export function SectionCard({
 	children: React.ReactNode;
 }) {
 	return (
-		<Card
-			id={id}
-			className="scroll-mt-24 rounded-lg border border-border shadow-subtle"
-		>
-			<CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border pb-3">
-				<CardTitle className="text-lg">{title}</CardTitle>
+		<section id={id} className={`scroll-mt-[68px] p-6 ${HH_CARD}`}>
+			<div className="mb-4 flex flex-row items-center justify-between gap-3 border-b border-hh-line pb-3">
+				<h3 className="font-brand text-base font-bold tracking-[-0.01em] text-hh-ink">
+					{title}
+				</h3>
 				{ctaLabel ? (
 					<Button
-						variant="outline"
+						variant="ghost"
 						size="sm"
-						className="rounded-full"
+						className={HH_BTN_GHOST_SM}
 						disabled={ctaDisabled}
 						onClick={ctaOnClick}
 						asChild={Boolean(ctaHref)}
@@ -44,8 +42,8 @@ export function SectionCard({
 						{ctaHref ? <a href={ctaHref}>{ctaLabel}</a> : ctaLabel}
 					</Button>
 				) : null}
-			</CardHeader>
-			<CardContent className="space-y-4 pt-3">{children}</CardContent>
-		</Card>
+			</div>
+			<div className="space-y-4">{children}</div>
+		</section>
 	);
 }

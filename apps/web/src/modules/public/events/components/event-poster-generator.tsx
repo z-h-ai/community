@@ -483,7 +483,7 @@ async function renderPoster({
 	// Logo 和品牌标识
 	try {
 		// 加载并显示 Logo
-		const logo = await loadImage("/images/logo-white.png");
+		const logo = await loadImage("/images/logo-huahuo-dark.svg");
 		// 调整 Logo 尺寸 - 针对长方形 logo，高度略大于字体
 		const logoHeight = 24; // 略大于16px字体
 		const logoY = canvas.height - 60;
@@ -579,7 +579,7 @@ export function EventPosterGenerator({
 			onClick={generatePoster}
 			style={{ display: "none" }}
 		>
-			Generate Poster
+			生成海报
 		</button>
 	);
 }

@@ -1,10 +1,6 @@
 "use client";
 
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
+import { SimpleLifeStatusSelector } from "@/modules/account/profile/components/SimpleLifeStatusSelector";
 import {
 	registrationFieldKeys,
 	resolveRegistrationFieldConfig,
@@ -13,7 +9,11 @@ import { getPreferredContact } from "@community/lib-shared/utils/contact";
 import { getLifeStatusLabel } from "@community/lib-shared/utils/life-status";
 import type { PhoneValidationResult } from "@community/lib-shared/utils/phone-validation";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
-import { SimpleLifeStatusSelector } from "@/modules/account/profile/components/SimpleLifeStatusSelector";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import { Input } from "@community/ui/ui/input";
+import { Label } from "@community/ui/ui/label";
+import { Textarea } from "@community/ui/ui/textarea";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import { ContactInfoForm } from "./ContactInfoForm";
 import type { UserProfile } from "./types";
@@ -122,14 +122,14 @@ export function ProfileSection({
 
 				{/* Current Profile Display - only show when not editing */}
 				{!showInlineProfileEdit && (
-					<div className="bg-gray-50 rounded-md p-3">
+					<div className="bg-hh-fill rounded-md p-3">
 						<div className="space-y-2">
 							{isFieldEnabled("name") && userProfile.name && (
 								<div>
 									<span className="text-sm text-muted-foreground">
 										姓名：
 									</span>
-									<span className="text-sm text-gray-700 ml-1">
+									<span className="text-sm text-hh-muted ml-1">
 										{userProfile.name}
 									</span>
 								</div>
@@ -154,7 +154,7 @@ export function ProfileSection({
 										<span className="text-sm text-muted-foreground">
 											当前在做：
 										</span>
-										<span className="text-sm text-gray-700 ml-1">
+										<span className="text-sm text-hh-muted ml-1">
 											{userProfile.currentWorkOn}
 										</span>
 									</div>
@@ -180,7 +180,7 @@ export function ProfileSection({
 									<span className="text-sm text-muted-foreground">
 										简介：
 									</span>
-									<p className="text-sm text-gray-700 mt-1 leading-relaxed">
+									<p className="text-sm text-hh-muted mt-1 leading-relaxed">
 										{userProfile.bio}
 									</p>
 								</div>
@@ -191,7 +191,7 @@ export function ProfileSection({
 										<span className="text-sm text-muted-foreground">
 											邮寄地址：
 										</span>
-										<p className="text-sm text-gray-700 mt-1 leading-relaxed">
+										<p className="text-sm text-hh-muted mt-1 leading-relaxed">
 											{userProfile.shippingAddress}
 										</p>
 									</div>
@@ -207,7 +207,7 @@ export function ProfileSection({
 											<span className="text-sm text-muted-foreground">
 												联系方式：
 											</span>
-											<span className="text-sm text-gray-700 ml-1 inline-flex items-center gap-1">
+											<span className="text-sm text-hh-muted ml-1 inline-flex items-center gap-1">
 												<span>{contactInfo.icon}</span>
 												{contactInfo.label}：
 												{contactInfo.value}
@@ -347,7 +347,7 @@ function ProfileEditForm({
 					<Label className="text-sm font-medium">
 						姓名
 						{(showRequired || isFieldRequired("name")) && (
-							<span className="text-red-500"> *</span>
+							<span className="text-hh-orange-d"> *</span>
 						)}
 					</Label>
 					<Input
@@ -367,7 +367,7 @@ function ProfileEditForm({
 						个人角色
 						{(showRequired ||
 							isFieldRequired("userRoleString")) && (
-							<span className="text-red-500"> *</span>
+							<span className="text-hh-orange-d"> *</span>
 						)}
 					</Label>
 					<Input
@@ -388,7 +388,7 @@ function ProfileEditForm({
 						<span
 							className={`text-xs ${
 								isRoleExceeded
-									? "text-red-500 font-medium"
+									? "text-hh-orange-d font-medium"
 									: "text-muted-foreground"
 							}`}
 						>
@@ -402,7 +402,7 @@ function ProfileEditForm({
 					<Label className="text-sm font-medium">
 						当前在做
 						{(showRequired || isFieldRequired("currentWorkOn")) && (
-							<span className="text-red-500"> *</span>
+							<span className="text-hh-orange-d"> *</span>
 						)}
 					</Label>
 					<Input
@@ -423,7 +423,7 @@ function ProfileEditForm({
 						<span
 							className={`text-xs ${
 								isCurrentWorkExceeded
-									? "text-red-500 font-medium"
+									? "text-hh-orange-d font-medium"
 									: "text-muted-foreground"
 							}`}
 						>
@@ -438,7 +438,7 @@ function ProfileEditForm({
 					<Label className="text-sm font-medium">
 						个人简介
 						{(showRequired || isFieldRequired("bio")) && (
-							<span className="text-red-500"> *</span>
+							<span className="text-hh-orange-d"> *</span>
 						)}
 					</Label>
 					<Textarea
@@ -461,7 +461,7 @@ function ProfileEditForm({
 								editingProfile.bio.length < BIO_MIN &&
 									(showRequired || isFieldRequired("bio"))
 							) || isBioExceeded
-								? "text-red-500"
+								? "text-hh-orange-d"
 								: "text-muted-foreground"
 						}`}
 					>
@@ -477,7 +477,7 @@ function ProfileEditForm({
 					<Label className="text-sm font-medium">
 						当前状态
 						{(showRequired || isFieldRequired("lifeStatus")) && (
-							<span className="text-red-500"> *</span>
+							<span className="text-hh-orange-d"> *</span>
 						)}
 					</Label>
 					<SimpleLifeStatusSelector
@@ -508,7 +508,7 @@ function ProfileEditForm({
 					<Label className="text-sm font-medium">
 						微信号
 						{(showRequired || isFieldRequired("wechatId")) && (
-							<span className="text-red-500"> *</span>
+							<span className="text-hh-orange-d"> *</span>
 						)}
 					</Label>
 					<Input
@@ -528,7 +528,7 @@ function ProfileEditForm({
 						邮寄地址
 						{(showRequired ||
 							isFieldRequired("shippingAddress")) && (
-							<span className="text-red-500"> *</span>
+							<span className="text-hh-orange-d"> *</span>
 						)}
 					</Label>
 					<Textarea

@@ -179,10 +179,21 @@ app.get(
 				totalQuery,
 			]);
 
+			// 联系方式按主人隐私开关裁剪（VFY-ACCOUNT-13）：此前裸返回
+			// wechatId/email，且该列表明确排除互关好友（连互关解锁都不该给）
+			const sanitizedUsers = users.map((user) => {
+				const { email, wechatId, ...userWithoutContacts } = user;
+				return {
+					...userWithoutContacts,
+					...(user.showEmail ? { email } : {}),
+					...(user.showWechat ? { wechatId } : {}),
+				};
+			});
+
 			return c.json({
 				success: true,
 				data: {
-					users,
+					users: sanitizedUsers,
 					pagination: {
 						page,
 						limit,

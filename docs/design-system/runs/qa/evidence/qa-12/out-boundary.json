@@ -1,0 +1,86 @@
+{
+	"fileSets": {
+		"IMPL-R2-13": [
+			"apps/web/src/app/(main)/(account)/admin/AdminNav.tsx",
+			"apps/web/src/app/(main)/(account)/admin/config/huahuo-config.ts",
+			"apps/web/src/app/(main)/(account)/admin/config/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/dashboard/huahuo-dashboard.ts",
+			"apps/web/src/app/(main)/(account)/admin/dashboard/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/debug/huahuo-debug.ts",
+			"apps/web/src/app/(main)/(account)/admin/debug/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/emails/analytics/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/emails/campaigns/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/emails/dashboard/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/emails/huahuo-emails.ts",
+			"apps/web/src/app/(main)/(account)/admin/layout.tsx"
+		],
+		"IMPL-R1-15": [
+			"apps/web/src/app/(main)/(account)/admin/badges/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/contributions/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/users/page.tsx",
+			"apps/web/src/modules/account/admin/components/BadgeManagementCenter.tsx",
+			"apps/web/src/modules/account/admin/components/CertificateManagementCenter.tsx",
+			"apps/web/src/modules/account/admin/components/ContributionReviewCenter.tsx",
+			"apps/web/src/modules/account/admin/components/SystemFunctionalRolesManagement.tsx",
+			"apps/web/src/modules/account/admin/components/UserBadgeAward.tsx",
+			"apps/web/src/modules/account/admin/components/UserBanDialog.tsx",
+			"apps/web/src/modules/account/admin/components/UserCpAdjust.tsx",
+			"apps/web/src/modules/account/admin/components/UserFunctionalRoleDialog.tsx",
+			"apps/web/src/modules/account/admin/components/UserManagementCenter.tsx",
+			"apps/web/src/modules/account/admin/components/VolunteerRoleManagement.tsx",
+			"apps/web/src/modules/account/admin/components/huahuo-admin-people.ts"
+		],
+		"IMPL-R2-14": [
+			"apps/web/src/app/(main)/(account)/admin/comments/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/events/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/organizations/[id]/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/organizations/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/projects/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/tasks/page.tsx",
+			"apps/web/src/app/(main)/(account)/admin/templates/huahuo-admin.ts",
+			"apps/web/src/app/(main)/(account)/admin/templates/page.tsx"
+		],
+		"IMPL-S-08": [
+			"apps/web/src/styles/globals.css",
+			"apps/web/src/styles/theme.css",
+			"apps/web/tailwind.config.ts",
+			"packages/ui/src/ui/button.tsx"
+		]
+	},
+	"intersections": {
+		"R2-13∩R1-15∩R2-14": [],
+		"R2-13∩R1-15": [],
+		"R2-13∩R2-14": [],
+		"R1-15∩R2-14": [],
+		"S-08∩(R2-13∪R1-15∪R2-14)": []
+	},
+	"adminNav": {
+		"importers": ["apps/web/src/app/(main)/(account)/admin/layout.tsx"],
+		"commentMentions": ["apps/web/src/app/(main)/(account)/layout.tsx"],
+		"r1_15_pages_import_adminnav": 0,
+		"r2_14_pages_import_adminnav": 0,
+		"verdict": "AdminNav 消费唯一=admin/layout.tsx（R2-13 壳）；R1-15/R2-14 零 import（只消费声明成立）；AdminNav.tsx ∉ R1-15 ∉ R2-14"
+	},
+	"sharedComponents": {
+		"MobilePageHeader": {
+			"claimedByR2_13_R1_15_R2_14_S08": false,
+			"gitStatus": "M（改属更早工单，互证四单均未认领）"
+		},
+		"server/demo/**": {
+			"inFourSets": false,
+			"gitStatus": "??（demo 工单新增，互证四单均未认领）"
+		},
+		"SidebarContentLayout": {
+			"inFourSets": false
+		}
+	},
+	"s08Whitelist": {
+		"claimedFiles": [
+			"apps/web/src/styles/globals.css",
+			"apps/web/src/styles/theme.css",
+			"apps/web/tailwind.config.ts",
+			"packages/ui/src/ui/button.tsx"
+		],
+		"note": "theme.css+packages/ui/src/ui/button.tsx 为活链；styles/globals.css 死文件、tailwind.config.ts 镜像（S-08 报告自证）；git status 四文件均 M，与白名单一致"
+	}
+}

@@ -1,5 +1,8 @@
 "use client";
 
+import type { SubmissionFormField } from "@/features/event-submissions/types";
+import { cn } from "@community/lib-shared/utils";
+import { Checkbox } from "@community/ui/ui/checkbox";
 import {
 	FormControl,
 	FormDescription,
@@ -9,7 +12,8 @@ import {
 	FormMessage,
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
+import { Label } from "@community/ui/ui/label";
+import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
 import {
 	Select,
 	SelectContent,
@@ -17,13 +21,24 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
-import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
-import { Checkbox } from "@community/ui/ui/checkbox";
-import { Label } from "@community/ui/ui/label";
-import type { SubmissionFormField } from "@/features/event-submissions/types";
+import { Textarea } from "@community/ui/ui/textarea";
 import type { Control } from "react-hook-form";
-import { ImageUploader } from "./ImageUploader";
+
+import {
+	HH_FIELD_ERROR,
+	HH_FIELD_HELP,
+	HH_FIELD_LABEL,
+} from "@/modules/account/events/components/huahuo-events";
 import { FileUploader } from "./FileUploader";
+import { ImageUploader } from "./ImageUploader";
+import {
+	HH_CHECKBOX,
+	HH_INPUT,
+	HH_RADIO_ITEM,
+	HH_REQUIRED_STAR,
+	HH_SELECT_TRIGGER,
+	HH_TEXTAREA,
+} from "./huahuo-submissions";
 
 interface DynamicFormFieldProps {
 	field: SubmissionFormField;
@@ -45,19 +60,23 @@ export function DynamicFormField({
 			name={fieldName}
 			render={({ field: formField }) => (
 				<FormItem>
-					<FormLabel>
+					<FormLabel className={HH_FIELD_LABEL}>
 						{field.label}
 						{field.required && (
-							<span className="text-red-500 ml-1">*</span>
+							<span className={HH_REQUIRED_STAR}>*</span>
 						)}
 					</FormLabel>
 					<FormControl>
 						{renderFieldInput(field, formField, eventId)}
 					</FormControl>
 					{field.description && (
-						<FormDescription>{field.description}</FormDescription>
+						<FormDescription
+							className={cn("mt-1.5", HH_FIELD_HELP)}
+						>
+							{field.description}
+						</FormDescription>
 					)}
-					<FormMessage />
+					<FormMessage className={HH_FIELD_ERROR} />
 				</FormItem>
 			)}
 		/>
@@ -73,6 +92,7 @@ function renderFieldInput(
 		case "text":
 			return (
 				<Input
+					className={HH_INPUT}
 					placeholder={fieldConfig.placeholder}
 					{...formField}
 					value={formField.value || ""}
@@ -83,7 +103,7 @@ function renderFieldInput(
 			return (
 				<Textarea
 					placeholder={fieldConfig.placeholder}
-					className="min-h-[100px]"
+					className={HH_TEXTAREA}
 					{...formField}
 					value={formField.value || ""}
 				/>
@@ -92,6 +112,7 @@ function renderFieldInput(
 		case "url":
 			return (
 				<Input
+					className={HH_INPUT}
 					type="url"
 					placeholder={fieldConfig.placeholder || "https://"}
 					{...formField}
@@ -102,6 +123,7 @@ function renderFieldInput(
 		case "phone":
 			return (
 				<Input
+					className={HH_INPUT}
 					type="tel"
 					placeholder={fieldConfig.placeholder || "请输入手机号码"}
 					{...formField}
@@ -112,6 +134,7 @@ function renderFieldInput(
 		case "email":
 			return (
 				<Input
+					className={HH_INPUT}
 					type="email"
 					placeholder={fieldConfig.placeholder || "请输入邮箱地址"}
 					{...formField}
@@ -125,7 +148,7 @@ function renderFieldInput(
 					onValueChange={formField.onChange}
 					value={formField.value || ""}
 				>
-					<SelectTrigger>
+					<SelectTrigger className={HH_SELECT_TRIGGER}>
 						<SelectValue
 							placeholder={fieldConfig.placeholder || "请选择"}
 						/>
@@ -145,7 +168,7 @@ function renderFieldInput(
 				<RadioGroup
 					onValueChange={formField.onChange}
 					value={formField.value || ""}
-					className="flex flex-col space-y-2"
+					className="flex flex-col gap-[10px]"
 				>
 					{fieldConfig.options?.map((option) => (
 						<div
@@ -155,8 +178,12 @@ function renderFieldInput(
 							<RadioGroupItem
 								value={option}
 								id={`${fieldConfig.key}-${option}`}
+								className={HH_RADIO_ITEM}
 							/>
-							<Label htmlFor={`${fieldConfig.key}-${option}`}>
+							<Label
+								htmlFor={`${fieldConfig.key}-${option}`}
+								className="text-[13px] font-normal text-hh-ink"
+							>
 								{option}
 							</Label>
 						</div>
@@ -166,7 +193,7 @@ function renderFieldInput(
 
 		case "checkbox":
 			return (
-				<div className="flex flex-col space-y-2">
+				<div className="flex flex-col gap-[10px]">
 					{fieldConfig.options?.map((option) => (
 						<div
 							key={option}
@@ -174,6 +201,7 @@ function renderFieldInput(
 						>
 							<Checkbox
 								id={`${fieldConfig.key}-${option}`}
+								className={HH_CHECKBOX}
 								checked={(formField.value || []).includes(
 									option,
 								)}
@@ -193,7 +221,10 @@ function renderFieldInput(
 									}
 								}}
 							/>
-							<Label htmlFor={`${fieldConfig.key}-${option}`}>
+							<Label
+								htmlFor={`${fieldConfig.key}-${option}`}
+								className="text-[13px] font-normal text-hh-ink"
+							>
 								{option}
 							</Label>
 						</div>
@@ -224,6 +255,7 @@ function renderFieldInput(
 		default:
 			return (
 				<Input
+					className={HH_INPUT}
 					placeholder={fieldConfig.placeholder}
 					{...formField}
 					value={formField.value || ""}

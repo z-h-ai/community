@@ -1,11 +1,16 @@
 "use client";
 
-import { authClient } from "@community/lib-client/auth/client";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
+import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import {
 	adminOrganizationsQueryKey,
 	useAdminOrganizationsQuery,
 } from "@account/admin/lib/api";
 import { getAdminPath } from "@account/admin/lib/links";
+import { deleteAdminOrganization } from "@account/admin/lib/organizations";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { useConfirmationAlert } from "@shared/components/ConfirmationAlertProvider";
 import { Pagination } from "@shared/components/Pagination";
@@ -42,7 +47,16 @@ const ITEMS_PER_PAGE = 10;
 export function OrganizationList() {
 	const t = useTranslations();
 	const { confirm } = useConfirmationAlert();
+	const { user } = useOptionalSession();
 	const queryClient = useQueryClient();
+
+	// AD-06（工单 T-ADMIN-IMPL-03）：删除/改名是 MANAGE_ORGANIZATIONS 写动作
+	//（仅 super_admin 持有；operation_admin 只有 VIEW_ORGANIZATIONS）。
+	// 无权限时隐藏行内删除入口并在卡头给一句说明，不再渲染必 403 的按钮。
+	const canManageOrganizations = hasPermission(
+		user,
+		AdminPermission.MANAGE_ORGANIZATIONS,
+	);
 	const [currentPage, setCurrentPage] = useQueryState(
 		"currentPage",
 		parseAsInteger.withDefault(1),
@@ -88,13 +102,11 @@ export function OrganizationList() {
 	const deleteOrganization = async (id: string) => {
 		toast.promise(
 			async () => {
-				const { error } = await authClient.organization.delete({
-					organizationId: id,
-				});
-
-				if (error) {
-					throw error;
-				}
+				// AD-06（工单 T-ADMIN-IMPL-03）：改走平台级删除端点
+				// /api/admin/organizations/:id（MANAGE_ORGANIZATIONS）。原 better-auth
+				// organization.delete 要求调用者是该组织 owner，平台管理员非成员必失败
+				//（D-8）。409「组织下存在关联业务数据（…）」与 403 文案透传，不吞错。
+				await deleteAdminOrganization(id);
 			},
 			{
 				loading: t("admin.organizations.deleteOrganization.deleting"),
@@ -104,7 +116,12 @@ export function OrganizationList() {
 					});
 					return t("admin.organizations.deleteOrganization.deleted");
 				},
-				error: t("admin.organizations.deleteOrganization.notDeleted"),
+				error: (error: unknown) =>
+					error instanceof Error
+						? error.message
+						: t(
+								"admin.organizations.deleteOrganization.notDeleted",
+							),
 			},
 		);
 	};
@@ -166,29 +183,33 @@ export function OrganizationList() {
 											{t("admin.organizations.edit")}
 										</Link>
 									</DropdownMenuItem>
-									<DropdownMenuItem
-										onClick={() =>
-											confirm({
-												title: t(
-													"admin.organizations.confirmDelete.title",
-												),
-												message: t(
-													"admin.organizations.confirmDelete.message",
-												),
-												confirmLabel: t(
-													"admin.organizations.confirmDelete.confirm",
-												),
-												destructive: true,
-												onConfirm: () =>
-													deleteOrganization(id),
-											})
-										}
-									>
-										<span className="flex items-center text-destructive hover:text-destructive">
-											<TrashIcon className="mr-2 size-4" />
-											{t("admin.organizations.delete")}
-										</span>
-									</DropdownMenuItem>
+									{canManageOrganizations && (
+										<DropdownMenuItem
+											onClick={() =>
+												confirm({
+													title: t(
+														"admin.organizations.confirmDelete.title",
+													),
+													message: t(
+														"admin.organizations.confirmDelete.message",
+													),
+													confirmLabel: t(
+														"admin.organizations.confirmDelete.confirm",
+													),
+													destructive: true,
+													onConfirm: () =>
+														deleteOrganization(id),
+												})
+											}
+										>
+											<span className="flex items-center text-destructive hover:text-destructive">
+												<TrashIcon className="mr-2 size-4" />
+												{t(
+													"admin.organizations.delete",
+												)}
+											</span>
+										</DropdownMenuItem>
+									)}
 								</DropdownMenuContent>
 							</DropdownMenu>
 						</div>
@@ -218,6 +239,12 @@ export function OrganizationList() {
 				<h2 className="font-semibold text-2xl">
 					{t("admin.organizations.title")}
 				</h2>
+				{!canManageOrganizations && (
+					<p className="mt-1 text-[13px] text-hh-muted">
+						组织删除需要 manage_organizations
+						权限（仅平台超管），当前账号仅可查看列表
+					</p>
+				)}
 			</div>
 			<Input
 				type="search"

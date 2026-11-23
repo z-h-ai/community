@@ -1,37 +1,32 @@
 import { cancelExpiredOrders } from "@community/lib-server/events/event-orders";
 import { Hono } from "hono";
 
-const verifyCronSecret = (c: any): boolean => {
+// ADMIN-01（工单 T-ADMIN-FIX-02）：CRON_SECRET 未设置时一律拒绝（dev/production 一致），
+// 不再存在「未设即放行」分支；已设置时按原逻辑校验 x-cron-secret / Bearer 凭据。
+export const verifyCronSecret = (c: any): boolean => {
 	const secret = process.env.CRON_SECRET;
 
-	// 生产环境强制要求 CRON_SECRET
-	if (process.env.NODE_ENV === "production" && !secret) {
+	// 未设置 secret：无条件拒绝，不再区分环境
+	if (!secret) {
 		return false;
 	}
 
-	// 如果设置了 secret，验证请求头
-	if (secret) {
-		const provided =
-			c.req.header("x-cron-secret") ||
-			c.req.header("authorization")?.replace("Bearer ", "");
-		return provided === secret;
-	}
-
-	// 开发环境且未设置 secret 时允许访问
-	return process.env.NODE_ENV !== "production";
+	const provided =
+		c.req.header("x-cron-secret") ||
+		c.req.header("authorization")?.replace("Bearer ", "");
+	return provided === secret;
 };
 
 export const cronRouter = new Hono().post(
 	"/cron/cancel-expired-orders",
 	async (c) => {
+		// 先区分「服务端未配置」与「凭据错误」，均返回 401 且不执行任何业务逻辑
+		if (!process.env.CRON_SECRET) {
+			return c.json({ error: "CRON_SECRET not configured" }, 401);
+		}
+
 		if (!verifyCronSecret(c)) {
-			return c.json(
-				{
-					success: false,
-					error: "Unauthorized: CRON_SECRET is required in production",
-				},
-				401,
-			);
+			return c.json({ error: "Unauthorized: invalid CRON_SECRET" }, 401);
 		}
 
 		const result = await cancelExpiredOrders();

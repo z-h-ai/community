@@ -1,12 +1,19 @@
+import { canManageEvent } from "@/features/permissions/events";
+import { EventDetailsWrapper } from "@/modules/public/events/detail/EventDetailsWrapper";
+import { demoEventDetailToEventData } from "@/modules/public/events/detail/demo-view";
+import { SubmissionReadFail } from "@/modules/public/events/submissions/SubmissionReadFail";
+import { getSiteUrl } from "@/modules/public/shared/lib/og-metadata";
+import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
+import type { DemoEventDetail } from "@/server/demo/types";
 import {
 	getEventMetadataById,
 	getEventPublicById,
 } from "@community/lib-server/database";
 import type { Prisma } from "@prisma/client";
+import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { EventDetailsWrapper } from "@/modules/public/events/detail/EventDetailsWrapper";
+import { notFound } from "next/navigation";
 
 // 公共活动详情允许短期缓存，减少首屏等待；登录态数据在客户端补全
 export const revalidate = 60;
@@ -35,6 +42,62 @@ export async function generateMetadata({
 }: EventDetailsPageProps): Promise<Metadata> {
 	const { eventId } = await params;
 	const locale = await getLocale();
+
+	// DEMO_JSON 开启时元数据与页面共用同一 demo 投影（首屏与数据面一致）
+	// 场景读取故障 → 回落默认元数据，不让 metadata 生成 500
+	let demoReader: ReturnType<typeof createDemoReader> = null;
+	try {
+		demoReader = isDemoModeEnabled() ? createDemoReader() : null;
+	} catch {
+		demoReader = null;
+	}
+	if (demoReader) {
+		let demoEvent: DemoEventDetail | null = null;
+		try {
+			demoEvent = demoReader.getEvent(eventId);
+		} catch {
+			demoEvent = null;
+		}
+		if (!demoEvent) {
+			return {
+				title: "Event Not Found",
+				description: "The requested event could not be found.",
+			};
+		}
+		const title = locale?.startsWith("zh")
+			? demoEvent.isEnded
+				? `活动回顾：${demoEvent.title}`
+				: `社区活动：${demoEvent.title}`
+			: `${demoEvent.title} | Zhihui Events`;
+		const description =
+			demoEvent.shortDescription?.slice(0, 160) ||
+			"No description available";
+		return {
+			title,
+			description,
+			// SEOP-5（SEO-04）：canonical 收敛到规范 id 形态（demo 投影同口径）
+			alternates: {
+				canonical: `${getSiteUrl()}/events/${demoEvent.id}`,
+			},
+			openGraph: {
+				title,
+				description,
+				type: "article",
+				images: demoEvent.coverImage
+					? [demoEvent.coverImage]
+					: undefined,
+			},
+			twitter: {
+				card: "summary_large_image",
+				title,
+				description,
+				images: demoEvent.coverImage
+					? [demoEvent.coverImage]
+					: undefined,
+			},
+		};
+	}
+
 	const event = await getEventMetadataById(eventId);
 
 	if (!event) {
@@ -42,6 +105,20 @@ export async function generateMetadata({
 			title: "Event Not Found",
 			description: "The requested event could not be found.",
 		};
+	}
+
+	// PV-ORG-010：草稿活动元数据同样仅管理者可见，避免标题/摘要经 OG 标签泄漏
+	if (event.status === "DRAFT") {
+		const session = await getSession();
+		const canPreview = session?.user?.id
+			? await canManageEvent(event.id, session.user.id)
+			: false;
+		if (!canPreview) {
+			return {
+				title: "Event Not Found",
+				description: "The requested event could not be found.",
+			};
+		}
 	}
 
 	// 检查活动是否结束（双重判断）
@@ -70,6 +147,10 @@ export async function generateMetadata({
 		title,
 		description:
 			event.shortDescription?.slice(0, 160) || "No description available",
+		// SEOP-5（SEO-04）：canonical 收敛到规范 id 形态
+		alternates: {
+			canonical: `${getSiteUrl()}/events/${event.id}`,
+		},
 		openGraph: {
 			title: ogTitle,
 			description:
@@ -95,10 +176,57 @@ export default async function EventDetailsPage({
 	const { eventId } = await params;
 	const locale = await getLocale();
 
+	// DEMO_JSON 开启 → demo 投影（ev-lab 场景）；关闭 → 真实直查库路径保持原样
+	// 场景读取故障（read-fail）→ 统一状态组件（可重试），不折叠成 404
+	let demoReader: ReturnType<typeof createDemoReader> = null;
+	try {
+		demoReader = isDemoModeEnabled() ? createDemoReader() : null;
+	} catch {
+		return (
+			<SubmissionReadFail
+				eventId={eventId}
+				title="活动详情暂时读不到"
+				description="数据服务没有响应。可以稍后重试，或先回活动列表。"
+				backHref="/events"
+				backLabel="返回活动列表"
+			/>
+		);
+	}
+	if (demoReader) {
+		let demoEvent: DemoEventDetail | null = null;
+		try {
+			demoEvent = demoReader.getEvent(eventId);
+		} catch {
+			demoEvent = null;
+		}
+		if (!demoEvent) {
+			notFound();
+		}
+		return (
+			<EventDetailsWrapper
+				initialEvent={demoEventDetailToEventData(demoEvent)}
+				locale={locale}
+				dataSource="demo"
+			/>
+		);
+	}
+
 	const event = await getEventPublicById(eventId);
 
 	if (!event) {
 		notFound();
+	}
+
+	// PV-ORG-010（T-ORG-V32-03 OR-4）：草稿活动不进公开列表，直链也不可绕过——
+	// 仅活动管理员（创建者/活动管理员/组织 owner·admin）可预览，其余一律 404
+	if (event.status === "DRAFT") {
+		const session = await getSession();
+		const canPreview = session?.user?.id
+			? await canManageEvent(event.id, session.user.id)
+			: false;
+		if (!canPreview) {
+			notFound();
+		}
 	}
 
 	const feedbacks =
@@ -204,6 +332,10 @@ export default async function EventDetailsPage({
 	};
 
 	return (
-		<EventDetailsWrapper initialEvent={serializedEvent} locale={locale} />
+		<EventDetailsWrapper
+			initialEvent={serializedEvent}
+			locale={locale}
+			dataSource="live"
+		/>
 	);
 }

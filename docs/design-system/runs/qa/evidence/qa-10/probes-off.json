@@ -1,0 +1,2976 @@
+[
+	{
+		"tag": "p051-anon-redirect",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_pending",
+		"finalUrl": "http://localhost:9900/auth/login?invitationId=inv_qa10_pending&redirectTo=%2Forgs%2Forganization-invitation%2Finv_qa10_pending",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-anon-redirect-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "p050-anon-redirect",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_pending/complete-profile",
+		"finalUrl": "http://localhost:9900/auth/login?invitationId=inv_qa10_pending&redirectTo=%2Forgs%2Forganization-invitation%2Finv_qa10_pending%2Fcomplete-profile",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p050-anon-redirect-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "p095-anon",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/apply",
+		"probe": {
+			"title": {
+				"text": "欢迎回来",
+				"size": "22px",
+				"weight": "800",
+				"color": "rgb(20, 20, 19)"
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"combobox": null,
+			"submit": null,
+			"heading": {
+				"text": "欢迎回来",
+				"size": "22px",
+				"weight": "800"
+			},
+			"qrcode": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-anon-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "p096-anon-wall",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/invite-member",
+		"finalUrl": "http://localhost:9900/auth/login?redirectTo=%2Forgs%2Fqa10-makers%2Finvite-member",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p096-anon-wall-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "p049-anon",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/new-organization",
+		"probe": {
+			"dashed": {
+				"style": "dashed",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"radius": "24px",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"tag": {
+				"text": "新朋友",
+				"bg": "rgb(244, 243, 239)",
+				"color": "rgb(113, 112, 107)"
+			},
+			"ghost": null,
+			"h": {
+				"text": "无法创建组织",
+				"size": "16px",
+				"weight": "700",
+				"color": "rgb(20, 20, 19)"
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p049-anon-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "b15-anon-gate",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/settings/analytics",
+		"finalUrl": "http://localhost:9900/",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b15-anon-gate-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 2529
+		}
+	},
+	{
+		"tag": "p049-form-1440",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/new-organization",
+		"probe": {
+			"stagebar": [
+				{
+					"text": "1",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "32px"
+				},
+				{
+					"text": "2",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "32px"
+				},
+				{
+					"text": "3",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"size": "32px"
+				},
+				{
+					"text": "4",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "32px"
+				},
+				{
+					"text": "1",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				},
+				{
+					"text": "2",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				},
+				{
+					"text": "3",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				},
+				{
+					"text": "4",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				}
+			],
+			"chips": [
+				{
+					"text": "",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)",
+					"height": "40px",
+					"radius": "3.35544e+07px",
+					"fontSize": "14px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)",
+					"height": "40px",
+					"radius": "3.35544e+07px",
+					"fontSize": "14px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "AI",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "Web3",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "硬件",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "独立开发",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "设计",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "出海",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "开源",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "黑客松",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "线下聚会",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "线上分享",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "工作坊",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "Demo Day",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "技术沙龙",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "教育",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				}
+			],
+			"slugPreview": null,
+			"submit": {
+				"text": "创建组织",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"radius": "3.35544e+07px",
+				"disabled": false
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)"
+			},
+			"stepTitles": []
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p049-form-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 3093
+		}
+	},
+	{
+		"tag": "p049-form-390",
+		"user": "lin",
+		"viewport": 390,
+		"url": "/orgs/new-organization",
+		"probe": {
+			"stagebar": [
+				{
+					"text": "1",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"size": "32px"
+				},
+				{
+					"text": "2",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "32px"
+				},
+				{
+					"text": "3",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "32px"
+				},
+				{
+					"text": "4",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "32px"
+				},
+				{
+					"text": "1",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				},
+				{
+					"text": "2",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				},
+				{
+					"text": "3",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				},
+				{
+					"text": "4",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"size": "24px"
+				}
+			],
+			"chips": [
+				{
+					"text": "",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)",
+					"height": "40px",
+					"radius": "3.35544e+07px",
+					"fontSize": "14px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)",
+					"height": "40px",
+					"radius": "3.35544e+07px",
+					"fontSize": "14px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "AI",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "Web3",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "硬件",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "独立开发",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "设计",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "出海",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "开源",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "黑客松",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "线下聚会",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "线上分享",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "工作坊",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "Demo Day",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "技术沙龙",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				},
+				{
+					"text": "教育",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"height": "36px",
+					"radius": "3.35544e+07px",
+					"fontSize": "13px",
+					"fontWeight": "600"
+				}
+			],
+			"slugPreview": null,
+			"submit": {
+				"text": "创建组织",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"radius": "3.35544e+07px",
+				"disabled": false
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)"
+			},
+			"stepTitles": []
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p049-form-390",
+			"technique": "raised-viewport",
+			"pageHeight": 3205
+		}
+	},
+	{
+		"tag": "p049-xin-restricted",
+		"user": "xin",
+		"viewport": 1440,
+		"url": "/orgs/new-organization",
+		"probe": {
+			"dashed": {
+				"style": "dashed",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"radius": "24px",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"tag": {
+				"text": "新朋友",
+				"bg": "rgb(244, 243, 239)",
+				"color": "rgb(113, 112, 107)"
+			},
+			"ghost": null,
+			"h": {
+				"text": "无法创建组织",
+				"size": "16px",
+				"weight": "700",
+				"color": "rgb(20, 20, 19)"
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p049-restricted-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p049-xin-restricted-390",
+		"user": "xin",
+		"viewport": 390,
+		"url": "/orgs/new-organization",
+		"probe": {
+			"dashed": {
+				"style": "dashed",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"radius": "24px",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"tag": {
+				"text": "新朋友",
+				"bg": "rgb(244, 243, 239)",
+				"color": "rgb(113, 112, 107)"
+			},
+			"ghost": null,
+			"h": {
+				"text": "无法创建组织",
+				"size": "16px",
+				"weight": "700",
+				"color": "rgb(20, 20, 19)"
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p049-restricted-390",
+			"technique": "raised-viewport",
+			"pageHeight": 901
+		}
+	},
+	{
+		"tag": "p051-nonrecipient",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_pending",
+		"probe": {
+			"statusBadge": {
+				"text": "待处理",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)",
+				"height": "24px",
+				"radius": "3.35544e+07px",
+				"fontSize": "12px"
+			},
+			"accept": null,
+			"reject": null,
+			"notice": {
+				"text": "您已经是该组织的成员，无需再次接受邀请。",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)"
+			},
+			"orgCard": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadow": "present"
+			},
+			"banner": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-nonrecipient-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p051-nonrecipient-390",
+		"user": "lin",
+		"viewport": 390,
+		"url": "/orgs/organization-invitation/inv_qa10_pending",
+		"probe": {
+			"statusBadge": {
+				"text": "待处理",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)",
+				"height": "24px",
+				"radius": "3.35544e+07px",
+				"fontSize": "12px"
+			},
+			"accept": null,
+			"reject": null,
+			"notice": {
+				"text": "您已经是该组织的成员，无需再次接受邀请。",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)"
+			},
+			"orgCard": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadow": "present"
+			},
+			"banner": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-nonrecipient-390",
+			"technique": "raised-viewport",
+			"pageHeight": 923
+		}
+	},
+	{
+		"tag": "p051-expired",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_expired",
+		"probe": {
+			"statusBadge": {
+				"text": "待处理",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)",
+				"height": "24px",
+				"radius": "3.35544e+07px",
+				"fontSize": "12px"
+			},
+			"accept": null,
+			"reject": null,
+			"notice": {
+				"text": "您已经是该组织的成员，无需再次接受邀请。",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)"
+			},
+			"orgCard": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadow": "present"
+			},
+			"banner": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-expired-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p051-rejected",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_rejected",
+		"probe": {
+			"statusBadge": {
+				"text": "已拒绝",
+				"bg": "rgb(244, 243, 239)",
+				"color": "rgb(113, 112, 107)",
+				"height": "24px",
+				"radius": "3.35544e+07px",
+				"fontSize": "12px"
+			},
+			"accept": null,
+			"reject": null,
+			"notice": {
+				"text": "您已经是该组织的成员，无需再次接受邀请。",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)"
+			},
+			"orgCard": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadow": "present"
+			},
+			"banner": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-rejected-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p051-invalid",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_nonexistent",
+		"probe": {
+			"statusBadge": null,
+			"accept": null,
+			"reject": null,
+			"notice": null,
+			"orgCard": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadow": "present"
+			},
+			"banner": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-invalid-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p050-nonrecipient",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_pending/complete-profile",
+		"probe": {
+			"warnNotice": null,
+			"warnChips": [],
+			"labels": [],
+			"input": null,
+			"submit": null,
+			"form": {
+				"present": false
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p050-nonrecipient-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p095-member",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/apply",
+		"probe": {
+			"title": {
+				"text": "您已经是 千机工坊 的成员",
+				"size": "30px",
+				"weight": "800",
+				"color": "rgb(20, 20, 19)"
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"combobox": null,
+			"submit": null,
+			"heading": {
+				"text": "组织主页",
+				"size": "20px",
+				"weight": "800"
+			},
+			"qrcode": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-member-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "p096-member",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/invite-member",
+		"probe": {
+			"readonly": null,
+			"generate": {
+				"text": "生成邀请链接",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"radius": "3.35544e+07px"
+			},
+			"notice": null,
+			"title": {
+				"text": "邀请成员加入 千机工坊",
+				"size": "30px",
+				"weight": "800"
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p096-member-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "p096-member-390",
+		"user": "lin",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/invite-member",
+		"probe": {
+			"readonly": null,
+			"generate": {
+				"text": "生成邀请链接",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"radius": "3.35544e+07px"
+			},
+			"notice": null,
+			"title": {
+				"text": "邀请成员加入 千机工坊",
+				"size": "30px",
+				"weight": "800"
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p096-member-390",
+			"technique": "fullPage",
+			"pageHeight": 844
+		}
+	},
+	{
+		"tag": "p052-analytics",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/settings/analytics",
+		"probe": {
+			"charts": 4,
+			"line": [
+				{
+					"stroke": "#D97757",
+					"width": "2"
+				},
+				{
+					"stroke": "#71706B",
+					"width": "2"
+				},
+				{
+					"stroke": "#D97757",
+					"width": "2"
+				}
+			],
+			"bar": ["#D97757", "#D97757", "#D97757", "#71706B", "#71706B"],
+			"pie": ["#D97757", "#B95E40", "#71706B", "#E89878"],
+			"grid": {
+				"stroke": "rgba(20, 20, 19, 0.08)"
+			},
+			"axis": [
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				},
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				},
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				}
+			],
+			"kpi": [
+				{
+					"text": "4",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "10.0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "175",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "100.0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "80积分",
+					"size": "18px",
+					"weight": "700",
+					"color": "rgb(185, 94, 64)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "45积分",
+					"size": "18px",
+					"weight": "700",
+					"color": "rgb(185, 94, 64)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				}
+			],
+			"rank": [],
+			"tooltip": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p052-analytics-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 1949
+		}
+	},
+	{
+		"tag": "p052-analytics-390",
+		"user": "lin",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/settings/analytics",
+		"probe": {
+			"charts": 4,
+			"line": [
+				{
+					"stroke": "#D97757",
+					"width": "2"
+				},
+				{
+					"stroke": "#71706B",
+					"width": "2"
+				},
+				{
+					"stroke": "#D97757",
+					"width": "2"
+				}
+			],
+			"bar": ["#D97757", "#D97757", "#D97757", "#71706B", "#71706B"],
+			"pie": ["#D97757", "#B95E40", "#71706B", "#E89878"],
+			"grid": {
+				"stroke": "rgba(20, 20, 19, 0.08)"
+			},
+			"axis": [
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				},
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				},
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				}
+			],
+			"kpi": [
+				{
+					"text": "4",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "10.0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "175",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "100.0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "80积分",
+					"size": "18px",
+					"weight": "700",
+					"color": "rgb(185, 94, 64)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "45积分",
+					"size": "18px",
+					"weight": "700",
+					"color": "rgb(185, 94, 64)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				}
+			],
+			"rank": [],
+			"tooltip": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p052-analytics-390",
+			"technique": "raised-viewport",
+			"pageHeight": 3178
+		}
+	},
+	{
+		"tag": "p053-contributions",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/settings/contributions",
+		"probe": {
+			"tabs": [
+				{
+					"text": "待审核 (0)",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "组织已批准 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已批准 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已拒绝 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [],
+			"table": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"head": {
+					"text": "申请人",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "12px",
+					"weight": "600"
+				}
+			},
+			"empty": [
+				{
+					"text": "暂无贡献申请当前筛选下没有可展示的记录",
+					"style": "dashed",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"radius": "24px",
+					"align": "center"
+				}
+			],
+			"buttons": [],
+			"stats": [
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				}
+			]
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p053-contributions-1440",
+			"technique": "fullPage",
+			"pageHeight": 901
+		}
+	},
+	{
+		"tag": "p053-contributions-390",
+		"user": "lin",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/settings/contributions",
+		"probe": {
+			"tabs": [
+				{
+					"text": "待审核 (0)",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "组织已批准 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已批准 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已拒绝 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [],
+			"table": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"head": {
+					"text": "申请人",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "12px",
+					"weight": "600"
+				}
+			},
+			"empty": [
+				{
+					"text": "暂无贡献申请当前筛选下没有可展示的记录",
+					"style": "dashed",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"radius": "24px",
+					"align": "center"
+				}
+			],
+			"buttons": [],
+			"stats": [
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				}
+			]
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p053-contributions-390",
+			"technique": "raised-viewport",
+			"pageHeight": 1356
+		}
+	},
+	{
+		"tag": "p058-events",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/settings/events",
+		"probe": {
+			"tabs": [
+				{
+					"text": "全部 (1)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "草稿 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已发布 (1)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已取消 (0)",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [],
+			"table": null,
+			"empty": [
+				{
+					"text": "没有符合筛选条件的活动创建活动后可在这里查看报名情况创建第一个活动",
+					"style": "dashed",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"radius": "24px",
+					"align": "center"
+				}
+			],
+			"buttons": [
+				{
+					"text": "创建活动",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(24, 24, 27)",
+					"height": "40px",
+					"radius": "0px"
+				},
+				{
+					"text": "创建活动",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"stats": [
+				{
+					"text": "1",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "1",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "30",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "100",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				}
+			]
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p058-events-1440",
+			"technique": "fullPage",
+			"pageHeight": 909
+		}
+	},
+	{
+		"tag": "p058-events-390",
+		"user": "lin",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/settings/events",
+		"probe": {
+			"tabs": [
+				{
+					"text": "全部 (1)",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "草稿 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已发布 (1)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已取消 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [
+				{
+					"text": "已发布",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(185, 94, 64)",
+					"height": "24px",
+					"radius": "3.35544e+07px",
+					"size": "12px",
+					"weight": "600"
+				}
+			],
+			"table": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"head": {
+					"text": "活动名称",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "12px",
+					"weight": "600"
+				}
+			},
+			"empty": [],
+			"buttons": [
+				{
+					"text": "创建活动",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(24, 24, 27)",
+					"height": "40px",
+					"radius": "0px"
+				},
+				{
+					"text": "创建活动",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"stats": [
+				{
+					"text": "1",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "1",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "30",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "100",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				}
+			]
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p058-events-390",
+			"technique": "raised-viewport",
+			"pageHeight": 1324
+		}
+	},
+	{
+		"tag": "p060-members",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/settings/members",
+		"probe": {
+			"tabs": [
+				{
+					"text": "成员列表",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "申请审批1",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "职能角色",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [],
+			"table": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"head": {
+					"text": "姓名",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(113, 112, 107)",
+					"size": "12px",
+					"weight": "600"
+				}
+			},
+			"empty": [],
+			"buttons": [
+				{
+					"text": "群发消息",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "邀请成员",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"stats": []
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p060-members-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 975
+		}
+	},
+	{
+		"tag": "p060-members-390",
+		"user": "lin",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/settings/members",
+		"probe": {
+			"tabs": [
+				{
+					"text": "成员列表",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "申请审批1",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "职能角色",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [
+				{
+					"text": "组织者",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(185, 94, 64)",
+					"height": "24px",
+					"radius": "3.35544e+07px",
+					"size": "12px",
+					"weight": "600"
+				},
+				{
+					"text": "管理员",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "24px",
+					"radius": "3.35544e+07px",
+					"size": "12px",
+					"weight": "600"
+				},
+				{
+					"text": "核心成员",
+					"bg": "rgb(244, 243, 239)",
+					"color": "rgb(20, 20, 19)",
+					"height": "24px",
+					"radius": "3.35544e+07px",
+					"size": "12px",
+					"weight": "600"
+				}
+			],
+			"table": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"head": {
+					"text": "",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(24, 24, 27)",
+					"size": "14px",
+					"weight": "500"
+				}
+			},
+			"empty": [
+				{
+					"text": "暂无待处理的成员推荐",
+					"style": "dashed",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"radius": "24px",
+					"align": "center"
+				}
+			],
+			"buttons": [
+				{
+					"text": "群发消息",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "邀请成员",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"stats": []
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p060-members-390",
+			"technique": "raised-viewport",
+			"pageHeight": 1181
+		}
+	},
+	{
+		"tag": "p058-empty",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-kongshan/settings/events",
+		"probe": {
+			"tabs": [
+				{
+					"text": "全部 (0)",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "草稿 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已发布 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "已取消 (0)",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [],
+			"table": null,
+			"empty": [
+				{
+					"text": "该组织还没有创建任何活动创建活动后可在这里查看报名情况创建第一个活动",
+					"style": "dashed",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"radius": "24px",
+					"align": "center"
+				}
+			],
+			"buttons": [
+				{
+					"text": "创建活动",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(24, 24, 27)",
+					"height": "40px",
+					"radius": "0px"
+				},
+				{
+					"text": "创建活动",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"stats": [
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)"
+				}
+			]
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p058-empty-1440",
+			"technique": "fullPage",
+			"pageHeight": 909
+		}
+	},
+	{
+		"tag": "p060-empty",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-kongshan/settings/members",
+		"probe": {
+			"tabs": [
+				{
+					"text": "成员列表",
+					"state": "active",
+					"bg": "rgb(20, 20, 19)",
+					"color": "rgb(255, 255, 255)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "申请审批",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				},
+				{
+					"text": "职能角色",
+					"state": "inactive",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(113, 112, 107)",
+					"height": "32px",
+					"radius": "3.35544e+07px",
+					"size": "13px"
+				}
+			],
+			"badges": [
+				{
+					"text": "组织者",
+					"bg": "rgb(251, 239, 233)",
+					"color": "rgb(185, 94, 64)",
+					"height": "24px",
+					"radius": "3.35544e+07px",
+					"size": "12px",
+					"weight": "600"
+				}
+			],
+			"table": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)",
+				"head": {
+					"text": "",
+					"bg": "rgba(0, 0, 0, 0)",
+					"color": "rgb(24, 24, 27)",
+					"size": "14px",
+					"weight": "500"
+				}
+			},
+			"empty": [
+				{
+					"text": "暂无待处理的成员推荐",
+					"style": "dashed",
+					"border": "rgba(20, 20, 19, 0.08)",
+					"radius": "24px",
+					"align": "center"
+				}
+			],
+			"buttons": [
+				{
+					"text": "群发消息",
+					"bg": "rgb(255, 255, 255)",
+					"color": "rgb(20, 20, 19)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "邀请成员",
+					"bg": "rgb(217, 119, 87)",
+					"color": "rgb(255, 255, 255)",
+					"height": "40px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"stats": []
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p060-empty-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 956
+		}
+	},
+	{
+		"tag": "p052-empty",
+		"user": "lin",
+		"viewport": 1440,
+		"url": "/orgs/qa10-kongshan/settings/analytics",
+		"probe": {
+			"charts": 4,
+			"line": [
+				{
+					"stroke": "#D97757",
+					"width": "2"
+				},
+				{
+					"stroke": "#71706B",
+					"width": "2"
+				},
+				{
+					"stroke": "#D97757",
+					"width": "2"
+				}
+			],
+			"bar": [],
+			"pie": [],
+			"grid": {
+				"stroke": "rgba(20, 20, 19, 0.08)"
+			},
+			"axis": [
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				},
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				},
+				{
+					"fill": "#71706B",
+					"size": "12px"
+				}
+			],
+			"kpi": [
+				{
+					"text": "1",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "0.0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "0",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				},
+				{
+					"text": "0.0%",
+					"size": "30px",
+					"weight": "800",
+					"color": "rgb(20, 20, 19)",
+					"ls": "normal",
+					"family": "Manrope, \"PingFang SC\", \"Noto "
+				}
+			],
+			"rank": [],
+			"tooltip": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p052-empty-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 1677
+		}
+	},
+	{
+		"tag": "b15-member-gate",
+		"user": "he",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/settings/members",
+		"finalUrl": "http://localhost:9900/orgs/qa10-makers?tab=members",
+		"urlMatch": false,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b15-member-gate-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "b15-nonmember-gate",
+		"user": "wu",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/settings/analytics",
+		"finalUrl": "http://localhost:9900/",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b15-nonmember-gate-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 2365
+		}
+	},
+	{
+		"tag": "b15-nonmember-gate-390",
+		"user": "wu",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/settings/contributions",
+		"finalUrl": "http://localhost:9900/",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b15-nonmember-gate-390",
+			"technique": "raised-viewport",
+			"pageHeight": 3013
+		}
+	},
+	{
+		"tag": "p051-recipient",
+		"user": "inv",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_pending",
+		"probe": {
+			"statusBadge": {
+				"text": "待处理",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)",
+				"height": "24px",
+				"radius": "3.35544e+07px",
+				"fontSize": "12px"
+			},
+			"accept": {
+				"text": "接受",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "40px",
+				"radius": "3.35544e+07px",
+				"flex": "1"
+			},
+			"reject": {
+				"text": "拒绝",
+				"bg": "rgb(255, 255, 255)",
+				"color": "rgb(20, 20, 19)",
+				"height": "40px",
+				"border": "rgba(0, 0, 0, 0)"
+			},
+			"notice": null,
+			"orgCard": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadow": "present"
+			},
+			"banner": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-recipient-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p051-recipient-390",
+		"user": "inv",
+		"viewport": 390,
+		"url": "/orgs/organization-invitation/inv_qa10_pending",
+		"probe": {
+			"statusBadge": {
+				"text": "待处理",
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)",
+				"height": "24px",
+				"radius": "3.35544e+07px",
+				"fontSize": "12px"
+			},
+			"accept": {
+				"text": "接受",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "40px",
+				"radius": "3.35544e+07px",
+				"flex": "1"
+			},
+			"reject": {
+				"text": "拒绝",
+				"bg": "rgb(255, 255, 255)",
+				"color": "rgb(20, 20, 19)",
+				"height": "40px",
+				"border": "rgba(0, 0, 0, 0)"
+			},
+			"notice": null,
+			"orgCard": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgba(0, 0, 0, 0)",
+				"shadow": "present"
+			},
+			"banner": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p051-recipient-390",
+			"technique": "raised-viewport",
+			"pageHeight": 901
+		}
+	},
+	{
+		"tag": "p050-missing-profile",
+		"user": "inv",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_pending/complete-profile",
+		"probe": {
+			"warnNotice": {
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)",
+				"radius": "14px",
+				"text": "完善以下信息即可完成加入手机号主要角色个人简介当前在做人生状态"
+			},
+			"warnChips": [
+				{
+					"text": "手机号",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "主要角色",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "个人简介",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "当前在做",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "人生状态",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"labels": [
+				{
+					"text": "邮箱 *",
+					"size": "13px",
+					"weight": "700",
+					"color": "rgb(20, 20, 19)"
+				}
+			],
+			"input": {
+				"height": "44px",
+				"radius": "14px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(250, 250, 248)"
+			},
+			"submit": {
+				"text": "保存并加入组织",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"disabled": false
+			},
+			"form": {
+				"present": true
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p050-missing-profile-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 1735
+		}
+	},
+	{
+		"tag": "p050-missing-profile-390",
+		"user": "inv",
+		"viewport": 390,
+		"url": "/orgs/organization-invitation/inv_qa10_pending/complete-profile",
+		"probe": {
+			"warnNotice": {
+				"bg": "rgb(255, 244, 214)",
+				"color": "rgb(138, 100, 0)",
+				"radius": "14px",
+				"text": "完善以下信息即可完成加入手机号主要角色个人简介当前在做人生状态"
+			},
+			"warnChips": [
+				{
+					"text": "手机号",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "主要角色",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "个人简介",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "当前在做",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				},
+				{
+					"text": "人生状态",
+					"bg": "rgb(255, 244, 214)",
+					"color": "rgb(138, 100, 0)",
+					"height": "24px",
+					"radius": "3.35544e+07px"
+				}
+			],
+			"labels": [
+				{
+					"text": "邮箱 *",
+					"size": "13px",
+					"weight": "700",
+					"color": "rgb(20, 20, 19)"
+				}
+			],
+			"input": {
+				"height": "44px",
+				"radius": "14px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(250, 250, 248)"
+			},
+			"submit": {
+				"text": "保存并加入组织",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"disabled": false
+			},
+			"form": {
+				"present": true
+			}
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p050-missing-profile-390",
+			"technique": "raised-viewport",
+			"pageHeight": 1918
+		}
+	},
+	{
+		"tag": "p050-redirect-chain",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/organization-invitation/inv_qa10_pending/complete-profile",
+		"finalUrl": "http://localhost:9900/auth/login?invitationId=inv_qa10_pending&redirectTo=%2Forgs%2Forganization-invitation%2Finv_qa10_pending%2Fcomplete-profile",
+		"urlMatch": true,
+		"error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"email\"], input[placeholder*=\"邮箱\"]').first()\u001b[22m\n"
+	},
+	{
+		"tag": "p095-form",
+		"user": "wu",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/apply",
+		"probe": {
+			"title": {
+				"text": "申请加入 千机工坊",
+				"size": "30px",
+				"weight": "800",
+				"color": "rgb(20, 20, 19)"
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"combobox": {
+				"text": "请选择邀请人",
+				"height": "44px",
+				"radius": "14px",
+				"border": "rgba(79, 70, 229, 0.28)",
+				"bg": "rgb(244, 243, 239)"
+			},
+			"submit": {
+				"text": "提交申请",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"disabled": true,
+				"opacity": "0.4",
+				"width": "496.656px"
+			},
+			"heading": {
+				"text": "申请表",
+				"size": "20px",
+				"weight": "800"
+			},
+			"qrcode": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-form-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 1810
+		}
+	},
+	{
+		"tag": "p095-form-390",
+		"user": "wu",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/apply",
+		"probe": {
+			"title": {
+				"text": "申请加入 千机工坊",
+				"size": "30px",
+				"weight": "800",
+				"color": "rgb(20, 20, 19)"
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"combobox": {
+				"text": "请选择邀请人",
+				"height": "44px",
+				"radius": "14px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(250, 250, 248)"
+			},
+			"submit": {
+				"text": "提交申请",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"disabled": true,
+				"opacity": "0.4",
+				"width": "308px"
+			},
+			"heading": {
+				"text": "申请表",
+				"size": "20px",
+				"weight": "800"
+			},
+			"qrcode": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-form-390",
+			"technique": "raised-viewport",
+			"pageHeight": 2335
+		}
+	},
+	{
+		"tag": "p095-pixel-form",
+		"user": "wu",
+		"viewport": 1440,
+		"url": "/orgs/qa10-pixel/apply",
+		"probe": {
+			"title": {
+				"text": "申请加入 像素实验室",
+				"size": "30px",
+				"weight": "800",
+				"color": "rgb(20, 20, 19)"
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"combobox": {
+				"text": "请选择邀请人",
+				"height": "44px",
+				"radius": "14px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(250, 250, 248)"
+			},
+			"submit": {
+				"text": "提交申请",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"disabled": true,
+				"opacity": "0.4",
+				"width": "496.656px"
+			},
+			"heading": {
+				"text": "申请表",
+				"size": "20px",
+				"weight": "800"
+			},
+			"qrcode": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-pixel-form-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 1810
+		}
+	},
+	{
+		"tag": "p095-nonexistent",
+		"user": "wu",
+		"viewport": 1440,
+		"url": "/orgs/qa10-no-such-org/apply",
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-nonexistent-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 969
+		}
+	},
+	{
+		"tag": "p095-submitted",
+		"user": "shen",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/apply",
+		"probe": {
+			"title": {
+				"text": "申请加入 千机工坊",
+				"size": "30px",
+				"weight": "800",
+				"color": "rgb(20, 20, 19)"
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"combobox": {
+				"text": "请选择邀请人",
+				"height": "44px",
+				"radius": "14px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(250, 250, 248)"
+			},
+			"submit": {
+				"text": "提交申请",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"disabled": true,
+				"opacity": "0.4",
+				"width": "496.656px"
+			},
+			"heading": {
+				"text": "申请表",
+				"size": "20px",
+				"weight": "800"
+			},
+			"qrcode": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-submitted-1440",
+			"technique": "raised-viewport",
+			"pageHeight": 1810
+		}
+	},
+	{
+		"tag": "p095-submitted-390",
+		"user": "shen",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers/apply",
+		"probe": {
+			"title": {
+				"text": "申请加入 千机工坊",
+				"size": "30px",
+				"weight": "800",
+				"color": "rgb(20, 20, 19)"
+			},
+			"card": {
+				"radius": "24px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(255, 255, 255)"
+			},
+			"combobox": {
+				"text": "请选择邀请人",
+				"height": "44px",
+				"radius": "14px",
+				"border": "rgba(20, 20, 19, 0.08)",
+				"bg": "rgb(250, 250, 248)"
+			},
+			"submit": {
+				"text": "提交申请",
+				"bg": "rgb(217, 119, 87)",
+				"color": "rgb(255, 255, 255)",
+				"height": "46px",
+				"disabled": true,
+				"opacity": "0.4",
+				"width": "308px"
+			},
+			"heading": {
+				"text": "申请表",
+				"size": "20px",
+				"weight": "800"
+			},
+			"qrcode": null
+		},
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "p095-submitted-390",
+			"technique": "raised-viewport",
+			"pageHeight": 2335
+		}
+	},
+	{
+		"tag": "b12-settings-general-anon",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/settings/general",
+		"finalUrl": "http://localhost:9900/auth/login",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b12-settings-general-anon-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "b13-orgs-anon",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs",
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b13-orgs-anon-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "b13-orgs-anon-390",
+		"user": "anon",
+		"viewport": 390,
+		"url": "/orgs",
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b13-orgs-anon-390",
+			"technique": "fullPage",
+			"pageHeight": 867
+		}
+	},
+	{
+		"tag": "b13-orgslug-anon",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers?tab=events",
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b13-orgslug-anon-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	},
+	{
+		"tag": "b13-orgslug-390",
+		"user": "anon",
+		"viewport": 390,
+		"url": "/orgs/qa10-makers?tab=overview",
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b13-orgslug-390",
+			"technique": "raised-viewport",
+			"pageHeight": 895
+		}
+	},
+	{
+		"tag": "b13-members-redirect",
+		"user": "anon",
+		"viewport": 1440,
+		"url": "/orgs/qa10-makers/members",
+		"finalUrl": "http://localhost:9900/orgs/qa10-makers?tab=members",
+		"urlMatch": true,
+		"common": {
+			"bodyBg": "rgb(250, 250, 249)",
+			"redCount": 0,
+			"indigoCount": 0,
+			"redSample": [],
+			"indigoSample": [],
+			"horizOverflow": false
+		},
+		"shot": {
+			"name": "b13-members-redirect-1440",
+			"technique": "fullPage",
+			"pageHeight": 900
+		}
+	}
+]

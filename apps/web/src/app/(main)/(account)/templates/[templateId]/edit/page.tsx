@@ -1,13 +1,23 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useSession } from "@shared/auth/hooks/use-session";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+} from "@/modules/account/events/components/huahuo-events";
+
 import { EventCreateForm } from "@/modules/account/events/components/EventCreateForm";
-import { toast } from "sonner";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { useSession } from "@shared/auth/hooks/use-session";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { use, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 type TemplateType = "HACKATHON_LEARNING" | "MEETUP" | "CUSTOM" | "HACKATHON";
 
@@ -261,9 +271,11 @@ export default function TemplateEditPage(props: {
 
 	if (!user) {
 		return (
-			<div className="container mx-auto px-4 py-8">
-				<div className="max-w-4xl mx-auto text-center">
-					<h1 className="text-2xl font-bold">请先登录</h1>
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-4xl text-center">
+						<h1 className={HH_PAGE_TITLE}>请先登录</h1>
+					</div>
 				</div>
 			</div>
 		);
@@ -271,15 +283,13 @@ export default function TemplateEditPage(props: {
 
 	if (loading) {
 		return (
-			<div className="container mx-auto px-4 py-8">
-				<div className="max-w-4xl mx-auto">
-					<div className="mb-8">
-						<h1 className="text-3xl font-bold tracking-tight">
-							编辑模板
-						</h1>
-						<p className="text-muted-foreground mt-2">
-							正在加载模板信息...
-						</p>
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-8">
+							<h1 className={HH_PAGE_TITLE}>编辑模板</h1>
+							<p className={HH_PAGE_SUB}>正在加载模板信息...</p>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -288,9 +298,11 @@ export default function TemplateEditPage(props: {
 
 	if (!template) {
 		return (
-			<div className="container mx-auto px-4 py-8">
-				<div className="max-w-4xl mx-auto text-center">
-					<h1 className="text-2xl font-bold">模板不存在</h1>
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-4xl text-center">
+						<h1 className={HH_PAGE_TITLE}>模板不存在</h1>
+					</div>
 				</div>
 			</div>
 		);
@@ -328,34 +340,41 @@ export default function TemplateEditPage(props: {
 	};
 
 	return (
-		<div className="container mx-auto px-4 py-8">
-			<div className="max-w-4xl mx-auto">
-				<div className="mb-8">
-					<div className="flex items-center gap-2 mb-2">
-						<Button variant="ghost" size="sm" asChild>
-							<Link href="/events/create">
-								<ArrowLeftIcon className="w-4 h-4 mr-1" />
-								返回活动创建
-							</Link>
-						</Button>
+		<div className={HH_CANVAS}>
+			<div className={HH_PAGE_SHELL}>
+				<div className="mx-auto max-w-4xl">
+					<div className="mb-8">
+						<div className="mb-2 flex items-center gap-2">
+							<Button
+								variant="ghost"
+								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+								asChild
+							>
+								<Link href="/events/create">
+									<ArrowLeftIcon className="w-4 h-4 mr-1" />
+									返回活动创建
+								</Link>
+							</Button>
+						</div>
+						<h1 className={HH_PAGE_TITLE}>
+							编辑模板: {template.name}
+						</h1>
+						<p className={HH_PAGE_SUB}>
+							编辑模板的完整配置信息，包括基本设置、报名设置、志愿者角色等
+						</p>
 					</div>
-					<h1 className="text-3xl font-bold tracking-tight">
-						编辑模板: {template.name}
-					</h1>
-					<p className="text-muted-foreground mt-2">
-						编辑模板的完整配置信息，包括基本设置、报名设置、志愿者角色等
-					</p>
-				</div>
 
-				<EventCreateForm
-					onSubmit={handleSubmit}
-					isLoading={isSubmitting}
-					organizations={organizations}
-					volunteerRoles={volunteerRoles}
-					initialData={formData}
-					isEditMode={true}
-					hideTemplateAction={true}
-				/>
+					<EventCreateForm
+						onSubmit={handleSubmit}
+						isLoading={isSubmitting}
+						organizations={organizations}
+						volunteerRoles={volunteerRoles}
+						initialData={formData}
+						isEditMode={true}
+						hideTemplateAction={true}
+					/>
+				</div>
 			</div>
 		</div>
 	);

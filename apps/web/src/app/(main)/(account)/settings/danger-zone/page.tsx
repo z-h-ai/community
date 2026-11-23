@@ -1,5 +1,5 @@
-import { getSession } from "@shared/auth/lib/server";
 import { DeleteAccountForm } from "@account/settings/components/DeleteAccountForm";
+import { getSession } from "@shared/auth/lib/server";
 import { SettingsList } from "@shared/components/SettingsList";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";

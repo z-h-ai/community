@@ -1,12 +1,7 @@
-import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import { NotificationService } from "@/features/notifications/service";
 import { RestrictedAction, canUserDoAction } from "@/features/permissions";
 import { getInvitationMissingFieldLabels } from "@/features/profile/invitation-requirements";
 import { auth } from "@community/lib-server/auth";
-import {
-	INVITATION_PLACEHOLDER_DOMAIN,
-	isPlaceholderInvitationEmail,
-} from "@community/lib-shared/auth/invitations";
 import {
 	ContentType,
 	createContentValidator,
@@ -18,12 +13,21 @@ import {
 	getOrganizationBySlug,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma/client";
+import {
+	getOrganizationContributions,
+	reviewContribution,
+} from "@community/lib-server/database/prisma/queries/contributions";
 import { sendEmail } from "@community/lib-server/mail";
 import { BatchCommunicationService } from "@community/lib-server/services/communication-service";
 import { withOrganizationPublicUrls } from "@community/lib-server/storage";
+import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import {
+	INVITATION_PLACEHOLDER_DOMAIN,
+	isPlaceholderInvitationEmail,
+} from "@community/lib-shared/auth/invitations";
 import { getAllTags, getBaseUrl } from "@community/lib-shared/utils";
 import { validateProfileForOrganizationApplication } from "@community/lib-shared/utils/profile-validation";
-import { Prisma } from "@prisma/client";
+import { ContributionStatus, Prisma } from "@prisma/client";
 import type { CommunicationType } from "@prisma/client";
 import { APIError } from "better-auth/api";
 
@@ -33,20 +37,35 @@ import { describeRoute } from "hono-openapi";
 import { validator } from "hono-openapi/zod";
 import { nanoid } from "nanoid";
 import { z } from "zod";
-import { authMiddleware } from "../../middleware/auth";
+import { authMiddleware, optionalAuthMiddleware } from "../../middleware/auth";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 
+// S3ACCT-2：local driver 下展示 URL 归一（logo/cover/社群码转同源回读路径，
+// S3 driver 原样透传），包在 packages withOrganizationPublicUrls 出口外
+const withLocalDisplayUrls = (organization: Record<string, any>) => {
+	const normalized = withOrganizationPublicUrls(organization);
+	return {
+		...normalized,
+		logo: toLocalDisplayUrl(normalized.logo),
+		coverImage: toLocalDisplayUrl(normalized.coverImage),
+		audienceQrCode: toLocalDisplayUrl(normalized.audienceQrCode),
+		memberQrCode: toLocalDisplayUrl(normalized.memberQrCode),
+	};
+};
+
+// VFY-ORG-10：更新 schema 对齐 create 的长度边界（原先无 min/max，1 字 name / 20k summary 均被接受）
 const OrganizationUpdateSchema = z.object({
-	name: z.string().optional(),
-	summary: z.string().optional(),
-	description: z.string().optional(),
-	location: z.string().optional(),
-	tags: z.array(z.string()).optional(),
+	name: z.string().min(3).max(32).optional(),
+	summary: z.string().max(1000).optional(),
+	description: z.string().min(20).max(1000).optional(),
+	location: z.string().min(2).max(100).optional(),
+	tags: z.array(z.string()).min(1).max(10).optional(),
 	logo: z.string().nullable().optional(),
 	audienceQrCode: z.string().nullable().optional(),
 	memberQrCode: z.string().nullable().optional(),
-	contactInfo: z.string().optional(),
+	contactInfo: z.string().max(200).optional(),
 	coverImage: z.string().nullable().optional(),
-	membershipRequirements: z.string().optional(),
+	membershipRequirements: z.string().max(1000).optional(),
 	isPublic: z.boolean().optional(),
 });
 
@@ -60,9 +79,17 @@ const OrganizationCreateSchema = z.object({
 	coverImage: z.string().optional(),
 	audienceQrCode: z.string().optional(),
 	membershipRequirements: z.string().optional(),
+	// OR-2（T-ORG-V32-01）：创建入参支持私有组织（原强制 isPublic: true，
+	// 私有组织无法创建，GAP-06/07 的非成员 404/403 分支从未实际生效）
+	isPublic: z.boolean().optional(),
 });
 
 const MAX_APPLICATION_REASON_LENGTH = 2000;
+
+// VFY-ORG-09：新注册用户 membershipLevel 为 null（isVisitor() 也将 null 视为 VISITOR），
+// 原严格 `=== "VISITOR"` 对 null 恒不匹配，导致邀请/申请两条入会路径都无法解除"新朋友"身份
+const shouldPromoteToMember = (membershipLevel: string | null | undefined) =>
+	membershipLevel === "VISITOR" || membershipLevel == null;
 
 const OrganizationApplicationSchema = z.object({
 	organizationId: z.string(),
@@ -203,6 +230,21 @@ const validateOrganizationContent = createContentValidator({
 	summary: { type: ContentType.ORGANIZATION_SUMMARY },
 	description: { type: ContentType.ORGANIZATION_DESCRIPTION },
 });
+
+// GAP-07：联系方式脱敏——非组织 admin 只能拿到打码后的 email/wechatId，
+// 明文仅对 org admin/owner 返回
+const maskContact = (value: string | null | undefined) => {
+	if (!value) {
+		return value ?? null;
+	}
+	if (value.length <= 2) {
+		return `${value[0]}*`;
+	}
+	if (value.length <= 5) {
+		return `${value.slice(0, 1)}***${value.slice(-1)}`;
+	}
+	return `${value.slice(0, 2)}***${value.slice(-2)}`;
+};
 
 const validateOrganizationApplicationReason = (reason?: string) =>
 	validateSingleContent(reason, ContentType.ORGANIZATION_APPLICATION_REASON);
@@ -432,7 +474,7 @@ export const organizationsRouter = new Hono()
 
 			const membership = await db.user.findUnique({
 				where: { id: user.id },
-				select: { membershipLevel: true },
+				select: { membershipLevel: true, role: true },
 			});
 
 			if (!membership) {
@@ -442,6 +484,7 @@ export const organizationsRouter = new Hono()
 			const restrictions = await getVisitorRestrictionsConfig();
 			const membershipInfo = {
 				membershipLevel: membership.membershipLevel,
+				role: membership.role, // SHELL-11: 管理侧角色豁免新朋友门槛
 			};
 			const { allowed, reason } = canUserDoAction(
 				membershipInfo,
@@ -554,7 +597,8 @@ export const organizationsRouter = new Hono()
 								audienceQrCode: organizationData.audienceQrCode,
 								membershipRequirements:
 									organizationData.membershipRequirements,
-								isPublic: true,
+								// OR-2：按入参落库，缺省公开（前端开关默认公开）
+								isPublic: organizationData.isPublic ?? true,
 								createdAt: new Date(),
 								members: {
 									create: {
@@ -605,8 +649,7 @@ export const organizationsRouter = new Hono()
 					);
 				}
 
-				const organizationWithUrls =
-					withOrganizationPublicUrls(organization);
+				const organizationWithUrls = withLocalDisplayUrls(organization);
 				return c.json({
 					...organizationWithUrls,
 					membersCount: organization._count.members,
@@ -620,6 +663,7 @@ export const organizationsRouter = new Hono()
 	)
 	.get(
 		"/by-slug/:slug",
+		optionalAuthMiddleware,
 		validator(
 			"param",
 			z.object({
@@ -657,8 +701,27 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
-			if (!organization || !organization.isPublic) {
+			if (!organization) {
 				return c.json({ error: "Organization not found" }, 404);
+			}
+
+			// GAP-06：私有组织对其成员（含 admin）放行——管理页与申请/
+			// 邀请流程依赖 by-slug 取组织；游客与非成员维持 404（不泄漏存在性）
+			if (!organization.isPublic) {
+				const viewer = c.get("user");
+				const membership = viewer
+					? await db.member.findFirst({
+							where: {
+								organizationId: organization.id,
+								userId: viewer.id,
+							},
+							select: { id: true },
+						})
+					: null;
+
+				if (!membership) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
 			}
 
 			const members = await fetchOrganizationMembersWithUsers({
@@ -678,8 +741,7 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
-			const organizationWithUrls =
-				withOrganizationPublicUrls(organization);
+			const organizationWithUrls = withLocalDisplayUrls(organization);
 			return c.json({
 				...organizationWithUrls,
 				members,
@@ -690,6 +752,7 @@ export const organizationsRouter = new Hono()
 	)
 	.get(
 		"/:slug/members",
+		optionalAuthMiddleware,
 		validator(
 			"param",
 			z.object({
@@ -711,11 +774,32 @@ export const organizationsRouter = new Hono()
 					slug: true,
 					logo: true,
 					summary: true,
+					isPublic: true,
 				},
 			});
 
 			if (!organization) {
 				return c.json({ error: "Organization not found" }, 404);
+			}
+
+			// GAP-07：成员列表鉴权——私有组织的非成员（含游客）一律 403；
+			// 公开组织游客仍可看（保 P097/P098 已验收视觉），但联系方式脱敏
+			const viewer = c.get("user");
+			const viewerMember = viewer
+				? await db.member.findFirst({
+						where: {
+							organizationId: organization.id,
+							userId: viewer.id,
+						},
+						select: { role: true },
+					})
+				: null;
+			const viewerIsOrgAdmin =
+				viewerMember?.role === "owner" ||
+				viewerMember?.role === "admin";
+
+			if (!organization.isPublic && !viewerMember) {
+				return c.json({ error: "Forbidden" }, 403);
 			}
 
 			const members = await fetchOrganizationMembersWithUsers({
@@ -741,6 +825,18 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
+			// GAP-07：email/wechatId 明文仅 org admin/owner 可见，其余打码
+			const sanitizedMembers = viewerIsOrgAdmin
+				? members
+				: members.map((member) => ({
+						...member,
+						user: {
+							...member.user,
+							email: maskContact(member.user.email),
+							wechatId: maskContact(member.user.wechatId),
+						},
+					}));
+
 			return c.json({
 				organization: {
 					id: organization.id,
@@ -749,7 +845,7 @@ export const organizationsRouter = new Hono()
 					logo: organization.logo,
 					summary: organization.summary,
 				},
-				members,
+				members: sanitizedMembers,
 			});
 		},
 	)
@@ -901,6 +997,37 @@ export const organizationsRouter = new Hono()
 				// Prevent changing owner role
 				if (memberToUpdate.role === "owner") {
 					return c.json({ error: "Cannot change owner role" }, 400);
+				}
+
+				// GAP-13：仅 owner 可授 admin（admin 之间不得互升权限）
+				if (role === "admin" && userMember.role !== "owner") {
+					return c.json(
+						{
+							error: "只有组织所有者可以授予管理员角色",
+						},
+						403,
+					);
+				}
+
+				// GAP-13：降级现任 owner/admin 时须保留至少 1 名管理员/所有者
+				if (
+					["owner", "admin"].includes(memberToUpdate.role) &&
+					!["owner", "admin"].includes(role)
+				) {
+					const remainingAdmins = await db.member.count({
+						where: {
+							organizationId: organization.id,
+							role: { in: ["owner", "admin"] },
+							id: { not: memberId },
+						},
+					});
+
+					if (remainingAdmins === 0) {
+						return c.json(
+							{ error: "组织至少需要保留一名管理员或所有者" },
+							400,
+						);
+					}
 				}
 
 				// Update the member role
@@ -1450,23 +1577,125 @@ export const organizationsRouter = new Hono()
 						: "link";
 				const shouldRestrictToRecipient =
 					linkType === "in-app" || linkType === "email+in-app";
+				// OR-2：按被邀邮箱锁定的邀请不可被他人 claim——只允许被邀
+				// 邮箱本人或 org admin 推进，其余一律 403
+				const isEmailBoundInvitation =
+					linkType === "email" || linkType === "email+in-app";
 
+				const normalizedCurrentUserEmail = currentUser.email
+					? currentUser.email.trim().toLowerCase()
+					: "";
+				const normalizedInvitationEmail = invitationRecord.email
+					? invitationRecord.email.trim().toLowerCase()
+					: "";
+				const emailMismatch =
+					Boolean(normalizedCurrentUserEmail) &&
+					Boolean(normalizedInvitationEmail) &&
+					normalizedCurrentUserEmail !== normalizedInvitationEmail;
+
+				// GAP-02 + OR-2：org admin 可代目标成员「通过」邀请；此前 403
+				// 拦截后前端改走的 accept 请求头会话是 admin 自己，导致 admin 入组。
+				// - in-app/email+in-app：targetUserId ≠ 当前会话用户
+				// - email：invitation.email ≠ 当前会话用户 email（admin 代邮箱被邀人
+				//   通过；此前误走 claim 改写 + better-auth 本人路径，产生 500 半提交）
+				let actingForTarget = false;
 				if (
 					shouldRestrictToRecipient &&
 					invitationRecord.targetUserId &&
 					invitationRecord.targetUserId !== currentUser.id
 				) {
-					return c.json(
-						{
-							error: "该邀请仅面向特定成员，您无法接受",
+					const adminMember = await db.member.findFirst({
+						where: {
+							organizationId: invitationRecord.organizationId,
+							userId: currentUser.id,
+							role: { in: ["owner", "admin"] },
 						},
-						403,
-					);
+					});
+
+					if (!adminMember) {
+						return c.json(
+							{
+								error: "该邀请仅面向特定成员，您无法接受",
+							},
+							403,
+						);
+					}
+
+					actingForTarget = true;
+				} else if (
+					!shouldRestrictToRecipient &&
+					isEmailBoundInvitation &&
+					emailMismatch
+				) {
+					const adminMember = await db.member.findFirst({
+						where: {
+							organizationId: invitationRecord.organizationId,
+							userId: currentUser.id,
+							role: { in: ["owner", "admin"] },
+						},
+					});
+
+					if (!adminMember) {
+						return c.json(
+							{
+								error: `该邀请面向邮箱 ${normalizedInvitationEmail}，请使用该邮箱登录后接受`,
+							},
+							403,
+						);
+					}
+
+					actingForTarget = true;
 				}
 
-				const missingFields = await getMissingProfileFields(
-					currentUser.id,
-				);
+				// OR-2：代操作目标解析（提前到资料检查之前）——in-app 用
+				// targetUserId；email 邀请按被邀邮箱反查用户；邮箱未注册则
+				// 明确 400、邀请保持 pending 不烧毁
+				let actingForTargetUserId: string | null = null;
+				if (actingForTarget) {
+					let resolvedUser: { id: string } | null = null;
+					if (invitationRecord.targetUserId) {
+						resolvedUser = await db.user.findUnique({
+							where: { id: invitationRecord.targetUserId },
+							select: { id: true },
+						});
+					} else if (
+						normalizedInvitationEmail &&
+						!isPlaceholderInvitationEmail(normalizedInvitationEmail)
+					) {
+						resolvedUser = await db.user.findUnique({
+							where: { email: normalizedInvitationEmail },
+							select: { id: true },
+						});
+					}
+
+					if (!resolvedUser) {
+						return invitationRecord.targetUserId
+							? c.json({ error: "目标成员不存在" }, 404)
+							: c.json(
+									{
+										error: `被邀邮箱 ${normalizedInvitationEmail} 尚未注册，请其注册后再通过邀请`,
+									},
+									400,
+								);
+					}
+
+					actingForTargetUserId = resolvedUser.id;
+				}
+
+				const profileReviewUserId = actingForTarget
+					? (actingForTargetUserId as string)
+					: currentUser.id;
+				const missingFields =
+					await getMissingProfileFields(profileReviewUserId);
+
+				if (missingFields.length > 0 && actingForTarget) {
+					return c.json(
+						{
+							error: `目标成员资料不完整（${missingFields.join("、")}），请其完善资料后再通过邀请`,
+						},
+						400,
+					);
+				}
 
 				if (missingFields.length > 0) {
 					await db.user.update({
@@ -1497,19 +1726,9 @@ export const organizationsRouter = new Hono()
 					});
 				}
 
-				const normalizedCurrentUserEmail = currentUser.email
-					? currentUser.email.trim().toLowerCase()
-					: "";
-				const normalizedInvitationEmail = invitationRecord.email
-					? invitationRecord.email.trim().toLowerCase()
-					: "";
-				const emailMismatch =
-					Boolean(normalizedCurrentUserEmail) &&
-					Boolean(normalizedInvitationEmail) &&
-					normalizedCurrentUserEmail !== normalizedInvitationEmail;
-
 				if (
 					!shouldRestrictToRecipient &&
+					!isEmailBoundInvitation &&
 					(isPlaceholderInvitationEmail(invitationRecord.email) ||
 						emailMismatch)
 				) {
@@ -1567,76 +1786,178 @@ export const organizationsRouter = new Hono()
 						parseInvitationMetadata(updatedMetadata);
 				}
 
-				try {
-					await (auth.api as any).acceptInvitation({
-						headers: c.req.raw.headers,
-						body: {
-							invitationId,
-						},
-					});
-				} catch (error) {
-					if (error instanceof APIError) {
-						const statusCode = error.statusCode ?? 400;
-						const message =
-							error.body?.error ||
-							error.message ||
-							"无法接受邀请";
+				// OR-4（T-ORG-RUNTIME-01）：站内邀请被邀人本人接受。占位邮箱邀请交给
+				// better-auth acceptInvitation 必 403（其强校验 invitation.email ===
+				// session.user.email，站内邀请的 email 是占位地址，永不相等），且失败
+				// 分支会误清 pendingInvitationId。与 GAP-02 代通过同理走自研事务：
+				// invitation accepted + member 创建 + 清挂起引用 + 游客升级。
+				const isSelfInAppAccept =
+					!actingForTarget &&
+					shouldRestrictToRecipient &&
+					invitationRecord.targetUserId === currentUser.id &&
+					isPlaceholderInvitationEmail(normalizedInvitationEmail);
 
-						if (statusCode === 403 || statusCode === 404) {
-							await clearPendingStateForUser();
+				if (actingForTarget || isSelfInAppAccept) {
+					// GAP-02：以目标成员身份落库（不走请求头会话的
+					// acceptInvitation——那会把当前操作的 admin 入组）。
+					// 与 better-auth organization 插件 accept 语义保持一致：
+					// invitation 置 accepted + member 关系创建。
+					// OR-2：目标已在上方解析（targetUserId 或按被邀邮箱反查）
+					// OR-4：本人接受时目标就是当前会话用户
+					const targetUserId = actingForTarget
+						? (actingForTargetUserId as string)
+						: currentUser.id;
+					const targetUserBefore = await db.user.findUnique({
+						where: { id: targetUserId },
+						select: { membershipLevel: true },
+					});
+
+					if (!targetUserBefore) {
+						return c.json({ error: "目标成员不存在" }, 404);
+					}
+
+					const promoteVisitor = shouldPromoteToMember(
+						targetUserBefore.membershipLevel,
+					);
+
+					try {
+						// OR-2：单事务保证「邀请 accepted ⇒ member 行存在」，
+						// 消灭 P2002 半提交（邀请被置 accepted 但无 member 行）
+						await db.$transaction([
+							db.invitation.update({
+								where: { id: invitationId },
+								data: { status: "accepted" },
+							}),
+							db.member.create({
+								data: {
+									organizationId:
+										invitationRecord.organizationId,
+									userId: targetUserId,
+									role: invitationRecord.role ?? "member",
+									createdAt: new Date(),
+									invitedBy: invitationRecord.inviterId,
+									invitationId,
+								},
+							}),
+							db.user.update({
+								where: { id: targetUserId },
+								data: {
+									pendingInvitationId: null,
+									// 如果是游客，自动升级为成员
+									...(promoteVisitor
+										? { membershipLevel: "MEMBER" }
+										: {}),
+								},
+							}),
+						]);
+					} catch (error) {
+						if (
+							error instanceof
+								Prisma.PrismaClientKnownRequestError &&
+							error.code === "P2002"
+						) {
+							// 目标用户已是组织成员：接受动作幂等，仅关闭邀请
+							// 并清挂起引用
+							await db.$transaction([
+								db.invitation.update({
+									where: { id: invitationId },
+									data: { status: "accepted" },
+								}),
+								db.user.update({
+									where: { id: targetUserId },
+									data: {
+										pendingInvitationId: null,
+										...(promoteVisitor
+											? { membershipLevel: "MEMBER" }
+											: {}),
+									},
+								}),
+							]);
+						} else {
+							throw error;
+						}
+					}
+				} else {
+					try {
+						await (auth.api as any).acceptInvitation({
+							headers: c.req.raw.headers,
+							body: {
+								invitationId,
+							},
+						});
+					} catch (error) {
+						if (error instanceof APIError) {
+							const statusCode = error.statusCode ?? 400;
+							const message =
+								error.body?.error ||
+								error.message ||
+								"无法接受邀请";
+
+							if (statusCode === 403 || statusCode === 404) {
+								await clearPendingStateForUser();
+							}
+
+							return c.json(
+								{ error: message },
+								statusCode as any,
+							);
 						}
 
-						return c.json({ error: message }, statusCode as any);
+						throw error;
 					}
 
-					throw error;
-				}
+					// 更新用户状态：清除待处理邀请，并自动升级为成员
+					const userBeforeUpdate = await db.user.findUnique({
+						where: { id: currentUser.id },
+						select: { membershipLevel: true },
+					});
 
-				// 更新用户状态：清除待处理邀请，并自动升级为成员
-				const userBeforeUpdate = await db.user.findUnique({
-					where: { id: currentUser.id },
-					select: { membershipLevel: true },
-				});
+					await db.user.update({
+						where: { id: currentUser.id },
+						data: {
+							pendingInvitationId: null,
+							// 如果是游客（含 membershipLevel 为 null 的新用户），自动升级为成员
+							...(shouldPromoteToMember(
+								userBeforeUpdate?.membershipLevel,
+							)
+								? { membershipLevel: "MEMBER" }
+								: {}),
+						},
+					});
 
-				await db.user.update({
-					where: { id: currentUser.id },
-					data: {
-						pendingInvitationId: null,
-						// 如果是游客，自动升级为成员
-						...(userBeforeUpdate?.membershipLevel === "VISITOR"
-							? { membershipLevel: "MEMBER" }
-							: {}),
-					},
-				});
+					const memberRecord = await db.member.findFirst({
+						where: {
+							organizationId: invitationRecord.organizationId,
+							userId: currentUser.id,
+						},
+						select: {
+							id: true,
+							invitedBy: true,
+							invitationId: true,
+						},
+					});
 
-				const memberRecord = await db.member.findFirst({
-					where: {
-						organizationId: invitationRecord.organizationId,
-						userId: currentUser.id,
-					},
-					select: {
-						id: true,
-						invitedBy: true,
-						invitationId: true,
-					},
-				});
+					if (memberRecord) {
+						const updateData: Prisma.MemberUncheckedUpdateInput =
+							{};
 
-				if (memberRecord) {
-					const updateData: Prisma.MemberUncheckedUpdateInput = {};
+						if (
+							!memberRecord.invitedBy &&
+							invitationRecord.inviterId
+						) {
+							updateData.invitedBy = invitationRecord.inviterId;
+						}
 
-					if (!memberRecord.invitedBy && invitationRecord.inviterId) {
-						updateData.invitedBy = invitationRecord.inviterId;
-					}
+						if (!memberRecord.invitationId) {
+							updateData.invitationId = invitationId;
+						}
 
-					if (!memberRecord.invitationId) {
-						updateData.invitationId = invitationId;
-					}
-
-					if (Object.keys(updateData).length > 0) {
-						await db.member.update({
-							where: { id: memberRecord.id },
-							data: updateData,
-						});
+						if (Object.keys(updateData).length > 0) {
+							await db.member.update({
+								where: { id: memberRecord.id },
+								data: updateData,
+							});
+						}
 					}
 				}
 
@@ -1675,6 +1996,102 @@ export const organizationsRouter = new Hono()
 		},
 	)
 	.post(
+		"/invitations/:invitationId/reject",
+		authMiddleware,
+		validator(
+			"param",
+			z.object({
+				invitationId: z.string(),
+			}),
+		),
+		describeRoute({
+			summary:
+				"Reject organization invitation (org admin or target user)",
+			tags: ["Organizations", "Admin"],
+		}),
+		async (c) => {
+			const { invitationId } = c.req.valid("param");
+			const currentUser = c.get("user");
+
+			if (!currentUser) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				const invitationRecord = await db.invitation.findUnique({
+					where: { id: invitationId },
+					include: {
+						organization: {
+							select: {
+								id: true,
+								slug: true,
+								name: true,
+							},
+						},
+					},
+				});
+
+				if (!invitationRecord) {
+					return c.json({ error: "邀请不存在" }, 404);
+				}
+
+				// GAP-05：组织 admin 可拒绝邀请；被邀请目标本人也可拒绝自己的邀请。
+				// OR-3：邮件邀请（无 targetUserId）的被邀人按 invitation.email
+				// 匹配当前用户邮箱，否则被邀人永远 403 无法自拒
+				const adminMember = await db.member.findFirst({
+					where: {
+						organizationId: invitationRecord.organizationId,
+						userId: currentUser.id,
+						role: { in: ["owner", "admin"] },
+					},
+				});
+				const normalizedCurrentUserEmail = currentUser.email
+					? currentUser.email.trim().toLowerCase()
+					: "";
+				const normalizedInvitationEmail = invitationRecord.email
+					? invitationRecord.email.trim().toLowerCase()
+					: "";
+				const isTargetUser =
+					invitationRecord.targetUserId === currentUser.id ||
+					(Boolean(normalizedCurrentUserEmail) &&
+						normalizedCurrentUserEmail ===
+							normalizedInvitationEmail);
+
+				if (!adminMember && !isTargetUser) {
+					return c.json({ error: "Forbidden" }, 403);
+				}
+
+				if (invitationRecord.status !== "pending") {
+					return c.json({ error: "邀请已失效或已处理" }, 400);
+				}
+
+				if (new Date(invitationRecord.expiresAt) <= new Date()) {
+					return c.json({ error: "邀请已过期" }, 400);
+				}
+
+				await db.$transaction([
+					db.invitation.update({
+						where: { id: invitationId },
+						data: { status: "rejected" },
+					}),
+					// 清掉目标用户挂起的待处理邀请引用（如有）
+					db.user.updateMany({
+						where: { pendingInvitationId: invitationId },
+						data: { pendingInvitationId: null },
+					}),
+				]);
+
+				return c.json({
+					status: "rejected",
+					organizationSlug: invitationRecord.organization.slug,
+				});
+			} catch (error) {
+				console.error("Error rejecting invitation:", error);
+				return c.json({ error: "Failed to reject invitation" }, 500);
+			}
+		},
+	)
+	.post(
 		"/:slug/members/direct-add",
 		authMiddleware,
 		validator(
@@ -1698,6 +2115,7 @@ export const organizationsRouter = new Hono()
 	)
 	.get(
 		"/:id",
+		optionalAuthMiddleware,
 		validator(
 			"param",
 			z.object({
@@ -1757,12 +2175,32 @@ export const organizationsRouter = new Hono()
 				},
 			});
 
-			if (!organization || !organization.isPublic) {
+			if (!organization) {
 				return c.json({ error: "Organization not found" }, 404);
 			}
 
-			const organizationWithUrls =
-				withOrganizationPublicUrls(organization);
+			// PV-ORG-001（T-ORG-V32-02 · P059）：私有组织对成员放行——
+			// settings/general 以本端点回填表单，原 isPublic 一刀切 404 使
+			// owner 打开设置即空表单且有保存覆写风险；语义与 GAP-06 by-slug
+			// 一致（非成员/游客维持 404 不泄漏存在性）。公开组织行为不变。
+			if (!organization.isPublic) {
+				const viewer = c.get("user");
+				const membership = viewer
+					? await db.member.findFirst({
+							where: {
+								organizationId: organization.id,
+								userId: viewer.id,
+							},
+							select: { id: true },
+						})
+					: null;
+
+				if (!membership) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
+			}
+
+			const organizationWithUrls = withLocalDisplayUrls(organization);
 			return c.json({
 				...organizationWithUrls,
 				membersCount: organization._count.members,
@@ -1895,8 +2333,7 @@ export const organizationsRouter = new Hono()
 					},
 				});
 
-				const organizationWithUrls =
-					withOrganizationPublicUrls(organization);
+				const organizationWithUrls = withLocalDisplayUrls(organization);
 				return c.json({
 					...organizationWithUrls,
 					membersCount: organization._count.members,
@@ -2421,21 +2858,69 @@ export const organizationsRouter = new Hono()
 					return c.json({ error: "Forbidden - not an admin" }, 403);
 				}
 
+				// VFY-ORG-12：已终态（APPROVED/REJECTED）申请不允许重复审核，
+				// 与组织贡献 PATCH 的「已审核处理」400 口径对齐（原先重复审核仍 200）
+				if (
+					application.status === "APPROVED" ||
+					application.status === "REJECTED"
+				) {
+					return c.json(
+						{
+							error: "该申请已审核处理，不能重复审核",
+							currentStatus: application.status,
+						},
+						400,
+					);
+				}
+
 				// Update the application
-				const updatedApplication =
-					await db.organizationApplication.update({
-						where: { id: applicationId },
-						data: {
-							status,
-							reviewedAt: new Date(),
-							reviewedBy: user.id,
-							reviewNote,
-						},
-						include: {
-							user: true,
-							organization: true,
-						},
-					});
+				// VFY-ORG-09 附带修复（RECHECK 新观察：全新申请审批 APPROVED 稳定 500）：
+				// OrganizationApplication 有 @@unique([organizationId, userId, status])，
+				// 同一用户在同一组织已有历史 APPROVED/REJECTED 记录时，把 PENDING 申请审成
+				// 相同状态会撞唯一约束抛 P2002 → 500。先清掉同用户同组织同目标状态的
+				// 历史重复申请行（约束本身不允许两者共存），再落本次审核状态
+				let updatedApplication = application;
+				try {
+					const [, updated] = await db.$transaction([
+						db.organizationApplication.deleteMany({
+							where: {
+								organizationId: application.organizationId,
+								userId: application.userId,
+								status,
+								id: { not: applicationId },
+							},
+						}),
+						db.organizationApplication.update({
+							where: { id: applicationId },
+							data: {
+								status,
+								reviewedAt: new Date(),
+								reviewedBy: user.id,
+								reviewNote,
+							},
+							// include 与上方 findUnique 对齐，保证两个查询 payload 形状一致
+							include: {
+								user: true,
+								organization: true,
+								invitationRequest: true,
+							},
+						}),
+					]);
+					updatedApplication = updated;
+				} catch (error) {
+					if (
+						error instanceof Prisma.PrismaClientKnownRequestError &&
+						error.code === "P2002"
+					) {
+						return c.json(
+							{
+								error: "该用户在组织下已存在同状态申请记录，无法重复审核",
+							},
+							409,
+						);
+					}
+					throw error;
+				}
 
 				// If approved, add user as member
 				if (status === "APPROVED") {
@@ -2462,6 +2947,24 @@ export const organizationsRouter = new Hono()
 						} else {
 							throw error;
 						}
+					}
+
+					// VFY-ORG-09：审批通过后同步解除新用户「新朋友」身份
+					// （membershipLevel 为 null 或 VISITOR 时升为 MEMBER）。
+					// 原实现该路径完全没有升级逻辑，申请入会成功后仍是 VISITOR
+					const applicant = await db.user.findUnique({
+						where: { id: application.userId },
+						select: { membershipLevel: true },
+					});
+
+					if (
+						applicant &&
+						shouldPromoteToMember(applicant.membershipLevel)
+					) {
+						await db.user.update({
+							where: { id: application.userId },
+							data: { membershipLevel: "MEMBER" },
+						});
 					}
 				}
 
@@ -2814,6 +3317,232 @@ export const organizationsRouter = new Hono()
 			}
 		},
 	)
+	.get(
+		"/:slug/contributions",
+		authMiddleware,
+		validator(
+			"param",
+			z.object({
+				slug: z.string(),
+			}),
+		),
+		validator(
+			"query",
+			z.object({
+				status: z
+					.enum(["PENDING", "APPROVED", "REJECTED", "REVISED"])
+					.optional(),
+				limit: z.coerce.number().min(1).max(200).optional(),
+				offset: z.coerce.number().min(0).optional(),
+			}),
+		),
+		describeRoute({
+			summary: "List organization contributions (org admin only)",
+			tags: ["Organizations", "Admin"],
+		}),
+		async (c) => {
+			const { slug } = c.req.valid("param");
+			const { status, limit, offset } = c.req.valid("query");
+			const user = c.get("user");
+
+			if (!user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				const organization = await db.organization.findUnique({
+					where: { slug },
+					select: { id: true, name: true, slug: true },
+				});
+
+				if (!organization) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
+
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: organization.id,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+				});
+
+				if (!membership) {
+					return c.json({ error: "Forbidden - not an admin" }, 403);
+				}
+
+				const contributions = await getOrganizationContributions(
+					organization.id,
+					{
+						status: status
+							? (status as ContributionStatus)
+							: undefined,
+						limit,
+						offset,
+					},
+				);
+
+				// GAP-01：P053 管理页 DTO 已定型（title/requestedCpValue 等），
+				// 服务端做形状适配，前端渲染与视觉不变
+				return c.json({
+					contributions: contributions.map((item) => ({
+						id: item.id,
+						userId: item.userId,
+						userName: item.user.name,
+						userEmail: item.user.email,
+						type: item.type,
+						title: item.category,
+						description: item.description,
+						requestedCpValue: item.cpValue,
+						approvedCpValue:
+							item.status === ContributionStatus.APPROVED
+								? item.cpValue
+								: undefined,
+						// VFY-ORG-13：状态值对齐平台大写口径（原 toLowerCase 返回 "pending"）
+						status: item.status,
+						submittedAt: item.createdAt,
+						reviewedAt: item.reviewedAt,
+						evidenceUrl: item.evidence ?? undefined,
+						reviewComment: item.reviewNote ?? undefined,
+					})),
+				});
+			} catch (error) {
+				console.error(
+					"Failed to fetch organization contributions:",
+					error,
+				);
+				return c.json({ error: "Failed to fetch contributions" }, 500);
+			}
+		},
+	)
+	.patch(
+		"/:slug/contributions/:contributionId",
+		authMiddleware,
+		validator(
+			"param",
+			z.object({
+				slug: z.string(),
+				contributionId: z.string(),
+			}),
+		),
+		validator(
+			"json",
+			z.object({
+				action: z.enum(["approve", "reject"]),
+				approvedCpValue: z.number().min(0).optional(),
+				comment: z.string().optional(),
+			}),
+		),
+		describeRoute({
+			summary: "Review organization contribution (org admin only)",
+			tags: ["Organizations", "Admin"],
+		}),
+		async (c) => {
+			const { slug, contributionId } = c.req.valid("param");
+			const { action, approvedCpValue, comment } = c.req.valid("json");
+			const user = c.get("user");
+
+			if (!user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				const organization = await db.organization.findUnique({
+					where: { slug },
+					select: { id: true, name: true, slug: true },
+				});
+
+				if (!organization) {
+					return c.json({ error: "Organization not found" }, 404);
+				}
+
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: organization.id,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+				});
+
+				if (!membership) {
+					return c.json({ error: "Forbidden - not an admin" }, 403);
+				}
+
+				const contribution = await db.contribution.findUnique({
+					where: { id: contributionId },
+				});
+
+				if (
+					!contribution ||
+					contribution.organizationId !== organization.id
+				) {
+					return c.json({ error: "Contribution not found" }, 404);
+				}
+
+				if (contribution.status !== ContributionStatus.PENDING) {
+					return c.json({ error: "该贡献已审核处理" }, 400);
+				}
+
+				const targetStatus =
+					action === "approve"
+						? ContributionStatus.APPROVED
+						: ContributionStatus.REJECTED;
+
+				// 批准且指定了最终贡献点时先落 cpValue（schema 无独立 awardedCp，
+				// 批准态 cpValue 即最终值），再走既有 review 逻辑（写审核人/时间，
+				// APPROVED 时内部会按最终值重算用户 CP 汇总）
+				if (
+					targetStatus === ContributionStatus.APPROVED &&
+					typeof approvedCpValue === "number" &&
+					Math.round(approvedCpValue) !== contribution.cpValue
+				) {
+					await db.contribution.update({
+						where: { id: contributionId },
+						data: { cpValue: Math.round(approvedCpValue) },
+					});
+				}
+
+				const reviewed = await reviewContribution(
+					contributionId,
+					targetStatus,
+					user.id,
+					comment,
+				);
+
+				return c.json({
+					message:
+						targetStatus === ContributionStatus.APPROVED
+							? "已批准该贡献"
+							: "已拒绝该贡献",
+					contribution: {
+						id: reviewed.id,
+						userId: reviewed.userId,
+						userName: reviewed.user.name,
+						userEmail: reviewed.user.email,
+						type: reviewed.type,
+						title: reviewed.category,
+						description: reviewed.description,
+						requestedCpValue: reviewed.cpValue,
+						approvedCpValue:
+							reviewed.status === ContributionStatus.APPROVED
+								? reviewed.cpValue
+								: undefined,
+						status: reviewed.status.toLowerCase(),
+						submittedAt: reviewed.createdAt,
+						reviewedAt: reviewed.reviewedAt,
+						evidenceUrl: reviewed.evidence ?? undefined,
+						reviewComment: reviewed.reviewNote ?? undefined,
+					},
+				});
+			} catch (error) {
+				console.error(
+					"Error reviewing organization contribution:",
+					error,
+				);
+				return c.json({ error: "Failed to review contribution" }, 500);
+			}
+		},
+	)
 	.post(
 		"/:slug/send-message",
 		authMiddleware,
@@ -3083,6 +3812,48 @@ export const organizationsRouterExtended = organizationsRouter.get(
 
 			if (!request) {
 				return c.json({ error: "邀请链接无效或已过期" }, 404);
+			}
+
+			// T-ORG-RUNTIME-06：补齐关系校验。该端点唯一消费方是申请表单预填
+			// （OrganizationApplicationForm 仅读取 request.inviter.id/name），
+			// 而被邀请人在提交申请前无法从服务端识别（表无 invitee 身份字段，
+			// applications POST 对 code 也只校验有效性），code 本身就是发给
+			// 被邀请人的凭据。因此持有效 code 的登录用户仍可读取预填所需的
+			// 最小字段，但推荐内容与联系方式（inviteeName / invitationReason /
+			// eligibilityDetails / inviter.email / applicationStatus）仅对
+			// 关系方返回：inviter 本人、目标组织 owner/admin、已关联申请的
+			// 被邀请人，堵住任意登录用户越权读取他人推荐申请详情。
+			const isInviter = request.inviterId === user.id;
+			const isLinkedInvitee = request.application?.userId === user.id;
+
+			let isOrgManager = false;
+			if (!isInviter && !isLinkedInvitee) {
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: request.organizationId,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+					select: { id: true },
+				});
+				isOrgManager = Boolean(membership);
+			}
+
+			if (!isInviter && !isLinkedInvitee && !isOrgManager) {
+				return c.json({
+					request: {
+						id: request.id,
+						code: request.code,
+						status: request.status,
+						organization: request.organization,
+						inviter: request.inviter
+							? {
+									id: request.inviter.id,
+									name: request.inviter.name,
+								}
+							: null,
+					},
+				});
 			}
 
 			return c.json({

@@ -1,3 +1,9 @@
+import {
+	HH_CARD_DASHED,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/public/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
 import { Building2 } from "lucide-react";
 import Link from "next/link";
 import type { UserProfile } from "../types";
@@ -24,11 +30,11 @@ export function OrganizationsSection({
 	return (
 		<div>
 			{/* Section divider */}
-			<div className="flex items-center gap-3 mb-4">
-				<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-gray-400">
+			<div className="mb-4 flex items-center gap-4">
+				<h3 className={HH_SEC_TITLE}>
 					{t("userProfile.organizations")}
 				</h3>
-				<div className="h-px bg-gray-100 flex-1" />
+				<span aria-hidden className="h-px flex-1 bg-hh-line" />
 			</div>
 
 			{user.members.length > 0 ? (
@@ -37,7 +43,9 @@ export function OrganizationsSection({
 						<Link
 							key={member.id}
 							href={`/orgs/${member.organization.slug}`}
-							className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-gray-200 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+							className={cn(
+								"flex cursor-pointer items-center gap-2 rounded-[18px] border border-hh-line bg-hh-surface px-3.5 py-2.5 shadow-none transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh",
+							)}
 						>
 							{member.organization.logo ? (
 								<img
@@ -49,27 +57,27 @@ export function OrganizationsSection({
 									className="w-6 h-6 rounded-full"
 								/>
 							) : (
-								<div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-semibold">
+								<div className="flex size-6 items-center justify-center rounded-full bg-hh-orange-soft text-xs font-semibold text-hh-orange-d">
 									{member.organization.name
 										.charAt(0)
 										.toUpperCase()}
 								</div>
 							)}
-							<span className="font-brand text-sm font-bold">
+							<span className="font-brand text-sm font-bold text-hh-ink">
 								{member.organization.name}
 							</span>
-							<span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold uppercase tracking-wider border border-gray-200">
+							<span className={HH_TAG_MUTED}>
 								{getRoleDisplayName(member.role)}
 							</span>
 						</Link>
 					))}
 				</div>
 			) : (
-				<div className="flex flex-col items-center justify-center py-16 text-center">
-					<div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
-						<Building2 className="w-6 h-6 text-muted-foreground" />
+				<div className={HH_CARD_DASHED}>
+					<div className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange">
+						<Building2 className="size-[18px]" />
 					</div>
-					<p className="text-sm text-muted-foreground">
+					<p className="text-sm leading-[1.6] text-hh-muted">
 						你还没有加入任何组织
 					</p>
 				</div>

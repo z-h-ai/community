@@ -19,7 +19,7 @@ export function VolunteersSection({
 	return (
 		<div id="volunteers">
 			<div className="flex items-center gap-3 mb-4">
-				<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-muted-foreground">
+				<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-hh-muted">
 					志愿者招募
 				</h3>
 				<div className="h-px bg-border flex-1" />
@@ -37,14 +37,14 @@ export function VolunteersSection({
 					return (
 						<div
 							key={role.id}
-							className="rounded-lg border border-dashed border-border p-4 space-y-2"
+							className="rounded-lg border border-dashed border-hh-line p-4 space-y-2"
 						>
 							<div className="flex items-center justify-between gap-3">
 								<div>
 									<p className="font-medium text-sm">
 										{role.volunteerRole.name}
 									</p>
-									<p className="text-xs text-muted-foreground">
+									<p className="text-xs text-hh-muted">
 										{role.description ||
 											role.volunteerRole.description}
 									</p>
@@ -74,8 +74,8 @@ export function VolunteersSection({
 			</div>
 
 			{event.volunteerContactInfo || event.volunteerWechatQrCode ? (
-				<div className="mt-4 rounded-lg border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
-					<p className="font-medium text-foreground text-xs">
+				<div className="mt-4 rounded-lg border border-hh-line bg-hh-fill p-3 text-sm text-hh-muted">
+					<p className="font-medium text-hh-ink text-xs">
 						志愿者联系信息
 					</p>
 					{event.volunteerContactInfo ? (

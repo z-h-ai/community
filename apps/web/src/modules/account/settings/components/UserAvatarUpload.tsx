@@ -1,12 +1,13 @@
 "use client";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
+import { useSession } from "@account/auth/hooks/use-session";
+import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { authClient } from "@community/lib-client/auth/client";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { useSession } from "@account/auth/hooks/use-session";
-import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
+import { toModerationUrl } from "@/modules/shared/lib/storage-url";
 import { Spinner } from "@community/ui/shared/Spinner";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { v4 as uuid } from "uuid";
@@ -49,10 +50,11 @@ export function UserAvatarUpload({
 		setUploading(true);
 		try {
 			const path = `${user.id}-${uuid()}.png`;
-			const { signedUrl } = await getSignedUploadUrlMutation.mutateAsync({
-				path,
-				bucket: config.storage.bucketNames.public,
-			});
+			const { signedUrl, publicUrl } =
+				await getSignedUploadUrlMutation.mutateAsync({
+					path,
+					bucket: config.storage.bucketNames.public,
+				});
 
 			const response = await fetch(signedUrl, {
 				method: "PUT",
@@ -66,8 +68,16 @@ export function UserAvatarUpload({
 				throw new Error("Failed to upload image");
 			}
 
-			const imageUrl = `${config.storage.endpoints.public}/${path}`;
-			await requestImageModeration(imageUrl, "avatar");
+			// S3ACCT-1：审核预检 URL 用签名接口回传的 publicUrl（local driver
+			// 是同源回读路由），不再拼 COS 域导致审核拉取 404
+			await requestImageModeration(
+				toModerationUrl(
+					publicUrl,
+					config.storage.bucketNames.public,
+					path,
+				),
+				"avatar",
+			);
 
 			const { error } = await authClient.updateUser({
 				image: path,
@@ -99,6 +109,7 @@ export function UserAvatarUpload({
 					className="size-24 cursor-pointer text-xl"
 					avatarUrl={user.image}
 					name={user.name ?? ""}
+					userId={user.id}
 				/>
 
 				{uploading && (

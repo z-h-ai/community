@@ -1,12 +1,13 @@
 "use client";
-import { authClient } from "@community/lib-client/auth/client";
 import { useSession } from "@account/auth/hooks/use-session";
-import { SettingsItem } from "@shared/components/SettingsItem";
+import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
+import { SettingsItem } from "@shared/components/SettingsItem";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { HH_BTN_PRIMARY, HH_BTN_SM } from "./huahuo-settings";
 
 export function SetPasswordForm() {
 	const t = useTranslations();
@@ -81,7 +82,12 @@ export function SetPasswordForm() {
 			description={description}
 		>
 			<div className="flex justify-end">
-				<Button type="submit" disabled={submitting} onClick={onSubmit}>
+				<Button
+					type="submit"
+					className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
+					disabled={submitting}
+					onClick={onSubmit}
+				>
 					{buttonText}
 				</Button>
 			</div>

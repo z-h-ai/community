@@ -1,11 +1,11 @@
 "use client";
-import React from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import {
 	cacheInvalidation,
 	requestDeduplicator,
 } from "@community/lib-client/cache-config";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React from "react";
+import { toast } from "sonner";
 import { parseRegistrationError } from "../../components/registrationErrorUtils";
 
 // Query keys

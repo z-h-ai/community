@@ -1,15 +1,34 @@
 "use client";
 
-import { authClient } from "@community/lib-client/auth/client";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
 import { useSession } from "@account/auth/hooks/use-session";
 import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_H3,
+	HH_ICON_BTN,
+	HH_META,
+	HH_TABLE_CELL,
+	HH_TABLE_CONTAINER,
+	HH_TABLE_HEAD,
+} from "@account/organizations/components/huahuo-org-settings";
+import {
+	type OrganizationInvitationSummary,
 	fullOrganizationQueryKey,
 	organizationInvitationsQueryKey,
 	useFullOrganizationQuery,
 	useOrganizationInvitationsQuery,
-	type OrganizationInvitationSummary,
 } from "@account/organizations/lib/api";
+import { authClient } from "@community/lib-client/auth/client";
+import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@community/ui/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableRow } from "@community/ui/ui/table";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
@@ -20,14 +39,6 @@ import {
 	getSortedRowModel,
 	useReactTable,
 } from "@tanstack/react-table";
-import { Button } from "@community/ui/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@community/ui/ui/dropdown-menu";
-import { Table, TableBody, TableCell, TableRow } from "@community/ui/ui/table";
 import {
 	CheckIcon,
 	ClockIcon,
@@ -151,12 +162,12 @@ export function OrganizationInvitationsList({
 					return (
 						<div className="leading-tight">
 							<div className="flex items-center gap-2">
-								<StatusIcon className="h-4 w-4 text-muted-foreground" />
+								<StatusIcon className="h-4 w-4 text-hh-muted" />
 								<span className="font-medium">
 									{recipientLabel}
 								</span>
 							</div>
-							<div className="text-xs text-muted-foreground">
+							<div className={HH_META}>
 								{t(
 									"organizations.settings.members.invitations.expiresAt",
 									{
@@ -171,12 +182,10 @@ export function OrganizationInvitationsList({
 								)}
 							</div>
 							{secondaryLine && (
-								<div className="text-xs text-muted-foreground">
-									{secondaryLine}
-								</div>
+								<div className={HH_META}>{secondaryLine}</div>
 							)}
 							{invitation.linkType && (
-								<div className="text-xs text-muted-foreground">
+								<div className={HH_META}>
 									类型：{invitation.linkType}
 								</div>
 							)}
@@ -185,7 +194,7 @@ export function OrganizationInvitationsList({
 							) &&
 								invitation.metadata.pendingProfileMissing
 									.length > 0 && (
-									<div className="text-xs text-amber-600">
+									<div className="text-xs text-hh-warn-text">
 										待完善：
 										{invitation.metadata.pendingProfileMissing.join(
 											"、",
@@ -200,7 +209,7 @@ export function OrganizationInvitationsList({
 				accessorKey: "role",
 				header: "角色",
 				cell: ({ row }) => (
-					<span className="text-sm uppercase text-muted-foreground">
+					<span className="text-sm uppercase text-hh-muted">
 						{row.original.role ?? "-"}
 					</span>
 				),
@@ -217,6 +226,7 @@ export function OrganizationInvitationsList({
 							<Button
 								variant="outline"
 								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 								onClick={() => handleCopy(invitation.shareUrl)}
 							>
 								<Copy className="mr-1 h-4 w-4" />
@@ -225,7 +235,11 @@ export function OrganizationInvitationsList({
 							{canUserEditInvitations && isPending && (
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
-										<Button size="icon" variant="ghost">
+										<Button
+											size="icon"
+											variant="ghost"
+											className={HH_ICON_BTN}
+										>
 											<MoreVerticalIcon className="h-4 w-4" />
 										</Button>
 									</DropdownMenuTrigger>
@@ -262,7 +276,7 @@ export function OrganizationInvitationsList({
 
 	if (!slug) {
 		return (
-			<div className="py-6 text-center text-sm text-muted-foreground">
+			<div className="py-6 text-center text-sm text-hh-muted">
 				加载组织邀请中...
 			</div>
 		);
@@ -271,20 +285,23 @@ export function OrganizationInvitationsList({
 	return (
 		<div className="space-y-3">
 			<div className="flex items-center justify-between">
-				<h3 className="text-base font-medium">
+				<h3 className={HH_H3}>
 					{t("organizations.settings.members.invitations.title")}
 				</h3>
 			</div>
 
-			<div className="overflow-hidden rounded-md border">
+			<div className={HH_TABLE_CONTAINER}>
 				<Table>
-					<thead className="bg-muted/60 text-xs uppercase text-muted-foreground">
+					<thead className="bg-hh-fill text-xs uppercase text-hh-muted">
 						{table.getHeaderGroups().map((headerGroup) => (
 							<tr key={headerGroup.id}>
 								{headerGroup.headers.map((header) => (
 									<th
 										key={header.id}
-										className="px-4 py-2 text-left font-medium"
+										className={cn(
+											HH_TABLE_HEAD,
+											"text-left uppercase",
+										)}
 									>
 										{header.isPlaceholder
 											? null
@@ -303,7 +320,7 @@ export function OrganizationInvitationsList({
 							<tr>
 								<TableCell
 									colSpan={columns.length}
-									className="px-4 py-6 text-center text-sm text-muted-foreground"
+									className="px-4 py-6 text-center text-sm text-hh-muted"
 								>
 									加载中...
 								</TableCell>
@@ -314,7 +331,10 @@ export function OrganizationInvitationsList({
 									{row.getVisibleCells().map((cell) => (
 										<TableCell
 											key={cell.id}
-											className="px-4 py-3 align-middle"
+											className={cn(
+												HH_TABLE_CELL,
+												"align-middle",
+											)}
 										>
 											{flexRender(
 												cell.column.columnDef.cell,
@@ -328,7 +348,7 @@ export function OrganizationInvitationsList({
 							<tr>
 								<TableCell
 									colSpan={columns.length}
-									className="px-4 py-6 text-center text-sm text-muted-foreground"
+									className="px-4 py-6 text-center text-sm text-hh-muted"
 								>
 									暂无待处理邀请
 								</TableCell>

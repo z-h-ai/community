@@ -1,11 +1,11 @@
 "use client";
 
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Settings } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import type React from "react";
-import { cn } from "@community/lib-shared/utils";
 
 interface ManagementButtonProps {
 	eventId: string;

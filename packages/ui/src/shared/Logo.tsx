@@ -15,17 +15,20 @@ export function Logo({
 			)}
 		>
 			<div className="relative mr-4 md:mr-8">
+				{/* T-SHELL-V31-02 SH-2：品牌 logo 花火化（HD-3 更新：以花火为准）。
+				    亮色 logo-huahuo-light / dark: logo-huahuo-dark，alt=花火 Collective；
+				    尺寸类与布局保持不动。 */}
 				<Image
-					src="/images/logo-black.png"
-					alt="Zhihui"
+					src="/images/logo-huahuo-light.svg"
+					alt="花火 Collective"
 					className="h-10 md:h-12 w-auto object-contain dark:hidden"
 					width={120}
 					height={48}
 					priority
 				/>
 				<Image
-					src="/images/logo-white.png"
-					alt="Zhihui"
+					src="/images/logo-huahuo-dark.svg"
+					alt="花火 Collective"
 					className="h-10 md:h-12 w-auto object-contain hidden dark:block"
 					width={120}
 					height={48}

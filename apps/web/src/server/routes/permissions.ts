@@ -2,15 +2,19 @@
  * 简单的新朋友限制管理API
  */
 
-import { db } from "@community/lib-server/database";
 import { RestrictedAction } from "@/features/permissions";
+import { db } from "@community/lib-server/database";
 import {
+	VISITOR_RESTRICTIONS_CONFIG_KEY,
 	getVisitorRestrictionsConfig,
 	setVisitorRestrictionsConfig,
-	VISITOR_RESTRICTIONS_CONFIG_KEY,
 } from "@community/lib-server/system-config/visitor-restrictions";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
 import { Hono } from "hono";
-import { z } from "zod";
+import { ZodError, z } from "zod";
 import { authMiddleware } from "../middleware/auth";
 
 const restrictionConfigSchema = z.object({
@@ -30,8 +34,8 @@ export const permissionsRouter = new Hono()
 		try {
 			const user = c.get("user");
 
-			// 检查是否为管理员
-			if (user.role !== "admin" && user.role !== "super_admin") {
+			// 权限校验：统一走 hasPermission 权限体系
+			if (!hasPermission(user, AdminPermission.MANAGE_SYSTEM_CONFIG)) {
 				return c.json({ error: "权限不足" }, 403);
 			}
 
@@ -46,17 +50,35 @@ export const permissionsRouter = new Hono()
 
 	// 更新新朋友限制配置（需要管理员权限）
 	.put("/permissions/visitor-restrictions", async (c) => {
+		const user = c.get("user");
+
+		// 权限校验：统一走 hasPermission 权限体系
+		if (!hasPermission(user, AdminPermission.MANAGE_SYSTEM_CONFIG)) {
+			return c.json({ error: "权限不足" }, 403);
+		}
+
+		// zod 校验独立于业务 try 块，非法 body 返回 400 并携带字段路径
+		let restrictions;
 		try {
-			const user = c.get("user");
-
-			// 检查是否为管理员
-			if (user.role !== "admin" && user.role !== "super_admin") {
-				return c.json({ error: "权限不足" }, 403);
-			}
-
 			const body = await c.req.json();
-			const restrictions = restrictionConfigSchema.parse(body);
+			restrictions = restrictionConfigSchema.parse(body);
+		} catch (error) {
+			if (error instanceof ZodError) {
+				return c.json(
+					{
+						error: "请求体格式不正确",
+						details: error.issues.map((issue) => ({
+							path: issue.path.join("."),
+							message: issue.message,
+						})),
+					},
+					400,
+				);
+			}
+			throw error;
+		}
 
+		try {
 			await setVisitorRestrictionsConfig(restrictions, user.id);
 
 			// 记录管理日志
@@ -95,6 +117,7 @@ export const permissionsRouter = new Hono()
 				where: { id: currentUser.id },
 				select: {
 					membershipLevel: true,
+					role: true,
 				},
 			});
 
@@ -110,7 +133,10 @@ export const permissionsRouter = new Hono()
 				"@/features/permissions"
 			);
 
-			const userLevel = { membershipLevel: user.membershipLevel };
+			const userLevel = {
+				membershipLevel: user.membershipLevel,
+				role: user.role, // SHELL-11: 管理侧角色豁免新朋友门槛
+			};
 			const isUserVisitor = isVisitor(userLevel);
 
 			// 检查所有操作的权限

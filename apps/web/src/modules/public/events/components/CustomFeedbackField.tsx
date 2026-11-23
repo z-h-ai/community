@@ -1,17 +1,17 @@
 "use client";
 
-import { Label } from "@community/ui/ui/label";
-import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
+import type {
+	Answer,
+	FeedbackQuestion,
+} from "@community/lib-server/database/prisma/types/feedback";
 import { Checkbox } from "@community/ui/ui/checkbox";
+import { Input } from "@community/ui/ui/input";
+import { Label } from "@community/ui/ui/label";
 import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
+import { Textarea } from "@community/ui/ui/textarea";
 import { StarIcon as StarOutlineIcon } from "@heroicons/react/24/outline";
 import { StarIcon } from "@heroicons/react/24/solid";
 import { useState } from "react";
-import type {
-	FeedbackQuestion,
-	Answer,
-} from "@community/lib-server/database/prisma/types/feedback";
 
 interface CustomFeedbackFieldProps {
 	question: FeedbackQuestion;
@@ -76,9 +76,9 @@ export function CustomFeedbackField({
 									className="p-0.5 hover:scale-110 transition-transform"
 								>
 									{isFilled ? (
-										<StarIcon className="w-6 h-6 text-yellow-400" />
+										<StarIcon className="w-6 h-6 text-hh-orange" />
 									) : (
-										<StarOutlineIcon className="w-6 h-6 text-gray-300" />
+										<StarOutlineIcon className="w-6 h-6 text-hh-muted" />
 									)}
 								</button>
 							);
@@ -186,11 +186,11 @@ export function CustomFeedbackField({
 			<Label className="text-sm font-medium">
 				{question.label}
 				{question.required && (
-					<span className="text-red-500 ml-1">*</span>
+					<span className="text-hh-orange-d ml-1">*</span>
 				)}
 			</Label>
 			{renderField()}
-			{error && <p className="text-xs text-red-500">{error}</p>}
+			{error && <p className="text-xs text-hh-orange-d">{error}</p>}
 		</div>
 	);
 }

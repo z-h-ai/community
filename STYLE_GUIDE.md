@@ -3,6 +3,8 @@
 > AI 辅助开发时，每轮开始请先读此文件。所有 class 可直接复制使用。
 > 视觉原型参考: `apps/web/public/ui-design/` 下的 HTML 文件。
 
+> **[迁移适用说明 · feature/huahuo-full-ui]** 本次全站设计迁移（花火视觉）期间，新顶栏、字体、间距、色彩、圆角、组件样式一律以 `DESIGN_MIGRATION.md` → `docs/design-system/rules/full-style.md` 为准；本文件的 High-Density Neo-Swiss token 与 snippet 在迁移工单范围内不再适用，仅作未迁移页面回退参考。
+
 ## Design Language
 
 **High-Density Neo-Swiss** — 高信息密度，瑞士风格网格，编辑式排版。

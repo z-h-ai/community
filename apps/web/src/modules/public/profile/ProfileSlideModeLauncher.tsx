@@ -24,7 +24,7 @@ export function ProfileSlideModeLauncher({
 			<Button
 				variant="outline"
 				onClick={() => setOpen(true)}
-				className="h-9 rounded-full border-dashed border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
+				className="h-10 rounded-full border border-dashed border-[var(--hh-line-orange-dash)] bg-hh-orange-soft px-[18px] text-sm font-semibold text-hh-orange-d shadow-none transition-colors duration-200 ease-hh hover:bg-hh-orange-soft/70 hover:text-hh-orange-d focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:outline-none"
 			>
 				<Presentation className="mr-2 h-4 w-4" />
 				PPT 模式

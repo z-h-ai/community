@@ -1,31 +1,44 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { HH_BTN_GHOST } from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD,
+	HH_NOTICE,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import { cn } from "@community/lib-shared/utils";
+import { Alert, AlertDescription, AlertTitle } from "@community/ui/ui/alert";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
 import { Card, CardContent, CardHeader } from "@community/ui/ui/card";
+import { Skeleton } from "@community/ui/ui/skeleton";
 import {
 	Tabs,
 	TabsContent,
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { Alert, AlertDescription, AlertTitle } from "@community/ui/ui/alert";
-import { Button } from "@community/ui/ui/button";
-import { Skeleton } from "@community/ui/ui/skeleton";
-import { Badge } from "@community/ui/ui/badge";
-import { SendCommunicationForm } from "./SendCommunicationForm";
-import { CommunicationHistory } from "./CommunicationHistory";
-import { CommunicationDetails } from "./CommunicationDetails";
 import {
-	MessageSquare,
 	AlertCircle,
 	ArrowLeft,
-	Send,
-	Clock,
 	CheckCircle,
+	Clock,
+	MessageSquare,
+	Send,
 	XCircle,
 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { CommunicationDetails } from "./CommunicationDetails";
+import { CommunicationHistory } from "./CommunicationHistory";
+import { SendCommunicationForm } from "./SendCommunicationForm";
 
 interface Event {
 	id: string;
@@ -371,15 +384,15 @@ export default function EventCommunicationsPage({
 
 		return (
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-				<Card>
-					<CardContent className="p-3 lg:p-4">
+				<Card className={HH_CARD}>
+					<CardContent className="p-0">
 						<div className="flex items-center gap-2 lg:gap-3">
-							<Send className="h-4 w-4 flex-shrink-0 text-blue-500 lg:h-5 lg:w-5" />
+							<Send className="h-4 w-4 flex-shrink-0 text-hh-muted lg:h-5 lg:w-5" />
 							<div className="min-w-0">
-								<div className="text-xl font-bold text-blue-600 lg:text-2xl">
+								<div className="text-xl font-bold text-hh-ink tabular-nums lg:text-2xl">
 									{limitInfo.totalUsed}
 								</div>
-								<div className="text-xs text-muted-foreground lg:text-sm">
+								<div className="text-xs text-hh-muted lg:text-sm">
 									已使用次数
 								</div>
 							</div>
@@ -387,15 +400,15 @@ export default function EventCommunicationsPage({
 					</CardContent>
 				</Card>
 
-				<Card>
-					<CardContent className="p-3 lg:p-4">
+				<Card className={HH_CARD}>
+					<CardContent className="p-0">
 						<div className="flex items-center gap-2 lg:gap-3">
-							<Clock className="h-4 w-4 flex-shrink-0 text-yellow-500 lg:h-5 lg:w-5" />
+							<Clock className="h-4 w-4 flex-shrink-0 text-hh-muted lg:h-5 lg:w-5" />
 							<div className="min-w-0">
-								<div className="text-xl font-bold text-yellow-600 lg:text-2xl">
+								<div className="text-xl font-bold text-hh-ink tabular-nums lg:text-2xl">
 									{limitInfo.remainingCount}
 								</div>
-								<div className="text-xs text-muted-foreground lg:text-sm">
+								<div className="text-xs text-hh-muted lg:text-sm">
 									剩余次数
 								</div>
 							</div>
@@ -403,15 +416,15 @@ export default function EventCommunicationsPage({
 					</CardContent>
 				</Card>
 
-				<Card>
-					<CardContent className="p-3 lg:p-4">
+				<Card className={HH_CARD}>
+					<CardContent className="p-0">
 						<div className="flex items-center gap-2 lg:gap-3">
-							<CheckCircle className="h-4 w-4 flex-shrink-0 text-green-500 lg:h-5 lg:w-5" />
+							<CheckCircle className="h-4 w-4 flex-shrink-0 text-hh-muted lg:h-5 lg:w-5" />
 							<div className="min-w-0">
-								<div className="text-xl font-bold text-green-600 lg:text-2xl">
+								<div className="text-xl font-bold text-hh-ink tabular-nums lg:text-2xl">
 									{totalDelivered}
 								</div>
-								<div className="text-xs text-muted-foreground lg:text-sm">
+								<div className="text-xs text-hh-muted lg:text-sm">
 									成功送达
 								</div>
 							</div>
@@ -419,15 +432,15 @@ export default function EventCommunicationsPage({
 					</CardContent>
 				</Card>
 
-				<Card>
-					<CardContent className="p-3 lg:p-4">
+				<Card className={HH_CARD}>
+					<CardContent className="p-0">
 						<div className="flex items-center gap-2 lg:gap-3">
-							<XCircle className="h-4 w-4 flex-shrink-0 text-red-500 lg:h-5 lg:w-5" />
+							<XCircle className="h-4 w-4 flex-shrink-0 text-hh-orange-d lg:h-5 lg:w-5" />
 							<div className="min-w-0">
-								<div className="text-xl font-bold text-red-600 lg:text-2xl">
+								<div className="text-xl font-bold text-hh-orange-d tabular-nums lg:text-2xl">
 									{totalFailed}
 								</div>
-								<div className="text-xs text-muted-foreground lg:text-sm">
+								<div className="text-xs text-hh-muted lg:text-sm">
 									发送失败
 								</div>
 							</div>
@@ -442,26 +455,26 @@ export default function EventCommunicationsPage({
 		return (
 			<div className="space-y-6">
 				<div className="flex items-center space-x-3">
-					<Skeleton className="h-6 w-6" />
-					<Skeleton className="h-8 w-48" />
+					<Skeleton className="h-6 w-6 rounded-full bg-hh-fill" />
+					<Skeleton className="h-8 w-48 rounded-[14px] bg-hh-fill" />
 				</div>
 
 				<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 					{Array.from({ length: 4 }).map((_, i) => (
-						<Card key={i}>
-							<CardContent className="p-4">
-								<Skeleton className="h-16 w-full" />
+						<Card key={i} className={HH_CARD}>
+							<CardContent className="p-0">
+								<Skeleton className="h-16 w-full rounded-[14px] bg-hh-fill" />
 							</CardContent>
 						</Card>
 					))}
 				</div>
 
-				<Card>
-					<CardHeader>
-						<Skeleton className="h-6 w-32" />
+				<Card className={HH_CARD}>
+					<CardHeader className="px-4 py-4 md:px-6">
+						<Skeleton className="h-6 w-32 rounded-[14px] bg-hh-fill" />
 					</CardHeader>
-					<CardContent>
-						<Skeleton className="h-64 w-full" />
+					<CardContent className="px-4 py-6 md:px-6">
+						<Skeleton className="h-64 w-full rounded-[14px] bg-hh-fill" />
 					</CardContent>
 				</Card>
 			</div>
@@ -470,13 +483,22 @@ export default function EventCommunicationsPage({
 
 	if (!event || !limitInfo) {
 		return (
-			<div className="space-y-6">
-				<Alert variant="destructive">
-					<AlertCircle className="h-4 w-4" />
-					<AlertDescription>
-						加载活动信息失败，请刷新页面重试。
-					</AlertDescription>
-				</Alert>
+			<div className={HH_CANVAS}>
+				<div className={HH_PAGE_SHELL}>
+					{/* 取数失败终态与 B06 其余页同壳：HH_CANVAS 背景 + 1040px 版心 +
+					    h1 页头；embedded 时壳层由宿主页（P033 manage）提供，不重复包 */}
+					<div className="space-y-6">
+						{!embedded && (
+							<h1 className={HH_PAGE_TITLE}>活动通信</h1>
+						)}
+						<Alert variant="destructive" className={HH_NOTICE}>
+							<AlertCircle className="h-4 w-4" />
+							<AlertDescription>
+								加载活动信息失败，请刷新页面重试。
+							</AlertDescription>
+						</Alert>
+					</div>
+				</div>
 			</div>
 		);
 	}
@@ -489,16 +511,21 @@ export default function EventCommunicationsPage({
 						variant="ghost"
 						size="sm"
 						onClick={() => router.back()}
-						className="p-2"
+						className={cn(HH_BTN_GHOST, HH_BTN_SM, "px-3")}
 					>
 						<ArrowLeft className="h-4 w-4" />
 					</Button>
 					<div>
-						<h1 className="text-2xl font-bold flex items-center space-x-2">
-							<MessageSquare className="h-6 w-6 text-blue-500" />
+						<h1
+							className={cn(
+								HH_PAGE_TITLE,
+								"flex items-center space-x-2",
+							)}
+						>
+							<MessageSquare className="h-6 w-6 text-hh-orange-d" />
 							<span>活动通信</span>
 						</h1>
-						<p className="text-muted-foreground mt-1">
+						<p className={cn(HH_PAGE_SUB, "mt-1")}>
 							{event.title} · {event._count.registrations}{" "}
 							名参与者
 						</p>
@@ -507,9 +534,11 @@ export default function EventCommunicationsPage({
 			)}
 
 			{sendSummary && (
-				<Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
-					<CheckCircle className="h-4 w-4 text-emerald-600" />
-					<AlertTitle>最近一次发送摘要</AlertTitle>
+				<Alert className={HH_NOTICE}>
+					<CheckCircle className="h-4 w-4" />
+					<AlertTitle className="font-bold">
+						最近一次发送摘要
+					</AlertTitle>
 					<AlertDescription>
 						本次实际通知 {sendSummary.validRecipients}{" "}
 						人。因邮箱未填写或无效跳过{" "}
@@ -544,7 +573,10 @@ export default function EventCommunicationsPage({
 						<Clock className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
 						<span className="text-sm lg:text-base">通信历史</span>
 						{communications.length > 0 && (
-							<Badge variant="secondary" className="ml-1 text-xs">
+							<Badge
+								variant="secondary"
+								className={cn(HH_TAG_MUTED, "ml-1")}
+							>
 								{communications.length}
 							</Badge>
 						)}

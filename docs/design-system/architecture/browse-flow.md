@@ -1,0 +1,14 @@
+# 首条演示链 · 源码证据、缺口、改动责任
+目标点击：/ → /events/ev-lab → /events/ev-lab/submissions → /events/ev-lab/submissions/sub-map → 来自活动。页卡与数据合同共同使用。路径以下相对 apps/web/src；P = app/(main)/(public)；M = modules/public。默认游客、演示 full 场景；正常、空及无权需分开验证。
+
+| 阶段 | 现有实现和证据 | 缺口或偏差 | 施工 / 验收 |
+|---|---|---|---|
+| 首页 CTA | P/(home)/page.tsx → M/home/components/LandingPageSections.tsx；Hero.tsx 的链接是 /auth/login 和 /docs，CallToAction.tsx 提供 /events、/orgs、/projects | 现有首屏不能靠替换配色变成近期活动入口 | 数据负责人提供 featuredEvent 或 null；首页负责人新增指向实体的 Link，empty 切换为“浏览活动”；QA 用角色+名称点入并断言 ev-lab |
+| 作品墙 | M/home/components/FeaturedProjects.tsx 内有实际静态 projects 数组（ShipAny、映壳等），操作指向 /projects | 现有营销示例有内容，但没有 eventId/submissionId，不能按其渲染投稿墙 | 保留独立项目语义；另建派生投稿精选和卡片链接。不得把营销样本视作数据库项目、把项目 ID 传到投稿详情 |
+| 活动读链 | P/events/[eventId]/page.tsx 以 getEventMetadataById、getEventPublicById 得标题和首屏；M/events/detail/EventDetailsWrapper.tsx 的 React Query 立即取 /api/events/:id、会话变化重取，向 EventDetailsClient 传数据 | 只 mock SSR 会被第二次请求覆盖；只 mock Playwright 网络时服务端仍可能404 | 两端 reader 输出同一 event、shortId、状态与投稿设置。切 scene、刷新、等待 refetch 后再验 |
+| 本场作品入口 | M/events/detail/EventDetailsClient.tsx 用 showWorks 控制 WorksSection；detail/components/sections/WorksSection.tsx 的 SectionCard id=works，按钮“查看全部作品”调用 handleViewAll 进入 /events/:eventId/submissions。作品卡用 submission.id 先构建投稿详情，缺 ID 时回退项目或列表，handleCardClick 当前 window.open 新窗。EventActionSidebar.tsx / common/MobileCTA.tsx 也有列表入口 | 控件**已存在**，应保留并重排；缺投稿 ID 会走不同去向；引用 shortId 时必须保证两端参数策略一致 | 用规范化、带投稿 ID 的样本。主链用“查看全部作品”再点击列表卡。直接卡片的新窗行为独立标明是否保留并用 popup 事件验证；不为同一动作再造第二个按钮 |
+| 画廊 | P/events/[eventId]/submissions/page.tsx getEventById、isEventSubmissionsEnabled、时间/提交开关、投票配置 → M/events/submissions/EventSubmissionsGallery.tsx；features/event-submissions/api.ts 的 getEventSubmissions 请求 /api/events/:eventId/submissions；页面可见时组件设 2000ms 的刷新间隔 | 无权限/活动禁用与空集合是不同分支。gallery 有多个布局下的详情链接 | mock 按 sort/order/includeVotes 的已用组合返回真实 DTO；处理刷新。full 展示6项，empty 对存在且启用投稿活动显示空态，禁用/缺失保留 notFound。不同布局都点同一个 sub-map |
+| 投稿详情 | P/events/[eventId]/submissions/[submissionId]/page.tsx 用转发请求头取 /api/submissions/:id，再校验 submission.eventId === eventId；getEventById + isEventSubmissionsEnabled；showResults = showVotesOnGallery && !isVotingOpen。M/events/submissions/SubmissionDetail.tsx 同时用 useEventSubmissions、useEventRegistrationStatus，按角色显示编辑、报名/登录、投票等操作 | 现有“回本场投稿列表”与“直接回活动”“查看对应项目”是不同出边。后两者在目标方案中要求明确可达 | 保留现有返回列表，按本包设计显式补“来自活动”和“所属项目”导航；仅在 projectId 有效并可访问时提供项目入口。错配 /events/ev-next/submissions/sub-map 应404；受限票数不可透出 |
+| 写操作 | features/event-submissions/api.ts 与 server/routes/event-projects.ts 包含提交、修改、删除、审核、投票接口；SubmissionDetail 有投/撤票与登录/报名流程 | 用户只授权一期浏览演示 | 渲染外观遵照可见性；演示模式不得请求真实变更端点。QA 记录意外 POST/PUT/PATCH/DELETE，区分客户端普通读 RPC 和真实 mutation；生产端权限校验保留 |
+
+实现前核对实际 reference 路径与 commit。浏览器验收必须从 DOM 真实操作得出；手输深链只能补充刷新/404测试。选择器优先可访问角色/名称；可重复作品出现在首页、作品预览和画廊时限定 section，防止点错位置仍“通过”。

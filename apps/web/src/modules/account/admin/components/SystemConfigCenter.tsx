@@ -1,5 +1,22 @@
 "use client";
 
+import {
+	DEFAULT_VISITOR_RESTRICTIONS,
+	type VisitorRestrictionConfig as VisitorRestrictionsConfig,
+} from "@/features/permissions/visitor-restrictions";
+import type { RestrictedAction } from "@/features/permissions/visitor-restrictions";
+import { DEFAULT_CONTACT_FORM_CONFIG } from "@community/config/constants";
+import type { ContactFormConfig } from "@community/config/types";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -12,12 +29,6 @@ import {
 import { Input } from "@community/ui/ui/input";
 import { Switch } from "@community/ui/ui/switch";
 import { Textarea } from "@community/ui/ui/textarea";
-import { DEFAULT_CONTACT_FORM_CONFIG } from "@community/config/constants";
-import type { ContactFormConfig } from "@community/config/types";
-import {
-	DEFAULT_VISITOR_RESTRICTIONS,
-	type VisitorRestrictionConfig as VisitorRestrictionsConfig,
-} from "@/features/permissions/visitor-restrictions";
 import {
 	AlertCircle,
 	Check,
@@ -28,23 +39,96 @@ import {
 	Shield,
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
-	type AppConfigBooleanEntry,
-	type SiteSettingsConfig,
-	type SystemConfig,
-	type VisitorRestrictionOption,
+	HH_DIALOG_ACTION,
+	HH_DIALOG_CANCEL,
+	HH_DIALOG_CONTENT,
+	HH_DIALOG_DESC,
+	HH_DIALOG_TITLE,
+} from "./huahuo-admin-people";
+import {
 	APP_CONFIG_BOOLEAN_ENTRIES,
 	APP_CONFIG_SECTION_LABELS,
+	type AppConfigBooleanEntry,
 	COMMENT_CONFIG_ENTRIES,
 	COMMENT_CONFIG_KEY_SET,
 	COMMENT_CONFIG_SAVING_KEY,
+	type CommentConfigEntry,
 	DEFAULT_SITE_SETTINGS,
+	type SiteSettingsConfig,
+	type SystemConfig,
 	VISITOR_RESTRICTION_GROUPS,
 	VISITOR_RESTRICTION_OPTIONS,
+	type VisitorRestrictionOption,
 } from "./system-config-constants";
-import type { RestrictedAction } from "@/features/permissions/visitor-restrictions";
 
-export function SystemConfigCenter() {
+/**
+ * AD-01：评论系统配置的数据通道。
+ *
+ * 旧实现保存走 PUT /api/super-admin/config/comments.enabled 等点分 key，被两层拦截必 400：
+ * 1) super-admin.ts isSystemConfigKey 白名单不含 comments.*；
+ * 2) validateConfigValue 对点分 key 强制 object。失败仅 console.error → 「保存没反应、刷新还原」。
+ *
+ * 现改走已存在且能落库的专用端点：
+ * - GET  /api/admin/comments/config → { enabled, requireApproval, maxLength, allowAnonymous, rateLimit }
+ * - POST /api/admin/comments/config → 同名 camelCase 字段（maxLength 1-10000，rateLimit 1-1000）
+ * 服务端白名单不动。
+ */
+interface CommentConfigPayload {
+	enabled: boolean;
+	requireApproval: boolean;
+	maxLength: number;
+	allowAnonymous: boolean;
+	rateLimit: number;
+}
+
+const COMMENT_CONFIG_FIELD_BY_KEY: Record<string, keyof CommentConfigPayload> =
+	{
+		"comments.enabled": "enabled",
+		"comments.require_approval": "requireApproval",
+		"comments.max_length": "maxLength",
+		"comments.allow_anonymous": "allowAnonymous",
+		"comments.rate_limit": "rateLimit",
+	};
+
+// AD-01：补齐评论审核开关（专用端点 GET/POST 均支持 requireApproval，constants 列表缺项）
+const COMMENT_REQUIRE_APPROVAL_ENTRY: CommentConfigEntry = {
+	key: "comments.require_approval",
+	label: "评论先审后显",
+	description: "开启后新评论先进入审核队列，审核通过才对外展示。",
+	type: "boolean",
+	defaultValue: false,
+};
+
+const COMMENT_CONFIG_ENTRIES_ALL: CommentConfigEntry[] = [
+	...COMMENT_CONFIG_ENTRIES,
+	COMMENT_REQUIRE_APPROVAL_ENTRY,
+];
+
+const COMMENT_CONFIG_KEY_SET_ALL = new Set([
+	...COMMENT_CONFIG_KEY_SET,
+	COMMENT_REQUIRE_APPROVAL_ENTRY.key,
+]);
+
+interface SystemConfigCenterProps {
+	/**
+	 * AD-05/F1（角色口缝）：评论配置卡是否可管理。
+	 *
+	 * 依据：POST /api/admin/comments/config 服务端字面校验 `role === "super_admin"`
+	 * （server/routes/admin/comments.ts requireSuperAdmin），而 /admin/config 页面门
+	 * hasPermission(MANAGE_SYSTEM) 会放行 legacy `admin`（admin 被映射为超管全集）→
+	 * legacy admin 看得到表单、保存必 403。裁决：收紧 UI 不放宽端点（放宽影响面大，
+	 * 已否决），与 /admin/comments 页面层同口径（user.role !== "super_admin" 即灰置）。
+	 * false 时渲染明确说明卡（不静默隐藏，AD-09 反馈标准）。
+	 * 默认 true 保持既有调用方行为（唯一调用方 /admin/config 页面已显式传值）。
+	 */
+	canManageCommentConfig?: boolean;
+}
+
+export function SystemConfigCenter({
+	canManageCommentConfig = true,
+}: SystemConfigCenterProps) {
 	const [configs, setConfigs] = useState<SystemConfig[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [saving, setSaving] = useState<string | null>(null);
@@ -52,6 +136,13 @@ export function SystemConfigCenter() {
 	const [editingConfigs, setEditingConfigs] = useState<Record<string, any>>(
 		{},
 	);
+	// FE-5：保存系统配置前的二次确认（受控 open；保存按钮 disabled 门禁即校验门禁）
+	const [confirmSaveKey, setConfirmSaveKey] = useState<string | null>(null);
+	// FE-5：评论系统配置「保存全部」前的二次确认
+	const [confirmCommentSave, setConfirmCommentSave] = useState(false);
+	// AD-01：评论配置专用端点回显值（优先于通用列表里的 comments.* 行）
+	const [commentRemote, setCommentRemote] =
+		useState<CommentConfigPayload | null>(null);
 	const copyResetTimerRef = useRef<number | null>(null);
 
 	useEffect(() => {
@@ -150,7 +241,7 @@ export function SystemConfigCenter() {
 				DEFAULT_CONTACT_FORM_CONFIG,
 				"联系表单配置",
 			);
-			const withCommentConfigs = COMMENT_CONFIG_ENTRIES.reduce(
+			const withCommentConfigs = COMMENT_CONFIG_ENTRIES_ALL.reduce(
 				(acc, entry) =>
 					ensureConfigEntry(
 						acc,
@@ -176,10 +267,38 @@ export function SystemConfigCenter() {
 			setEditingConfigs(initialState);
 		} catch (error) {
 			console.error("Failed to fetch configs:", error);
+			toast.error("加载系统配置失败，请刷新页面重试");
 		} finally {
 			setLoading(false);
 		}
 	};
+
+	// AD-01：评论配置从专用端点回显；失败时回退到通用列表中的 comments.* 行
+	const fetchCommentConfig = async () => {
+		try {
+			const response = await fetch("/api/admin/comments/config");
+			if (!response.ok) {
+				throw new Error(
+					`Failed to fetch comment config (${response.status})`,
+				);
+			}
+
+			const data = (await response.json()) as CommentConfigPayload;
+			setCommentRemote({
+				enabled: Boolean(data.enabled),
+				requireApproval: Boolean(data.requireApproval),
+				maxLength: Number(data.maxLength),
+				allowAnonymous: Boolean(data.allowAnonymous),
+				rateLimit: Number(data.rateLimit),
+			});
+		} catch (error) {
+			console.warn("Failed to fetch comment config:", error);
+		}
+	};
+
+	useEffect(() => {
+		void fetchCommentConfig();
+	}, []);
 
 	const handleCopyConfigPath = async (path: string) => {
 		if (typeof window === "undefined" || !navigator?.clipboard) {
@@ -206,24 +325,47 @@ export function SystemConfigCenter() {
 		setSaving(key);
 
 		try {
+			// AD-09：JSON textarea 半输入态（非法 JSON）以字符串形式暂存，保存前必须校验，
+			// 校验失败 toast 提示且不发请求
+			let valueToSave = editingConfigs[key];
+			if (typeof valueToSave === "string") {
+				try {
+					valueToSave = JSON.parse(valueToSave);
+				} catch {
+					toast.error("配置内容不是合法 JSON，请修正后再保存");
+					return;
+				}
+			}
+
 			const response = await fetch(`/api/super-admin/config/${key}`, {
 				method: "PUT",
 				headers: {
 					"Content-Type": "application/json",
 				},
 				body: JSON.stringify({
-					value: editingConfigs[key],
+					value: valueToSave,
 					description: `更新${getConfigDisplayName(key)}配置`,
 				}),
 			});
 
+			const data = await response.json().catch(() => null);
 			if (!response.ok) {
-				throw new Error(`Failed to save config ${key}`);
+				// AD-09：失败读后端 error 文案，toast 明示（原先仅 console.error）
+				toast.error(
+					typeof data?.error === "string"
+						? data.error
+						: `保存「${getConfigDisplayName(key)}」配置失败（${response.status}）`,
+				);
+				return;
 			}
 
-			fetchConfigs();
+			toast.success(`「${getConfigDisplayName(key)}」配置已保存并生效`);
+			await fetchConfigs();
 		} catch (error) {
 			console.error("Failed to save config:", error);
+			toast.error(
+				`保存「${getConfigDisplayName(key)}」配置失败，请检查网络后重试`,
+			);
 		} finally {
 			setSaving(null);
 		}
@@ -342,7 +484,7 @@ export function SystemConfigCenter() {
 							<Button
 								className="bg-green-600 hover:bg-green-700"
 								size="sm"
-								onClick={() => handleSaveConfig(config.key)}
+								onClick={() => setConfirmSaveKey(config.key)}
 								disabled={!hasChanges || saving === config.key}
 							>
 								<Save className="mr-1 h-4 w-4" />
@@ -688,6 +830,7 @@ export function SystemConfigCenter() {
 					</div>
 					<Switch
 						checked={currentValue.maintenance_mode}
+						disabled={saving === config.key}
 						onCheckedChange={(checked) =>
 							updateField("maintenance_mode", checked)
 						}
@@ -762,7 +905,7 @@ export function SystemConfigCenter() {
 					/>
 				</div>
 				<p className="text-xs text-muted-foreground">
-					保持 JSON 格式以便后端解析。
+					保持 JSON 格式；保存时会校验，非法 JSON 将拒绝提交并提示。
 				</p>
 			</>
 		);
@@ -787,10 +930,63 @@ export function SystemConfigCenter() {
 	};
 
 	const renderCommentConfigCard = () => {
-		const items = COMMENT_CONFIG_ENTRIES.map((entry) => {
+		// AD-05/F1：非 super_admin 不渲染可编辑表单（端点必 403），改渲染明确说明卡，
+		// 不静默隐藏（AD-09 反馈标准：界面可见、原因可读、无「点了必败」的入口）
+		if (!canManageCommentConfig) {
+			return (
+				<div
+					key={COMMENT_CONFIG_SAVING_KEY}
+					className="col-span-full min-w-0"
+				>
+					<Card className="border border-border/60 bg-muted/20 shadow-none">
+						<CardHeader className="p-3 pb-2">
+							<div className="flex items-start justify-between gap-3">
+								<div className="space-y-1">
+									<CardTitle className="text-sm font-semibold tracking-tight text-muted-foreground">
+										评论系统
+									</CardTitle>
+									<CardDescription className="text-[11px] leading-relaxed">
+										评论模块开关与限制的只读提示。
+									</CardDescription>
+								</div>
+								<Badge
+									variant="secondary"
+									className="px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em]"
+								>
+									comments.*
+								</Badge>
+							</div>
+						</CardHeader>
+						<CardContent className="p-3 pt-1 text-sm leading-relaxed">
+							<div className="flex items-start gap-2 rounded-md border border-dashed border-border/60 bg-background px-3 py-2 text-muted-foreground">
+								<Shield className="mt-0.5 h-4 w-4 shrink-0" />
+								<div className="space-y-1">
+									<p className="text-sm font-medium text-muted-foreground">
+										评论配置仅超级管理员可管理，当前角色无权限
+									</p>
+									<p className="text-[11px] text-muted-foreground/80">
+										如需调整评论开关、先审后显或频率限制，请联系超级管理员。
+									</p>
+								</div>
+							</div>
+						</CardContent>
+					</Card>
+				</div>
+			);
+		}
+
+		const items = COMMENT_CONFIG_ENTRIES_ALL.map((entry) => {
 			const config = configsMap.get(entry.key);
 			const fallbackValue = entry.defaultValue;
-			const rawOriginal = config?.value ?? fallbackValue;
+			// AD-01：值以专用端点回显为最高优先级（通用列表可能只有兜底默认或缺行）
+			const field = COMMENT_CONFIG_FIELD_BY_KEY[entry.key];
+			const remoteValue = commentRemote
+				? commentRemote[field]
+				: undefined;
+			const rawOriginal =
+				remoteValue !== undefined
+					? remoteValue
+					: (config?.value ?? fallbackValue);
 			const normalizedOriginal =
 				entry.type === "boolean"
 					? typeof rawOriginal === "boolean"
@@ -903,52 +1099,87 @@ export function SystemConfigCenter() {
 				return;
 			}
 
-			const targets = items.filter((item) => {
-				if (item.entry.type === "boolean") {
-					return item.current !== item.original;
-				}
-				if (item.current === "") {
-					return false;
-				}
-				return item.current !== item.original;
-			});
-
-			if (targets.length === 0) {
-				return;
-			}
-
 			setSaving(COMMENT_CONFIG_SAVING_KEY);
 
 			try {
-				for (const target of targets) {
-					const valueToSave =
-						target.entry.type === "number"
-							? Number(target.current)
-							: target.current;
-					const response = await fetch(
-						`/api/super-admin/config/${target.entry.key}`,
-						{
-							method: "PUT",
-							headers: {
-								"Content-Type": "application/json",
-							},
-							body: JSON.stringify({
-								value: valueToSave,
-								description: target.entry.description,
-							}),
-						},
-					);
+				// AD-01：整卡一次提交到评论配置专用端点（camelCase schema），
+				// 替代原先逐条 PUT /api/super-admin/config/comments.* 的必 400 通道
+				const payload: CommentConfigPayload = {
+					enabled: Boolean(
+						items.find(
+							(item) => item.entry.key === "comments.enabled",
+						)?.current,
+					),
+					requireApproval: Boolean(
+						items.find(
+							(item) =>
+								item.entry.key === "comments.require_approval",
+						)?.current,
+					),
+					maxLength: Number(
+						items.find(
+							(item) => item.entry.key === "comments.max_length",
+						)?.current,
+					),
+					allowAnonymous: Boolean(
+						items.find(
+							(item) =>
+								item.entry.key === "comments.allow_anonymous",
+						)?.current,
+					),
+					rateLimit: Number(
+						items.find(
+							(item) => item.entry.key === "comments.rate_limit",
+						)?.current,
+					),
+				};
 
-					if (!response.ok) {
-						throw new Error(
-							`Failed to save comment config ${target.entry.key}`,
-						);
-					}
+				if (
+					Number.isNaN(payload.maxLength) ||
+					Number.isNaN(payload.rateLimit)
+				) {
+					toast.error("评论字数上限 / 每分钟评论上限需为有效数字");
+					return;
 				}
 
-				fetchConfigs();
+				// 与端点 zod schema 对齐（maxLength 1-10000，rateLimit 1-1000），
+				// 越界在前端拦截，不发请求
+				if (
+					payload.maxLength < 1 ||
+					payload.maxLength > 10000 ||
+					payload.rateLimit < 1 ||
+					payload.rateLimit > 1000
+				) {
+					toast.error(
+						"评论字数上限需在 1-10000 之间，每分钟评论上限需在 1-1000 之间",
+					);
+					return;
+				}
+
+				const response = await fetch("/api/admin/comments/config", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(payload),
+				});
+
+				const data = await response.json().catch(() => null);
+				if (!response.ok) {
+					// AD-09：失败读后端 error 文案，toast 明示（原先仅 console.error → 看起来「保存没反应」）
+					toast.error(
+						typeof data?.error === "string"
+							? data.error
+							: `保存评论系统配置失败（${response.status}）`,
+					);
+					return;
+				}
+
+				toast.success("评论系统配置已保存并生效");
+				await Promise.all([fetchConfigs(), fetchCommentConfig()]);
 			} catch (error) {
 				console.error("Failed to save comment configs:", error);
+				toast.error("保存评论系统配置失败，请检查网络后重试");
 			} finally {
 				setSaving(null);
 			}
@@ -1106,7 +1337,7 @@ export function SystemConfigCenter() {
 							<Button
 								className="bg-green-600 hover:bg-green-700"
 								size="sm"
-								onClick={handleSaveCommentConfigs}
+								onClick={() => setConfirmCommentSave(true)}
 								disabled={
 									!hasChanges || hasInvalidNumber || isSaving
 								}
@@ -1128,6 +1359,34 @@ export function SystemConfigCenter() {
 						</div>
 					</CardContent>
 				</Card>
+
+				{/* FE-5：评论系统配置保存全部二次确认（确认回调执行原保存） */}
+				<AlertDialog
+					open={confirmCommentSave}
+					onOpenChange={setConfirmCommentSave}
+				>
+					<AlertDialogContent className={HH_DIALOG_CONTENT}>
+						<AlertDialogHeader>
+							<AlertDialogTitle className={HH_DIALOG_TITLE}>
+								确认保存评论系统配置？
+							</AlertDialogTitle>
+							<AlertDialogDescription className={HH_DIALOG_DESC}>
+								将保存全部已修改的评论系统配置项，保存后立即对全站生效。
+							</AlertDialogDescription>
+						</AlertDialogHeader>
+						<AlertDialogFooter>
+							<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+								取消
+							</AlertDialogCancel>
+							<AlertDialogAction
+								className={HH_DIALOG_ACTION}
+								onClick={() => void handleSaveCommentConfigs()}
+							>
+								确认保存
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
 			</div>
 		);
 	};
@@ -1147,7 +1406,7 @@ export function SystemConfigCenter() {
 		let commentCardInserted = false;
 
 		configs.forEach((config) => {
-			if (COMMENT_CONFIG_KEY_SET.has(config.key)) {
+			if (COMMENT_CONFIG_KEY_SET_ALL.has(config.key)) {
 				if (!commentCardInserted) {
 					const card = renderCommentConfigCard();
 					if (card) {
@@ -1279,9 +1538,9 @@ export function SystemConfigCenter() {
 		<div className="space-y-4 p-4 md:p-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h1 className="text-xl font-semibold tracking-tight">
+					<h2 className="text-xl font-semibold tracking-tight">
 						系统配置
-					</h1>
+					</h2>
 					<p className="mt-0.5 text-sm text-muted-foreground">
 						管理系统全局配置参数
 					</p>
@@ -1325,6 +1584,44 @@ export function SystemConfigCenter() {
 			)}
 
 			{renderAppConfigOverview()}
+
+			{/* FE-5：保存系统配置二次确认（确认回调执行原保存，payload 不变） */}
+			<AlertDialog
+				open={confirmSaveKey !== null}
+				onOpenChange={(open) => !open && setConfirmSaveKey(null)}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认保存系统配置？
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							将保存「
+							{confirmSaveKey
+								? getConfigDisplayName(confirmSaveKey)
+								: ""}
+							」{confirmSaveKey ? `（${confirmSaveKey}）` : ""}
+							配置，保存后立即对全站生效。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => {
+								if (confirmSaveKey) {
+									void handleSaveConfig(confirmSaveKey);
+								}
+								setConfirmSaveKey(null);
+							}}
+						>
+							确认保存
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

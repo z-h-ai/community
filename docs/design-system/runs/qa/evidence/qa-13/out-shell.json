@@ -1,0 +1,6222 @@
+{
+	"total": 1152,
+	"pass": 1152,
+	"fail": 0,
+	"matrix": [
+		{
+			"page": "P070 首页",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P088 活动列表",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P103 作品列表",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P108 任务列表",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P073 博客详情",
+			"viewport": "1440",
+			"total": 17,
+			"pass": 17,
+			"fail": 0
+		},
+		{
+			"page": "P070 首页",
+			"viewport": "1024",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P088 活动列表",
+			"viewport": "1024",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P103 作品列表",
+			"viewport": "1024",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P108 任务列表",
+			"viewport": "1024",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P073 博客详情",
+			"viewport": "1024",
+			"total": 17,
+			"pass": 17,
+			"fail": 0
+		},
+		{
+			"page": "P070 首页",
+			"viewport": "901",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P088 活动列表",
+			"viewport": "901",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P103 作品列表",
+			"viewport": "901",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P108 任务列表",
+			"viewport": "901",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P073 博客详情",
+			"viewport": "901",
+			"total": 17,
+			"pass": 17,
+			"fail": 0
+		},
+		{
+			"page": "P070 首页",
+			"viewport": "900",
+			"total": 19,
+			"pass": 19,
+			"fail": 0
+		},
+		{
+			"page": "P088 活动列表",
+			"viewport": "900",
+			"total": 19,
+			"pass": 19,
+			"fail": 0
+		},
+		{
+			"page": "P103 作品列表",
+			"viewport": "900",
+			"total": 19,
+			"pass": 19,
+			"fail": 0
+		},
+		{
+			"page": "P108 任务列表",
+			"viewport": "900",
+			"total": 19,
+			"pass": 19,
+			"fail": 0
+		},
+		{
+			"page": "P073 博客详情",
+			"viewport": "900",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P070 首页",
+			"viewport": "390",
+			"total": 20,
+			"pass": 20,
+			"fail": 0
+		},
+		{
+			"page": "P088 活动列表",
+			"viewport": "390",
+			"total": 20,
+			"pass": 20,
+			"fail": 0
+		},
+		{
+			"page": "P103 作品列表",
+			"viewport": "390",
+			"total": 19,
+			"pass": 19,
+			"fail": 0
+		},
+		{
+			"page": "P108 任务列表",
+			"viewport": "390",
+			"total": 19,
+			"pass": 19,
+			"fail": 0
+		},
+		{
+			"page": "P073 博客详情",
+			"viewport": "390",
+			"total": 18,
+			"pass": 18,
+			"fail": 0
+		},
+		{
+			"page": "P113 P071 catch-all",
+			"viewport": "1440",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P113 P071 catch-all",
+			"viewport": "1024",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P113 P071 catch-all",
+			"viewport": "901",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P113 P071 catch-all",
+			"viewport": "900",
+			"total": 23,
+			"pass": 23,
+			"fail": 0
+		},
+		{
+			"page": "P113 P071 catch-all",
+			"viewport": "390",
+			"total": 24,
+			"pass": 24,
+			"fail": 0
+		},
+		{
+			"page": "P114 保留用户名",
+			"viewport": "1440",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P114 保留用户名",
+			"viewport": "1024",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P114 保留用户名",
+			"viewport": "901",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P114 保留用户名",
+			"viewport": "900",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P114 保留用户名",
+			"viewport": "390",
+			"total": 23,
+			"pass": 23,
+			"fail": 0
+		},
+		{
+			"page": "P113 P081 错eventId",
+			"viewport": "1440",
+			"total": 22,
+			"pass": 22,
+			"fail": 0
+		},
+		{
+			"page": "P113 P081 错eventId",
+			"viewport": "390",
+			"total": 23,
+			"pass": 23,
+			"fail": 0
+		}
+	],
+	"sampleSummary": [
+		{
+			"page": "P070",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/"
+		},
+		{
+			"page": "P070",
+			"viewport": "390",
+			"total": 19,
+			"pass": 19,
+			"fail": 0,
+			"landed": "/"
+		},
+		{
+			"page": "P047",
+			"viewport": "1440",
+			"total": 16,
+			"pass": 16,
+			"fail": 0,
+			"landed": "/notifications"
+		},
+		{
+			"page": "P047",
+			"viewport": "390",
+			"total": 17,
+			"pass": 17,
+			"fail": 0,
+			"landed": "/notifications"
+		},
+		{
+			"page": "P036",
+			"viewport": "1440",
+			"total": 16,
+			"pass": 16,
+			"fail": 0,
+			"landed": "/events/create"
+		},
+		{
+			"page": "P036",
+			"viewport": "390",
+			"total": 16,
+			"pass": 16,
+			"fail": 0,
+			"landed": "/events/create"
+		},
+		{
+			"page": "P085",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/events/ev-lab/submissions/sub-map/vote"
+		},
+		{
+			"page": "P085",
+			"viewport": "390",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/events/ev-lab/submissions/sub-map/vote"
+		},
+		{
+			"page": "P090",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/events/series"
+		},
+		{
+			"page": "P090",
+			"viewport": "390",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/events/series"
+		},
+		{
+			"page": "P079",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/events/ev-lab/countdown"
+		},
+		{
+			"page": "P079",
+			"viewport": "390",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/events/ev-lab/countdown"
+		},
+		{
+			"page": "P042",
+			"viewport": "1440",
+			"total": 16,
+			"pass": 16,
+			"fail": 0,
+			"landed": "/me/edit"
+		},
+		{
+			"page": "P042",
+			"viewport": "390",
+			"total": 17,
+			"pass": 17,
+			"fail": 0,
+			"landed": "/me/edit"
+		},
+		{
+			"page": "P055",
+			"viewport": "1440",
+			"total": 16,
+			"pass": 16,
+			"fail": 0,
+			"landed": "/orgs/qa13-huahuo/settings/emails/analytics"
+		},
+		{
+			"page": "P055",
+			"viewport": "390",
+			"total": 17,
+			"pass": 17,
+			"fail": 0,
+			"landed": "/orgs/qa13-huahuo/settings/emails/analytics"
+		},
+		{
+			"page": "P103",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/projects"
+		},
+		{
+			"page": "P103",
+			"viewport": "390",
+			"total": 19,
+			"pass": 19,
+			"fail": 0,
+			"landed": "/projects"
+		},
+		{
+			"page": "P108",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/tasks"
+		},
+		{
+			"page": "P108",
+			"viewport": "390",
+			"total": 19,
+			"pass": 19,
+			"fail": 0,
+			"landed": "/tasks"
+		},
+		{
+			"page": "P100",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/posts/post_qa13_01"
+		},
+		{
+			"page": "P100",
+			"viewport": "390",
+			"total": 19,
+			"pass": 19,
+			"fail": 0,
+			"landed": "/posts/post_qa13_01"
+		},
+		{
+			"page": "P073",
+			"viewport": "1440",
+			"total": 18,
+			"pass": 18,
+			"fail": 0,
+			"landed": "/blog/community-announcement"
+		},
+		{
+			"page": "P073",
+			"viewport": "390",
+			"total": 19,
+			"pass": 19,
+			"fail": 0,
+			"landed": "/blog/community-announcement"
+		}
+	],
+	"results": [
+		{
+			"name": "[1440] P070 首页 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P070 首页 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P070 首页 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P070 首页 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P070 首页 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P070 首页 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P070 首页 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P070 首页 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P070 首页 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P070 首页 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P070 首页 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P070 首页 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P070 首页 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P070 首页 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P070 首页 ConditionalFooter 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "exists=true"
+		},
+		{
+			"name": "[1440] 首页 TopBar 无误标当前项（单一当前项）",
+			"pass": true,
+			"detail": "aria-current count=0"
+		},
+		{
+			"name": "[1440] P070 首页 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P070 首页 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P088 活动列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P088 活动列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P088 活动列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P088 活动列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P088 活动列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P088 活动列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P088 活动列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P088 活动列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P088 活动列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P088 活动列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P088 活动列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P088 活动列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P088 活动列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P088 活动列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P088 活动列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] TopBar 选中态 ink（/events）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[1440] P088 活动列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P088 活动列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P103 作品列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P103 作品列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P103 作品列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P103 作品列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P103 作品列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P103 作品列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P103 作品列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P103 作品列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P103 作品列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P103 作品列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P103 作品列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P103 作品列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P103 作品列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P103 作品列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P103 作品列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] TopBar 选中态 ink（/projects）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[1440] P103 作品列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P103 作品列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P108 任务列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P108 任务列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P108 任务列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P108 任务列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P108 任务列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P108 任务列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P108 任务列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P108 任务列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P108 任务列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P108 任务列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P108 任务列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P108 任务列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P108 任务列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P108 任务列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P108 任务列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] TopBar 选中态 ink（/tasks）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[1440] P108 任务列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P108 任务列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P073 博客详情 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P073 博客详情 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P073 博客详情 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P073 博客详情 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P073 博客详情 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P073 博客详情 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P073 博客详情 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P073 博客详情 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P073 博客详情 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P073 博客详情 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P073 博客详情 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P073 博客详情 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P073 博客详情 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P073 博客详情 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P073 博客详情 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P073 博客详情 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P073 博客详情 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P070 首页 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1024] P070 首页 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1024] P070 首页 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1024] P070 首页 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1024] P070 首页 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1024] P070 首页 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1024] P070 首页 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1024] P070 首页 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1024] P070 首页 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P070 首页 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P070 首页 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1024] P070 首页 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1024] P070 首页 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1024] P070 首页 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1024] P070 首页 ConditionalFooter 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "exists=true"
+		},
+		{
+			"name": "[1024] 首页 TopBar 无误标当前项（单一当前项）",
+			"pass": true,
+			"detail": "aria-current count=0"
+		},
+		{
+			"name": "[1024] P070 首页 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P070 首页 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P088 活动列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1024] P088 活动列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1024] P088 活动列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1024] P088 活动列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1024] P088 活动列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1024] P088 活动列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1024] P088 活动列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1024] P088 活动列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1024] P088 活动列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P088 活动列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P088 活动列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1024] P088 活动列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1024] P088 活动列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1024] P088 活动列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1024] P088 活动列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1024] TopBar 选中态 ink（/events）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[1024] P088 活动列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P088 活动列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P103 作品列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1024] P103 作品列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1024] P103 作品列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1024] P103 作品列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1024] P103 作品列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1024] P103 作品列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1024] P103 作品列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1024] P103 作品列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1024] P103 作品列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P103 作品列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P103 作品列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1024] P103 作品列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1024] P103 作品列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1024] P103 作品列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1024] P103 作品列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1024] TopBar 选中态 ink（/projects）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[1024] P103 作品列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P103 作品列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P108 任务列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1024] P108 任务列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1024] P108 任务列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1024] P108 任务列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1024] P108 任务列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1024] P108 任务列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1024] P108 任务列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1024] P108 任务列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1024] P108 任务列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P108 任务列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P108 任务列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1024] P108 任务列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1024] P108 任务列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1024] P108 任务列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1024] P108 任务列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1024] TopBar 选中态 ink（/tasks）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[1024] P108 任务列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P108 任务列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P073 博客详情 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1024] P073 博客详情 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1024] P073 博客详情 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1024] P073 博客详情 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1024] P073 博客详情 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1024] P073 博客详情 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1024] P073 博客详情 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1024] P073 博客详情 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1024] P073 博客详情 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P073 博客详情 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P073 博客详情 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1024] P073 博客详情 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1024] P073 博客详情 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1024] P073 博客详情 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1024] P073 博客详情 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1024] P073 博客详情 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P073 博客详情 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P070 首页 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[901] P070 首页 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] P070 首页 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[901] P070 首页 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[901] P070 首页 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[901] P070 首页 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] P070 首页 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[901] P070 首页 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[901] P070 首页 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P070 首页 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P070 首页 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[901] P070 首页 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[901] P070 首页 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[901] P070 首页 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] P070 首页 ConditionalFooter 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "exists=true"
+		},
+		{
+			"name": "[901] 首页 TopBar 无误标当前项（单一当前项）",
+			"pass": true,
+			"detail": "aria-current count=0"
+		},
+		{
+			"name": "[901] P070 首页 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P070 首页 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P088 活动列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[901] P088 活动列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] P088 活动列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[901] P088 活动列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[901] P088 活动列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[901] P088 活动列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] P088 活动列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[901] P088 活动列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[901] P088 活动列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P088 活动列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P088 活动列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[901] P088 活动列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[901] P088 活动列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[901] P088 活动列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] P088 活动列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[901] TopBar 选中态 ink（/events）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[901] P088 活动列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P088 活动列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P103 作品列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[901] P103 作品列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] P103 作品列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[901] P103 作品列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[901] P103 作品列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[901] P103 作品列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] P103 作品列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[901] P103 作品列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[901] P103 作品列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P103 作品列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P103 作品列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[901] P103 作品列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[901] P103 作品列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[901] P103 作品列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] P103 作品列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[901] TopBar 选中态 ink（/projects）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[901] P103 作品列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P103 作品列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P108 任务列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[901] P108 任务列表 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] P108 任务列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[901] P108 任务列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[901] P108 任务列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[901] P108 任务列表 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] P108 任务列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[901] P108 任务列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[901] P108 任务列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P108 任务列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P108 任务列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[901] P108 任务列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[901] P108 任务列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[901] P108 任务列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] P108 任务列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[901] TopBar 选中态 ink（/tasks）",
+			"pass": true,
+			"detail": "{\"found\":true,\"current\":\"page\",\"color\":\"rgb(244, 243, 239) / rgb(20, 20, 19)\"}"
+		},
+		{
+			"name": "[901] P108 任务列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P108 任务列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P073 博客详情 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[901] P073 博客详情 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] P073 博客详情 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[901] P073 博客详情 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[901] P073 博客详情 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[901] P073 博客详情 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] P073 博客详情 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[901] P073 博客详情 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[901] P073 博客详情 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P073 博客详情 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P073 博客详情 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[901] P073 博客详情 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[901] P073 博客详情 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[901] P073 博客详情 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] P073 博客详情 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[901] P073 博客详情 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P073 博客详情 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P070 首页 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[900] P070 首页 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] P070 首页 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[900] P070 首页 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[900] P070 首页 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[900] P070 首页 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] P070 首页 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[900] P070 首页 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[900] P070 首页 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P070 首页 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P070 首页 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[900] P070 首页 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[900] P070 首页 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[900] P070 首页 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[900] P070 首页 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] P070 首页 ConditionalFooter 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "exists=true"
+		},
+		{
+			"name": "[900] TabBar 单一当前项（/ 无栏目匹配 → 无误标）",
+			"pass": true,
+			"detail": "{\"found\":false}"
+		},
+		{
+			"name": "[900] P070 首页 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P070 首页 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P088 活动列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[900] P088 活动列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] P088 活动列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[900] P088 活动列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[900] P088 活动列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[900] P088 活动列表 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] P088 活动列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[900] P088 活动列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[900] P088 活动列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P088 活动列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P088 活动列表 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[900] P088 活动列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[900] P088 活动列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[900] P088 活动列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[900] P088 活动列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] P088 活动列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[900] TabBar 选中态 橙/橙浅底（C-04 注册口径）",
+			"pass": true,
+			"detail": "{\"found\":true,\"color\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"}"
+		},
+		{
+			"name": "[900] P088 活动列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P088 活动列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P103 作品列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[900] P103 作品列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] P103 作品列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[900] P103 作品列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[900] P103 作品列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[900] P103 作品列表 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] P103 作品列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[900] P103 作品列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[900] P103 作品列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P103 作品列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P103 作品列表 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[900] P103 作品列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[900] P103 作品列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[900] P103 作品列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[900] P103 作品列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] P103 作品列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[900] TabBar 选中态 橙/橙浅底（C-04 注册口径）",
+			"pass": true,
+			"detail": "{\"found\":true,\"color\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"}"
+		},
+		{
+			"name": "[900] P103 作品列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P103 作品列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P108 任务列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[900] P108 任务列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] P108 任务列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[900] P108 任务列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[900] P108 任务列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[900] P108 任务列表 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] P108 任务列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[900] P108 任务列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[900] P108 任务列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P108 任务列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P108 任务列表 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[900] P108 任务列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[900] P108 任务列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[900] P108 任务列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[900] P108 任务列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] P108 任务列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[900] TabBar 选中态 橙/橙浅底（C-04 注册口径）",
+			"pass": true,
+			"detail": "{\"found\":true,\"color\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"}"
+		},
+		{
+			"name": "[900] P108 任务列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P108 任务列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P073 博客详情 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[900] P073 博客详情 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] P073 博客详情 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[900] P073 博客详情 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[900] P073 博客详情 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[900] P073 博客详情 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] P073 博客详情 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[900] P073 博客详情 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[900] P073 博客详情 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P073 博客详情 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P073 博客详情 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[900] P073 博客详情 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[900] P073 博客详情 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[900] P073 博客详情 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[900] P073 博客详情 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] P073 博客详情 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[900] P073 博客详情 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P073 博客详情 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P070 首页 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P070 首页 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P070 首页 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P070 首页 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P070 首页 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P070 首页 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P070 首页 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P070 首页 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P070 首页 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P070 首页 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P070 首页 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P070 首页 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P070 首页 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P070 首页 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P070 首页 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P070 首页 ConditionalFooter 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "exists=true"
+		},
+		{
+			"name": "[390] TabBar 单一当前项（/ 无栏目匹配 → 无误标）",
+			"pass": true,
+			"detail": "{\"found\":false}"
+		},
+		{
+			"name": "[390] P070 首页 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P070 首页 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] F6 末尾动作元素不被 TabBar 遮挡",
+			"pass": true,
+			"detail": "{\"ok\":true,\"tabTop\":759,\"lastBottom\":652.15625,\"hitTag\":\"A\",\"hitText\":\"粤ICP备2025404568号-1\",\"target\":\"粤ICP备2025404568号-1\"}"
+		},
+		{
+			"name": "[390] P088 活动列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P088 活动列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P088 活动列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P088 活动列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P088 活动列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P088 活动列表 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P088 活动列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P088 活动列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P088 活动列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P088 活动列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P088 活动列表 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P088 活动列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P088 活动列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P088 活动列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P088 活动列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P088 活动列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] TabBar 选中态 橙/橙浅底（C-04 注册口径）",
+			"pass": true,
+			"detail": "{\"found\":true,\"color\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"}"
+		},
+		{
+			"name": "[390] P088 活动列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P088 活动列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] F6 末尾动作元素不被 TabBar 遮挡",
+			"pass": true,
+			"detail": "{\"ok\":true,\"tabTop\":759,\"lastBottom\":683.09375,\"hitTag\":\"SPAN\",\"hitText\":\"10月10日 09:00\",\"target\":\"黑客松已结束邻里观察分享会10月10\"}"
+		},
+		{
+			"name": "[390] P103 作品列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P103 作品列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P103 作品列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P103 作品列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P103 作品列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P103 作品列表 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P103 作品列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P103 作品列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P103 作品列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P103 作品列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P103 作品列表 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P103 作品列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P103 作品列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P103 作品列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P103 作品列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P103 作品列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] TabBar 选中态 橙/橙浅底（C-04 注册口径）",
+			"pass": true,
+			"detail": "{\"found\":true,\"color\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"}"
+		},
+		{
+			"name": "[390] P103 作品列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P103 作品列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P108 任务列表 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P108 任务列表 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P108 任务列表 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P108 任务列表 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P108 任务列表 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P108 任务列表 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P108 任务列表 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P108 任务列表 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P108 任务列表 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P108 任务列表 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P108 任务列表 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P108 任务列表 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P108 任务列表 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P108 任务列表 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P108 任务列表 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P108 任务列表 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] TabBar 选中态 橙/橙浅底（C-04 注册口径）",
+			"pass": true,
+			"detail": "{\"found\":true,\"color\":\"rgb(217, 119, 87)\",\"bg\":\"rgb(251, 239, 233)\"}"
+		},
+		{
+			"name": "[390] P108 任务列表 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P108 任务列表 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P073 博客详情 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P073 博客详情 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P073 博客详情 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P073 博客详情 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P073 博客详情 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P073 博客详情 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P073 博客详情 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P073 博客详情 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P073 博客详情 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P073 博客详情 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P073 博客详情 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P073 博客详情 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P073 博客详情 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P073 博客详情 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P073 博客详情 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P073 博客详情 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P073 博客详情 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P073 博客详情 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all 404 终态标题「页面未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P113 P071 catch-all paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all 404 终态标题「页面未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P113 P071 catch-all paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P113 P071 catch-all community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[901] P113 P071 catch-all 404 终态标题「页面未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[901] P113 P071 catch-all 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[901] P113 P071 catch-all 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[901] P113 P071 catch-all StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[901] P113 P071 catch-all TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[901] P113 P071 catch-all TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] P113 P071 catch-all TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[901] P113 P071 catch-all TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[901] P113 P071 catch-all TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[901] P113 P071 catch-all 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] P113 P071 catch-all 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[901] P113 P071 catch-all 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[901] P113 P071 catch-all AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P113 P071 catch-all MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P113 P071 catch-all F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[901] P113 P071 catch-all 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[901] P113 P071 catch-all (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[901] P113 P071 catch-all main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] P113 P071 catch-all ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[901] P113 P071 catch-all paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P113 P071 catch-all paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P113 P071 catch-all community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[900] P113 P071 catch-all 404 终态标题「页面未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[900] P113 P071 catch-all 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[900] P113 P071 catch-all 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[900] P113 P071 catch-all StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[900] P113 P071 catch-all TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[900] P113 P071 catch-all TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] P113 P071 catch-all TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[900] P113 P071 catch-all TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[900] P113 P071 catch-all TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[900] P113 P071 catch-all 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] P113 P071 catch-all 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[900] P113 P071 catch-all 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[900] P113 P071 catch-all AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P113 P071 catch-all MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P113 P071 catch-all TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[900] P113 P071 catch-all F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[900] P113 P071 catch-all 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[900] P113 P071 catch-all (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[900] P113 P071 catch-all main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] P113 P071 catch-all ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[900] P113 P071 catch-all paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P113 P071 catch-all paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P113 P071 catch-all community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 404 终态标题「页面未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[390] P113 P071 catch-all StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[390] P113 P071 catch-all TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P113 P071 catch-all TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P113 P071 catch-all TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P113 P071 catch-all TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P113 P071 catch-all TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P113 P071 catch-all AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P113 P071 catch-all MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P113 P071 catch-all TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P113 P071 catch-all F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P113 P071 catch-all (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P113 P071 catch-all main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P113 P071 catch-all ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P113 P071 catch-all paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P113 P071 catch-all paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P113 P071 catch-all 390 卡不撑宽",
+			"pass": true,
+			"detail": "max-w-md"
+		},
+		{
+			"name": "[1440] P114 保留用户名 community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[1440] P114 保留用户名 404 终态标题「个人主页未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[1440] P114 保留用户名 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[1440] P114 保留用户名 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[1440] P114 保留用户名 StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[1440] P114 保留用户名 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P114 保留用户名 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P114 保留用户名 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P114 保留用户名 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P114 保留用户名 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P114 保留用户名 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P114 保留用户名 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[1440] P114 保留用户名 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P114 保留用户名 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P114 保留用户名 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P114 保留用户名 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P114 保留用户名 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P114 保留用户名 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P114 保留用户名 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P114 保留用户名 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P114 保留用户名 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P114 保留用户名 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P114 保留用户名 community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[1024] P114 保留用户名 404 终态标题「个人主页未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[1024] P114 保留用户名 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[1024] P114 保留用户名 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[1024] P114 保留用户名 StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[1024] P114 保留用户名 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1024] P114 保留用户名 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1024] P114 保留用户名 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1024] P114 保留用户名 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1024] P114 保留用户名 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1024] P114 保留用户名 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1024] P114 保留用户名 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[1024] P114 保留用户名 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1024] P114 保留用户名 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P114 保留用户名 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1024] P114 保留用户名 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1024] P114 保留用户名 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1024] P114 保留用户名 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1024] P114 保留用户名 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1024] P114 保留用户名 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1024] P114 保留用户名 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1024] P114 保留用户名 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P114 保留用户名 community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[901] P114 保留用户名 404 终态标题「个人主页未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[901] P114 保留用户名 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[901] P114 保留用户名 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[901] P114 保留用户名 StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[901] P114 保留用户名 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[901] P114 保留用户名 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[901] P114 保留用户名 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[901] P114 保留用户名 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[901] P114 保留用户名 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[901] P114 保留用户名 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[901] P114 保留用户名 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[901] P114 保留用户名 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[901] P114 保留用户名 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P114 保留用户名 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[901] P114 保留用户名 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[901] P114 保留用户名 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[901] P114 保留用户名 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[901] P114 保留用户名 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[901] P114 保留用户名 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[901] P114 保留用户名 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[901] P114 保留用户名 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P114 保留用户名 community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[900] P114 保留用户名 404 终态标题「个人主页未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[900] P114 保留用户名 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[900] P114 保留用户名 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[900] P114 保留用户名 StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[900] P114 保留用户名 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[900] P114 保留用户名 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[900] P114 保留用户名 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[900] P114 保留用户名 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[900] P114 保留用户名 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[900] P114 保留用户名 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[900] P114 保留用户名 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[900] P114 保留用户名 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=false"
+		},
+		{
+			"name": "[900] P114 保留用户名 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P114 保留用户名 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[900] P114 保留用户名 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[900] P114 保留用户名 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[900] P114 保留用户名 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[900] P114 保留用户名 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[900] P114 保留用户名 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[900] P114 保留用户名 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[900] P114 保留用户名 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P114 保留用户名 community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[390] P114 保留用户名 404 终态标题「个人主页未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[390] P114 保留用户名 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[390] P114 保留用户名 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[390] P114 保留用户名 StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[390] P114 保留用户名 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P114 保留用户名 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P114 保留用户名 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P114 保留用户名 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P114 保留用户名 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P114 保留用户名 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P114 保留用户名 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[390] P114 保留用户名 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=false"
+		},
+		{
+			"name": "[390] P114 保留用户名 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P114 保留用户名 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P114 保留用户名 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P114 保留用户名 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P114 保留用户名 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P114 保留用户名 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P114 保留用户名 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P114 保留用户名 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P114 保留用户名 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P114 保留用户名 390 卡不撑宽",
+			"pass": true,
+			"detail": "max-w-md"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId 404 终态标题「页面未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P113 P081 错eventId paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P113 P081 错eventId community-not-found 可见",
+			"pass": true,
+			"detail": "testid"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 404 终态标题「页面未找到」",
+			"pass": true,
+			"detail": "body text"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 恢复入口 → / （primary 橙底）",
+			"pass": true,
+			"detail": "{\"found\":true,\"text\":\"返回首页\",\"bg\":\"rgb(217, 119, 87)\",\"radius\":\"3.35544e+07px\",\"h\":\"40px\"}"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 眉题 404 橙 #D97757",
+			"pass": true,
+			"detail": "rgb(217, 119, 87)|404"
+		},
+		{
+			"name": "[390] P113 P081 错eventId StatusState 卡 .card 语言（24 圆角/line/surface）",
+			"pass": true,
+			"detail": "{\"radius\":\"24px\",\"border\":\"rgba(20, 20, 19, 0.08)\",\"bg\":\"rgb(255, 255, 255)\"}"
+		},
+		{
+			"name": "[390] P113 P081 错eventId TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P113 P081 错eventId TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P113 P081 错eventId TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P113 P081 错eventId TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P113 P081 错eventId TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=false"
+		},
+		{
+			"name": "[390] P113 P081 错eventId AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P113 P081 错eventId MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P113 P081 错eventId F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P113 P081 错eventId (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P113 P081 错eventId main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P113 P081 错eventId ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P113 P081 错eventId paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P113 P081 错eventId paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P113 P081 错eventId 390 卡不撑宽",
+			"pass": true,
+			"detail": "max-w-md"
+		},
+		{
+			"name": "[1440] P114 前置：/u/lin-qa13 正例可用（profilePublic=true 渲染、无 404 卡）",
+			"pass": true,
+			"detail": "{\"nf\":false,\"hasName\":true}"
+		},
+		{
+			"name": "[1440] 区分断言：/u 段 404 落 P114 形态不落 P113 形态",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P070 渲染落点",
+			"pass": true,
+			"detail": "final=/"
+		},
+		{
+			"name": "[1440] P070 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P070 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P070 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P070 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P070 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P070 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P070 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P070 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P070 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P070 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P070 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P070 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P070 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P070 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P070 ConditionalFooter 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "exists=true"
+		},
+		{
+			"name": "[1440] P070 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P070 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P070 渲染落点",
+			"pass": true,
+			"detail": "final=/"
+		},
+		{
+			"name": "[390] P070 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P070 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P070 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P070 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P070 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P070 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P070 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P070 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P070 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P070 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P070 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P070 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P070 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P070 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P070 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P070 ConditionalFooter 出现（/ × GUEST）",
+			"pass": true,
+			"detail": "exists=true"
+		},
+		{
+			"name": "[390] P070 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P070 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P047 渲染落点",
+			"pass": true,
+			"detail": "final=/notifications"
+		},
+		{
+			"name": "[1440] P047 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P047 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P047 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P047 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P047 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P047 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P047 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P047 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P047 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P047 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P047 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P047 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P047 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P047 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P047 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P047 渲染落点",
+			"pass": true,
+			"detail": "final=/notifications"
+		},
+		{
+			"name": "[390] P047 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P047 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P047 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P047 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P047 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P047 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P047 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P047 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P047 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P047 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P047 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P047 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P047 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P047 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P047 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P047 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P036 渲染落点",
+			"pass": true,
+			"detail": "final=/events/create"
+		},
+		{
+			"name": "[1440] P036 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P036 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P036 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P036 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P036 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P036 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P036 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[1440] P036 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P036 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P036 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P036 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P036 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P036 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P036 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P036 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P036 渲染落点",
+			"pass": true,
+			"detail": "final=/events/create"
+		},
+		{
+			"name": "[390] P036 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P036 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P036 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P036 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P036 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P036 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P036 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[390] P036 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=false"
+		},
+		{
+			"name": "[390] P036 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P036 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P036 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P036 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P036 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P036 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P036 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P085 渲染落点",
+			"pass": true,
+			"detail": "final=/events/ev-lab/submissions/sub-map/vote"
+		},
+		{
+			"name": "[1440] P085 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P085 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P085 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P085 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P085 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P085 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P085 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[1440] P085 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P085 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P085 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P085 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P085 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P085 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P085 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P085 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P085 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P085 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P085 渲染落点",
+			"pass": true,
+			"detail": "final=/events/ev-lab/submissions/sub-map/vote"
+		},
+		{
+			"name": "[390] P085 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P085 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P085 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P085 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P085 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P085 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P085 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[390] P085 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=false"
+		},
+		{
+			"name": "[390] P085 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P085 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P085 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P085 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P085 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P085 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P085 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P085 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P085 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P090 渲染落点",
+			"pass": true,
+			"detail": "final=/events/series"
+		},
+		{
+			"name": "[1440] P090 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P090 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P090 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P090 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P090 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P090 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P090 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[1440] P090 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P090 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P090 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P090 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P090 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P090 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P090 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P090 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P090 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P090 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P090 渲染落点",
+			"pass": true,
+			"detail": "final=/events/series"
+		},
+		{
+			"name": "[390] P090 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P090 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P090 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P090 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P090 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P090 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P090 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[390] P090 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=false"
+		},
+		{
+			"name": "[390] P090 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P090 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P090 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P090 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P090 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P090 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P090 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P090 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P090 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P079 渲染落点",
+			"pass": true,
+			"detail": "final=/events/ev-lab/countdown"
+		},
+		{
+			"name": "[1440] P079 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P079 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P079 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P079 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P079 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P079 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P079 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[1440] P079 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P079 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P079 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P079 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P079 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P079 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P079 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P079 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P079 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P079 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P079 渲染落点",
+			"pass": true,
+			"detail": "final=/events/ev-lab/countdown"
+		},
+		{
+			"name": "[390] P079 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P079 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P079 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P079 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P079 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P079 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P079 壳互斥·TabBar 注册隐藏（详情/创建规则）",
+			"pass": true,
+			"detail": "expect=false exists=false display=absent"
+		},
+		{
+			"name": "[390] P079 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=false"
+		},
+		{
+			"name": "[390] P079 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P079 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P079 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P079 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P079 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P079 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P079 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P079 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P079 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P042 渲染落点",
+			"pass": true,
+			"detail": "final=/me/edit"
+		},
+		{
+			"name": "[1440] P042 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P042 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P042 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P042 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P042 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P042 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P042 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P042 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P042 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P042 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P042 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P042 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P042 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P042 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P042 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P042 渲染落点",
+			"pass": true,
+			"detail": "final=/me/edit"
+		},
+		{
+			"name": "[390] P042 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P042 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P042 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P042 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P042 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P042 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P042 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P042 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P042 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P042 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P042 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P042 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P042 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P042 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P042 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P042 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P055 渲染落点",
+			"pass": true,
+			"detail": "final=/orgs/qa13-huahuo/settings/emails/analytics"
+		},
+		{
+			"name": "[1440] P055 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P055 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P055 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P055 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P055 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P055 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P055 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P055 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P055 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P055 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P055 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P055 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P055 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P055 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P055 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P055 渲染落点",
+			"pass": true,
+			"detail": "final=/orgs/qa13-huahuo/settings/emails/analytics"
+		},
+		{
+			"name": "[390] P055 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P055 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P055 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P055 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P055 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P055 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P055 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P055 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P055 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P055 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P055 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P055 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P055 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P055 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P055 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P055 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P103 渲染落点",
+			"pass": true,
+			"detail": "final=/projects"
+		},
+		{
+			"name": "[1440] P103 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P103 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P103 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P103 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P103 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P103 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P103 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P103 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P103 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P103 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P103 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P103 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P103 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P103 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P103 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P103 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P103 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P103 渲染落点",
+			"pass": true,
+			"detail": "final=/projects"
+		},
+		{
+			"name": "[390] P103 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P103 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P103 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P103 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P103 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P103 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P103 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P103 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P103 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P103 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P103 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P103 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P103 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P103 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P103 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P103 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P103 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P103 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P108 渲染落点",
+			"pass": true,
+			"detail": "final=/tasks"
+		},
+		{
+			"name": "[1440] P108 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P108 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P108 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P108 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P108 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P108 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P108 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P108 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P108 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P108 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P108 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P108 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P108 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P108 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P108 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P108 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P108 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P108 渲染落点",
+			"pass": true,
+			"detail": "final=/tasks"
+		},
+		{
+			"name": "[390] P108 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P108 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P108 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P108 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P108 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P108 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P108 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P108 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P108 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P108 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P108 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P108 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P108 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P108 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P108 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P108 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P108 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P108 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P100 渲染落点",
+			"pass": true,
+			"detail": "final=/posts/post_qa13_01"
+		},
+		{
+			"name": "[1440] P100 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P100 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P100 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P100 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P100 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P100 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P100 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P100 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P100 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P100 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P100 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P100 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P100 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P100 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P100 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P100 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P100 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P100 渲染落点",
+			"pass": true,
+			"detail": "final=/posts/post_qa13_01"
+		},
+		{
+			"name": "[390] P100 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P100 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P100 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P100 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P100 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P100 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P100 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P100 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P100 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P100 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P100 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P100 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P100 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P100 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P100 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P100 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P100 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P100 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P073 渲染落点",
+			"pass": true,
+			"detail": "final=/blog/community-announcement"
+		},
+		{
+			"name": "[1440] P073 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[1440] P073 TopBar 高 68",
+			"pass": true,
+			"detail": "h=69"
+		},
+		{
+			"name": "[1440] P073 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[1440] P073 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[1440] P073 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[1440] P073 壳互斥·桌面导航 可见",
+			"pass": true,
+			"detail": "flex"
+		},
+		{
+			"name": "[1440] P073 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=none"
+		},
+		{
+			"name": "[1440] P073 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=flex tabbarVisible=false"
+		},
+		{
+			"name": "[1440] P073 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P073 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[1440] P073 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[1440] P073 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[1440] P073 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[1440] P073 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "0px"
+		},
+		{
+			"name": "[1440] P073 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[1440] P073 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[1440] P073 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P073 渲染落点",
+			"pass": true,
+			"detail": "final=/blog/community-announcement"
+		},
+		{
+			"name": "[390] P073 TopBar 存在",
+			"pass": true,
+			"detail": "true"
+		},
+		{
+			"name": "[390] P073 TopBar 高 56",
+			"pass": true,
+			"detail": "h=57"
+		},
+		{
+			"name": "[390] P073 TopBar 毛玻璃 rgba(250,250,248,.88)",
+			"pass": true,
+			"detail": "rgba(250, 250, 248, 0.88)"
+		},
+		{
+			"name": "[390] P073 TopBar blur(14px)",
+			"pass": true,
+			"detail": "blur(14px)"
+		},
+		{
+			"name": "[390] P073 TopBar 下边线 1px rgba(20,20,19,.08)",
+			"pass": true,
+			"detail": "1px solid rgba(20, 20, 19, 0.08)"
+		},
+		{
+			"name": "[390] P073 壳互斥·桌面导航 隐藏",
+			"pass": true,
+			"detail": "none"
+		},
+		{
+			"name": "[390] P073 壳互斥·TabBar 可见",
+			"pass": true,
+			"detail": "expect=true exists=true display=block"
+		},
+		{
+			"name": "[390] P073 壳互斥·无双导航叠加",
+			"pass": true,
+			"detail": "desktop=none tabbarVisible=true"
+		},
+		{
+			"name": "[390] P073 AppSidebar 未挂载（注册壳形态）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P073 MobileCategoryNav 未挂载（并入 TabBar）",
+			"pass": true,
+			"detail": "false"
+		},
+		{
+			"name": "[390] P073 TabBar fixed bottom/z50/圆角24/surface",
+			"pass": true,
+			"detail": "pos=fixed z=50 r=24px bg=rgb(255, 255, 255) bottom=12px"
+		},
+		{
+			"name": "[390] P073 F5 无横向溢出",
+			"pass": true,
+			"detail": "scrollWidth<=innerWidth+1"
+		},
+		{
+			"name": "[390] P073 画布 body #FAFAF8 族",
+			"pass": true,
+			"detail": "rgb(250, 250, 249)"
+		},
+		{
+			"name": "[390] P073 (public) layout 根 bg-hh-bg",
+			"pass": true,
+			"detail": "rgb(250, 250, 248)"
+		},
+		{
+			"name": "[390] P073 main pb-24（≤900）/lg:pb-0（≥901）",
+			"pass": true,
+			"detail": "96px"
+		},
+		{
+			"name": "[390] P073 ConditionalFooter 不出现（非 /）",
+			"pass": true,
+			"detail": "exists=false"
+		},
+		{
+			"name": "[390] P073 paint-real 零靛蓝（白名单外）",
+			"pass": true,
+			"detail": "[]"
+		},
+		{
+			"name": "[390] P073 paint-real 零红（登记外）",
+			"pass": true,
+			"detail": "[]"
+		}
+	]
+}

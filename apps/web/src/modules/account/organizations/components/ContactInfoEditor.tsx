@@ -1,4 +1,14 @@
 "use client";
+import { useConfirmationAlert } from "@/modules/shared/components/ConfirmationAlertProvider";
+import {
+	HH_BTN_DANGER_TEXT,
+	HH_BTN_GHOST,
+	HH_BTN_SM,
+	HH_META,
+	HH_MUTED_TEXT,
+	HH_PANEL,
+} from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
@@ -9,8 +19,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
-import { Trash2, Plus } from "lucide-react";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ContactInfo {
 	[key: string]: string;
@@ -52,6 +62,7 @@ export function ContactInfoEditor({
 	const [nextId, setNextId] = useState(1);
 	const initializingRef = useRef(false);
 	const lastValueRef = useRef<string>("");
+	const { confirm } = useConfirmationAlert();
 
 	// 稳定的onChange回调
 	const stableOnChange = useCallback(
@@ -192,9 +203,9 @@ export function ContactInfoEditor({
 			</div>
 
 			{contacts.length === 0 ? (
-				<div className="text-center py-8 text-muted-foreground">
-					<p>暂无联系方式</p>
-					<p className="text-sm">
+				<div className="py-8 text-center">
+					<p className={HH_MUTED_TEXT}>暂无联系方式</p>
+					<p className={cn("mt-1", HH_META)}>
 						点击上方"添加联系方式"按钮开始添加
 					</p>
 				</div>
@@ -203,7 +214,7 @@ export function ContactInfoEditor({
 					{contacts.map((contact) => (
 						<div
 							key={contact.id}
-							className="flex gap-3 p-4 border rounded-lg bg-background/50"
+							className={cn("flex gap-3", HH_PANEL)}
 						>
 							<div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3">
 								{/* 联系方式类型选择 */}
@@ -272,13 +283,27 @@ export function ContactInfoEditor({
 								/>
 							</div>
 
-							{/* 删除按钮 */}
+							{/* 删除按钮（D-7 零红：ghost 壳 + orange-d 动作字；删除前二次确认） */}
 							<Button
 								type="button"
 								variant="ghost"
 								size="sm"
-								onClick={() => removeContact(contact.id)}
-								className="text-destructive hover:text-destructive"
+								aria-label={`删除${contactLabel(contact)}`}
+								onClick={() =>
+									confirm({
+										title: "删除联系方式",
+										message: `确认删除${contactLabel(contact)}？删除后需点击"保存设置"才会生效。`,
+										destructive: true,
+										onConfirm: () =>
+											removeContact(contact.id),
+									})
+								}
+								className={cn(
+									HH_BTN_GHOST,
+									HH_BTN_SM,
+									HH_BTN_DANGER_TEXT,
+									"px-2.5",
+								)}
 							>
 								<Trash2 className="h-4 w-4" />
 							</Button>
@@ -290,14 +315,27 @@ export function ContactInfoEditor({
 			{/* 预览当前JSON（开发调试用，可以移除） */}
 			{process.env.NODE_ENV === "development" && contacts.length > 0 && (
 				<details className="text-xs">
-					<summary className="cursor-pointer text-muted-foreground">
+					<summary className="cursor-pointer text-hh-muted">
 						预览 JSON（开发模式）
 					</summary>
-					<pre className="mt-2 p-2 bg-muted rounded text-xs overflow-x-auto">
+					<pre className="mt-2 overflow-x-auto rounded-[14px] bg-hh-fill p-2 text-xs text-hh-ink">
 						{value || "{}"}
 					</pre>
 				</details>
 			)}
 		</div>
+	);
+}
+
+function contactLabel(contact: {
+	type: string;
+	customType?: string;
+	value: string;
+}) {
+	if (contact.type === "custom") {
+		return contact.customType || "自定义联系方式";
+	}
+	return (
+		CONTACT_TYPES.find((t) => t.value === contact.type)?.label || "联系方式"
 	);
 }

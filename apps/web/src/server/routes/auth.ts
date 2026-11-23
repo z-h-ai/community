@@ -1,4 +1,6 @@
 import { auth } from "@community/lib-server/auth";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
+import { resolveUploadDriver } from "@/server/storage/local-storage";
 import { Hono } from "hono";
 
 export const authRouter = new Hono()
@@ -93,6 +95,41 @@ export const authRouter = new Hono()
 		}
 	})
 	// ✅ 所有认证路由（包括微信OAuth和手机号验证）都由Better Auth原生处理
-	.all("/auth/*", (c) => {
-		return auth.handler(c.req.raw);
+	.all("/auth/*", async (c) => {
+		const response = await auth.handler(c.req.raw);
+
+		// S3ACCT-2：local driver 下 session 出口的 user.image 是 DB 裸 path，
+		// 前端展示组件会拼 COS 域导致头像断链；归一为同源回读相对路径。
+		// S3 driver 原样透传。仅拦截 get-session 成功响应。
+		if (
+			resolveUploadDriver() === "local" &&
+			c.req.path.endsWith("get-session") &&
+			response.ok
+		) {
+			try {
+				const body = await response.json();
+				const image = body?.user?.image;
+				const mapped =
+					typeof image === "string"
+						? toLocalDisplayUrl(image)
+						: image;
+				// S3ACCT-5：body 已被 json() 消费，必须始终以 c.json 重建响应——
+				// 原实现「无变化时 return response」返回断流 body，image 为
+				// null（未上传头像）或已是归一路径时 get-session 500
+				if (mapped !== image) {
+					body.user = { ...body.user, image: mapped };
+				}
+				const rebuilt = c.json(body);
+				// 透传 better-auth 原响应的 set-cookie（session 刷新/cookieCache），
+				// 重建响应不能丢认证态
+				for (const sc of response.headers.getSetCookie?.() ?? []) {
+					rebuilt.headers.append("set-cookie", sc);
+				}
+				return rebuilt;
+			} catch {
+				// 非 JSON 响应原样返回（此时 body 未消费成功）
+			}
+		}
+
+		return response;
 	});

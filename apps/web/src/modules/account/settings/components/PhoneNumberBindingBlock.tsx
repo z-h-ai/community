@@ -2,6 +2,7 @@
 
 import { useToast } from "@/hooks/use-toast";
 import { PhoneNumberConflictActions } from "@account/auth/components/PhoneNumberConflictActions";
+import { HH_PHONE_FIELD } from "@account/auth/components/huahuo-form";
 import { useSession } from "@account/auth/hooks/use-session";
 import {
 	sendPhoneOTP,
@@ -35,6 +36,14 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
+import {
+	HH_BTN_PRIMARY,
+	HH_FIELD_ERROR,
+	HH_FIELD_LABEL,
+	HH_NOTICE,
+	HH_OTP_SLOT,
+	HH_TAG_HOT,
+} from "./huahuo-settings";
 
 const phoneBindingSchema = z.object({
 	phoneNumber: z.string().min(1, "请输入手机号"),
@@ -240,13 +249,13 @@ export function PhoneNumberBindingBlock() {
 			});
 		} catch (error) {
 			console.error("Unbind phone error:", error);
+			// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 			toast({
 				title: "解绑手机号失败",
 				description:
 					error instanceof Error
 						? error.message
 						: "解绑手机号失败，请重试",
-				variant: "destructive",
 			});
 		} finally {
 			setIsSubmitting(false);
@@ -296,12 +305,13 @@ export function PhoneNumberBindingBlock() {
 				// 已绑定手机号的状态
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-3">
-						<CheckCircle2Icon className="size-5 text-success" />
+						{/* 值表 §10.5 `.tag.hot`：orange-soft 底 + orange-d 字（花火无 success 绿） */}
+						<span className={HH_TAG_HOT}>
+							<CheckCircle2Icon className="h-3.5 w-3.5" />
+							已绑定手机号
+						</span>
 						<div>
-							<div className="text-sm font-medium">
-								已绑定手机号
-							</div>
-							<div className="text-sm text-muted-foreground">
+							<div className="text-sm font-medium text-hh-ink">
 								{userPhone.phoneNumber}
 							</div>
 						</div>
@@ -332,15 +342,21 @@ export function PhoneNumberBindingBlock() {
 								name="phoneNumber"
 								render={({ field }) => (
 									<FormItem>
-										<FormLabel>手机号</FormLabel>
+										<FormLabel className={HH_FIELD_LABEL}>
+											手机号
+										</FormLabel>
 										<FormControl>
-											<PhoneInput
-												{...field}
-												defaultCountry="+86"
-												placeholder="输入手机号"
-											/>
+											<div className={HH_PHONE_FIELD}>
+												<PhoneInput
+													{...field}
+													defaultCountry="+86"
+													placeholder="输入手机号"
+												/>
+											</div>
 										</FormControl>
-										<FormMessage />
+										<FormMessage
+											className={HH_FIELD_ERROR}
+										/>
 									</FormItem>
 								)}
 							/>
@@ -354,7 +370,7 @@ export function PhoneNumberBindingBlock() {
 										size="sm"
 										type="button"
 										onClick={resetToPhoneEntry}
-										className="p-0 h-auto text-sm text-muted-foreground hover:text-foreground"
+										className="h-auto p-0 text-sm text-hh-muted transition-colors duration-150 hover:text-hh-ink"
 									>
 										← 返回修改手机号
 									</Button>
@@ -365,7 +381,7 @@ export function PhoneNumberBindingBlock() {
 									<div className="text-base sm:text-lg font-medium mb-1 sm:mb-2">
 										请输入验证码
 									</div>
-									<div className="text-sm text-muted-foreground">
+									<div className="text-sm text-hh-muted">
 										验证码已发送至{" "}
 										{form.watch("phoneNumber")}
 									</div>
@@ -391,33 +407,47 @@ export function PhoneNumberBindingBlock() {
 														<InputOTPGroup className="gap-1.5 sm:gap-3">
 															<InputOTPSlot
 																index={0}
-																className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
+																className={
+																	HH_OTP_SLOT
+																}
 															/>
 															<InputOTPSlot
 																index={1}
-																className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
+																className={
+																	HH_OTP_SLOT
+																}
 															/>
 															<InputOTPSlot
 																index={2}
-																className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
+																className={
+																	HH_OTP_SLOT
+																}
 															/>
 															<InputOTPSlot
 																index={3}
-																className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
+																className={
+																	HH_OTP_SLOT
+																}
 															/>
 															<InputOTPSlot
 																index={4}
-																className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
+																className={
+																	HH_OTP_SLOT
+																}
 															/>
 															<InputOTPSlot
 																index={5}
-																className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg border-2 border-input focus-within:border-ring rounded-md shadow-sm"
+																className={
+																	HH_OTP_SLOT
+																}
 															/>
 														</InputOTPGroup>
 													</InputOTP>
 												</div>
 											</FormControl>
-											<FormMessage />
+											<FormMessage
+												className={HH_FIELD_ERROR}
+											/>
 										</FormItem>
 									)}
 								/>
@@ -425,7 +455,7 @@ export function PhoneNumberBindingBlock() {
 								{/* 重新发送验证码 */}
 								<div className="text-center">
 									{otpCountdown > 0 ? (
-										<div className="text-sm text-muted-foreground">
+										<div className="text-sm text-hh-muted">
 											{otpCountdown}秒后可重新发送
 										</div>
 									) : (
@@ -439,7 +469,7 @@ export function PhoneNumberBindingBlock() {
 												);
 											}}
 											disabled={isSubmitting}
-											className="text-sm"
+											className="text-sm text-hh-primary underline-offset-4 hover:underline"
 										>
 											重新发送验证码
 										</Button>
@@ -450,15 +480,16 @@ export function PhoneNumberBindingBlock() {
 
 						{/* 错误信息 */}
 						{form.formState.errors.root?.message && (
-							<Alert variant="destructive">
+							// 值表 §10.3 `.notice`：橙浅底提示条（D-7 错误橙口径，非红）
+							<Alert variant="default" className={HH_NOTICE}>
 								<AlertTriangleIcon />
 								<div className="space-y-3">
-									<div className="text-sm font-medium">
+									<div className="text-[13px] font-semibold text-hh-orange-d">
 										{form.formState.errors.root.message}
 									</div>
 									{showPhoneConflictActions && (
 										<>
-											<p className="text-sm text-destructive/90">
+											<p className="text-[13px] text-hh-orange-d/90">
 												{t(
 													"auth.bindPhone.phoneNumberAlreadyInUseHelp",
 												)}
@@ -480,7 +511,7 @@ export function PhoneNumberBindingBlock() {
 						{/* 提交按钮 */}
 						<Button
 							type="submit"
-							className="w-full"
+							className={`${HH_BTN_PRIMARY} w-full`}
 							disabled={isSubmitting}
 						>
 							{isSubmitting && (

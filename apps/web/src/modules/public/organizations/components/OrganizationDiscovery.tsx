@@ -1,14 +1,27 @@
 "use client";
+import type { MarketingOrganizationListItem } from "@community/lib-shared/api/api-fetchers";
 import { cn } from "@community/lib-shared/utils";
 import { getAllTags } from "@community/lib-shared/utils";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
-import type { MarketingOrganizationListItem } from "@community/lib-shared/api/api-fetchers";
 import { Filter, MapPin, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useOrganizations } from "../hooks/useOrganizations";
-import { CardSkeleton } from "@/modules/public/shared/components/CardSkeleton";
-import { EmptyState } from "@/modules/public/shared/components/EmptyState";
+import {
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_CARD_INTERACTIVE,
+	HH_CHIP_DEFAULT,
+	HH_CHIP_SELECTED,
+	HH_H3,
+	HH_MUTED_TEXT,
+	HH_NOTICE,
+	HH_PILL,
+	HH_SEARCH_INPUT,
+	HH_TAG_MUTED,
+} from "./huahuo-organizations";
 
 interface OrganizationDiscoveryProps {
 	userOrganizations?: Array<{
@@ -18,6 +31,19 @@ interface OrganizationDiscoveryProps {
 	}>;
 }
 
+/**
+ * P099 组织目录 · 工单 IMPL-R1-09（花火形态）
+ *
+ * 视觉取值（值表 huahuo-derived-v1.md，常量见 huahuo-organizations.ts）：
+ * - 搜索/筛选工具栏 = §10.4 `.bar`（`.search` 44px 圆角 16px surface+shadow-hh
+ *   无边框、focus 橙边 + 橙 15% 环；操作件用 `.pill` 32px 胶囊）。
+ * - 标签多选 = §10.3 `.chips`（默认 fill/muted、选中 orange 底白字）。
+ * - 组织卡 = §10.2 `.card`（24px 圆角、1px line、surface、shadow-hh）+
+ *   可点卡 hover（升 --shadow-lg + -2px）；卡内标题 `.h3` 16/700、说明 13px
+ *   muted 两行截断、标签 `.tag` 默认、页脚 12px muted + 年份 var(--en)。
+ * - 空态/错误 = §10.2 `.card.dashed`（40px 24px 居中）与 §10.3 `.notice`。
+ * 行为零变化：搜索/筛选/分页状态机、useOrganizations 参数、链接去向全部保持。
+ */
 export function OrganizationDiscovery({
 	userOrganizations,
 }: OrganizationDiscoveryProps) {
@@ -64,40 +90,40 @@ export function OrganizationDiscovery({
 
 	return (
 		<div>
-			{/* Quick access for user's org */}
+			{/* 已加入组织的快捷入口（主 CTA 橙，§10.1 .btn-primary .btn-sm） */}
 			{userOrganizations && userOrganizations.length > 0 && (
 				<div className="mb-6">
 					<Link
 						href={`/orgs/${userOrganizations[0].slug || userOrganizations[0].id}`}
-						className="inline-flex items-center gap-2 bg-black text-white dark:bg-white dark:text-black px-4 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
+						className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
 					>
 						进入我的组织
 					</Link>
 				</div>
 			)}
 
-			{/* Search and Filters */}
+			{/* Search and Filters（§10.4 .bar：搜索 + 操作件，wrap gap 10px） */}
 			<div className="mb-6 space-y-3">
-				<div className="flex flex-col gap-3 sm:flex-row">
+				<div className="flex flex-col gap-2.5 sm:flex-row">
 					<div className="relative flex-1">
-						<Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+						<Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-hh-muted" />
 						<input
 							placeholder="搜索组织名称或地址..."
 							value={searchQuery}
 							onChange={handleSearchChange}
-							className="glass-panel h-12 w-full rounded-[1.25rem] pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+							className={HH_SEARCH_INPUT}
 						/>
 					</div>
 					<div className="flex gap-2">
 						<button
 							type="button"
 							onClick={() => setShowFilters(!showFilters)}
-							className="glass-panel spring-press flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-foreground"
+							className={HH_PILL}
 						>
 							<Filter className="h-3.5 w-3.5" />
 							按标签筛选
 							{selectedTags.length > 0 && (
-								<span className="rounded-full bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] px-1.5 py-0.5 text-[10px] text-white">
+								<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-hh-primary px-1.5 text-[11px] leading-none font-bold text-hh-white">
 									{selectedTags.length}
 								</span>
 							)}
@@ -107,7 +133,7 @@ export function OrganizationDiscovery({
 							<button
 								type="button"
 								onClick={clearFilters}
-								className="spring-press flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-accent/70 hover:text-foreground"
+								className={HH_PILL}
 							>
 								<X className="h-3.5 w-3.5" />
 								清除
@@ -116,10 +142,12 @@ export function OrganizationDiscovery({
 					</div>
 				</div>
 
-				{/* Tag Filters */}
+				{/* Tag Filters（§10.2 .card 容器 + §10.3 .chips 多选语言） */}
 				{showFilters && (
-					<div className="glass-panel rounded-[1.5rem] p-4">
-						<h4 className="section-kicker mb-3">选择标签</h4>
+					<div className={cn(HH_CARD, "p-4")}>
+						<h4 className="mb-3 text-[13px] font-bold text-hh-ink">
+							选择标签
+						</h4>
 						<div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
 							{availableTags.map((tag) => (
 								<button
@@ -127,10 +155,10 @@ export function OrganizationDiscovery({
 									type="button"
 									onClick={() => handleTagToggle(tag)}
 									className={cn(
-										"spring-press rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] transition-all",
+										"rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-200 ease-hh",
 										selectedTags.includes(tag)
-											? "border-transparent bg-linear-to-br from-[var(--brand-gradient-start)] to-[var(--brand-gradient-end)] text-white shadow-subtle"
-											: "border-border text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+											? HH_CHIP_SELECTED
+											: HH_CHIP_DEFAULT,
 									)}
 								>
 									{tag}
@@ -140,18 +168,19 @@ export function OrganizationDiscovery({
 					</div>
 				)}
 
-				{/* Active Filters Display */}
+				{/* Active Filters Display（§10.5 .tag 语言，可移除） */}
 				{selectedTags.length > 0 && (
 					<div className="flex flex-wrap items-center gap-1.5">
-						<span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-muted-foreground">
-							已选:
-						</span>
+						<span className="text-xs text-hh-muted">已选:</span>
 						{selectedTags.map((tag) => (
 							<button
 								key={tag}
 								type="button"
 								onClick={() => handleTagToggle(tag)}
-								className="flex items-center gap-1 px-2 py-0.5 bg-accent text-gray-600 dark:text-muted-foreground rounded-md text-[10px] font-bold border border-border hover:bg-gray-200 dark:hover:bg-[#262626] transition-colors"
+								className={cn(
+									HH_TAG_MUTED,
+									"cursor-pointer gap-1 hover:text-hh-ink",
+								)}
 							>
 								{tag}
 								<X className="h-2.5 w-2.5" />
@@ -161,45 +190,60 @@ export function OrganizationDiscovery({
 				)}
 			</div>
 
-			{/* Error */}
+			{/* Error（§10.3 .notice：orange-soft 底 orange-d 字 + 虚线空态容器语言） */}
 			{error && (
-				<EmptyState
-					title="加载组织失败"
-					description="请检查网络连接或稍后重试。"
-					action={
+				<div className="space-y-4">
+					<div className={HH_NOTICE}>
+						加载组织失败，请检查网络连接或稍后重试。
+					</div>
+					<div className={HH_CARD_DASHED}>
 						<button
 							type="button"
 							onClick={() => window.location.reload()}
-							className="bg-card border border-border text-foreground px-4 py-1.5 rounded-full text-xs font-bold hover:bg-muted transition-colors"
+							className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
 						>
 							重新加载
 						</button>
-					}
-				/>
+					</div>
+				</div>
 			)}
 
 			{/* Organizations Grid */}
 			{!error && isLoading ? (
-				<CardSkeleton
-					count={6}
-					className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-				/>
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{[0, 1, 2, 3, 4, 5].map((i) => (
+						<div
+							key={i}
+							className="rounded-[24px] border border-hh-line bg-hh-surface p-4 shadow-hh"
+						>
+							<div className="mb-3 flex items-center gap-3">
+								<div className="size-10 shrink-0 animate-pulse rounded-[12px] bg-hh-fill" />
+								<div className="h-4 w-2/3 animate-pulse rounded-full bg-hh-fill" />
+							</div>
+							<div className="mb-3 space-y-2">
+								<div className="h-3 w-full animate-pulse rounded-full bg-hh-fill" />
+								<div className="h-3 w-3/5 animate-pulse rounded-full bg-hh-fill" />
+							</div>
+							<div className="h-3 w-1/3 animate-pulse rounded-full bg-hh-fill" />
+						</div>
+					))}
+				</div>
 			) : !error && organizations.length === 0 ? (
-				<EmptyState
-					title="没有找到相关组织"
-					description="尝试调整搜索条件或清除筛选。"
-					action={
-						hasActiveFilters ? (
-							<button
-								type="button"
-								onClick={clearFilters}
-								className="bg-black text-white dark:bg-white dark:text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
-							>
-								清除所有筛选
-							</button>
-						) : null
-					}
-				/>
+				<div className={HH_CARD_DASHED}>
+					<h3 className={cn(HH_H3, "mb-2")}>没有找到相关组织</h3>
+					<p className={cn(HH_MUTED_TEXT, "mx-auto mb-6 max-w-md")}>
+						尝试调整搜索条件或清除筛选。
+					</p>
+					{hasActiveFilters ? (
+						<button
+							type="button"
+							onClick={clearFilters}
+							className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
+						>
+							清除所有筛选
+						</button>
+					) : null}
+				</div>
 			) : !error ? (
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{organizations.map((org) => (
@@ -208,67 +252,74 @@ export function OrganizationDiscovery({
 							href={`/orgs/${org.slug || org.id}`}
 							className="block"
 						>
-							<div className="glass-panel glass-panel-hover spotlight-panel flex h-full flex-col overflow-hidden rounded-[1.75rem]">
-								<div className="p-3 flex-1 flex flex-col">
-									{/* Header: Logo + Name + Location */}
-									<div className="flex items-start gap-3 mb-2">
-										<OrganizationLogo
-											name={org.name}
-											logoUrl={org.logo}
-											className="h-10 w-10 shrink-0 rounded-lg"
-										/>
-										<div className="flex-1 min-w-0">
-											<h3 className="font-brand text-base font-bold leading-tight text-foreground group-hover:text-gray-600 dark:group-hover:text-[#A3A3A3] transition-colors line-clamp-1">
-												{org.name}
-											</h3>
-											{org.location && (
-												<div className="flex items-center gap-1 text-[11px] font-mono text-muted-foreground mt-0.5">
-													<MapPin className="h-3 w-3 shrink-0" />
-													<span className="truncate">
-														{org.location}
-													</span>
-												</div>
+							<div
+								className={cn(
+									HH_CARD,
+									HH_CARD_INTERACTIVE,
+									"flex h-full flex-col gap-2 p-4",
+								)}
+							>
+								{/* Header: Logo + Name + Location */}
+								<div className="flex items-start gap-3">
+									<OrganizationLogo
+										name={org.name}
+										logoUrl={org.logo}
+										className="size-10 shrink-0 rounded-[12px]"
+									/>
+									<div className="min-w-0 flex-1">
+										<h3
+											className={cn(
+												HH_H3,
+												"line-clamp-1 text-[15px]",
 											)}
-										</div>
-									</div>
-
-									{/* Description */}
-									{(org.summary || org.description) && (
-										<p className="text-xs text-muted-foreground mb-2 line-clamp-2 leading-relaxed">
-											{org.summary || org.description}
-										</p>
-									)}
-
-									{/* Tags */}
-									{org.tags.length > 0 && (
-										<div className="flex flex-wrap gap-1 mb-2">
-											{org.tags.slice(0, 3).map((tag) => (
-												<span
-													key={tag}
-													className="px-2 py-0.5 bg-accent text-gray-600 dark:text-muted-foreground rounded-md text-[10px] font-bold uppercase tracking-wider border border-border"
-												>
-													{tag}
+										>
+											{org.name}
+										</h3>
+										{org.location && (
+											<div className="mt-0.5 flex items-center gap-1 text-xs text-hh-muted">
+												<MapPin className="h-3 w-3 shrink-0" />
+												<span className="truncate">
+													{org.location}
 												</span>
-											))}
-											{org.tags.length > 3 && (
-												<span className="px-2 py-0.5 text-gray-400 dark:text-muted-foreground text-[10px] font-bold">
-													+{org.tags.length - 3}
-												</span>
-											)}
-										</div>
-									)}
-
-									{/* Footer */}
-									<div className="mt-auto pt-2 border-t border-gray-50 dark:border-border flex items-center justify-between">
-										<span className="text-[10px] text-gray-400 dark:text-muted-foreground font-medium">
-											寻找伙伴 · 产生链接
-										</span>
-										<span className="text-[10px] font-mono text-gray-400 dark:text-muted-foreground">
-											{new Date(
-												org.createdAt,
-											).getFullYear()}
-										</span>
+											</div>
+										)}
 									</div>
+								</div>
+
+								{/* Description（.work .body p：13px muted 两行截断） */}
+								{(org.summary || org.description) && (
+									<p className="line-clamp-2 text-[13px] leading-[1.6] text-hh-muted">
+										{org.summary || org.description}
+									</p>
+								)}
+
+								{/* Tags（§10.5 .tag 默认） */}
+								{org.tags.length > 0 && (
+									<div className="flex flex-wrap gap-1.5">
+										{org.tags.slice(0, 3).map((tag) => (
+											<span
+												key={tag}
+												className={HH_TAG_MUTED}
+											>
+												{tag}
+											</span>
+										))}
+										{org.tags.length > 3 && (
+											<span className="self-center text-xs font-semibold text-hh-muted">
+												+{org.tags.length - 3}
+											</span>
+										)}
+									</div>
+								)}
+
+								{/* Footer（1px line 分隔 + 12px muted，年份 var(--en)） */}
+								<div className="mt-auto flex items-center justify-between border-t border-hh-line pt-2 text-xs text-hh-muted">
+									<span className="truncate">
+										寻找伙伴 · 产生链接
+									</span>
+									<span className="shrink-0 font-brand tabular-nums">
+										{new Date(org.createdAt).getFullYear()}
+									</span>
 								</div>
 							</div>
 						</Link>
@@ -276,25 +327,25 @@ export function OrganizationDiscovery({
 				</div>
 			) : null}
 
-			{/* Pagination */}
+			{/* Pagination（§10.4 .pills/.pill 胶囊 + disabled opacity .4） */}
 			{totalPages > 1 && (
-				<div className="flex justify-center items-center gap-2 mt-8">
+				<div className="mt-8 flex items-center justify-center gap-2">
 					<button
 						type="button"
 						disabled={currentPage === 1}
 						onClick={() => setCurrentPage(currentPage - 1)}
-						className="bg-card border border-border text-foreground px-4 py-1.5 rounded-full text-xs font-bold hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+						className={HH_PILL}
 					>
 						上一页
 					</button>
-					<span className="text-[11px] font-mono text-muted-foreground px-2">
+					<span className="px-2 font-brand text-[13px] tabular-nums text-hh-muted">
 						{currentPage} / {totalPages}
 					</span>
 					<button
 						type="button"
 						disabled={currentPage === totalPages}
 						onClick={() => setCurrentPage(currentPage + 1)}
-						className="bg-card border border-border text-foreground px-4 py-1.5 rounded-full text-xs font-bold hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+						className={HH_PILL}
 					>
 						下一页
 					</button>

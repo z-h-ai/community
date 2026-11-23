@@ -1,0 +1,63 @@
+{
+	"total": 8,
+	"pass": 8,
+	"fail": 0,
+	"results": [
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "P111 错误态渲染(HTTP+标题+两钮)",
+			"pass": true,
+			"detail": "http=500 retry=true refresh=true"
+		},
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "重试·故障未解除保持错误态不白屏",
+			"pass": true,
+			"detail": "clicked=true bodyLen=220700"
+		},
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "重试·故障解除恢复原内容(QA-13 D-4 复现口径)",
+			"pass": true,
+			"detail": "clicked=true wall=5 p111Gone=true url=http://localhost:9970/"
+		},
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "恢复后墙卡顺序==oracle.wall",
+			"pass": true,
+			"detail": "[\"sub-map\",\"sub-swap\",\"sub-voices\",\"sub-river\",\"sub-caption\"]"
+		},
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "重试后零 console error(Next 边界复原)",
+			"pass": true,
+			"detail": ""
+		},
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "P071 catch-all /xyz → P113 community-not-found",
+			"pass": true,
+			"detail": "notFound=true title=智回"
+		},
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "P081 错 eventId → P113(不落 P112)",
+			"pass": true,
+			"detail": "notFound=true p112Leak=false"
+		},
+		{
+			"tag": "dev",
+			"vp": 390,
+			"name": "P114 /u/admin 保留名 → P114",
+			"pass": true,
+			"detail": "notFound=true reasons=true"
+		}
+	]
+}

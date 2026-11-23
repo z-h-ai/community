@@ -1,5 +1,9 @@
 import { auth } from "@community/lib-server/auth";
 import { db } from "@community/lib-server/database";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -21,6 +25,15 @@ const batchCreateVolunteerRolesSchema = z.object({
 const app = new Hono()
 	.get("/", async (c) => {
 		try {
+			// T-ADMIN-V31-02 AD-1: 登录可读（匿名 401），前台活动创建/编辑页均为登录后场景
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (!session?.user?.id) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
 			// 获取所有活跃的志愿者角色
 			const volunteerRoles = await db.volunteerRole.findMany({
 				where: {
@@ -57,8 +70,12 @@ const app = new Hono()
 
 		const user = session.user;
 
-		// TODO: 检查用户是否是超级管理员
-		// 这里可以添加权限检查逻辑
+		// 检查是否为平台管理员
+		const isAdmin = hasPermission(user, AdminPermission.MANAGE_SYSTEM);
+
+		if (!isAdmin) {
+			return c.json({ error: "Forbidden" }, 403);
+		}
 
 		try {
 			const { name, description, detailDescription, iconUrl, cpPoints } =
@@ -104,8 +121,12 @@ const app = new Hono()
 
 			const user = session.user;
 
-			// TODO: 检查用户是否是超级管理员
-			// 这里可以添加权限检查逻辑
+			// 检查是否为平台管理员
+			const isAdmin = hasPermission(user, AdminPermission.MANAGE_SYSTEM);
+
+			if (!isAdmin) {
+				return c.json({ error: "Forbidden" }, 403);
+			}
 
 			try {
 				const { roles } = c.req.valid("json");
@@ -151,9 +172,33 @@ const app = new Hono()
 			return c.json({ error: "Unauthorized" }, 401);
 		}
 
+		// 检查是否为平台管理员
+		const isAdmin = hasPermission(
+			session.user,
+			AdminPermission.MANAGE_SYSTEM,
+		);
+
+		if (!isAdmin) {
+			return c.json({ error: "Forbidden" }, 403);
+		}
+
 		try {
 			const updateData = c.req.valid("json");
 			const roleId = c.req.param("id");
+
+			// VFY-ORG-08：先判存在，不存在的 id 直接 404（原 update P2025 落泛型 catch → 500）
+			const existingRole = await db.volunteerRole.findUnique({
+				where: { id: roleId },
+			});
+			if (!existingRole) {
+				return c.json(
+					{
+						success: false,
+						error: "Volunteer role not found",
+					},
+					404,
+				);
+			}
 
 			const volunteerRole = await db.volunteerRole.update({
 				where: { id: roleId },
@@ -165,6 +210,17 @@ const app = new Hono()
 				data: volunteerRole,
 			});
 		} catch (error) {
+			if (
+				error &&
+				typeof error === "object" &&
+				"code" in error &&
+				error.code === "P2025"
+			) {
+				return c.json(
+					{ success: false, error: "Volunteer role not found" },
+					404,
+				);
+			}
 			console.error("Error updating volunteer role:", error);
 			return c.json(
 				{
@@ -184,8 +240,32 @@ const app = new Hono()
 			return c.json({ error: "Unauthorized" }, 401);
 		}
 
+		// 检查是否为平台管理员
+		const isAdmin = hasPermission(
+			session.user,
+			AdminPermission.MANAGE_SYSTEM,
+		);
+
+		if (!isAdmin) {
+			return c.json({ error: "Forbidden" }, 403);
+		}
+
 		try {
 			const roleId = c.req.param("id");
+
+			// VFY-ORG-08：先判存在，不存在的 id 直接 404（原 delete P2025 落泛型 catch → 500）
+			const existingRole = await db.volunteerRole.findUnique({
+				where: { id: roleId },
+			});
+			if (!existingRole) {
+				return c.json(
+					{
+						success: false,
+						error: "Volunteer role not found",
+					},
+					404,
+				);
+			}
 
 			await db.volunteerRole.delete({
 				where: { id: roleId },
@@ -196,6 +276,17 @@ const app = new Hono()
 				message: "Volunteer role deleted successfully",
 			});
 		} catch (error) {
+			if (
+				error &&
+				typeof error === "object" &&
+				"code" in error &&
+				error.code === "P2025"
+			) {
+				return c.json(
+					{ success: false, error: "Volunteer role not found" },
+					404,
+				);
+			}
 			console.error("Error deleting volunteer role:", error);
 			return c.json(
 				{

@@ -18,7 +18,7 @@ import {
 	PlusIcon,
 } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ProjectCard } from "./ProjectCard";
 import type { Project } from "./types";
 
@@ -213,8 +213,8 @@ function ProjectQuickCreateForm({
 
 	return (
 		<div className="space-y-4">
-			<div className="bg-blue-50 border border-blue-200 rounded-md p-3">
-				<p className="text-sm text-blue-800">
+			<div className="bg-hh-orange-soft border border-hh-orange-d rounded-md p-3">
+				<p className="text-sm text-hh-orange-d">
 					<strong>快速填写作品或想法</strong>{" "}
 					欢迎分享你正在构思或推进的产品、项目、活动或好玩的事情，哪怕还只是一个简单的
 					idea。完整填写项目信息将有机会获得社区曝光
@@ -224,7 +224,7 @@ function ProjectQuickCreateForm({
 			<div className="bg-white rounded-md border p-4 space-y-4">
 				<div className="space-y-2">
 					<Label className="text-sm font-medium">
-						作品名称 <span className="text-red-500">*</span>
+						作品名称 <span className="text-hh-orange-d">*</span>
 					</Label>
 					<Input
 						value={editingProject.title}
@@ -240,7 +240,7 @@ function ProjectQuickCreateForm({
 
 				<div className="space-y-2">
 					<Label className="text-sm font-medium">
-						一句话描述 <span className="text-red-500">*</span>
+						一句话描述 <span className="text-hh-orange-d">*</span>
 					</Label>
 					<Textarea
 						value={editingProject.subtitle}
@@ -255,7 +255,7 @@ function ProjectQuickCreateForm({
 
 				<div className="space-y-2">
 					<Label className="text-sm font-medium">
-						作品阶段 <span className="text-red-500">*</span>
+						作品阶段 <span className="text-hh-orange-d">*</span>
 					</Label>
 					<Select
 						value={editingProject.stage}

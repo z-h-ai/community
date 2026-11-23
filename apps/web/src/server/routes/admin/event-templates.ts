@@ -1,9 +1,9 @@
-import { Hono } from "hono";
-import { zValidator } from "@hono/zod-validator";
-import { z } from "zod";
-import { db } from "@community/lib-server/database/prisma";
 import { auth } from "@community/lib-server/auth/auth";
+import { db } from "@community/lib-server/database/prisma";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
 
 const app = new Hono()
 	// 获取所有模板（超级管理员专用）
@@ -12,7 +12,12 @@ const app = new Hono()
 			headers: c.req.raw.headers,
 		});
 
-		if (!session || (session.user as any).role !== "super_admin") {
+		// ADMIN-12（工单 T-ADMIN-FIX-02）：无会话返回 401，有会话无权返回 403
+		if (!session) {
+			throw new HTTPException(401, { message: "请先登录" });
+		}
+
+		if ((session.user as any).role !== "super_admin") {
 			throw new HTTPException(403, { message: "Access denied" });
 		}
 
@@ -92,7 +97,12 @@ const app = new Hono()
 				headers: c.req.raw.headers,
 			});
 
-			if (!session || (session.user as any).role !== "super_admin") {
+			// ADMIN-12（工单 T-ADMIN-FIX-02）：无会话返回 401，有会话无权返回 403
+			if (!session) {
+				throw new HTTPException(401, { message: "请先登录" });
+			}
+
+			if ((session.user as any).role !== "super_admin") {
 				throw new HTTPException(403, { message: "Access denied" });
 			}
 

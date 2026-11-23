@@ -1,5 +1,7 @@
 "use client";
 
+import { HH_MUTED_TEXT_EMPTY } from "@/modules/public/projects/components/huahuo-projects";
+import { cn } from "@community/lib-shared/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import { Label } from "@community/ui/ui/label";
@@ -10,12 +12,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@community/ui/ui/select";
-import { X, UserPlus } from "lucide-react";
-import { useState } from "react";
 import {
 	MemberSearchInput,
 	type MemberSearchUser,
 } from "@shared/components/MemberSearchInput";
+import { UserPlus, X } from "lucide-react";
+import { useState } from "react";
 
 type User = MemberSearchUser;
 
@@ -68,11 +70,11 @@ export function TeamMemberSelector({
 			<div>
 				<Label
 					htmlFor="teamMemberSearch"
-					className="text-sm font-medium"
+					className="text-sm font-medium text-hh-ink"
 				>
 					添加团队成员
 				</Label>
-				<p className="text-xs text-gray-500 mt-1">
+				<p className={cn(HH_MUTED_TEXT_EMPTY, "mt-1")}>
 					搜索已注册用户并添加为团队成员
 				</p>
 			</div>
@@ -94,16 +96,16 @@ export function TeamMemberSelector({
 			{/* 已选择的团队成员列表 */}
 			{selectedMembers.length > 0 && (
 				<div className="space-y-3">
-					<div className="text-sm font-medium">
+					<div className="text-sm font-medium text-hh-ink">
 						团队成员 ({selectedMembers.length})
 					</div>
 					<div className="space-y-2">
 						{selectedMembers.map((member) => (
 							<div
 								key={member.user.id}
-								className="sm:flex flex-col relative gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+								className="relative flex-col gap-3 rounded-[14px] border border-hh-line bg-hh-fill p-3 sm:flex sm:flex-row sm:items-center sm:justify-between"
 							>
-								{/* 移除按钮 */}
+								{/* 移除按钮（D-7：悬停橙系，不用红） */}
 								<Button
 									type="button"
 									variant="ghost"
@@ -111,22 +113,22 @@ export function TeamMemberSelector({
 									onClick={() =>
 										handleRemoveMember(member.user.id)
 									}
-									className="sm:relative absolute top-2 right-2 sm:top-0 rounded-md border border-transparent text-sm text-gray-500 hover:border-red-100 hover:bg-red-50 hover:text-red-500"
+									className="absolute top-2 right-2 rounded-md border border-transparent text-hh-muted hover:bg-hh-orange-soft hover:text-hh-orange-d sm:relative sm:top-0 sm:right-0"
 								>
 									<X className="h-2 w-2" />
 								</Button>
 								<div className="flex items-start gap-3 sm:flex-1 sm:items-center">
-									<Avatar className="h-10 w-10 sm:h-8 sm:w-8 mb-2">
+									<Avatar className="mb-2 h-10 w-10 sm:mb-0 sm:h-8 sm:w-8">
 										<AvatarImage src={member.user.image} />
 										<AvatarFallback>
 											{member.user.name[0]?.toUpperCase()}
 										</AvatarFallback>
 									</Avatar>
 									<div className="min-w-0 flex-1 space-y-1">
-										<div className="text-sm font-medium text-gray-900">
+										<div className="text-sm font-medium text-hh-ink">
 											{member.user.name}
 										</div>
-										<div className="text-xs text-gray-500">
+										<div className="text-xs text-hh-muted">
 											{member.user.username &&
 												`@${member.user.username}`}
 											{member.user.userRoleString && (
@@ -155,7 +157,7 @@ export function TeamMemberSelector({
 									</Badge> */}
 								</div>
 
-								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 sm:pl-4 sm:border-l sm:border-gray-200">
+								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 sm:border-hh-line sm:pl-4 sm:border-l">
 									<div className="flex flex-col gap-1 sm:w-28">
 										{/* 角色选择器 */}
 										<Select
@@ -169,7 +171,7 @@ export function TeamMemberSelector({
 												)
 											}
 										>
-											<SelectTrigger className="h-9 w-full rounded-md sm:h-8">
+											<SelectTrigger className="h-9 w-full rounded-[10px] sm:h-8">
 												<SelectValue />
 											</SelectTrigger>
 											<SelectContent>
@@ -190,10 +192,10 @@ export function TeamMemberSelector({
 			)}
 
 			{selectedMembers.length === 0 && (
-				<div className="text-center py-6 text-gray-500 border-2 border-dashed border-gray-200 rounded-lg">
-					<UserPlus className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+				<div className="rounded-[24px] border border-hh-line border-dashed px-6 py-10 text-center text-hh-muted">
+					<UserPlus className="mx-auto mb-2 h-8 w-8 text-hh-muted/50" />
 					<p className="text-sm">还没有添加团队成员</p>
-					<p className="text-xs">
+					<p className={cn(HH_MUTED_TEXT_EMPTY, "mt-1")}>
 						搜索并添加已注册的用户作为团队成员
 					</p>
 				</div>

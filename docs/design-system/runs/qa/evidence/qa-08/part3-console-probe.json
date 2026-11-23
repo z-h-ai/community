@@ -1,0 +1,64 @@
+{
+	"p082": {
+		"url": "/events/ev-lab/photos",
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "Query error: Error: 获取活动信息失败\n    at EventPhotosPage.useQuery (http://localhost:9100/_next/static/chunks/_3f34bc4a._.js:709:27)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			}
+		],
+		"pageerror": []
+	},
+	"p078": {
+		"url": "/auth/login?redirectTo=%2Fevents%2Fev-lab%2Fcheckin",
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+			},
+			{
+				"type": "warning",
+				"text": "Image with src \"/images/logo-black.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the aspect ratio."
+			}
+		],
+		"pageerror": []
+	},
+	"p083": {
+		"url": "/events/ev-lab/register",
+		"console": [
+			{
+				"type": "error",
+				"text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+			},
+			{
+				"type": "error",
+				"text": "%o\n\n%s PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].event.findUnique()` invocation in\n/Users/haizhao/project/haizhao/workCtree/apps/web/."
+			},
+			{
+				"type": "error",
+				"text": "PrismaClientKnownRequestError: \nInvalid `__TURBOPACK__imported__module__$5b$project$5d2f$packages$2f$lib$2d$server$2f$src$2f$database$2f$prisma$2f$client$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__[\"db\"].event.findUnique()` invocation in\n/Users/haizhao/project/haizhao/workCtree/apps/web/.next/de"
+			}
+		],
+		"pageerror": []
+	}
+}

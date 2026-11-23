@@ -1,10 +1,14 @@
+import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
+import {
+	SITE_FALLBACK_OG_IMAGE,
+	getSiteUrl,
+	toMetaDescription,
+} from "@/modules/public/shared/lib/og-metadata";
 import { db } from "@community/lib-server/database";
-import { resolveProjectIdentifier } from "@community/lib-server/database/prisma/queries/projects";
 import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
 import { getLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
 
 // Enable ISR: Revalidate every 30 minutes for projects
 // dynamicParams: 允许运行时生成未预渲染的项目页面
@@ -12,18 +16,23 @@ export const dynamicParams = true;
 export const revalidate = 1800;
 
 async function getProjectForMetadata(projectId: string) {
+	// :projectId 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 	return await db.project.findFirst({
-		where: resolveProjectIdentifier(projectId),
+		where: { OR: [{ id: projectId }, { shortId: projectId }] },
 		select: {
+			id: true,
+			shortId: true,
 			title: true,
 			description: true,
+			screenshots: true,
 		},
 	});
 }
 
 async function getProject(projectId: string) {
+	// :projectId 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 	const project = await db.project.findFirst({
-		where: resolveProjectIdentifier(projectId),
+		where: { OR: [{ id: projectId }, { shortId: projectId }] },
 		include: {
 			user: {
 				select: {
@@ -47,13 +56,29 @@ async function getProject(projectId: string) {
 		return null;
 	}
 
-	// Increment view count
-	await db.project.update({
-		where: { id: project.id },
-		data: { viewCount: { increment: 1 } },
-	});
+	// W2 评论计数统一口径：活路径写统一 comment 表（entityType=PROJECT），
+	// 旧 ProjectComment[] 关系（_count.comments）恒 0；按可见评论口径统计
+	//（status=ACTIVE 且未软删，与 queries/comments.ts getEntityCommentStats 一致）
+	const [commentCount] = await Promise.all([
+		db.comment.count({
+			where: {
+				entityType: "PROJECT",
+				entityId: project.id,
+				status: "ACTIVE",
+				isDeleted: false,
+			},
+		}),
+		// Increment view count
+		db.project.update({
+			where: { id: project.id },
+			data: { viewCount: { increment: 1 } },
+		}),
+	]);
 
-	return project;
+	return {
+		...project,
+		_count: { ...project._count, comments: commentCount },
+	};
 }
 
 async function getUserLike(projectId: string, userId?: string) {
@@ -139,21 +164,32 @@ export async function generateMetadata({
 		? `了解项目：${project.title}`
 		: `${project.title} | Community Projects`;
 	const shareTitle = isZh ? pageTitle : project.title;
-	const description =
-		project.description ||
-		(isZh ? "查看社区项目的详细介绍。" : "Explore this Zhihui project.");
+	const fallback = isZh
+		? "查看社区项目的详细介绍。"
+		: "Explore this Zhihui project.";
+	// SEOP-3（SEO-07）：description 剥 Markdown 取纯文本前 ~160 字
+	//（原样输出 "## 无障碍地图…" 原始语法）；og:image 用首张截图，缺省回全站兜底
+	const description = toMetaDescription(project.description, fallback);
+	const image = project.screenshots?.[0] || SITE_FALLBACK_OG_IMAGE;
 
 	return {
 		title: pageTitle,
 		description,
+		// SEOP-5（SEO-04）：canonical 收敛到规范 shortId/id 形态——双标识
+		//（id 与 shortId 均可打开）只让一个 URL 进索引
+		alternates: {
+			canonical: `${getSiteUrl()}/projects/${project.shortId || project.id}`,
+		},
 		openGraph: {
 			title: shareTitle,
 			description,
+			images: [image],
 		},
 		twitter: {
 			card: "summary_large_image",
 			title: shareTitle,
 			description,
+			images: [image],
 		},
 	};
 }

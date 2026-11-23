@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import type { EventData } from "../components/types";
 import { eventKeys } from "./useEventQueries";
 import {
 	useEventEngagement,
@@ -18,9 +19,16 @@ import {
 	useUserFeedback,
 } from "./useEventQueries";
 import { useRegistrationStatus } from "./useRegistrationStatus";
-import type { EventData } from "../components/types";
 
-export function useEventDetailsState(event: EventData, locale: string) {
+export function useEventDetailsState(
+	event: EventData,
+	locale: string,
+	/**
+	 * demo 数据面（DEMO_JSON 开启）没有真实 project-submissions 端点，
+	 * 关掉 live 作品列表拉取，避免打到真实 API（demo 层只读，不允许写库）。
+	 */
+	options?: { liveWorksEnabled?: boolean },
+) {
 	const t = useTranslations();
 	const { user, loaded } = useOptionalSession();
 	const pathname = usePathname();
@@ -36,7 +44,7 @@ export function useEventDetailsState(event: EventData, locale: string) {
 
 	const { projectSubmissions } = useEventProjectSubmissions(
 		event.id,
-		showWorks,
+		showWorks && (options?.liveWorksEnabled ?? true),
 	);
 
 	// Initialize activeTab from URL parameter
@@ -127,7 +135,8 @@ export function useEventDetailsState(event: EventData, locale: string) {
 							existingRegistration.status === "CANCELLED") &&
 							(isEventEnded ||
 								isRegistrationClosed ||
-								isEventFull),
+								isEventFull ||
+								event.status !== "PUBLISHED"),
 					),
 		[
 			event.isExternalEvent,
@@ -140,6 +149,13 @@ export function useEventDetailsState(event: EventData, locale: string) {
 
 	const registerLabel = useMemo(() => {
 		if (event.isExternalEvent && event.externalUrl) return "前往报名";
+		// SEOE-1（T-EVENTS-V32-04）：终态优先于登录引导——已结束/已取消活动的
+		// 游客 CTA 不再显示「登录后报名」误导，直接显示终态文案（与
+		// useRegistrationStatus.getRegistrationStatusText 的终态语义对齐）
+		if (!event.isExternalEvent && event.status !== "PUBLISHED") {
+			return "活动不可报名";
+		}
+		if (registrationDisabledReason) return registrationDisabledReason;
 		if (!user) return "登录后报名";
 		if (existingRegistration) {
 			switch (existingRegistration.status) {

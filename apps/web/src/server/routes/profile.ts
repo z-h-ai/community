@@ -1,8 +1,9 @@
-import { db } from "@community/lib-server/database";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import {
 	ContentType,
 	createContentValidator,
 } from "@community/lib-server/content-moderation";
+import { db } from "@community/lib-server/database";
 import { generateUsername, isValidUsername } from "@community/lib-shared/utils";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Hono } from "hono";
@@ -19,7 +20,10 @@ const updateProfileSchema = z.object({
 			/^[a-zA-Z0-9][a-zA-Z0-9_]*[a-zA-Z0-9]$|^[a-zA-Z0-9]$/,
 			"Username can only contain letters, numbers, and underscores. Cannot start or end with underscore.",
 		)
-		.optional(),
+		.optional()
+		// 空串 = 未设置用户名（表单默认值序列化产物），放行到 handler 后按
+		// 真值跳过更新，避免未设置用户名的用户保存其他字段被 min(2) 拦成 400
+		.or(z.literal("")),
 	bio: z
 		.string()
 		.max(500, "Bio must be less than 500 characters")
@@ -72,8 +76,9 @@ const updateProfileSchema = z.object({
 		.or(z.literal("")),
 	wechatId: z.string().optional().nullable(),
 	wechatQrCode: z.string().optional().nullable(),
-	// Email field - read-only, changes are ignored in updates
-	email: z.string().email().optional(),
+	// 邮箱变更必须走 Better Auth changeEmail（带验证邮件），profile/update 不接受
+	// email：旧 schema 虽自注释 "read-only"，但写库路径实际会覆盖 email 列并置
+	// emailVerified=false 且不发验证邮件，未验证的新邮箱会把账号锁死
 	profilePublic: z.boolean().optional(),
 	showEmail: z.boolean().optional(),
 	showWechat: z.boolean().optional(),
@@ -133,6 +138,7 @@ export const profileRouter = new Hono()
 	.get("/profile/check-username", async (c) => {
 		try {
 			const { username } = c.req.query();
+			const currentUser = c.get("user");
 
 			if (!username) {
 				return c.json({ error: "Username is required" }, 400);
@@ -146,12 +152,15 @@ export const profileRouter = new Hono()
 				});
 			}
 
-			// Check if username is already taken
+			// Check if username is already taken（排除自己：保持原用户名不误报 taken）
 			const existingUser = await db.user.findFirst({
 				where: {
 					username: {
 						equals: username,
 						mode: "insensitive",
+					},
+					id: {
+						not: currentUser.id,
 					},
 				},
 			});
@@ -242,7 +251,7 @@ export const profileRouter = new Hono()
 			const moderationResult = await validateProfileContent({
 				name: validatedData.name,
 				bio: validatedData.bio || undefined,
-				username: validatedData.username,
+				username: validatedData.username || undefined,
 				region: validatedData.region,
 				userRoleString: validatedData.userRoleString,
 				currentWorkOn: validatedData.currentWorkOn,
@@ -358,43 +367,15 @@ export const profileRouter = new Hono()
 				}
 			}
 
-			const trimmedEmail =
-				validatedData.email !== undefined
-					? validatedData.email.trim()
-					: undefined;
-			const normalizedCurrentEmail = currentUser.email.toLowerCase();
-
-			// Check if email is already taken by another user (only if email is provided)
-			if (
-				trimmedEmail &&
-				trimmedEmail.toLowerCase() !== normalizedCurrentEmail
-			) {
-				const existingEmailUser = await db.user.findFirst({
-					where: {
-						email: trimmedEmail,
-						id: {
-							not: currentUser.id,
-						},
-					},
-				});
-
-				if (existingEmailUser) {
-					return c.json(
-						{
-							error: "该邮箱已被其他用户使用",
-						},
-						400,
-					);
-				}
-			}
-
 			// Build update data object with only provided fields
 			const updateData: any = {};
 
 			if (validatedData.name !== undefined) {
 				updateData.name = validatedData.name;
 			}
-			if (validatedData.username !== undefined) {
+			if (validatedData.username) {
+				// 真值判断：空串（未设置用户名）不写库，与上方查重/格式校验的
+				// `validatedData.username && ...` 口径一致
 				updateData.username = validatedData.username;
 			}
 			if (validatedData.bio !== undefined) {
@@ -451,12 +432,7 @@ export const profileRouter = new Hono()
 			if (validatedData.wechatQrCode !== undefined) {
 				updateData.wechatQrCode = validatedData.wechatQrCode || null;
 			}
-			if (validatedData.email !== undefined) {
-				updateData.email = trimmedEmail;
-				if (trimmedEmail?.toLowerCase() !== normalizedCurrentEmail) {
-					updateData.emailVerified = false;
-				}
-			}
+			// email / emailVerified 不接受本端点写入（见 updateProfileSchema 注释）
 			if (validatedData.profilePublic !== undefined) {
 				updateData.profilePublic = validatedData.profilePublic;
 			}
@@ -523,12 +499,13 @@ export const profileRouter = new Hono()
 					twitterUrl: updatedUser.twitterUrl,
 					websiteUrl: updatedUser.websiteUrl,
 					wechatId: updatedUser.wechatId,
-					wechatQrCode: updatedUser.wechatQrCode,
+					wechatQrCode: toLocalDisplayUrl(updatedUser.wechatQrCode),
 					profilePublic: updatedUser.profilePublic,
 					showEmail: updatedUser.showEmail,
 					showWechat: updatedUser.showWechat,
 					realName: updatedUser.realName,
-					idCard: updatedUser.idCard,
+					// 明文身份证号不回传更新响应（前端不消费该响应字段）；本人回读/
+					// 身份弹窗预填仍走 GET /api/profile
 					idCardVerified: updatedUser.idCardVerified,
 					shippingAddress: updatedUser.shippingAddress,
 					shippingName: updatedUser.shippingName,
@@ -644,7 +621,13 @@ export const profileRouter = new Hono()
 				return c.json({ error: "User not found" }, 404);
 			}
 
-			return c.json({ user });
+			// S3ACCT-2：local driver 下裸 path 存储字段归一为同源回读相对路径
+			return c.json({
+				user: {
+					...user,
+					wechatQrCode: toLocalDisplayUrl(user.wechatQrCode),
+				},
+			});
 		} catch (error) {
 			console.error("Error fetching profile:", error);
 			return c.json({ error: "Internal server error" }, 500);
@@ -652,6 +635,42 @@ export const profileRouter = new Hono()
 	})
 	.get("/members", async (c) => {
 		try {
+			// 分页参数：limit 默认 50、上限 200，非法值返回 400（VFY-ACCOUNT-13）
+			const limitParam = c.req.query("limit");
+			const offsetParam = c.req.query("offset");
+
+			let limit = 50;
+			if (limitParam !== undefined && limitParam !== "") {
+				const parsedLimit = Number(limitParam);
+				if (
+					!Number.isInteger(parsedLimit) ||
+					parsedLimit < 1 ||
+					parsedLimit > 200
+				) {
+					return c.json(
+						{
+							error: "Invalid limit: must be an integer between 1 and 200",
+						},
+						400,
+					);
+				}
+				limit = parsedLimit;
+			}
+
+			let offset = 0;
+			if (offsetParam !== undefined && offsetParam !== "") {
+				const parsedOffset = Number(offsetParam);
+				if (!Number.isInteger(parsedOffset) || parsedOffset < 0) {
+					return c.json(
+						{
+							error: "Invalid offset: must be a non-negative integer",
+						},
+						400,
+					);
+				}
+				offset = parsedOffset;
+			}
+
 			const members = await db.user.findMany({
 				where: {
 					profilePublic: true, // Only show public profiles
@@ -690,9 +709,23 @@ export const profileRouter = new Hono()
 					},
 				},
 				orderBy: [{ joinedAt: "desc" }],
+				take: limit,
+				skip: offset,
 			});
 
-			return c.json({ members });
+			// 隐私裁剪（VFY-ACCOUNT-13）：showEmail=false 剔除 email，
+			// showWechat=false 同口径剔除 wechatId——此前仅剔 email，
+			// showWechat=false 的成员微信号仍被任何登录用户拿到（P0 泄露）
+			const sanitizedMembers = members.map((member) => {
+				const { email, wechatId, ...memberWithoutContacts } = member;
+				return {
+					...memberWithoutContacts,
+					...(member.showEmail ? { email } : {}),
+					...(member.showWechat ? { wechatId } : {}),
+				};
+			});
+
+			return c.json({ members: sanitizedMembers });
 		} catch (error) {
 			console.error("Error fetching members:", error);
 			return c.json({ error: "Internal server error" }, 500);

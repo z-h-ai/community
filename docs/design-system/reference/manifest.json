@@ -1,0 +1,98 @@
+[
+	{
+		"path": "admin.html",
+		"sha256": "8440415995c5f867e70f96a1f0f255821aae3079b3be7d4d9a53ffb746778ad3"
+	},
+	{
+		"path": "assets/Manrope.ttf",
+		"sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+	},
+	{
+		"path": "assets/app.js",
+		"sha256": "16692639421e3d307d30733745cfca38f01ddb64e6dfb76ba9093861e97c44e3"
+	},
+	{
+		"path": "assets/event.js",
+		"sha256": "49c9d6f1917e19488572c3d57e0c5cdc2980d976197a04611f92d31fa910099f"
+	},
+	{
+		"path": "assets/logo-dark.svg",
+		"sha256": "079be7dfe7239129d76fd3bc5f8261f6b32641e73c2261587de2909dced49bcb"
+	},
+	{
+		"path": "assets/logo-light.svg",
+		"sha256": "856588fce19d6558961e2448b545e0e45cd3164b3f36db54151b5c3153533ef8"
+	},
+	{
+		"path": "assets/logos/mip.png",
+		"sha256": "3ef474ea637f00bd3f9c8bfcb28838e32f59bf25f1d9a7cebe4fe4d9a35f773f"
+	},
+	{
+		"path": "assets/logos/zhouzhou.png",
+		"sha256": "394f38cacd7df18c877f44b746eb457e3280085cd8d962d9d780b7f659d4fe43"
+	},
+	{
+		"path": "assets/posters/bh01.jpg",
+		"sha256": "0bae0d1c10f283a4e149a6fef9b21c7c2536c308e6fc9cf03a1fd3a7d52d1cd9"
+	},
+	{
+		"path": "assets/posters/cf1108.jpg",
+		"sha256": "2578148e118e305dcaa726da003d34301a803dd8806937be9b770690ca33739e"
+	},
+	{
+		"path": "assets/qrcode.js",
+		"sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
+	},
+	{
+		"path": "assets/spark-light.svg",
+		"sha256": "69fd54b0462fc18105378bca40ce2dc67bbd11a2e1feda05a2fd06bdb2286bec"
+	},
+	{
+		"path": "assets/spark.svg",
+		"sha256": "4c36b0c132142cbe06f408e80da9d71f748c6f31f44ae97f40308981a1440c72"
+	},
+	{
+		"path": "assets/style.css",
+		"sha256": "6209a4224c4032e7ce75acc6db978673b348713939afb24adabb304cafe1837a"
+	},
+	{
+		"path": "event.html",
+		"sha256": "c6c6d1cccf0b1021ff878b30e0451250c34c6f59e8450f72c9c02131e5c5bc1f"
+	},
+	{
+		"path": "events.html",
+		"sha256": "d5a04de1702b2c3d4de6cf591c76f2206b42b4bf680a67ee5fee1323fdef1756"
+	},
+	{
+		"path": "index.html",
+		"sha256": "856761313fd6ea6263ccc2a2231841926707a20553d21594f431c6c266952518"
+	},
+	{
+		"path": "me.html",
+		"sha256": "335b154e2db358175effe22a104379939361136d6e166ddfb022c10620d01938"
+	},
+	{
+		"path": "member.html",
+		"sha256": "ddcfee96aff6fe2c25ca945a56b69d0c581b6716f6ebad9cfe4d91dc52c45f89"
+	},
+	{
+		"path": "members.html",
+		"sha256": "9170e412c68b80606f0aeadecc87b36552c610dae0953109f0fa42ce4d791e69"
+	},
+	{
+		"path": "screen.html",
+		"sha256": "546d2efedbf995718ceeb2098b78d079eb4e382da4a5a87699334554169f9265"
+	},
+	{
+		"path": "work.html",
+		"sha256": "212ec56aa0bd88417bc11f79d8a21d75d86b8100121ef5b7b0a6dbab72cc07d3"
+	},
+	{
+		"path": "works.html",
+		"sha256": "b4b7aecd6f942843387745bd8348295e87c9270e450e87dbe5f3447ab6c5a4d6"
+	},
+	{
+		"path": "给开发_后端对接说明.md",
+		"sha256": "1c81f067cd5bb6b5d6154ed29a4007b73de06936031d6196e326de9f4d5c7312"
+	}
+]

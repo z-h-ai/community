@@ -1,9 +1,9 @@
 "use client";
 
+import { Checkbox } from "@community/ui/ui/checkbox";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
-import { Checkbox } from "@community/ui/ui/checkbox";
 import { Textarea } from "@community/ui/ui/textarea";
 import { useTranslations } from "next-intl";
 import type { Question } from "./types";
@@ -38,7 +38,7 @@ export function QuestionsForm({
 					<Label className="text-sm font-medium">
 						{question.question}
 						{question.required && (
-							<span className="text-red-500 ml-1">
+							<span className="text-hh-orange-d ml-1">
 								{t("required")}
 							</span>
 						)}

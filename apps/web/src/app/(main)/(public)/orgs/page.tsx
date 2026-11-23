@@ -1,20 +1,26 @@
-import { unstable_cache } from "next/cache";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
-import { Button } from "@community/ui/ui/button";
+import { RestrictedAction, canUserDoAction } from "@/features/permissions";
 import { OrganizationDiscovery } from "@/modules/public/organizations/components/OrganizationDiscovery";
-import { canUserDoAction, RestrictedAction } from "@/features/permissions";
-import type { MarketingOrganizationListParams } from "@community/lib-shared/api/api-fetchers";
+import {
+	HH_BTN_PRIMARY,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+} from "@/modules/public/organizations/components/huahuo-organizations";
 import { CACHE_TAGS } from "@community/lib-server/cache/events-cache-constants";
 import {
 	getMarketingOrganizations,
 	getUserOrganizations,
 } from "@community/lib-server/database/prisma/queries/organizations";
 import { getServerQueryClient } from "@community/lib-server/server";
-import { getSession } from "@shared/auth/lib/server";
+import type { MarketingOrganizationListParams } from "@community/lib-shared/api/api-fetchers";
+import { cn } from "@community/lib-shared/utils";
 import type { MembershipLevel } from "@prisma/client";
+import { getSession } from "@shared/auth/lib/server";
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
+import Link from "next/link";
 
 const DEFAULT_ORG_QUERY: MarketingOrganizationListParams = {
 	search: "",
@@ -84,6 +90,7 @@ export default async function OrganizationsPage({
 				{
 					membershipLevel: session.user
 						.membershipLevel as MembershipLevel,
+					role: session.user.role, // SHELL-11: 管理侧角色豁免新朋友门槛
 				},
 				RestrictedAction.CREATE_ORGANIZATION,
 			).allowed
@@ -100,24 +107,30 @@ export default async function OrganizationsPage({
 
 	return (
 		<HydrationBoundary state={dehydratedState}>
-			<div className="mx-auto max-w-6xl px-4 pb-20 pt-5 lg:px-8 lg:pb-16 lg:pt-6">
-				{/* Page Header */}
-				<div className="hidden lg:flex flex-col md:flex-row justify-between items-start md:items-end mb-5 gap-3">
+			{/*
+			 * P099 花火版心（值表 §3 .main/.page：1040px 居中、移动 16px 侧距 +
+			 * 12px 上距、桌面 32px + 36px）· 工单 IMPL-R1-09。
+			 */}
+			<div className={HH_PAGE_SHELL}>
+				{/* Page Head（值表 §2.2 .page-head：.h1 30/800/-.01em + 14px muted 副文、下距 24px） */}
+				<div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
 					<div>
-						<h1 className="font-brand text-2xl lg:text-3xl font-bold tracking-tight leading-none text-foreground">
-							发现组织
-						</h1>
-						<p className="text-sm text-muted-foreground mt-1.5">
+						<h1 className={HH_PAGE_TITLE}>发现组织</h1>
+						<p className={HH_PAGE_SUB}>
 							寻找伙伴，产生链接，与志同道合的人一起成长
 						</p>
 					</div>
 					{canCreateOrg && (
-						<Button asChild size="sm">
-							<Link href="/orgs/new-organization">
-								<Plus className="mr-1.5 size-4" />
-								创建组织
-							</Link>
-						</Button>
+						<Link
+							href="/orgs/new-organization"
+							className={cn(
+								HH_BTN_PRIMARY,
+								"hidden lg:inline-flex",
+							)}
+						>
+							<Plus className="size-4" />
+							创建组织
+						</Link>
 					)}
 				</div>
 

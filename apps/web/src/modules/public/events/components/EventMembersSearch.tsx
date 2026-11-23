@@ -1,11 +1,11 @@
 "use client";
 
 import {
-	MemberList,
 	type MemberData,
+	MemberList,
 	type SortOption,
 } from "@community/ui/shared/MemberList";
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 
 interface EventMembersSearchProps {
 	registrations: Array<{

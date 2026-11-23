@@ -1,9 +1,15 @@
 "use client";
 
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+} from "@/modules/public/profile/components/huahuo-profile";
+import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { UserFollowButton } from "@community/ui/ui/user-follow-button";
 import { UserLikeButton } from "@community/ui/ui/user-like-button";
-import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
 import { QrCodeIcon, Send, Share2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +31,7 @@ export function ProfileActions({
 }: ProfileActionsProps) {
 	const [isMobile, setIsMobile] = useState(false);
 	const [isSendingCard, setIsSendingCard] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
 	const isSelfProfile = currentUserId === user.id;
 	const showFollowAction =
 		!!currentUserId && !isSelfProfile && currentUserId !== user.id;
@@ -37,6 +44,16 @@ export function ProfileActions({
 		checkMobile();
 		window.addEventListener("resize", checkMobile);
 		return () => window.removeEventListener("resize", checkMobile);
+	}, []);
+
+	// T-SHELL-V31-05：常驻 TabBar（SH-M1）后 844 视口无空间同时容纳「常显条 +
+	// 首卡标题完整」，条改为滚动后浮现（scrollY > 56 ≈ TopBar 高度），显示位
+	// 置抬升至 TabBar 之上（与 MobileCTA/MobileBottomToolbar 同款公式）。
+	useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 56);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
 	}, []);
 
 	const checkProfileComplete = () => {
@@ -126,12 +143,13 @@ export function ProfileActions({
 
 	return (
 		<>
-			{/* Mobile share button - floating top right */}
+			{/* Mobile share button - floating top right（V31-04：top-4→top-[81px]
+			    与 ProfileHeader 吸顶圆徽同口径，避开 sticky TopBar 玻璃层 57px） */}
 			<Button
 				variant="ghost"
 				size="icon"
 				onClick={handleShareProfile}
-				className="fixed top-4 right-4 z-50 w-12 h-12 rounded-full bg-card border border-border hover:bg-muted transition-colors shadow-md lg:hidden"
+				className="fixed top-[81px] right-4 z-50 size-12 rounded-full border border-transparent bg-hh-surface text-hh-ink shadow-hh transition-[background,box-shadow] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg lg:hidden"
 			>
 				<Share2 className="h-5 w-5" />
 			</Button>
@@ -162,7 +180,7 @@ export function ProfileActions({
 							size="sm"
 							onClick={handleSendCard}
 							disabled={isSendingCard}
-							className="flex items-center gap-2"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<Send className="h-4 w-4" />
 							发名片
@@ -173,7 +191,7 @@ export function ProfileActions({
 							variant="outline"
 							size="sm"
 							onClick={onShowQR}
-							className="flex items-center gap-2"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<QrCodeIcon className="h-4 w-4" />
 							二维码
@@ -183,7 +201,7 @@ export function ProfileActions({
 						variant="outline"
 						size="sm"
 						onClick={handleShareProfile}
-						className="hidden lg:flex items-center gap-2"
+						className="hidden items-center gap-2 lg:flex"
 					>
 						<Share2 className="h-4 w-4" />
 						分享
@@ -198,7 +216,7 @@ export function ProfileActions({
 					<>
 						<a
 							href="/me/edit"
-							className="flex-1 inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
+							className="inline-flex h-8 flex-1 items-center justify-center rounded-full border border-transparent bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh transition-[box-shadow,background] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:outline-none"
 						>
 							编辑资料
 						</a>
@@ -207,7 +225,7 @@ export function ProfileActions({
 							size="sm"
 							onClick={handleSendCard}
 							disabled={isSendingCard}
-							className="flex items-center gap-2"
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
 						>
 							<Send className="h-4 w-4" />
 							发名片
@@ -227,9 +245,24 @@ export function ProfileActions({
 				)}
 			</div>
 
-			{/* Mobile Fixed Bottom Action Buttons */}
+			{/* Mobile Fixed Bottom Action Buttons（T-SHELL-V31-05 翻案 V31-02 AC-2：
+			    常驻 TabBar（SH-M1）吃掉底部 73px 后，常显条与首卡标题在 844 视口
+			    几何无解（抬升必压标题、下移必被 TabBar 盖），改为滚动后浮现 +
+			    抬升至 TabBar 之上（calc(86px+safe-area)，与 MobileCTA 同款公式）；
+			    配合页面 pb-32 保末屏） */}
 			{shouldShowMobileFloatingBar && (
-				<div className="fixed inset-x-0 bottom-6 z-40 sm:hidden flex justify-center px-4">
+				// 页面容器 space-y-6 会给本条注入 24px margin（margin 参与 fixed
+				// 定位，把盒子整体上推 24px），显式清零保证与 MobileCTA 同一净位
+				<div
+					style={{ marginBlock: 0 }}
+					className={cn(
+						"fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-40 sm:hidden flex justify-center px-4",
+						"transition-[transform,opacity] duration-300 ease-hh",
+						scrolled
+							? "translate-y-0 opacity-100"
+							: "pointer-events-none translate-y-[120%] opacity-0",
+					)}
+				>
 					<div className="flex w-full max-w-md flex-wrap items-center justify-center gap-3">
 						{isSelfProfile ? (
 							<>
@@ -238,7 +271,10 @@ export function ProfileActions({
 									size="sm"
 									onClick={handleSendCard}
 									disabled={isSendingCard}
-									className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+									className={cn(
+										HH_BTN_GHOST,
+										"h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+									)}
 								>
 									<Send className="h-4 w-4" />
 									发名片
@@ -248,7 +284,10 @@ export function ProfileActions({
 										variant="outline"
 										size="sm"
 										onClick={onShowQR}
-										className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+										className={cn(
+											HH_BTN_GHOST,
+											"h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+										)}
 									>
 										<QrCodeIcon className="h-4 w-4" />
 										二维码
@@ -263,7 +302,10 @@ export function ProfileActions({
 										size="sm"
 										onClick={handleSendCardBack}
 										disabled={isSendingCard}
-										className="h-12 min-w-0 flex-1 rounded-full px-4 text-base bg-primary text-foreground shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)] hover:bg-primary/90"
+										className={cn(
+											HH_BTN_PRIMARY,
+											"h-11 min-w-0 flex-1 rounded-full px-4 text-base",
+										)}
 									>
 										<Send className="h-4 w-4 mr-2" />
 										回发名片
@@ -276,7 +318,10 @@ export function ProfileActions({
 												size="sm"
 												onClick={handleSendCard}
 												disabled={isSendingCard}
-												className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+												className={cn(
+													HH_BTN_GHOST,
+													"h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg",
+												)}
 											>
 												<Send className="h-4 w-4" />
 												回发名片
@@ -291,7 +336,7 @@ export function ProfileActions({
 														user.isMutualFollow
 													}
 													isLoggedIn={!!currentUserId}
-													className="h-12 min-w-0 flex-1 rounded-full px-4 text-base shadow-[0_12px_24px_-12px_rgba(15,23,42,0.45)]"
+													className="h-11 min-w-0 flex-1 rounded-full px-4 text-base shadow-hh-lg"
 												/>
 											)}
 										</>

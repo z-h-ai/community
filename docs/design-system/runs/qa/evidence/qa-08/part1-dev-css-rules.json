@@ -1,0 +1,21 @@
+{
+	"mainSheet": {
+		"href": "_3d1db77a._.css",
+		"rules": 221,
+		"chars": 388703
+	},
+	"found": {
+		"bg-hh-glass-arrow": 1,
+		"bg-hh-on-ink-track": 4,
+		"color-hh-glass-arrow": 2,
+		"color-hh-on-ink-track": 6,
+		"group-hover": 27
+	},
+	"samples": {
+		"bg-hh-glass-arrow": " .bg-hh-fill { background-color: var(--color-hh-fill); }\n  .bg-hh-glass-arrow { background-color: var(--color-hh-glass-arrow); }\n  .bg-hh-glass-tabs { background-color: var(--color-hh-glass-tabs); }\n  .bg-hh-glass-topbar { background-color: var(--color-hh-glass-topbar); }\n  .bg-h",
+		"bg-hh-on-ink-track": "-chip { background-color: var(--color-hh-on-ink-chip); }\n  .bg-hh-on-ink-track { background-color: var(--color-hh-on-ink-track); }\n  .bg-hh-on-ink-track\\/60 { background-color: var(--color-hh-on-ink-track); }\n  @supports (color: color-mix(in lab, red, red)) {\n  .bg-hh-on-ink-trac",
+		"color-hh-glass-arrow": "ass-topbar); --color-hh-glass-tabs: var(--hh-glass-tabs); --color-hh-glass-arrow: var(--hh-glass-arrow); --color-hh-on-ink-muted: var(--hh-on-ink-muted); --color-hh-on-ink-faint: var(--hh-on-ink-faint); --color-hh-on-ink-label: var(--hh-on-ink-label); --color-hh-on-ink-chip: var(",
+		"color-hh-on-ink-track": "nk-label); --color-hh-on-ink-chip: var(--hh-on-ink-chip); --color-hh-on-ink-track: var(--hh-on-ink-track); --color-hh-on-orange-muted: var(--hh-on-orange-muted); --ease-hh: var(--hh-ease); }\n  @supports (color: lab(0% 0 0)) {\n  :root, :host { --color-red-50: lab(96.5005% 4.18508 ",
+		"group-hover": "ocus-within *) { opacity: 1; }\n  @media (hover: hover) {\n  .group-hover\\:translate-x-0:is(:where(.group):hover *) { --tw-translate-x: calc(var(--spacing) * 0); translate: var(--tw-translate-x) var(--tw-translate-y); }\n}\n  @media (hover: hover) {\n  .group-hover\\:scale-105:is(:wher"
+	}
+}
