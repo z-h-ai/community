@@ -709,9 +709,12 @@ export function EventCreateForm({
 		return submissionData;
 	};
 
+	// T-EV2-03b: status 不设默认值——主按钮路径透传 undefined，
+	// 由页面层 handleSubmit 的默认值决定（edit 页=活动当前 status，create 页=PUBLISHED）；
+	// 「保存草稿」等显式传 status 的路径不受影响
 	const handleFormSubmit = (
 		data: EventFormData,
-		status: "DRAFT" | "PUBLISHED" = "PUBLISHED",
+		status?: "DRAFT" | "PUBLISHED",
 	) => {
 		onSubmit(buildSubmissionPayload(data), status);
 	};

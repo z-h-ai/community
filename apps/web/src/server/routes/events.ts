@@ -732,7 +732,9 @@ const eventSchema = z
 			.string()
 			.optional()
 			.transform((val) => (val ? new Date(val) : undefined)),
-		isOnline: z.boolean().default(false),
+		// T-EV2-03b: 保持原必填口径——前端 buildSubmissionPayload 在发布/草稿
+		// 两路径恒传计算出的 boolean isOnline，无需 default 兜底
+		isOnline: z.boolean(),
 		address: z.string().optional(),
 		organizationId: z.string().optional().nullable(),
 		seriesId: z.string().optional().nullable(),
