@@ -713,13 +713,16 @@ export const profileRouter = new Hono()
 				skip: offset,
 			});
 
-			// showEmail=false 时剔除 email 字段（VFY-ACCOUNT-13）
+			// 隐私裁剪（VFY-ACCOUNT-13）：showEmail=false 剔除 email，
+			// showWechat=false 同口径剔除 wechatId——此前仅剔 email，
+			// showWechat=false 的成员微信号仍被任何登录用户拿到（P0 泄露）
 			const sanitizedMembers = members.map((member) => {
-				if (member.showEmail) {
-					return member;
-				}
-				const { email: _hiddenEmail, ...memberWithoutEmail } = member;
-				return memberWithoutEmail;
+				const { email, wechatId, ...memberWithoutContacts } = member;
+				return {
+					...memberWithoutContacts,
+					...(member.showEmail ? { email } : {}),
+					...(member.showWechat ? { wechatId } : {}),
+				};
 			});
 
 			return c.json({ members: sanitizedMembers });

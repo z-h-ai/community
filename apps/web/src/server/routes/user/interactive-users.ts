@@ -198,14 +198,20 @@ app.get("/", zValidator("query", getInteractiveUsersSchema), async (c) => {
 			totalQuery,
 		]);
 
-		// 处理用户数据，添加共同活动信息
-		const processedUsers = users.map((user) => ({
-			...user,
-			commonEventsCount: user.eventRegistrations.length,
-			commonEvents: user.eventRegistrations.map((reg) => reg.event),
-			// 移除 eventRegistrations 避免返回过多数据
-			eventRegistrations: undefined,
-		}));
+		// 处理用户数据，添加共同活动信息；联系方式按主人隐私开关裁剪
+		// （VFY-ACCOUNT-13：此前裸返回 wechatId/email，与 /api/members 同口径）
+		const processedUsers = users.map((user) => {
+			const { email, wechatId, ...userWithoutContacts } = user;
+			return {
+				...userWithoutContacts,
+				commonEventsCount: user.eventRegistrations.length,
+				commonEvents: user.eventRegistrations.map((reg) => reg.event),
+				// 移除 eventRegistrations 避免返回过多数据
+				eventRegistrations: undefined,
+				...(user.showEmail ? { email } : {}),
+				...(user.showWechat ? { wechatId } : {}),
+			};
+		});
 
 		return c.json({
 			success: true,
