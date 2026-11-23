@@ -3814,6 +3814,48 @@ export const organizationsRouterExtended = organizationsRouter.get(
 				return c.json({ error: "邀请链接无效或已过期" }, 404);
 			}
 
+			// T-ORG-RUNTIME-06：补齐关系校验。该端点唯一消费方是申请表单预填
+			// （OrganizationApplicationForm 仅读取 request.inviter.id/name），
+			// 而被邀请人在提交申请前无法从服务端识别（表无 invitee 身份字段，
+			// applications POST 对 code 也只校验有效性），code 本身就是发给
+			// 被邀请人的凭据。因此持有效 code 的登录用户仍可读取预填所需的
+			// 最小字段，但推荐内容与联系方式（inviteeName / invitationReason /
+			// eligibilityDetails / inviter.email / applicationStatus）仅对
+			// 关系方返回：inviter 本人、目标组织 owner/admin、已关联申请的
+			// 被邀请人，堵住任意登录用户越权读取他人推荐申请详情。
+			const isInviter = request.inviterId === user.id;
+			const isLinkedInvitee = request.application?.userId === user.id;
+
+			let isOrgManager = false;
+			if (!isInviter && !isLinkedInvitee) {
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: request.organizationId,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+					select: { id: true },
+				});
+				isOrgManager = Boolean(membership);
+			}
+
+			if (!isInviter && !isLinkedInvitee && !isOrgManager) {
+				return c.json({
+					request: {
+						id: request.id,
+						code: request.code,
+						status: request.status,
+						organization: request.organization,
+						inviter: request.inviter
+							? {
+									id: request.inviter.id,
+									name: request.inviter.name,
+								}
+							: null,
+					},
+				});
+			}
+
 			return c.json({
 				request: {
 					id: request.id,
