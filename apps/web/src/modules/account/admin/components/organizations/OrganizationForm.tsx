@@ -2,13 +2,18 @@
 
 import { adminOrganizationsQueryKey } from "@account/admin/lib/api";
 import { getAdminPath } from "@account/admin/lib/links";
+import {
+	adminOrganizationDetailQueryKey,
+	fetchAdminOrganization,
+	updateAdminOrganization,
+} from "@account/admin/lib/organizations";
 import { InviteMemberForm } from "@account/organizations/components/InviteMemberForm";
 import { OrganizationMembersBlock } from "@account/organizations/components/OrganizationMembersBlock";
 import {
-	fullOrganizationQueryKey,
-	useFullOrganizationQuery,
-	useUpdateOrganizationMutation,
-} from "@account/organizations/lib/api";
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
+import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -26,7 +31,7 @@ import {
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -52,11 +57,28 @@ export function OrganizationForm({
 	organizationId: string;
 }) {
 	const t = useTranslations();
+	const { user } = useOptionalSession();
 
-	const { data: organization, isError } =
-		useFullOrganizationQuery(organizationId);
+	// AD-06（工单 T-ADMIN-IMPL-03）：改名是 MANAGE_ORGANIZATIONS 写动作（仅
+	// super_admin；legacy 'admin' 经 hasPermission 映射 super_admin 全集）。
+	const canManageOrganizations = hasPermission(
+		user,
+		AdminPermission.MANAGE_ORGANIZATIONS,
+	);
 
-	const updateOrganizationMutation = useUpdateOrganizationMutation();
+	// AD-06（断点 D-8）：读改走平台级 GET /api/admin/organizations/:id
+	//（VIEW_ORGANIZATIONS）。原 better-auth getFullOrganization 要求调用者是
+	// 该组织成员，平台管理员非成员必失败 → 详情页读回对全部管理员 100% 不可达。
+	const {
+		data: organization,
+		isError,
+		refetch,
+	} = useQuery({
+		queryKey: adminOrganizationDetailQueryKey(organizationId),
+		queryFn: () => fetchAdminOrganization(organizationId),
+		retry: false,
+	});
+
 	const queryClient = useQueryClient();
 
 	const form = useForm<OrganizationFormValues>({
@@ -68,36 +90,42 @@ export function OrganizationForm({
 
 	const onSubmit = form.handleSubmit(async ({ name }) => {
 		// ADM-A-ORG1-1（工单 T-ADMIN-FIX-01 ADM-02a）：本表单只在 /admin/organizations/[id]
-		// 携带 id 使用；组织不存在/无权/加载中时绝不允许走 createOrganizationMutation，
-		// 否则管理员填错 URL 保存会静默创建脏组织。
+		// 携带 id 使用；组织不存在/无权/加载中时绝不提交，避免静默创建脏组织。
 		if (!organization) {
 			return;
 		}
 
 		try {
-			const newOrganization =
-				await updateOrganizationMutation.mutateAsync({
-					id: organization.id,
-					name,
-					updateSlug: organization.name !== name,
-				});
-
-			if (!newOrganization) {
-				throw new Error("Could not save organization");
-			}
+			// AD-06：改走平台级改名端点 PUT /api/admin/organizations/:id（Prisma 直写
+			// + MANAGE_ORGANIZATIONS）。原 better-auth organization.update 要求调用者
+			// 是该组织 owner，平台管理员非成员必失败（D-8）。平台级改名不再联动改 slug
+			//（slug 变更属显式操作，走 body.slug 由端点查重，撞占用返回 409 文案）。
+			const updatedOrganization = await updateAdminOrganization(
+				organization.id,
+				{ name },
+			);
 
 			queryClient.setQueryData(
-				fullOrganizationQueryKey(organizationId),
-				newOrganization,
+				adminOrganizationDetailQueryKey(organizationId),
+				updatedOrganization,
 			);
 
 			queryClient.invalidateQueries({
 				queryKey: adminOrganizationsQueryKey,
 			});
 
+			// 回读：以服务端落值为准刷新表单基线
+			await refetch();
+			form.reset({ name: updatedOrganization.name });
+
 			toast.success(t("admin.organizations.form.notifications.success"));
 		} catch (error) {
-			toast.error(t("admin.organizations.form.notifications.error"));
+			// 不吞错（AD-09 口径）：409「slug 已被占用」、403 无权限文案透传
+			toast.error(
+				error instanceof Error
+					? error.message
+					: t("admin.organizations.form.notifications.error"),
+			);
 		}
 	});
 
@@ -151,18 +179,30 @@ export function OrganizationForm({
 											{t("admin.organizations.form.name")}
 										</FormLabel>
 										<FormControl>
-											<Input {...field} />
+											<Input
+												{...field}
+												disabled={
+													!canManageOrganizations
+												}
+											/>
 										</FormControl>
 										<FormMessage />
 									</FormItem>
 								)}
 							/>
 
+							{!canManageOrganizations && (
+								<p className={`text-[13px] ${HH_MUTED_TEXT}`}>
+									组织改名需要 manage_organizations
+									权限（仅平台超管），当前账号仅可查看
+								</p>
+							)}
+
 							<div className="flex justify-end">
 								<Button
 									type="submit"
 									disabled={
-										updateOrganizationMutation.isPending
+										!organization || !canManageOrganizations
 									}
 								>
 									{t("admin.organizations.form.save")}
