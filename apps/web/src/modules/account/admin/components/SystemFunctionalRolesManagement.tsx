@@ -21,6 +21,11 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
+import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -83,7 +88,18 @@ interface FunctionalRoleItem {
 
 export function SystemFunctionalRolesManagement() {
 	const { toast } = useToast();
+	const { user } = useOptionalSession();
 	const systemRoleMessages = useTranslations("profile.systemRoles");
+
+	// AD-07（工单 T-ADMIN-IMPL-03，断点 D-5）：读/写分离门。
+	// 列表读 GET /api/admin/functional-roles 要求 VIEW_FUNCTIONAL_ROLES
+	//（operation_admin 持有 → 页面保留可见）；创建/编辑/停用启用写端点要求
+	// MANAGE_FUNCTIONAL_ROLES（operation_admin 不持有）→ 写入口按权限条件渲染，
+	// 不再渲染必 403 的按钮。MANAGE_FUNCTIONAL_ROLES 仅 super_admin 持有。
+	const canManageFunctionalRoles = hasPermission(
+		user,
+		AdminPermission.MANAGE_FUNCTIONAL_ROLES,
+	);
 	const resolveRoleDisplayName = useMemo(
 		() =>
 			createFunctionalRoleDisplayNameResolver((key) =>
@@ -420,40 +436,46 @@ export function SystemFunctionalRolesManagement() {
 												</p>
 											</div>
 											<div className="flex flex-wrap items-center gap-2">
-												<Button
-													className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
-													variant="outline"
-													size="sm"
-													onClick={() =>
-														openEditDialog(role)
-													}
-												>
-													<Pencil className="h-4 w-4" />
-													编辑
-												</Button>
-												<Button
-													className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
-													variant={
-														role.isActive
-															? "secondary"
-															: "default"
-													}
-													size="sm"
-													onClick={() =>
-														void handleToggleRole(
-															role,
-														)
-													}
-												>
-													{role.isActive ? (
-														<ShieldOff className="h-4 w-4" />
-													) : (
-														<ShieldCheck className="h-4 w-4" />
-													)}
-													{role.isActive
-														? "停用"
-														: "启用"}
-												</Button>
+												{canManageFunctionalRoles && (
+													<>
+														<Button
+															className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+															variant="outline"
+															size="sm"
+															onClick={() =>
+																openEditDialog(
+																	role,
+																)
+															}
+														>
+															<Pencil className="h-4 w-4" />
+															编辑
+														</Button>
+														<Button
+															className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+															variant={
+																role.isActive
+																	? "secondary"
+																	: "default"
+															}
+															size="sm"
+															onClick={() =>
+																void handleToggleRole(
+																	role,
+																)
+															}
+														>
+															{role.isActive ? (
+																<ShieldOff className="h-4 w-4" />
+															) : (
+																<ShieldCheck className="h-4 w-4" />
+															)}
+															{role.isActive
+																? "停用"
+																: "启用"}
+														</Button>
+													</>
+												)}
 											</div>
 										</div>
 
@@ -484,83 +506,96 @@ export function SystemFunctionalRolesManagement() {
 				</div>
 			</div>
 
-			<div className={HH_CARD}>
-				<div>
+			{canManageFunctionalRoles ? (
+				<div className={HH_CARD}>
+					<div>
+						<h2 className={HH_H3}>新增系统职能角色</h2>
+						<p className={`mt-1 ${HH_MUTED_TEXT}`}>
+							在此创建新的系统级职能角色，创建后可在上方列表管理
+						</p>
+					</div>
+					<div className="mt-4 space-y-3">
+						<div className="grid gap-3 sm:grid-cols-2">
+							<div className="space-y-2">
+								<Label className={HH_FIELD} htmlFor="roleName">
+									角色翻译 key（英文）
+								</Label>
+								<Input
+									id="roleName"
+									className={HH_INPUT}
+									placeholder="例如 founder"
+									value={createName}
+									onChange={(event) =>
+										setCreateName(event.target.value)
+									}
+								/>
+								<p className={HH_META}>
+									仅允许字母、下划线，作为 i18n key。
+								</p>
+							</div>
+							<div className="space-y-2">
+								<Label className={HH_FIELD} htmlFor="roleScope">
+									适用范围（可选）
+								</Label>
+								<Input
+									id="roleScope"
+									className={HH_INPUT}
+									placeholder="例如 community / campus / chapter"
+									value={createScope}
+									onChange={(event) =>
+										setCreateScope(event.target.value)
+									}
+								/>
+							</div>
+						</div>
+						<div className="space-y-2">
+							<Label
+								className={HH_FIELD}
+								htmlFor="roleDescription"
+							>
+								职责描述
+							</Label>
+							<Textarea
+								id="roleDescription"
+								className={HH_TEXTAREA}
+								placeholder="简要描述角色的核心职责"
+								rows={3}
+								value={createDescription}
+								onChange={(event) =>
+									setCreateDescription(event.target.value)
+								}
+							/>
+						</div>
+						<div className="flex justify-end">
+							<Button
+								className={HH_BTN_PRIMARY}
+								// FE-5：先校验，通过后才弹二次确认
+								onClick={() => {
+									if (validateCreateForm()) {
+										setIsCreateConfirmOpen(true);
+									}
+								}}
+								disabled={createLoading}
+							>
+								{createLoading ? (
+									<Loader2 className="h-4 w-4 animate-spin" />
+								) : (
+									<Plus className="h-4 w-4" />
+								)}
+								创建角色
+							</Button>
+						</div>
+					</div>
+				</div>
+			) : (
+				<div className={HH_CARD}>
 					<h2 className={HH_H3}>新增系统职能角色</h2>
 					<p className={`mt-1 ${HH_MUTED_TEXT}`}>
-						在此创建新的系统级职能角色，创建后可在上方列表管理
+						创建/编辑系统职能角色需要 manage_functional_roles
+						权限（仅平台超管），当前账号仅可查看角色列表
 					</p>
 				</div>
-				<div className="mt-4 space-y-3">
-					<div className="grid gap-3 sm:grid-cols-2">
-						<div className="space-y-2">
-							<Label className={HH_FIELD} htmlFor="roleName">
-								角色翻译 key（英文）
-							</Label>
-							<Input
-								id="roleName"
-								className={HH_INPUT}
-								placeholder="例如 founder"
-								value={createName}
-								onChange={(event) =>
-									setCreateName(event.target.value)
-								}
-							/>
-							<p className={HH_META}>
-								仅允许字母、下划线，作为 i18n key。
-							</p>
-						</div>
-						<div className="space-y-2">
-							<Label className={HH_FIELD} htmlFor="roleScope">
-								适用范围（可选）
-							</Label>
-							<Input
-								id="roleScope"
-								className={HH_INPUT}
-								placeholder="例如 community / campus / chapter"
-								value={createScope}
-								onChange={(event) =>
-									setCreateScope(event.target.value)
-								}
-							/>
-						</div>
-					</div>
-					<div className="space-y-2">
-						<Label className={HH_FIELD} htmlFor="roleDescription">
-							职责描述
-						</Label>
-						<Textarea
-							id="roleDescription"
-							className={HH_TEXTAREA}
-							placeholder="简要描述角色的核心职责"
-							rows={3}
-							value={createDescription}
-							onChange={(event) =>
-								setCreateDescription(event.target.value)
-							}
-						/>
-					</div>
-					<div className="flex justify-end">
-						<Button
-							className={HH_BTN_PRIMARY}
-							// FE-5：先校验，通过后才弹二次确认
-							onClick={() => {
-								if (validateCreateForm()) {
-									setIsCreateConfirmOpen(true);
-								}
-							}}
-							disabled={createLoading}
-						>
-							{createLoading ? (
-								<Loader2 className="h-4 w-4 animate-spin" />
-							) : (
-								<Plus className="h-4 w-4" />
-							)}
-							创建角色
-						</Button>
-					</div>
-				</div>
-			</div>
+			)}
 
 			<Dialog
 				open={!!editingRole}
