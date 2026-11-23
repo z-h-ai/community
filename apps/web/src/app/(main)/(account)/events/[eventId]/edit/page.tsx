@@ -29,6 +29,7 @@ import { normalizeSubmissionFormConfig } from "@/modules/account/events/utils/su
 import { extractErrorMessage as extractTemplateErrorMessage } from "@/modules/account/events/utils/template-helpers";
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { cacheInvalidation } from "@community/lib-client/cache-config";
 import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
@@ -44,6 +45,7 @@ import {
 } from "@community/ui/ui/dialog";
 import { Skeleton } from "@community/ui/ui/skeleton";
 import { TrashIcon } from "@heroicons/react/24/outline";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -164,6 +166,7 @@ export default function EventEditPage() {
 	} = useUserOrganizations();
 	const params = useParams();
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const eventId = params.eventId as string;
 
 	const [event, setEvent] = useState<Event | null>(null);
@@ -269,7 +272,11 @@ export default function EventEditPage() {
 
 	const handleSubmit = async (
 		formData: any,
-		status: "DRAFT" | "PUBLISHED" = "PUBLISHED",
+		// T-EV2-03: 主按钮提交默认沿用已加载活动的当前 status——
+		// 编辑草稿仍是草稿、编辑已发布仍是已发布；显式「发布/保存草稿」按钮照旧显式传值
+		status: "DRAFT" | "PUBLISHED" = event?.status === "DRAFT"
+			? "DRAFT"
+			: "PUBLISHED",
 	) => {
 		setIsSubmitting(true);
 
@@ -285,6 +292,9 @@ export default function EventEditPage() {
 			});
 
 			if (response.ok) {
+				// T-EV2-04: 编辑成功后立即失效活动列表/详情等缓存，
+				// 避免返回列表页时 staleTime 窗口内仍展示编辑前的旧内容
+				cacheInvalidation.onEventUpdate(queryClient, eventId);
 				const actionText = status === "DRAFT" ? "保存为草稿" : "更新";
 				toast.success(`活动${actionText}成功！`);
 				router.push(`/events/${eventId}/manage`);

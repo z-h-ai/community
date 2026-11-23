@@ -39,6 +39,7 @@ import {
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
 import { GradientCover } from "@/modules/public/events/components/GradientCover";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { cacheInvalidation } from "@community/lib-client/cache-config";
 import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
 import { cn } from "@community/lib-shared/utils";
 import { Alert, AlertDescription } from "@community/ui/ui/alert";
@@ -50,6 +51,7 @@ import {
 	ClockIcon,
 	PlusIcon,
 } from "@heroicons/react/24/outline";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@shared/auth/hooks/use-session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -107,6 +109,7 @@ const getCopySourceHost = (source: CopySourceSummary) =>
 
 export default function CreateEventPage() {
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const { user } = useSession();
 	const {
 		organizations,
@@ -349,6 +352,12 @@ export default function CreateEventPage() {
 			}
 
 			const result = await response.json();
+			// T-EV2-04: 创建成功后立即失效活动列表/详情等缓存，
+			// 避免返回列表页时 staleTime 窗口内仍展示不含新活动的旧数据
+			cacheInvalidation.onEventUpdate(
+				queryClient,
+				result.data.shortId || result.data.id,
+			);
 			const actionText = status === "DRAFT" ? "保存为草稿" : "发布";
 			toast.success(`活动${actionText}成功！`);
 			// 统一跳转到活动管理页面
