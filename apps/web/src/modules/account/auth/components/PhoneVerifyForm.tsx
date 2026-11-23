@@ -265,7 +265,13 @@ export function PhoneVerifyForm() {
 		// 处理回发名片的特殊逻辑
 		if (sendCardBack === "true" && targetUser) {
 			const checkProfileAndRedirect = async () => {
-				const updatedSession = await authClient.getSession();
+				// T-ACCT-V5-01 缺口 C：写后回读判定，普通 getSession 命中
+				// 300s cookie cache 会把刚 /api/profile/update 补完的资料
+				// 判成不完整；disableCookieCache 强制服务端回读（同
+				// SessionProvider reloadSession 用法）。
+				const updatedSession = await authClient.getSession({
+					query: { disableCookieCache: true },
+				});
 				const sessionUser = updatedSession.data?.user;
 
 				if (sessionUser) {

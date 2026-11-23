@@ -584,6 +584,9 @@ export const profileRouter = new Hono()
 					email: true,
 					emailVerified: true,
 					username: true,
+					// T-ACCT-V5-01 缺口 B：补 image，/me 头像不再 100% 依赖
+					// session 链兜底（userProfile?.image || user?.image）
+					image: true,
 					bio: true,
 					region: true,
 					phoneNumber: true,
@@ -621,10 +624,13 @@ export const profileRouter = new Hono()
 				return c.json({ error: "User not found" }, 404);
 			}
 
-			// S3ACCT-2：local driver 下裸 path 存储字段归一为同源回读相对路径
+			// S3ACCT-2：local driver 下裸 path 存储字段归一为同源回读相对路径；
+			// T-ACCT-V5-01 缺口 B：image 同款归一（对齐 GET /api/auth/get-session
+			// 的出口口径），未上传头像时归一为 null（区分于字段缺失）
 			return c.json({
 				user: {
 					...user,
+					image: toLocalDisplayUrl(user.image) ?? null,
 					wechatQrCode: toLocalDisplayUrl(user.wechatQrCode),
 				},
 			});
