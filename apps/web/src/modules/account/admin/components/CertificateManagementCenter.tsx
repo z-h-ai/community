@@ -128,16 +128,22 @@ interface Award {
 	category: string;
 }
 
+// N1b：GET /api/super-admin/projects 返回扁平字段（userName/userId/userAvatar），
+// 无嵌套 user 对象；user? 仅为历史嵌套结构的可选兜底，渲染一律扁平字段优先
 interface Project {
 	id: string;
 	title: string;
-	user: {
+	userName: string | null;
+	userId?: string;
+	user?: {
 		id: string;
 		name: string | null;
 		username: string | null;
 	};
 }
 
+// N1b：GET /api/super-admin/events 返回扁平行（id/title/type/status/startTime/
+// organizerName 等 15 字段），组件仅消费 id/title
 interface Event {
 	id: string;
 	title: string;
@@ -463,9 +469,13 @@ export function CertificateManagementCenter() {
 												key={project.id}
 												value={project.id}
 											>
+												{/* N1b：端点为扁平 userName，原 project.user.name
+												    在裸数组进场后必 TypeError 崩整页 */}
 												{project.title} -{" "}
-												{project.user.name ||
-													project.user.username}
+												{project.userName ??
+													project.user?.name ??
+													project.user?.username ??
+													project.userId}
 											</SelectItem>
 										))}
 									</SelectContent>
