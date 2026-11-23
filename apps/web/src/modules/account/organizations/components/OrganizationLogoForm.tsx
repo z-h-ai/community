@@ -8,11 +8,11 @@ import {
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
 import {
 	activeOrganizationQueryKey,
+	extractOrganizationApiError,
 	organizationListQueryKey,
 } from "@account/organizations/lib/api";
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
-import { authClient } from "@community/lib-client/auth/client";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
 import {
 	toModerationUrl,
@@ -106,15 +106,27 @@ export function OrganizationLogoForm() {
 				? (publicUrl ?? signedUrl)
 				: path;
 
-			const { error } = await authClient.organization.update({
-				organizationId: activeOrganization.id,
-				data: {
-					logo: storedLogo,
+			// T-ORG-RUNTIME-03：组织 logo 编辑统一走 Hono PUT
+			// /api/organizations/:id（与 OrganizationCoverImageForm 同族），
+			// 不再经 better-auth organization.update 双写——后者绕过
+			// ensureImageSafe 图片审核与 withLocalDisplayUrls URL 归一。
+			const updateResponse = await fetch(
+				`/api/organizations/${activeOrganization.id}`,
+				{
+					method: "PUT",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ logo: storedLogo }),
 				},
-			});
+			);
 
-			if (error) {
-				throw error;
+			if (!updateResponse.ok) {
+				const errorBody = await updateResponse.json().catch(() => ({}));
+				throw new Error(
+					extractOrganizationApiError(errorBody) ??
+						t("settings.account.avatar.notifications.error"),
+				);
 			}
 
 			toast.success(t("settings.account.avatar.notifications.success"));
@@ -142,7 +154,11 @@ export function OrganizationLogoForm() {
 				queryKey: organizationListQueryKey,
 			});
 		} catch (e) {
-			toast.error(t("settings.account.avatar.notifications.error"));
+			toast.error(
+				e instanceof Error && e.message
+					? e.message
+					: t("settings.account.avatar.notifications.error"),
+			);
 		} finally {
 			setUploading(false);
 		}
