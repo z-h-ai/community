@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
-import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { ensureActiveEventRegistration } from "@/features/event-submissions/server/ensure-active-registration";
-import { getEventById } from "@community/lib-server/database";
+import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { EventSubmissionForm } from "@/modules/account/events/components/submissions/EventSubmissionForm";
 import { SubmissionPageShell } from "@/modules/account/events/components/submissions/SubmissionPageShell";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { getEventById } from "@community/lib-server/database";
+import { notFound } from "next/navigation";
 
 interface PageProps {
 	params: Promise<{ eventId: string }>;
@@ -21,7 +21,9 @@ export default async function NewSubmissionPage({ params }: PageProps) {
 		notFound();
 	}
 
-	await ensureActiveEventRegistration(eventId, {
+	// getEventRegistration 按复合唯一键直查，不支持 shortId；传入已解析的
+	// event.id，否则 shortId URL 下报名记录查不到，会被误 redirect 到报名页（S3EV-5）
+	await ensureActiveEventRegistration(event.id, {
 		returnTo: `/events/${eventId}/submissions/new`,
 	});
 

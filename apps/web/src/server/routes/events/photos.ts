@@ -1,10 +1,13 @@
+import { config } from "@community/config";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
-import { db } from "@community/lib-server/database/prisma/client";
 import { getEventById } from "@community/lib-server/database";
+import { db } from "@community/lib-server/database/prisma/client";
+import { createModuleLogger } from "@community/lib-server/logs";
 import {
 	deleteFileFromS3,
 	uploadFileToS3,
 } from "@community/lib-server/storage";
+import { getPublicStorageUrl } from "@community/lib-server/storage/url";
 import { addWatermark } from "@community/lib-server/storage/watermark";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
@@ -12,9 +15,11 @@ import { validator } from "hono-openapi/zod";
 import sharp from "sharp";
 import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth";
-import { getPublicStorageUrl } from "@community/lib-server/storage/url";
-import { config } from "@community/config";
-import { createModuleLogger } from "@community/lib-server/logs";
+import {
+	localUploadUrl,
+	resolveUploadDriver,
+	writeLocalUpload,
+} from "../../storage/local-storage";
 
 const logger = createModuleLogger("events/photos");
 const COMPRESSED_PHOTO_MAX_WIDTH = 1920;
@@ -23,7 +28,16 @@ const THUMBNAIL_PHOTO_MAX_WIDTH = 480;
 const THUMBNAIL_PHOTO_QUALITY = 68;
 
 const uploadPhotoSchema = z.object({
-	imageUrl: z.string().url("请提供有效的图片URL"),
+	// mock（local driver）下前端签 URL 拿到的 publicUrl 是同源相对路径，
+	// z.url() 会拒掉整条上传；放宽为相对路径或合法 URL（S3EV-2）
+	imageUrl: z
+		.string()
+		.min(1, "请提供有效的图片URL")
+		.max(2048)
+		.refine(
+			(v) => v.startsWith("/") || URL.canParse(v),
+			"请提供有效的图片URL",
+		),
 	caption: z.string().optional(),
 });
 
@@ -35,6 +49,18 @@ const listPhotosQuerySchema = z.object({
 	cursor: z.string().optional(),
 	limit: z.coerce.number().int().min(1).max(100).optional(),
 });
+
+// local driver 下公开 URL 走本站回读路由（getPublicStorageUrl 会拼到
+// 硬编码 COS endpoint，mock 环境不可达）；S3 分支维持原逻辑
+const resolvePhotoPublicUrl = (storagePath: string | null, bucket: string) => {
+	if (!storagePath) {
+		return null;
+	}
+	if (resolveUploadDriver() === "local") {
+		return localUploadUrl(bucket, storagePath);
+	}
+	return getPublicStorageUrl(storagePath) ?? storagePath;
+};
 
 const resolveStoragePathFromUrl = (urlOrPath: string, bucket: string) => {
 	const normalizePath = (value: string) => {
@@ -106,11 +132,15 @@ export const eventPhotosRouter = new Hono()
 				// 格式化响应，使用水印图片URL
 				const formattedPhotos = limitedPhotos.map((photo) => {
 					const compressedUrl =
-						getPublicStorageUrl(
+						resolvePhotoPublicUrl(
 							photo.watermarkedUrl || photo.imageUrl,
-						) || photo.imageUrl;
+							config.storage.bucketNames.public,
+						) ?? photo.imageUrl;
 					const thumbnailUrl =
-						getPublicStorageUrl(photo.imageUrl) || photo.imageUrl;
+						resolvePhotoPublicUrl(
+							photo.imageUrl,
+							config.storage.bucketNames.public,
+						) ?? photo.imageUrl;
 
 					return {
 						...photo,
@@ -188,11 +218,15 @@ export const eventPhotosRouter = new Hono()
 				// 格式化响应
 				const formattedPhotos = limitedPhotos.map((photo) => {
 					const compressedUrl =
-						getPublicStorageUrl(
+						resolvePhotoPublicUrl(
 							photo.watermarkedUrl || photo.imageUrl,
-						) || photo.imageUrl;
+							config.storage.bucketNames.public,
+						) ?? photo.imageUrl;
 					const thumbnailUrl =
-						getPublicStorageUrl(photo.imageUrl) || photo.imageUrl;
+						resolvePhotoPublicUrl(
+							photo.imageUrl,
+							config.storage.bucketNames.public,
+						) ?? photo.imageUrl;
 
 					return {
 						...photo,
@@ -296,7 +330,13 @@ export const eventPhotosRouter = new Hono()
 				let compressedPhotoPath: string | null = null;
 				let thumbnailPhotoPath: string | null = null;
 				try {
-					const response = await fetch(validatedData.imageUrl);
+					// mock（local driver）下前端传的是同源相对 URL，fetch 需以
+					// 请求 origin 为基准解析；S3 绝对 URL 不受影响（S3EV-1）
+					const imageUrl = new URL(
+						validatedData.imageUrl,
+						c.req.url,
+					).toString();
+					const response = await fetch(imageUrl);
 					if (!response.ok) {
 						throw new Error("Failed to fetch image");
 					}
@@ -347,16 +387,30 @@ export const eventPhotosRouter = new Hono()
 					const compressedPath = `events/${eventId}/photos/compressed_${timestamp}_${user.id}.jpg`;
 					const thumbnailPath = `events/${eventId}/photos/thumb_${timestamp}_${user.id}.jpg`;
 
-					await uploadFileToS3(compressedPath, {
-						bucket: photoBucket,
-						body: compressedBuffer,
-						contentType: "image/jpeg",
-					});
-					await uploadFileToS3(thumbnailPath, {
-						bucket: photoBucket,
-						body: thumbnailBuffer,
-						contentType: "image/jpeg",
-					});
+					if (resolveUploadDriver() === "local") {
+						// local driver：压缩图/缩略图落本地目录替代 S3（S3EV-1）
+						await writeLocalUpload(
+							photoBucket,
+							compressedPath,
+							compressedBuffer,
+						);
+						await writeLocalUpload(
+							photoBucket,
+							thumbnailPath,
+							thumbnailBuffer,
+						);
+					} else {
+						await uploadFileToS3(compressedPath, {
+							bucket: photoBucket,
+							body: compressedBuffer,
+							contentType: "image/jpeg",
+						});
+						await uploadFileToS3(thumbnailPath, {
+							bucket: photoBucket,
+							body: thumbnailBuffer,
+							contentType: "image/jpeg",
+						});
+					}
 
 					compressedPhotoPath = compressedPath;
 					thumbnailPhotoPath = thumbnailPath;
@@ -371,7 +425,8 @@ export const eventPhotosRouter = new Hono()
 					validatedData.imageUrl,
 					photoBucket,
 				);
-				if (uploadedOriginalPath) {
+				// local driver 无删除 API，跳过原图清理（mock 边界：原图残留）
+				if (uploadedOriginalPath && resolveUploadDriver() !== "local") {
 					try {
 						await deleteFileFromS3(uploadedOriginalPath, {
 							bucket: photoBucket,
@@ -412,11 +467,13 @@ export const eventPhotosRouter = new Hono()
 
 				// 格式化响应
 				const compressedUrl =
-					getPublicStorageUrl(
+					resolvePhotoPublicUrl(
 						photo.watermarkedUrl || photo.imageUrl,
-					) || photo.imageUrl;
+						photoBucket,
+					) ?? photo.imageUrl;
 				const thumbnailUrl =
-					getPublicStorageUrl(photo.imageUrl) || photo.imageUrl;
+					resolvePhotoPublicUrl(photo.imageUrl, photoBucket) ??
+					photo.imageUrl;
 				const formattedPhoto = {
 					...photo,
 					imageUrl: compressedUrl,

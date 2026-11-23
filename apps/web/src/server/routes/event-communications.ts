@@ -1,16 +1,14 @@
-import { Hono } from "hono";
-import { z } from "zod";
-import { zValidator } from "@hono/zod-validator";
 import { authMiddleware } from "@/server/middleware/auth";
 import type { Session } from "@community/lib-server/auth";
+import { db } from "@community/lib-server/database";
 import {
-	createEventCommunication,
-	getEventCommunications,
-	getCommunicationRecords,
-	canSendCommunication,
-	getEventCommunicationRecipients,
-	retryFailedCommunicationRecords,
 	batchUpdateCommunicationRecords,
+	canSendCommunication,
+	createEventCommunication,
+	getCommunicationRecords,
+	getEventCommunicationRecipients,
+	getEventCommunications,
+	retryFailedCommunicationRecords,
 	updateCommunicationStats,
 } from "@community/lib-server/database/prisma/queries/event-communications";
 import { getEventById } from "@community/lib-server/database/prisma/queries/events";
@@ -23,8 +21,10 @@ import {
 	COMMUNICATION_RECIPIENT_SCOPE,
 	type CommunicationRecipientScope,
 } from "@community/lib-server/services/event-communication-recipients";
-import { db } from "@community/lib-server/database";
 import { getBaseUrl } from "@community/lib-shared/utils";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { z } from "zod";
 
 // 通信配置常量
 const COMMUNICATION_LIMITS = {
@@ -223,10 +223,15 @@ const app = new Hono<{
 					.string()
 					.min(1, "内容不能为空")
 					.max(2000, "内容最长2000字符"),
+				// mock（local driver）下前端上传拿到的是同源相对路径，
+				// z.url() 会拒掉；放宽为相对路径或合法 URL（S3EV-3）
 				imageUrl: z
 					.string()
-					.url("图片地址格式不正确")
 					.max(1000, "图片地址过长")
+					.refine(
+						(v) => v.startsWith("/") || URL.canParse(v),
+						"图片地址格式不正确",
+					)
 					.optional(),
 				recipientScope: z
 					.enum(COMMUNICATION_RECIPIENT_SCOPE_VALUES)
