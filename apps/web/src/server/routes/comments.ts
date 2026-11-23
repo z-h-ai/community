@@ -11,7 +11,7 @@ import { SystemConfigService } from "@community/lib-server/system-config/service
 import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import { calculateMembershipLevel } from "@community/lib-shared/level-utils";
 import { zValidator } from "@hono/zod-validator";
-import { CommentEntityType, CommentStatus } from "@prisma/client";
+import { CommentEntityType } from "@prisma/client";
 import { builtInAvatarAbsoluteUrl } from "@shared/lib/avatar-policy";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -29,7 +29,10 @@ const createCommentSchema = z.object({
 
 const updateCommentSchema = z.object({
 	content: z.string().min(1).max(2000).optional(),
-	status: z.nativeEnum(CommentStatus).optional(),
+	// status 是审核字段，不暴露给作者：作者可借公开 PUT 把自己评论置 HIDDEN，
+	// 但计数只在软删时 decrement、统计按 status=ACTIVE，会造成 commentCount 与可见评论数分叉。
+	// 审核改状态走管理端专用路由（PUT /api/admin/comments/:commentId/status、
+	// POST /api/admin/comments/batch-update），不经此公开路由。
 });
 
 const validateCommentContent = createContentValidator({
