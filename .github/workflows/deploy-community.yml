@@ -29,15 +29,15 @@ jobs:
           SHA=$($SSH status | tail -1)
           echo "builder HEAD: $SHA"
           # 部署内容 = 触发分支 HEAD（deploy/chashao-v2 = workCtree 最新镜像）；
-          # bundle 以 main 引用打包（chashao deploy.sh fetch "main:refs/remotes/bundle/main"）
+          # bundle 自带 HEAD 引用（chashao deploy.sh fetch "HEAD:refs/remotes/bundle/main"）
           if [ "$SHA" = "none" ] || ! git cat-file -e "$SHA" 2>/dev/null; then
             echo "::notice::full bundle (builder base missing)"
-            git bundle create /tmp/deploy.bundle HEAD:refs/heads/main
+            git bundle create /tmp/deploy.bundle HEAD
           elif [ "$(git rev-list --count "$SHA..HEAD")" = "0" ]; then
             echo "::notice::builder already up to date, no bundle"
             touch /tmp/deploy.bundle.skip
           else
-            git bundle create /tmp/deploy.bundle "$SHA..HEAD" HEAD:refs/heads/main
+            git bundle create /tmp/deploy.bundle "$SHA..HEAD"
           fi
           echo "::notice::bundle target HEAD=$(git rev-parse --short HEAD) $(git log -1 --format=%s HEAD)"
           ls -lh /tmp/deploy.bundle* 2>/dev/null || true
