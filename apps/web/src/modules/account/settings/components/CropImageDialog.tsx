@@ -34,14 +34,26 @@ export function CropImageDialog({
 	const getCroppedImage = async () => {
 		const cropper = cropperRef.current?.cropper;
 
-		const imageBlob = await new Promise<Blob | null>((resolve) => {
-			cropper
-				?.getCroppedCanvas({
-					maxWidth,
-					maxHeight,
-				})
-				.toBlob(resolve);
-		});
+		// 图片未成功解码（如 HEIC 在 Chromium/微信内核）时 cropper 可能抛错，
+		// toBlob 也可能永不回调——try/catch + 3s 超时兜底 resolve(null)，
+		// 让 onCrop(null) 的报错分支能触达用户而不是整个 promise 链静默挂死
+		const imageBlob = await Promise.race([
+			new Promise<Blob | null>((resolve) => {
+				try {
+					cropper
+						?.getCroppedCanvas({
+							maxWidth,
+							maxHeight,
+						})
+						.toBlob(resolve);
+				} catch {
+					resolve(null);
+				}
+			}),
+			new Promise<Blob | null>((resolve) =>
+				setTimeout(() => resolve(null), 3000),
+			),
+		]);
 
 		return imageBlob;
 	};
