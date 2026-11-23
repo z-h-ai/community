@@ -57,7 +57,26 @@ export default function ProjectEditPage() {
 			});
 
 			if (!response.ok) {
-				throw new Error("Failed to update project");
+				// W7（P2）：透传服务端 error 字段（如内容审核未通过），不再统一吞成
+				// "Failed to update project"——解析写法对照 create 页 ProjectCreatePage
+				let errorMessage = "Failed to update project";
+				try {
+					const error = await response.json();
+					if (error?.error) {
+						errorMessage = error.error;
+					}
+				} catch (parseError) {
+					console.error(
+						"Failed to parse project update error response:",
+						parseError,
+					);
+				}
+				console.error(
+					"Server error response:",
+					response.status,
+					response.statusText,
+				);
+				throw new Error(errorMessage);
 			}
 
 			toast({
@@ -70,7 +89,10 @@ export default function ProjectEditPage() {
 			console.error("Error updating project:", error);
 			toast({
 				title: "Error",
-				description: "Failed to update project. Please try again.",
+				description:
+					error instanceof Error && error.message
+						? error.message
+						: "Failed to update project. Please try again.",
 				variant: "destructive",
 			});
 		} finally {

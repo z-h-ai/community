@@ -2,13 +2,14 @@
 
 import { cn } from "@community/lib-shared/utils";
 import type { PostChannel } from "@prisma/client";
-import { Loader2, MessageCircle, PenSquare } from "lucide-react";
+import { AlertCircle, Loader2, MessageCircle, PenSquare } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { usePostsFeed } from "../hooks/use-posts";
 import { PostCard } from "./PostCard";
 import { PostChannelFilter } from "./PostChannelFilter";
 import { PostCreateForm } from "./PostCreateForm";
 import {
+	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
 	HH_BTN_SM,
 	HH_CARD_DASHED,
@@ -24,8 +25,16 @@ export function PostFeed() {
 	const [sort, setSort] = useState<"new" | "hot">("new");
 	const [showCreate, setShowCreate] = useState(false);
 
-	const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-		usePostsFeed({ channel, sort });
+	const {
+		data,
+		fetchNextPage,
+		hasNextPage,
+		isFetchingNextPage,
+		isLoading,
+		isError,
+		error,
+		refetch,
+	} = usePostsFeed({ channel, sort });
 
 	const posts = data?.pages.flatMap((p) => p.items) ?? [];
 
@@ -108,6 +117,24 @@ export function PostFeed() {
 			{isLoading ? (
 				<div className="flex justify-center py-12">
 					<Loader2 className="h-6 w-6 animate-spin text-hh-muted" />
+				</div>
+			) : isError ? (
+				// 错误态与空态区分（W1）：接口失败 ≠ 没有帖子，明确提示 + 重试
+				<div className={HH_CARD_DASHED}>
+					<div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-hh-fill text-hh-muted">
+						<AlertCircle className="h-5 w-5" />
+					</div>
+					<h3 className={cn(HH_H3, "mb-2")}>帖子加载失败</h3>
+					<p className={cn(HH_MUTED_TEXT, "mx-auto max-w-md")}>
+						{error?.message || "网络异常，请稍后重试"}
+					</p>
+					<button
+						type="button"
+						onClick={() => refetch()}
+						className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					>
+						重试
+					</button>
 				</div>
 			) : posts.length === 0 ? (
 				// 空列表态 = §10.2 `.card.dashed` 空态标准容器（原共享 EmptyState 玻璃容器消费退出，白名单外组件本体未动）
