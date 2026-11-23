@@ -9,8 +9,10 @@
  * - admin fixture：v32-admin-admin@example.com / operation_admin，供 super-admin 接口复用
  * - demo 成员 4 个：membershipLevel MEMBER，cpValue 50/100/150/200
  * - 任务 9 条：覆盖 PUBLISHED/CLAIMED/SUBMITTED/COMPLETED，全部带 cpReward
- * - 贡献 12 条：覆盖 12 种 ContributionType，status APPROVED，金额口径用 cpValue
- *   （票面所写 rewardAmount 在代码中不存在，CommunityTask 金额字段是 cpReward）
+ * - 贡献 14 条：12 条覆盖 12 种 ContributionType（status APPROVED，金额口径用 cpValue，
+ *   票面所写 rewardAmount 在代码中不存在，CommunityTask 金额字段是 cpReward）
+ *   + 2 条 status PENDING（v32-admin-贡献-13/14，AD-02 补），供 /admin/contributions
+ *   审批链路测试（PENDING 是 ContributionStatus 合法值，Contribution.status 默认 APPROVED）
  * - 徽章 5 种：BadgeRarity 五档各一，UserBadge 挂到 demo 成员
  *
  * 返回 `{ created, skipped, totals }`：重跑时 created 应全 0、skipped 等于全量。
@@ -20,6 +22,7 @@ import { db } from "@community/lib-server/database";
 import { logger } from "@community/lib-server/logs";
 import {
 	BadgeRarity,
+	ContributionStatus,
 	ContributionType,
 	MembershipLevel,
 	TaskCategory,
@@ -211,9 +214,11 @@ interface ContributionSeed {
 	cpValue: number;
 	/** true = 自动记录（无审核人）；false = 手动申报，补 admin 审核痕迹 */
 	isAutomatic: boolean;
+	/** 缺省 APPROVED；显式 PENDING 的种子供审批链路测试（AD-02 补） */
+	status?: ContributionStatus;
 }
 
-// 12 条覆盖 12 种 ContributionType（票面要求至少 6 种）
+// 12 条覆盖 12 种 ContributionType（票面要求至少 6 种）+ 2 条 PENDING 供审批测试
 const CONTRIBUTION_SEEDS: ContributionSeed[] = [
 	{
 		description: "v32-admin-贡献-01 共创日现场签到",
@@ -298,6 +303,26 @@ const CONTRIBUTION_SEEDS: ContributionSeed[] = [
 		category: "社区建设",
 		cpValue: 90,
 		isAutomatic: false,
+	},
+	{
+		// AD-02：PENDING 种子，供 /admin/contributions 审批链路测试（审批后为终态，
+		// 幂等语义按 description 精确匹配跳过，不会重置回 PENDING）
+		description:
+			"v32-admin-贡献-13 待审批：社区图书角捐书申报（审批链路测试用）",
+		type: ContributionType.OTHER,
+		category: "手动申报",
+		cpValue: 25,
+		isAutomatic: false,
+		status: ContributionStatus.PENDING,
+	},
+	{
+		description:
+			"v32-admin-贡献-14 待审批：新人引导志愿服务补录（审批链路测试用）",
+		type: ContributionType.VOLUNTEER_SERVICE,
+		category: "志愿服务",
+		cpValue: 35,
+		isAutomatic: false,
+		status: ContributionStatus.PENDING,
 	},
 ];
 
@@ -689,7 +714,8 @@ export const devSeedRouter = new Hono()
 				created.tasks += 1;
 			}
 
-			// 4. 贡献 12 条（APPROVED + cpValue 表达金额，按 description 精确匹配）
+			// 4. 贡献 14 条（12 APPROVED + 2 PENDING 审批测试，按 description 精确匹配；
+			// PENDING 种子不带审核痕迹——reviewedBy/reviewedAt/reviewNote 留空待审）
 			for (const [
 				index,
 				contributionSeed,
@@ -706,6 +732,10 @@ export const devSeedRouter = new Hono()
 				if (!member) {
 					continue;
 				}
+				const isPendingSeed =
+					contributionSeed.status === ContributionStatus.PENDING;
+				const hasReviewTrace =
+					!isPendingSeed && !contributionSeed.isAutomatic;
 				await db.contribution.create({
 					data: {
 						userId: member.id,
@@ -714,16 +744,14 @@ export const devSeedRouter = new Hono()
 						description: contributionSeed.description,
 						cpValue: contributionSeed.cpValue,
 						isAutomatic: contributionSeed.isAutomatic,
-						status: "APPROVED",
-						reviewedBy: contributionSeed.isAutomatic
-							? null
-							: ADMIN_USER_ID,
-						reviewedAt: contributionSeed.isAutomatic
-							? null
-							: deadlineFromNow(-1),
-						reviewNote: contributionSeed.isAutomatic
-							? null
-							: "v32-admin 演示数据：人工申报已审核通过。",
+						status: isPendingSeed
+							? ContributionStatus.PENDING
+							: "APPROVED",
+						reviewedBy: hasReviewTrace ? ADMIN_USER_ID : null,
+						reviewedAt: hasReviewTrace ? deadlineFromNow(-1) : null,
+						reviewNote: hasReviewTrace
+							? "v32-admin 演示数据：人工申报已审核通过。"
+							: null,
 					},
 				});
 				created.contributions += 1;

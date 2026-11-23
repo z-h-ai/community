@@ -28,6 +28,7 @@ import {
 	hasPermission,
 } from "@community/lib-shared/auth/permissions";
 import { zValidator } from "@hono/zod-validator";
+import type { ContributionStatus } from "@prisma/client";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
@@ -681,13 +682,23 @@ export const superAdminRouter = new Hono()
 				);
 			}
 
-			const contributions = await getPendingContributions({
-				status: status as any,
-				limit: pagination.limit,
-				offset: pagination.offset,
-			});
+			// AD-02：补 total（同过滤条件的 prisma count）。列表本身 take limit 截断，
+			// 待审/各状态超过 limit 时前端统计若用数组长度恒等于 limit；total 只增不改，
+			// 既有 contributions 字段与分页行为保持不变（where 与 getPendingContributions 同口径）。
+			const where =
+				status === "ALL"
+					? {}
+					: { status: status as ContributionStatus };
+			const [contributions, total] = await Promise.all([
+				getPendingContributions({
+					status: status as any,
+					limit: pagination.limit,
+					offset: pagination.offset,
+				}),
+				db.contribution.count({ where }),
+			]);
 
-			return c.json({ contributions });
+			return c.json({ contributions, total });
 		} catch (error) {
 			console.error("Error fetching contributions:", error);
 			return c.json({ error: "Internal server error" }, 500);

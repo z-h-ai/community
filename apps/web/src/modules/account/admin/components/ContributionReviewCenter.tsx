@@ -31,6 +31,7 @@ import {
 	XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
 	HH_BLOCK_SOFT,
 	HH_BTN_DANGER_TEXT,
@@ -146,11 +147,18 @@ export function ContributionReviewCenter() {
 					rejectedRes.json(),
 				]);
 
+			// AD-02：统计口径改用服务端 total（列表被 limit 截断时数组长度恒等于
+			// limit，>50 条待审时统计恒 50）；total 缺失时兜底回退数组长度。
+			const statFrom = (data: {
+				total?: number;
+				contributions?: unknown[];
+			}) => data.total ?? data.contributions?.length ?? 0;
+
 			setStats({
-				total: allData.contributions?.length || 0,
-				pending: pendingData.contributions?.length || 0,
-				approved: approvedData.contributions?.length || 0,
-				rejected: rejectedData.contributions?.length || 0,
+				total: statFrom(allData),
+				pending: statFrom(pendingData),
+				approved: statFrom(approvedData),
+				rejected: statFrom(rejectedData),
 			});
 		} catch (error) {
 			console.error("Failed to fetch stats:", error);
@@ -177,13 +185,31 @@ export function ContributionReviewCenter() {
 				},
 			);
 
+			const data = await response.json().catch(() => null);
 			if (response.ok) {
+				toast.success(
+					action === "APPROVE"
+						? "已通过该贡献审核，积分已按贡献类型发放"
+						: "已驳回该贡献审核，结果已记录",
+				);
 				setReviewNote("");
 				fetchContributions(); // 刷新列表
 				fetchStats(); // 刷新统计数据
+			} else {
+				// AD-02：失败必须给反馈（原先仅静默返回，403/400「Contribution already
+				// reviewed」时点通过/拒绝毫无反应）；终态重复审核给友好文案
+				const message =
+					typeof data?.error === "string" ? data.error : "";
+				toast.error(
+					message === "Contribution already reviewed"
+						? "该贡献已被审核过（已是终态），不能重复审核"
+						: message ||
+								`审核操作失败（${response.status}），请稍后重试`,
+				);
 			}
 		} catch (error) {
 			console.error("Failed to review contribution:", error);
+			toast.error("审核操作失败，请检查网络后重试");
 		} finally {
 			setReviewing(null);
 		}
