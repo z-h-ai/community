@@ -101,7 +101,9 @@ const profileFormSchema = z.object({
 		.optional()
 		.or(z.literal("")),
 	wechatQrCode: z.string().optional().or(z.literal("")),
-	email: z.string().email("Invalid email format").optional(),
+	// email 不进表单 schema：服务端 updateProfileSchema 已收口（邮箱修改走
+	// 账号安全 + 邮件验证），前端保留 email 字段会伪装成可保存，toast 报成功
+	// 但 DB 永不变化。展示用值直接取 user prop（S3ACCT-3 假保存修复）。
 	phoneNumber: z
 		.string()
 		.regex(
@@ -349,7 +351,6 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 			websiteUrl: user.websiteUrl || "",
 			wechatId: user.wechatId || "",
 			wechatQrCode: user.wechatQrCode || "",
-			email: user.email || "",
 			phoneNumber: user.phoneNumber || "",
 			skills: user.skills || [],
 			// 新的资源匹配字段
@@ -374,11 +375,13 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 	// 监听表单变化，检测未保存的更改 - 优化版本，减少误触发
 	const watchedValues = form.watch();
 
+	// email 不随表单 watch（schema 已移除）：取 SSR user prop 展示值参与
+	// 完整度统计，邮箱修改走账号安全链路
 	const profileValidation = useMemo<UserProfileValidation>(() => {
 		return validateCoreProfile({
 			name: watchedValues.name,
 			phoneNumber: watchedValues.phoneNumber,
-			email: watchedValues.email,
+			email: user.email,
 			bio: watchedValues.bio,
 			userRoleString: watchedValues.userRoleString,
 			currentWorkOn: watchedValues.currentWorkOn,
@@ -388,7 +391,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 			whatICanOffer: watchedValues.whatICanOffer,
 			whatIAmLookingFor: watchedValues.whatIAmLookingFor,
 		});
-	}, [watchedValues]);
+	}, [watchedValues, user.email]);
 
 	const shouldShowProfileNotice = useMemo(() => {
 		return (
@@ -557,6 +560,13 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				// 失效相关缓存，确保数据一致性
 				cacheInvalidation.onProfileUpdate(queryClient);
 
+				// 同步 session：GET /api/profile 全是裸 fetch 不走 react-query，
+				// 上面 invalidate ["profile"] 对它们无效；改 name 后顶栏（AppSidebar/
+				// TopBar 走 useSession）只有 reloadSession（disableCookieCache 拉新
+				// session）才拿得到新值，否则要等整页刷新或 cookie cache 过期。
+				// 失败不回滚保存结果，静默吞掉（与邀请流程一致）。
+				await reloadSession().catch(() => undefined);
+
 				// 更新表单值并重置到当前状态，清除未保存更改检测
 				const currentValues = form.getValues();
 				const updatedValues = { ...currentValues, ...sectionData };
@@ -600,7 +610,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				return false;
 			}
 		},
-		[showToast, form, queryClient],
+		[showToast, form, queryClient, reloadSession],
 	);
 
 	// 各section的保存函数
@@ -619,7 +629,8 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				phoneNumber: data.phoneNumber,
 				wechatId: data.wechatId,
 				wechatQrCode: data.wechatQrCode,
-				email: data.email,
+				// email 不上送：服务端已收口（账号安全 + 邮件验证链路），
+				// 前端上送只会得到「成功」toast 而 DB 永不变（假保存）
 			};
 			return await saveSectionData("basicInfo", basicInfoData);
 		},
@@ -985,6 +996,11 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				// 失效相关缓存，确保数据一致性
 				cacheInvalidation.onProfileUpdate(queryClient);
 
+				// 同步 session（与 saveSectionData 同因：裸 fetch 消费方不走
+				// react-query，invalidate ["profile"] 是空转），保证改 name 后
+				// 顶栏立即显示新值
+				await reloadSession().catch(() => undefined);
+
 				// 重置表单状态为当前值，清除未保存更改标记
 				form.reset(data);
 				setHasUnsavedChanges(false);
@@ -1049,6 +1065,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 			onSuccess,
 			form,
 			queryClient,
+			reloadSession,
 			acceptPendingInvitation,
 			activeInvitationId,
 		],
