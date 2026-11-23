@@ -42,9 +42,13 @@ export const UserAvatar = forwardRef<
 
 	const avatarSrc = useMemo(() => {
 		if (avatarUrl) {
-			return avatarUrl.startsWith("http")
-				? avatarUrl
-				: `${config.storage.endpoints.public}/${avatarUrl}`;
+			// 同源相对路径（S3 mock local driver 的 publicUrl=/api/uploads/file/...）
+			// 原样使用：再拼 storage public 端点会得到「COS 域名 + 本站路由」的死链。
+			// 裸 object key（历史 S3 形态，不以 / 开头）保留原拼接语义。
+			if (avatarUrl.startsWith("http") || avatarUrl.startsWith("/")) {
+				return avatarUrl;
+			}
+			return `${config.storage.endpoints.public}/${avatarUrl}`;
 		}
 		// 无上传头像 → 内置人物剪影（相对路径同源加载，SSR/CSR 一致）
 		if (userId) {
