@@ -113,7 +113,11 @@ export const config = {
 	storage: {
 		// 各用途的存储桶名称定义
 		bucketNames: {
-			public: "hackweek-public-1303088253",
+			// 仅在显式注入 NEXT_PUBLIC_BUCKET_NAME 时改用测试桶（如 MinIO），
+			// 未配置时保持原 COS 桶，生产行为不变；上传 allowlist 随本值派生
+			public:
+				process.env.NEXT_PUBLIC_BUCKET_NAME?.trim() ||
+				"hackweek-public-1303088253",
 		},
 		// 直接访问文件的服务端点
 		endpoints: {

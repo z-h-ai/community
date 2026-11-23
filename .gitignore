@@ -114,3 +114,5 @@ docs/design-system/runs/**/shots/
 
 # dev email capture outbox (T-ADMIN-V32-01 AD-3，运行时生成不入库)
 .data/
+apps/web/.next-qf*/
+.next-qf*/
