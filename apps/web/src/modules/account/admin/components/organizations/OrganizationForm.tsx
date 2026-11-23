@@ -75,11 +75,17 @@ export function OrganizationForm({
 		}
 
 		try {
+			// T-ORG-RUNTIME-03：改名统一走 useUpdateOrganizationMutation →
+			// Hono PUT /api/organizations/:id（owner/admin 鉴权 + 长度边界 +
+			// 文本审核），不再经 better-auth organization.update 双写绕过校验。
+			// better-auth 侧原本也要求调用者是组织 owner/admin 成员
+			// （updateOrganization 先查 member 再按角色查权限），后台管理员非
+			// 成员时两侧同样拒绝，鉴权口径不变；slug 不再随改名重生成，
+			// 既有 /orgs/[slug] 链接保持有效。
 			const newOrganization =
 				await updateOrganizationMutation.mutateAsync({
 					id: organization.id,
 					name,
-					updateSlug: organization.name !== name,
 				});
 
 			if (!newOrganization) {
@@ -97,7 +103,13 @@ export function OrganizationForm({
 
 			toast.success(t("admin.organizations.form.notifications.success"));
 		} catch (error) {
-			toast.error(t("admin.organizations.form.notifications.error"));
+			// T-ORG-RUNTIME-03：非 2xx 展示后端 message（403 / 长度边界 /
+			// 内容审核），拿不到再回退通用词条。
+			toast.error(
+				error instanceof Error && error.message
+					? error.message
+					: t("admin.organizations.form.notifications.error"),
+			);
 		}
 	});
 
