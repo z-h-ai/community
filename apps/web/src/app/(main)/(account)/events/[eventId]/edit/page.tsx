@@ -269,7 +269,11 @@ export default function EventEditPage() {
 
 	const handleSubmit = async (
 		formData: any,
-		status: "DRAFT" | "PUBLISHED" = "PUBLISHED",
+		// T-EV2-03: 主按钮提交默认沿用已加载活动的当前 status——
+		// 编辑草稿仍是草稿、编辑已发布仍是已发布；显式「发布/保存草稿」按钮照旧显式传值
+		status: "DRAFT" | "PUBLISHED" = event?.status === "DRAFT"
+			? "DRAFT"
+			: "PUBLISHED",
 	) => {
 		setIsSubmitting(true);
 
