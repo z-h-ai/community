@@ -1396,29 +1396,47 @@ export const projectsRouter = new Hono()
 			});
 
 			// Get user interactions if logged in
-			const [userLike, userBookmark] = userId
-				? await Promise.all([
-						db.projectLike.findUnique({
+			// W4 评论计数统一口径：活路径写统一 comment 表（entityType=PROJECT），
+			// 旧 ProjectComment[] 关系（_count.comments）恒 0；按可见评论口径并行统计
+			//（status=ACTIVE 且未软删，与 SSR page.tsx getProject、queries/comments.ts
+			// getEntityCommentStats 一致），覆盖响应中 _count.comments，避免 5 分钟后
+			// refetch 以恒 0 的旧表计数覆盖 SSR 首屏真实值（前端 ProjectHero 读
+			// _count.comments，响应形状不变，前端零改动）
+			const [userLike, userBookmark, commentCount] = await Promise.all([
+				userId
+					? db.projectLike.findUnique({
 							where: {
 								projectId_userId: {
 									projectId: project.id,
 									userId,
 								},
 							},
-						}),
-						db.projectBookmark.findUnique({
+						})
+					: null,
+				userId
+					? db.projectBookmark.findUnique({
 							where: {
 								projectId_userId: {
 									projectId: project.id,
 									userId,
 								},
 							},
-						}),
-					])
-				: [null, null];
+						})
+					: null,
+				db.comment.count({
+					where: {
+						entityType: "PROJECT",
+						entityId: project.id,
+						status: "ACTIVE",
+						isDeleted: false,
+					},
+				}),
+			]);
 
 			return c.json({
 				...project,
+				// 统一评论表口径覆盖旧 _count.comments（ProjectComment 行数，恒 0）
+				_count: { ...project._count, comments: commentCount },
 				userLike: !!userLike,
 				userBookmark: !!userBookmark,
 			});
