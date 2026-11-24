@@ -109,6 +109,16 @@ const reviewContributionSchema = z.object({
 	note: z.string().optional(),
 });
 
+// DEF-ADMIN-001（B3）：featured 切换请求体 schema——此前 /events/:id/featured 与
+// /projects/:id/featured 两个 PATCH 端点裸 `c.req.json()` 解构直取，非布尔脏值
+// （字符串/数字/缺失/对象）原样落 featured 列（缺失时 prisma 忽略 undefined 静默
+// no-op，类型错值 500）。zod 收口后既有合法请求 `{ featured: boolean }` 行为
+// 100% 不变，非法 body → 400 且不触库（zValidator 挂在鉴权中间件之后，
+// 未授权仍 403，不回 400 + zod 细节）。
+const featuredToggleSchema = z.object({
+	featured: z.boolean(),
+});
+
 const createBadgeSchema = z.object({
 	name: z.string().min(1, "勋章名称不能为空"),
 	description: z.string().min(1, "勋章描述不能为空"),
@@ -1204,55 +1214,62 @@ export const superAdminRouter = new Hono()
 	})
 
 	// PATCH /events/:id/featured - 切换活动精选状态
-	.patch("/events/:id/featured", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
+	.patch(
+		"/events/:id/featured",
+		// DEF-ADMIN-001（B3）：鉴权中间件先于 zValidator（403 优先于 400），
+		// 与本文件既有 /users/:id/ban 链式顺序一致
+		requirePermission(AdminPermission.MANAGE_SYSTEM),
+		zValidator("json", featuredToggleSchema),
+		async (c) => {
+			try {
+				const session = await auth.api.getSession({
+					headers: c.req.raw.headers,
+				});
 
-			if (
-				!session?.user ||
-				!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
-			) {
-				return c.json({ error: "Access denied" }, 403);
+				if (
+					!session?.user ||
+					!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
+				) {
+					return c.json({ error: "Access denied" }, 403);
+				}
+
+				const eventId = c.req.param("id");
+				const { featured } = c.req.valid("json");
+
+				// 检查活动是否存在
+				const event = await db.event.findUnique({
+					where: { id: eventId },
+				});
+
+				if (!event) {
+					return c.json({ error: "活动不存在" }, 404);
+				}
+
+				// 更新精选状态
+				const updatedEvent = await db.event.update({
+					where: { id: eventId },
+					data: { featured },
+				});
+
+				// 记录管理员操作
+				await logAdminAction({
+					adminId: session.user.id,
+					action: featured ? "FEATURE_EVENT" : "UNFEATURE_EVENT",
+					targetType: "Event",
+					targetId: eventId,
+					details: { eventTitle: event.title, featured },
+				});
+
+				return c.json({
+					success: true,
+					featured: updatedEvent.featured,
+				});
+			} catch (error) {
+				console.error("Error updating event featured status:", error);
+				return c.json({ error: "Internal server error" }, 500);
 			}
-
-			const eventId = c.req.param("id");
-			const { featured } = await c.req.json();
-
-			// 检查活动是否存在
-			const event = await db.event.findUnique({
-				where: { id: eventId },
-			});
-
-			if (!event) {
-				return c.json({ error: "活动不存在" }, 404);
-			}
-
-			// 更新精选状态
-			const updatedEvent = await db.event.update({
-				where: { id: eventId },
-				data: { featured },
-			});
-
-			// 记录管理员操作
-			await logAdminAction({
-				adminId: session.user.id,
-				action: featured ? "FEATURE_EVENT" : "UNFEATURE_EVENT",
-				targetType: "Event",
-				targetId: eventId,
-				details: { eventTitle: event.title, featured },
-			});
-
-			return c.json({
-				success: true,
-				featured: updatedEvent.featured,
-			});
-		} catch (error) {
-			console.error("Error updating event featured status:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+		},
+	)
 
 	// DELETE /events/:id - 删除活动
 	.delete("/events/:id", async (c) => {
@@ -1457,55 +1474,61 @@ export const superAdminRouter = new Hono()
 	})
 
 	// PATCH /projects/:id/featured - 切换作品精选状态
-	.patch("/projects/:id/featured", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
+	.patch(
+		"/projects/:id/featured",
+		// DEF-ADMIN-001（B3）：同 /events/:id/featured，鉴权先于 zValidator
+		requirePermission(AdminPermission.MANAGE_SYSTEM),
+		zValidator("json", featuredToggleSchema),
+		async (c) => {
+			try {
+				const session = await auth.api.getSession({
+					headers: c.req.raw.headers,
+				});
 
-			if (
-				!session?.user ||
-				!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
-			) {
-				return c.json({ error: "Access denied" }, 403);
+				if (
+					!session?.user ||
+					!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
+				) {
+					return c.json({ error: "Access denied" }, 403);
+				}
+
+				const projectId = c.req.param("id");
+				const { featured } = c.req.valid("json");
+
+				// 检查作品是否存在
+				const project = await db.project.findUnique({
+					where: { id: projectId },
+				});
+
+				if (!project) {
+					return c.json({ error: "作品不存在" }, 404);
+				}
+
+				// 更新精选状态
+				const updatedProject = await db.project.update({
+					where: { id: projectId },
+					data: { featured },
+				});
+
+				// 记录管理员操作
+				await logAdminAction({
+					adminId: session.user.id,
+					action: featured ? "FEATURE_PROJECT" : "UNFEATURE_PROJECT",
+					targetType: "Project",
+					targetId: projectId,
+					details: { projectTitle: project.title, featured },
+				});
+
+				return c.json({
+					success: true,
+					featured: updatedProject.featured,
+				});
+			} catch (error) {
+				console.error("Error updating project featured status:", error);
+				return c.json({ error: "Internal server error" }, 500);
 			}
-
-			const projectId = c.req.param("id");
-			const { featured } = await c.req.json();
-
-			// 检查作品是否存在
-			const project = await db.project.findUnique({
-				where: { id: projectId },
-			});
-
-			if (!project) {
-				return c.json({ error: "作品不存在" }, 404);
-			}
-
-			// 更新精选状态
-			const updatedProject = await db.project.update({
-				where: { id: projectId },
-				data: { featured },
-			});
-
-			// 记录管理员操作
-			await logAdminAction({
-				adminId: session.user.id,
-				action: featured ? "FEATURE_PROJECT" : "UNFEATURE_PROJECT",
-				targetType: "Project",
-				targetId: projectId,
-				details: { projectTitle: project.title, featured },
-			});
-
-			return c.json({
-				success: true,
-				featured: updatedProject.featured,
-			});
-		} catch (error) {
-			console.error("Error updating project featured status:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+		},
+	)
 
 	// DELETE /projects/:id - 删除作品
 	.delete("/projects/:id", async (c) => {

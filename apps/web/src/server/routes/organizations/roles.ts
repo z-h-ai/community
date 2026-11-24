@@ -1,5 +1,4 @@
 import { auth } from "@community/lib-server/auth";
-import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { db } from "@community/lib-server/database/prisma/client";
 import {
 	buildRoleAssignmentWhere,
@@ -106,14 +105,14 @@ function resolveBooleanFlag(value: string | undefined, defaultValue: boolean) {
 	return value === "true";
 }
 
+/**
+ * CROSS-07（B3）：平台 admin/super_admin 不再视作组织管理员——组织功能
+ * 角色管理只认组织成员角色（owner/admin），平台角色越权放行移除。
+ */
 function isOrganizationManager(
 	organization: OrganizationContext,
-	user: { id: string; role?: string | null },
+	user: { id: string },
 ) {
-	if (isAdmin(user)) {
-		return true;
-	}
-
 	return organization.members.some((member) => {
 		if (member.userId !== user.id) {
 			return false;

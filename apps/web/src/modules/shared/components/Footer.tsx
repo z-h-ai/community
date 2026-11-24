@@ -84,6 +84,34 @@ export function Footer({ variant = "full" }: FooterProps) {
 					</div>
 				</div>
 
+				{/*
+				 * DEF-PUBLIC-005（B3）：PUBLIC 孤儿页入口回收——/about /members
+				 * /roles /tools/agenda-generator /insights 此前全站零入站活链
+				 * （B1 §三 O-10/O-11/O-15，仅 /insights 页内自链），内容资产沉没。
+				 * 页脚统一补可达入口；/members 为登录闸门页（游客可见登录 CTA），
+				 * 其余为公开内容页，均无需 middleware 保护。
+				 */}
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+					<Link href="/about" className="hover:text-hh-ink">
+						{t("common.menu.aboutCommunity")}
+					</Link>
+					<Link href="/members" className="hover:text-hh-ink">
+						{t("common.menu.members")}
+					</Link>
+					<Link href="/roles" className="hover:text-hh-ink">
+						{t("common.menu.roles")}
+					</Link>
+					<Link
+						href="/tools/agenda-generator"
+						className="hover:text-hh-ink"
+					>
+						{t("common.menu.agendaGenerator")}
+					</Link>
+					<Link href="/insights" className="hover:text-hh-ink">
+						{t("common.menu.insights")}
+					</Link>
+				</div>
+
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
 					<a
 						href="https://beian.miit.gov.cn"

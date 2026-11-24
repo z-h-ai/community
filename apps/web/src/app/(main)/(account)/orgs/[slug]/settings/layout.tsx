@@ -1,20 +1,20 @@
-import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { SidebarContentLayout } from "@/modules/account/shared/components/SidebarContentLayout";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
+import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { isOrganizationAdminByMembership } from "@/modules/shared/organizations/lib/organization-admin";
 import {
 	HH_CANVAS,
 	HH_PAGE_SHELL,
 	HH_PAGE_SUB,
 	HH_PAGE_TITLE,
 } from "@account/organizations/components/huahuo-org-settings";
+import { getServerQueryClient } from "@community/lib-server/server";
 import { getActiveOrganization, getSession } from "@shared/auth/lib/server";
 import { activeOrganizationQueryKey } from "@shared/organizations/lib/api";
-import { getServerQueryClient } from "@community/lib-server/server";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { PropsWithChildren } from "react";
-import { OrgSettingsNav, OrgSettingsMobileNav } from "./OrgSettingsNav";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { OrgSettingsMobileNav, OrgSettingsNav } from "./OrgSettingsNav";
 
 export default async function OrgSettingsLayout({
 	children,
@@ -34,9 +34,12 @@ export default async function OrgSettingsLayout({
 		return redirect("/auth/login");
 	}
 
-	const userIsOrganizationAdmin = isOrganizationAdmin(
+	// DEF-ORG-005（B3）× CROSS-07 调用侧对齐：组织设置守卫只认组织成员
+	// 角色（owner/admin），平台 admin/super_admin 旁路移除（helper 本体
+	// 修复归 CROSS-07 票）；只收紧不放宽，组织 owner/admin 判定结果不变。
+	const userIsOrganizationAdmin = isOrganizationAdminByMembership(
 		organization,
-		session?.user,
+		session?.user?.id,
 	);
 
 	if (!userIsOrganizationAdmin) {

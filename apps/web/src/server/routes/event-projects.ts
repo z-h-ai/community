@@ -19,6 +19,7 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
+import { deleteStoredObjectsBestEffort } from "../storage/object-cleanup";
 
 const PUBLIC_SUBMISSION_STATUSES: SubmissionStatus[] = [
 	"SUBMITTED",
@@ -891,12 +892,35 @@ const app = new Hono()
 			});
 		}
 
+		// DEF-SHELL-002（B3）：事务提交前先取走对象存储引用清单（事务会级联
+		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿
+		const storageRefs = [
+			...submission.project.attachments.map(
+				(attachment) => attachment.fileUrl,
+			),
+			...submission.project.screenshots,
+		];
+
 		await db.$transaction(async (tx) => {
 			await tx.eventProjectSubmission.delete({
 				where: { id: submissionId },
 			});
 			await tx.project.delete({ where: { id: submission.projectId } });
 		});
+
+		// 后置清理 best-effort：业务删除已提交，存储抖动只记日志不回滚，
+		// 残留对象由 scripts/storage-orphan-audit.ts 盘点兜底
+		const cleanup = await deleteStoredObjectsBestEffort(
+			storageRefs,
+			{ bucket: config.storage.bucketNames.public },
+			{ warn: (message, details) => console.warn(message, details) },
+		);
+		if (cleanup.failed > 0) {
+			console.warn("Submission storage cleanup left orphans", {
+				submissionId,
+				...cleanup,
+			});
+		}
 
 		return c.json({
 			success: true,
