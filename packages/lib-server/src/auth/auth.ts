@@ -422,6 +422,14 @@ export const auth = betterAuth({
 		},
 	},
 	user: {
+		// DEF-CROSS-01（B1）：additionalFields 补 `input: false` 堵 update-user 自助写入。
+		// better-auth 1.4.18 语义（dist/db/schema.mjs parseInputData）：update-user/sign-up
+		// 收到 input:false 字段的真值 → 400 "X is not allowed to be set"；假值 → 静默剥离。
+		// 服务端直写（自定义 Hono 路由 / databaseHooks 走 Prisma 与 internalAdapter，
+		// 不经 parseInputData）不受影响；output 侧只看 returned，session 返回字段不变。
+		// 保留可写的 5 个资料字段（username/onboardingComplete/locale/bio/userRoleString）
+		// 有合法客户端写入路径：OnboardingForm.tsx:136/281（完善资料黄金链 TC-GOLD-003）、
+		// UserLanguageForm.tsx:38（语言设置）——标 input:false 会直接打断正常注册/资料编辑流程。
 		additionalFields: {
 			username: {
 				type: "string",
@@ -446,58 +454,71 @@ export const auth = betterAuth({
 			whatICanOffer: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			whatIAmLookingFor: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			skills: {
 				type: "string[]",
 				required: false,
+				input: false,
 			},
 			// Level system fields
 			membershipLevel: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 🔧 添加微信相关字段
 			wechatId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatOpenId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatMiniOpenId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatUnionId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			preferredContact: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 手机号字段（自定义API实现，非Better Auth插件）
 			phoneNumber: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			phoneNumberVerified: {
 				type: "boolean",
 				required: false,
+				input: false,
 			},
 			pendingInvitationId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 角色字段用于权限管理
 			role: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 		},
 		deleteUser: {
