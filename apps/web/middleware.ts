@@ -6,21 +6,11 @@ import {
 import { type NextRequest, NextResponse } from "next/server";
 import { withQuery } from "ufo";
 
+import { isProtectedRoute } from "@/lib/route-protection";
+
 const localePrefixPattern = new RegExp(
 	`^/(${Object.keys(appConfig.i18n.locales).join("|")})(?=/|$)`,
 );
-
-const protectedRouteMatchers = [
-	/^\/me(\/|$)/,
-	/^\/settings(\/|$)/,
-	/^\/admin(\/|$)/,
-	/^\/notifications(\/|$)/,
-	/^\/events\/create(\/|$)/,
-	/^\/events\/[^/]+\/(edit|manage|communications)(\/|$)/,
-	/^\/projects\/create(\/|$)/,
-	/^\/projects\/[^/]+\/edit(\/|$)/,
-	/^\/orgs\/[^/]+\/manage(\/|$)/,
-];
 
 function stripLocalePrefix(pathname: string) {
 	const stripped = pathname.replace(localePrefixPattern, "");
@@ -111,9 +101,7 @@ export default async function middleware(req: NextRequest) {
 		return NextResponse.redirect(redirectUrl, 301);
 	}
 
-	const requiresAuth = protectedRouteMatchers.some((matcher) =>
-		matcher.test(pathname),
-	);
+	const requiresAuth = isProtectedRoute(pathname);
 
 	const shouldFetchSession =
 		pathname.startsWith("/auth") ||
