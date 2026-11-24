@@ -2,7 +2,6 @@
 import { useRouter } from "@/hooks/router";
 import { authClient } from "@community/lib-client/auth/client";
 import type { ActiveOrganization } from "@community/lib-server/auth";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { sessionQueryKey } from "@shared/auth/lib/api";
 import {
@@ -10,6 +9,7 @@ import {
 	transformOrganization,
 	useActiveOrganizationQuery,
 } from "@shared/organizations/lib/api";
+import { isOrganizationAdminByMembership } from "@shared/organizations/lib/organization-admin";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import nProgress from "nprogress";
@@ -104,10 +104,15 @@ export function ActiveOrganizationProvider({
 				loaded,
 				activeOrganization: activeOrganization ?? null,
 				activeOrganizationUserRole: activeOrganizationUserRole ?? null,
+				// CROSS-07（B3）：平台 admin/super_admin 不再视作组织管理员，
+				// 只认组织成员角色（owner/admin）。
 				isOrganizationAdmin:
 					!!activeOrganization &&
 					!!user &&
-					isOrganizationAdmin(activeOrganization, user),
+					isOrganizationAdminByMembership(
+						activeOrganization,
+						user.id,
+					),
 				setActiveOrganization,
 				refetchActiveOrganization,
 			}}

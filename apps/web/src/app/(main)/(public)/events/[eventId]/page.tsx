@@ -252,6 +252,9 @@ export default async function EventDetailsPage({
 		coverImage: event.coverImage || undefined,
 		maxAttendees: event.maxAttendees || undefined,
 		registrationDeadline: event.registrationDeadline?.toISOString(),
+		// DEF-EVENTS-021（B4）：投稿截止时间进首屏投影（前端感知口径）
+		projectSubmissionDeadline:
+			event.projectSubmissionDeadline?.toISOString() ?? null,
 		createdAt: event.createdAt.toISOString(),
 		organizer: {
 			...event.organizer,

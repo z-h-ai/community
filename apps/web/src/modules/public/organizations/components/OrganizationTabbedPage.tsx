@@ -6,14 +6,15 @@ import { OrganizationSwitcher } from "@account/organizations/components/Organiza
 import { cn } from "@community/lib-shared/utils";
 import { Loader2, Settings, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { OrganizationEvents } from "./OrganizationEvents";
 import { OrganizationMembersTab } from "./OrganizationMembersTab";
 import { OrganizationOverview } from "./OrganizationOverview";
 import { type OrganizationTabKey, OrganizationTabs } from "./OrganizationTabs";
 import { SparkWatermark } from "./SparkWatermark";
 import {
+	HH_BTN_GHOST,
 	HH_BTN_ICON_SM,
 	HH_BTN_PRIMARY,
 	HH_BTN_SM,
@@ -54,6 +55,8 @@ interface OrganizationTabbedPageProps {
  * 三 tab 渲染条件与去向全部保持原实现。
  * DEF-ORG-001（B2）：新增头部「申请加入」入口状态机（见 props 注释），
  * 摘要行下渲染，桌面/移动共用一行 flex-wrap，不改动既有 tab 行为。
+ * DEF-ORG-004（B3）：PENDING 分支补「撤回申请」动作（WITHDRAWN 首个
+ * 生产者链路的 UI 侧），成功后 router.refresh() 同源刷新四态。
  */
 export function OrganizationTabbedPage({
 	slug,
@@ -73,6 +76,39 @@ export function OrganizationTabbedPage({
 	const activeTab = isOrganizationTabKey(currentTab)
 		? currentTab
 		: defaultTab;
+	const router = useRouter();
+
+	// DEF-ORG-004（B3）：PENDING 申请撤回入口——WITHDRAWN 此前无任何生产者，
+	// 申请人无法撤回。撤回成功后 router.refresh() 让服务端四态同源刷新
+	//（hasPendingApplication → false → 回到「申请加入」）。
+	const [withdrawState, setWithdrawState] = useState<
+		"idle" | "loading" | "done" | "error"
+	>("idle");
+
+	const handleWithdrawApplication = async () => {
+		if (!organization || withdrawState === "loading") {
+			return;
+		}
+		setWithdrawState("loading");
+		try {
+			const response = await fetch(
+				"/api/organizations/applications/withdraw",
+				{
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ organizationId: organization.id }),
+				},
+			);
+			if (response.ok) {
+				setWithdrawState("done");
+				router.refresh();
+			} else {
+				setWithdrawState("error");
+			}
+		} catch {
+			setWithdrawState("error");
+		}
+	};
 
 	useEffect(() => {
 		localStorage.setItem("preferred-org-slug", slug);
@@ -185,12 +221,50 @@ export function OrganizationTabbedPage({
 								已是组织成员
 							</span>
 						) : hasPendingApplication ? (
-							<span
-								className={joinStatusPillClass}
-								aria-label="申请审核中"
-							>
-								已申请 · 等待组织审核
-							</span>
+							<>
+								<span
+									className={joinStatusPillClass}
+									aria-label="申请审核中"
+								>
+									已申请 · 等待组织审核
+								</span>
+								{withdrawState === "done" ? (
+									<span
+										className={cn(HH_MUTED_TEXT, "text-xs")}
+									>
+										申请已撤回 · 可重新申请
+									</span>
+								) : (
+									<>
+										<button
+											type="button"
+											onClick={handleWithdrawApplication}
+											disabled={
+												withdrawState === "loading"
+											}
+											className={cn(
+												HH_BTN_GHOST,
+												HH_BTN_SM,
+												"gap-1",
+											)}
+										>
+											{withdrawState === "loading"
+												? "撤回中…"
+												: "撤回申请"}
+										</button>
+										{withdrawState === "error" ? (
+											<span
+												className={cn(
+													HH_MUTED_TEXT,
+													"text-xs",
+												)}
+											>
+												撤回失败，请稍后重试
+											</span>
+										) : null}
+									</>
+								)}
+							</>
 						) : (
 							<>
 								<Link
