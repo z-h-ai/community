@@ -1,22 +1,24 @@
+import { NotificationService } from "@/features/notifications/service";
+import { canManageEvent } from "@/features/permissions/events";
 import { auth } from "@community/lib-server/auth";
 import {
 	deleteEventRegistration,
+	findEventInviteByCode,
 	getEventById,
 	getEventRegistration,
 	getEventRegistrations,
 	getRegistrationByUserAndEvent,
-	findEventInviteByCode,
 	isOccupyingRegistrationStatus,
 	registerForEvent,
 	updateEventRegistration,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
-import { NotificationService } from "@/features/notifications/service";
-import { canManageEvent } from "@/features/permissions/events";
 import { sendEventReviewNotificationSMS } from "@community/lib-server/sms";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
+// DEF-EVENTS-032（B3）：报名旁路投稿闸（与主链投稿门同口径）
+import { evaluateRegistrationSubmissionGate } from "./registration-submission-gate";
 
 const readCookieValue = (
 	cookieHeader: string | null,
@@ -260,40 +262,52 @@ app.post(
 			});
 
 			// If project is provided, create project submission record (only if event requires it)
+			// DEF-EVENTS-032（B3）：旁路投稿先过与主链同口径闸（APPROVED-only /
+			// endTime 硬闸 / submissionsOpen / isEventSubmissionsEnabled），
+			// 闸不过则跳过投稿创建（报名主链结果不变），不再无闸直挂 SUBMITTED。
+			let submissionSkippedReason: string | undefined;
 			if (projectId && registration && event.requireProjectSubmission) {
-				// Check if project submission already exists to avoid unique constraint violation
-				const existingSubmission =
-					await db.eventProjectSubmission.findUnique({
-						where: {
-							eventId_projectId: {
-								eventId,
-								projectId,
-							},
-						},
-					});
-
-				if (!existingSubmission) {
-					// Get project details for submission
-					const project = await db.project.findUnique({
-						where: { id: projectId },
-						select: { title: true, description: true },
-					});
-
-					if (project) {
-						await db.eventProjectSubmission.create({
-							data: {
-								eventId,
-								projectId,
-								userId: session.user.id,
-								submissionType: "DEMO_PROJECT", // Use existing enum value for registration-based submissions
-								title: project.title,
-								description:
-									project.description || "作品注册提交",
-								status: "SUBMITTED",
-								projectSnapshot: {}, // Empty snapshot for registration-based submissions
+				const gate = evaluateRegistrationSubmissionGate(
+					event,
+					registration.status,
+				);
+				if (gate.allowed) {
+					// Check if project submission already exists to avoid unique constraint violation
+					const existingSubmission =
+						await db.eventProjectSubmission.findUnique({
+							where: {
+								eventId_projectId: {
+									eventId,
+									projectId,
+								},
 							},
 						});
+
+					if (!existingSubmission) {
+						// Get project details for submission
+						const project = await db.project.findUnique({
+							where: { id: projectId },
+							select: { title: true, description: true },
+						});
+
+						if (project) {
+							await db.eventProjectSubmission.create({
+								data: {
+									eventId,
+									projectId,
+									userId: session.user.id,
+									submissionType: "DEMO_PROJECT", // Use existing enum value for registration-based submissions
+									title: project.title,
+									description:
+										project.description || "作品注册提交",
+									status: "SUBMITTED",
+									projectSnapshot: {}, // Empty snapshot for registration-based submissions
+								},
+							});
+						}
 					}
+				} else {
+					submissionSkippedReason = gate.reason;
 				}
 			}
 
@@ -304,6 +318,7 @@ app.post(
 					registration?.status === "PENDING"
 						? "Registration submitted for approval"
 						: "Registration confirmed",
+				...(submissionSkippedReason ? { submissionSkippedReason } : {}),
 			});
 		} catch (error: any) {
 			console.error("Error registering for event:", error);

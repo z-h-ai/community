@@ -30,6 +30,8 @@ import {
 	parseWechatClientContextFromQuery,
 	prepareEventTicketWechatPayment,
 } from "../payments/lib/wechat-prepare";
+// DEF-EVENTS-032（B3）：兑换旁路投稿闸（与报名旁路/主链投稿门同口径）
+import { evaluateRegistrationSubmissionGate } from "./registration-submission-gate";
 
 const registerAnswersSchema = z
 	.array(
@@ -1220,6 +1222,11 @@ app.post(
 				select: {
 					id: true,
 					requireProjectSubmission: true,
+					// DEF-EVENTS-032（B3）：兑换旁路投稿闸所需字段（主链同口径）
+					type: true,
+					submissionsEnabled: true,
+					submissionsOpen: true,
+					endTime: true,
 				},
 			});
 
@@ -1329,42 +1336,59 @@ app.post(
 				answers,
 			});
 
+			// DEF-EVENTS-032（B3）：兑换旁路投稿与报名旁路同口径——补齐主链
+			// 投稿门（APPROVED-only / endTime 硬闸 / submissionsOpen /
+			// isEventSubmissionsEnabled）。此前兑换路径完全无闸，paid 邀请兑换
+			// 即可直挂 SUBMITTED 投稿。闸不过则跳过投稿创建，兑换主链结果不变。
+			let submissionSkippedReason: string | undefined;
 			if (projectId && event.requireProjectSubmission) {
-				const existingSubmission =
-					await db.eventProjectSubmission.findUnique({
-						where: {
-							eventId_projectId: {
-								eventId,
-								projectId,
-							},
-						},
-					});
-
-				if (!existingSubmission) {
-					const project = await db.project.findUnique({
-						where: { id: projectId },
-						select: { title: true, description: true },
-					});
-
-					if (project) {
-						await db.eventProjectSubmission.create({
-							data: {
-								eventId,
-								projectId,
-								userId: session.user.id,
-								submissionType: "DEMO_PROJECT",
-								title: project.title,
-								description:
-									project.description || "作品注册提交",
-								status: "SUBMITTED",
-								projectSnapshot: {},
+				const gate = evaluateRegistrationSubmissionGate(
+					event,
+					registration.status,
+				);
+				if (gate.allowed) {
+					const existingSubmission =
+						await db.eventProjectSubmission.findUnique({
+							where: {
+								eventId_projectId: {
+									eventId,
+									projectId,
+								},
 							},
 						});
+
+					if (!existingSubmission) {
+						const project = await db.project.findUnique({
+							where: { id: projectId },
+							select: { title: true, description: true },
+						});
+
+						if (project) {
+							await db.eventProjectSubmission.create({
+								data: {
+									eventId,
+									projectId,
+									userId: session.user.id,
+									submissionType: "DEMO_PROJECT",
+									title: project.title,
+									description:
+										project.description || "作品注册提交",
+									status: "SUBMITTED",
+									projectSnapshot: {},
+								},
+							});
+						}
 					}
+				} else {
+					submissionSkippedReason = gate.reason;
 				}
 			}
 
-			return c.json({ success: true, data: registration });
+			return c.json({
+				success: true,
+				data: registration,
+				...(submissionSkippedReason ? { submissionSkippedReason } : {}),
+			});
 		} catch (error: any) {
 			logger.error("Error redeeming invite:", error);
 			return c.json(
