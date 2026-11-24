@@ -622,6 +622,8 @@
 			"description": "By continuing, you agree to our terms and conditions."
 		},
 		"menu": {
+			"aboutCommunity": "About the Community",
+			"agendaGenerator": "Agenda Generator",
 			"allrights": "All Rights Reserved.",
 			"blog": "Blog",
 			"changelog": "Changelog",
@@ -633,9 +635,12 @@
 			"feishuKnowledgeBase": "Feishu Knowledge Base",
 			"icp": "ICP Filing",
 			"icpNumber": "Record No. 2025000000-1",
+			"insights": "Insights",
 			"login": "Login",
+			"members": "Members",
 			"pricing": "Pricing",
 			"privacy": "Privacy Policy",
+			"roles": "Roles",
 			"terms": "Terms of Service"
 		},
 		"reset": "Reset",
