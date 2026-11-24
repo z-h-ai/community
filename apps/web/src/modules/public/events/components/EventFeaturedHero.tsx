@@ -34,6 +34,8 @@ interface EventFeaturedHeroProps {
 	/** 推荐选集（调用侧截好 ≤5 条；≤1 条时不轮播不出 dots） */
 	events: EventCardEvent[];
 	registrationByEvent: Map<string, RegistrationState>;
+	/** DEF-EVENTS-034（G03）：eventId → 本人最新投稿（/edit 分流；游客传空 Map） */
+	mySubmissionByEvent?: Map<string, { id: string }>;
 }
 
 /**
@@ -46,6 +48,7 @@ interface EventFeaturedHeroProps {
 export function EventFeaturedHero({
 	events,
 	registrationByEvent,
+	mySubmissionByEvent,
 }: EventFeaturedHeroProps) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -90,6 +93,7 @@ export function EventFeaturedHero({
 	const submissionCta = eventSubmissionCta(
 		event,
 		registrationByEvent.get(event.id) ?? null,
+		mySubmissionByEvent?.get(event.id),
 	);
 	const clock = getEventWallClock(event.startTime);
 	const venue = event.isOnline
@@ -199,7 +203,7 @@ export function EventFeaturedHero({
 							href={submissionCta.href}
 							className={HH_TL_CTA_PRIMARY}
 						>
-							{t("events.list.cta.submitWork")}
+							{t(submissionCta.labelKey)}
 						</Link>
 					) : null}
 					<Link

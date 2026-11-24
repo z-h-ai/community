@@ -959,7 +959,8 @@
 				"live": "Happening",
 				"result": "View recap",
 				"details": "Event details",
-				"submitWork": "Submit work"
+				"submitWork": "Submit work",
+				"editWork": "Edit work"
 			},
 			"reg": {
 				"approved": "Registered",

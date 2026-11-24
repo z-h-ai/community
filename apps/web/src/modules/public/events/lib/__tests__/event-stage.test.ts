@@ -218,6 +218,7 @@ describe("eventSubmissionCta", () => {
 		const ev = makeEvent({ type: "HACKATHON" });
 		expect(eventSubmissionCta(ev, "APPROVED")).toEqual({
 			href: `/events/${ev.shortId}/submissions/new`,
+			labelKey: "events.list.cta.submitWork",
 		});
 	});
 
@@ -246,5 +247,46 @@ describe("eventSubmissionCta", () => {
 		expect(eventSubmissionCta(ev, "APPROVED")?.href).toBe(
 			"/events/ev00001/submissions/new",
 		);
+	});
+
+	// DEF-EVENTS-034（G03）：有作品分流 /edit（原版卡片语义）
+	it("有作品（mySubmission）→ 「修改作品」/submissions/:id/edit", () => {
+		const ev = makeEvent({ type: "HACKATHON" });
+		expect(eventSubmissionCta(ev, "APPROVED", { id: "sub_1" })).toEqual({
+			href: `/events/${ev.shortId}/submissions/sub_1/edit`,
+			labelKey: "events.list.cta.editWork",
+		});
+	});
+
+	it("无作品 → 「提交作品」/submissions/new（labelKey）", () => {
+		const ev = makeEvent({ type: "HACKATHON" });
+		expect(eventSubmissionCta(ev, "APPROVED")).toEqual({
+			href: `/events/${ev.shortId}/submissions/new`,
+			labelKey: "events.list.cta.submitWork",
+		});
+		expect(eventSubmissionCta(ev, "APPROVED", null)).toEqual({
+			href: `/events/${ev.shortId}/submissions/new`,
+			labelKey: "events.list.cta.submitWork",
+		});
+	});
+
+	it("有作品但插件关/闸关/PENDING → 仍不渲染（分流不越过闸门）", () => {
+		expect(
+			eventSubmissionCta(makeEvent({ type: "MEETUP" }), "APPROVED", {
+				id: "sub_1",
+			}),
+		).toBeNull();
+		expect(
+			eventSubmissionCta(
+				makeEvent({ type: "HACKATHON", submissionsOpen: false }),
+				"APPROVED",
+				{ id: "sub_1" },
+			),
+		).toBeNull();
+		expect(
+			eventSubmissionCta(makeEvent({ type: "HACKATHON" }), "PENDING", {
+				id: "sub_1",
+			}),
+		).toBeNull();
 	});
 });

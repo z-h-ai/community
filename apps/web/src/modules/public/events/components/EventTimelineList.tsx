@@ -47,6 +47,8 @@ interface EventTimelineListProps {
 	events: EventCardEvent[];
 	/** eventId → 我的报名状态（游客传空 Map） */
 	registrationByEvent: Map<string, RegistrationState>;
+	/** DEF-EVENTS-034（G03）：eventId → 本人最新投稿（/edit 分流；游客传空 Map） */
+	mySubmissionByEvent?: Map<string, { id: string }>;
 }
 
 /** 月份分组标题（原型：`YYYY 年 M 月 · N 场`；hot 排序单组不渲染标题） */
@@ -95,9 +97,12 @@ function StageTags({ event }: { event: EventCardEvent }) {
 function TimelineRow({
 	event,
 	registration,
+	mySubmission,
 }: {
 	event: EventCardEvent;
 	registration: RegistrationState | null;
+	/** DEF-EVENTS-034（G03）：本人最新投稿，有则「修改作品」/edit 分流 */
+	mySubmission?: { id: string };
 }) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -109,7 +114,7 @@ function TimelineRow({
 	// 详情页 Sidebar 同口径 event-stage.eventSubmissionCta；APPROVED + 投稿
 	// 开放才渲染，未报名/待审/关闭不渲染）。存在时报名 CTA 降为 ghost，
 	// 投稿为主按钮。
-	const submissionCta = eventSubmissionCta(event, registration);
+	const submissionCta = eventSubmissionCta(event, registration, mySubmission);
 	const clock = getEventWallClock(event.startTime);
 
 	const venue = event.isOnline
@@ -172,7 +177,7 @@ function TimelineRow({
 						href={submissionCta.href}
 						className={HH_TL_CTA_PRIMARY}
 					>
-						{t("events.list.cta.submitWork")}
+						{t(submissionCta.labelKey)}
 					</Link>
 				) : null}
 				<Link
@@ -199,6 +204,7 @@ function TimelineRow({
 export function EventTimelineList({
 	events,
 	registrationByEvent,
+	mySubmissionByEvent,
 }: EventTimelineListProps) {
 	const groups = groupEventsByMonth(events);
 
@@ -215,6 +221,9 @@ export function EventTimelineList({
 								registration={
 									registrationByEvent.get(event.id) ?? null
 								}
+								mySubmission={mySubmissionByEvent?.get(
+									event.id,
+								)}
 							/>
 						))}
 					</div>

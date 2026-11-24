@@ -190,6 +190,22 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 		return map;
 	}, [registrations]);
 
+	// DEF-EVENTS-034（G03）：eventId → 本人最新投稿（eventSubmissionCta
+	// /edit 分流数据源；GET /api/user/registrations 每项 mySubmission）
+	const mySubmissionByEvent = useMemo(() => {
+		const map = new Map<string, { id: string }>();
+		for (const registration of registrations as Array<{
+			eventId?: string;
+			event?: { mySubmission?: { id?: string } | null };
+		}>) {
+			const id = registration.event?.mySubmission?.id;
+			if (registration.eventId && id) {
+				map.set(registration.eventId, { id });
+			}
+		}
+		return map;
+	}, [registrations]);
+
 	// 派生链：阶段 → 类型 → 搜索 → 排序（原型 render() 同序）
 	const stageFiltered = useMemo(
 		() => baseEvents.filter((event) => matchStage(event, stage, now)),
@@ -262,6 +278,7 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 					<EventFeaturedHero
 						events={featured}
 						registrationByEvent={registrationByEvent}
+						mySubmissionByEvent={mySubmissionByEvent}
 					/>
 				</section>
 			) : null}
@@ -316,21 +333,24 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 					<EventTimelineList
 						events={sorted}
 						registrationByEvent={registrationByEvent}
+						mySubmissionByEvent={mySubmissionByEvent}
 					/>
 				) : (
 					/* 网格视图（原型 g3）：响应式 1/2/3 列 */
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{sorted.map((event) => {
 							// DEF-CROSS-02（B1）：APPROVED + 投稿开放 → 卡片层投稿直达入口
+							// DEF-EVENTS-034（G03）：有作品分流 /edit（修改作品）
 							const submissionCta = eventSubmissionCta(
 								event,
 								registrationByEvent.get(event.id),
+								mySubmissionByEvent.get(event.id),
 							);
 							return (
 								<EventCard
 									key={event.id}
 									event={event}
-									submissionUrl={submissionCta?.href}
+									submissionCta={submissionCta ?? undefined}
 								/>
 							);
 						})}
