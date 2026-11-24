@@ -487,7 +487,15 @@ const eventByIdPublicInclude = Prisma.validator<Prisma.EventInclude>()({
 	registrations: {
 		where: {
 			status: {
-				in: ["APPROVED", "PENDING"] as RegistrationStatus[],
+				// DEF-EVENTS-003（B2）：WAITLISTED 必须进详情 payload——
+				// 否则候补用户 existingRegistration 判空，详情 CTA 退回
+				// 「立即报名」形成可重复报名的死局入口（公开参会人列表侧
+				// 由 ParticipantsSection 仅取 APPROVED，不会泄漏候补用户）。
+				in: [
+					"APPROVED",
+					"PENDING",
+					"WAITLISTED",
+				] as RegistrationStatus[],
 			},
 			user: {
 				is: {},
@@ -554,7 +562,14 @@ const eventByIdAdminInclude = Prisma.validator<Prisma.EventInclude>()({
 	registrations: {
 		where: {
 			status: {
-				in: ["APPROVED", "PENDING"] as RegistrationStatus[],
+				// DEF-EVENTS-003（B2）：管理面详情同口径带 WAITLISTED，
+				// 组织者可在详情/概览面看到候补名单（容量 _count 仍只计
+				// APPROVED/PENDING，见 eventByIdBaseInclude）。
+				in: [
+					"APPROVED",
+					"PENDING",
+					"WAITLISTED",
+				] as RegistrationStatus[],
 			},
 			user: {
 				is: {},

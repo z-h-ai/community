@@ -6,6 +6,7 @@ import {
 	getEventRegistrations,
 	getRegistrationByUserAndEvent,
 	findEventInviteByCode,
+	isOccupyingRegistrationStatus,
 	registerForEvent,
 	updateEventRegistration,
 } from "@community/lib-server/database";
@@ -772,6 +773,33 @@ app.put(
 					},
 					404,
 				);
+			}
+
+			// DEF-EVENTS-003（B2）：候补（WAITLISTED）晋升为正式的容量硬闸。
+			// 非「占位态 → APPROVED」的迁移（WAITLISTED/REJECTED/CANCELLED →
+			// APPROVED）会净增占位名额，容量满时拒绝晋升；容量口径与报名端
+			// registerForEvent 一致（APPROVED + PENDING 计数 vs maxAttendees）。
+			if (
+				status === "APPROVED" &&
+				!isOccupyingRegistrationStatus(registration.status) &&
+				event.maxAttendees
+			) {
+				const occupyingCount = await db.eventRegistration.count({
+					where: {
+						eventId: event.id,
+						status: { in: ["APPROVED", "PENDING"] },
+					},
+				});
+				if (occupyingCount >= event.maxAttendees) {
+					return c.json(
+						{
+							success: false,
+							error: "活动名额已满，无法晋升为正式报名",
+							code: "EVENT_CAPACITY_FULL",
+						},
+						409,
+					);
+				}
 			}
 
 			const updatedRegistration = await updateEventRegistration(
