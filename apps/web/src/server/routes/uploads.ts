@@ -100,6 +100,10 @@ const ALLOWED_CONTENT_TYPES = new Map([
 // Maximum file path length
 const MAX_PATH_LENGTH = 512;
 
+// DEF-SHELL-004（B3）：直传文件大小上限。与提交附件（event-projects.ts
+// MAX_FILE_SIZE）共用同一 env，默认 200MB——客户端既有上限语义不变
+const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 209_715_200);
+
 // S3 存储必需的环境变量
 const S3_REQUIRED_ENV_KEYS = [
 	"S3_ENDPOINT",
@@ -510,6 +514,68 @@ export const uploadsRouter = new Hono<{
 	.post(
 		"/direct-upload",
 		authMiddleware,
+		validator(
+			"form",
+			z
+				.object({
+					// DEF-SHELL-004（B3）：formData 此前为手动 as 断言（W-2 弱校验组），
+					// 文件/桶/路径/类型零 schema 约束直达 S3 签名层。补 zod：
+					// file 必须是 File 且非空、不超过 MAX_FILE_SIZE（与提交附件上限
+					// 同一 env，默认 200MB）；bucket/path/contentType 约束与
+					// signed-upload-url 对齐；既有合法请求字段集合不变（100% 兼容）
+					file: z
+						.instanceof(File, { message: "File is required" })
+						.refine((file) => file.size > 0, "File is empty")
+						.refine(
+							(file) => file.size <= MAX_UPLOAD_FILE_SIZE,
+							`File too large (max ${MAX_UPLOAD_FILE_SIZE} bytes)`,
+						),
+					bucket: z
+						.string()
+						.min(1, "Bucket is required")
+						.max(63, "Bucket name too long"),
+					path: z
+						.string()
+						.min(1, "File path is required")
+						.max(
+							MAX_PATH_LENGTH,
+							`Path too long (max ${MAX_PATH_LENGTH} characters)`,
+						)
+						.regex(
+							/^[a-zA-Z0-9._\/-]+$/,
+							"Path contains invalid characters",
+						)
+						.refine(
+							(path) => !path.includes(".."),
+							"Path traversal not allowed",
+						)
+						.refine(
+							(path) => !path.includes("//"),
+							"Double slashes not allowed",
+						)
+						.refine(
+							(path) => !path.startsWith("/"),
+							"Absolute paths not allowed",
+						),
+					contentType: z
+						.string()
+						.optional()
+						.refine((ct) => {
+							if (!ct) return true;
+							const normalized = normalizeMimeType(ct);
+							return (
+								normalized &&
+								ALLOWED_CONTENT_TYPES.has(normalized)
+							);
+						}, "Content type not allowed"),
+				})
+				.refine(
+					(data) => validateContentType(data.contentType, data.path),
+					{
+						message: "Content type does not match file extension",
+					},
+				),
+		),
 		describeRoute({
 			tags: ["Uploads"],
 			summary: "Direct file upload",
@@ -541,32 +607,13 @@ export const uploadsRouter = new Hono<{
 			},
 		}),
 		async (c) => {
-			const formData = await c.req.formData();
-			const file = formData.get("file") as File | null;
-			const bucket = formData.get("bucket") as string | null;
-			const path = formData.get("path") as string | null;
-			const contentType = formData.get("contentType") as
-				| string
-				| null
-				| undefined;
+			const { file, bucket, path, contentType } = c.req.valid("form");
 			const user = c.get("user");
-
-			if (!file) {
-				throw new HTTPException(400, { message: "File is required" });
-			}
-
-			if (!bucket) {
-				throw new HTTPException(400, { message: "Bucket is required" });
-			}
-
-			if (!path) {
-				throw new HTTPException(400, {
-					message: "File path is required",
-				});
-			}
 
 			const resolvedBucket = resolveBucketName(bucket);
 
+			// 纵深防御：schema 已覆盖长度/字符集/穿越，这里保留敏感目录名黑名单
+			//（.env/config/secret/key/password）等 schema 外规则
 			if (!validateFilePath(path)) {
 				throw new HTTPException(400, { message: "Invalid file path" });
 			}
