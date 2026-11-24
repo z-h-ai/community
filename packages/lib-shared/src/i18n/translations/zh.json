@@ -2814,6 +2814,10 @@
 					"title": "申请已提交！",
 					"wechat": "微信："
 				},
+				"duplicate": {
+					"title": "已提交过申请",
+					"description": "您的加入申请正在等待 {name} 组织管理员审核，请耐心等待审核结果通知。"
+				},
 				"subtitle": "完善资料后即可提交申请",
 				"title": "申请加入 {name}",
 				"userInfo": {
