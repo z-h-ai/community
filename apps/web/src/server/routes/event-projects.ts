@@ -706,7 +706,11 @@ const app = new Hono()
 		zValidator(
 			"json",
 			z.object({
-				status: z.enum(["APPROVED", "REJECTED"]),
+				// DEF-EVENTS-005（B2）：放开 AWARDED——评奖语义（组织者/活动管理员
+				// 在审核或复审时可将作品评奖为 AWARDED，RankSection/颁奖墙/
+				// awards-ceremony 消费它）。此前 UI 可选 AWARDED 而端点 zod 仅收
+				// 两态，选「已获奖」保存必 400。
+				status: z.enum(["APPROVED", "REJECTED", "AWARDED"]),
 				reviewNote: z.string().optional(),
 				judgeScore: z.number().min(0).max(100).optional(),
 			}),

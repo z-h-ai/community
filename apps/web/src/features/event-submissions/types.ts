@@ -115,11 +115,11 @@ export interface SubmissionVoteResponse {
 
 /**
  * 作品审核载荷（DEF-EVENTS-001，B1）：与 PUT /api/submissions/:id/review 的
- * zod schema（event-projects.ts，仅 APPROVED/REJECTED 两态）对齐。
- * AWARDED 不在本枚举内（DEF-EVENTS-005 属 B2 批次，本批不扩端点枚举）。
+ * zod schema（event-projects.ts）对齐。
+ * DEF-EVENTS-005（B2）：端点已放开 AWARDED（评奖语义），三态对齐。
  */
 export interface ReviewSubmissionPayload {
-	status: "APPROVED" | "REJECTED";
+	status: "APPROVED" | "REJECTED" | "AWARDED";
 	reviewNote?: string;
 	judgeScore?: number;
 }
