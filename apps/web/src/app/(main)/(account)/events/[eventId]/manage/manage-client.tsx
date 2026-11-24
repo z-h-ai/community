@@ -319,6 +319,10 @@ export default function EventManagePage() {
 								requireProjectSubmission={
 									event.requireProjectSubmission
 								}
+								maxAttendees={event.maxAttendees}
+								occupyingCount={
+									event._count?.registrations || 0
+								}
 								eventQuestions={event.questions}
 								onStatusFilterChange={setStatusFilter}
 								onUpdateRegistrationStatus={
