@@ -59,6 +59,8 @@ import {
 	ChevronRightIcon,
 	Cog6ToothIcon,
 	DocumentTextIcon,
+	HandThumbUpIcon,
+	IdentificationIcon,
 	RectangleStackIcon,
 	ShieldCheckIcon,
 	SparklesIcon,
@@ -241,6 +243,20 @@ export default function MePage() {
 			title: "我的朋友",
 			href: "/me/interactive-users",
 			icon: UserGroupIcon,
+		},
+		{
+			// DEF-ACCOUNT-006（B4）：点赞历史页——GET /api/user/likes 此前零
+			// 前端调用（B2 §3.2），个人域补「我点赞的人」动线。
+			title: "我点赞的人",
+			href: "/me/likes",
+			icon: HandThumbUpIcon,
+		},
+		{
+			// DEF-ACCOUNT-006（B4）：社区成员名录页——GET /api/profile/members
+			// 此前零前端调用（B2 §3.2），公开资料名录能力首次获得消费面。
+			title: "社区成员",
+			href: "/me/members",
+			icon: IdentificationIcon,
 		},
 		{
 			title: t("mePage.messages"),
