@@ -62,10 +62,36 @@ const twoFactorPlugin = (() => {
 
 export const auth = betterAuth({
 	baseURL: appUrl,
-	trustedOrigins: [
-		appUrl,
-		...(process.env.TRUSTED_ORIGINS?.split(",") || []),
-	].filter(Boolean),
+	// DEP-1 根治（2026-11-24）：better-auth 1.4.18 支持函数形态（getTrustedOrigins 会 await）。
+	// 仅当请求 Origin 与请求自身 Host（X-Forwarded-Host 优先，兼容反代）同源时动态放行，
+	// 跨站伪造 Origin 仍被 origin-check 中间件拒绝；保留 appUrl 与 TRUSTED_ORIGINS env 静态项。
+	// 修复前：非 localhost:PORT 的同源访问（127.0.0.1、局域网 IP、公网 IP:8998）所有带 cookie 的
+	// auth 写操作（sign-in/update-user/sign-out）全部 403 INVALID_ORIGIN，用户头像上传失败即此根因。
+	trustedOrigins: (request?: {
+		headers?: { get: (name: string) => string | null };
+	}) => {
+		const list = [
+			appUrl,
+			...(process.env.TRUSTED_ORIGINS?.split(",") || []),
+		].filter(Boolean);
+		const forwardedHost = request?.headers?.get("x-forwarded-host");
+		const host = forwardedHost
+			? forwardedHost.split(",")[0]?.trim()
+			: request?.headers?.get("host");
+		const originHeader = request?.headers?.get("origin") ?? "";
+		if (!host || !originHeader || originHeader === "null") {
+			return list;
+		}
+		try {
+			const origin = new URL(originHeader);
+			if (origin.host === host) {
+				list.push(origin.origin);
+			}
+		} catch {
+			// 非法 Origin 不加白，交回 origin-check 中间件按既有口径拒绝
+		}
+		return list;
+	},
 	appName: config.appName,
 	// 跨子域名 Cookie 配置（用于单点登录）
 	advanced: process.env.COOKIE_DOMAIN

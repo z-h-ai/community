@@ -567,6 +567,13 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				// 失败不回滚保存结果，静默吞掉（与邀请流程一致）。
 				await reloadSession().catch(() => undefined);
 
+				// T-ACCT-V5-01 缺口 A：本页「基本信息」等卡片消费的是 RSC 冻结
+				// prop（me/edit/page.tsx 的 db.user.findUnique 快照），上面的
+				// reloadSession 只更新 session 链，卡片要等整页刷新才换新值。
+				// router.refresh() 让服务端组件重取（仅当前路由，不丢客户端状态），
+				// 保存失败/中断分支不执行，避免无变化的重放。
+				router.refresh();
+
 				// 更新表单值并重置到当前状态，清除未保存更改检测
 				const currentValues = form.getValues();
 				const updatedValues = { ...currentValues, ...sectionData };
@@ -610,7 +617,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				return false;
 			}
 		},
-		[showToast, form, queryClient, reloadSession],
+		[showToast, form, queryClient, reloadSession, router],
 	);
 
 	// 各section的保存函数
@@ -1001,6 +1008,10 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				// 顶栏立即显示新值
 				await reloadSession().catch(() => undefined);
 
+				// T-ACCT-V5-01 缺口 A：保存全部同样要重取 RSC prop，卡片才能
+				// 立即显示新 name（原因与弹窗路径同，见 saveSectionData 注释）
+				router.refresh();
+
 				// 重置表单状态为当前值，清除未保存更改标记
 				form.reset(data);
 				setHasUnsavedChanges(false);
@@ -1068,6 +1079,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 			reloadSession,
 			acceptPendingInvitation,
 			activeInvitationId,
+			router,
 		],
 	);
 

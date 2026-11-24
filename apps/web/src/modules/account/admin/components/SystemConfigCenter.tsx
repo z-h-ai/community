@@ -111,7 +111,24 @@ const COMMENT_CONFIG_KEY_SET_ALL = new Set([
 	COMMENT_REQUIRE_APPROVAL_ENTRY.key,
 ]);
 
-export function SystemConfigCenter() {
+interface SystemConfigCenterProps {
+	/**
+	 * AD-05/F1（角色口缝）：评论配置卡是否可管理。
+	 *
+	 * 依据：POST /api/admin/comments/config 服务端字面校验 `role === "super_admin"`
+	 * （server/routes/admin/comments.ts requireSuperAdmin），而 /admin/config 页面门
+	 * hasPermission(MANAGE_SYSTEM) 会放行 legacy `admin`（admin 被映射为超管全集）→
+	 * legacy admin 看得到表单、保存必 403。裁决：收紧 UI 不放宽端点（放宽影响面大，
+	 * 已否决），与 /admin/comments 页面层同口径（user.role !== "super_admin" 即灰置）。
+	 * false 时渲染明确说明卡（不静默隐藏，AD-09 反馈标准）。
+	 * 默认 true 保持既有调用方行为（唯一调用方 /admin/config 页面已显式传值）。
+	 */
+	canManageCommentConfig?: boolean;
+}
+
+export function SystemConfigCenter({
+	canManageCommentConfig = true,
+}: SystemConfigCenterProps) {
 	const [configs, setConfigs] = useState<SystemConfig[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [saving, setSaving] = useState<string | null>(null);
@@ -913,6 +930,51 @@ export function SystemConfigCenter() {
 	};
 
 	const renderCommentConfigCard = () => {
+		// AD-05/F1：非 super_admin 不渲染可编辑表单（端点必 403），改渲染明确说明卡，
+		// 不静默隐藏（AD-09 反馈标准：界面可见、原因可读、无「点了必败」的入口）
+		if (!canManageCommentConfig) {
+			return (
+				<div
+					key={COMMENT_CONFIG_SAVING_KEY}
+					className="col-span-full min-w-0"
+				>
+					<Card className="border border-border/60 bg-muted/20 shadow-none">
+						<CardHeader className="p-3 pb-2">
+							<div className="flex items-start justify-between gap-3">
+								<div className="space-y-1">
+									<CardTitle className="text-sm font-semibold tracking-tight text-muted-foreground">
+										评论系统
+									</CardTitle>
+									<CardDescription className="text-[11px] leading-relaxed">
+										评论模块开关与限制的只读提示。
+									</CardDescription>
+								</div>
+								<Badge
+									variant="secondary"
+									className="px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em]"
+								>
+									comments.*
+								</Badge>
+							</div>
+						</CardHeader>
+						<CardContent className="p-3 pt-1 text-sm leading-relaxed">
+							<div className="flex items-start gap-2 rounded-md border border-dashed border-border/60 bg-background px-3 py-2 text-muted-foreground">
+								<Shield className="mt-0.5 h-4 w-4 shrink-0" />
+								<div className="space-y-1">
+									<p className="text-sm font-medium text-muted-foreground">
+										评论配置仅超级管理员可管理，当前角色无权限
+									</p>
+									<p className="text-[11px] text-muted-foreground/80">
+										如需调整评论开关、先审后显或频率限制，请联系超级管理员。
+									</p>
+								</div>
+							</div>
+						</CardContent>
+					</Card>
+				</div>
+			);
+		}
+
 		const items = COMMENT_CONFIG_ENTRIES_ALL.map((entry) => {
 			const config = configsMap.get(entry.key);
 			const fallbackValue = entry.defaultValue;

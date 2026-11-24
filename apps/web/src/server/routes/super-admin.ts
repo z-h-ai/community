@@ -78,6 +78,14 @@ const banUserSchema = z.object({
 		.transform((val) => (val ? new Date(val) : undefined)),
 });
 
+// AD15-01（票H）：审计日志读取端点查询参数——分页上限 100 防整表拉取
+const adminLogQuerySchema = z.object({
+	page: z.coerce.number().int().min(1).default(1),
+	limit: z.coerce.number().int().min(1).max(100).default(20),
+	action: z.string().optional(),
+	targetType: z.string().optional(),
+});
+
 const adjustCpSchema = z.object({
 	cpChange: z.number().int().min(-1000).max(1000),
 	reason: z.string().min(1, "调整原因不能为空"),
@@ -227,6 +235,21 @@ export const superAdminRouter = new Hono()
 				}),
 			]);
 
+			// AD-08：列表查询 getAdminUsersList 的 select 位于 packages/lib-server
+			// （prisma/queries/admin.ts，本单禁改域），不含 banExpires → 原响应透出后
+			// UI 读不到封禁到期时间。这里按当前页 id 二次取 banExpires 合并进响应，
+			// UI 字段名对齐 Prisma 的 banExpires（原 UI 读 bannedUntil 恒 undefined）。
+			const banExpiresById = new Map(
+				users.length
+					? (
+							await db.user.findMany({
+								where: { id: { in: users.map((u) => u.id) } },
+								select: { id: true, banExpires: true },
+							})
+						).map((row) => [row.id, row.banExpires])
+					: [],
+			);
+
 			// 转换数据格式以匹配前端期望
 			const transformedUsers = users.map((user) => ({
 				id: user.id,
@@ -237,6 +260,7 @@ export const superAdminRouter = new Hono()
 				cpValue: user.cpValue,
 				role: user.role,
 				isBanned: user?.banned || false, // 转换字段名，添加空值检查
+				banExpires: banExpiresById.get(user.id) ?? null, // AD-08：封禁到期时间透出
 				createdAt: user.createdAt.toISOString(),
 				totalContributions: user._count?.contributions || 0, // 转换字段名
 				approvedContributions: 0, // 这个需要单独查询
@@ -1525,6 +1549,106 @@ export const superAdminRouter = new Hono()
 			return c.json({ success: true });
 		} catch (error) {
 			console.error("Error deleting project:", error);
+			return c.json({ error: "Internal server error" }, 500);
+		}
+	})
+
+	// AD09-01（票E）：奖项下拉数据源——证书颁发 POST /api/projects/:projectId/awards
+	// 服务端校验 awardId ∈ award 表；此前前端错用 GET /api/badges（badge 表）填充，
+	// 两表 id 交集为 0 → 颁发必 404。此端点提供 award 表真实数据源，
+	// 守卫口径与下方 GET /certificates 一致（VIEW_DASHBOARD / 403 同文案）。
+	.get("/awards", async (c) => {
+		try {
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (
+				!session?.user ||
+				!hasPermission(session.user, AdminPermission.VIEW_DASHBOARD)
+			) {
+				return c.json({ error: "Access denied" }, 403);
+			}
+
+			const awards = await db.award.findMany({
+				where: { isActive: true },
+				orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+			});
+
+			return c.json({ success: true, data: awards });
+		} catch (error) {
+			console.error("Error fetching awards:", error);
+			return c.json({ error: "Internal server error" }, 500);
+		}
+	})
+
+	// AD15-01（票H）：审计日志读取端点——AdminLog 此前只写不读（getAdminLogs 零调用方、
+	// 无读取端点无 UI）。审计属后台运维面，守卫用管理配置权限口径
+	// （MANAGE_SYSTEM_CONFIG：ROLE_PERMISSIONS 里 super_admin 全集必含；
+	// operation_admin 未持有 → 403）。details 为 Json 字段原样返回
+	// （写入侧已核查：logAdminAction 调用点均不含密码/token 明文）。
+	.get("/admin-logs", zValidator("query", adminLogQuerySchema), async (c) => {
+		try {
+			const session = await auth.api.getSession({
+				headers: c.req.raw.headers,
+			});
+
+			if (
+				!session?.user ||
+				!hasPermission(
+					session.user,
+					AdminPermission.MANAGE_SYSTEM_CONFIG,
+				)
+			) {
+				return c.json({ error: "Access denied" }, 403);
+			}
+
+			const { page, limit, action, targetType } = c.req.valid("query");
+			const skip = (page - 1) * limit;
+
+			const where: {
+				action?: string;
+				targetType?: string;
+			} = {};
+			if (action) {
+				where.action = action;
+			}
+			if (targetType) {
+				where.targetType = targetType;
+			}
+
+			const [logs, total] = await Promise.all([
+				db.adminLog.findMany({
+					where,
+					include: {
+						admin: {
+							select: {
+								id: true,
+								name: true,
+								username: true,
+								email: true,
+							},
+						},
+					},
+					orderBy: { createdAt: "desc" },
+					skip,
+					take: limit,
+				}),
+				db.adminLog.count({ where }),
+			]);
+
+			return c.json({
+				success: true,
+				data: logs,
+				pagination: {
+					page,
+					limit,
+					total,
+					totalPages: Math.ceil(total / limit),
+				},
+			});
+		} catch (error) {
+			console.error("Error fetching admin logs:", error);
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})

@@ -84,6 +84,92 @@ app.get("/", zValidator("query", commentFilterSchema), async (c) => {
 		const query = c.req.valid("query");
 		const { page, limit, search, ...filters } = query;
 
+		// AD07-01（票G）：search 在此路由内直接消费。查询层 CommentFilters 是窄类型
+		// （packages 跨域禁改），原实现把 search 解构后丢弃 → 搜索参数失效。
+		// search 非空时路由内自查询（include/orderBy/分页与 getCommentsForAdmin 完全一致），
+		// where 在 filters 基础上叠加 content/user.name/user.username 三路 insensitive OR；
+		// search 为空时保持既有 CommentQueries 调用路径零变化。
+		if (search?.trim()) {
+			const keyword = search.trim();
+			const offset = (page - 1) * limit;
+
+			const where = {
+				...filters,
+				OR: [
+					{
+						content: {
+							contains: keyword,
+							mode: "insensitive" as const,
+						},
+					},
+					{
+						user: {
+							name: {
+								contains: keyword,
+								mode: "insensitive" as const,
+							},
+						},
+					},
+					{
+						user: {
+							username: {
+								contains: keyword,
+								mode: "insensitive" as const,
+							},
+						},
+					},
+				],
+			};
+
+			const { db } = await import(
+				"@community/lib-server/database/prisma/client"
+			);
+
+			const [comments, total] = await Promise.all([
+				db.comment.findMany({
+					where,
+					include: {
+						user: {
+							select: {
+								id: true,
+								name: true,
+								username: true,
+								email: true,
+								image: true,
+							},
+						},
+						deleter: {
+							select: {
+								id: true,
+								name: true,
+								username: true,
+							},
+						},
+						_count: {
+							select: {
+								likes: true,
+								replies: true,
+							},
+						},
+					},
+					orderBy: { createdAt: "desc" },
+					skip: offset,
+					take: limit,
+				}),
+				db.comment.count({ where }),
+			]);
+
+			return c.json({
+				comments,
+				pagination: {
+					page,
+					limit,
+					total,
+					totalPages: Math.ceil(total / limit),
+				},
+			});
+		}
+
 		const result = await CommentQueries.getCommentsForAdmin({
 			filters,
 			page,

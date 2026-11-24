@@ -28,12 +28,21 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function PostsPage() {
+export default async function PostsPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ create?: string | string[] }>;
+}) {
+	// T-PUB-TABBAR-CREATE：TabBar「发动态」直达 /posts?create=true，落地即自动打开发帖弹窗
+	const { create } = await searchParams;
+	const createParam = Array.isArray(create) ? create[0] : create;
+	const defaultCreateOpen = createParam === "true";
+
 	// B19 花火迁移（工单 IMPL-R2-12）：画布 #FAFAF8 + 版心 1040px（值表 §1.1/§3，原 max-w-2xl 玻璃壳退出）
 	return (
 		<div className={HH_PAGE_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
-				<PostFeed />
+				<PostFeed defaultCreateOpen={defaultCreateOpen} />
 			</div>
 		</div>
 	);

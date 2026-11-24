@@ -52,8 +52,6 @@ interface TopNavItem {
 
 /** 壳层唯一断点：lg = 901px（C-03，globals.css @theme --breakpoint-lg: 901px） */
 
-const LOCALE_PREFIX_PATTERN = /^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/;
-
 /** 桌面主项（full-style.md「顶栏容量」：活动/作品/动态/任务/排行榜为主项） */
 const PRIMARY_NAV: TopNavItem[] = [
 	{
@@ -96,10 +94,9 @@ export function TopBar({ className }: { className?: string }) {
 	const { user } = useSession();
 	const pathname = usePathname();
 
-	const normalizedPathname = useMemo(() => {
-		const withoutLocale = pathname.replace(LOCALE_PREFIX_PATTERN, "");
-		return withoutLocale || "/";
-	}, [pathname]);
+	// 站点未启用 locale 前缀路由（/zh/me 实测 404）；原两位字母前缀正则会把
+	// /me 误剥成首页、/me/bookmarks 误剥成 /bookmarks，故直接透传 pathname。
+	const normalizedPathname = useMemo(() => pathname || "/", [pathname]);
 
 	const isActive = (href: string, exact?: boolean) =>
 		exact
