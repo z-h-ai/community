@@ -1,13 +1,16 @@
+import { REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import { auth } from "@community/lib-server/auth";
 import { getUserEventRegistrations } from "@community/lib-server/database";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
 
+// DEF-EVENTS-022（B4）：查询枚举收敛到共享全集常量。原手写五值
+// （缺 PENDING_PAYMENT）与主链 events/registrations.ts 六值漂移，
+// `?status=PENDING_PAYMENT` 会被 400；对齐 Prisma RegistrationStatus
+// 全集后与主链/前端筛选口径一致（只对齐不放宽，未新增任何状态值）。
 const getRegistrationsSchema = z.object({
-	status: z
-		.enum(["PENDING", "APPROVED", "WAITLISTED", "REJECTED", "CANCELLED"])
-		.optional(),
+	status: z.enum(REGISTRATION_STATUSES).optional(),
 	upcoming: z
 		.string()
 		.transform((val) => val === "true")
