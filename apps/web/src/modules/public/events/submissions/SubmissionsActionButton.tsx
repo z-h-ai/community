@@ -43,6 +43,13 @@ export function SubmissionsActionButton({
 	const isDemoSource = dataSource === "demo";
 
 	const manageHref = `/events/${eventId}/submissions`;
+	// DEF-EVENTS-012（B3）：APPROVED 分支不再自链画廊本页（迁移遗留，
+	// 九态矩阵 2 格 BROKEN）——投稿开放时直达投稿/编辑表单（与 CROSS-02
+	// 卡片 CTA、报名成功弹窗同目标）；投稿关闭时落画廊「我的作品」过滤视图
+	// （gallery 支持 ?mine=1 预置 filter，页面读 searchParams 透传）。
+	const approvedHref = isSubmissionOpen
+		? `/events/${eventId}/submissions/new`
+		: `${manageHref}?mine=1`;
 	const computedVariant = variant ?? "ghost";
 
 	// demo：报名状态来自 demo 投影；live：走真实报名状态接口
@@ -138,7 +145,8 @@ export function SubmissionsActionButton({
 		);
 	}
 
-	// F-07 既有行为保持：APPROVED 分支自链回画廊页（迁移后仍存在）
+	// DEF-EVENTS-012（B3）：APPROVED 分支改指投稿表单/我的作品过滤视图，
+	// 不再自链画廊本页（原 F-07 迁移遗留行为已按票体修复）
 	return (
 		<Button
 			size={size}
@@ -146,7 +154,7 @@ export function SubmissionsActionButton({
 			className={actionClassName}
 			asChild
 		>
-			<Link href={manageHref}>
+			<Link href={approvedHref}>
 				<Target className="mr-1.5 h-4 w-4" />
 				{label}
 			</Link>

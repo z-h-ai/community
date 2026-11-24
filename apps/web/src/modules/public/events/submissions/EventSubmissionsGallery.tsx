@@ -90,6 +90,8 @@ interface EventSubmissionsGalleryProps {
 	dataSource?: "demo" | "live";
 	/** demo 数据面：活动报名状态来自 demo 投影（真实 /api/events/:id/registration 不存在） */
 	demoRegistration?: "APPROVED" | "PENDING" | "WAITLISTED" | null;
+	/** DEF-EVENTS-012（B3）：预置过滤（?mine=1 → mine，管理我的作品落点） */
+	defaultFilter?: "all" | "mine" | "voted";
 }
 
 // Available sort options
@@ -110,13 +112,16 @@ export function EventSubmissionsGallery({
 	showInlineSubmissionCta = true,
 	dataSource = "live",
 	demoRegistration = null,
+	defaultFilter = "all",
 }: EventSubmissionsGalleryProps) {
 	// Default to earliest submission order (Oldest -> Newest)
 	const [sortValue, setSortValue] = useState("createdAt:asc");
 	const [sortBy, sortOrder] = sortValue.split(":");
 
-	// 筛选状态
-	const [filter, setFilter] = useState<"all" | "mine" | "voted">("all");
+	// 筛选状态（DEF-EVENTS-012：可由 ?mine=1 预置，落「我的作品」视图）
+	const [filter, setFilter] = useState<"all" | "mine" | "voted">(
+		defaultFilter,
+	);
 	const [viewMode, setViewMode] = useState<"grid" | "list">("list");
 	const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 	const [pendingSubmissionIds, setPendingSubmissionIds] = useState<
