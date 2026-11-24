@@ -1024,6 +1024,7 @@ export async function updateEvent(
 		externalUrl: string;
 		maxAttendees: number;
 		registrationDeadline: Date;
+		projectSubmissionDeadline: Date | null;
 		requireApproval: boolean;
 		coverImage: string;
 		contentImages: string[];
