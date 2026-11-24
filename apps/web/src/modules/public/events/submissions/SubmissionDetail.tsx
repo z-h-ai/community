@@ -628,6 +628,21 @@ export function SubmissionDetail({
 									/>
 								</button>
 
+								{/* DEF-EVENTS-017（B3）：单作品投票页原为准孤儿
+									（站内 0 入站，仅二维码外链形态传播，04 图
+									BTN-EVENTS-035 BROKEN）——投票开放时在详情页
+									QR 区补站内入口；投票关闭时 voteUrl 退化为详情
+									页 URL，此时不渲染入口避免误导 */}
+								{isVotingCurrentlyOpen ? (
+									<Link
+										href={voteUrl}
+										className="flex items-center justify-center gap-1 text-xs font-semibold text-hh-orange-d transition-colors hover:text-hh-ink"
+									>
+										<ArrowUpRight className="h-3.5 w-3.5" />
+										打开投票页
+									</Link>
+								) : null}
+
 								<Dialog
 									open={isQrZoomOpen}
 									onOpenChange={setIsQrZoomOpen}

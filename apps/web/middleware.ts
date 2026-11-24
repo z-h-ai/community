@@ -17,6 +17,12 @@ const protectedRouteMatchers = [
 	/^\/notifications(\/|$)/,
 	/^\/events\/create(\/|$)/,
 	/^\/events\/[^/]+\/(edit|manage|communications)(\/|$)/,
+	// DEF-EVENTS-017（B3）：模板编辑页（AUTH* 页面）此前不在保护表内，
+	// 登录要求仅靠页内 useSession/useEffect 兜底——补齐 middleware 硬门槛
+	//（匿名 → /auth/login?redirectTo=…，登录用户零变化）。注：B1 票体另列的
+	// /events/series/manage/** 实已被上一行 matcher 覆盖（"/events/series/
+	// manage" 命中 events/:id/manage 形态），非缺口。
+	/^\/templates\/[^/]+\/edit(\/|$)/,
 	/^\/projects\/create(\/|$)/,
 	/^\/projects\/[^/]+\/edit(\/|$)/,
 	/^\/orgs\/[^/]+\/manage(\/|$)/,
