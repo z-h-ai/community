@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isProtectedRoute } from "../route-protection";
+import { isProtectedRoute, resolveOrgManageAlias } from "../route-protection";
 
 describe("route-protection (middleware 保护表)", () => {
 	describe("DEF-SHELL-001 新增 6 条保护路径", () => {
@@ -69,6 +69,32 @@ describe("route-protection (middleware 保护表)", () => {
 
 		it.each(publicPaths)("%s 保持公开（不新增拦截）", (pathname) => {
 			expect(isProtectedRoute(pathname)).toBe(false);
+		});
+	});
+
+	describe("DEF-ORG-002 幽灵路由 /orgs/[slug]/manage 别名收敛", () => {
+		it.each([
+			["/orgs/my-org/manage", "/orgs/my-org"],
+			["/orgs/my-org/manage/", "/orgs/my-org"],
+			["/orgs/my-org/manage/members", "/orgs/my-org"],
+		])("存量深链 %s 307 别名到 %s", (pathname, expected) => {
+			expect(resolveOrgManageAlias(pathname)).toBe(expected);
+		});
+
+		it.each([
+			"/orgs/my-org",
+			"/orgs/my-org/settings/members",
+			"/orgs/manage",
+			"/orgs",
+			"/events/event-1/manage",
+			"/events/series/manage",
+			"/",
+		])("非 manage 深链 %s 不触发别名（行为零变化）", (pathname) => {
+			expect(resolveOrgManageAlias(pathname)).toBeNull();
+		});
+
+		it("/orgs/[slug]/manage 保护条目保留（登录门槛不放宽）", () => {
+			expect(isProtectedRoute("/orgs/my-org/manage")).toBe(true);
 		});
 	});
 });
