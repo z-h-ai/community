@@ -1,3 +1,4 @@
+import { canManageEvent } from "@/features/permissions/events";
 import { auth } from "@community/lib-server/auth";
 import { getEventById, updateEvent } from "@community/lib-server/database";
 import { zValidator } from "@hono/zod-validator";
@@ -45,7 +46,15 @@ app.post(
 				);
 			}
 
-			if (existingEvent.organizerId !== session.user.id) {
+			// DEF-EVENTS-014（B3）：报名开关权限接入 canManageEvent 共管体系
+			// （活动管理员 ACCEPTED + canEditEvent、所属组织 owner/admin）——
+			// 此前仅比对 organizerId 本人，管理员共管断链（管理员调开关 403）。
+			// 组织者本人行为不变（canManageEvent 首分支即 organizerId）。
+			const hasManagePermission = await canManageEvent(
+				eventId,
+				session.user.id,
+			);
+			if (!hasManagePermission) {
 				return c.json(
 					{
 						success: false,
