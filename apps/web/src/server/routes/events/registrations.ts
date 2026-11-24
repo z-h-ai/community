@@ -326,6 +326,18 @@ app.post(
 				);
 			}
 
+			// DEF-EVENTS-036（G02）：REJECTED 后重新报名是业务拒绝而非服务器
+			// 错误，按 403 返回原消息（registerForEvent 抛出）。
+			if (error.message?.includes("was rejected by the organizer")) {
+				return c.json(
+					{
+						success: false,
+						error: error.message,
+					},
+					403,
+				);
+			}
+
 			if (
 				error.message?.includes("full") ||
 				error.message?.includes("sold out")
