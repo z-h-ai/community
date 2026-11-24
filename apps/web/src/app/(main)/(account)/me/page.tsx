@@ -55,6 +55,7 @@ import {
 	BookmarkIcon,
 	BriefcaseIcon,
 	CalendarDaysIcon,
+	ChatBubbleLeftRightIcon,
 	ChevronRightIcon,
 	Cog6ToothIcon,
 	DocumentTextIcon,
@@ -62,6 +63,8 @@ import {
 	ShieldCheckIcon,
 	SparklesIcon,
 	TrophyIcon,
+	UserGroupIcon,
+	UserPlusIcon,
 	UsersIcon,
 } from "@heroicons/react/24/outline";
 import { updateLocale } from "@i18n/lib/update-locale";
@@ -226,9 +229,30 @@ export default function MePage() {
 			icon: UsersIcon,
 		},
 		{
+			// DEF-ACCOUNT-005（B4）：/me/followers 此前站内零入站活链（B1 §三-7
+			// 硬孤儿），个人域社交动线断——在「我的关注」旁补可达入口。
+			title: "关注我的人",
+			href: "/me/followers",
+			icon: UserPlusIcon,
+		},
+		{
+			// DEF-ACCOUNT-005（B4）：/me/interactive-users 同票硬孤儿（B1 §三-8，
+			// 好友/互关双 Tab 页），与关注动线并排补入口。
+			title: "我的朋友",
+			href: "/me/interactive-users",
+			icon: UserGroupIcon,
+		},
+		{
 			title: t("mePage.messages"),
 			href: "/notifications",
 			icon: RectangleStackIcon,
+		},
+		{
+			// DEF-ACCOUNT-005（B4）：/chatbot 硬孤儿（B1 §三-2，04 BTN-ACCOUNT-015
+			// 断链）——原侧栏入口随设计迁移移除，个人中心补回 AI 助手动线。
+			title: t("app.menu.aiChatbot"),
+			href: "/chatbot",
+			icon: ChatBubbleLeftRightIcon,
 		},
 	];
 
