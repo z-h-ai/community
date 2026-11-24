@@ -27,6 +27,7 @@ model User {
   createdAt          DateTime
   updatedAt          DateTime
   username           String?      @unique
+  displayUsername    String? // better-auth username 插件在 /sign-up/email 与 /update-user 注入（DEF-CROSS-06）
   role               String?
   banned             Boolean?
   banReason          String?
