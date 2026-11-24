@@ -365,6 +365,16 @@ const app = new Hono()
 					});
 				}
 
+				// DEF-EVENTS-027（B2）：endTime 硬闸——活动已结束后不再接受投稿
+				// （E2E 实证 endTime 已过投稿仍 201，同刻投票侧已被 VOTING_ENDED
+				// 拦截；与 DEF-EVENTS-008 报名闸同口径 new Date(endTime) < now。
+				// 投票侧 VOTING_ENDED 既有拦截不动）
+				if (event.endTime && new Date(event.endTime) < new Date()) {
+					throw new HTTPException(400, {
+						message: "活动已结束，无法提交作品",
+					});
+				}
+
 				const submissionFormConfig = normalizeSubmissionFormConfig(
 					event.submissionFormConfig ?? null,
 				);
