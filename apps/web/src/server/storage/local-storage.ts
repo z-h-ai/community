@@ -6,7 +6,7 @@
  * PUT/GET /api/uploads/file/<bucket>/<path> 直传/回读，前端 signedUrl PUT +
  * publicUrl 展示流程零改动。packages/lib-server 的 storage 保持红线不动。
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const S3_REQUIRED_ENV_KEYS = [
@@ -86,6 +86,24 @@ export const readLocalUpload = async (
 		return await readFile(resolved);
 	} catch {
 		return null;
+	}
+};
+
+// DEF-SHELL-002（B3）：删除本地对象，补齐 local driver 的删除链。
+// 路径非法返回 null；文件不存在返回 false；删除成功返回 true
+export const deleteLocalUpload = async (
+	bucket: string,
+	filePath: string,
+): Promise<boolean | null> => {
+	const resolved = resolveLocalKey(bucket, filePath);
+	if (!resolved) {
+		return null;
+	}
+	try {
+		await unlink(resolved);
+		return true;
+	} catch {
+		return false;
 	}
 };
 
