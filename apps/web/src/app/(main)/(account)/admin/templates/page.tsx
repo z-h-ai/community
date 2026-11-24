@@ -171,6 +171,21 @@ export default function AdminTemplatesPage() {
 
 		setIsProcessing(true);
 		try {
+			// AD11-01（票F）：body 按 actionType 拆分，四类动作各只写自己的字段。
+			// 原实现 `isActive: actionType === "activate" || actionType !== "deactivate"`
+			// 恒真 → feature/unfeature 也会写 isActive:true，静默复活停用模板。
+			// PATCH 端点两字段均 optional，未传字段零改动。
+			const patchBody: Record<string, boolean> = {};
+			if (actionType === "feature") {
+				patchBody.isFeatured = true;
+			} else if (actionType === "unfeature") {
+				patchBody.isFeatured = false;
+			} else if (actionType === "activate") {
+				patchBody.isActive = true;
+			} else {
+				patchBody.isActive = false;
+			}
+
 			const response = await fetch(
 				`/api/admin/event-templates/${selectedTemplate.id}`,
 				{
@@ -178,12 +193,7 @@ export default function AdminTemplatesPage() {
 					headers: {
 						"Content-Type": "application/json",
 					},
-					body: JSON.stringify({
-						isFeatured: actionType === "feature",
-						isActive:
-							actionType === "activate" ||
-							actionType !== "deactivate",
-					}),
+					body: JSON.stringify(patchBody),
 				},
 			);
 

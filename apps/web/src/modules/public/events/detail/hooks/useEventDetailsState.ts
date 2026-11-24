@@ -37,8 +37,7 @@ export function useEventDetailsState(
 	const queryClient = useQueryClient();
 
 	const submissionsEnabled = isEventSubmissionsEnabled(event as any);
-	const isHackathonEvent = event.type === "HACKATHON";
-	const showWorks = isHackathonEvent && submissionsEnabled;
+	const showWorks = submissionsEnabled;
 
 	useIncrementViewCount(event.id);
 

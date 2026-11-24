@@ -27,6 +27,8 @@ import {
 } from "@community/ui/ui/card";
 import { ImageUpload } from "@community/ui/ui/image-upload";
 import { Input } from "@community/ui/ui/input";
+// ORG-012（票 B · 诊断 #3）：isPublic 既有 Switch 导出（PrivacySettingsForm 同源）
+import { Switch } from "@community/ui/ui/switch";
 import { Textarea } from "@community/ui/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -57,6 +59,10 @@ const formSchema = z.object({
 	audienceQrCode: z.string().optional(),
 	memberQrCode: z.string().optional(),
 	contactInfo: z.string().optional(),
+	// ORG-012（票 B · 诊断 #3）：创建表单（EnhancedCreateOrganizationForm）
+	// 已支持 isPublic，创建后 settings 无任何切换入口——PUT 通道
+	// （router.ts OrganizationUpdateSchema.isPublic）空转。补齐读改写闭环。
+	isPublic: z.boolean(),
 });
 
 type FormSchema = z.infer<typeof formSchema>;
@@ -80,6 +86,7 @@ export function OrganizationCommunityForm() {
 			audienceQrCode: "",
 			memberQrCode: "",
 			contactInfo: "",
+			isPublic: true,
 		},
 	});
 
@@ -111,6 +118,8 @@ export function OrganizationCommunityForm() {
 					audienceQrCode: data.audienceQrCode ?? "",
 					memberQrCode: data.memberQrCode ?? "",
 					contactInfo: data.contactInfo ?? "",
+					// GET /api/organizations/:id 响应已含 isPublic（实测 a-fullorg.json）
+					isPublic: data.isPublic ?? true,
 				});
 			}
 		} catch (error) {
@@ -438,6 +447,37 @@ export function OrganizationCommunityForm() {
 								})
 							}
 						/>
+
+						{/* ORG-012（票 B · 诊断 #3）：公开/隐私切换。文案语义对齐创建表单
+							EnhancedCreateOrganizationForm 的 isPublic chip（公开=出现在发现列表，
+							私有=仅成员与受邀者可见）；行布局沿用 settings 域 Switch 行
+							（PrivacySettingsForm flex justify-between 卡片行）。本页有 layout
+							admin 守卫，开关天然仅 owner/admin 可达，PUT 侧 router.ts 亦鉴权。 */}
+						<div className="flex flex-row items-center justify-between gap-4 rounded-[14px] border border-hh-line bg-hh-surface p-4">
+							<div className="space-y-0.5">
+								<label
+									className={HH_GROUP_TITLE}
+									htmlFor="isPublic"
+								>
+									公开组织
+								</label>
+								<p className={cn("mt-1", HH_META)}>
+									{form.watch("isPublic")
+										? "公开后任何人都可发现并查看本组织，组织将出现在发现列表"
+										: "私有组织：不出现在组织列表，仅本组织成员与受邀者可通过链接访问"}
+								</p>
+							</div>
+							<Switch
+								id="isPublic"
+								checked={form.watch("isPublic")}
+								onCheckedChange={(checked) =>
+									form.setValue("isPublic", checked, {
+										shouldDirty: true,
+									})
+								}
+								aria-label="公开组织"
+							/>
+						</div>
 
 						<div className="flex justify-end">
 							<Button

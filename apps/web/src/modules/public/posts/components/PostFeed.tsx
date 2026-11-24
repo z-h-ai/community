@@ -3,7 +3,8 @@
 import { cn } from "@community/lib-shared/utils";
 import type { PostChannel } from "@prisma/client";
 import { AlertCircle, Loader2, MessageCircle, PenSquare } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePostsFeed } from "../hooks/use-posts";
 import { PostCard } from "./PostCard";
 import { PostChannelFilter } from "./PostChannelFilter";
@@ -20,10 +21,56 @@ import {
 	HH_PILL_SELECTED,
 } from "./huahuo-posts";
 
-export function PostFeed() {
+interface PostFeedProps {
+	/** T-PUB-TABBAR-CREATE：?create=true 落地 /posts 时自动打开发帖弹窗（TabBar「发动态」直达） */
+	defaultCreateOpen?: boolean;
+}
+
+export function PostFeed(props: PostFeedProps) {
+	// PUBLIC-101：useSearchParams 需 Suspense 边界包裹（静态预渲染场景），本页虽为动态仍自包一层
+	return (
+		<Suspense fallback={null}>
+			<PostFeedInner {...props} />
+		</Suspense>
+	);
+}
+
+function PostFeedInner({ defaultCreateOpen = false }: PostFeedProps) {
 	const [channel, setChannel] = useState<PostChannel | undefined>();
 	const [sort, setSort] = useState<"new" | "hot">("new");
-	const [showCreate, setShowCreate] = useState(false);
+	const [showCreate, setShowCreate] = useState(defaultCreateOpen);
+	const searchParams = useSearchParams();
+	const createParam = searchParams.get("create");
+	// 每次 create=true 出现只消费一次；参数消失后重置，保证关闭弹窗再点「发动态」仍可补开
+	const createHandledRef = useRef(false);
+
+	// 同页软导航（/posts → /posts?create=true）不重挂载，useState 初值不生效；
+	// 只在参数 false→true 变化沿补开弹窗，关闭后 prop 维持 true 不会被强开
+	useEffect(() => {
+		if (defaultCreateOpen) {
+			setShowCreate(true);
+		}
+	}, [defaultCreateOpen]);
+
+	// PUBLIC-101：create=true 打开弹窗后用 replaceState 清掉 URL 参数，避免刷新重复弹；
+	// replaceState 不触发 RSC 重渲染（prop 不变），补开依赖下方参数重现分支
+	useEffect(() => {
+		if (createParam === "true") {
+			if (!createHandledRef.current) {
+				createHandledRef.current = true;
+				setShowCreate(true);
+			}
+			const url = new URL(window.location.href);
+			if (url.searchParams.get("create") === "true") {
+				url.searchParams.delete("create");
+				// state 传 null（Next 文档推荐），否则 replaceState 不会被同步，
+				// useSearchParams 残留 create="true" 会阻断下次参数重现的补开
+				window.history.replaceState(null, "", url);
+			}
+		} else {
+			createHandledRef.current = false;
+		}
+	}, [createParam]);
 
 	const {
 		data,

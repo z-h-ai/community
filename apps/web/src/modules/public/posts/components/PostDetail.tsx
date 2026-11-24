@@ -120,13 +120,7 @@ export function PostDetail({ postId }: PostDetailProps) {
 			{/* 正文卡：值表 §10.2 `.card`（HH_CARD，原 glass-panel rounded-[2rem] p-5 sm:p-6 退出） */}
 			<div className={HH_CARD}>
 				<div className="flex items-start gap-3">
-					<Link
-						href={
-							post.user.username
-								? `/u/${post.user.username}`
-								: "#"
-						}
-					>
+					<Link href={`/u/${post.user.username || post.user.id}`}>
 						<UserAvatar
 							name={post.user.name}
 							avatarUrl={post.user.image}

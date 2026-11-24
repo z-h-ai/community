@@ -1,0 +1,717 @@
+"use client";
+
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+} from "@/modules/account/auth/components/huahuo-form";
+import {
+	HH_BTN_SM,
+	HH_CANVAS,
+	HH_CARD_DASHED,
+	HH_CARD_FLUSH,
+	HH_CARD_INTERACTIVE,
+	HH_H3,
+	HH_NOTICE,
+	HH_PAGE_SHELL,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/account/events/components/huahuo-events";
+
+import {
+	RestrictedAction,
+	canUserDoAction,
+	getMembershipLevelName,
+} from "@/features/permissions/visitor-restrictions";
+import {
+	type EventCopySource,
+	EventCreateForm,
+} from "@/modules/account/events/components/EventCreateForm";
+import type {
+	EventFormData,
+	EventSeriesOption,
+} from "@/modules/account/events/components/types";
+import {
+	buildTemplatePayload,
+	extractErrorMessage as extractTemplateErrorMessage,
+} from "@/modules/account/events/utils/template-helpers";
+import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
+import { GradientCover } from "@/modules/public/events/components/GradientCover";
+import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { cacheInvalidation } from "@community/lib-client/cache-config";
+import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
+import { cn } from "@community/lib-shared/utils";
+import { Alert, AlertDescription } from "@community/ui/ui/alert";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import { Card, CardContent } from "@community/ui/ui/card";
+import {
+	ArrowLeftIcon,
+	ClockIcon,
+	PlusIcon,
+} from "@heroicons/react/24/outline";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSession } from "@shared/auth/hooks/use-session";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+interface VolunteerRole {
+	id: string;
+	name: string;
+	description: string;
+	detailDescription?: string;
+	iconUrl?: string;
+	cpPoints: number;
+}
+
+interface CopySourceSummary {
+	id: string;
+	title: string;
+	shortDescription?: string | null;
+	type: "MEETUP" | "HACKATHON";
+	startTime: string;
+	endTime: string;
+	coverImage?: string | null;
+	organizer?: {
+		id: string;
+		name: string;
+		image?: string | null;
+		username?: string | null;
+	};
+	organization?: {
+		id: string;
+		name: string;
+		slug?: string;
+		logo?: string | null;
+	};
+}
+
+const eventTypeLabels: Record<CopySourceSummary["type"], string> = {
+	MEETUP: "常规活动",
+	HACKATHON: "黑客松",
+};
+
+const formatEventDate = (value: string) => {
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return "";
+	return date.toLocaleDateString("zh-CN", {
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit",
+	});
+};
+
+const getCopySourceHost = (source: CopySourceSummary) =>
+	source.organization?.name ?? source.organizer?.name ?? "社区活动";
+
+export default function CreateEventPage() {
+	const router = useRouter();
+	const queryClient = useQueryClient();
+	const { user } = useSession();
+	const {
+		organizations,
+		isLoading: organizationsLoading,
+		refetchUserOrganizations,
+	} = useUserOrganizations();
+	const [selectedSourceEvent, setSelectedSourceEvent] =
+		useState<EventCopySource | null>(null);
+	const [isLoading, setIsLoading] = useState(false);
+	const [volunteerRoles, setVolunteerRoles] = useState<VolunteerRole[]>([]);
+	const [volunteerRolesLoading, setVolunteerRolesLoading] = useState(true);
+	const [eventSeriesOptions, setEventSeriesOptions] = useState<
+		EventSeriesOption[]
+	>([]);
+	const [eventSeriesLoading, setEventSeriesLoading] = useState(true);
+	const [copySources, setCopySources] = useState<CopySourceSummary[]>([]);
+	const [copySourcesLoading, setCopySourcesLoading] = useState(true);
+	const [copySourceLoadingId, setCopySourceLoadingId] = useState<
+		string | null
+	>(null);
+	const [showSourcePicker, setShowSourcePicker] = useState(true);
+
+	// 检查用户是否有创建活动的权限
+	const permissionCheck = canUserDoAction(
+		{
+			membershipLevel: user?.membershipLevel as MembershipLevel,
+			role: user?.role, // SHELL-11: 管理侧角色豁免新朋友门槛
+		},
+		RestrictedAction.CREATE_EVENT,
+	);
+
+	// 如果没有权限，显示提示信息
+	if (!permissionCheck.allowed) {
+		return (
+			<div className={HH_CANVAS}>
+				<MobilePageHeader title="创建活动" />
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-md">
+						<div className="mb-6">
+							<Button
+								variant="ghost"
+								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+								asChild
+							>
+								<Link href="/events">
+									<ArrowLeftIcon className="w-4 h-4 mr-1" />
+									返回活动列表
+								</Link>
+							</Button>
+						</div>
+						<Alert className="mb-6 rounded-[24px] border-hh-line bg-hh-surface p-6 shadow-hh">
+							<AlertDescription className="space-y-4">
+								<p className={cn("font-bold", HH_H3)}>
+									无法创建活动
+								</p>
+								<p className="text-hh-ink">
+									{permissionCheck.reason}
+								</p>
+								<p className="text-sm text-hh-muted">
+									当前用户身份：
+									{getMembershipLevelName(
+										(user?.membershipLevel as MembershipLevel) ||
+											null,
+									)}
+								</p>
+							</AlertDescription>
+						</Alert>
+						<div className="flex gap-2">
+							<Button
+								asChild
+								variant="outline"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							>
+								<Link href="/events">返回活动列表</Link>
+							</Button>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	const fetchUserOrganizations = async () => {
+		// 使用 TanStack Query hook，不再需要手动 fetch
+		refetchUserOrganizations();
+	};
+
+	const fetchVolunteerRoles = async () => {
+		try {
+			const response = await fetch("/api/volunteer-roles");
+			if (response.ok) {
+				const data = await response.json();
+				setVolunteerRoles(data.data || []);
+			}
+		} catch (error) {
+			console.error("Error fetching volunteer roles:", error);
+		} finally {
+			setVolunteerRolesLoading(false);
+		}
+	};
+
+	const fetchCopySources = async () => {
+		try {
+			const response = await fetch("/api/events/copy-sources?limit=12");
+			if (!response.ok) {
+				const error = await response.json();
+				throw new Error(error.error || "获取历史活动失败");
+			}
+			const data = await response.json();
+			setCopySources(data.data || []);
+		} catch (error) {
+			console.error("Error fetching copy sources:", error);
+			toast.error(
+				error instanceof Error ? error.message : "获取历史活动失败",
+			);
+		} finally {
+			setCopySourcesLoading(false);
+		}
+	};
+
+	const fetchEventSeriesOptions = async () => {
+		try {
+			const response = await fetch(
+				"/api/event-series?mine=true&limit=100",
+			);
+			if (!response.ok) {
+				throw new Error("获取系列活动失败");
+			}
+
+			const data = await response.json();
+			const seriesList = data?.data?.series ?? [];
+			setEventSeriesOptions(
+				seriesList.map((series: any) => ({
+					id: series.id,
+					title: series.title,
+					slug: series.slug,
+					organizationId: series.organizationId,
+					organizerId: series.organizerId,
+					isActive: series.isActive,
+				})),
+			);
+		} catch (error) {
+			console.error("Error fetching event series options:", error);
+			toast.error("获取系列活动失败");
+		} finally {
+			setEventSeriesLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		// fetchUserOrganizations(); // 不再需要，TanStack Query 自动处理
+		fetchVolunteerRoles();
+		fetchCopySources();
+		fetchEventSeriesOptions();
+	}, []);
+
+	const handleCopySourceSelect = async (source: CopySourceSummary) => {
+		setCopySourceLoadingId(source.id);
+		try {
+			const response = await fetch(
+				`/api/events/copy-sources/${source.id}`,
+			);
+			if (!response.ok) {
+				const error = await response.json();
+				throw new Error(error.error || "获取历史活动失败");
+			}
+			const data = await response.json();
+			if (!data.data) {
+				throw new Error("未能获取活动数据");
+			}
+			setSelectedSourceEvent(data.data);
+			setShowSourcePicker(false);
+		} catch (error) {
+			console.error("Error fetching copy source:", error);
+			toast.error(
+				error instanceof Error ? error.message : "获取历史活动失败",
+			);
+		} finally {
+			setCopySourceLoadingId(null);
+		}
+	};
+
+	const handleSubmit = async (
+		data: any,
+		status: "DRAFT" | "PUBLISHED" = "PUBLISHED",
+	) => {
+		setIsLoading(true);
+		try {
+			const submitData = { ...data, status };
+
+			const response = await fetch("/api/events", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(submitData),
+			});
+
+			if (!response.ok) {
+				const error = await response.json();
+				console.error("Server error response:", error);
+
+				// Handle content moderation errors with field-specific messaging
+				if (
+					error.details &&
+					typeof error.details === "object" &&
+					!Array.isArray(error.details)
+				) {
+					const fieldErrors = Object.entries(error.details)
+						.map(([field, message]) => {
+							const fieldName =
+								field === "richContent"
+									? "活动详情"
+									: field === "title"
+										? "活动标题"
+										: field === "shortDescription"
+											? "简短描述"
+											: field;
+							return `${fieldName}: ${message}`;
+						})
+						.join("\n");
+					throw new Error(`${error.error}\n${fieldErrors}`);
+				}
+
+				// Show detailed validation errors if available
+				if (error.details && Array.isArray(error.details)) {
+					const validationErrors = error.details
+						.map(
+							(detail: any) =>
+								`${detail.path?.join(".") || "字段"}: ${detail.message}`,
+						)
+						.join("\n");
+					throw new Error(`验证失败:\n${validationErrors}`);
+				}
+
+				throw new Error(
+					error.error || `Server returned ${response.status}`,
+				);
+			}
+
+			const result = await response.json();
+			// T-EV2-04: 创建成功后立即失效活动列表/详情等缓存，
+			// 避免返回列表页时 staleTime 窗口内仍展示不含新活动的旧数据
+			cacheInvalidation.onEventUpdate(
+				queryClient,
+				result.data.shortId || result.data.id,
+			);
+			const actionText = status === "DRAFT" ? "保存为草稿" : "发布";
+			toast.success(`活动${actionText}成功！`);
+			// 统一跳转到活动管理页面
+			router.push(
+				`/events/${result.data.shortId || result.data.id}/manage`,
+			);
+		} catch (error) {
+			console.error("Error creating event:", error);
+			console.error("Error details:", JSON.stringify(error, null, 2));
+
+			let errorMessage = "创建活动失败";
+
+			if (error instanceof Error) {
+				errorMessage = error.message;
+			} else if (typeof error === "object" && error !== null) {
+				errorMessage = JSON.stringify(error);
+			}
+
+			toast.error(errorMessage);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleSaveAsTemplate = async (rawData: EventFormData) => {
+		const templateName = `${rawData.title} - 模板`;
+		const templateDescription = `基于活动"${rawData.title}"创建的模板`;
+		const templateType =
+			rawData.type === "HACKATHON"
+				? "HACKATHON_LEARNING"
+				: rawData.type === "MEETUP"
+					? "MEETUP"
+					: "CUSTOM";
+
+		const payload = buildTemplatePayload(rawData, {
+			name: templateName,
+			description: templateDescription,
+			type: templateType,
+			isPublic: false,
+		});
+
+		try {
+			const response = await fetch("/api/event-templates", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(payload),
+			});
+
+			if (!response.ok) {
+				const message = await extractTemplateErrorMessage(
+					response,
+					"保存模板失败",
+				);
+				throw new Error(message);
+			}
+
+			toast.success("模板保存成功！");
+		} catch (error) {
+			console.error("Error saving template:", error);
+			toast.error(
+				error instanceof Error ? error.message : "保存模板失败",
+			);
+		}
+	};
+
+	if (
+		organizationsLoading ||
+		volunteerRolesLoading ||
+		copySourcesLoading ||
+		eventSeriesLoading
+	) {
+		return (
+			<div className={HH_CANVAS}>
+				<MobilePageHeader title="创建活动" />
+				<div className={HH_PAGE_SHELL}>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-8">
+							<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+							<p className={HH_PAGE_SUB}>正在加载相关信息...</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<div className={HH_CANVAS}>
+			<MobilePageHeader title="创建活动" />
+			<div className={HH_PAGE_SHELL}>
+				<div className="mx-auto max-w-6xl">
+					<div className="mb-8">
+						<div className="mb-2 hidden items-center gap-2 lg:flex">
+							<Button
+								variant="ghost"
+								size="sm"
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+								asChild
+							>
+								<Link href="/events">
+									<ArrowLeftIcon className="w-4 h-4 mr-1" />
+									返回活动列表
+								</Link>
+							</Button>
+						</div>
+						<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+						<p className={HH_PAGE_SUB}>
+							从历史活动快速复刻或从空白开始
+						</p>
+					</div>
+
+					{/* 活动来源选择区域 */}
+					{showSourcePicker && (
+						<div className="mb-8 space-y-8">
+							{/* 1. 自定义活动创建 */}
+							<div>
+								<h2 className={cn("mb-4", HH_SEC_TITLE)}>
+									创建自定义活动
+								</h2>
+								<Card
+									className={cn(
+										HH_CARD_DASHED,
+										HH_CARD_INTERACTIVE,
+										"border-2 hover:border-hh-orange md:py-8",
+									)}
+								>
+									<CardContent className="p-4 md:p-6">
+										<div
+											className="flex flex-col gap-4 text-left md:flex-row md:items-center md:justify-between"
+											onClick={() => {
+												setSelectedSourceEvent(null);
+												setShowSourcePicker(false);
+											}}
+											onKeyDown={(event) => {
+												if (
+													event.key === "Enter" ||
+													event.key === " "
+												) {
+													event.preventDefault();
+													setSelectedSourceEvent(
+														null,
+													);
+													setShowSourcePicker(false);
+												}
+											}}
+											tabIndex={0}
+											role="button"
+										>
+											<div className="flex items-center gap-3 md:gap-4">
+												<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-hh-orange-soft text-hh-orange-d md:size-12">
+													<PlusIcon className="w-5 h-5 md:w-6 md:h-6" />
+												</div>
+												<div className="flex-1">
+													<h3 className={HH_H3}>
+														从空白开始
+													</h3>
+													<p className="text-sm leading-[1.6] text-hh-muted">
+														创建全新的自定义活动，完全按照您的需求设计
+													</p>
+												</div>
+											</div>
+											<Button
+												className={cn(
+													HH_BTN_PRIMARY,
+													"h-[46px] w-full md:w-auto",
+												)}
+											>
+												创建活动
+											</Button>
+										</div>
+									</CardContent>
+								</Card>
+							</div>
+
+							{/* 2. 历史活动 */}
+							<div>
+								<h2
+									className={cn(
+										"mb-4 flex items-center gap-2",
+										HH_SEC_TITLE,
+									)}
+								>
+									<ClockIcon className="w-5 h-5 text-hh-muted" />
+									历史活动
+								</h2>
+								<p className="mb-4 text-sm leading-[1.6] text-hh-muted">
+									选择一个历史活动快速复刻，公开信息会自动带入（主办方联系方式不会复制）。
+								</p>
+								{copySources.length > 0 ? (
+									<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+										{copySources.map((source) => {
+											const isCopying =
+												copySourceLoadingId ===
+												source.id;
+											return (
+												<Card
+													key={source.id}
+													className={cn(
+														HH_CARD_FLUSH,
+														HH_CARD_INTERACTIVE,
+														isCopying &&
+															"pointer-events-none opacity-60",
+													)}
+													onClick={() =>
+														handleCopySourceSelect(
+															source,
+														)
+													}
+												>
+													<CardContent className="p-4">
+														<div className="flex items-start gap-3">
+															{source.coverImage ? (
+																<div className="size-14 shrink-0 overflow-hidden rounded-[12px] bg-hh-fill">
+																	{/* EV-4：历史活动 coverImage 若是 404 的 COS 模板图，降级花火渐变 */}
+																	<GradientCover
+																		id={
+																			source.id
+																		}
+																		title={
+																			source.title
+																		}
+																		coverImage={
+																			source.coverImage
+																		}
+																		variant="thumb"
+																		alt={
+																			source.title
+																		}
+																	/>
+																</div>
+															) : (
+																<div className="flex size-14 shrink-0 items-center justify-center rounded-[12px] bg-hh-fill text-xs text-hh-muted">
+																	无封面
+																</div>
+															)}
+															<div className="min-w-0 flex-1">
+																<div className="flex items-start justify-between gap-2">
+																	<h3
+																		className={cn(
+																			"line-clamp-1",
+																			HH_H3,
+																		)}
+																	>
+																		{
+																			source.title
+																		}
+																	</h3>
+																	<Badge
+																		variant="outline"
+																		className={
+																			HH_TAG_MUTED
+																		}
+																	>
+																		{
+																			eventTypeLabels[
+																				source
+																					.type
+																			]
+																		}
+																	</Badge>
+																</div>
+																<p className="mt-1 line-clamp-2 text-[13px] leading-[1.6] text-hh-muted">
+																	{source.shortDescription ||
+																		"暂无简介"}
+																</p>
+																<div className="mt-2 flex items-center justify-between text-xs text-hh-muted">
+																	<span>
+																		结束于{" "}
+																		{formatEventDate(
+																			source.endTime,
+																		)}
+																	</span>
+																	<span>
+																		{getCopySourceHost(
+																			source,
+																		)}
+																	</span>
+																</div>
+																{isCopying && (
+																	<div className="mt-2 text-xs text-hh-muted">
+																		正在加载活动信息...
+																	</div>
+																)}
+															</div>
+														</div>
+													</CardContent>
+												</Card>
+											);
+										})}
+									</div>
+								) : (
+									<Card className={HH_CARD_DASHED}>
+										<CardContent className="text-sm leading-[1.6] text-hh-muted">
+											暂无可复制的历史活动
+										</CardContent>
+									</Card>
+								)}
+							</div>
+						</div>
+					)}
+
+					{/* 活动创建表单 */}
+					{!showSourcePicker && (
+						<div>
+							{selectedSourceEvent && (
+								<div className={cn("mb-6", HH_NOTICE)}>
+									<div className="flex w-full items-center justify-between gap-3">
+										<div className="min-w-0">
+											<h3 className="font-semibold text-hh-orange-d">
+												基于历史活动复刻：
+												{selectedSourceEvent.title}
+											</h3>
+											<p className="mt-1 text-[13px] text-hh-orange-d">
+												已自动带入公开信息，主办方联系方式需重新填写
+											</p>
+										</div>
+										<Button
+											variant="ghost"
+											size="sm"
+											className={cn(
+												HH_BTN_GHOST,
+												HH_BTN_SM,
+												"shrink-0",
+											)}
+											onClick={() => {
+												setSelectedSourceEvent(null);
+												setShowSourcePicker(true);
+											}}
+										>
+											重新选择历史活动
+										</Button>
+									</div>
+								</div>
+							)}
+
+							<EventCreateForm
+								organizations={organizations}
+								eventSeriesOptions={eventSeriesOptions}
+								volunteerRoles={volunteerRoles}
+								onSubmit={handleSubmit}
+								onSaveAsTemplate={handleSaveAsTemplate}
+								isLoading={isLoading}
+								sourceEvent={selectedSourceEvent}
+								user={user ? { email: user.email } : undefined}
+								onRefreshOrganizations={
+									refetchUserOrganizations
+								}
+							/>
+						</div>
+					)}
+				</div>
+			</div>
+		</div>
+	);
+}

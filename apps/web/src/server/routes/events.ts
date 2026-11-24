@@ -1886,23 +1886,9 @@ app.get("/copy-sources/:id", async (c) => {
 // POST /api/events - Create new event (requires authentication)
 app.post("/", async (c) => {
 	try {
-		// Manual validation with better error handling
-		const body = await c.req.json();
-
-		const validationResult = eventSchema.safeParse(body);
-
-		if (!validationResult.success) {
-			console.error("Validation failed:", validationResult.error);
-			return c.json(
-				{
-					success: false,
-					error: "Validation failed",
-					details: validationResult.error.issues,
-				},
-				400,
-			);
-		}
-
+		// T-EV3-A11N-01：鉴权先于 body 解析。原先先 safeParse 后鉴权，匿名带
+		// 残缺 payload 会得到 400 Validation failed，鉴权语义被校验错误遮蔽
+		//（集成 QV d511b8c「顺序问题」）；对齐本文件其他 handler，匿名一律 401。
 		const authContext = await resolveEventCreatorAuth(c.req.raw.headers);
 
 		if (authContext === "invalid-token") {
@@ -1922,6 +1908,23 @@ app.post("/", async (c) => {
 					error: "Authentication required",
 				},
 				401,
+			);
+		}
+
+		// Manual validation with better error handling
+		const body = await c.req.json();
+
+		const validationResult = eventSchema.safeParse(body);
+
+		if (!validationResult.success) {
+			console.error("Validation failed:", validationResult.error);
+			return c.json(
+				{
+					success: false,
+					error: "Validation failed",
+					details: validationResult.error.issues,
+				},
+				400,
 			);
 		}
 
@@ -2678,6 +2681,11 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 			? true
 			: (requestedSubmissionsEnabled ??
 				(typeChangedToHackathon ? true : undefined));
+		// 存量非 HACKATHON 活动唯一可达开闸路径：组织者显式开启作品提交时同步打开投稿闸门
+		const submissionsGateDefaults =
+			requestedSubmissionsEnabled === true
+				? { submissionsOpen: true }
+				: undefined;
 
 		const { submissionsEnabled: _ignored, ...restUpdateDataWithoutPlugin } =
 			restUpdateData;
@@ -2689,6 +2697,7 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 				registrationFieldConfig: registrationFieldConfig as any,
 			}),
 			...(hackathonControlDefaults ?? {}),
+			...(submissionsGateDefaults ?? {}),
 			...(normalizedHackathonConfig !== undefined && {
 				hackathonConfig:
 					normalizedHackathonConfig === null

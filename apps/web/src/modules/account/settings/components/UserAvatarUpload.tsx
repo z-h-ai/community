@@ -70,6 +70,10 @@ export function UserAvatarUpload({
 		accept: {
 			"image/png": [".png"],
 			"image/jpeg": [".jpg", ".jpeg"],
+			// iPhone 相册「保留原片」/文件 App 选片时是真 HEIC，iOS Safari 可解码；
+			// 不支持的浏览器（Chromium/微信内核）由 onCrop 空图兜底提示
+			"image/heic": [".heic"],
+			"image/heif": [".heif"],
 		},
 		multiple: false,
 	});
@@ -79,6 +83,9 @@ export function UserAvatarUpload({
 	}
 	const onCrop = async (croppedImageData: Blob | null) => {
 		if (!croppedImageData) {
+			// 图片解码失败（如 HEIC 在 Chromium/微信内核）：原先静默 return，
+			// 用户看到的是「点了没反应」，改为明确报错
+			onError?.("图片格式无法解析，请换用 JPG 或 PNG 格式");
 			return;
 		}
 
@@ -120,7 +127,11 @@ export function UserAvatarUpload({
 			);
 
 			const { error } = await authClient.updateUser({
-				image: path,
+				// 存 publicUrl（local driver 为 /api/uploads/file 同源回读路径，
+				// S3 driver 为 COS 绝对 URL）而非纯 path：toStorageDisplayUrl
+				// 只识别 http//与 / 开头，纯 path 会被拼回 S3 endpoint 导致
+				// local driver 下显示 404
+				image: publicUrl,
 			});
 
 			if (error) {

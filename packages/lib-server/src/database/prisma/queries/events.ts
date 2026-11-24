@@ -283,7 +283,9 @@ export async function createEvent(data: {
 					votingOpen: votingOpen ?? true,
 				}
 			: {
-					submissionsOpen: submissionsOpen ?? false,
+					// 组织者显式开启作品提交时同步开闸，其余未表态活动维持关闭
+					submissionsOpen:
+						submissionsOpen ?? submissionsEnabled === true,
 					votingOpen: votingOpen ?? false,
 				};
 
