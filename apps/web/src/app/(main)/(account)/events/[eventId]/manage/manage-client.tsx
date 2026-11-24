@@ -71,6 +71,7 @@ export default function EventManagePage() {
 		handleQRScanSuccess,
 		deleteEvent,
 		toggleRegistrationStatus,
+		updateEventStatus,
 	} = useEventManagement();
 
 	// Modal states
@@ -166,6 +167,7 @@ export default function EventManagePage() {
 						onRefresh={fetchEvent}
 						onDelete={deleteEvent}
 						onToggleRegistration={toggleRegistrationStatus}
+						onUpdateStatus={updateEventStatus}
 					/>
 
 					<EventStatusBanner
@@ -303,6 +305,7 @@ export default function EventManagePage() {
 
 						<TabsContent value="overview" className="mt-3 lg:mt-6">
 							<EventOverviewTab
+								eventId={event.id}
 								event={event}
 								confirmedCount={confirmedCount}
 							/>
@@ -318,6 +321,10 @@ export default function EventManagePage() {
 								statusFilter={statusFilter}
 								requireProjectSubmission={
 									event.requireProjectSubmission
+								}
+								maxAttendees={event.maxAttendees}
+								occupyingCount={
+									event._count?.registrations || 0
 								}
 								eventQuestions={event.questions}
 								onStatusFilterChange={setStatusFilter}

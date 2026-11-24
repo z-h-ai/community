@@ -135,6 +135,8 @@ interface RegistrationDetailsDialogProps {
 		required: boolean;
 		options?: string[];
 	}>;
+	/** 名额已满（候补晋升按钮置灰，DEF-EVENTS-003） */
+	capacityFull?: boolean;
 	onUpdateStatus: (userId: string, status: string) => void;
 	onCancelRegistration: (userId: string, reason: string) => void;
 	allRegistrations?: EventRegistration[];
@@ -146,6 +148,7 @@ interface RegistrationDetailsDialogProps {
 export function RegistrationDetailsDialog({
 	registration,
 	eventQuestions,
+	capacityFull = false,
 	onUpdateStatus,
 	onCancelRegistration,
 	allRegistrations,
@@ -549,6 +552,47 @@ export function RegistrationDetailsDialog({
 							>
 								{t("registrations.dialog.undoRejectApprove")}
 							</Button>
+						)}
+						{/* DEF-EVENTS-003（B2）：候补 → 晋升为正式 / 拒绝（容量满时晋升置灰） */}
+						{registration.status === "WAITLISTED" && (
+							<>
+								<Button
+									className={cn(HH_BTN_PRIMARY)}
+									disabled={capacityFull}
+									title={
+										capacityFull
+											? "名额已满，无法晋升"
+											: undefined
+									}
+									onClick={() =>
+										onUpdateStatus(
+											registration.user.id,
+											"APPROVED",
+										)
+									}
+								>
+									晋升为正式
+								</Button>
+								<Button
+									variant="outline"
+									className={cn(HH_BTN_GHOST, HH_DANGER_TEXT)}
+									onClick={() =>
+										onUpdateStatus(
+											registration.user.id,
+											"REJECTED",
+										)
+									}
+								>
+									拒绝
+								</Button>
+								<Button
+									variant="destructive"
+									className={cn(HH_BTN, HH_BTN_DANGER)}
+									onClick={() => setShowCancelDialog(true)}
+								>
+									取消候补
+								</Button>
+							</>
 						)}
 						{(registration.status === "APPROVED" ||
 							registration.status === "PENDING") && (

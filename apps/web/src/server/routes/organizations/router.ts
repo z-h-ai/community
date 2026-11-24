@@ -32,13 +32,13 @@ import type { CommunicationType } from "@prisma/client";
 import { APIError } from "better-auth/api";
 
 import { randomUUID } from "node:crypto";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { validator } from "hono-openapi/zod";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { authMiddleware, optionalAuthMiddleware } from "../../middleware/auth";
-import { toLocalDisplayUrl } from "@/server/storage/public-url";
 
 // S3ACCT-2：local driver 下展示 URL 归一（logo/cover/社群码转同源回读路径，
 // S3 driver 原样透传），包在 packages withOrganizationPublicUrls 出口外
@@ -2362,6 +2362,18 @@ export const organizationsRouter = new Hono()
 			}
 
 			try {
+				// DEF-ORG-001（B2）：补组织存在性校验（此前缺失，不存在的
+				// organizationId 会落到「邀请人必须是该社区成员」误导性 400）；
+				// 只收紧不放宽，放行路径与 apply 页 OR-2/GAP-06 口径一致。
+				const targetOrganization = await db.organization.findUnique({
+					where: { id: organizationId },
+					select: { id: true, isPublic: true },
+				});
+
+				if (!targetOrganization) {
+					return c.json({ error: "组织不存在或未公开" }, 404);
+				}
+
 				// Check if user is already a member of this organization
 				const existingMembership = await db.member.findFirst({
 					where: {

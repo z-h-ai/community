@@ -56,7 +56,7 @@ export type InputJsonValueType = z.infer<typeof InputJsonValueSchema>;
 
 export const TransactionIsolationLevelSchema = z.enum(['ReadUncommitted','ReadCommitted','RepeatableRead','Serializable']);
 
-export const UserScalarFieldEnumSchema = z.enum(['id','name','email','emailVerified','image','createdAt','updatedAt','username','role','banned','banReason','banExpires','onboardingComplete','paymentsCustomerId','locale','twoFactorEnabled','bio','region','phoneNumber','phoneNumberVerified','pendingInvitationId','gender','userRoleString','currentWorkOn','whatICanOffer','whatIAmLookingFor','skills','lifeStatus','lastProfileUpdate','githubUrl','twitterUrl','websiteUrl','wechatId','wechatQrCode','wechatOpenId','wechatMiniOpenId','wechatUnionId','cpValue','joinedAt','profileViews','profilePublic','showEmail','showWechat','realName','idCard','idCardVerified','shippingAddress','shippingName','shippingPhone','identityVerifiedAt','membershipLevel']);
+export const UserScalarFieldEnumSchema = z.enum(['id','name','email','emailVerified','image','createdAt','updatedAt','username','displayUsername','role','banned','banReason','banExpires','onboardingComplete','paymentsCustomerId','locale','twoFactorEnabled','bio','region','phoneNumber','phoneNumberVerified','pendingInvitationId','gender','userRoleString','currentWorkOn','whatICanOffer','whatIAmLookingFor','skills','lifeStatus','lastProfileUpdate','githubUrl','twitterUrl','websiteUrl','wechatId','wechatQrCode','wechatOpenId','wechatMiniOpenId','wechatUnionId','cpValue','joinedAt','profileViews','profilePublic','showEmail','showWechat','realName','idCard','idCardVerified','shippingAddress','shippingName','shippingPhone','identityVerifiedAt','membershipLevel']);
 
 export const EventsApiTokenScalarFieldEnumSchema = z.enum(['id','userId','tokenHash','tokenLastFour','createdAt','createdByIp','createdByUserAgent','lastUsedAt','lastUsedIp','lastUsedUserAgent','revokedAt']);
 
@@ -423,6 +423,7 @@ export const UserSchema = z.object({
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
   username: z.string().nullable(),
+  displayUsername: z.string().nullable(),
   role: z.string().nullable(),
   banned: z.boolean().nullable(),
   banReason: z.string().nullable(),

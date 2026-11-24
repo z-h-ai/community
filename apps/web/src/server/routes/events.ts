@@ -916,6 +916,28 @@ const eventSchema = z
 		}
 	});
 
+// DEF-EVENTS-006（B2）：活动生命周期合法迁移矩阵。E2E ND2-3 实证通用 PUT
+// 置 COMPLETED 200 无守卫（COMPLETED↔PUBLISHED 可逆跳变）。合法迁移：
+// - DRAFT → PUBLISHED（发布，编辑页横幅/主提交）
+// - PUBLISHED ↔ REGISTRATION_CLOSED（停止/开启报名通道，status/registration 端点）
+// - PUBLISHED / REGISTRATION_CLOSED → ONGOING（开始活动）
+// - ONGOING → COMPLETED（结束活动）
+// - PUBLISHED / REGISTRATION_CLOSED / ONGOING → CANCELLED（取消活动，带确认）
+// - COMPLETED / CANCELLED 为终态，除原值外不再放行
+const ALLOWED_EVENT_STATUS_TRANSITIONS: Record<string, string[]> = {
+	DRAFT: ["DRAFT", "PUBLISHED"],
+	PUBLISHED: ["PUBLISHED", "REGISTRATION_CLOSED", "ONGOING", "CANCELLED"],
+	REGISTRATION_CLOSED: [
+		"REGISTRATION_CLOSED",
+		"PUBLISHED",
+		"ONGOING",
+		"CANCELLED",
+	],
+	ONGOING: ["ONGOING", "COMPLETED", "CANCELLED"],
+	COMPLETED: ["COMPLETED"],
+	CANCELLED: ["CANCELLED"],
+};
+
 const updateEventSchema = z
 	.object({
 		title: z.string().min(1, "Title is required").optional(),
@@ -988,6 +1010,12 @@ const updateEventSchema = z
 		registrationPendingImage: z.string().optional(),
 		requireProjectSubmission: z.boolean().optional(), // 作品关联设置
 		submissionsEnabled: z.boolean().optional(), // 活动插件：作品提交
+		// DEF-EVENTS-004（B2）：三闸字段收录进通用 PUT（原被 zod 静默剥离，
+		// 非 HACKATHON 组织者经通用通道关/开投稿投票均 0 生效）；/controls
+		// 类型通用化后本通道与专用通道等效
+		registrationOpen: z.boolean().optional(),
+		submissionsOpen: z.boolean().optional(),
+		votingOpen: z.boolean().optional(),
 		askDigitalCardConsent: z.boolean().optional(), // 数字名片公开确认
 		coverImage: z
 			.string()
@@ -2602,6 +2630,24 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 			);
 		}
 
+		// DEF-EVENTS-006（B2）：状态迁移守卫——非法迁移一律 400（终态不可再生效）
+		if (
+			restUpdateData.status !== undefined &&
+			restUpdateData.status !== existingEvent.status &&
+			!(
+				ALLOWED_EVENT_STATUS_TRANSITIONS[existingEvent.status] ?? []
+			).includes(restUpdateData.status)
+		) {
+			return c.json(
+				{
+					success: false,
+					error: `不允许的活动状态迁移：${existingEvent.status} → ${restUpdateData.status}`,
+					code: "INVALID_STATUS_TRANSITION",
+				},
+				400,
+			);
+		}
+
 		if (!isAdmin(session.user) && restUpdateData.featured !== undefined) {
 			restUpdateData.featured = false;
 		}
@@ -2682,8 +2728,10 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 			: (requestedSubmissionsEnabled ??
 				(typeChangedToHackathon ? true : undefined));
 		// 存量非 HACKATHON 活动唯一可达开闸路径：组织者显式开启作品提交时同步打开投稿闸门
+		// （DEF-EVENTS-004 后 submissionsOpen 已可直接显式传，显式值优先于该隐式联动）
 		const submissionsGateDefaults =
-			requestedSubmissionsEnabled === true
+			requestedSubmissionsEnabled === true &&
+			restUpdateData.submissionsOpen === undefined
 				? { submissionsOpen: true }
 				: undefined;
 

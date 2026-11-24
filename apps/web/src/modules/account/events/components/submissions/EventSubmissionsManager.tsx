@@ -99,6 +99,14 @@ const STATUS_LABELS: Record<string, string> = {
 	AWARDED: "已获奖",
 };
 
+// 审核结论保存成功提示（DEF-EVENTS-005：AWARDED=评奖语义单独文案）
+const REVIEW_TOAST_LABELS: Record<"APPROVED" | "REJECTED" | "AWARDED", string> =
+	{
+		APPROVED: "已通过该作品",
+		REJECTED: "已拒绝该作品",
+		AWARDED: "已将该作品评奖",
+	};
+
 export function EventSubmissionsManager({
 	eventId,
 	eventTitle,
@@ -119,9 +127,9 @@ export function EventSubmissionsManager({
 		useState<EventSubmission | null>(null);
 	const [submissionToReview, setSubmissionToReview] =
 		useState<EventSubmission | null>(null);
-	const [reviewStatus, setReviewStatus] = useState<"APPROVED" | "REJECTED">(
-		"APPROVED",
-	);
+	const [reviewStatus, setReviewStatus] = useState<
+		"APPROVED" | "REJECTED" | "AWARDED"
+	>("APPROVED");
 	const [reviewNote, setReviewNote] = useState<string>("");
 	const [reviewScore, setReviewScore] = useState<string>("");
 	const [voteInput, setVoteInput] = useState<string>("0");
@@ -198,8 +206,8 @@ export function EventSubmissionsManager({
 	};
 
 	// DEF-EVENTS-001（B1）：作品审核——接通 PUT /api/submissions/:id/review。
-	// 状态枚举仅 APPROVED/REJECTED（与端点 zod 对齐；AWARDED 属 DEF-EVENTS-005 B2 票，
-	// 本批不扩枚举）；judgeScore 与端点一致限 0-100。
+	// DEF-EVENTS-005（B2）：状态选择器扩为三值 APPROVED/REJECTED/AWARDED，
+	// 与端点 zod 枚举对齐（AWARDED=评奖语义）；judgeScore 与端点一致限 0-100。
 	const handleOpenReview = (submission: EventSubmission) => {
 		setSubmissionToReview(submission);
 		setReviewStatus("APPROVED");
@@ -227,9 +235,7 @@ export function EventSubmissionsManager({
 				...(trimmedNote ? { reviewNote: trimmedNote } : {}),
 				...(judgeScore !== undefined ? { judgeScore } : {}),
 			});
-			toast.success(
-				reviewStatus === "APPROVED" ? "已通过该作品" : "已拒绝该作品",
-			);
+			toast.success(REVIEW_TOAST_LABELS[reviewStatus]);
 			setSubmissionToReview(null);
 		} catch (error) {
 			console.error(error);
@@ -750,7 +756,7 @@ export function EventSubmissionsManager({
 				</DialogContent>
 			</Dialog>
 
-			{/* DEF-EVENTS-001（B1）：审核弹窗——通过/拒绝 + 审核意见 + 评分 */}
+			{/* DEF-EVENTS-001（B1）：审核弹窗——通过/拒绝/评奖 + 审核意见 + 评分 */}
 			<Dialog
 				open={Boolean(submissionToReview)}
 				onOpenChange={(open) => {
@@ -777,7 +783,9 @@ export function EventSubmissionsManager({
 									setReviewStatus(
 										value === "REJECTED"
 											? "REJECTED"
-											: "APPROVED",
+											: value === "AWARDED"
+												? "AWARDED"
+												: "APPROVED",
 									)
 								}
 							>
@@ -790,6 +798,9 @@ export function EventSubmissionsManager({
 									</SelectItem>
 									<SelectItem value="REJECTED">
 										{STATUS_LABELS.REJECTED}
+									</SelectItem>
+									<SelectItem value="AWARDED">
+										{STATUS_LABELS.AWARDED}
 									</SelectItem>
 								</SelectContent>
 							</Select>
