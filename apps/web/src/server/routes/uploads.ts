@@ -46,6 +46,20 @@ for (const [bucketType, bucketName] of Object.entries(
 	}
 }
 
+// DEF-SHELL-005（B3）：桶名错位历史数据兼容读取。存量对象/落库引用可能带
+// 旧桶名（FINAL-REPORT §五 DEP-ACCT-CROSS-01 桶收口遗留），读取链按别名
+// 归一到当前桶；对象实体迁移由 scripts/storage-bucket-mismatch-audit.ts
+// 盘点并在测试环境演练，生产数据 MAIN 部署时处置
+const LEGACY_BUCKET_ALIASES = ["community-dev-public"];
+for (const legacyBucket of LEGACY_BUCKET_ALIASES) {
+	const currentBucket = config.storage.bucketNames.public?.trim();
+	if (!currentBucket || legacyBucket === currentBucket) {
+		continue;
+	}
+	bucketAliasEntries.push([legacyBucket, currentBucket]);
+	bucketAliasEntries.push([legacyBucket.toLowerCase(), currentBucket]);
+}
+
 const BUCKET_ALIAS_MAP = new Map(bucketAliasEntries);
 
 const ALLOWED_BUCKETS = new Set(
