@@ -1,5 +1,6 @@
 "use client";
 
+import { isSubmissionDeadlinePassed } from "@/features/event-submissions/utils/submission-deadline";
 import type { MouseEvent } from "react";
 import { toast } from "sonner";
 import type { useEventDetailsState } from "./useEventDetailsState";
@@ -9,10 +10,12 @@ type State = ReturnType<typeof useEventDetailsState>;
 
 interface EventLike {
 	id: string;
+	shortId?: string;
 	isExternalEvent: boolean;
 	externalUrl?: string;
 	organizerContact?: string;
 	organizer?: { email?: string };
+	projectSubmissionDeadline?: string | null;
 }
 
 export function useEventActions(event: EventLike, state: State) {
@@ -139,6 +142,15 @@ export function useEventActions(event: EventLike, state: State) {
 							getSubmissionOwnerId(submission) === user.id,
 					)
 				: false;
+			// DEF-EVENTS-021（B4）：投稿截止前置感知——截止已过且本人尚无作品
+			// 时不再引入 create 入口（服务端 POST 会 400 "deadline has passed"，
+			// 原行为是用户填完表单才失败）。已有作品仍放行列表页（查看/编辑
+			// 语义，服务端对编辑链无截止闸）。
+			if (!hasUserSubmitted && isSubmissionDeadlinePassed(event)) {
+				toast.error("投稿截止时间已过，无法提交新作品");
+				router.push(`/events/${event.id}/submissions`);
+				return;
+			}
 			const route = hasUserSubmitted
 				? `/events/${event.id}/submissions`
 				: `/events/${event.id}/submissions/new`;

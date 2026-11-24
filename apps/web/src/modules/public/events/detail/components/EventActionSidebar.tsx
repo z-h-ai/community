@@ -16,9 +16,15 @@ import {
 	QrCode,
 	ScanLine,
 	Share2,
+	Timer,
 	Trophy,
 } from "lucide-react";
 
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import {
+	getSubmissionDeadline,
+	isSubmissionDeadlinePassed,
+} from "@/features/event-submissions/utils/submission-deadline";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -120,6 +126,13 @@ export function EventActionSidebar({
 				),
 			)
 		: 0;
+	// DEF-EVENTS-021（B4）：投稿截止时间前端感知——有投稿能力且配置了截止
+	// 时间时在信息区直出（截止前显示时间，截止后显示「已截止」），
+	// 服务端投稿门（projectSubmissionDeadline）同源字段，仅提示不改闸。
+	const submissionDeadline = getSubmissionDeadline(event);
+	const submissionDeadlinePassed = isSubmissionDeadlinePassed(event);
+	const showSubmissionDeadline =
+		isEventSubmissionsEnabled(event as any) && Boolean(submissionDeadline);
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -148,6 +161,28 @@ export function EventActionSidebar({
 								: event.address || "地点待定"}
 						</div>
 					</div>
+					{showSubmissionDeadline ? (
+						<div className="flex items-start gap-2.5">
+							<Timer className="mt-0.5 h-4 w-4 shrink-0 text-hh-orange-d" />
+							<div
+								className={`text-sm leading-[1.6] ${submissionDeadlinePassed ? "text-hh-muted" : "text-hh-ink"}`}
+							>
+								投稿截止：
+								{submissionDeadlinePassed
+									? "已截止"
+									: format(
+											submissionDeadline as Date,
+											"M月d日 HH:mm",
+											{
+												locale:
+													locale === "zh"
+														? zhCN
+														: enUS,
+											},
+										)}
+							</div>
+						</div>
+					) : null}
 				</div>
 
 				<div className="h-px bg-hh-line" />
