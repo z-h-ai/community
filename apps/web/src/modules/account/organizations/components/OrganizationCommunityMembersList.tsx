@@ -8,13 +8,13 @@ import {
 	useFullOrganizationQuery,
 } from "@account/organizations/lib/api";
 import type { OrganizationMemberRole } from "@community/lib-server/auth";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
 import {
 	type FilterOption,
 	type MemberAction,
 	type MemberData,
 	MemberList,
 } from "@community/ui/shared/MemberList";
+import { isOrganizationAdminByMembership } from "@shared/organizations/lib/organization-admin";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon, TrashIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -30,7 +30,11 @@ export function OrganizationCommunityMembersList({
 	const { user } = useSession();
 	const { data: organization } = useFullOrganizationQuery(organizationId);
 
-	const userIsOrganizationAdmin = isOrganizationAdmin(organization, user);
+	// CROSS-07（B3）：只认组织成员角色，平台角色不再越权
+	const userIsOrganizationAdmin = isOrganizationAdminByMembership(
+		organization,
+		user?.id,
+	);
 
 	// 转换组织成员数据为 MemberData 格式
 	const transformedMembers: MemberData[] = (organization?.members ?? []).map(
