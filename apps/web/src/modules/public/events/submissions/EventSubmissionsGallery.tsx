@@ -22,6 +22,7 @@ import {
 	useEventSubmissions,
 	useUnvoteSubmission,
 	useVoteSubmission,
+	useVotingResults,
 } from "@/features/event-submissions/hooks";
 import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
 import { usePageVisibility } from "@/hooks/use-page-visibility";
@@ -168,6 +169,19 @@ export function EventSubmissionsGallery({
 	// Unified gate: whether we can show any vote numbers or standings in the gallery
 	const canShowVotes =
 		showVotesOnGallery && (showResults || showLiveVoteVisuals);
+
+	// DEF-EVENTS-010（B3）：结果模式接通专用投票结果端点
+	// GET /api/events/:eventId/voting-results（服务端 judgeWeight/publicWeight
+	// 综合分 + rank），最终榜单不再纯客户端排序。非 HACKATHON（端点 400）或
+	// demo 数据面回退既有客户端 voteCount 排序，既有行为 100% 兼容。
+	const { data: votingResults, isError: isVotingResultsError } =
+		useVotingResults(eventId, {
+			enabled: canShowVotes && showResults && dataSource !== "demo",
+		});
+	const serverRankedResults =
+		showResults && !isVotingResultsError
+			? (votingResults?.submissions ?? null)
+			: null;
 
 	// Ensure `voteCount` sort is only used when vote visibility is allowed
 	useEffect(() => {
@@ -827,11 +841,100 @@ export function EventSubmissionsGallery({
 									</DialogHeader>
 
 									<div className="max-h-[60vh] overflow-auto pr-1 space-y-2">
-										{leaderboardSubmissions.length === 0 ? (
+										{serverRankedResults &&
+										serverRankedResults.length > 0 ? (
+											// DEF-EVENTS-010（B3）：结果模式读专用端点，
+											// 服务端统一 rank/综合分口径
+											serverRankedResults
+												.slice(0, 10)
+												.map((entry) => (
+													<button
+														key={entry.id}
+														type="button"
+														className="w-full rounded-[16px] border border-hh-line bg-hh-surface p-2.5 text-left transition-all duration-200 ease-hh hover:bg-hh-fill"
+														onClick={() => {
+															setIsLeaderboardOpen(
+																false,
+															);
+															scrollToSubmission(
+																entry.id,
+															);
+														}}
+													>
+														<div className="flex items-center gap-3">
+															<div
+																className={cn(
+																	"flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-brand text-xs font-bold",
+																	entry.rank ===
+																		1
+																		? "bg-hh-primary text-hh-white"
+																		: entry.rank ===
+																				2
+																			? "bg-hh-selected text-hh-white"
+																			: entry.rank ===
+																					3
+																				? "bg-hh-orange-soft text-hh-orange-d"
+																				: "bg-hh-fill text-hh-muted",
+																)}
+															>
+																{entry.rank}
+															</div>
+															<div className="min-w-0 flex-1">
+																<p className="truncate text-sm font-medium">
+																	{
+																		entry.title
+																	}
+																</p>
+																<p className="truncate text-xs text-hh-muted">
+																	{[
+																		entry
+																			.user
+																			?.name ??
+																			"-",
+																		...(entry
+																			.awards
+																			?.length
+																			? [
+																					entry.awards
+																						.map(
+																							(
+																								item,
+																							) =>
+																								item
+																									.award
+																									.name,
+																						)
+																						.join(
+																							"、",
+																						),
+																				]
+																			: []),
+																	].join(
+																		" · ",
+																	)}
+																</p>
+															</div>
+															<div className="text-right">
+																<p className="font-brand text-sm font-extrabold text-hh-orange-d">
+																	{
+																		entry.weightedScore
+																	}
+																</p>
+																<p className="text-[10px] text-hh-muted">
+																	综合分
+																</p>
+															</div>
+														</div>
+													</button>
+												))
+										) : leaderboardSubmissions.length ===
+											0 ? (
 											<div className="rounded-[16px] border border-dashed border-hh-line bg-hh-fill px-6 py-8 text-center text-[13px] text-hh-muted">
 												暂无榜单数据
 											</div>
 										) : (
+											// 回退：非 HACKATHON（端点 400）/demo 数据面/
+											// 端点暂无达标作品时，维持既有客户端排序
 											leaderboardSubmissions
 												.slice(0, 10)
 												.map((submission, index) => (
