@@ -923,8 +923,13 @@ const app = new Hono()
 		const session = await requireSession(c);
 		const submissionId = c.req.param("submissionId");
 		const submission = await fetchSubmissionByIdOrThrow(submissionId);
+		// DEF-EVENTS-013（B3）：未授权作品不再伪装 404「Submission not found」，
+		// 改 403 + 明确文案（作品存在但未授权参与展示/投票；详情侧对无权者
+		// 保持 404 不变，不泄露非公开作品存在性）
 		if (!submission.project.communityUseAuth) {
-			throw new HTTPException(404, { message: "Submission not found" });
+			throw new HTTPException(403, {
+				message: "该作品未授权参与展示与投票",
+			});
 		}
 
 		const voteResult = await castVote(submission, session.user.id);
@@ -945,8 +950,11 @@ const app = new Hono()
 		const session = await requireSession(c);
 		const submissionId = c.req.param("submissionId");
 		const submission = await fetchSubmissionByIdOrThrow(submissionId);
+		// DEF-EVENTS-013（B3）：同投票侧口径，404 → 403 + 明确文案
 		if (!submission.project.communityUseAuth) {
-			throw new HTTPException(404, { message: "Submission not found" });
+			throw new HTTPException(403, {
+				message: "该作品未授权参与展示与投票",
+			});
 		}
 
 		const revokeResult = await revokeVote(submission, session.user.id);
