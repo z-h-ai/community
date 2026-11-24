@@ -1,6 +1,10 @@
 "use client";
 
 import {
+	toModerationUrl,
+	toStorageDisplayUrl,
+} from "@/modules/shared/lib/storage-url";
+import {
 	HH_CARD,
 	HH_H3,
 	HH_META,
@@ -14,10 +18,6 @@ import {
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import {
-	toModerationUrl,
-	toStorageDisplayUrl,
-} from "@/modules/shared/lib/storage-url";
 import { cn } from "@community/lib-shared/utils";
 import { Spinner } from "@community/ui/shared/Spinner";
 import {
@@ -35,6 +35,10 @@ import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { v4 as uuid } from "uuid";
 import { CropImageDialog } from "../../settings/components/CropImageDialog";
+import {
+	UNSUPPORTED_IMAGE_MESSAGE_JPG_PNG,
+	reportUnparsableCropImage,
+} from "../../settings/components/crop-image-decode";
 
 export function OrganizationCoverImageForm() {
 	const t = useTranslations();
@@ -50,6 +54,11 @@ export function OrganizationCoverImageForm() {
 		onDrop: (acceptedFiles) => {
 			setImage(acceptedFiles[0]);
 			setCropDialogOpen(true);
+		},
+		// DEF-ACCOUNT-008（B3）：HEIC 等不支持类型此前被 dropzone 静默丢弃
+		//（无 onDropRejected 回调，用户「选了没反应」）——补明确提示
+		onDropRejected: () => {
+			toast.error(UNSUPPORTED_IMAGE_MESSAGE_JPG_PNG);
 		},
 		accept: {
 			"image/png": [".png"],
@@ -70,6 +79,9 @@ export function OrganizationCoverImageForm() {
 
 	const onCrop = async (croppedImageData: Blob | null) => {
 		if (!croppedImageData) {
+			// DEF-ACCOUNT-008（B3）：源图不可解码（如 HEIC 在 Chromium/微信
+			// 内核）时原先静默 return——「点了没反应」，对齐头像链路明确报错
+			reportUnparsableCropImage();
 			return;
 		}
 
