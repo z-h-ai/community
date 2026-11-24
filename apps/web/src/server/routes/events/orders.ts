@@ -25,6 +25,8 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { nanoid } from "nanoid";
 import { z } from "zod";
+// DEF-EVENTS-030（B3）：mock 驱动判定（query 端点 mock 分支）
+import { isMockPaymentDriver } from "../payments/lib/mock-driver";
 import {
 	type WechatPrepareHttpStatus,
 	parseWechatClientContextFromQuery,
@@ -905,6 +907,26 @@ app.post("/:eventId/orders/:orderId/query", async (c) => {
 			return c.json({
 				success: true,
 				data: { status: order.status, alreadyProcessed: true },
+			});
+		}
+
+		// DEF-EVENTS-030（B3）：mock 驱动下 PENDING 单不再进真实微信查询——
+		// 此前 PAYMENT_DRIVER=mock（dev 离线）下单链路可用而 query 链路直接
+		// 打真实微信网关并因 env 缺失抛错 → 恒 500「查询订单失败」，前端
+		// 轮询全断、环境缺配置被伪装成服务端故障。现直接返回本地单态的可
+		// 轮询业务态（对齐微信 trade_state=NOTPAY 语义），完成支付仍走
+		// 既有 mock/native-pay 站内回调（payments/router.ts）。
+		// 真实驱动路径零变化（isMockPaymentDriver 在 production 恒 false）。
+		if (isMockPaymentDriver()) {
+			return c.json({
+				success: true,
+				data: {
+					status: order.status,
+					mock: true,
+					wechatStatus: "NOTPAY",
+					wechatStatusDesc:
+						"订单未支付（mock 驱动：访问 mock/native-pay 模拟扫码完成支付）",
+				},
 			});
 		}
 
