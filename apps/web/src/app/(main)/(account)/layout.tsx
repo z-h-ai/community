@@ -40,7 +40,13 @@ export default function UserLayout({ children }: PropsWithChildren) {
 	}
 
 	return (
-		<div className="flex min-h-screen w-full flex-col">
+		// SHELL-S2（D-04）：移动端 fixed TabBar 会叠在贴底的 Footer 空白区上。
+		// (public) 壳的 pb-24 落在 main 内、Footer 之后，文档底留 96px 让位；
+		// 本壳 Footer 在 main 外（兄弟节点），故让位加在外壳 div 上，
+		// padding 生效于 Footer 之后（lg=901px，与 (public) 同构）。
+		// form-factor-adaptation「fixed bars cover the content that scrolls
+		// under them」——内容侧让位而非裁短 Footer。
+		<div className="flex min-h-screen w-full flex-col pb-24 lg:pb-0">
 			<TopBar />
 			<main className="min-w-0 flex-1">{children}</main>
 			{!isFocusShellPage && <Footer />}
