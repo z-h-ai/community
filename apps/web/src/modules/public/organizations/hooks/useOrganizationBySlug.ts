@@ -79,19 +79,3 @@ export function useOrganizationBySlug(slug: string) {
 		},
 	});
 }
-
-export function useUserOrganizations(userId: string) {
-	return useQuery({
-		queryKey: ["user-organizations", userId],
-		queryFn: async () => {
-			const response = await fetch(`/api/users/${userId}/organizations`);
-			if (!response.ok) {
-				throw new Error("Failed to fetch user organizations");
-			}
-			return response.json();
-		},
-		enabled: !!userId,
-		staleTime: 1000 * 60 * 5,
-		gcTime: 1000 * 60 * 10,
-	});
-}
