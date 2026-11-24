@@ -1070,6 +1070,10 @@ async function hasActiveRegistration(eventId: string, userId: string) {
 	);
 }
 
+// DEF-EVENTS-007（B2）：投稿门报名态收紧为 APPROVED-only（与前端 B1 CROSS-02
+// 判定口径对齐：PENDING 不放开）。此前复用 ACTIVE_REGISTRATION_STATUSES
+// （APPROVED∨PENDING），PENDING 报名者直打投稿端点即可 201 提交作品。
+// 仅约束投稿链；投票链资格（hasActiveRegistration）口径不动。
 async function ensureParticipant(eventId: string, userId: string) {
 	const registration = await db.eventRegistration.findUnique({
 		where: {
@@ -1079,12 +1083,9 @@ async function ensureParticipant(eventId: string, userId: string) {
 			},
 		},
 	});
-	if (
-		!registration ||
-		!ACTIVE_REGISTRATION_STATUSES.includes(registration.status as any)
-	) {
+	if (!registration || registration.status !== "APPROVED") {
 		throw new HTTPException(403, {
-			message: "您需要先报名才能投票",
+			message: "报名审核通过后才能提交作品",
 		});
 	}
 	return registration;
