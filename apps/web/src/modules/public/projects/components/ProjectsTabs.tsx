@@ -101,7 +101,13 @@ export function ProjectsTabs({ isAuthenticated }: ProjectsTabsProps) {
 						className={cn(
 							"h-10 rounded-full bg-none bg-hh-primary px-[18px] text-sm font-semibold text-hh-white",
 							"shadow-hh-primary transition-shadow duration-200 ease-hh hover:shadow-[var(--hh-shadow-primary-hover)]",
-							"hidden md:inline-flex",
+							/*
+							 * DEF-CROSS-05（B2）：移动端露出创建入口——原 `hidden md:inline-flex`
+							 * 使 ≤md 视口无任何创建作品入口。改全视口可见：移动端随页头 flex-col
+							 * 拉满为全宽胶囊（同下方分段器 w-full 口径，390px 不溢出、页面顶部
+							 * 不与 TabBar 重叠），≥md 恢复内容宽（md:w-auto），桌面几何零回退。
+							 */
+							"w-full md:w-auto",
 						)}
 					>
 						<Link href="/projects/create">

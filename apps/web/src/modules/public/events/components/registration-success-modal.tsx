@@ -36,6 +36,12 @@ interface RegistrationSuccessModalProps {
 	eventInfo?: EventInfo;
 	/** G-10：活动详情页路径（如 `/events/{id}`），用于 QR 分享卡与「上传本场作品」next-step */
 	eventHref?: string;
+	/**
+	 * DEF-CROSS-02（B1）：投稿开放（插件 + submissionsOpen，调用方经
+	 * event-stage.eventSubmissionCta 同口径判定）。与报名 APPROVED 共同
+	 * 决定是否展示「立即提交作品」次级动作；缺省 false 不渲染。
+	 */
+	submissionsEnabled?: boolean;
 }
 
 export function RegistrationSuccessModal({
@@ -51,6 +57,7 @@ export function RegistrationSuccessModal({
 	onShowQR,
 	eventInfo,
 	eventHref,
+	submissionsEnabled,
 }: RegistrationSuccessModalProps) {
 	const isMobile = useIsMobile();
 	// Determine if we should show pending state (for approval-required events with PENDING status)
@@ -222,6 +229,23 @@ export function RegistrationSuccessModal({
 
 	const confirmationButton = (
 		<div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+			{/* DEF-CROSS-02（B1）：报名成功后直达投稿的次级动作——报名 APPROVED
+				且投稿开放（调用方传 submissionsEnabled，与详情页 Sidebar 同口径） */}
+			{registrationStatus === "APPROVED" &&
+			eventHref &&
+			submissionsEnabled ? (
+				<Button
+					onClick={() => {
+						onClose();
+						window.location.assign(`${eventHref}/submissions/new`);
+					}}
+					variant="outline"
+					className="px-6 sm:px-8 py-2 font-medium w-full sm:w-auto border-hh-orange-soft bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft/70 hover:text-hh-orange-d"
+					size="lg"
+				>
+					立即提交作品
+				</Button>
+			) : null}
 			{onShowQR && registrationStatus === "APPROVED" && (
 				<Button
 					onClick={() => {

@@ -60,6 +60,12 @@ interface Project {
 
 interface ProjectCardProps {
 	project: Project;
+	/**
+	 * W2：是否渲染点赞/收藏浮层。「我的作品」列表含未完成项目，公开互动
+	 * 接口对未完成项目返回 404「项目不存在或已下架」，作者在自己卡片上
+	 * 点赞只会得到误导错误，故自己的列表传 false 抑制浮层。
+	 */
+	showInteractions?: boolean;
 }
 
 /**
@@ -77,7 +83,10 @@ interface ProjectCardProps {
 const TAG_BASE =
 	"inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap";
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({
+	project,
+	showInteractions = true,
+}: ProjectCardProps) {
 	const t = useTranslations();
 	const router = useRouter();
 	const mainImage = project.screenshots?.[0];
@@ -203,26 +212,30 @@ export function ProjectCard({ project }: ProjectCardProps) {
 				</div>
 			</div>
 
-			{/* 点赞/收藏（hover 浮层；z-2 压过整卡点击区） */}
-			<div
-				className="absolute top-2 right-2 z-[2] opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100"
-				onClick={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-				}}
-			>
-				<ProjectInteractions
-					projectId={project.id}
-					initialLikeCount={project.likeCount}
-					initialIsLiked={
-						project.likes ? project.likes.length > 0 : false
-					}
-					initialIsBookmarked={
-						project.bookmarks ? project.bookmarks.length > 0 : false
-					}
-					variant="overlay"
-				/>
-			</div>
+			{/* 点赞/收藏（hover 浮层；z-2 压过整卡点击区）；own 列表抑制渲染（W2） */}
+			{showInteractions ? (
+				<div
+					className="absolute top-2 right-2 z-[2] opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100"
+					onClick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+					}}
+				>
+					<ProjectInteractions
+						projectId={project.id}
+						initialLikeCount={project.likeCount}
+						initialIsLiked={
+							project.likes ? project.likes.length > 0 : false
+						}
+						initialIsBookmarked={
+							project.bookmarks
+								? project.bookmarks.length > 0
+								: false
+						}
+						variant="overlay"
+					/>
+				</div>
+			) : null}
 		</Card>
 	);
 }

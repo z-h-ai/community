@@ -66,7 +66,10 @@ export interface VisitorRestrictionConfig {
  * 默认新朋友限制配置 - 建议对核心创作行为做限制
  */
 export const DEFAULT_VISITOR_RESTRICTIONS: VisitorRestrictionConfig = {
-	[RestrictedAction.CREATE_COMMENT]: true, // 限制评论
+	// 2026-11-23 用户裁定：评论放开「社区成员」门槛，所有登录用户（含新朋友）
+	// 均可评论；恢复限制只需把此行改回 true（或经 admin 系统配置写
+	// visitor_restrictions 运行时覆盖，key 见 lib-server system-config/visitor-restrictions.ts）。
+	[RestrictedAction.CREATE_COMMENT]: false, // 不限制评论（先放开，后续可改）
 	[RestrictedAction.CREATE_PROJECT]: false, // 限制创建作品
 	[RestrictedAction.CREATE_ORGANIZATION]: true, // 限制创建组织
 	[RestrictedAction.CREATE_EVENT]: false, // 允许创建活动

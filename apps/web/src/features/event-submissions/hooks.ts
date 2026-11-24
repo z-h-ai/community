@@ -7,6 +7,7 @@ import {
 	getEventSubmissions,
 	getSubmission,
 	getVoteStats,
+	reviewSubmission,
 	searchParticipants,
 	unvoteSubmission,
 	updateSubmission,
@@ -15,6 +16,7 @@ import {
 } from "./api";
 import type {
 	EventSubmission,
+	ReviewSubmissionPayload,
 	SubmissionFormValues,
 	SubmissionListResponse,
 	SubmissionVoteResponse,
@@ -123,6 +125,21 @@ export function useAdjustSubmissionVotes(submissionId: string) {
 	return useMutation({
 		mutationFn: (voteCount: number) =>
 			updateSubmissionVoteCount(submissionId, voteCount),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: submissionKeys.all });
+		},
+	});
+}
+
+/**
+ * 作品审核（DEF-EVENTS-001，B1）：管理台通过/拒绝动作 → PUT review 端点。
+ * 成功后失效 submissionKeys.all——管理台列表与画廊（同 query family）状态回读即刷新。
+ */
+export function useReviewSubmission(submissionId: string) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (payload: ReviewSubmissionPayload) =>
+			reviewSubmission(submissionId, payload),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: submissionKeys.all });
 		},

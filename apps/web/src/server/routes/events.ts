@@ -45,6 +45,7 @@ import {
 } from "@community/lib-server/mail/events";
 import { getPublicStorageUrl } from "@community/lib-server/storage";
 import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import {
 	type RegistrationFieldConfig,
 	resolveRegistrationFieldConfig,
@@ -707,7 +708,8 @@ const eventSchema = z
 			.string()
 			.min(1, "Title is required")
 			.max(200, "Title must be at most 200 characters"),
-		richContent: z.string().min(1, "Description is required"),
+		// T-EV2-03: richContent 对 DRAFT 放宽（发布时在 superRefine 强制必填）
+		richContent: z.string().optional(),
 		shortDescription: z
 			.string()
 			.max(200, "Short description must be at most 200 characters")
@@ -720,8 +722,18 @@ const eventSchema = z
 				return trimmed === "" ? undefined : trimmed;
 			}),
 		type: z.enum(["MEETUP", "HACKATHON"]),
-		startTime: z.string().transform((val) => new Date(val)),
-		endTime: z.string().transform((val) => new Date(val)),
+		// T-EV2-03: 时间对 DRAFT 允许缺省（发布时在 superRefine 强制必填）；
+		// 落库前由路由组装处对 DRAFT 兜底默认值（DB 列 NOT NULL）
+		startTime: z
+			.string()
+			.optional()
+			.transform((val) => (val ? new Date(val) : undefined)),
+		endTime: z
+			.string()
+			.optional()
+			.transform((val) => (val ? new Date(val) : undefined)),
+		// T-EV2-03b: 保持原必填口径——前端 buildSubmissionPayload 在发布/草稿
+		// 两路径恒传计算出的 boolean isOnline，无需 default 兜底
 		isOnline: z.boolean(),
 		address: z.string().optional(),
 		organizationId: z.string().optional().nullable(),
@@ -752,6 +764,7 @@ const eventSchema = z
 			.string()
 			.optional()
 			.transform((val) => (val && val.trim() !== "" ? val : undefined)),
+		contentImages: z.array(z.string()).default([]),
 		tags: z.array(z.string()).default([]),
 		featured: z.boolean().default(false),
 		status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"), // 新增status字段
@@ -802,97 +815,134 @@ const eventSchema = z
 		registrationFieldConfig: registrationFieldConfigSchema,
 		submissionFormConfig: submissionFormConfigSchema,
 	})
-	.refine(
-		(data) => {
-			// Validate end time is after start time
-			return data.endTime > data.startTime;
-		},
-		{
-			message: "End time must be after start time",
-			path: ["endTime"],
-		},
-	)
-	.refine(
-		(data) => {
+	.superRefine((data, ctx) => {
+		// T-EV2-03: DRAFT 只保留 title 必填（schema 层已强制），
+		// 「发布专属」约束（描述/时间/线下地址/外链/截止时间）仅在
+		// status !== "DRAFT" 时强制，草稿保存不再被全量校验卡住
+		const isDraft = data.status === "DRAFT";
+
+		const isValidDate = (value: Date | undefined): value is Date =>
+			value !== undefined && !Number.isNaN(value.getTime());
+
+		if (!isDraft) {
+			if (!data.richContent || data.richContent.trim() === "") {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "Description is required",
+					path: ["richContent"],
+				});
+			}
+			if (!isValidDate(data.startTime)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "Start time is required",
+					path: ["startTime"],
+				});
+			}
+			if (!isValidDate(data.endTime)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "End time is required",
+					path: ["endTime"],
+				});
+			}
+			// End time must be after start time
+			if (isValidDate(data.startTime) && isValidDate(data.endTime)) {
+				if (data.endTime <= data.startTime) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "End time must be after start time",
+						path: ["endTime"],
+					});
+				}
+			}
 			// For offline events, address is required
-			if (!data.isOnline) {
-				return data.address && data.address.trim() !== "";
+			if (
+				!data.isOnline &&
+				!(data.address && data.address.trim() !== "")
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "Address is required for offline events",
+					path: ["address"],
+				});
 			}
-			return true;
-		},
-		{
-			message: "Address is required for offline events",
-			path: ["address"],
-		},
-	)
-	.refine(
-		(data) => {
 			// For external events, external URL is required
-			if (data.isExternalEvent) {
-				return data.externalUrl;
+			if (data.isExternalEvent && !data.externalUrl) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "External URL is required for external events",
+					path: ["externalUrl"],
+				});
 			}
-			return true;
-		},
-		{
-			message: "External URL is required for external events",
-			path: ["externalUrl"],
-		},
-	)
-	.refine(
-		(data) => {
 			// Registration deadline may equal start time (registration closes
 			// when the event starts); must not fall after it (VFY-EVENTS-08)
-			if (data.registrationDeadline) {
-				return data.registrationDeadline <= data.startTime;
+			if (
+				data.registrationDeadline &&
+				isValidDate(data.startTime) &&
+				data.registrationDeadline > data.startTime
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message:
+						"Registration deadline must be before event start time",
+					path: ["registrationDeadline"],
+				});
 			}
-			return true;
-		},
-		{
-			message: "Registration deadline must be before event start time",
-			path: ["registrationDeadline"],
-		},
-	)
-	.refine(
-		(data) => {
-			// Validate URLs if provided
-			if (data.onlineUrl) {
-				try {
-					new URL(data.onlineUrl);
-					return true;
-				} catch {
-					return false;
-				}
+		}
+
+		// URL 格式校验对两种状态都生效（仅在字段给出时触发）
+		if (data.onlineUrl) {
+			try {
+				new URL(data.onlineUrl);
+			} catch {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "Online URL must be a valid URL",
+					path: ["onlineUrl"],
+				});
 			}
-			return true;
-		},
-		{
-			message: "Online URL must be a valid URL",
-			path: ["onlineUrl"],
-		},
-	)
-	.refine(
-		(data) => {
-			// Validate external URLs if provided
-			if (data.externalUrl) {
-				try {
-					new URL(data.externalUrl);
-					return true;
-				} catch {
-					return false;
-				}
+		}
+		if (data.externalUrl) {
+			try {
+				new URL(data.externalUrl);
+			} catch {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "External URL must be a valid URL",
+					path: ["externalUrl"],
+				});
 			}
-			return true;
-		},
-		{
-			message: "External URL must be a valid URL",
-			path: ["externalUrl"],
-		},
-	);
+		}
+	});
+
+// DEF-EVENTS-006（B2）：活动生命周期合法迁移矩阵。E2E ND2-3 实证通用 PUT
+// 置 COMPLETED 200 无守卫（COMPLETED↔PUBLISHED 可逆跳变）。合法迁移：
+// - DRAFT → PUBLISHED（发布，编辑页横幅/主提交）
+// - PUBLISHED ↔ REGISTRATION_CLOSED（停止/开启报名通道，status/registration 端点）
+// - PUBLISHED / REGISTRATION_CLOSED → ONGOING（开始活动）
+// - ONGOING → COMPLETED（结束活动）
+// - PUBLISHED / REGISTRATION_CLOSED / ONGOING → CANCELLED（取消活动，带确认）
+// - COMPLETED / CANCELLED 为终态，除原值外不再放行
+const ALLOWED_EVENT_STATUS_TRANSITIONS: Record<string, string[]> = {
+	DRAFT: ["DRAFT", "PUBLISHED"],
+	PUBLISHED: ["PUBLISHED", "REGISTRATION_CLOSED", "ONGOING", "CANCELLED"],
+	REGISTRATION_CLOSED: [
+		"REGISTRATION_CLOSED",
+		"PUBLISHED",
+		"ONGOING",
+		"CANCELLED",
+	],
+	ONGOING: ["ONGOING", "COMPLETED", "CANCELLED"],
+	COMPLETED: ["COMPLETED"],
+	CANCELLED: ["CANCELLED"],
+};
 
 const updateEventSchema = z
 	.object({
 		title: z.string().min(1, "Title is required").optional(),
-		richContent: z.string().min(1, "Description is required").optional(),
+		// T-EV2-03: richContent 允许空串（status === "DRAFT" 时；非 DRAFT 在 superRefine 拒绝空串）
+		richContent: z.string().optional(),
 		shortDescription: z.string().max(200).optional(),
 		type: z.enum(["MEETUP", "HACKATHON"]).optional(),
 		status: z
@@ -960,8 +1010,18 @@ const updateEventSchema = z
 		registrationPendingImage: z.string().optional(),
 		requireProjectSubmission: z.boolean().optional(), // 作品关联设置
 		submissionsEnabled: z.boolean().optional(), // 活动插件：作品提交
+		// DEF-EVENTS-004（B2）：三闸字段收录进通用 PUT（原被 zod 静默剥离，
+		// 非 HACKATHON 组织者经通用通道关/开投稿投票均 0 生效）；/controls
+		// 类型通用化后本通道与专用通道等效
+		registrationOpen: z.boolean().optional(),
+		submissionsOpen: z.boolean().optional(),
+		votingOpen: z.boolean().optional(),
 		askDigitalCardConsent: z.boolean().optional(), // 数字名片公开确认
-		coverImage: z.string().optional(),
+		coverImage: z
+			.string()
+			.optional()
+			.transform((val) => (val?.trim() === "" ? undefined : val)),
+		contentImages: z.array(z.string()).optional(),
 		tags: z.array(z.string()).optional(),
 		featured: z.boolean().optional(),
 		ticketTypes: z
@@ -1013,33 +1073,48 @@ const updateEventSchema = z
 		registrationFieldConfig: registrationFieldConfigUpdateSchema,
 		submissionFormConfig: submissionFormConfigSchema,
 	})
-	.refine(
-		(data) => {
+	.superRefine((data, ctx) => {
+		// T-EV2-03: DRAFT 跳过「同时给出时的成对校验」与空描述拒绝，
+		// 草稿保存不再被发布专属约束卡住
+		const isDraft = data.status === "DRAFT";
+
+		if (!isDraft) {
+			if (
+				data.richContent !== undefined &&
+				data.richContent.trim() === ""
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "Description is required",
+					path: ["richContent"],
+				});
+			}
 			// Keep the same time integrity rule as create for partial updates
 			// where both fields are present in the payload (VFY-EVENTS-03)
 			if (data.startTime && data.endTime) {
-				return data.endTime > data.startTime;
+				if (data.endTime <= data.startTime) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "End time must be after start time",
+						path: ["endTime"],
+					});
+				}
 			}
-			return true;
-		},
-		{
-			message: "End time must be after start time",
-			path: ["endTime"],
-		},
-	)
-	.refine(
-		(data) => {
 			// Deadline may equal start time, must not fall after it
-			if (data.registrationDeadline && data.startTime) {
-				return data.registrationDeadline <= data.startTime;
+			if (
+				data.registrationDeadline &&
+				data.startTime &&
+				data.registrationDeadline > data.startTime
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message:
+						"Registration deadline must be before event start time",
+					path: ["registrationDeadline"],
+				});
 			}
-			return true;
-		},
-		{
-			message: "Registration deadline must be before event start time",
-			path: ["registrationDeadline"],
-		},
-	);
+		}
+	});
 
 const getEventsSchema = z.object({
 	page: z
@@ -1839,23 +1914,9 @@ app.get("/copy-sources/:id", async (c) => {
 // POST /api/events - Create new event (requires authentication)
 app.post("/", async (c) => {
 	try {
-		// Manual validation with better error handling
-		const body = await c.req.json();
-
-		const validationResult = eventSchema.safeParse(body);
-
-		if (!validationResult.success) {
-			console.error("Validation failed:", validationResult.error);
-			return c.json(
-				{
-					success: false,
-					error: "Validation failed",
-					details: validationResult.error.issues,
-				},
-				400,
-			);
-		}
-
+		// T-EV3-A11N-01：鉴权先于 body 解析。原先先 safeParse 后鉴权，匿名带
+		// 残缺 payload 会得到 400 Validation failed，鉴权语义被校验错误遮蔽
+		//（集成 QV d511b8c「顺序问题」）；对齐本文件其他 handler，匿名一律 401。
 		const authContext = await resolveEventCreatorAuth(c.req.raw.headers);
 
 		if (authContext === "invalid-token") {
@@ -1875,6 +1936,23 @@ app.post("/", async (c) => {
 					error: "Authentication required",
 				},
 				401,
+			);
+		}
+
+		// Manual validation with better error handling
+		const body = await c.req.json();
+
+		const validationResult = eventSchema.safeParse(body);
+
+		if (!validationResult.success) {
+			console.error("Validation failed:", validationResult.error);
+			return c.json(
+				{
+					success: false,
+					error: "Validation failed",
+					details: validationResult.error.issues,
+				},
+				400,
 			);
 		}
 
@@ -1918,11 +1996,47 @@ app.post("/", async (c) => {
 
 		const data = validationResult.data;
 
-		// 内容安全审核
+		// T-EV2-03: DRAFT 允许缺省富文本与时间。DB 列 startTime/endTime 为
+		// NOT NULL，缺失/非法时兜底「下个整点起 2 小时」（与前端
+		// getDefaultEventTimes 口径一致）；richContent 空串落库为空串。
+		// PUBLISHED 路径 superRefine 已保证字段齐全，兜底值不会被用到。
+		const draftFallbackStart = (() => {
+			const start = new Date();
+			start.setHours(start.getHours() + 1, 0, 0, 0);
+			return start;
+		})();
+		const draftFallbackEnd = (() => {
+			const end = new Date(draftFallbackStart);
+			end.setHours(draftFallbackStart.getHours() + 2);
+			return end;
+		})();
+		const asValidDateOr = (
+			value: Date | undefined,
+			fallback: Date,
+		): Date =>
+			value !== undefined && !Number.isNaN(value.getTime())
+				? value
+				: fallback;
+
+		const normalizedData = {
+			...data,
+			richContent: data.richContent ?? "",
+			startTime: asValidDateOr(data.startTime, draftFallbackStart),
+			endTime: asValidDateOr(data.endTime, draftFallbackEnd),
+		};
+		const creatorUser =
+			authContext.type === "session"
+				? authContext.session.user
+				: undefined;
+		if (!isAdmin(creatorUser)) {
+			normalizedData.featured = false;
+		}
+
+		// 内容安全审核（DRAFT 空描述以 undefined 传入，审核侧跳过空内容）
 		const moderationResult = await validateEventContent({
-			title: data.title,
-			shortDescription: data.shortDescription,
-			richContent: data.richContent,
+			title: normalizedData.title,
+			shortDescription: normalizedData.shortDescription,
+			richContent: normalizedData.richContent || undefined,
 		});
 
 		if (!moderationResult.isValid) {
@@ -1986,15 +2100,17 @@ app.post("/", async (c) => {
 
 		// Normalize organizationId: collapse null/empty values so Prisma sees undefined
 		const cleanedData = {
-			...data,
+			...normalizedData,
 			organizationId:
-				data.organizationId === null || data.organizationId === ""
+				normalizedData.organizationId === null ||
+				normalizedData.organizationId === ""
 					? undefined
-					: data.organizationId,
+					: normalizedData.organizationId,
 			seriesId:
-				data.seriesId === null || data.seriesId === ""
+				normalizedData.seriesId === null ||
+				normalizedData.seriesId === ""
 					? undefined
-					: data.seriesId,
+					: normalizedData.seriesId,
 		};
 
 		const {
@@ -2224,6 +2340,15 @@ app.get("/:id", async (c) => {
 			);
 		}
 
+		// T-EV2-04: 详情响应强制不缓存，防止编辑后 HTTP/CDN 层回旧值（与列表 GET / 对齐）
+		c.header(
+			"Cache-Control",
+			"no-cache, no-store, must-revalidate, private, max-age=0",
+		);
+		c.header("Pragma", "no-cache");
+		c.header("Expires", "0");
+		c.header("Surrogate-Control", "no-store"); // 用于 EdgeOne 等 CDN
+
 		return c.json({
 			success: true,
 			data: eventWithAdminCheck,
@@ -2274,6 +2399,15 @@ app.get("/:id/detail", async (c) => {
 				404,
 			);
 		}
+
+		// T-EV2-04: 详情别名响应同样强制不缓存（与 GET /:id 对齐）
+		c.header(
+			"Cache-Control",
+			"no-cache, no-store, must-revalidate, private, max-age=0",
+		);
+		c.header("Pragma", "no-cache");
+		c.header("Expires", "0");
+		c.header("Surrogate-Control", "no-store"); // 用于 EdgeOne 等 CDN
 
 		return c.json({
 			success: true,
@@ -2346,10 +2480,10 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 		const id = c.req.param("id");
 		const data = c.req.valid("json");
 
-		// 内容安全审核
+		// 内容安全审核（DRAFT 空描述以 undefined 传入，审核侧跳过空内容）
 		const moderationResult = await validateEventContent({
 			title: data.title,
-			richContent: data.richContent,
+			richContent: data.richContent || undefined,
 			shortDescription: data.shortDescription,
 		});
 
@@ -2444,33 +2578,38 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 		// Time integrity across partial updates: merge payload times with the
 		// persisted values so one-sided updates cannot persist an inverted
 		// range (VFY-EVENTS-03). Deadline may equal start time (VFY-EVENTS-08).
-		const nextStartTime = data.startTime ?? existingEvent.startTime;
-		const nextEndTime = data.endTime ?? existingEvent.endTime;
-		if (nextStartTime && nextEndTime && nextEndTime <= nextStartTime) {
-			return c.json(
-				{
-					success: false,
-					error: "End time must be after start time",
-					code: "INVALID_EVENT_TIME_RANGE",
-				},
-				400,
-			);
-		}
-		const nextRegistrationDeadline =
-			data.registrationDeadline ?? existingEvent.registrationDeadline;
-		if (
-			nextRegistrationDeadline &&
-			nextStartTime &&
-			nextRegistrationDeadline > nextStartTime
-		) {
-			return c.json(
-				{
-					success: false,
-					error: "Registration deadline must be before event start time",
-					code: "INVALID_REGISTRATION_DEADLINE",
-				},
-				400,
-			);
+		// T-EV2-03: 生效状态为 DRAFT（payload status 优先，缺省沿用库内状态）
+		// 时跳过成对校验，草稿保存不被时间完整性卡住。
+		const effectiveStatus = data.status ?? existingEvent.status;
+		if (effectiveStatus !== "DRAFT") {
+			const nextStartTime = data.startTime ?? existingEvent.startTime;
+			const nextEndTime = data.endTime ?? existingEvent.endTime;
+			if (nextStartTime && nextEndTime && nextEndTime <= nextStartTime) {
+				return c.json(
+					{
+						success: false,
+						error: "End time must be after start time",
+						code: "INVALID_EVENT_TIME_RANGE",
+					},
+					400,
+				);
+			}
+			const nextRegistrationDeadline =
+				data.registrationDeadline ?? existingEvent.registrationDeadline;
+			if (
+				nextRegistrationDeadline &&
+				nextStartTime &&
+				nextRegistrationDeadline > nextStartTime
+			) {
+				return c.json(
+					{
+						success: false,
+						error: "Registration deadline must be before event start time",
+						code: "INVALID_REGISTRATION_DEADLINE",
+					},
+					400,
+				);
+			}
 		}
 
 		// Check if user has permission to update this event
@@ -2489,6 +2628,28 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 				},
 				403,
 			);
+		}
+
+		// DEF-EVENTS-006（B2）：状态迁移守卫——非法迁移一律 400（终态不可再生效）
+		if (
+			restUpdateData.status !== undefined &&
+			restUpdateData.status !== existingEvent.status &&
+			!(
+				ALLOWED_EVENT_STATUS_TRANSITIONS[existingEvent.status] ?? []
+			).includes(restUpdateData.status)
+		) {
+			return c.json(
+				{
+					success: false,
+					error: `不允许的活动状态迁移：${existingEvent.status} → ${restUpdateData.status}`,
+					code: "INVALID_STATUS_TRANSITION",
+				},
+				400,
+			);
+		}
+
+		if (!isAdmin(session.user) && restUpdateData.featured !== undefined) {
+			restUpdateData.featured = false;
 		}
 
 		// If updating organizationId, verify user has access to the new organization
@@ -2566,6 +2727,13 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 			? true
 			: (requestedSubmissionsEnabled ??
 				(typeChangedToHackathon ? true : undefined));
+		// 存量非 HACKATHON 活动唯一可达开闸路径：组织者显式开启作品提交时同步打开投稿闸门
+		// （DEF-EVENTS-004 后 submissionsOpen 已可直接显式传，显式值优先于该隐式联动）
+		const submissionsGateDefaults =
+			requestedSubmissionsEnabled === true &&
+			restUpdateData.submissionsOpen === undefined
+				? { submissionsOpen: true }
+				: undefined;
 
 		const { submissionsEnabled: _ignored, ...restUpdateDataWithoutPlugin } =
 			restUpdateData;
@@ -2577,6 +2745,7 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 				registrationFieldConfig: registrationFieldConfig as any,
 			}),
 			...(hackathonControlDefaults ?? {}),
+			...(submissionsGateDefaults ?? {}),
 			...(normalizedHackathonConfig !== undefined && {
 				hackathonConfig:
 					normalizedHackathonConfig === null

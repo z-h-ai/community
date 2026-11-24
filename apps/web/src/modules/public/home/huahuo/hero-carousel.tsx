@@ -574,7 +574,7 @@ export function HeroCarousel({
 								},
 								{
 									label: copy.orgsCta,
-									href: "/projects",
+									href: "/orgs",
 									variant: "line",
 								},
 							]}

@@ -21,6 +21,7 @@ import {
 import { parse as parseCookies } from "cookie";
 import { nanoid } from "nanoid";
 import { updateSeatsInOrganizationSubscription } from "./lib/organization";
+import { organizationDirectTrackGuard } from "./lib/organization-direct-track-guard";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -61,10 +62,36 @@ const twoFactorPlugin = (() => {
 
 export const auth = betterAuth({
 	baseURL: appUrl,
-	trustedOrigins: [
-		appUrl,
-		...(process.env.TRUSTED_ORIGINS?.split(",") || []),
-	].filter(Boolean),
+	// DEP-1 根治（2026-11-24）：better-auth 1.4.18 支持函数形态（getTrustedOrigins 会 await）。
+	// 仅当请求 Origin 与请求自身 Host（X-Forwarded-Host 优先，兼容反代）同源时动态放行，
+	// 跨站伪造 Origin 仍被 origin-check 中间件拒绝；保留 appUrl 与 TRUSTED_ORIGINS env 静态项。
+	// 修复前：非 localhost:PORT 的同源访问（127.0.0.1、局域网 IP、公网 IP:8998）所有带 cookie 的
+	// auth 写操作（sign-in/update-user/sign-out）全部 403 INVALID_ORIGIN，用户头像上传失败即此根因。
+	trustedOrigins: (request?: {
+		headers?: { get: (name: string) => string | null };
+	}) => {
+		const list = [
+			appUrl,
+			...(process.env.TRUSTED_ORIGINS?.split(",") || []),
+		].filter(Boolean);
+		const forwardedHost = request?.headers?.get("x-forwarded-host");
+		const host = forwardedHost
+			? forwardedHost.split(",")[0]?.trim()
+			: request?.headers?.get("host");
+		const originHeader = request?.headers?.get("origin") ?? "";
+		if (!host || !originHeader || originHeader === "null") {
+			return list;
+		}
+		try {
+			const origin = new URL(originHeader);
+			if (origin.host === host) {
+				list.push(origin.origin);
+			}
+		} catch {
+			// 非法 Origin 不加白，交回 origin-check 中间件按既有口径拒绝
+		}
+		return list;
+	},
 	appName: config.appName,
 	// 跨子域名 Cookie 配置（用于单点登录）
 	advanced: process.env.COOKIE_DOMAIN
@@ -162,6 +189,14 @@ export const auth = betterAuth({
 		},
 	},
 	hooks: {
+		// T-ACCT-GAP13-01：封堵 better-auth 组织管理端点双轨直调绕过。
+		// 受信 Origin 会话直调 /organization/update（绕过 Hono 长度/审核）与
+		// /organization/update-member-role（admin 非 owner 越权授 admin，GAP-13）
+		// 在此按 Hono 同口径收紧；其余认证端点零行为变化。见
+		// ./lib/organization-direct-track-guard.ts
+		before: createAuthMiddleware(async (ctx) => {
+			await organizationDirectTrackGuard(ctx as any);
+		}),
 		after: createAuthMiddleware(async (ctx) => {
 			if (ctx.path.startsWith("/organization/accept-invitation")) {
 				const { invitationId } = ctx.body;
@@ -387,6 +422,14 @@ export const auth = betterAuth({
 		},
 	},
 	user: {
+		// DEF-CROSS-01（B1）：additionalFields 补 `input: false` 堵 update-user 自助写入。
+		// better-auth 1.4.18 语义（dist/db/schema.mjs parseInputData）：update-user/sign-up
+		// 收到 input:false 字段的真值 → 400 "X is not allowed to be set"；假值 → 静默剥离。
+		// 服务端直写（自定义 Hono 路由 / databaseHooks 走 Prisma 与 internalAdapter，
+		// 不经 parseInputData）不受影响；output 侧只看 returned，session 返回字段不变。
+		// 保留可写的 5 个资料字段（username/onboardingComplete/locale/bio/userRoleString）
+		// 有合法客户端写入路径：OnboardingForm.tsx:136/281（完善资料黄金链 TC-GOLD-003）、
+		// UserLanguageForm.tsx:38（语言设置）——标 input:false 会直接打断正常注册/资料编辑流程。
 		additionalFields: {
 			username: {
 				type: "string",
@@ -411,58 +454,71 @@ export const auth = betterAuth({
 			whatICanOffer: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			whatIAmLookingFor: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			skills: {
 				type: "string[]",
 				required: false,
+				input: false,
 			},
 			// Level system fields
 			membershipLevel: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 🔧 添加微信相关字段
 			wechatId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatOpenId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatMiniOpenId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatUnionId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			preferredContact: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 手机号字段（自定义API实现，非Better Auth插件）
 			phoneNumber: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			phoneNumberVerified: {
 				type: "boolean",
 				required: false,
+				input: false,
 			},
 			pendingInvitationId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 角色字段用于权限管理
 			role: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 		},
 		deleteUser: {

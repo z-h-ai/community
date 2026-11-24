@@ -4,7 +4,7 @@ import { stageOf } from "@/modules/public/events/lib/event-stage";
 import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { Card } from "@community/ui/ui/card";
-import { SettingsIcon, UsersIcon } from "lucide-react";
+import { SettingsIcon, UploadIcon, UsersIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -80,6 +80,12 @@ interface EventCardProps {
 	registrationStatus?: string;
 	/** URL to manage page for "manage" tab */
 	manageUrl?: string;
+	/**
+	 * DEF-CROSS-02（B1）：卡片层「提交作品」直达链接（`/events/:id/submissions/new`）。
+	 * 判定在调用方经 event-stage.eventSubmissionCta（APPROVED + 投稿开放），
+	 * 传入即渲染 CTA 行（z-2 压过整卡链接）；缺省不渲染，游客语义零变化。
+	 */
+	submissionUrl?: string;
 }
 
 /** 报名状态 → 花火状态标签底色（值表 §10.5：hot/tag/tag.warn；shared badge-styles 禁改） */
@@ -209,6 +215,7 @@ export function EventCard({
 	event,
 	registrationStatus,
 	manageUrl,
+	submissionUrl,
 }: EventCardProps) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -328,6 +335,21 @@ export function EventCard({
 					</span>
 				</div>
 			</div>
+
+			{/* DEF-CROSS-02（B1）：投稿入口行（z-2 压过整卡链接；判定在调用方
+				event-stage.eventSubmissionCta，与详情页 Sidebar/MobileCTA 同口径） */}
+			{submissionUrl ? (
+				<div className="relative z-[2] border-t border-hh-line px-3 pt-2 pb-1">
+					<Link
+						href={submissionUrl}
+						className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-hh-orange-soft px-3.5 text-[13px] font-semibold text-hh-orange-d outline-none transition-shadow duration-200 ease-hh hover:shadow-hh focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
+						onClick={(e) => e.stopPropagation()}
+					>
+						<UploadIcon className="h-3.5 w-3.5" />
+						{t("events.list.cta.submitWork")}
+					</Link>
+				</div>
+			) : null}
 
 			{/* 管理入口（.btn-ghost .btn-sm 语言；z-2 压过整卡链接） */}
 			{manageUrl ? (
