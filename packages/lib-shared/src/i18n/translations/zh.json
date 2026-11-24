@@ -673,6 +673,8 @@
 			"description": "通过继续，您同意我们的服务条款和隐私政策。"
 		},
 		"menu": {
+			"aboutCommunity": "关于社区",
+			"agendaGenerator": "议程生成器",
 			"allrights": "保留所有权利。",
 			"blog": "博客",
 			"changelog": "更新日志",
@@ -684,9 +686,12 @@
 			"feishuKnowledgeBase": "飞书知识库",
 			"icp": "ICP备案",
 			"icpNumber": "备2025000000号-1",
+			"insights": "数据洞察",
 			"login": "登录",
+			"members": "成员",
 			"pricing": "价格",
 			"privacy": "隐私政策",
+			"roles": "职能角色",
 			"terms": "服务条款"
 		},
 		"reset": "重置",
