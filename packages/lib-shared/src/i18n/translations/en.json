@@ -953,7 +953,8 @@
 				"soon": "View details",
 				"live": "Happening",
 				"result": "View recap",
-				"details": "Event details"
+				"details": "Event details",
+				"submitWork": "Submit work"
 			},
 			"reg": {
 				"approved": "Registered",

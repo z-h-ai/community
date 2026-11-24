@@ -20,6 +20,7 @@ import {
 import { CalendarIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { eventSubmissionCta } from "../lib/event-stage";
 import { EventCard } from "./EventCard";
 import type { EventCardEvent } from "./EventCard";
 import { EventCardCompact } from "./EventCardCompact";
@@ -53,6 +54,10 @@ interface Event {
 	featured: boolean;
 	viewCount: number;
 	createdAt: string;
+	/** 投稿闸字段（DEF-CROSS-02，B1）：报名行 payload 全行含列，缺省按插件缺省口径 */
+	requireProjectSubmission?: boolean | null;
+	submissionsEnabled?: boolean | null;
+	submissionsOpen?: boolean | null;
 	organizer: {
 		id: string;
 		name: string;
@@ -194,6 +199,13 @@ export function MyEventsListContent({
 		},
 	) => {
 		if (events.length === 0) return null;
+		// DEF-CROSS-02（B1）：APPROVED + 投稿开放 → 卡片层投稿直达入口
+		// （判定走 event-stage.eventSubmissionCta，与详情页 Sidebar/MobileCTA 同口径）
+		const submissionUrlFor = (event: EventCardEvent) =>
+			eventSubmissionCta(
+				event,
+				options?.registrationStatusMap?.[event.id],
+			)?.href;
 		return (
 			<>
 				{/* Desktop: grid cards */}
@@ -205,6 +217,7 @@ export function MyEventsListContent({
 							registrationStatus={
 								options?.registrationStatusMap?.[event.id]
 							}
+							submissionUrl={submissionUrlFor(event)}
 							manageUrl={
 								options?.showManage
 									? `/events/${event.shortId || event.id}/manage`
@@ -222,6 +235,7 @@ export function MyEventsListContent({
 							registrationStatus={
 								options?.registrationStatusMap?.[event.id]
 							}
+							submissionUrl={submissionUrlFor(event)}
 							manageUrl={
 								options?.showManage
 									? `/events/${event.shortId || event.id}/manage`
