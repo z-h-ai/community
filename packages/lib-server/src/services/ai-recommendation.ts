@@ -1,9 +1,9 @@
 import type {
 	Event,
-	EventRegistration,
-	User,
 	EventProjectSubmission,
+	EventRegistration,
 	RecommendationType,
+	User,
 } from "@prisma/client";
 
 interface AIProviderConfig {
@@ -41,7 +41,10 @@ export interface RecommendedPerson {
 	region?: string;
 	matchReason: string;
 	matchScore: number;
-	profileUrl: string;
+	// DEF-EVENTS-033：公开主页真实路由是 /u/[username]（按用户名寻址）。
+	// 仅在 username 解析成功时产出 /u/<username>；无 username（用户不存在
+	// 或未设置）时置 null，绝不产出 /profile/<id> 死路径。
+	profileUrl: string | null;
 }
 
 export interface RecommendedProject {
@@ -336,7 +339,9 @@ async function processRecommendationResult(
 				region: user.region,
 				matchReason: p.matchReason || "可能感兴趣的伙伴",
 				matchScore: p.matchScore || 75,
-				profileUrl: `/profile/${user.username || user.id}`,
+				// DEF-EVENTS-033：username 已随 registration.user 关系载入，
+				// 直接按 username 产出 /u/*；缺失则置 null（不产出死链）。
+				profileUrl: user.username ? `/u/${user.username}` : null,
 			};
 		});
 
@@ -476,7 +481,8 @@ function generateFallbackRecommendations(
 			region: user.region,
 			matchReason: "活动参与者",
 			matchScore: 70,
-			profileUrl: `/profile/${user.username || user.id}`,
+			// DEF-EVENTS-033：与 AI 主路径同口径——有 username 才产出 /u/*。
+			profileUrl: user.username ? `/u/${user.username}` : null,
 		}));
 
 	return {
