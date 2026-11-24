@@ -1,3 +1,4 @@
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import {
 	ContentType,
 	createContentValidator,
@@ -7,7 +8,6 @@ import { generateUsername, isValidUsername } from "@community/lib-shared/utils";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import { Hono } from "hono";
 import { z } from "zod";
-import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import { authMiddleware } from "../middleware/auth";
 
 const updateProfileSchema = z.object({
@@ -76,8 +76,9 @@ const updateProfileSchema = z.object({
 		.or(z.literal("")),
 	wechatId: z.string().optional().nullable(),
 	wechatQrCode: z.string().optional().nullable(),
-	// Email field - read-only, changes are ignored in updates
-	email: z.string().email().optional(),
+	// 邮箱变更必须走 Better Auth changeEmail（带验证邮件），profile/update 不接受
+	// email：旧 schema 虽自注释 "read-only"，但写库路径实际会覆盖 email 列并置
+	// emailVerified=false 且不发验证邮件，未验证的新邮箱会把账号锁死
 	profilePublic: z.boolean().optional(),
 	showEmail: z.boolean().optional(),
 	showWechat: z.boolean().optional(),
@@ -137,6 +138,7 @@ export const profileRouter = new Hono()
 	.get("/profile/check-username", async (c) => {
 		try {
 			const { username } = c.req.query();
+			const currentUser = c.get("user");
 
 			if (!username) {
 				return c.json({ error: "Username is required" }, 400);
@@ -150,12 +152,15 @@ export const profileRouter = new Hono()
 				});
 			}
 
-			// Check if username is already taken
+			// Check if username is already taken（排除自己：保持原用户名不误报 taken）
 			const existingUser = await db.user.findFirst({
 				where: {
 					username: {
 						equals: username,
 						mode: "insensitive",
+					},
+					id: {
+						not: currentUser.id,
 					},
 				},
 			});
@@ -362,36 +367,6 @@ export const profileRouter = new Hono()
 				}
 			}
 
-			const trimmedEmail =
-				validatedData.email !== undefined
-					? validatedData.email.trim()
-					: undefined;
-			const normalizedCurrentEmail = currentUser.email.toLowerCase();
-
-			// Check if email is already taken by another user (only if email is provided)
-			if (
-				trimmedEmail &&
-				trimmedEmail.toLowerCase() !== normalizedCurrentEmail
-			) {
-				const existingEmailUser = await db.user.findFirst({
-					where: {
-						email: trimmedEmail,
-						id: {
-							not: currentUser.id,
-						},
-					},
-				});
-
-				if (existingEmailUser) {
-					return c.json(
-						{
-							error: "该邮箱已被其他用户使用",
-						},
-						400,
-					);
-				}
-			}
-
 			// Build update data object with only provided fields
 			const updateData: any = {};
 
@@ -457,12 +432,7 @@ export const profileRouter = new Hono()
 			if (validatedData.wechatQrCode !== undefined) {
 				updateData.wechatQrCode = validatedData.wechatQrCode || null;
 			}
-			if (validatedData.email !== undefined) {
-				updateData.email = trimmedEmail;
-				if (trimmedEmail?.toLowerCase() !== normalizedCurrentEmail) {
-					updateData.emailVerified = false;
-				}
-			}
+			// email / emailVerified 不接受本端点写入（见 updateProfileSchema 注释）
 			if (validatedData.profilePublic !== undefined) {
 				updateData.profilePublic = validatedData.profilePublic;
 			}
@@ -534,7 +504,8 @@ export const profileRouter = new Hono()
 					showEmail: updatedUser.showEmail,
 					showWechat: updatedUser.showWechat,
 					realName: updatedUser.realName,
-					idCard: updatedUser.idCard,
+					// 明文身份证号不回传更新响应（前端不消费该响应字段）；本人回读/
+					// 身份弹窗预填仍走 GET /api/profile
 					idCardVerified: updatedUser.idCardVerified,
 					shippingAddress: updatedUser.shippingAddress,
 					shippingName: updatedUser.shippingName,
@@ -613,6 +584,9 @@ export const profileRouter = new Hono()
 					email: true,
 					emailVerified: true,
 					username: true,
+					// T-ACCT-V5-01 缺口 B：补 image，/me 头像不再 100% 依赖
+					// session 链兜底（userProfile?.image || user?.image）
+					image: true,
 					bio: true,
 					region: true,
 					phoneNumber: true,
@@ -650,10 +624,13 @@ export const profileRouter = new Hono()
 				return c.json({ error: "User not found" }, 404);
 			}
 
-			// S3ACCT-2：local driver 下裸 path 存储字段归一为同源回读相对路径
+			// S3ACCT-2：local driver 下裸 path 存储字段归一为同源回读相对路径；
+			// T-ACCT-V5-01 缺口 B：image 同款归一（对齐 GET /api/auth/get-session
+			// 的出口口径），未上传头像时归一为 null（区分于字段缺失）
 			return c.json({
 				user: {
 					...user,
+					image: toLocalDisplayUrl(user.image) ?? null,
 					wechatQrCode: toLocalDisplayUrl(user.wechatQrCode),
 				},
 			});
@@ -742,13 +719,16 @@ export const profileRouter = new Hono()
 				skip: offset,
 			});
 
-			// showEmail=false 时剔除 email 字段（VFY-ACCOUNT-13）
+			// 隐私裁剪（VFY-ACCOUNT-13）：showEmail=false 剔除 email，
+			// showWechat=false 同口径剔除 wechatId——此前仅剔 email，
+			// showWechat=false 的成员微信号仍被任何登录用户拿到（P0 泄露）
 			const sanitizedMembers = members.map((member) => {
-				if (member.showEmail) {
-					return member;
-				}
-				const { email: _hiddenEmail, ...memberWithoutEmail } = member;
-				return memberWithoutEmail;
+				const { email, wechatId, ...memberWithoutContacts } = member;
+				return {
+					...memberWithoutContacts,
+					...(member.showEmail ? { email } : {}),
+					...(member.showWechat ? { wechatId } : {}),
+				};
 			});
 
 			return c.json({ members: sanitizedMembers });

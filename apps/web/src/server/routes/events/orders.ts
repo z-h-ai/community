@@ -25,11 +25,15 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { nanoid } from "nanoid";
 import { z } from "zod";
+// DEF-EVENTS-030（B3）：mock 驱动判定（query 端点 mock 分支）
+import { isMockPaymentDriver } from "../payments/lib/mock-driver";
 import {
 	type WechatPrepareHttpStatus,
 	parseWechatClientContextFromQuery,
 	prepareEventTicketWechatPayment,
 } from "../payments/lib/wechat-prepare";
+// DEF-EVENTS-032（B3）：兑换旁路投稿闸（与报名旁路/主链投稿门同口径）
+import { evaluateRegistrationSubmissionGate } from "./registration-submission-gate";
 
 const registerAnswersSchema = z
 	.array(
@@ -906,6 +910,26 @@ app.post("/:eventId/orders/:orderId/query", async (c) => {
 			});
 		}
 
+		// DEF-EVENTS-030（B3）：mock 驱动下 PENDING 单不再进真实微信查询——
+		// 此前 PAYMENT_DRIVER=mock（dev 离线）下单链路可用而 query 链路直接
+		// 打真实微信网关并因 env 缺失抛错 → 恒 500「查询订单失败」，前端
+		// 轮询全断、环境缺配置被伪装成服务端故障。现直接返回本地单态的可
+		// 轮询业务态（对齐微信 trade_state=NOTPAY 语义），完成支付仍走
+		// 既有 mock/native-pay 站内回调（payments/router.ts）。
+		// 真实驱动路径零变化（isMockPaymentDriver 在 production 恒 false）。
+		if (isMockPaymentDriver()) {
+			return c.json({
+				success: true,
+				data: {
+					status: order.status,
+					mock: true,
+					wechatStatus: "NOTPAY",
+					wechatStatusDesc:
+						"订单未支付（mock 驱动：访问 mock/native-pay 模拟扫码完成支付）",
+				},
+			});
+		}
+
 		const wechatStatus = await queryWechatOrderStatus(order.orderNo);
 
 		if (wechatStatus.tradeState === "SUCCESS") {
@@ -1220,6 +1244,11 @@ app.post(
 				select: {
 					id: true,
 					requireProjectSubmission: true,
+					// DEF-EVENTS-032（B3）：兑换旁路投稿闸所需字段（主链同口径）
+					type: true,
+					submissionsEnabled: true,
+					submissionsOpen: true,
+					endTime: true,
 				},
 			});
 
@@ -1329,42 +1358,59 @@ app.post(
 				answers,
 			});
 
+			// DEF-EVENTS-032（B3）：兑换旁路投稿与报名旁路同口径——补齐主链
+			// 投稿门（APPROVED-only / endTime 硬闸 / submissionsOpen /
+			// isEventSubmissionsEnabled）。此前兑换路径完全无闸，paid 邀请兑换
+			// 即可直挂 SUBMITTED 投稿。闸不过则跳过投稿创建，兑换主链结果不变。
+			let submissionSkippedReason: string | undefined;
 			if (projectId && event.requireProjectSubmission) {
-				const existingSubmission =
-					await db.eventProjectSubmission.findUnique({
-						where: {
-							eventId_projectId: {
-								eventId,
-								projectId,
-							},
-						},
-					});
-
-				if (!existingSubmission) {
-					const project = await db.project.findUnique({
-						where: { id: projectId },
-						select: { title: true, description: true },
-					});
-
-					if (project) {
-						await db.eventProjectSubmission.create({
-							data: {
-								eventId,
-								projectId,
-								userId: session.user.id,
-								submissionType: "DEMO_PROJECT",
-								title: project.title,
-								description:
-									project.description || "作品注册提交",
-								status: "SUBMITTED",
-								projectSnapshot: {},
+				const gate = evaluateRegistrationSubmissionGate(
+					event,
+					registration.status,
+				);
+				if (gate.allowed) {
+					const existingSubmission =
+						await db.eventProjectSubmission.findUnique({
+							where: {
+								eventId_projectId: {
+									eventId,
+									projectId,
+								},
 							},
 						});
+
+					if (!existingSubmission) {
+						const project = await db.project.findUnique({
+							where: { id: projectId },
+							select: { title: true, description: true },
+						});
+
+						if (project) {
+							await db.eventProjectSubmission.create({
+								data: {
+									eventId,
+									projectId,
+									userId: session.user.id,
+									submissionType: "DEMO_PROJECT",
+									title: project.title,
+									description:
+										project.description || "作品注册提交",
+									status: "SUBMITTED",
+									projectSnapshot: {},
+								},
+							});
+						}
 					}
+				} else {
+					submissionSkippedReason = gate.reason;
 				}
 			}
 
-			return c.json({ success: true, data: registration });
+			return c.json({
+				success: true,
+				data: registration,
+				...(submissionSkippedReason ? { submissionSkippedReason } : {}),
+			});
 		} catch (error: any) {
 			logger.error("Error redeeming invite:", error);
 			return c.json(

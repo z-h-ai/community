@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
 	CATEGORY_PREFIXES,
 	getGuestTabKeys,
@@ -9,29 +9,23 @@ import {
 } from "../mobile-entry-policy";
 
 describe("mobile entry policy", () => {
-	it("should always point mobile home href to events", () => {
-		expect(getMobileHomeHref(false)).toBe("/events");
-		expect(getMobileHomeHref(true)).toBe("/events");
+	it("should always point mobile home href to site root regardless of auth", () => {
+		expect(getMobileHomeHref(false)).toBe("/");
+		expect(getMobileHomeHref(true)).toBe("/");
 	});
 
-	it("should remove organizations from guest tabs and keep login", () => {
-		expect(getGuestTabKeys()).toEqual([
-			"home",
-			"docs",
-			"create",
-			"notifications",
-			"login",
-		]);
+	it("should keep guest tabs to home/events/login without me entry", () => {
+		const keys = getGuestTabKeys();
+		expect(keys).toEqual(["home", "events", "login"]);
+		expect(keys).not.toContain("me");
+		expect(new Set(keys).size).toBe(keys.length);
 	});
 
-	it("should keep me entry in authenticated tabs", () => {
-		expect(getUserTabKeys()).toEqual([
-			"home",
-			"docs",
-			"create",
-			"notifications",
-			"me",
-		]);
+	it("should keep authenticated tabs to home/events/me without login entry", () => {
+		const keys = getUserTabKeys();
+		expect(keys).toEqual(["home", "events", "me"]);
+		expect(keys).not.toContain("login");
+		expect(new Set(keys).size).toBe(keys.length);
 	});
 
 	it("should cover all category list pages with discovery routes", () => {

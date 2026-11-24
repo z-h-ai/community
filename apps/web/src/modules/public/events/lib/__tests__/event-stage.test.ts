@@ -3,6 +3,7 @@ import type { EventCardEvent } from "../../components/EventCard";
 import {
 	eventCountLine,
 	eventCta,
+	eventSubmissionCta,
 	remainingSeats,
 	stageOf,
 } from "../event-stage";
@@ -209,5 +210,41 @@ describe("eventCountLine", () => {
 		const ev = makeEvent();
 		ev._count.registrations = 0;
 		expect(eventCountLine(ev, (k) => k, NOW)).toBe("events.list.countNone");
+	});
+});
+
+describe("eventSubmissionCta", () => {
+	it("APPROVED + 投稿开放 → 直达 /submissions/new", () => {
+		const ev = makeEvent({ type: "HACKATHON" });
+		expect(eventSubmissionCta(ev, "APPROVED")).toEqual({
+			href: `/events/${ev.shortId}/submissions/new`,
+		});
+	});
+
+	it("非 APPROVED（PENDING/WAITLISTED/未报名）→ 不渲染（PENDING 不放开，DEF-EVENTS-007 属 B2）", () => {
+		const ev = makeEvent({ type: "HACKATHON" });
+		expect(eventSubmissionCta(ev, "PENDING")).toBeNull();
+		expect(eventSubmissionCta(ev, "WAITLISTED")).toBeNull();
+		expect(eventSubmissionCta(ev, null)).toBeNull();
+	});
+
+	it("投稿插件未开（非 HACKATHON 且无 requireProjectSubmission）→ 不渲染", () => {
+		const ev = makeEvent({ type: "MEETUP" });
+		expect(eventSubmissionCta(ev, "APPROVED")).toBeNull();
+	});
+
+	it("submissionsOpen 闸关闭 → 不渲染", () => {
+		const ev = makeEvent({
+			type: "HACKATHON",
+			submissionsOpen: false,
+		});
+		expect(eventSubmissionCta(ev, "APPROVED")).toBeNull();
+	});
+
+	it("显式 submissionsEnabled=true 开插件（非 HACKATHON 也可投）", () => {
+		const ev = makeEvent({ submissionsEnabled: true });
+		expect(eventSubmissionCta(ev, "APPROVED")?.href).toBe(
+			"/events/ev00001/submissions/new",
+		);
 	});
 });

@@ -1004,7 +1004,8 @@
 				"soon": "看详情",
 				"live": "进行中",
 				"result": "看回顾",
-				"details": "活动详情"
+				"details": "活动详情",
+				"submitWork": "提交作品"
 			},
 			"reg": {
 				"approved": "已报名",
@@ -1534,6 +1535,7 @@
 					"approve": "通过",
 					"noTicketType": "无票种",
 					"participant": "参与者",
+					"promote": "晋升为正式",
 					"registered": "报名时间",
 					"reject": "拒绝",
 					"status": "状态",
@@ -2811,6 +2813,10 @@
 					"scanToContact": "扫码联系管理员",
 					"title": "申请已提交！",
 					"wechat": "微信："
+				},
+				"duplicate": {
+					"title": "已提交过申请",
+					"description": "您的加入申请正在等待 {name} 组织管理员审核，请耐心等待审核结果通知。"
 				},
 				"subtitle": "完善资料后即可提交申请",
 				"title": "申请加入 {name}",

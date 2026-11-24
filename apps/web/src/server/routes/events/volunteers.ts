@@ -5,8 +5,10 @@ import { NotificationType } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
 
+// DEF-EVENTS-009（B2）：ID 补非空边界；处理函数必须消费校验结果
+// （c.req.valid("json")），不得回读原始 body。
 const volunteerApplicationSchema = z.object({
-	eventVolunteerRoleId: z.string(),
+	eventVolunteerRoleId: z.string().min(1),
 	note: z.string().min(1, "请填写申请说明"),
 });
 
@@ -25,7 +27,9 @@ const app = new Hono()
 
 			const user = session.user;
 
-			const { eventVolunteerRoleId, note } = await c.req.json();
+			// DEF-EVENTS-009（B2）：消费 zValidator 校验结果，原 c.req.json()
+			// 回读原始 body 使校验形同虚设（布尔以字符串落库/越权字段可注入）
+			const { eventVolunteerRoleId, note } = c.req.valid("json");
 			const eventId = c.req.param("eventId");
 
 			if (!eventId) {

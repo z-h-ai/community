@@ -13,7 +13,7 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon, Square2StackIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -96,13 +96,29 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 
 		return (
 			<div className="w-full">
-				<div className="mb-5">
-					<h1 className="text-3xl leading-tight font-extrabold tracking-[-0.01em] text-hh-ink">
-						{t("tab_nav.events")}
-					</h1>
-					<p className="mt-1.5 text-sm text-hh-muted">
-						{t("events.filters.description")}
-					</p>
+				<div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+					<div>
+						<h1 className="text-3xl leading-tight font-extrabold tracking-[-0.01em] text-hh-ink">
+							{t("tab_nav.events")}
+						</h1>
+						<p className="mt-1.5 text-sm text-hh-muted">
+							{t("events.filters.description")}
+						</p>
+					</div>
+					{/* DEF-EVENTS-017（B3）：系列活动列表页此前为软孤儿（唯一栏目级入口
+						是未挂载的 AppSidebar pathname 判断，非活链）——/events 页头补
+						公开入口；游客分支同步露出（系列页为 PUB 页，无会话门槛） */}
+					<Button
+						asChild
+						size="sm"
+						variant="outline"
+						className="h-10 w-full rounded-full border-hh-line bg-hh-surface px-[18px] text-sm font-semibold text-hh-ink shadow-hh transition-shadow duration-200 ease-hh hover:bg-hh-fill hover:text-hh-ink md:w-auto"
+					>
+						<Link href="/events/series">
+							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
+							系列活动
+						</Link>
+					</Button>
 				</div>
 				{shouldShowVisitorLoginBanner(isAuthenticated) ? (
 					<div className="mb-4">
@@ -134,6 +150,19 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 					</div>
 				</div>
 				<div className="flex flex-col gap-3 md:flex-row md:items-center">
+					{/* DEF-EVENTS-017（B3）：系列活动列表页软孤儿收口——/events 页头
+						补公开入口（同游客分支），置于创建入口左侧次要位 */}
+					<Button
+						asChild
+						size="sm"
+						variant="outline"
+						className="h-10 w-full rounded-full border-hh-line bg-hh-surface px-[18px] text-sm font-semibold text-hh-ink shadow-hh transition-shadow duration-200 ease-hh hover:bg-hh-fill hover:text-hh-ink md:w-auto"
+					>
+						<Link href="/events/series">
+							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
+							系列活动
+						</Link>
+					</Button>
 					<Button
 						asChild
 						size="sm"
@@ -141,7 +170,13 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 						className={cn(
 							"h-10 rounded-full bg-hh-primary px-[18px] text-sm font-semibold text-hh-white",
 							"shadow-hh-primary transition-shadow duration-200 ease-hh hover:shadow-[var(--hh-shadow-primary-hover)]",
-							"hidden md:inline-flex",
+							/*
+							 * DEF-CROSS-05（B2）：移动端露出创建入口——原 `hidden md:inline-flex`
+							 * 使 ≤md 视口无任何创建活动入口。改全视口可见：移动端随页头 flex-col
+							 * 拉满为全宽胶囊（同下方分段器 w-full 口径，390px 不溢出、页面顶部
+							 * 不与 TabBar 重叠），≥md 恢复内容宽（md:w-auto），桌面几何零回退。
+							 */
+							"w-full md:w-auto",
 						)}
 					>
 						<Link href="/events/create">

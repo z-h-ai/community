@@ -96,10 +96,13 @@ export function OrganizationForm({
 		}
 
 		try {
-			// AD-06：改走平台级改名端点 PUT /api/admin/organizations/:id（Prisma 直写
-			// + MANAGE_ORGANIZATIONS）。原 better-auth organization.update 要求调用者
-			// 是该组织 owner，平台管理员非成员必失败（D-8）。平台级改名不再联动改 slug
-			//（slug 变更属显式操作，走 body.slug 由端点查重，撞占用返回 409 文案）。
+			// 改名融合口径（T-ORG-RUNTIME-03 + AD-06）：后台详情页平台管理员通常
+			// 非组织成员，组织内端点 PUT /api/organizations/:id（owner/admin 鉴权）
+			// 对其必 403（D-8），故走平台级端点 PUT /api/admin/organizations/:id
+			//（Prisma 直写 + MANAGE_ORGANIZATIONS）；两方案同效消除了
+			// better-auth organization.update 双写绕过校验的旧路径。平台级改名不
+			// 联动改 slug（slug 变更属显式操作，走 body.slug 由端点查重，撞占用
+			// 返回 409 文案），既有 /orgs/[slug] 链接保持有效。
 			const updatedOrganization = await updateAdminOrganization(
 				organization.id,
 				{ name },
@@ -120,7 +123,8 @@ export function OrganizationForm({
 
 			toast.success(t("admin.organizations.form.notifications.success"));
 		} catch (error) {
-			// 不吞错（AD-09 口径）：409「slug 已被占用」、403 无权限文案透传
+			// 不吞错（AD-09 口径）：409「slug 已被占用」、403 无权限文案透传，
+			// 拿不到再回退通用词条。
 			toast.error(
 				error instanceof Error
 					? error.message

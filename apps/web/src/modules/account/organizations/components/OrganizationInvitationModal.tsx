@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@community/ui/ui/button";
-import { authClient } from "@community/lib-client/auth/client";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { organizationListQueryKey } from "@account/organizations/lib/api";
 import {
@@ -158,13 +157,25 @@ export function OrganizationInvitationModal({
 				return;
 			}
 
-			const { error } = await authClient.organization.rejectInvitation({
-				invitationId,
-			});
-
-			if (error) {
-				throw error;
+			// OR-4（T-ORG-RUNTIME-01）：拒绝走自研端点（org admin 或目标本人
+			// targetUserId 匹配即可，不依赖邮箱）。better-auth rejectInvitation
+			// 强校验 invitation.email === session.user.email，站内邀请的 email
+			// 是占位地址，本人拒绝必 403。
+			const response = await fetch(
+				`/api/organizations/invitations/${invitationId}/reject`,
+				{
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) {
+				throw new Error(data.error || "拒绝邀请失败");
 			}
+
+			await queryClient.invalidateQueries({
+				queryKey: organizationListQueryKey,
+			});
 
 			router.replace("/");
 		} catch (error) {

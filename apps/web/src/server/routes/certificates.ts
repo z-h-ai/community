@@ -220,6 +220,41 @@ app.post(
 	},
 );
 
+// DEF-EVENTS-018（B3）：奖项目录读取（登录即可）——批量颁奖表单的 awardId
+// 数据源。此前目录仅 /api/super-admin/awards（平台管理员限定），组织者/
+// 活动管理员无法取得可选奖项，批量颁奖端点（:224）因此零前端消费。
+// 只读目录元数据，不触碰任何颁奖写路径；平台管理员接口零改动。
+app.get("/awards", async (c) => {
+	try {
+		const session = await auth.api.getSession({
+			headers: c.req.header() as any,
+		});
+		if (!session?.user) {
+			return c.json({ error: "Unauthorized" }, 401);
+		}
+
+		const awards = await db.award.findMany({
+			where: { isActive: true },
+			orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+			select: {
+				id: true,
+				name: true,
+				description: true,
+				category: true,
+				level: true,
+				iconUrl: true,
+				color: true,
+				cpReward: true,
+			},
+		});
+
+		return c.json({ success: true, data: awards });
+	} catch (error) {
+		console.error("Error fetching awards catalog:", error);
+		return c.json({ error: "Internal server error" }, 500);
+	}
+});
+
 // 批量为活动作品颁发奖项
 app.post(
 	"/events/:eventId/awards/batch",

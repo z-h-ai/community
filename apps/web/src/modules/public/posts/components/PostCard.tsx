@@ -69,9 +69,7 @@ export function PostCard({ post }: PostCardProps) {
 		>
 			{/* Header: avatar + name + channel + time */}
 			<div className="mb-3 flex items-center gap-2">
-				<Link
-					href={post.user.username ? `/u/${post.user.username}` : "#"}
-				>
+				<Link href={`/u/${post.user.username || post.user.id}`}>
 					<UserAvatar
 						name={post.user.name}
 						avatarUrl={post.user.image}

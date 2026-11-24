@@ -29,6 +29,7 @@ import {
 	EllipsisHorizontalIcon,
 	EyeIcon,
 	EyeSlashIcon,
+	PencilSquareIcon,
 	StarIcon,
 	UserIcon,
 } from "@heroicons/react/24/outline";
@@ -551,6 +552,21 @@ export default function AdminTemplatesPage() {
 													align="end"
 													className="rounded-[16px] border-hh-line bg-hh-surface p-1.5 shadow-hh-lg"
 												>
+													{/* DEF-EVENTS-017（B3）：模板编辑页此前为硬孤儿
+														（全站 0 入站，本列表页无编辑跳转）——行内菜单补
+														「编辑模板」入口；编辑页自身校验 createdBy/
+														super_admin，越权由页内守卫回落 */}
+													<DropdownMenuItem
+														onClick={() =>
+															router.push(
+																`/templates/${template.id}/edit`,
+															)
+														}
+														className="rounded-[10px] text-[13px] text-hh-ink focus:bg-hh-fill focus:text-hh-ink"
+													>
+														<PencilSquareIcon className="mr-2 size-4" />
+														编辑模板
+													</DropdownMenuItem>
 													{!template.isFeatured ? (
 														<DropdownMenuItem
 															onClick={() =>

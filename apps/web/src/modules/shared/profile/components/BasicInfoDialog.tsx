@@ -62,7 +62,9 @@ const basicInfoSchema = z.object({
 		.optional(),
 	wechatId: z.string().max(50, "微信号不能超过50个字符").optional(),
 	wechatQrCode: z.string().optional(),
-	email: z.string().email("邮箱格式不正确").optional(),
+	// email 不进表单 schema：服务端 updateProfileSchema 已收口（email 走账号
+	// 安全 + 邮件验证链路），此处保留可编辑输入会伪装成可保存，toast 报成功
+	// 但 DB 永不变化（S3ACCT-3 假保存）。email 只读展示见下方 FormItem。
 });
 
 type BasicInfoFormValues = z.infer<typeof basicInfoSchema>;
@@ -109,7 +111,6 @@ export function BasicInfoDialog({
 			phoneNumber: initialData.phoneNumber || "",
 			wechatId: initialData.wechatId || "",
 			wechatQrCode: initialData.wechatQrCode || "",
-			email: initialData.email || "",
 		},
 	});
 
@@ -399,30 +400,29 @@ export function BasicInfoDialog({
 									)}
 								/>
 
-								<FormField
-									control={form.control}
-									name="email"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel className="flex items-center gap-2">
-												<MailIcon className="h-4 w-4" />
-												邮箱
-											</FormLabel>
-											<FormControl>
-												<Input
-													{...field}
-													value={field.value || ""}
-													placeholder="请输入常用邮箱"
-													type="email"
-												/>
-											</FormControl>
-											<FormDescription>
-												邮箱用于活动通知与联系，仅互关可见，修改后将重新验证
-											</FormDescription>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
+								{/* email 只读展示：修改走「账号安全」（需邮件验证），
+									不再提供假的可编辑入口（S3ACCT-3）。注意：这里脱离
+									FormField 渲染，只能用纯元素（FormLabel/FormDescription
+									依赖 useFormField 上下文，脱离会 throw） */}
+								<FormItem>
+									<label className="flex items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+										<MailIcon className="h-4 w-4" />
+										邮箱
+									</label>
+									<Input
+										value={initialData.email || ""}
+										readOnly
+										aria-readonly="true"
+										placeholder="未绑定邮箱"
+										type="email"
+										className="text-hh-muted cursor-not-allowed"
+										tabIndex={-1}
+									/>
+									<p className="text-sm text-muted-foreground">
+										邮箱用于活动通知与联系，仅互关可见；如需修改请前往
+										「账号安全」设置，需完成邮件验证
+									</p>
+								</FormItem>
 							</div>
 
 							{/* 微信二维码上传 */}

@@ -7,6 +7,7 @@ import {
 	CalendarIcon,
 	MapPinIcon,
 	SettingsIcon,
+	UploadIcon,
 	UsersIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -30,6 +31,11 @@ interface EventCardCompactProps {
 	registrationStatus?: string;
 	/** URL to manage page for "manage" tab */
 	manageUrl?: string;
+	/**
+	 * DEF-CROSS-02（B1）：卡片层「提交作品」直达链接（判定同 EventCard，
+	 * 调用方经 event-stage.eventSubmissionCta），传入即渲染 CTA 行。
+	 */
+	submissionUrl?: string;
 }
 
 const REGISTRATION_TAG_CLASS: Record<string, string> = {
@@ -48,6 +54,7 @@ export function EventCardCompact({
 	event,
 	registrationStatus,
 	manageUrl,
+	submissionUrl,
 }: EventCardCompactProps) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -155,6 +162,20 @@ export function EventCardCompact({
 					</div>
 				</div>
 			</Link>
+
+			{/* DEF-CROSS-02（B1）：投稿入口行（判定在调用方，与详情页同口径） */}
+			{submissionUrl ? (
+				<div className="border-t border-hh-line px-3 pt-1.5 pb-1">
+					<Link
+						href={submissionUrl}
+						className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-hh-orange-soft px-3.5 text-[13px] font-semibold text-hh-orange-d transition-colors duration-200 ease-hh hover:bg-hh-primary hover:text-hh-white"
+						onClick={(e) => e.stopPropagation()}
+					>
+						<UploadIcon className="h-3.5 w-3.5" />
+						{t("events.list.cta.submitWork")}
+					</Link>
+				</div>
+			) : null}
 
 			{/* 管理入口 */}
 			{manageUrl ? (

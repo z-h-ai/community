@@ -60,7 +60,12 @@ const profileFormSchema = z.object({
 		.regex(
 			/^[a-zA-Z0-9][a-zA-Z0-9_]*[a-zA-Z0-9]$|^[a-zA-Z0-9]$/,
 			"Username can only contain letters, numbers, and underscores. Cannot start or end with underscore.",
-		),
+		)
+		// 空串 = 未设置用户名（表单默认值 user.username || ""），对齐服务端
+		// updateProfileSchema 的 .or(z.literal(""))，否则未设置用户名的用户
+		// 保存任意字段都会被 zodResolver 拦下（主页面无 FormMessage 呈现，
+		// 表现为静默无反应）
+		.or(z.literal("")),
 	bio: z
 		.string()
 		.max(500, "Bio must be less than 500 characters")
@@ -73,10 +78,12 @@ const profileFormSchema = z.object({
 		.or(z.literal("")),
 	gender: z.enum(["MALE", "FEMALE", "OTHER", "NOT_SPECIFIED"]).optional(),
 	// 重新设计的字段
+	// 服务端可选（可空），前端去掉 min(1) 硬必填：弹窗内校验报错无处呈现，
+	// 硬必填会让保存全部静默无反应
 	userRoleString: z
 		.string()
-		.min(1, "Please enter your main role")
-		.max(PROFILE_LIMITS.userRoleStringMax, "Role must be 7 characters max"),
+		.max(PROFILE_LIMITS.userRoleStringMax, "Role must be 7 characters max")
+		.optional(),
 	currentWorkOn: z
 		.string()
 		.max(
@@ -94,7 +101,9 @@ const profileFormSchema = z.object({
 		.optional()
 		.or(z.literal("")),
 	wechatQrCode: z.string().optional().or(z.literal("")),
-	email: z.string().email("Invalid email format").optional(),
+	// email 不进表单 schema：服务端 updateProfileSchema 已收口（邮箱修改走
+	// 账号安全 + 邮件验证），前端保留 email 字段会伪装成可保存，toast 报成功
+	// 但 DB 永不变化。展示用值直接取 user prop（S3ACCT-3 假保存修复）。
 	phoneNumber: z
 		.string()
 		.regex(
@@ -103,8 +112,8 @@ const profileFormSchema = z.object({
 		)
 		.optional()
 		.or(z.literal("")),
-	// 统一的技能系统
-	skills: z.array(z.string()).min(1, "Please select at least one skill"),
+	// 统一的技能系统（服务端可选，空数组/未选放行，避免弹窗内静默校验失败）
+	skills: z.array(z.string()).optional(),
 	// 两部分资源匹配信息
 	whatICanOffer: z
 		.string()
@@ -342,7 +351,6 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 			websiteUrl: user.websiteUrl || "",
 			wechatId: user.wechatId || "",
 			wechatQrCode: user.wechatQrCode || "",
-			email: user.email || "",
 			phoneNumber: user.phoneNumber || "",
 			skills: user.skills || [],
 			// 新的资源匹配字段
@@ -367,11 +375,13 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 	// 监听表单变化，检测未保存的更改 - 优化版本，减少误触发
 	const watchedValues = form.watch();
 
+	// email 不随表单 watch（schema 已移除）：取 SSR user prop 展示值参与
+	// 完整度统计，邮箱修改走账号安全链路
 	const profileValidation = useMemo<UserProfileValidation>(() => {
 		return validateCoreProfile({
 			name: watchedValues.name,
 			phoneNumber: watchedValues.phoneNumber,
-			email: watchedValues.email,
+			email: user.email,
 			bio: watchedValues.bio,
 			userRoleString: watchedValues.userRoleString,
 			currentWorkOn: watchedValues.currentWorkOn,
@@ -381,7 +391,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 			whatICanOffer: watchedValues.whatICanOffer,
 			whatIAmLookingFor: watchedValues.whatIAmLookingFor,
 		});
-	}, [watchedValues]);
+	}, [watchedValues, user.email]);
 
 	const shouldShowProfileNotice = useMemo(() => {
 		return (
@@ -550,6 +560,20 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				// 失效相关缓存，确保数据一致性
 				cacheInvalidation.onProfileUpdate(queryClient);
 
+				// 同步 session：GET /api/profile 全是裸 fetch 不走 react-query，
+				// 上面 invalidate ["profile"] 对它们无效；改 name 后顶栏（AppSidebar/
+				// TopBar 走 useSession）只有 reloadSession（disableCookieCache 拉新
+				// session）才拿得到新值，否则要等整页刷新或 cookie cache 过期。
+				// 失败不回滚保存结果，静默吞掉（与邀请流程一致）。
+				await reloadSession().catch(() => undefined);
+
+				// T-ACCT-V5-01 缺口 A：本页「基本信息」等卡片消费的是 RSC 冻结
+				// prop（me/edit/page.tsx 的 db.user.findUnique 快照），上面的
+				// reloadSession 只更新 session 链，卡片要等整页刷新才换新值。
+				// router.refresh() 让服务端组件重取（仅当前路由，不丢客户端状态），
+				// 保存失败/中断分支不执行，避免无变化的重放。
+				router.refresh();
+
 				// 更新表单值并重置到当前状态，清除未保存更改检测
 				const currentValues = form.getValues();
 				const updatedValues = { ...currentValues, ...sectionData };
@@ -593,26 +617,32 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				return false;
 			}
 		},
-		[showToast, form, queryClient],
+		[showToast, form, queryClient, reloadSession, router],
 	);
 
 	// 各section的保存函数
-	const saveBasicInfo = useCallback(async () => {
-		const data = form.getValues();
-		const basicInfoData = {
-			name: data.name,
-			// 未设置用户名时表单默认值为空串，剔除后上送避免后端 min(2) 400
-			username: data.username || undefined,
-			bio: data.bio,
-			region: data.region,
-			gender: data.gender,
-			phoneNumber: data.phoneNumber,
-			wechatId: data.wechatId,
-			wechatQrCode: data.wechatQrCode,
-			email: data.email,
-		};
-		return await saveSectionData("basicInfo", basicInfoData);
-	}, [form, saveSectionData]);
+	const saveBasicInfo = useCallback(
+		async (payload?: Partial<ProfileFormValues>) => {
+			// 弹窗路径直传 payload：RHF setValue 是异步调度，onSave 里先 setValue
+			// 再 getValues 可能读到旧值（保存竞态）；非弹窗路径回退 getValues
+			const data = payload ?? form.getValues();
+			const basicInfoData = {
+				name: data.name,
+				// 未设置用户名时表单默认值为空串，剔除后上送避免后端 min(2) 400
+				username: data.username || undefined,
+				bio: data.bio,
+				region: data.region,
+				gender: data.gender,
+				phoneNumber: data.phoneNumber,
+				wechatId: data.wechatId,
+				wechatQrCode: data.wechatQrCode,
+				// email 不上送：服务端已收口（账号安全 + 邮件验证链路），
+				// 前端上送只会得到「成功」toast 而 DB 永不变（假保存）
+			};
+			return await saveSectionData("basicInfo", basicInfoData);
+		},
+		[form, saveSectionData],
+	);
 
 	const saveUserRole = useCallback(async () => {
 		const data = form.getValues();
@@ -676,17 +706,21 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 	}, [form, saveSectionData]);
 
 	// 保存身份验证信息
-	const saveIdentityVerification = useCallback(async () => {
-		const data = form.getValues();
-		const identityData = {
-			realName: data.realName,
-			idCard: data.idCard,
-			shippingAddress: data.shippingAddress,
-			shippingName: data.shippingName,
-			shippingPhone: data.shippingPhone,
-		};
-		return await saveSectionData("identityVerification", identityData);
-	}, [form, saveSectionData]);
+	const saveIdentityVerification = useCallback(
+		async (payload?: Partial<ProfileFormValues>) => {
+			// 弹窗路径直传 payload，避开 setValue 异步调度下的 getValues 旧值竞态
+			const data = payload ?? form.getValues();
+			const identityData = {
+				realName: data.realName,
+				idCard: data.idCard,
+				shippingAddress: data.shippingAddress,
+				shippingName: data.shippingName,
+				shippingPhone: data.shippingPhone,
+			};
+			return await saveSectionData("identityVerification", identityData);
+		},
+		[form, saveSectionData],
+	);
 
 	// 技能更改处理 - 添加延迟避免与UI交互冲突
 	const handleSkillsChange = useCallback(
@@ -969,6 +1003,15 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				// 失效相关缓存，确保数据一致性
 				cacheInvalidation.onProfileUpdate(queryClient);
 
+				// 同步 session（与 saveSectionData 同因：裸 fetch 消费方不走
+				// react-query，invalidate ["profile"] 是空转），保证改 name 后
+				// 顶栏立即显示新值
+				await reloadSession().catch(() => undefined);
+
+				// T-ACCT-V5-01 缺口 A：保存全部同样要重取 RSC prop，卡片才能
+				// 立即显示新 name（原因与弹窗路径同，见 saveSectionData 注释）
+				router.refresh();
+
 				// 重置表单状态为当前值，清除未保存更改标记
 				form.reset(data);
 				setHasUnsavedChanges(false);
@@ -1033,8 +1076,10 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 			onSuccess,
 			form,
 			queryClient,
+			reloadSession,
 			acceptPendingInvitation,
 			activeInvitationId,
+			router,
 		],
 	);
 
@@ -1187,14 +1232,15 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 				onOpenChange={handleCloseIdentityDialog}
 				initialData={getIdentityData()}
 				onSave={async (data) => {
-					// 更新表单数据
+					// 更新主表单数据（预览/离开警告检测可见）；保存本身用弹窗
+					// payload 直传，避免 setValue 异步调度下 getValues 读旧值
 					Object.keys(data).forEach((key) => {
 						form.setValue(key as any, (data as any)[key], {
 							shouldDirty: true,
 						});
 					});
 					// 保存身份验证信息
-					return await saveSectionData("identityVerification", data);
+					return await saveIdentityVerification(data);
 				}}
 				isLoading={sectionStates.identityVerification.isLoading}
 				isVerified={user.idCardVerified || false}
@@ -1216,14 +1262,15 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 					email: user.email,
 				}}
 				onSave={async (data) => {
-					// 更新表单数据
+					// 更新主表单数据（预览/离开警告检测可见）；保存本身用弹窗
+					// payload 直传，避免 setValue 异步调度下 getValues 读旧值
 					Object.keys(data).forEach((key) => {
 						form.setValue(key as any, (data as any)[key], {
 							shouldDirty: true,
 						});
 					});
 					// 保存基本信息
-					return await saveBasicInfo();
+					return await saveBasicInfo(data);
 				}}
 				isLoading={sectionStates.basicInfo.isLoading}
 			/>

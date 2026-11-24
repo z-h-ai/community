@@ -36,10 +36,62 @@ import {
 	TwitterIcon,
 	Users,
 } from "lucide-react";
-import { type ComponentProps, useCallback } from "react";
+import { type ComponentProps, useCallback, useState } from "react";
 import { toast } from "sonner";
 import type { UserProfile } from "../types";
 import { getImageUrl, getLifeStatusLabel } from "../types";
+
+/**
+ * T-ACCT-AVATAR-FALLBACK（G7）：头像加载失败回退的纯函数口径。
+ * 当前已落在内置头像上时原样返回（内置头像自身 404 不再重试，防 onError 循环）；
+ * 否则切到内置头像（与 UserAvatar 组件同款 builtInAvatarPath 口径）。
+ */
+export const avatarSrcOnError = (
+	currentSrc: string,
+	fallbackSrc: string,
+): string => (currentSrc === fallbackSrc ? currentSrc : fallbackSrc);
+
+/**
+ * G7 头像渲染子组件：懒初始化 state（SSR/CSR 一致，无 hydration 抖动）；
+ * onError + ref 挂载补查双保险（404 可能在 hydration 挂上 onError 前返回，
+ * error 事件直接丢失——实测 dev 模式 error ~105ms）；guard 防循环。
+ * 由调用方按 <user.id,user.image> 加 key 重挂载，等价「props 变化重置」，
+ * 不用 effect 回写，避免 StrictMode 下挂载 effect 把 ref 的修正又改回失败 URL。
+ */
+function IdentityAvatar({ user }: { user: UserProfile }) {
+	const fallbackAvatarSrc = builtInAvatarPath(user.id);
+	const [avatarSrc, setAvatarSrc] = useState(() =>
+		user.image
+			? getImageUrl(user.image) || fallbackAvatarSrc
+			: fallbackAvatarSrc,
+	);
+	const handleAvatarError = useCallback(() => {
+		setAvatarSrc((current) => avatarSrcOnError(current, fallbackAvatarSrc));
+	}, [fallbackAvatarSrc]);
+	const avatarRef = useCallback(
+		(node: HTMLImageElement | null) => {
+			if (
+				node &&
+				node.complete &&
+				node.naturalWidth === 0 &&
+				avatarSrc !== fallbackAvatarSrc
+			) {
+				setAvatarSrc(fallbackAvatarSrc);
+			}
+		},
+		[avatarSrc, fallbackAvatarSrc],
+	);
+
+	return (
+		<img
+			ref={avatarRef}
+			src={avatarSrc}
+			alt={user.name || "User"}
+			onError={handleAvatarError}
+			className={cn("rounded-full object-cover", HH_AVATAR_LG)}
+		/>
+	);
+}
 
 interface ProfileIdentityProps {
 	user: UserProfile;
@@ -179,25 +231,11 @@ export function ProfileIdentity({
 		<div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
 			{/* Avatar */}
 			<div className="shrink-0">
-				{user.image ? (
-					<img
-						src={getImageUrl(user.image) || undefined}
-						alt={user.name || "User"}
-						className={cn(
-							"rounded-full object-cover",
-							HH_AVATAR_LG,
-						)}
-					/>
-				) : (
-					<img
-						src={builtInAvatarPath(user.id)}
-						alt={user.name || "User"}
-						className={cn(
-							"rounded-full object-cover",
-							HH_AVATAR_LG,
-						)}
-					/>
-				)}
+				{/* G7：按 <user.id,user.image> 加 key，user 变化重挂载即重置 */}
+				<IdentityAvatar
+					key={`${user.id}:${user.image ?? ""}`}
+					user={user}
+				/>
 			</div>
 
 			{/* Basic info */}
