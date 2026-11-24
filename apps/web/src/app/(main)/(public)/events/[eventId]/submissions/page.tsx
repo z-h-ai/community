@@ -17,6 +17,9 @@ import { notFound } from "next/navigation";
 
 interface PageProps {
 	params: Promise<{ eventId: string }>;
+	// DEF-EVENTS-012（B3）：?mine=1 → 画廊预置「我的作品」过滤
+	// （SubmissionsActionButton APPROVED 关闭投稿分支落点）
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** 投稿画廊页头（花火 §10.3/.btn + §11 页头语言） */
@@ -92,8 +95,16 @@ function GalleryHeader({
 	);
 }
 
-export default async function PublicSubmissionsPage({ params }: PageProps) {
+export default async function PublicSubmissionsPage({
+	params,
+	searchParams,
+}: PageProps) {
 	const { eventId } = await params;
+	// DEF-EVENTS-012（B3）：?mine=1 → 画廊预置「我的作品」过滤视图
+	const resolvedSearchParams = await searchParams;
+	const mineParam = resolvedSearchParams?.mine;
+	const wantsMineFilter =
+		mineParam === "1" || mineParam === "true" || mineParam === "mine";
 
 	// DEMO_JSON 开启 → demo 投影；关闭 → 真实路径（守卫语义不变）
 	// 场景读取故障（read-fail）→ 统一状态组件（可重试），不折叠成 404
@@ -144,6 +155,7 @@ export default async function PublicSubmissionsPage({ params }: PageProps) {
 					showInlineSubmissionCta
 					dataSource="demo"
 					demoRegistration={demoEvent.registration}
+					defaultFilter={wantsMineFilter ? "mine" : "all"}
 				/>
 			</div>
 		);
@@ -195,6 +207,7 @@ export default async function PublicSubmissionsPage({ params }: PageProps) {
 				isSubmissionOpen={isSubmissionOpen}
 				showInlineSubmissionCta
 				dataSource="live"
+				defaultFilter={wantsMineFilter ? "mine" : "all"}
 			/>
 		</div>
 	);
