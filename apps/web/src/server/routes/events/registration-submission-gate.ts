@@ -18,6 +18,9 @@ import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is
 // 报名/兑换主链结果不变（既有合法请求 100% 兼容），跳过原因随响应返回。
 
 export type RegistrationSubmissionGateInput = {
+	type?: string | null;
+	submissionsEnabled?: boolean | null;
+	requireProjectSubmission?: boolean | null;
 	submissionsOpen?: boolean | null;
 	endTime?: Date | string | null;
 };
