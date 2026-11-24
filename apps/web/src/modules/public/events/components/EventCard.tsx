@@ -97,6 +97,26 @@ const REGISTRATION_TAG_CLASS: Record<string, string> = {
 	CANCELLED: "bg-hh-fill text-hh-muted",
 };
 
+/**
+ * DEF-EVENTS-029：报名状态徽章中文文案——对齐详情页现存中文口径
+ * （useEventDetailsState.ts：PENDING=审核中 / WAITLISTED=等待中）。
+ * APPROVED 用状态语义「已报名」（详情页同态 CTA 为「查看须知」动作词，
+ * 不适合作徽章文案）；REJECTED/CANCELLED 对齐 zh.json 报名域语义。
+ * 不引死代码组件（EventRegistrationCard 已删）文案；未收录枚举回退原值。
+ */
+const REGISTRATION_TAG_LABEL: Record<string, string> = {
+	APPROVED: "已报名",
+	PENDING: "审核中",
+	WAITLISTED: "等待中",
+	REJECTED: "已拒绝",
+	CANCELLED: "已取消",
+};
+
+/** 报名状态徽章文案：已知枚举出中文，未知枚举回退原值（诚实显示） */
+export function getRegistrationStatusLabel(status: string) {
+	return REGISTRATION_TAG_LABEL[status] ?? status;
+}
+
 export function getEventTypeLabel(value: string, t: (key: string) => string) {
 	const typeLabels: Record<string, string> = {
 		MEETUP: t("events.types.meetup"),
@@ -281,7 +301,7 @@ export function EventCard({
 						{t("events.card.featured")}
 					</span>
 				) : null}
-				{/* 报名状态标签 */}
+				{/* 报名状态标签（DEF-EVENTS-029：文案出中文，不再直出英文枚举） */}
 				{registrationStatus ? (
 					<span
 						className={cn(
@@ -291,7 +311,7 @@ export function EventCard({
 								REGISTRATION_TAG_CLASS.CANCELLED,
 						)}
 					>
-						{registrationStatus}
+						{getRegistrationStatusLabel(registrationStatus)}
 					</span>
 				) : null}
 			</div>
