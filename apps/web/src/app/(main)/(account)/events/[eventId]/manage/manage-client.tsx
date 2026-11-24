@@ -305,6 +305,7 @@ export default function EventManagePage() {
 
 						<TabsContent value="overview" className="mt-3 lg:mt-6">
 							<EventOverviewTab
+								eventId={event.id}
 								event={event}
 								confirmedCount={confirmedCount}
 							/>

@@ -606,7 +606,10 @@ const app = new Hono()
 		},
 	)
 
-	// 快速控制黑客松流程状态 (管理员专用) - 切换报名/提交/投票开关
+	// 快速控制活动流程状态 (管理员专用) - 切换报名/提交/投票开关
+	// DEF-EVENTS-004（B2）：类型通用化——非 HACKATHON（MEETUP 等）同样具备
+	// submissionsOpen/votingOpen 双向读写通道（E2E ND2-2 实证原类型闸门
+	// 双向 400 锁死；schema 三闸为通用列，非黑客松专属）
 	.put(
 		"/events/:eventId/controls",
 		zValidator(
@@ -651,12 +654,6 @@ const app = new Hono()
 				if (!event) {
 					throw new HTTPException(404, {
 						message: "Event not found",
-					});
-				}
-
-				if (event.type !== "HACKATHON") {
-					throw new HTTPException(400, {
-						message: "Event is not a hackathon",
 					});
 				}
 
@@ -718,7 +715,7 @@ const app = new Hono()
 				return c.json({
 					success: true,
 					data: updatedEvent,
-					message: "Hackathon controls updated successfully",
+					message: "Event controls updated successfully",
 				});
 			} catch (error) {
 				console.error("Error updating hackathon controls:", error);
