@@ -81,6 +81,20 @@ const baseSubmissionSchema = z.object({
 const createSubmissionSchema = baseSubmissionSchema;
 const updateSubmissionSchema = baseSubmissionSchema.partial();
 
+// DEF-EVENTS-015（B3）：公开作品列表查询补 zod 枚举校验（W-2 弱校验收敛）。
+// 既有合法请求 100% 兼容（红线4）：前端现存调用面 sort 仅发
+// createdAt/name/voteCount（ALL_SORT_OPTIONS 与 awards-ceremony/
+// slide/QR/detail 各页），order 仅发 asc/desc；非法脏值由静默回退
+// 改为 400（TC-EVENTS-017）。
+const submissionListQuerySchema = z.object({
+	sort: z.enum(["createdAt", "name", "voteCount"]).default("voteCount"),
+	order: z.enum(["asc", "desc"]).default("desc"),
+	includePrivateFields: z
+		.string()
+		.optional()
+		.transform((value) => value === "true"),
+});
+
 const userSummarySelect = {
 	id: true,
 	name: true,
@@ -94,20 +108,6 @@ const userSummarySelect = {
 	region: true,
 	currentWorkOn: true,
 };
-type UserSummary = {
-	id: string;
-	name: string | null;
-	image?: string | null;
-	username?: string | null;
-	email?: string | null;
-	bio?: string | null;
-	userRoleString?: string | null;
-	phoneNumber?: string | null;
-	wechatId?: string | null;
-	region?: string | null;
-	currentWorkOn?: string | null;
-};
-
 const submissionInclude = {
 	project: {
 		include: {
@@ -172,119 +172,129 @@ type SubmissionWithRelations = Prisma.EventProjectSubmissionGetPayload<{
 
 const app = new Hono()
 	// Public submissions listing
-	.get("/events/:eventId/submissions", async (c) => {
-		const eventIdParam = c.req.param("eventId");
-		const sort = (c.req.query("sort") || "voteCount").toLowerCase();
-		const order = c.req.query("order") === "asc" ? "asc" : "desc";
-		const includePrivateFieldsRequested =
-			c.req.query("includePrivateFields") === "true";
-		const session = await getSession(c);
+	.get(
+		"/events/:eventId/submissions",
+		zValidator("query", submissionListQuerySchema),
+		async (c) => {
+			const eventIdParam = c.req.param("eventId");
+			const {
+				sort: sortRaw,
+				order,
+				includePrivateFields: includePrivateFieldsRequested,
+			} = c.req.valid("query");
+			// 既有排序口径：sortSubmissions 以小写匹配（votecount/createdat/name）
+			const sort = sortRaw.toLowerCase();
+			const session = await getSession(c);
 
-		const event = await findEventByIdOrShortId(eventIdParam, {
-			select: {
-				id: true,
-				type: true,
-				requireProjectSubmission: true,
-				submissionsEnabled: true,
-				hackathonConfig: true,
-			},
-		});
-
-		if (!event || !isEventSubmissionsEnabled(event)) {
-			throw new HTTPException(404, { message: "Event not found" });
-		}
-
-		const eventId = event.id;
-
-		const publicVoting = getPublicVotingConfigForEvent({
-			eventType: event.type,
-			hackathonConfig: event.hackathonConfig as any,
-			defaultQuota: MAX_VOTES_PER_USER,
-		});
-
-		const submissions = await db.eventProjectSubmission.findMany({
-			where: {
-				eventId,
-				status: {
-					in: PUBLIC_SUBMISSION_STATUSES,
-				},
-				project: {
-					communityUseAuth: true,
-				},
-				user: {
-					eventRegistrations: {
-						some: {
-							eventId,
-							status: {
-								in: ACTIVE_REGISTRATION_STATUSES,
-							},
-						},
-					},
-				},
-			},
-			include: submissionInclude,
-		});
-
-		const sorted = sortSubmissions(submissions, sort, order);
-		const map = new Map(
-			sorted.map((submission) => [submission.projectId, submission.id]),
-		);
-
-		let userVotes: string[] = [];
-		let remainingVotes: number | null = null;
-		let canAccessPrivateFields = false;
-
-		if (session) {
-			const votes = await db.projectVote.findMany({
-				where: {
-					eventId,
-					userId: session.user.id,
-				},
+			const event = await findEventByIdOrShortId(eventIdParam, {
 				select: {
-					projectId: true,
+					id: true,
+					type: true,
+					requireProjectSubmission: true,
+					submissionsEnabled: true,
+					hackathonConfig: true,
 				},
 			});
-			userVotes = votes
-				.map((vote) => map.get(vote.projectId))
-				.filter((value): value is string => Boolean(value));
-			const policy = getPublicVotingPolicyForEvent({
+
+			if (!event || !isEventSubmissionsEnabled(event)) {
+				throw new HTTPException(404, { message: "Event not found" });
+			}
+
+			const eventId = event.id;
+
+			const publicVoting = getPublicVotingConfigForEvent({
 				eventType: event.type,
 				hackathonConfig: event.hackathonConfig as any,
 				defaultQuota: MAX_VOTES_PER_USER,
 			});
-			remainingVotes = getRemainingVotes(policy, votes.length);
 
-			if (includePrivateFieldsRequested && submissions.length > 0) {
-				canAccessPrivateFields = await canAdministerEvent(
-					submissions[0].event,
-					session.user.id,
-				);
+			const submissions = await db.eventProjectSubmission.findMany({
+				where: {
+					eventId,
+					status: {
+						in: PUBLIC_SUBMISSION_STATUSES,
+					},
+					project: {
+						communityUseAuth: true,
+					},
+					user: {
+						eventRegistrations: {
+							some: {
+								eventId,
+								status: {
+									in: ACTIVE_REGISTRATION_STATUSES,
+								},
+							},
+						},
+					},
+				},
+				include: submissionInclude,
+			});
+
+			const sorted = sortSubmissions(submissions, sort, order);
+			const map = new Map(
+				sorted.map((submission) => [
+					submission.projectId,
+					submission.id,
+				]),
+			);
+
+			let userVotes: string[] = [];
+			let remainingVotes: number | null = null;
+			let canAccessPrivateFields = false;
+
+			if (session) {
+				const votes = await db.projectVote.findMany({
+					where: {
+						eventId,
+						userId: session.user.id,
+					},
+					select: {
+						projectId: true,
+					},
+				});
+				userVotes = votes
+					.map((vote) => map.get(vote.projectId))
+					.filter((value): value is string => Boolean(value));
+				const policy = getPublicVotingPolicyForEvent({
+					eventType: event.type,
+					hackathonConfig: event.hackathonConfig as any,
+					defaultQuota: MAX_VOTES_PER_USER,
+				});
+				remainingVotes = getRemainingVotes(policy, votes.length);
+
+				if (includePrivateFieldsRequested && submissions.length > 0) {
+					canAccessPrivateFields = await canAdministerEvent(
+						submissions[0].event,
+						session.user.id,
+					);
+				}
 			}
-		}
 
-		const payload = sorted.map((submission, index) =>
-			serializeSubmission(submission, {
-				rank:
-					sort === "votecount"
-						? order === "asc"
-							? index + 1
-							: index + 1
-						: undefined,
-				includePrivateFields: canAccessPrivateFields,
-			}),
-		);
+			const payload = sorted.map((submission, index) =>
+				serializeSubmission(submission, {
+					rank:
+						sort === "votecount"
+							? order === "asc"
+								? index + 1
+								: index + 1
+							: undefined,
+					includePrivateFields: canAccessPrivateFields,
+				}),
+			);
 
-		return c.json({
-			success: true,
-			data: {
-				submissions: payload,
-				total: payload.length,
-				userVotes,
-				remainingVotes,
-				publicVoting,
-			},
-		});
-	})
+			return c.json({
+				success: true,
+				data: {
+					submissions: payload,
+					total: payload.length,
+					userVotes,
+					remainingVotes,
+					publicVoting,
+				},
+			});
+		},
+	)
 
 	// Public submission detail
 	.get("/submissions/:submissionId", async (c) => {
@@ -923,8 +933,13 @@ const app = new Hono()
 		const session = await requireSession(c);
 		const submissionId = c.req.param("submissionId");
 		const submission = await fetchSubmissionByIdOrThrow(submissionId);
+		// DEF-EVENTS-013（B3）：未授权作品不再伪装 404「Submission not found」，
+		// 改 403 + 明确文案（作品存在但未授权参与展示/投票；详情侧对无权者
+		// 保持 404 不变，不泄露非公开作品存在性）
 		if (!submission.project.communityUseAuth) {
-			throw new HTTPException(404, { message: "Submission not found" });
+			throw new HTTPException(403, {
+				message: "该作品未授权参与展示与投票",
+			});
 		}
 
 		const voteResult = await castVote(submission, session.user.id);
@@ -945,8 +960,11 @@ const app = new Hono()
 		const session = await requireSession(c);
 		const submissionId = c.req.param("submissionId");
 		const submission = await fetchSubmissionByIdOrThrow(submissionId);
+		// DEF-EVENTS-013（B3）：同投票侧口径，404 → 403 + 明确文案
 		if (!submission.project.communityUseAuth) {
-			throw new HTTPException(404, { message: "Submission not found" });
+			throw new HTTPException(403, {
+				message: "该作品未授权参与展示与投票",
+			});
 		}
 
 		const revokeResult = await revokeVote(submission, session.user.id);
@@ -1018,76 +1036,16 @@ const app = new Hono()
 				topSubmissions,
 			},
 		});
-	})
-
-	// Participant search (team builder)
-	.get("/events/:eventId/participants/search", async (c) => {
-		const session = await requireSession(c);
-		const eventIdParam = c.req.param("eventId");
-		const query = (c.req.query("q") || "").trim();
-		const scope = (c.req.query("scope") || "event").toLowerCase();
-		const exclude = parseExcludeIds(c.req.query("excludeIds"));
-
-		if (!query) {
-			return c.json(
-				{
-					success: true,
-					data: { users: [] },
-				},
-				200,
-			);
-		}
-
-		const resolvedEvent = await findEventByIdOrShortId(eventIdParam, {
-			select: { id: true },
-		});
-		if (!resolvedEvent) {
-			throw new HTTPException(404, { message: "Event not found" });
-		}
-		const eventId = resolvedEvent.id;
-
-		let users;
-		if (scope === "global") {
-			users = await db.user.findMany({
-				where: {
-					id: { notIn: exclude },
-					OR: buildUserSearchFilters(query),
-				},
-				select: userSummarySelect,
-				orderBy: { name: "asc" as const },
-				take: 20,
-			});
-		} else {
-			const registrations = (await db.eventRegistration.findMany({
-				where: {
-					eventId,
-					status: { in: ACTIVE_REGISTRATION_STATUSES },
-					user: {
-						OR: buildUserSearchFilters(query),
-						id: { notIn: exclude },
-					},
-				},
-				select: {
-					user: {
-						select: userSummarySelect,
-					},
-				},
-				orderBy: { registeredAt: "asc" as const },
-				take: 20,
-			})) as Array<{ user: UserSummary }>;
-			users = registrations.map((registration) => registration.user);
-		}
-
-		return c.json({
-			success: true,
-			data: {
-				users: users.map((user) => ({
-					...user,
-					isParticipant: scope !== "global",
-				})),
-			},
-		});
 	});
+
+// DEF-EVENTS-015（B3）：此处原有的 GET /events/:eventId/participants/search
+// 第二实现已删除——它与 routes/events/participants.ts 的同名端点构成双实现
+// 同 URL 挂载竞态（U-3）。运行时验证结论：app.ts 先挂 eventsRouter（:91，
+// 其 participants.ts 实现带 zod 枚举校验 + 会话校验 + APPROVED-only 名录），
+// 后挂 eventProjectsRouter（:99），Hono 按注册序命中首个 → 实际服务方一直是
+// participants.ts 实现，本文件副本为被遮蔽死代码（且 scope 手工解析、
+// event 名录宽至 APPROVED∨PENDING、不排除本人），按票体「保留带能力校验者」
+// 删除。前端消费面（features/event-submissions searchParticipants）不变。
 
 export default app;
 
@@ -1865,21 +1823,6 @@ function isEventVotingClosed(event: SubmissionWithRelations["event"]) {
 	return Boolean(event.endTime && new Date() > new Date(event.endTime));
 }
 
-function buildUserSearchFilters(query: string): Array<Record<string, unknown>> {
-	return [
-		{ name: { contains: query, mode: "insensitive" as const } },
-		{ email: { contains: query, mode: "insensitive" as const } },
-		{ username: { contains: query, mode: "insensitive" as const } },
-	];
-}
-
-function parseExcludeIds(raw?: string) {
-	if (!raw) return [];
-	return raw
-		.split(",")
-		.map((value) => value.trim())
-		.filter(Boolean);
-}
 type TransactionClient = Parameters<typeof db.$transaction>[0] extends (
 	tx: infer T,
 ) => unknown

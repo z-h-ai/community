@@ -805,8 +805,12 @@ export function EventDetailsClient({
 								onContact={handleOpenContact}
 								onFeedback={handleOpenFeedback}
 								onShowSuccessInfo={handleShowSuccessInfo}
+								onShowQR={() => setShowQRGenerator(true)}
 								canContact={canContactOrganizer}
 								canFeedback={canShowFeedback}
+								canShowQr={
+									existingRegistration?.status === "APPROVED"
+								}
 								hasImportantInfo={hasImportantInfo}
 							/>
 							{/* EV-2：右栏常驻 QR 分享卡（原型 rail qr-mini；仅桌面，

@@ -13,7 +13,7 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon, Square2StackIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -96,13 +96,29 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 
 		return (
 			<div className="w-full">
-				<div className="mb-5">
-					<h1 className="text-3xl leading-tight font-extrabold tracking-[-0.01em] text-hh-ink">
-						{t("tab_nav.events")}
-					</h1>
-					<p className="mt-1.5 text-sm text-hh-muted">
-						{t("events.filters.description")}
-					</p>
+				<div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+					<div>
+						<h1 className="text-3xl leading-tight font-extrabold tracking-[-0.01em] text-hh-ink">
+							{t("tab_nav.events")}
+						</h1>
+						<p className="mt-1.5 text-sm text-hh-muted">
+							{t("events.filters.description")}
+						</p>
+					</div>
+					{/* DEF-EVENTS-017（B3）：系列活动列表页此前为软孤儿（唯一栏目级入口
+						是未挂载的 AppSidebar pathname 判断，非活链）——/events 页头补
+						公开入口；游客分支同步露出（系列页为 PUB 页，无会话门槛） */}
+					<Button
+						asChild
+						size="sm"
+						variant="outline"
+						className="h-10 w-full rounded-full border-hh-line bg-hh-surface px-[18px] text-sm font-semibold text-hh-ink shadow-hh transition-shadow duration-200 ease-hh hover:bg-hh-fill hover:text-hh-ink md:w-auto"
+					>
+						<Link href="/events/series">
+							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
+							系列活动
+						</Link>
+					</Button>
 				</div>
 				{shouldShowVisitorLoginBanner(isAuthenticated) ? (
 					<div className="mb-4">
@@ -134,6 +150,19 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 					</div>
 				</div>
 				<div className="flex flex-col gap-3 md:flex-row md:items-center">
+					{/* DEF-EVENTS-017（B3）：系列活动列表页软孤儿收口——/events 页头
+						补公开入口（同游客分支），置于创建入口左侧次要位 */}
+					<Button
+						asChild
+						size="sm"
+						variant="outline"
+						className="h-10 w-full rounded-full border-hh-line bg-hh-surface px-[18px] text-sm font-semibold text-hh-ink shadow-hh transition-shadow duration-200 ease-hh hover:bg-hh-fill hover:text-hh-ink md:w-auto"
+					>
+						<Link href="/events/series">
+							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
+							系列活动
+						</Link>
+					</Button>
 					<Button
 						asChild
 						size="sm"

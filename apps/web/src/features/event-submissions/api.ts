@@ -6,6 +6,7 @@ import type {
 	SubmissionVoteResponse,
 	UserSearchResult,
 	VoteStatsSummary,
+	VotingResultsResponse,
 } from "./types";
 
 export class ApiError extends Error {
@@ -132,6 +133,21 @@ export async function getEventSubmissions(
 		},
 	);
 	return handleResponse<SubmissionListResponse>(response);
+}
+
+/**
+ * 投票结果端点（DEF-EVENTS-010，B3）：接通 GET
+ * /api/events/:eventId/voting-results（routes/hackathon.ts），服务端按
+ * judgeWeight/publicWeight 计算综合分并给出 rank，结果页/最终榜单改读
+ * 真实端点数据，不再纯客户端排序。非 HACKATHON 活动端点 400，由调用方回退。
+ */
+export async function getVotingResults(
+	eventId: string,
+): Promise<VotingResultsResponse> {
+	const response = await fetch(`/api/events/${eventId}/voting-results`, {
+		credentials: "include",
+	});
+	return handleResponse<VotingResultsResponse>(response);
 }
 
 export async function getSubmission(

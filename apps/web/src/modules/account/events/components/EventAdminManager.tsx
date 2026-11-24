@@ -48,6 +48,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
+import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import {
 	Select,
@@ -122,6 +123,13 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 		canManageRegistrations: true,
 		canManageAdmins: false,
 	});
+	// DEF-EVENTS-019（B3）：邀请方式双轨——站内直加（userId，即 ACCEPTED
+	// 生效，原有行为零变化）与邮箱邀请（email，走既有 PENDING 审批链：
+	// 被邀请人在「我的任务 · 邀请」Tab 接受/拒绝，列表呈现 待接受/已拒绝
+	// 徽标）。此前 UI 只能直加，审批链三态（PENDING/REJECTED）无 UI 生产
+	// 入口，邮箱路径只能靠 API 直调。
+	const [inviteMode, setInviteMode] = useState<"user" | "email">("user");
+	const [inviteEmail, setInviteEmail] = useState("");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedUser, setSelectedUser] = useState<MemberSearchUser | null>(
 		null,
@@ -173,6 +181,16 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 		e.preventDefault();
 		setSubmitting(true);
 
+		const normalizedEmail = inviteEmail.trim().toLowerCase();
+		if (
+			inviteMode === "email" &&
+			!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+		) {
+			toast.error("请输入合法的邮箱地址");
+			setSubmitting(false);
+			return;
+		}
+
 		try {
 			const response = await fetch(
 				`/api/events/${eventId}/admins/invite`,
@@ -181,12 +199,27 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 					headers: {
 						"Content-Type": "application/json",
 					},
-					body: JSON.stringify(inviteForm),
+					body: JSON.stringify(
+						inviteMode === "email"
+							? {
+									email: normalizedEmail,
+									role: inviteForm.role,
+									canEditEvent: inviteForm.canEditEvent,
+									canManageRegistrations:
+										inviteForm.canManageRegistrations,
+									canManageAdmins: inviteForm.canManageAdmins,
+								}
+							: inviteForm,
+					),
 				},
 			);
 
 			if (response.ok) {
-				toast.success(toastsT("addSuccess"));
+				toast.success(
+					inviteMode === "email"
+						? "邀请已发送，等待对方在「我的任务 · 邀请」中确认"
+						: toastsT("addSuccess"),
+				);
 				setInviteDialogOpen(false);
 				setInviteForm({
 					userId: "",
@@ -195,6 +228,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 					canManageRegistrations: true,
 					canManageAdmins: false,
 				});
+				setInviteEmail("");
 				clearSelection();
 				fetchAdmins();
 			} else {
@@ -344,76 +378,134 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 									添加活动管理员
 								</DialogTitle>
 								<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
-									搜索并选择用户添加为活动管理员
+									{inviteMode === "email"
+										? "向邮箱发送管理员邀请，对方确认后生效"
+										: "搜索并选择用户添加为活动管理员"}
 								</DialogDescription>
 							</DialogHeader>
 							<form
 								onSubmit={handleInviteSubmit}
 								className="space-y-4"
 							>
-								<div className="space-y-2">
-									<Label htmlFor="userSearch">搜索用户</Label>
-									<MemberSearchInput
-										id="userSearch"
-										value={searchQuery}
-										onValueChange={(query) => {
-											setSearchQuery(query);
-											if (selectedUser) {
-												clearSelectedUser();
+								{/* DEF-EVENTS-019（B3）：邀请方式切换 */}
+								<div className="flex items-center gap-1 rounded-full border border-hh-line bg-hh-fill p-1">
+									<button
+										type="button"
+										onClick={() => setInviteMode("user")}
+										className={cn(
+											"flex-1 rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors",
+											inviteMode === "user"
+												? "bg-hh-selected text-hh-white"
+												: "text-hh-muted hover:text-hh-ink",
+										)}
+									>
+										站内用户
+									</button>
+									<button
+										type="button"
+										onClick={() => setInviteMode("email")}
+										className={cn(
+											"flex-1 rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors",
+											inviteMode === "email"
+												? "bg-hh-selected text-hh-white"
+												: "text-hh-muted hover:text-hh-ink",
+										)}
+									>
+										邮箱邀请
+									</button>
+								</div>
+
+								{inviteMode === "email" ? (
+									<div className="space-y-2">
+										<Label htmlFor="inviteEmail">
+											对方邮箱
+										</Label>
+										<Input
+											id="inviteEmail"
+											type="email"
+											value={inviteEmail}
+											onChange={(event) =>
+												setInviteEmail(
+													event.target.value,
+												)
 											}
-										}}
-										onSelect={handleUserSelect}
-										placeholder="输入姓名、用户名或手机号搜索..."
-									/>
-									{selectedUser && (
-										<div className="mt-2 flex items-center justify-between rounded-[14px] border border-hh-line bg-hh-bg p-3">
-											<div className="flex items-center space-x-3">
-												<Avatar className="h-8 w-8">
-													<AvatarImage
-														src={selectedUser.image}
-													/>
-													<AvatarFallback>
-														{selectedUser.name[0]?.toUpperCase()}
-													</AvatarFallback>
-												</Avatar>
-												<div>
-													<div className="text-sm font-semibold text-hh-ink">
-														{selectedUser.name}
-													</div>
-													<div className="text-xs text-hh-muted">
-														{selectedUser.username &&
-															`@${selectedUser.username}`}
-														{selectedUser.userRoleString && (
-															<span
-																className={
-																	selectedUser.username
-																		? " • "
-																		: ""
-																}
-															>
-																{
-																	selectedUser.userRoleString
-																}
-															</span>
-														)}
+											placeholder="name@example.com"
+											autoComplete="email"
+										/>
+										<p className="text-xs leading-[1.6] text-hh-muted">
+											对方接受邀请后成为管理员；可随时在
+											「我的任务 · 邀请」中处理
+										</p>
+									</div>
+								) : (
+									<div className="space-y-2">
+										<Label htmlFor="userSearch">
+											搜索用户
+										</Label>
+										<MemberSearchInput
+											id="userSearch"
+											value={searchQuery}
+											onValueChange={(query) => {
+												setSearchQuery(query);
+												if (selectedUser) {
+													clearSelectedUser();
+												}
+											}}
+											onSelect={handleUserSelect}
+											placeholder="输入姓名、用户名或手机号搜索..."
+										/>
+										{selectedUser && (
+											<div className="mt-2 flex items-center justify-between rounded-[14px] border border-hh-line bg-hh-bg p-3">
+												<div className="flex items-center space-x-3">
+													<Avatar className="h-8 w-8">
+														<AvatarImage
+															src={
+																selectedUser.image
+															}
+														/>
+														<AvatarFallback>
+															{selectedUser.name[0]?.toUpperCase()}
+														</AvatarFallback>
+													</Avatar>
+													<div>
+														<div className="text-sm font-semibold text-hh-ink">
+															{selectedUser.name}
+														</div>
+														<div className="text-xs text-hh-muted">
+															{selectedUser.username &&
+																`@${selectedUser.username}`}
+															{selectedUser.userRoleString && (
+																<span
+																	className={
+																		selectedUser.username
+																			? " • "
+																			: ""
+																	}
+																>
+																	{
+																		selectedUser.userRoleString
+																	}
+																</span>
+															)}
+														</div>
 													</div>
 												</div>
+												<Button
+													type="button"
+													variant="ghost"
+													size="sm"
+													onClick={clearSelection}
+													className={cn(
+														HH_BTN_GHOST,
+														HH_BTN_SM,
+													)}
+												>
+													×
+												</Button>
 											</div>
-											<Button
-												type="button"
-												variant="ghost"
-												size="sm"
-												onClick={clearSelection}
-												className={cn(
-													HH_BTN_GHOST,
-													HH_BTN_SM,
-												)}
-											>
-												×
-											</Button>
-										</div>
-									)}
-								</div>
+										)}
+									</div>
+								)}
 
 								<div className="space-y-2">
 									<Label htmlFor="role">角色</Label>
@@ -533,12 +625,20 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 									</Button>
 									<Button
 										type="submit"
-										disabled={submitting || !selectedUser}
+										disabled={
+											submitting ||
+											(inviteMode === "user"
+												? !selectedUser
+												: inviteEmail.trim().length ===
+													0)
+										}
 										className={cn(HH_BTN_PRIMARY)}
 									>
 										{submitting
-											? "添加中..."
-											: "添加管理员"}
+											? "处理中..."
+											: inviteMode === "email"
+												? "发送邀请"
+												: "添加管理员"}
 									</Button>
 								</div>
 							</form>
