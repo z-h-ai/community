@@ -2664,6 +2664,11 @@ export const organizationsRouter = new Hono()
 	)
 	.post(
 		"/:id/join",
+		// DEF-ORG-003（B3）：deprecated 墓碑端点补 authMiddleware。核实结论：
+		// handler 内无会话自校验、也不落库（纯 302 指路 /applications），匿名
+		// 调用无写入面；仍补登录门槛对齐同路由写端点口径——只收紧不放宽，
+		// 已登录调用方行为不变，zod param/json 校验原有。
+		authMiddleware,
 		validator("param", z.object({ id: z.string() })),
 		validator("json", z.object({ message: z.string().optional() })),
 		describeRoute({
