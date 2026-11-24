@@ -1,11 +1,14 @@
 import { config } from "@community/config";
 import type { Session } from "@community/lib-server/auth";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
+import { db } from "@community/lib-server/database/prisma";
 import { createModuleLogger } from "@community/lib-server/logs";
 import {
+	deleteFileFromS3,
 	getSignedUploadUrl,
 	uploadFileToS3,
 } from "@community/lib-server/storage";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
@@ -13,12 +16,14 @@ import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
 import {
+	deleteLocalUpload,
 	guessLocalContentType,
 	localUploadUrl,
 	readLocalUpload,
 	resolveUploadDriver,
 	writeLocalUpload,
 } from "../storage/local-storage";
+import { storageReferenceMatches } from "../storage/object-cleanup";
 
 const logger = createModuleLogger("uploads");
 
@@ -223,6 +228,117 @@ function hasAccessToBucket(bucket: string, user?: Session["user"]): boolean {
 
 	// Add additional bucket permission logic here as needed
 	// For example: private buckets, organization buckets, etc.
+
+	return false;
+}
+
+// ---------------------------------------------------------------------------
+// DEF-SHELL-002（B3）：删除链与属主校验
+//
+// uploads 域没有上传登记表，无法从 bucket/path 直接推导属主，因此 DELETE 端点
+// 的属主校验走「引用证明」：待删对象必须被请求者可管理的业务记录引用（用户
+// 自持字段 / 组织管理字段 / 作品附件与截图 / 本人活动照片），或请求者为平台
+// 管理员（孤儿回收运维通道）。无任何引用证明一律 403，不泄露对象存在性。
+// ---------------------------------------------------------------------------
+
+async function hasStorageOwnershipProof(
+	bucket: string,
+	storagePath: string,
+	userId: string,
+): Promise<boolean> {
+	const matches = (value: string | null | undefined) =>
+		storageReferenceMatches(value, bucket, storagePath);
+
+	// 1) 用户自持字段（头像 / 微信二维码）
+	const user = await db.user.findUnique({
+		where: { id: userId },
+		select: { image: true, wechatQrCode: true },
+	});
+	if (!user) {
+		return false;
+	}
+	if (matches(user.image) || matches(user.wechatQrCode)) {
+		return true;
+	}
+
+	// 2) 组织管理字段（logo / 封面 / 群二维码，需 owner/admin 成员身份）
+	const managedMemberships = await db.member.findMany({
+		where: { userId, role: { in: ["owner", "admin"] } },
+		select: { organizationId: true },
+	});
+	if (managedMemberships.length > 0) {
+		const organizations = await db.organization.findMany({
+			where: {
+				id: { in: managedMemberships.map((m) => m.organizationId) },
+			},
+			select: {
+				logo: true,
+				coverImage: true,
+				memberQrCode: true,
+				audienceQrCode: true,
+			},
+		});
+		if (
+			organizations.some(
+				(org) =>
+					matches(org.logo) ||
+					matches(org.coverImage) ||
+					matches(org.memberQrCode) ||
+					matches(org.audienceQrCode),
+			)
+		) {
+			return true;
+		}
+	}
+
+	// 3) 作品附件（项目属主或项目成员）；contains 预筛缩小集合后精确比对
+	const attachments = await db.projectAttachment.findMany({
+		where: {
+			fileUrl: { contains: storagePath },
+			project: { OR: [{ userId }, { members: { some: { userId } } }] },
+		},
+		select: { fileUrl: true },
+		take: 20,
+	});
+	if (attachments.some((attachment) => matches(attachment.fileUrl))) {
+		return true;
+	}
+
+	// 4) 作品截图（数组字段，属主或成员）
+	const projectsWithScreenshots = await db.project.findMany({
+		where: {
+			OR: [{ userId }, { members: { some: { userId } } }],
+			screenshots: { isEmpty: false },
+		},
+		select: { screenshots: true },
+	});
+	if (
+		projectsWithScreenshots.some((project) =>
+			project.screenshots.some((screenshot) => matches(screenshot)),
+		)
+	) {
+		return true;
+	}
+
+	// 5) 本人上传的活动照片（原图 / 水印图）
+	const photos = await db.eventPhoto.findMany({
+		where: {
+			userId,
+			OR: [
+				{ imageUrl: { contains: storagePath } },
+				{ watermarkedUrl: { contains: storagePath } },
+			],
+		},
+		select: { imageUrl: true, watermarkedUrl: true },
+		take: 20,
+	});
+	if (
+		photos.some(
+			(photo) => matches(photo.imageUrl) || matches(photo.watermarkedUrl),
+		)
+	) {
+		return true;
+	}
 
 	return false;
 }
@@ -694,6 +810,112 @@ export const uploadsRouter = new Hono<{
 			return c.json({
 				fileUrl: localUploadUrl(resolvedBucket, filePath),
 			});
+		},
+	)
+	// DEF-SHELL-002（B3）：uploads 域补删除端点（带属主校验）。删除链此前只清
+	// DB 行不触对象存储，本端点给前端/删除链提供对象回收通道；S3 与 local driver
+	// 双分支语义一致（S3 DeleteObject 幂等，对象不存在同样返回成功）
+	.delete(
+		"/file/:bucket/:path{.+}",
+		authMiddleware,
+		describeRoute({
+			tags: ["Uploads"],
+			summary: "Delete an uploaded object",
+			description:
+				"Delete an uploaded object by bucket and path. Requires an ownership proof: the object must be referenced by a record the requester manages (own avatar/QR code, managed organization fields, own project attachments/screenshots, own event photos), or the requester must be a platform admin.",
+			responses: {
+				200: {
+					description: "Object deleted (or already absent)",
+				},
+				400: {
+					description: "Bad request - invalid bucket or path",
+				},
+				401: {
+					description: "Unauthorized - authentication required",
+				},
+				403: {
+					description:
+						"Forbidden - no ownership proof for this object",
+				},
+				503: {
+					description: "S3 storage not configured",
+				},
+			},
+		}),
+		async (c) => {
+			const bucket = c.req.param("bucket");
+			const filePath = c.req.param("path");
+			const user = c.get("user");
+			const resolvedBucket = resolveBucketName(bucket);
+
+			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
+				throw new HTTPException(400, { message: "Bucket not allowed" });
+			}
+			if (!validateFilePath(filePath)) {
+				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+			if (!hasAccessToBucket(resolvedBucket, user)) {
+				throw new HTTPException(403, {
+					message: "Insufficient permissions for this bucket",
+				});
+			}
+
+			if (!user) {
+				throw new HTTPException(401, {
+					message: "Authentication required",
+				});
+			}
+
+			const isPlatformAdmin = isAdmin(user);
+			if (
+				!isPlatformAdmin &&
+				!(await hasStorageOwnershipProof(
+					resolvedBucket,
+					filePath,
+					user.id,
+				))
+			) {
+				throw new HTTPException(403, {
+					message: "You don't have permission to delete this object",
+				});
+			}
+
+			// local driver：删除本地落盘文件（路径非法 400 / 不存在 404）
+			if (resolveUploadDriver() === "local") {
+				const deleted = await deleteLocalUpload(
+					resolvedBucket,
+					filePath,
+				);
+				if (deleted === null) {
+					throw new HTTPException(400, {
+						message: "Invalid file path",
+					});
+				}
+				if (deleted === false) {
+					throw new HTTPException(404, { message: "Not found" });
+				}
+				return c.json({ success: true });
+			}
+
+			// S3 未配置时明确返回 503 并指出缺失键名（与直传端点守卫一致）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
+			}
+
+			try {
+				await deleteFileFromS3(filePath, { bucket: resolvedBucket });
+			} catch (error) {
+				console.error("Failed to delete object:", error);
+				throw new HTTPException(500, {
+					message: "Failed to delete object",
+				});
+			}
+
+			return c.json({ success: true });
 		},
 	)
 	// local driver 公开回读端点（对应 S3 的公开 endpoint），静态服务语义：
