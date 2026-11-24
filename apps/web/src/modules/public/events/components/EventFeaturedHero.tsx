@@ -10,6 +10,7 @@ import {
 	type RegistrationState,
 	eventCountLine,
 	eventCta,
+	eventSubmissionCta,
 	stageOf,
 	stageTagLabel,
 } from "../lib/event-stage";
@@ -83,6 +84,13 @@ export function EventFeaturedHero({
 	const detailHref = `/events/${event.shortId || event.id}`;
 	// 直接传 t：eventCta 内部 seatsLeft 文案要带 {n} 插值，单参闭包会丢 vars
 	const cta = eventCta(event, registrationByEvent.get(event.id) ?? null, t);
+	// DEF-EVENTS-033（G03）：推荐大卡同口径补外部投稿 CTA（grid 卡/
+	// 时间线行一致判定 event-stage.eventSubmissionCta）。存在时报名
+	// CTA 降为 ghost，投稿为主按钮。
+	const submissionCta = eventSubmissionCta(
+		event,
+		registrationByEvent.get(event.id) ?? null,
+	);
 	const clock = getEventWallClock(event.startTime);
 	const venue = event.isOnline
 		? t("events.onlineEvent")
@@ -186,12 +194,22 @@ export function EventFeaturedHero({
 				<p className={HH_FEAT_DESC}>{description}</p>
 
 				<div className="mt-4 flex flex-wrap items-center gap-2">
+					{submissionCta ? (
+						<Link
+							href={submissionCta.href}
+							className={HH_TL_CTA_PRIMARY}
+						>
+							{t("events.list.cta.submitWork")}
+						</Link>
+					) : null}
 					<Link
 						href={cta.href}
 						className={
-							cta.variant === "primary"
-								? HH_TL_CTA_PRIMARY
-								: HH_TL_CTA_GHOST
+							submissionCta
+								? HH_TL_CTA_GHOST
+								: cta.variant === "primary"
+									? HH_TL_CTA_PRIMARY
+									: HH_TL_CTA_GHOST
 						}
 					>
 						{cta.label}

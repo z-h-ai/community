@@ -8,6 +8,7 @@ import {
 	type RegistrationState,
 	eventCountLine,
 	eventCta,
+	eventSubmissionCta,
 	isStageActive,
 	stageOf,
 	stageTagLabel,
@@ -104,6 +105,11 @@ function TimelineRow({
 	const stage = stageOf(event);
 	// 直接传 t：eventCta/eventCountLine 内部要带插值 vars，单参闭包会丢 {n}
 	const cta = eventCta(event, registration, t);
+	// DEF-EVENTS-033（G03）：默认时间线视图补外部投稿 CTA（判定与 grid 卡/
+	// 详情页 Sidebar 同口径 event-stage.eventSubmissionCta；APPROVED + 投稿
+	// 开放才渲染，未报名/待审/关闭不渲染）。存在时报名 CTA 降为 ghost，
+	// 投稿为主按钮。
+	const submissionCta = eventSubmissionCta(event, registration);
 	const clock = getEventWallClock(event.startTime);
 
 	const venue = event.isOnline
@@ -155,13 +161,28 @@ function TimelineRow({
 			</div>
 
 			{/* CTA 列（移动 col-span-full 占满，原型 RWD-10） */}
-			<div className={HH_TL_CTA_CELL}>
+			<div
+				className={cn(
+					HH_TL_CTA_CELL,
+					"flex flex-wrap items-center gap-2",
+				)}
+			>
+				{submissionCta ? (
+					<Link
+						href={submissionCta.href}
+						className={HH_TL_CTA_PRIMARY}
+					>
+						{t("events.list.cta.submitWork")}
+					</Link>
+				) : null}
 				<Link
 					href={cta.href}
 					className={
-						cta.variant === "primary"
-							? HH_TL_CTA_PRIMARY
-							: HH_TL_CTA_GHOST
+						submissionCta
+							? HH_TL_CTA_GHOST
+							: cta.variant === "primary"
+								? HH_TL_CTA_PRIMARY
+								: HH_TL_CTA_GHOST
 					}
 				>
 					{cta.label}
