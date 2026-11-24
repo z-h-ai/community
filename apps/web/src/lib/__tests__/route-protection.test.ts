@@ -99,6 +99,26 @@ describe("route-protection (middleware 保护表)", () => {
 		);
 	});
 
+	describe("DEF-ACCOUNT-005 account 侧 middleware 不对称收敛（/chatbot）", () => {
+		it("未登录直访 /chatbot 必须命中保护表（redirect 登录）", () => {
+			expect(isProtectedRoute("/chatbot")).toBe(true);
+		});
+
+		it.each(["/chatbot/", "/chatbot/sub"])(
+			"%s 深链同样命中保护表",
+			(pathname) => {
+				expect(isProtectedRoute(pathname)).toBe(true);
+			},
+		);
+
+		it.each(["/me/followers", "/me/interactive-users"])(
+			"%s 仍受 /me 规则保护（不得放宽）",
+			(pathname) => {
+				expect(isProtectedRoute(pathname)).toBe(true);
+			},
+		);
+	});
+
 	describe("DEF-ORG-002 幽灵路由 /orgs/[slug]/manage 别名收敛", () => {
 		it.each([
 			["/orgs/my-org/manage", "/orgs/my-org"],
