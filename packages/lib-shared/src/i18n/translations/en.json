@@ -2756,6 +2756,10 @@
 					"title": "Application submitted!",
 					"wechat": "WeChat:"
 				},
+				"duplicate": {
+					"title": "Application already submitted",
+					"description": "Your application to join {name} is pending review by the organization administrators. Please wait for the review result."
+				},
 				"subtitle": "Complete your profile to submit the application",
 				"title": "Apply to join {name}",
 				"userInfo": {

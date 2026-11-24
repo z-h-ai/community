@@ -9,6 +9,7 @@ import { normalizeSubmissionFormConfig } from "@/features/event-submissions/util
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
+import { ensureImageSafe } from "@community/lib-server/content-moderation";
 import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { zValidator } from "@hono/zod-validator";
@@ -18,6 +19,7 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
+import { deleteStoredObjectsBestEffort } from "../storage/object-cleanup";
 
 const PUBLIC_SUBMISSION_STATUSES: SubmissionStatus[] = [
 	"SUBMITTED",
@@ -365,6 +367,16 @@ const app = new Hono()
 					});
 				}
 
+				// DEF-EVENTS-027（B2）：endTime 硬闸——活动已结束后不再接受投稿
+				// （E2E 实证 endTime 已过投稿仍 201，同刻投票侧已被 VOTING_ENDED
+				// 拦截；与 DEF-EVENTS-008 报名闸同口径 new Date(endTime) < now。
+				// 投票侧 VOTING_ENDED 既有拦截不动）
+				if (event.endTime && new Date(event.endTime) < new Date()) {
+					throw new HTTPException(400, {
+						message: "活动已结束，无法提交作品",
+					});
+				}
+
 				const submissionFormConfig = normalizeSubmissionFormConfig(
 					event.submissionFormConfig ?? null,
 				);
@@ -423,6 +435,19 @@ const app = new Hono()
 							message: "请至少上传 1 个附件",
 						});
 					}
+				}
+
+				// DEF-CROSS-03（B2）：投稿附件图片过统一 moderate-image 审核链
+				// （此前投稿域 0 审核调用，直传附件绕过全站图片审核直接公开）
+				if (
+					attachmentsEnabled &&
+					payload.attachments &&
+					payload.attachments.length > 0
+				) {
+					await ensureSubmissionAttachmentsSafe(payload.attachments, {
+						userId: session.user.id,
+						eventId,
+					});
 				}
 
 				const submissionId = await db.$transaction(async (tx) => {
@@ -610,6 +635,19 @@ const app = new Hono()
 				});
 			}
 
+			// DEF-CROSS-03（B2）：编辑投稿同样过统一 moderate-image 审核链
+			// （与落库 replaceAttachments 的生效条件一致）
+			if (
+				attachmentsEnabled &&
+				payload.attachments !== undefined &&
+				payload.attachments.length > 0
+			) {
+				await ensureSubmissionAttachmentsSafe(payload.attachments, {
+					userId: session.user.id,
+					eventId: submission.eventId,
+				});
+			}
+
 			await db.$transaction(async (tx) => {
 				const projectData: Record<string, unknown> = {};
 				if (payload.name) {
@@ -706,7 +744,11 @@ const app = new Hono()
 		zValidator(
 			"json",
 			z.object({
-				status: z.enum(["APPROVED", "REJECTED"]),
+				// DEF-EVENTS-005（B2）：放开 AWARDED——评奖语义（组织者/活动管理员
+				// 在审核或复审时可将作品评奖为 AWARDED，RankSection/颁奖墙/
+				// awards-ceremony 消费它）。此前 UI 可选 AWARDED 而端点 zod 仅收
+				// 两态，选「已获奖」保存必 400。
+				status: z.enum(["APPROVED", "REJECTED", "AWARDED"]),
 				reviewNote: z.string().optional(),
 				judgeScore: z.number().min(0).max(100).optional(),
 			}),
@@ -840,12 +882,35 @@ const app = new Hono()
 			});
 		}
 
+		// DEF-SHELL-002（B3）：事务提交前先取走对象存储引用清单（事务会级联
+		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿
+		const storageRefs = [
+			...submission.project.attachments.map(
+				(attachment) => attachment.fileUrl,
+			),
+			...submission.project.screenshots,
+		];
+
 		await db.$transaction(async (tx) => {
 			await tx.eventProjectSubmission.delete({
 				where: { id: submissionId },
 			});
 			await tx.project.delete({ where: { id: submission.projectId } });
 		});
+
+		// 后置清理 best-effort：业务删除已提交，存储抖动只记日志不回滚，
+		// 残留对象由 scripts/storage-orphan-audit.ts 盘点兜底
+		const cleanup = await deleteStoredObjectsBestEffort(
+			storageRefs,
+			{ bucket: config.storage.bucketNames.public },
+			{ warn: (message, details) => console.warn(message, details) },
+		);
+		if (cleanup.failed > 0) {
+			console.warn("Submission storage cleanup left orphans", {
+				submissionId,
+				...cleanup,
+			});
+		}
 
 		return c.json({
 			success: true,
@@ -1066,6 +1131,10 @@ async function hasActiveRegistration(eventId: string, userId: string) {
 	);
 }
 
+// DEF-EVENTS-007（B2）：投稿门报名态收紧为 APPROVED-only（与前端 B1 CROSS-02
+// 判定口径对齐：PENDING 不放开）。此前复用 ACTIVE_REGISTRATION_STATUSES
+// （APPROVED∨PENDING），PENDING 报名者直打投稿端点即可 201 提交作品。
+// 仅约束投稿链；投票链资格（hasActiveRegistration）口径不动。
 async function ensureParticipant(eventId: string, userId: string) {
 	const registration = await db.eventRegistration.findUnique({
 		where: {
@@ -1075,12 +1144,9 @@ async function ensureParticipant(eventId: string, userId: string) {
 			},
 		},
 	});
-	if (
-		!registration ||
-		!ACTIVE_REGISTRATION_STATUSES.includes(registration.status as any)
-	) {
+	if (!registration || registration.status !== "APPROVED") {
 		throw new HTTPException(403, {
-			message: "您需要先报名才能投票",
+			message: "报名审核通过后才能提交作品",
 		});
 	}
 	return registration;
@@ -1125,6 +1191,37 @@ async function syncProjectMembers(
 	];
 	if (data.length > 0) {
 		await tx.projectMember.createMany({ data, skipDuplicates: true });
+	}
+}
+
+// DEF-CROSS-03（B2）：投稿附件图片审核——接统一 moderate-image 审核链
+// （ensureImageSafe 同口径：违规 → 400 拦截；审核服务/网络异常 → 放行并
+// 记录，与 events.ts 活动图片面等已挂审核面一致）。仅图片附件送审；
+// signed-upload-url 直传机制本身不动（上传基建属 SHELL 域）。
+async function ensureSubmissionAttachmentsSafe(
+	attachments: AttachmentInput[],
+	context: { userId: string; eventId: string },
+) {
+	for (const attachment of attachments) {
+		if (attachment.fileType !== "image") continue;
+		const moderation = await ensureImageSafe(
+			attachment.fileUrl,
+			"content",
+			{ skipIfEmpty: true },
+		);
+		if (!moderation.isApproved) {
+			console.warn("Submission attachment image moderation failed", {
+				userId: context.userId,
+				eventId: context.eventId,
+				fileName: attachment.fileName,
+				fileUrl: attachment.fileUrl,
+				result: moderation.result,
+			});
+			throw new HTTPException(400, {
+				message:
+					moderation.reason ?? "附件图片未通过审核，请更换后重试",
+			});
+		}
 	}
 }
 

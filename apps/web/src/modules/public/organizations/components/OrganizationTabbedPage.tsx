@@ -4,7 +4,7 @@ import { useOrganizationBySlug } from "@/modules/public/organizations/hooks/useO
 import { OrganizationLogo } from "@/modules/shared/organizations/components/OrganizationLogo";
 import { OrganizationSwitcher } from "@account/organizations/components/OrganizationSwitcher";
 import { cn } from "@community/lib-shared/utils";
-import { Loader2, Settings } from "lucide-react";
+import { Loader2, Settings, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -15,6 +15,8 @@ import { type OrganizationTabKey, OrganizationTabs } from "./OrganizationTabs";
 import { SparkWatermark } from "./SparkWatermark";
 import {
 	HH_BTN_ICON_SM,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
 	HH_CARD,
 	HH_KICKER,
 	HH_MUTED_TEXT,
@@ -22,6 +24,7 @@ import {
 	HH_PAGE_SHELL,
 	HH_PAGE_TITLE,
 	HH_PILL,
+	HH_TAG_MUTED,
 } from "./huahuo-organizations";
 import { isOrganizationTabKey } from "./organization-tabs-shared";
 
@@ -30,6 +33,14 @@ interface OrganizationTabbedPageProps {
 	defaultTab: OrganizationTabKey;
 	isMember: boolean;
 	isMemberAdmin: boolean;
+	/**
+	 * DEF-ORG-001（B2）：查看者登录态 + 本人 PENDING 申请态（服务端会话同源），
+	 * 驱动头部「申请加入」入口状态机：
+	 * 成员 → 「已是组织成员」；已申请 → 「已申请 · 等待组织审核」；
+	 * 已登录非成员 → 「申请加入」直达 apply；未登录 → 先跳登录再回 apply。
+	 */
+	isSignedIn: boolean;
+	hasPendingApplication: boolean;
 }
 
 /**
@@ -41,12 +52,16 @@ interface OrganizationTabbedPageProps {
  * 行为零变化红线：?tab= URL 状态、localStorage preferred-org-slug 写入、
  * 多组织切换（OrganizationSwitcher，跨模块文件不在本批白名单，只读）、
  * 三 tab 渲染条件与去向全部保持原实现。
+ * DEF-ORG-001（B2）：新增头部「申请加入」入口状态机（见 props 注释），
+ * 摘要行下渲染，桌面/移动共用一行 flex-wrap，不改动既有 tab 行为。
  */
 export function OrganizationTabbedPage({
 	slug,
 	defaultTab,
 	isMember,
 	isMemberAdmin,
+	isSignedIn,
+	hasPendingApplication,
 }: OrganizationTabbedPageProps) {
 	const {
 		data: organization,
@@ -62,6 +77,16 @@ export function OrganizationTabbedPage({
 	useEffect(() => {
 		localStorage.setItem("preferred-org-slug", slug);
 	}, [slug]);
+
+	// DEF-ORG-001（B2）：apply 页对未登录用户自带 redirectTo 登录跳转，
+	// 匿名入口直接落登录页并回跳 apply，登录态入口直达 apply 表单。
+	const applyHref = isSignedIn
+		? `/orgs/${slug}/apply`
+		: `/auth/login?redirectTo=${encodeURIComponent(`/orgs/${slug}/apply`)}`;
+	const joinStatusPillClass = cn(
+		HH_TAG_MUTED,
+		"h-8 rounded-full px-3.5 text-[13px] font-semibold",
+	);
 
 	if (isLoading) {
 		return (
@@ -151,6 +176,40 @@ export function OrganizationTabbedPage({
 					<p className={cn(HH_MUTED_TEXT, "max-w-3xl")}>
 						{organization.summary || "组织主页"}
 					</p>
+					{/* DEF-ORG-001（B2）：申请加入入口（全站此前 0 入站，死路）。
+					状态机：成员=已是成员；PENDING=审核中（不可点）；
+					登录非成员=直达 apply；匿名=登录后回 apply。 */}
+					<div className="mt-4 flex flex-wrap items-center gap-2">
+						{isMember ? (
+							<span className={joinStatusPillClass}>
+								已是组织成员
+							</span>
+						) : hasPendingApplication ? (
+							<span
+								className={joinStatusPillClass}
+								aria-label="申请审核中"
+							>
+								已申请 · 等待组织审核
+							</span>
+						) : (
+							<>
+								<Link
+									href={applyHref}
+									className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
+								>
+									<UserPlus className="h-4 w-4" />
+									申请加入
+								</Link>
+								{isSignedIn ? null : (
+									<span
+										className={cn(HH_MUTED_TEXT, "text-xs")}
+									>
+										登录后可申请加入
+									</span>
+								)}
+							</>
+						)}
+					</div>
 				</div>
 
 				<OrganizationTabs slug={slug} defaultTab={defaultTab} />
