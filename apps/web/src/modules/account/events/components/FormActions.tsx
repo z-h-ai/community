@@ -11,10 +11,8 @@ interface FormActionsProps {
 	onSubmit: (data: any, status?: "DRAFT" | "PUBLISHED") => void;
 	onSaveAsTemplate?: (data: any) => void;
 	handleSubmit: UseFormHandleSubmit<EventFormData>;
-	handleFormSubmit: (
-		data: EventFormData,
-		status?: "DRAFT" | "PUBLISHED",
-	) => void;
+	// T-EV2-03: 保存草稿不走全量校验，由父组件直接以当前表单值构造 payload
+	onSaveDraft: () => void;
 	isLoading?: boolean;
 	isEdit?: boolean;
 	isEditMode?: boolean;
@@ -25,7 +23,7 @@ export function FormActions({
 	onSubmit,
 	onSaveAsTemplate,
 	handleSubmit,
-	handleFormSubmit,
+	onSaveDraft,
 	isLoading = false,
 	isEdit = false,
 	isEditMode = false,
@@ -58,31 +56,9 @@ export function FormActions({
 		)();
 	};
 
+	// T-EV2-03: 草稿保存跳过 form 全量校验，仅要求 title（前后端口径一致）
 	const handleSaveDraft = () => {
-		handleSubmit(
-			(data) => {
-				console.log("Saving as draft with data:", data);
-				handleFormSubmit(data, "DRAFT");
-			},
-			(errors) => {
-				console.error("Form validation errors (draft):", errors);
-				// 显示具体的验证错误
-				const errorMessages = Object.entries(errors)
-					.map(([field, error]) => {
-						const fieldName =
-							{
-								title: "活动标题",
-								richContent: "活动详情",
-								startTime: "开始时间",
-								endTime: "结束时间",
-								location: "活动地点",
-							}[field] || field;
-						return `${fieldName}: ${error?.message || "验证失败"}`;
-					})
-					.join("\n");
-				toast.error(`保存草稿失败，请完善以下字段：\n${errorMessages}`);
-			},
-		)();
+		onSaveDraft();
 	};
 
 	return (

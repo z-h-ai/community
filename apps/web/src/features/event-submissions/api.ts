@@ -1,10 +1,12 @@
 import type {
 	EventSubmission,
+	ReviewSubmissionPayload,
 	SubmissionFormValues,
 	SubmissionListResponse,
 	SubmissionVoteResponse,
-	VoteStatsSummary,
 	UserSearchResult,
+	VoteStatsSummary,
+	VotingResultsResponse,
 } from "./types";
 
 export class ApiError extends Error {
@@ -133,6 +135,21 @@ export async function getEventSubmissions(
 	return handleResponse<SubmissionListResponse>(response);
 }
 
+/**
+ * 投票结果端点（DEF-EVENTS-010，B3）：接通 GET
+ * /api/events/:eventId/voting-results（routes/hackathon.ts），服务端按
+ * judgeWeight/publicWeight 计算综合分并给出 rank，结果页/最终榜单改读
+ * 真实端点数据，不再纯客户端排序。非 HACKATHON 活动端点 400，由调用方回退。
+ */
+export async function getVotingResults(
+	eventId: string,
+): Promise<VotingResultsResponse> {
+	const response = await fetch(`/api/events/${eventId}/voting-results`, {
+		credentials: "include",
+	});
+	return handleResponse<VotingResultsResponse>(response);
+}
+
 export async function getSubmission(
 	submissionId: string,
 ): Promise<EventSubmission> {
@@ -209,6 +226,23 @@ export async function updateSubmissionVoteCount(
 			body: JSON.stringify({ voteCount }),
 		},
 	);
+	return handleResponse<EventSubmission>(response);
+}
+
+/**
+ * 作品审核（DEF-EVENTS-001，B1）：接通 PUT /api/submissions/:submissionId/review
+ * （组织者/活动管理员专用端点，canAdministerEvent 校验服务端兜底）。
+ */
+export async function reviewSubmission(
+	submissionId: string,
+	payload: ReviewSubmissionPayload,
+): Promise<EventSubmission> {
+	const response = await fetch(`/api/submissions/${submissionId}/review`, {
+		method: "PUT",
+		headers: jsonHeaders,
+		credentials: "include",
+		body: JSON.stringify(payload),
+	});
 	return handleResponse<EventSubmission>(response);
 }
 

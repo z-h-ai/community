@@ -805,8 +805,12 @@ export function EventDetailsClient({
 								onContact={handleOpenContact}
 								onFeedback={handleOpenFeedback}
 								onShowSuccessInfo={handleShowSuccessInfo}
+								onShowQR={() => setShowQRGenerator(true)}
 								canContact={canContactOrganizer}
 								canFeedback={canShowFeedback}
+								canShowQr={
+									existingRegistration?.status === "APPROVED"
+								}
 								hasImportantInfo={hasImportantInfo}
 							/>
 							{/* EV-2：右栏常驻 QR 分享卡（原型 rail qr-mini；仅桌面，
@@ -907,6 +911,10 @@ export function EventDetailsClient({
 					pendingImage={event.registrationPendingImage}
 					onShowQR={() => setShowQRGenerator(true)}
 					eventHref={`/events/${eventIdentifier}`}
+					submissionsEnabled={
+						// DEF-CROSS-02（B1）：投稿开放口径 = 插件开 + submissionsOpen 闸未关
+						showWorks && event.submissionsOpen !== false
+					}
 					eventInfo={{
 						startTime: event.startTime,
 						endTime: event.endTime,

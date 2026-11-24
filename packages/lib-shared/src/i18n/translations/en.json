@@ -953,7 +953,8 @@
 				"soon": "View details",
 				"live": "Happening",
 				"result": "View recap",
-				"details": "Event details"
+				"details": "Event details",
+				"submitWork": "Submit work"
 			},
 			"reg": {
 				"approved": "Registered",
@@ -1483,6 +1484,7 @@
 					"approve": "Approve",
 					"noTicketType": "No ticket type",
 					"participant": "Participant",
+					"promote": "Promote to Confirmed",
 					"registered": "Registered",
 					"reject": "Reject",
 					"status": "Status",
@@ -2753,6 +2755,10 @@
 					"scanToContact": "Scan to contact administrator",
 					"title": "Application submitted!",
 					"wechat": "WeChat:"
+				},
+				"duplicate": {
+					"title": "Application already submitted",
+					"description": "Your application to join {name} is pending review by the organization administrators. Please wait for the review result."
 				},
 				"subtitle": "Complete your profile to submit the application",
 				"title": "Apply to join {name}",

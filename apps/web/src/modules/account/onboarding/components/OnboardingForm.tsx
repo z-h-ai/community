@@ -26,6 +26,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod/v4";
 
 const formSchema = z.object({
@@ -202,8 +203,11 @@ export function OnboardingForm() {
 										onSuccess={() => {
 											return;
 										}}
-										onError={() => {
-											return;
+										onError={(message) => {
+											toast.error(
+												message ??
+													"头像上传失败，请重试",
+											);
 										}}
 									/>
 								</div>

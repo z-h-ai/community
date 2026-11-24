@@ -1,6 +1,10 @@
 "use client";
 
 import {
+	toModerationUrl,
+	toStorageDisplayUrl,
+} from "@/modules/shared/lib/storage-url";
+import {
 	HH_CARD,
 	HH_H3,
 	HH_MUTED_TEXT,
@@ -8,16 +12,12 @@ import {
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
 import {
 	activeOrganizationQueryKey,
+	extractOrganizationApiError,
 	organizationListQueryKey,
 } from "@account/organizations/lib/api";
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
-import { authClient } from "@community/lib-client/auth/client";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import {
-	toModerationUrl,
-	toStorageDisplayUrl,
-} from "@/modules/shared/lib/storage-url";
 import { Spinner } from "@community/ui/shared/Spinner";
 import {
 	Card,
@@ -34,6 +34,10 @@ import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { v4 as uuid } from "uuid";
 import { CropImageDialog } from "../../settings/components/CropImageDialog";
+import {
+	UNSUPPORTED_IMAGE_MESSAGE_JPG_PNG,
+	reportUnparsableCropImage,
+} from "../../settings/components/crop-image-decode";
 
 export function OrganizationLogoForm() {
 	const t = useTranslations();
@@ -50,6 +54,11 @@ export function OrganizationLogoForm() {
 			setImage(acceptedFiles[0]);
 			setCropDialogOpen(true);
 		},
+		// DEF-ACCOUNT-008（B3）：HEIC 等不支持类型此前被 dropzone 静默丢弃
+		//（无 onDropRejected 回调，用户「选了没反应」）——补明确提示
+		onDropRejected: () => {
+			toast.error(UNSUPPORTED_IMAGE_MESSAGE_JPG_PNG);
+		},
 		accept: {
 			"image/png": [".png"],
 			"image/jpeg": [".jpg", ".jpeg"],
@@ -63,6 +72,9 @@ export function OrganizationLogoForm() {
 
 	const onCrop = async (croppedImageData: Blob | null) => {
 		if (!croppedImageData) {
+			// DEF-ACCOUNT-008（B3）：源图不可解码（如 HEIC 在 Chromium/微信
+			// 内核）时原先静默 return——「点了没反应」，对齐头像链路明确报错
+			reportUnparsableCropImage();
 			return;
 		}
 
@@ -106,15 +118,27 @@ export function OrganizationLogoForm() {
 				? (publicUrl ?? signedUrl)
 				: path;
 
-			const { error } = await authClient.organization.update({
-				organizationId: activeOrganization.id,
-				data: {
-					logo: storedLogo,
+			// T-ORG-RUNTIME-03：组织 logo 编辑统一走 Hono PUT
+			// /api/organizations/:id（与 OrganizationCoverImageForm 同族），
+			// 不再经 better-auth organization.update 双写——后者绕过
+			// ensureImageSafe 图片审核与 withLocalDisplayUrls URL 归一。
+			const updateResponse = await fetch(
+				`/api/organizations/${activeOrganization.id}`,
+				{
+					method: "PUT",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ logo: storedLogo }),
 				},
-			});
+			);
 
-			if (error) {
-				throw error;
+			if (!updateResponse.ok) {
+				const errorBody = await updateResponse.json().catch(() => ({}));
+				throw new Error(
+					extractOrganizationApiError(errorBody) ??
+						t("settings.account.avatar.notifications.error"),
+				);
 			}
 
 			toast.success(t("settings.account.avatar.notifications.success"));
@@ -142,7 +166,11 @@ export function OrganizationLogoForm() {
 				queryKey: organizationListQueryKey,
 			});
 		} catch (e) {
-			toast.error(t("settings.account.avatar.notifications.error"));
+			toast.error(
+				e instanceof Error && e.message
+					? e.message
+					: t("settings.account.avatar.notifications.error"),
+			);
 		} finally {
 			setUploading(false);
 		}

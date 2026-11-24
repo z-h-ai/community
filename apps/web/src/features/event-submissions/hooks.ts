@@ -7,6 +7,8 @@ import {
 	getEventSubmissions,
 	getSubmission,
 	getVoteStats,
+	getVotingResults,
+	reviewSubmission,
 	searchParticipants,
 	unvoteSubmission,
 	updateSubmission,
@@ -15,11 +17,13 @@ import {
 } from "./api";
 import type {
 	EventSubmission,
+	ReviewSubmissionPayload,
 	SubmissionFormValues,
 	SubmissionListResponse,
 	SubmissionVoteResponse,
 	UserSearchResult,
 	VoteStatsSummary,
+	VotingResultsResponse,
 } from "./types";
 
 export const submissionKeys = {
@@ -30,6 +34,8 @@ export const submissionKeys = {
 		[...submissionKeys.all, "detail", submissionId] as const,
 	stats: (eventId: string) =>
 		[...submissionKeys.all, "stats", eventId] as const,
+	votingResults: (eventId: string) =>
+		[...submissionKeys.all, "voting-results", eventId] as const,
 	participants: (params: {
 		eventId: string;
 		query: string;
@@ -129,6 +135,21 @@ export function useAdjustSubmissionVotes(submissionId: string) {
 	});
 }
 
+/**
+ * 作品审核（DEF-EVENTS-001，B1）：管理台通过/拒绝动作 → PUT review 端点。
+ * 成功后失效 submissionKeys.all——管理台列表与画廊（同 query family）状态回读即刷新。
+ */
+export function useReviewSubmission(submissionId: string) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (payload: ReviewSubmissionPayload) =>
+			reviewSubmission(submissionId, payload),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: submissionKeys.all });
+		},
+	});
+}
+
 export function useVoteSubmission(eventId: string) {
 	const queryClient = useQueryClient();
 	return useMutation<SubmissionVoteResponse, Error, string>({
@@ -157,6 +178,25 @@ export function useVoteStats(
 		queryKey: submissionKeys.stats(eventId || ""),
 		queryFn: () => getVoteStats(eventId as string),
 		enabled: Boolean(eventId && (options?.enabled ?? true)),
+	});
+}
+
+/**
+ * 投票结果端点（DEF-EVENTS-010，B3）：结果模式（showResults）下读取服务端
+ * 统一排序的最终榜单。非 HACKATHON 活动端点 400 → 调用方按 error 回退
+ * 既有客户端排序，既有合法请求 100% 兼容。
+ */
+export function useVotingResults(
+	eventId?: string,
+	options?: { enabled?: boolean },
+) {
+	return useQuery<VotingResultsResponse>({
+		queryKey: submissionKeys.votingResults(eventId || ""),
+		queryFn: () => getVotingResults(eventId as string),
+		enabled: Boolean(eventId && (options?.enabled ?? true)),
+		// 结果为评审/投票终态快照，会话内不高频轮询
+		staleTime: 1000 * 30,
+		retry: false,
 	});
 }
 

@@ -1,21 +1,24 @@
+import { NotificationService } from "@/features/notifications/service";
+import { canManageEvent } from "@/features/permissions/events";
 import { auth } from "@community/lib-server/auth";
 import {
 	deleteEventRegistration,
+	findEventInviteByCode,
 	getEventById,
 	getEventRegistration,
 	getEventRegistrations,
 	getRegistrationByUserAndEvent,
-	findEventInviteByCode,
+	isOccupyingRegistrationStatus,
 	registerForEvent,
 	updateEventRegistration,
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
-import { NotificationService } from "@/features/notifications/service";
-import { canManageEvent } from "@/features/permissions/events";
 import { sendEventReviewNotificationSMS } from "@community/lib-server/sms";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
+// DEF-EVENTS-032（B3）：报名旁路投稿闸（与主链投稿门同口径）
+import { evaluateRegistrationSubmissionGate } from "./registration-submission-gate";
 
 const readCookieValue = (
 	cookieHeader: string | null,
@@ -181,6 +184,20 @@ app.post(
 				);
 			}
 
+			// DEF-EVENTS-008（B2）：endTime 硬闸——活动已结束后不再接受报名
+			// （E2E 实证 endTime 已过仍可报名成功；与前端 isEventEnded 同口径
+			// new Date(endTime) < now）
+			if (event.endTime && new Date(event.endTime) < new Date()) {
+				return c.json(
+					{
+						success: false,
+						error: "活动已结束，无法报名",
+						code: "EVENT_ALREADY_ENDED",
+					},
+					400,
+				);
+			}
+
 			// Check if event is external
 			if (event.isExternalEvent) {
 				return c.json(
@@ -245,40 +262,52 @@ app.post(
 			});
 
 			// If project is provided, create project submission record (only if event requires it)
+			// DEF-EVENTS-032（B3）：旁路投稿先过与主链同口径闸（APPROVED-only /
+			// endTime 硬闸 / submissionsOpen / isEventSubmissionsEnabled），
+			// 闸不过则跳过投稿创建（报名主链结果不变），不再无闸直挂 SUBMITTED。
+			let submissionSkippedReason: string | undefined;
 			if (projectId && registration && event.requireProjectSubmission) {
-				// Check if project submission already exists to avoid unique constraint violation
-				const existingSubmission =
-					await db.eventProjectSubmission.findUnique({
-						where: {
-							eventId_projectId: {
-								eventId,
-								projectId,
-							},
-						},
-					});
-
-				if (!existingSubmission) {
-					// Get project details for submission
-					const project = await db.project.findUnique({
-						where: { id: projectId },
-						select: { title: true, description: true },
-					});
-
-					if (project) {
-						await db.eventProjectSubmission.create({
-							data: {
-								eventId,
-								projectId,
-								userId: session.user.id,
-								submissionType: "DEMO_PROJECT", // Use existing enum value for registration-based submissions
-								title: project.title,
-								description:
-									project.description || "作品注册提交",
-								status: "SUBMITTED",
-								projectSnapshot: {}, // Empty snapshot for registration-based submissions
+				const gate = evaluateRegistrationSubmissionGate(
+					event,
+					registration.status,
+				);
+				if (gate.allowed) {
+					// Check if project submission already exists to avoid unique constraint violation
+					const existingSubmission =
+						await db.eventProjectSubmission.findUnique({
+							where: {
+								eventId_projectId: {
+									eventId,
+									projectId,
+								},
 							},
 						});
+
+					if (!existingSubmission) {
+						// Get project details for submission
+						const project = await db.project.findUnique({
+							where: { id: projectId },
+							select: { title: true, description: true },
+						});
+
+						if (project) {
+							await db.eventProjectSubmission.create({
+								data: {
+									eventId,
+									projectId,
+									userId: session.user.id,
+									submissionType: "DEMO_PROJECT", // Use existing enum value for registration-based submissions
+									title: project.title,
+									description:
+										project.description || "作品注册提交",
+									status: "SUBMITTED",
+									projectSnapshot: {}, // Empty snapshot for registration-based submissions
+								},
+							});
+						}
 					}
+				} else {
+					submissionSkippedReason = gate.reason;
 				}
 			}
 
@@ -289,6 +318,7 @@ app.post(
 					registration?.status === "PENDING"
 						? "Registration submitted for approval"
 						: "Registration confirmed",
+				...(submissionSkippedReason ? { submissionSkippedReason } : {}),
 			});
 		} catch (error: any) {
 			console.error("Error registering for event:", error);
@@ -772,6 +802,33 @@ app.put(
 					},
 					404,
 				);
+			}
+
+			// DEF-EVENTS-003（B2）：候补（WAITLISTED）晋升为正式的容量硬闸。
+			// 非「占位态 → APPROVED」的迁移（WAITLISTED/REJECTED/CANCELLED →
+			// APPROVED）会净增占位名额，容量满时拒绝晋升；容量口径与报名端
+			// registerForEvent 一致（APPROVED + PENDING 计数 vs maxAttendees）。
+			if (
+				status === "APPROVED" &&
+				!isOccupyingRegistrationStatus(registration.status) &&
+				event.maxAttendees
+			) {
+				const occupyingCount = await db.eventRegistration.count({
+					where: {
+						eventId: event.id,
+						status: { in: ["APPROVED", "PENDING"] },
+					},
+				});
+				if (occupyingCount >= event.maxAttendees) {
+					return c.json(
+						{
+							success: false,
+							error: "活动名额已满，无法晋升为正式报名",
+							code: "EVENT_CAPACITY_FULL",
+						},
+						409,
+					);
+				}
 			}
 
 			const updatedRegistration = await updateEventRegistration(

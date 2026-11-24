@@ -2,7 +2,7 @@ name: deploy-community
 
 on:
   push:
-    branches: [main]
+    branches: [main, "deploy/**"]
 
 concurrency:
   group: deploy-community
@@ -22,19 +22,24 @@ jobs:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
         run: |
-          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          # runner 镜像更新后 herestring+install /dev/stdin 报 ENOENT，改 printf 直写
+          printf '%s\n' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           SHA=$($SSH status | tail -1)
           echo "builder HEAD: $SHA"
+          # 部署内容 = 触发分支 HEAD（deploy/chashao-v2 = workCtree 最新镜像）；
+          # bundle 自带 HEAD 引用（chashao deploy.sh fetch "HEAD:refs/remotes/bundle/main"）
           if [ "$SHA" = "none" ] || ! git cat-file -e "$SHA" 2>/dev/null; then
             echo "::notice::full bundle (builder base missing)"
-            git bundle create /tmp/deploy.bundle main
-          elif [ "$(git rev-list --count "$SHA..main")" = "0" ]; then
+            git bundle create /tmp/deploy.bundle HEAD
+          elif [ "$(git rev-list --count "$SHA..HEAD")" = "0" ]; then
             echo "::notice::builder already up to date, no bundle"
             touch /tmp/deploy.bundle.skip
           else
-            git bundle create /tmp/deploy.bundle "$SHA..main"
+            git bundle create /tmp/deploy.bundle "$SHA..HEAD"
           fi
+          echo "::notice::bundle target HEAD=$(git rev-parse --short HEAD) $(git log -1 --format=%s HEAD)"
           ls -lh /tmp/deploy.bundle* 2>/dev/null || true
 
       - name: Transfer bundle and trigger detached build
@@ -42,7 +47,8 @@ jobs:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
         run: |
-          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          printf '%s\n' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           if [ -f /tmp/deploy.bundle ]; then
             $SSH put-bundle < /tmp/deploy.bundle
@@ -54,7 +60,8 @@ jobs:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
         run: |
-          install -m 600 /dev/stdin /tmp/dk <<<"$SSH_KEY"
+          printf '%s\n' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           for i in $(seq 1 40); do
             sleep 45

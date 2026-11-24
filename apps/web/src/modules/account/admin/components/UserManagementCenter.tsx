@@ -93,6 +93,10 @@ import {
 
 interface AdminUser extends MemberData {
 	badgeCount: number;
+	// AD-08：服务端 GET /api/super-admin/users 透出的封禁到期字段是 Prisma 原名
+	// banExpires（MemberData 的 bannedUntil 是组织成员列表的字段名，端点不返回，
+	// 读取恒 undefined）。null/undefined 表示无到期时间（未封禁或永久封禁）。
+	banExpires?: string | null;
 }
 
 // 管理员角色选项配置
@@ -479,7 +483,11 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 					},
 					{
 						label: "封禁到期",
-						value: formatDateTimeValue(user.bannedUntil),
+						value: formatDateTimeValue(
+							user.banExpires,
+							// AD-08：封禁中且无到期时间 → 永久；未封禁 → 无信息
+							user.isBanned ? "永久" : "—",
+						),
 					},
 				],
 			},
@@ -632,11 +640,12 @@ function renderAdminRoleBadge(role?: string | null) {
 
 function renderBanStatus(user: AdminUser) {
 	if (user.isBanned) {
-		const until = formatDateTimeValue(user.bannedUntil, "");
+		// AD-08：到期字段对齐端点透出的 banExpires；无到期时间视为永久封禁
+		const until = formatDateTimeValue(user.banExpires, "");
 		return (
 			<span className={HH_TAG_WARN}>
 				已封禁
-				{until ? ` · 至 ${until}` : ""}
+				{until ? ` · 至 ${until}` : " · 永久"}
 			</span>
 		);
 	}
@@ -684,7 +693,7 @@ export function UserManagementCenter() {
 						cpValue: user.cpValue,
 						role: user.role,
 						isBanned: user.isBanned,
-						bannedUntil: user.bannedUntil,
+						banExpires: user.banExpires ?? null,
 						createdAt: user.createdAt,
 						totalContributions: user.totalContributions,
 						approvedContributions: user.approvedContributions,

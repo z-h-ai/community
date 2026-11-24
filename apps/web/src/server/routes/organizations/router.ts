@@ -32,13 +32,13 @@ import type { CommunicationType } from "@prisma/client";
 import { APIError } from "better-auth/api";
 
 import { randomUUID } from "node:crypto";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { validator } from "hono-openapi/zod";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { authMiddleware, optionalAuthMiddleware } from "../../middleware/auth";
-import { toLocalDisplayUrl } from "@/server/storage/public-url";
 
 // S3ACCT-2：local driver 下展示 URL 归一（logo/cover/社群码转同源回读路径，
 // S3 driver 原样透传），包在 packages withOrganizationPublicUrls 出口外
@@ -1786,13 +1786,27 @@ export const organizationsRouter = new Hono()
 						parseInvitationMetadata(updatedMetadata);
 				}
 
-				if (actingForTarget) {
+				// OR-4（T-ORG-RUNTIME-01）：站内邀请被邀人本人接受。占位邮箱邀请交给
+				// better-auth acceptInvitation 必 403（其强校验 invitation.email ===
+				// session.user.email，站内邀请的 email 是占位地址，永不相等），且失败
+				// 分支会误清 pendingInvitationId。与 GAP-02 代通过同理走自研事务：
+				// invitation accepted + member 创建 + 清挂起引用 + 游客升级。
+				const isSelfInAppAccept =
+					!actingForTarget &&
+					shouldRestrictToRecipient &&
+					invitationRecord.targetUserId === currentUser.id &&
+					isPlaceholderInvitationEmail(normalizedInvitationEmail);
+
+				if (actingForTarget || isSelfInAppAccept) {
 					// GAP-02：以目标成员身份落库（不走请求头会话的
 					// acceptInvitation——那会把当前操作的 admin 入组）。
 					// 与 better-auth organization 插件 accept 语义保持一致：
 					// invitation 置 accepted + member 关系创建。
 					// OR-2：目标已在上方解析（targetUserId 或按被邀邮箱反查）
-					const targetUserId = actingForTargetUserId as string;
+					// OR-4：本人接受时目标就是当前会话用户
+					const targetUserId = actingForTarget
+						? (actingForTargetUserId as string)
+						: currentUser.id;
 					const targetUserBefore = await db.user.findUnique({
 						where: { id: targetUserId },
 						select: { membershipLevel: true },
@@ -2348,6 +2362,18 @@ export const organizationsRouter = new Hono()
 			}
 
 			try {
+				// DEF-ORG-001（B2）：补组织存在性校验（此前缺失，不存在的
+				// organizationId 会落到「邀请人必须是该社区成员」误导性 400）；
+				// 只收紧不放宽，放行路径与 apply 页 OR-2/GAP-06 口径一致。
+				const targetOrganization = await db.organization.findUnique({
+					where: { id: organizationId },
+					select: { id: true, isPublic: true },
+				});
+
+				if (!targetOrganization) {
+					return c.json({ error: "组织不存在或未公开" }, 404);
+				}
+
 				// Check if user is already a member of this organization
 				const existingMembership = await db.member.findFirst({
 					where: {
@@ -2638,6 +2664,11 @@ export const organizationsRouter = new Hono()
 	)
 	.post(
 		"/:id/join",
+		// DEF-ORG-003（B3）：deprecated 墓碑端点补 authMiddleware。核实结论：
+		// handler 内无会话自校验、也不落库（纯 302 指路 /applications），匿名
+		// 调用无写入面；仍补登录门槛对齐同路由写端点口径——只收紧不放宽，
+		// 已登录调用方行为不变，zod param/json 校验原有。
+		authMiddleware,
 		validator("param", z.object({ id: z.string() })),
 		validator("json", z.object({ message: z.string().optional() })),
 		describeRoute({
@@ -2979,6 +3010,90 @@ export const organizationsRouter = new Hono()
 			} catch (error) {
 				console.error("Error reviewing application:", error);
 				return c.json({ error: "Failed to review application" }, 500);
+			}
+		},
+	)
+	.post(
+		// DEF-ORG-004（B3）：ApplicationStatus WITHDRAWN 的唯一生产者——
+		// 此前枚举值无任何写入路径，申请人无法撤回申请，状态机缺撤回分支。
+		// 口径：本人 + PENDING 才可撤；不收敛枚举、零 schema 迁移。
+		"/applications/withdraw",
+		authMiddleware,
+		validator("json", z.object({ organizationId: z.string().min(1) })),
+		describeRoute({
+			summary: "Withdraw own pending organization application",
+			tags: ["Organizations"],
+		}),
+		async (c) => {
+			const { organizationId } = c.req.valid("json");
+			const user = c.get("user");
+
+			if (!user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				// 查询即限定本人 + PENDING：不存在即无可撤回申请（不泄漏
+				// 组织申请历史，组织存在性由 POST /applications 已校验口径
+				// 把守，此处对未知 organizationId 同样落 404）
+				const application = await db.organizationApplication.findFirst({
+					where: {
+						organizationId,
+						userId: user.id,
+						status: "PENDING",
+					},
+					include: {
+						organization: true,
+						invitationRequest: true,
+					},
+				});
+
+				if (!application) {
+					return c.json({ error: "没有可撤回的待审申请" }, 404);
+				}
+
+				const updated = await db.$transaction(async (tx) => {
+					// @@unique([organizationId, userId, status])：同组织同用户
+					// 可能已有历史 WITHDRAWN 行（VFY-ORG-09 同法），先清历史
+					// 再落本次，避免撞唯一约束 P2002 → 500
+					await tx.organizationApplication.deleteMany({
+						where: {
+							organizationId,
+							userId: user.id,
+							status: "WITHDRAWN",
+							id: { not: application.id },
+						},
+					});
+
+					const row = await tx.organizationApplication.update({
+						where: { id: application.id },
+						data: { status: "WITHDRAWN" },
+						include: {
+							organization: true,
+							invitationRequest: true,
+						},
+					});
+
+					if (application.invitationRequest) {
+						// 邀请码链路回滚：APPLICATION_SUBMITTED 会把邀请码永久
+						// 锁死（POST /applications 只认 PENDING），撤回后回到
+						// PENDING 并解除关联，受邀人可用同一邀请码重新申请
+						await tx.organizationInvitationRequest.update({
+							where: { id: application.invitationRequest.id },
+							data: { status: "PENDING", applicationId: null },
+						});
+					}
+
+					return row;
+				});
+
+				return c.json({
+					message: "申请已撤回",
+					application: updated,
+				});
+			} catch (error) {
+				console.error("Error withdrawing application:", error);
+				return c.json({ error: "撤回申请失败，请稍后重试" }, 500);
 			}
 		},
 	)
@@ -3798,6 +3913,48 @@ export const organizationsRouterExtended = organizationsRouter.get(
 
 			if (!request) {
 				return c.json({ error: "邀请链接无效或已过期" }, 404);
+			}
+
+			// T-ORG-RUNTIME-06：补齐关系校验。该端点唯一消费方是申请表单预填
+			// （OrganizationApplicationForm 仅读取 request.inviter.id/name），
+			// 而被邀请人在提交申请前无法从服务端识别（表无 invitee 身份字段，
+			// applications POST 对 code 也只校验有效性），code 本身就是发给
+			// 被邀请人的凭据。因此持有效 code 的登录用户仍可读取预填所需的
+			// 最小字段，但推荐内容与联系方式（inviteeName / invitationReason /
+			// eligibilityDetails / inviter.email / applicationStatus）仅对
+			// 关系方返回：inviter 本人、目标组织 owner/admin、已关联申请的
+			// 被邀请人，堵住任意登录用户越权读取他人推荐申请详情。
+			const isInviter = request.inviterId === user.id;
+			const isLinkedInvitee = request.application?.userId === user.id;
+
+			let isOrgManager = false;
+			if (!isInviter && !isLinkedInvitee) {
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: request.organizationId,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+					select: { id: true },
+				});
+				isOrgManager = Boolean(membership);
+			}
+
+			if (!isInviter && !isLinkedInvitee && !isOrgManager) {
+				return c.json({
+					request: {
+						id: request.id,
+						code: request.code,
+						status: request.status,
+						organization: request.organization,
+						inviter: request.inviter
+							? {
+									id: request.inviter.id,
+									name: request.inviter.name,
+								}
+							: null,
+					},
+				});
 			}
 
 			return c.json({

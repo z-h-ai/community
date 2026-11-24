@@ -56,9 +56,11 @@
 			"generated/**/*",
 			"dist/**/*",
 			".next/**/*",
+			".next-*/**/*",
 			"build/**/*",
 			".deploy/**/*",
 			"apps/web/.next/**/*",
+			"apps/web/.next-*/**/*",
 			"apps/web/.content-collections/**/*"
 		]
 	},

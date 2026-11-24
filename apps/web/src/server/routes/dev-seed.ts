@@ -7,10 +7,21 @@
  *
  * 一键生成本地演示/联调数据，全部带 `v32-admin-` 前缀，重跑幂等（存在即跳过，不堆叠）：
  * - admin fixture：v32-admin-admin@example.com / operation_admin，供 super-admin 接口复用
+ * - super_admin fixture（AD-04 / 票C）：v32-admin-super@example.com / super_admin，
+ *   供 /api/admin/organizations/applications 平台级组织申请审批链路复用
+ *   （MANAGE_ORGANIZATIONS 仅 super_admin 持有）；同样必须建 credential account 行
+ *   （票 B 实证：缺 credential 行的成员 401 登不进），密码走 better-auth hashPassword
  * - demo 成员 4 个：membershipLevel MEMBER，cpValue 50/100/150/200
  * - 任务 9 条：覆盖 PUBLISHED/CLAIMED/SUBMITTED/COMPLETED，全部带 cpReward
- * - 贡献 12 条：覆盖 12 种 ContributionType，status APPROVED，金额口径用 cpValue
- *   （票面所写 rewardAmount 在代码中不存在，CommunityTask 金额字段是 cpReward）
+ * - 贡献 14 条：12 条覆盖 12 种 ContributionType（status APPROVED，金额口径用 cpValue，
+ *   票面所写 rewardAmount 在代码中不存在，CommunityTask 金额字段是 cpReward）
+ *   + 2 条 status PENDING（v32-admin-贡献-13/14，AD-02 补），供 /admin/contributions
+ *   审批链路测试（PENDING 是 ContributionStatus 合法值，Contribution.status 默认 APPROVED）
+ * - 组织 1 个：v32-admin-org-01（slug 同名），AD-04 平台级申请审批用
+ * - 组织申请 2 条：PENDING OrganizationApplication，申请人挂成员 01/02，
+ *   供 /admin/applications 平台审批链路测试（@@unique([organizationId,userId,status])，
+ *   幂等按 (organizationId, userId) 组织内已存在任意状态申请即跳过——已审成
+ *   APPROVED/REJECTED 的基线不会重置回 PENDING）
  * - 徽章 5 种：BadgeRarity 五档各一，UserBadge 挂到 demo 成员
  *
  * 返回 `{ created, skipped, totals }`：重跑时 created 应全 0、skipped 等于全量。
@@ -20,6 +31,7 @@ import { db } from "@community/lib-server/database";
 import { logger } from "@community/lib-server/logs";
 import {
 	BadgeRarity,
+	ContributionStatus,
 	ContributionType,
 	MembershipLevel,
 	TaskCategory,
@@ -37,6 +49,14 @@ const ADMIN_USER_ID = "v32-admin-user-admin";
 const ADMIN_ACCOUNT_ID = "v32-admin-account-admin";
 const ADMIN_NAME = "v32-admin Admin";
 const ADMIN_ROLE = "operation_admin";
+
+// AD-04（票C）：super_admin 受控测试 fixture（MANAGE_ORGANIZATIONS 仅此角色持有）
+const SUPER_EMAIL = "v32-admin-super@example.com";
+const SUPER_PASSWORD = "Test-v32-Super-Pass";
+const SUPER_USER_ID = "v32-admin-user-super";
+const SUPER_ACCOUNT_ID = "v32-admin-account-super";
+const SUPER_NAME = "v32-admin Super";
+const SUPER_ROLE = "super_admin";
 
 interface MemberSeed {
 	userId: string;
@@ -211,9 +231,11 @@ interface ContributionSeed {
 	cpValue: number;
 	/** true = 自动记录（无审核人）；false = 手动申报，补 admin 审核痕迹 */
 	isAutomatic: boolean;
+	/** 缺省 APPROVED；显式 PENDING 的种子供审批链路测试（AD-02 补） */
+	status?: ContributionStatus;
 }
 
-// 12 条覆盖 12 种 ContributionType（票面要求至少 6 种）
+// 12 条覆盖 12 种 ContributionType（票面要求至少 6 种）+ 2 条 PENDING 供审批测试
 const CONTRIBUTION_SEEDS: ContributionSeed[] = [
 	{
 		description: "v32-admin-贡献-01 共创日现场签到",
@@ -299,6 +321,26 @@ const CONTRIBUTION_SEEDS: ContributionSeed[] = [
 		cpValue: 90,
 		isAutomatic: false,
 	},
+	{
+		// AD-02：PENDING 种子，供 /admin/contributions 审批链路测试（审批后为终态，
+		// 幂等语义按 description 精确匹配跳过，不会重置回 PENDING）
+		description:
+			"v32-admin-贡献-13 待审批：社区图书角捐书申报（审批链路测试用）",
+		type: ContributionType.OTHER,
+		category: "手动申报",
+		cpValue: 25,
+		isAutomatic: false,
+		status: ContributionStatus.PENDING,
+	},
+	{
+		description:
+			"v32-admin-贡献-14 待审批：新人引导志愿服务补录（审批链路测试用）",
+		type: ContributionType.VOLUNTEER_SERVICE,
+		category: "志愿服务",
+		cpValue: 35,
+		isAutomatic: false,
+		status: ContributionStatus.PENDING,
+	},
 ];
 
 interface BadgeSeed {
@@ -307,6 +349,31 @@ interface BadgeSeed {
 	color: string;
 	rarity: BadgeRarity;
 }
+
+// AD-04（票C）：平台级组织申请审批用组织 + 2 条 PENDING 申请（申请人对齐成员 fixture）
+const ORG_SEED = {
+	id: "v32-admin-org-01",
+	name: "v32-admin-组织-01 社区共建实验组",
+	slug: "v32-admin-org-01",
+	summary: "v32-admin 演示数据：平台级组织申请审批链路测试用组织。",
+};
+
+interface ApplicationSeed {
+	/** 1-4 → demo 成员 */
+	memberIndex: number;
+	reason: string;
+}
+
+const APPLICATION_SEEDS: ApplicationSeed[] = [
+	{
+		memberIndex: 1,
+		reason: "v32-admin 演示数据：成员 01 申请加入组织，待平台审批（审批链路测试用）。",
+	},
+	{
+		memberIndex: 2,
+		reason: "v32-admin 演示数据：成员 02 申请加入组织，待平台审批（审批链路测试用）。",
+	},
+];
 
 // BadgeRarity 五档各一
 const BADGE_SEEDS: BadgeSeed[] = [
@@ -354,6 +421,8 @@ interface SeedCounters {
 	contributions: number;
 	badges: number;
 	userBadges: number;
+	organizations: number;
+	applications: number;
 }
 
 const newCounters = (): SeedCounters => ({
@@ -363,6 +432,8 @@ const newCounters = (): SeedCounters => ({
 	contributions: 0,
 	badges: 0,
 	userBadges: 0,
+	organizations: 0,
+	applications: 0,
 });
 
 const countOutcome = (
@@ -624,6 +695,60 @@ export const devSeedRouter = new Hono()
 				created.accounts += 1;
 			}
 
+			// 1b. super_admin fixture（AD-04 / 票C）：写法与上方 admin fixture 完全一致
+			//（user + credential account 两行都建——票 B 实证缺 credential 行 401 登不进）
+			const existingSuper = await db.user.findUnique({
+				where: { email: SUPER_EMAIL },
+				select: { id: true },
+			});
+			if (existingSuper) {
+				skipped.users += 1;
+			} else {
+				await db.user.create({
+					data: {
+						id: SUPER_USER_ID,
+						name: SUPER_NAME,
+						email: SUPER_EMAIL,
+						emailVerified: true,
+						role: SUPER_ROLE,
+						createdAt: new Date(),
+						updatedAt: new Date(),
+					},
+				});
+				created.users += 1;
+			}
+
+			const superPasswordHash = await hashPassword(SUPER_PASSWORD);
+			const existingSuperAccount = await db.account.findUnique({
+				where: {
+					accountId_providerId: {
+						accountId: SUPER_USER_ID,
+						providerId: "credential",
+					},
+				},
+				select: { id: true },
+			});
+			if (existingSuperAccount) {
+				await db.account.update({
+					where: { id: existingSuperAccount.id },
+					data: { password: superPasswordHash },
+				});
+				skipped.accounts += 1;
+			} else {
+				await db.account.create({
+					data: {
+						id: SUPER_ACCOUNT_ID,
+						providerId: "credential",
+						accountId: SUPER_USER_ID,
+						userId: SUPER_USER_ID,
+						password: superPasswordHash,
+						createdAt: new Date(),
+						updatedAt: new Date(),
+					},
+				});
+				created.accounts += 1;
+			}
+
 			// 2. demo 成员 4 个（MEMBER + cpValue 50-200，按 email upsert）
 			const members: { id: string }[] = [];
 			for (const memberSeed of MEMBER_SEEDS) {
@@ -689,7 +814,8 @@ export const devSeedRouter = new Hono()
 				created.tasks += 1;
 			}
 
-			// 4. 贡献 12 条（APPROVED + cpValue 表达金额，按 description 精确匹配）
+			// 4. 贡献 14 条（12 APPROVED + 2 PENDING 审批测试，按 description 精确匹配；
+			// PENDING 种子不带审核痕迹——reviewedBy/reviewedAt/reviewNote 留空待审）
 			for (const [
 				index,
 				contributionSeed,
@@ -706,6 +832,10 @@ export const devSeedRouter = new Hono()
 				if (!member) {
 					continue;
 				}
+				const isPendingSeed =
+					contributionSeed.status === ContributionStatus.PENDING;
+				const hasReviewTrace =
+					!isPendingSeed && !contributionSeed.isAutomatic;
 				await db.contribution.create({
 					data: {
 						userId: member.id,
@@ -714,16 +844,14 @@ export const devSeedRouter = new Hono()
 						description: contributionSeed.description,
 						cpValue: contributionSeed.cpValue,
 						isAutomatic: contributionSeed.isAutomatic,
-						status: "APPROVED",
-						reviewedBy: contributionSeed.isAutomatic
-							? null
-							: ADMIN_USER_ID,
-						reviewedAt: contributionSeed.isAutomatic
-							? null
-							: deadlineFromNow(-1),
-						reviewNote: contributionSeed.isAutomatic
-							? null
-							: "v32-admin 演示数据：人工申报已审核通过。",
+						status: isPendingSeed
+							? ContributionStatus.PENDING
+							: "APPROVED",
+						reviewedBy: hasReviewTrace ? ADMIN_USER_ID : null,
+						reviewedAt: hasReviewTrace ? deadlineFromNow(-1) : null,
+						reviewNote: hasReviewTrace
+							? "v32-admin 演示数据：人工申报已审核通过。"
+							: null,
 					},
 				});
 				created.contributions += 1;
@@ -780,6 +908,58 @@ export const devSeedRouter = new Hono()
 				created.userBadges += 1;
 			}
 
+			// 7. 组织 1 个 + PENDING 申请 2 条（AD-04 / 票C，按 slug / (org,user) 幂等）
+			const existingOrg = await db.organization.findUnique({
+				where: { slug: ORG_SEED.slug },
+				select: { id: true },
+			});
+			const org = existingOrg
+				? existingOrg
+				: await db.organization.create({
+						data: {
+							id: ORG_SEED.id,
+							name: ORG_SEED.name,
+							slug: ORG_SEED.slug,
+							summary: ORG_SEED.summary,
+							createdAt: new Date(),
+						},
+					});
+			if (existingOrg) {
+				skipped.organizations += 1;
+			} else {
+				created.organizations += 1;
+			}
+
+			for (const applicationSeed of APPLICATION_SEEDS) {
+				const applicant = members[applicationSeed.memberIndex - 1];
+				if (!applicant) {
+					continue;
+				}
+				// 幂等键用 (organizationId, userId)：该组织下已存在任意状态申请
+				//（含已被平台审批成 APPROVED/REJECTED 的基线）即跳过，不重置回 PENDING
+				const existingApplication =
+					await db.organizationApplication.findFirst({
+						where: {
+							organizationId: org.id,
+							userId: applicant.id,
+						},
+						select: { id: true },
+					});
+				if (existingApplication) {
+					skipped.applications += 1;
+					continue;
+				}
+				await db.organizationApplication.create({
+					data: {
+						organizationId: org.id,
+						userId: applicant.id,
+						reason: applicationSeed.reason,
+						status: "PENDING",
+					},
+				});
+				created.applications += 1;
+			}
+
 			// totals：按前缀统计库内实际存在的种子数据（幂等断言依据）
 			const [
 				totalUsers,
@@ -787,6 +967,8 @@ export const devSeedRouter = new Hono()
 				totalContributions,
 				totalBadges,
 				totalUserBadges,
+				totalOrganizations,
+				totalApplications,
 			] = await Promise.all([
 				db.user.count({ where: { email: { startsWith: PREFIX } } }),
 				db.communityTask.count({
@@ -798,6 +980,12 @@ export const devSeedRouter = new Hono()
 				db.badge.count({ where: { name: { startsWith: PREFIX } } }),
 				db.userBadge.count({
 					where: { badge: { name: { startsWith: PREFIX } } },
+				}),
+				db.organization.count({
+					where: { slug: { startsWith: PREFIX } },
+				}),
+				db.organizationApplication.count({
+					where: { organization: { slug: { startsWith: PREFIX } } },
 				}),
 			]);
 
@@ -812,6 +1000,7 @@ export const devSeedRouter = new Hono()
 					prefix: PREFIX,
 					fixedAccounts: {
 						admin: { email: ADMIN_EMAIL, role: ADMIN_ROLE },
+						super: { email: SUPER_EMAIL, role: SUPER_ROLE },
 						members: MEMBER_SEEDS.map((member) => member.email),
 					},
 					created,
@@ -822,6 +1011,8 @@ export const devSeedRouter = new Hono()
 						contributions: totalContributions,
 						badges: totalBadges,
 						userBadges: totalUserBadges,
+						organizations: totalOrganizations,
+						applications: totalApplications,
 					},
 				},
 				200,

@@ -1,7 +1,8 @@
+import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+
 /**
  * 活动列表时间线状态机 · 花火参考原型 events.html btnOf/stageOf/countLine 的
  * 模型化移植（工单：活动列表页按参考原型重构）。
- *
  * 原型 6 态（signup/signed/soon/confirm/live/vote/result）依赖原型私有的
  * 报名投票时间窗字段，本模型没有对应列（votingOpen 是布尔），裁成 4 态闭环：
  *
@@ -134,6 +135,36 @@ export function eventCta(
 				variant: "ghost",
 			};
 	}
+}
+
+/** 投稿 CTA 需要的活动行字段（列表 payload 全行返回，均可能缺省） */
+export interface SubmissionCtaEvent {
+	type?: string | null;
+	requireProjectSubmission?: boolean | null;
+	submissionsEnabled?: boolean | null;
+	submissionsOpen?: boolean | null;
+	shortId?: string;
+	id: string;
+}
+
+/**
+ * DEF-CROSS-02（B1）：分发表 submission 分支——卡片层「提交作品」入口判定。
+ *
+ * 口径与详情页 EventActionSidebar/MobileCTA 一致（MAIN 裁定）：
+ * - 报名 APPROVED（PENDING 旁路属 DEF-EVENTS-007 B2 后端票，前端不放开）
+ * - 投稿开放：插件 submissionsEnabled（HACKATHON/requireProjectSubmission 缺省
+ *   开启，复用 isEventSubmissionsEnabled 单一判定源）且 submissionsOpen 闸未关
+ * 返回 null = 不可投（卡片不渲染投稿 CTA），文案由调用方取词
+ * events.list.cta.submitWork。
+ */
+export function eventSubmissionCta(
+	event: SubmissionCtaEvent,
+	registrationStatus?: string | null,
+): { href: string } | null {
+	if (registrationStatus !== "APPROVED") return null;
+	if (!isEventSubmissionsEnabled(event)) return null;
+	if (event.submissionsOpen === false) return null;
+	return { href: `/events/${event.shortId || event.id}/submissions/new` };
 }
 
 /**

@@ -15,6 +15,7 @@ import { getSiteUrl } from "@/modules/public/shared/lib/og-metadata";
 import { db } from "@community/lib-server/database";
 import { RESERVED_USERNAMES } from "@community/lib-shared/utils";
 import { getSession } from "@shared/auth/lib/server";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -224,12 +225,21 @@ async function getUserProfile(
 	const rawWechatId = user.wechatId;
 	const rawWechatQrCode = user.wechatQrCode;
 	const hasWechatInfo = Boolean(rawWechatId || rawWechatQrCode);
-	const canViewWechat = canViewContacts && hasWechatInfo;
 
+	// 对外可见 = 互关（或本人）且本人隐私开关放行（VFY-ACCOUNT-13）：
+	// showEmail/showWechat 是资料主人的披露开关，此前互关即可拿到
+	// email/wechatId，开关形同虚设（P0 泄露）。本人恒可见，不受 flag 影响；
+	// phoneNumber 无对应开关，维持仅互关门控（不发明新开关）
+	const canViewEmail = canViewContacts && (isSelf || user.showEmail);
+	const canViewWechat =
+		canViewContacts && hasWechatInfo && (isSelf || user.showWechat);
+
+	// 非本人视角按「解锁后实际可获得」口径提示可解锁的联系方式，
+	// 避免向访客预告已被主人关闭的邮箱/微信；本人恒按真实填写情况提示
 	const contactAvailability = {
-		email: Boolean(rawEmail),
+		email: isSelf ? Boolean(rawEmail) : Boolean(rawEmail) && user.showEmail,
 		phone: Boolean(rawPhoneNumber),
-		wechat: hasWechatInfo,
+		wechat: isSelf ? hasWechatInfo : hasWechatInfo && user.showWechat,
 	};
 
 	// SEOP-6（SEO-10）：浏览计数收敛到单一入口——generateMetadata 读取时
@@ -246,7 +256,13 @@ async function getUserProfile(
 
 	return {
 		...user,
-		email: canViewContacts ? rawEmail : null,
+		// T-ACCT-AVATAR-FALLBACK（G1）：local driver 下 DB 的 user.image 可能是
+		// minio/COS 绝对 URL 或裸存储 path，SSR 直出原样进 <img src>（远程浏览器
+		// 必破）或被 client getImageUrl 拼成无 bucket 前缀的必 404 URL。出口统一
+		// 归一为同源回读相对路径，与 GET /api/auth/get-session 同款；S3 driver
+		// 原样透传零变化。og meta 不消费 image、评论区不在本页出口，无需另行处理。
+		image: toLocalDisplayUrl(user.image) ?? null,
+		email: canViewEmail ? rawEmail : null,
 		phoneNumber: canViewContacts ? rawPhoneNumber : null,
 		wechatId: canViewWechat ? rawWechatId : null,
 		wechatQrCode: canViewWechat ? rawWechatQrCode : null,
