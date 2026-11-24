@@ -22,6 +22,11 @@ export const protectedRouteMatchers = [
 	/^\/projects\/create(\/|$)/,
 	/^\/projects\/[^/]+\/edit(\/|$)/,
 	/^\/orgs\/[^/]+\/manage(\/|$)/,
+	// DEF-ORG-005 (B3): the org settings console relied solely on its
+	// layout-level guard (session + org admin). Covering it here matches
+	// the top-level /settings entry: login first (with redirectTo), the
+	// layout keeps the org-admin gating. Admin-only tightening.
+	/^\/orgs\/[^/]+\/settings(\/|$)/,
 	// DEF-SHELL-001: previously orphaned authenticated paths.
 	/^\/tasks\/create(\/|$)/,
 	/^\/tasks\/mine(\/|$)/,
