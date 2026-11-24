@@ -1,10 +1,11 @@
 import type {
 	EventSubmission,
+	ReviewSubmissionPayload,
 	SubmissionFormValues,
 	SubmissionListResponse,
 	SubmissionVoteResponse,
-	VoteStatsSummary,
 	UserSearchResult,
+	VoteStatsSummary,
 } from "./types";
 
 export class ApiError extends Error {
@@ -209,6 +210,23 @@ export async function updateSubmissionVoteCount(
 			body: JSON.stringify({ voteCount }),
 		},
 	);
+	return handleResponse<EventSubmission>(response);
+}
+
+/**
+ * 作品审核（DEF-EVENTS-001，B1）：接通 PUT /api/submissions/:submissionId/review
+ * （组织者/活动管理员专用端点，canAdministerEvent 校验服务端兜底）。
+ */
+export async function reviewSubmission(
+	submissionId: string,
+	payload: ReviewSubmissionPayload,
+): Promise<EventSubmission> {
+	const response = await fetch(`/api/submissions/${submissionId}/review`, {
+		method: "PUT",
+		headers: jsonHeaders,
+		credentials: "include",
+		body: JSON.stringify(payload),
+	});
 	return handleResponse<EventSubmission>(response);
 }
 
