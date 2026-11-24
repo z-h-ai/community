@@ -5,14 +5,17 @@ import { ContributionType, NotificationType } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
 
+// DEF-EVENTS-009（B2）：ID 补非空边界；处理函数必须消费校验结果
+// （c.req.valid("json")），不得回读原始 body。note 传空串为既有合法
+// 请求（管理台通过时未填意见），不加 min 边界保持兼容。
 const approveVolunteerSchema = z.object({
-	volunteerRegistrationId: z.string(),
+	volunteerRegistrationId: z.string().min(1),
 	approved: z.boolean(),
 	note: z.string().optional(),
 });
 
 const completeVolunteerWorkSchema = z.object({
-	volunteerRegistrationId: z.string(),
+	volunteerRegistrationId: z.string().min(1),
 	completed: z.boolean(),
 });
 
@@ -28,7 +31,8 @@ const app = new Hono()
 
 		const user = session.user;
 
-		const { volunteerRegistrationId, approved, note } = await c.req.json();
+		// DEF-EVENTS-009（B2）：消费 zValidator 校验结果，不再回读原始 body
+		const { volunteerRegistrationId, approved, note } = c.req.valid("json");
 		const eventIdentifierParam = c.req.param("eventId");
 		if (!eventIdentifierParam) {
 			return c.json({ error: "活动不存在" }, 404);
@@ -176,7 +180,8 @@ const app = new Hono()
 
 			const user = session.user;
 
-			const { volunteerRegistrationId, completed } = await c.req.json();
+			// DEF-EVENTS-009（B2）：消费 zValidator 校验结果，不再回读原始 body
+			const { volunteerRegistrationId, completed } = c.req.valid("json");
 			const eventIdentifierParam = c.req.param("eventId");
 			if (!eventIdentifierParam) {
 				return c.json({ error: "活动不存在" }, 404);
