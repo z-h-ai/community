@@ -76,7 +76,7 @@ function mapLegacyAppPath(pathname: string) {
 	return { pathname: pathname.replace("/app", "") };
 }
 
-export default async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
 	const { pathname, origin } = req.nextUrl;
 
 	const response = NextResponse.next();
@@ -142,7 +142,7 @@ export default async function middleware(req: NextRequest) {
 
 		if (
 			appConfig.users.enableOnboarding &&
-			!session.user.onboardingComplete &&
+			!session.user?.onboardingComplete &&
 			pathname !== "/onboarding"
 		) {
 			return NextResponse.redirect(
@@ -157,12 +157,10 @@ export default async function middleware(req: NextRequest) {
 	}
 
 	if (session) {
+		const userLocale = session.user?.locale;
 		let locale = req.cookies.get(appConfig.i18n.localeCookieName)?.value;
-		if (
-			!locale ||
-			(session.user.locale && locale !== session.user.locale)
-		) {
-			locale = session.user.locale ?? appConfig.i18n.defaultLocale;
+		if (!locale || (userLocale && locale !== userLocale)) {
+			locale = userLocale ?? appConfig.i18n.defaultLocale;
 			response.cookies.set(appConfig.i18n.localeCookieName, locale);
 		}
 	}
@@ -180,7 +178,7 @@ export default async function middleware(req: NextRequest) {
 		const organizations = await getOrganizationsForSession(req);
 		const organization =
 			organizations.find(
-				(org) => org.id === session.session.activeOrganizationId,
+				(org) => org.id === session.session?.activeOrganizationId,
 			) || organizations[0];
 
 		return NextResponse.redirect(

@@ -1,7 +1,13 @@
 import type { NextRequest } from "next/server";
 
 export interface Session {
-	user?: { id?: string | null; role?: string | null } | null;
+	user?: {
+		id?: string | null;
+		role?: string | null;
+		locale?: string | null;
+		onboardingComplete?: boolean | null;
+	} | null;
+	session?: { activeOrganizationId?: string | null } | null;
 	[key: string]: unknown;
 }
 
