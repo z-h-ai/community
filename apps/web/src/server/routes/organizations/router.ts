@@ -3013,6 +3013,90 @@ export const organizationsRouter = new Hono()
 			}
 		},
 	)
+	.post(
+		// DEF-ORG-004（B3）：ApplicationStatus WITHDRAWN 的唯一生产者——
+		// 此前枚举值无任何写入路径，申请人无法撤回申请，状态机缺撤回分支。
+		// 口径：本人 + PENDING 才可撤；不收敛枚举、零 schema 迁移。
+		"/applications/withdraw",
+		authMiddleware,
+		validator("json", z.object({ organizationId: z.string().min(1) })),
+		describeRoute({
+			summary: "Withdraw own pending organization application",
+			tags: ["Organizations"],
+		}),
+		async (c) => {
+			const { organizationId } = c.req.valid("json");
+			const user = c.get("user");
+
+			if (!user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				// 查询即限定本人 + PENDING：不存在即无可撤回申请（不泄漏
+				// 组织申请历史，组织存在性由 POST /applications 已校验口径
+				// 把守，此处对未知 organizationId 同样落 404）
+				const application = await db.organizationApplication.findFirst({
+					where: {
+						organizationId,
+						userId: user.id,
+						status: "PENDING",
+					},
+					include: {
+						organization: true,
+						invitationRequest: true,
+					},
+				});
+
+				if (!application) {
+					return c.json({ error: "没有可撤回的待审申请" }, 404);
+				}
+
+				const updated = await db.$transaction(async (tx) => {
+					// @@unique([organizationId, userId, status])：同组织同用户
+					// 可能已有历史 WITHDRAWN 行（VFY-ORG-09 同法），先清历史
+					// 再落本次，避免撞唯一约束 P2002 → 500
+					await tx.organizationApplication.deleteMany({
+						where: {
+							organizationId,
+							userId: user.id,
+							status: "WITHDRAWN",
+							id: { not: application.id },
+						},
+					});
+
+					const row = await tx.organizationApplication.update({
+						where: { id: application.id },
+						data: { status: "WITHDRAWN" },
+						include: {
+							organization: true,
+							invitationRequest: true,
+						},
+					});
+
+					if (application.invitationRequest) {
+						// 邀请码链路回滚：APPLICATION_SUBMITTED 会把邀请码永久
+						// 锁死（POST /applications 只认 PENDING），撤回后回到
+						// PENDING 并解除关联，受邀人可用同一邀请码重新申请
+						await tx.organizationInvitationRequest.update({
+							where: { id: application.invitationRequest.id },
+							data: { status: "PENDING", applicationId: null },
+						});
+					}
+
+					return row;
+				});
+
+				return c.json({
+					message: "申请已撤回",
+					application: updated,
+				});
+			} catch (error) {
+				console.error("Error withdrawing application:", error);
+				return c.json({ error: "撤回申请失败，请稍后重试" }, 500);
+			}
+		},
+	)
 	.get(
 		"/:slug/analytics",
 		authMiddleware,
