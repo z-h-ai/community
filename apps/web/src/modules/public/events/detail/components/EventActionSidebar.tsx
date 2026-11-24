@@ -13,6 +13,7 @@ import {
 	MessageSquare,
 	Monitor,
 	MoreHorizontal,
+	QrCode,
 	ScanLine,
 	Share2,
 	Trophy,
@@ -57,8 +58,10 @@ interface EventActionSidebarProps {
 	onContact?: () => void;
 	onFeedback?: () => void;
 	onShowSuccessInfo?: () => void;
+	onShowQR?: () => void;
 	canContact?: boolean;
 	canFeedback?: boolean;
+	canShowQr?: boolean;
 	hasImportantInfo?: boolean;
 }
 
@@ -92,8 +95,10 @@ export function EventActionSidebar({
 	onContact,
 	onFeedback,
 	onShowSuccessInfo,
+	onShowQR,
 	canContact,
 	canFeedback,
+	canShowQr,
 	hasImportantInfo,
 }: EventActionSidebarProps) {
 	// 报名进度（值表 §10.9 .progress/.num，event.js:50 rail 口径）：
@@ -248,6 +253,15 @@ export function EventActionSidebar({
 							</Button>
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" className="w-52">
+							{/* DEF-EVENTS-028（B3）：桌面侧栏补签到二维码入口——
+								APPROVED 报名用户一键打开既有 QRGenerator 弹窗，
+								与移动 MobileCTA moreActions 同口径 */}
+							{canShowQr && onShowQR ? (
+								<DropdownMenuItem onClick={onShowQR}>
+									<QrCode className="mr-2 h-4 w-4" />
+									签到二维码
+								</DropdownMenuItem>
+							) : null}
 							{isEventAdmin ? (
 								<DropdownMenuItem
 									onClick={() =>
