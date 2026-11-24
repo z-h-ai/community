@@ -229,8 +229,12 @@ export function TabBar() {
 		if (tab.key === "home") {
 			return normalizedPathname === "/";
 		}
+		// 专属页签按路径段边界命中（SHELL-101）：startsWith 裸前缀会让 /members
+		// 误亮「我的」、/events-suffix 误亮「活动」，故要求整段相等或后跟「/」。
 		return (
-			tab.href !== "#create" && normalizedPathname.startsWith(tab.href)
+			tab.href !== "#create" &&
+			(normalizedPathname === tab.href ||
+				normalizedPathname.startsWith(`${tab.href}/`))
 		);
 	};
 
