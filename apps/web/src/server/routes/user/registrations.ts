@@ -1,16 +1,10 @@
 import { auth } from "@community/lib-server/auth";
 import {
 	db,
-	findEventInviteByCode,
-	getEventById,
 	getUserEventRegistrations,
-	registerForEvent,
 	updateRegistrationStatus,
 } from "@community/lib-server/database";
-import {
-	sendEventRegistrationApproved,
-	sendEventRegistrationConfirmation,
-} from "@community/lib-server/mail/events";
+import { sendEventRegistrationApproved } from "@community/lib-server/mail/events";
 import {
 	AdminPermission,
 	hasPermission,
@@ -35,19 +29,6 @@ const getRegistrationsSchema = z.object({
 		.string()
 		.transform((val) => Number.parseInt(val) || 20)
 		.optional(),
-});
-
-const registerSchema = z.object({
-	eventId: z.string(),
-	inviteCode: z.string().optional(),
-	answers: z
-		.array(
-			z.object({
-				questionId: z.string(),
-				answer: z.string(),
-			}),
-		)
-		.default([]),
 });
 
 const updateRegistrationSchema = z.object({
@@ -99,112 +80,23 @@ app.get("/", zValidator("query", getRegistrationsSchema), async (c) => {
 	}
 });
 
-// POST /api/user/registrations - Register for an event
-app.post("/", zValidator("json", registerSchema), async (c) => {
-	try {
-		const session = await auth.api.getSession({
-			headers: c.req.raw.headers,
-		});
-
-		if (!session) {
-			return c.json(
-				{
-					success: false,
-					error: "Authentication required",
-				},
-				401,
-			);
-		}
-
-		const data = c.req.valid("json");
-
-		// Get event details for email
-		const event = await getEventById(data.eventId);
-		if (!event) {
-			return c.json(
-				{
-					success: false,
-					error: "Event not found",
-				},
-				404,
-			);
-		}
-
-		let inviteId: string | undefined;
-		if (data.inviteCode) {
-			const invite = await findEventInviteByCode(
-				data.eventId,
-				data.inviteCode,
-			);
-			if (invite) {
-				inviteId = invite.id;
-			}
-		}
-
-		const registration = await registerForEvent({
-			eventId: data.eventId,
-			userId: session.user.id,
-			answers: data.answers,
-			inviteId,
-		});
-
-		// Send confirmation email
-		const eventLocation = event.isOnline
-			? event.onlineUrl || "Online"
-			: event.address || "";
-
-		await sendEventRegistrationConfirmation({
-			eventTitle: event.title,
-			eventDate: new Date(event.startTime).toLocaleDateString("en-US", {
-				weekday: "long",
-				year: "numeric",
-				month: "long",
-				day: "numeric",
-				hour: "numeric",
-				minute: "2-digit",
-			}),
-			eventLocation,
-			eventUrl: `${process.env.NEXT_PUBLIC_APP_URL}/events/${event.id}`,
-			userName: session.user.name || session.user.email,
-			userEmail: session.user.email,
-		});
-
-		return c.json({
-			success: true,
-			data: registration,
-		});
-	} catch (error) {
-		console.error("Error registering for event:", error);
-
-		if (error instanceof Error) {
-			if (error.message.includes("already registered")) {
-				return c.json(
-					{
-						success: false,
-						error: "You are already registered for this event",
-					},
-					400,
-				);
-			}
-			if (error.message.includes("full")) {
-				return c.json(
-					{
-						success: false,
-						error: "Event is full",
-					},
-					400,
-				);
-			}
-		}
-
-		return c.json(
-			{
-				success: false,
-				error: "Failed to register for event",
-			},
-			500,
-		);
-	}
+// POST /api/user/registrations - 已下线（DEF-CROSS-04，B2）
+// 全仓 grep 裁决（MAIN 流程）：该端点零调用方——仅存的 3 处引用全部为
+// GET 查询（packages/lib-server/src/api/server-fetchers.ts:136、
+// packages/lib-client/src/cache-config.ts:283、
+// packages/lib-client/src/api/api-hooks.ts:224），报名一律走
+// POST /api/events/:eventId/register（含状态/报名开放/截止/endTime/
+// 外链五道闸门）。此旧端点绕过全部闸门直接写库，属双轨旁路，故下线
+// 为 410 Gone：存量客户端可感知端点迁移，而非误以为报名成功。
+app.post("/", (c) => {
+	return c.json(
+		{
+			success: false,
+			error: "此报名接口已下线，请使用 POST /api/events/:eventId/register",
+			code: "ENDPOINT_RETIRED",
+		},
+		410,
+	);
 });
 
 // PUT /api/user/registrations/:id - Update registration status (for organizers)

@@ -1004,7 +1004,8 @@
 				"soon": "看详情",
 				"live": "进行中",
 				"result": "看回顾",
-				"details": "活动详情"
+				"details": "活动详情",
+				"submitWork": "提交作品"
 			},
 			"reg": {
 				"approved": "已报名",
@@ -1534,6 +1535,7 @@
 					"approve": "通过",
 					"noTicketType": "无票种",
 					"participant": "参与者",
+					"promote": "晋升为正式",
 					"registered": "报名时间",
 					"reject": "拒绝",
 					"status": "状态",

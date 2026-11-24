@@ -130,6 +130,13 @@ export interface EventListItem {
 	/** 报名截止时刻；null = 开放到开始 */
 	registrationDeadline?: string | null;
 	timezone?: string | null;
+	/**
+	 * 投稿闸字段（DEF-CROSS-02，B1）：列表端点 findMany 全行返回，缺省时按
+	 * HACKATHON/requireProjectSubmission 缺省口径判定（isEventSubmissionsEnabled）。
+	 */
+	requireProjectSubmission?: boolean | null;
+	submissionsEnabled?: boolean | null;
+	submissionsOpen?: boolean | null;
 	organizer: {
 		id: string;
 		name: string;

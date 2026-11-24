@@ -666,6 +666,12 @@ const app = new Hono()
 					memberIds,
 				});
 
+				// DEF-EVENTS-002（B1）：编辑后按状态机回退「待审核 SUBMITTED」
+				// （03 图 §1.3：SUBMITTED/APPROVED/REJECTED --编辑--> SUBMITTED，
+				// re-review 语义）。回退同时清空上一轮审核痕迹（reviewNote/
+				// judgeScore/reviewedAt/reviewedBy）——内容已变，旧结论不再适用，
+				// 重审从干净态开始。审核链入口（PUT review）已由 DEF-EVENTS-001
+				// 接通管理台操作，回退后不再是死锁。
 				await tx.eventProjectSubmission.update({
 					where: { id: submissionId },
 					data: {
@@ -678,6 +684,10 @@ const app = new Hono()
 							? (payload.demoUrl ?? submission.project.url)
 							: submission.project.url,
 						status: "SUBMITTED",
+						reviewNote: null,
+						judgeScore: null,
+						reviewedAt: null,
+						reviewedBy: null,
 					},
 				});
 			});

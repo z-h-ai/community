@@ -55,6 +55,24 @@ app.post(
 				);
 			}
 
+			// DEF-EVENTS-006（B2）：停止/开启报名只服务 PUBLISHED ↔
+			// REGISTRATION_CLOSED 双向通道；其余来源态属非法迁移（400），
+			// 进行中/终态的推进走 PUT /api/events/:id 的生命周期迁移守卫。
+			if (
+				(action === "close" && existingEvent.status !== "PUBLISHED") ||
+				(action === "open" &&
+					existingEvent.status !== "REGISTRATION_CLOSED")
+			) {
+				return c.json(
+					{
+						success: false,
+						error: `当前状态 ${existingEvent.status} 不允许${action === "close" ? "停止" : "开启"}报名`,
+						code: "INVALID_STATUS_TRANSITION",
+					},
+					400,
+				);
+			}
+
 			// Determine new status based on action and current status
 			let newStatus: string;
 			if (action === "close") {

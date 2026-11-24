@@ -403,6 +403,31 @@ export function useEventManagement() {
 		}
 	};
 
+	// DEF-EVENTS-006（B2）：生命周期推进——status-only PUT（服务端迁移守卫
+	// 拒非法迁移），成功后刷新活动数据刷新按钮面
+	const updateEventStatus = async (status: string) => {
+		try {
+			const response = await fetch(`/api/events/${eventId}`, {
+				method: "PUT",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ status }),
+			});
+
+			if (response.ok) {
+				toast.success("活动状态已更新");
+				fetchEvent();
+			} else {
+				const error = await response.json().catch(() => null);
+				toast.error(error?.error || "更新活动状态失败");
+			}
+		} catch (error) {
+			console.error("Error updating event status:", error);
+			toast.error("更新活动状态失败");
+		}
+	};
+
 	const handleQRScanSuccess = async (userId: string) => {
 		try {
 			const response = await fetch(`/api/events/${eventId}/checkin`, {
@@ -527,5 +552,6 @@ export function useEventManagement() {
 		handleQRScanSuccess,
 		deleteEvent,
 		toggleRegistrationStatus,
+		updateEventStatus,
 	};
 }

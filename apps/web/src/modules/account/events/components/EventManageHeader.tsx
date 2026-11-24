@@ -23,6 +23,7 @@ import {
 import {
 	ArrowPathIcon,
 	EllipsisVerticalIcon,
+	FlagIcon,
 	PencilIcon,
 	PlayIcon,
 	QrCodeIcon,
@@ -48,6 +49,8 @@ interface EventManageHeaderProps {
 	onRefresh: () => void;
 	onDelete: () => void;
 	onToggleRegistration: (action: "close" | "open") => void;
+	/** DEF-EVENTS-006（B2）：生命周期推进（PUT status，带迁移守卫） */
+	onUpdateStatus: (status: string) => void;
 }
 
 export function EventManageHeader({
@@ -58,6 +61,7 @@ export function EventManageHeader({
 	onRefresh,
 	onDelete,
 	onToggleRegistration,
+	onUpdateStatus,
 }: EventManageHeaderProps) {
 	const t = useTranslations("events.manage");
 	const { confirm } = useConfirmationAlert();
@@ -87,6 +91,62 @@ export function EventManageHeader({
 			onConfirm: () => onToggleRegistration(action),
 		});
 	};
+
+	// DEF-EVENTS-006（B2）：生命周期推进按钮——按当前状态出可用动作。
+	// 合法迁移（与后端 PUT /api/events/:id 守卫同矩阵）：
+	// PUBLISHED/REGISTRATION_CLOSED → ONGOING（开始活动）
+	// ONGOING → COMPLETED（结束活动）
+	// PUBLISHED/REGISTRATION_CLOSED/ONGOING → CANCELLED（取消活动）
+	const canStartEvent =
+		event.status === "PUBLISHED" || event.status === "REGISTRATION_CLOSED";
+	const canCompleteEvent = event.status === "ONGOING";
+	const canCancelEvent = [
+		"PUBLISHED",
+		"REGISTRATION_CLOSED",
+		"ONGOING",
+	].includes(event.status);
+	const canToggleRegistration =
+		event.status === "PUBLISHED" || event.status === "REGISTRATION_CLOSED";
+
+	const confirmStatusChange = (
+		nextStatus: string,
+		title: string,
+		message: string,
+		confirmLabel: string,
+		destructive = false,
+	) => {
+		confirm({
+			title,
+			message,
+			confirmLabel,
+			cancelLabel: "取消",
+			destructive,
+			onConfirm: () => onUpdateStatus(nextStatus),
+		});
+	};
+
+	const handleStartEvent = () =>
+		confirmStatusChange(
+			"ONGOING",
+			"确认开始活动",
+			`您确定要将活动"${event.title}"标记为进行中吗？`,
+			"开始活动",
+		);
+	const handleCompleteEvent = () =>
+		confirmStatusChange(
+			"COMPLETED",
+			"确认结束活动",
+			`您确定要结束活动"${event.title}"吗？结束后活动进入已完成状态，不再可推进。`,
+			"结束活动",
+		);
+	const handleCancelEvent = () =>
+		confirmStatusChange(
+			"CANCELLED",
+			"确认取消活动",
+			`您确定要取消活动"${event.title}"吗？已报名用户将收到取消通知，此操作不可撤消。`,
+			"取消活动",
+			true,
+		);
 
 	return (
 		<div className="mb-5 md:mb-8">
@@ -169,21 +229,49 @@ export function EventManageHeader({
 									</Link>
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={handleToggleRegistration}
-								>
-									{event.status === "REGISTRATION_CLOSED" ? (
-										<>
-											<PlayIcon className="w-4 h-4 mr-2" />
-											开启报名
-										</>
-									) : (
-										<>
-											<StopIcon className="w-4 h-4 mr-2" />
-											停止报名
-										</>
-									)}
-								</DropdownMenuItem>
+								{canToggleRegistration && (
+									<DropdownMenuItem
+										onClick={handleToggleRegistration}
+									>
+										{event.status ===
+										"REGISTRATION_CLOSED" ? (
+											<>
+												<PlayIcon className="w-4 h-4 mr-2" />
+												开启报名
+											</>
+										) : (
+											<>
+												<StopIcon className="w-4 h-4 mr-2" />
+												停止报名
+											</>
+										)}
+									</DropdownMenuItem>
+								)}
+								{canStartEvent && (
+									<DropdownMenuItem
+										onClick={handleStartEvent}
+									>
+										<PlayIcon className="w-4 h-4 mr-2" />
+										开始活动
+									</DropdownMenuItem>
+								)}
+								{canCompleteEvent && (
+									<DropdownMenuItem
+										onClick={handleCompleteEvent}
+									>
+										<FlagIcon className="w-4 h-4 mr-2" />
+										结束活动
+									</DropdownMenuItem>
+								)}
+								{canCancelEvent && (
+									<DropdownMenuItem
+										onClick={handleCancelEvent}
+										className="text-hh-orange-d focus:text-hh-orange-d"
+									>
+										<StopIcon className="w-4 h-4 mr-2" />
+										取消活动
+									</DropdownMenuItem>
+								)}
 								<DropdownMenuSeparator />
 								<DropdownMenuItem
 									onClick={handleDelete}
@@ -237,33 +325,73 @@ export function EventManageHeader({
 							</Button>
 						</div>
 
-						{/* Second row: registration controls, notifications, view, edit, delete */}
+						{/* Second row: lifecycle + registration controls, notifications, view, edit, delete */}
 						<div className="flex flex-wrap justify-end gap-2">
-							<Button
-								variant={
-									event.status === "REGISTRATION_CLOSED"
-										? "outline"
-										: "destructive"
-								}
-								size="sm"
-								onClick={handleToggleRegistration}
-								className={cn(
-									HH_BTN,
-									HH_BTN_DANGER,
-									"h-9 px-3",
-								)}
-							>
-								{event.status === "REGISTRATION_CLOSED" ? (
+							{/* DEF-EVENTS-006（B2）：生命周期推进（开始/结束/取消，带确认） */}
+							{canToggleRegistration && (
+								<Button
+									variant={
+										event.status === "REGISTRATION_CLOSED"
+											? "outline"
+											: "destructive"
+									}
+									size="sm"
+									onClick={handleToggleRegistration}
+									className={cn(
+										HH_BTN,
+										HH_BTN_DANGER,
+										"h-9 px-3",
+									)}
+								>
+									{event.status === "REGISTRATION_CLOSED" ? (
+										<PlayIcon className="w-4 h-4" />
+									) : (
+										<StopIcon className="w-4 h-4" />
+									)}
+									<span>
+										{event.status === "REGISTRATION_CLOSED"
+											? "开启报名"
+											: "停止报名"}
+									</span>
+								</Button>
+							)}
+							{canStartEvent && (
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={handleStartEvent}
+									className={cn(HH_BTN_GHOST, "h-9 px-3")}
+								>
 									<PlayIcon className="w-4 h-4" />
-								) : (
+									<span>开始活动</span>
+								</Button>
+							)}
+							{canCompleteEvent && (
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={handleCompleteEvent}
+									className={cn(HH_BTN_GHOST, "h-9 px-3")}
+								>
+									<FlagIcon className="w-4 h-4" />
+									<span>结束活动</span>
+								</Button>
+							)}
+							{canCancelEvent && (
+								<Button
+									variant="destructive"
+									size="sm"
+									onClick={handleCancelEvent}
+									className={cn(
+										HH_BTN,
+										HH_BTN_DANGER,
+										"h-9 px-3",
+									)}
+								>
 									<StopIcon className="w-4 h-4" />
-								)}
-								<span>
-									{event.status === "REGISTRATION_CLOSED"
-										? "开启报名"
-										: "停止报名"}
-								</span>
-							</Button>
+									<span>取消活动</span>
+								</Button>
+							)}
 							{/* 暂时隐藏发送通知按钮 */}
 							{false && (
 								<Button

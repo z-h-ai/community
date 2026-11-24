@@ -38,6 +38,8 @@ const registrationDateFormat = "yyyy-MM-dd HH:mm";
 interface RegistrationMobileCardProps {
 	registration: EventRegistration;
 	requireProjectSubmission?: boolean;
+	/** 名额已满（候补晋升按钮置灰，DEF-EVENTS-003） */
+	capacityFull?: boolean;
 	eventQuestions?: Array<{
 		id: string;
 		question: string;
@@ -66,6 +68,7 @@ const registrationStatusColors: Record<string, { icon: any }> = {
 export function RegistrationMobileCard({
 	registration,
 	requireProjectSubmission,
+	capacityFull = false,
 	eventQuestions,
 	onUpdateStatus,
 	onCancelRegistration,
@@ -307,6 +310,43 @@ export function RegistrationMobileCard({
 							>
 								撤销拒绝
 							</Button>
+						)}
+						{/* DEF-EVENTS-003（B2）：候补 → 晋升为正式 / 拒绝（容量满时晋升置灰） */}
+						{registration.status === "WAITLISTED" && (
+							<>
+								<Button
+									size="sm"
+									variant="outline"
+									className="flex-1 text-xs"
+									disabled={capacityFull}
+									title={
+										capacityFull
+											? "名额已满，无法晋升"
+											: undefined
+									}
+									onClick={() =>
+										onUpdateStatus(
+											registration.user.id,
+											"APPROVED",
+										)
+									}
+								>
+									晋升为正式
+								</Button>
+								<Button
+									size="sm"
+									variant="outline"
+									className="flex-1 text-xs"
+									onClick={() =>
+										onUpdateStatus(
+											registration.user.id,
+											"REJECTED",
+										)
+									}
+								>
+									拒绝
+								</Button>
+							</>
 						)}
 						{(registration.status === "APPROVED" ||
 							registration.status === "PENDING") && (
