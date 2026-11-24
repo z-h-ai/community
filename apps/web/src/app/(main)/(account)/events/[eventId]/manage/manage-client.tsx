@@ -71,6 +71,7 @@ export default function EventManagePage() {
 		handleQRScanSuccess,
 		deleteEvent,
 		toggleRegistrationStatus,
+		updateEventStatus,
 	} = useEventManagement();
 
 	// Modal states
@@ -166,6 +167,7 @@ export default function EventManagePage() {
 						onRefresh={fetchEvent}
 						onDelete={deleteEvent}
 						onToggleRegistration={toggleRegistrationStatus}
+						onUpdateStatus={updateEventStatus}
 					/>
 
 					<EventStatusBanner

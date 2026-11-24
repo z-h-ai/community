@@ -916,6 +916,28 @@ const eventSchema = z
 		}
 	});
 
+// DEF-EVENTS-006（B2）：活动生命周期合法迁移矩阵。E2E ND2-3 实证通用 PUT
+// 置 COMPLETED 200 无守卫（COMPLETED↔PUBLISHED 可逆跳变）。合法迁移：
+// - DRAFT → PUBLISHED（发布，编辑页横幅/主提交）
+// - PUBLISHED ↔ REGISTRATION_CLOSED（停止/开启报名通道，status/registration 端点）
+// - PUBLISHED / REGISTRATION_CLOSED → ONGOING（开始活动）
+// - ONGOING → COMPLETED（结束活动）
+// - PUBLISHED / REGISTRATION_CLOSED / ONGOING → CANCELLED（取消活动，带确认）
+// - COMPLETED / CANCELLED 为终态，除原值外不再放行
+const ALLOWED_EVENT_STATUS_TRANSITIONS: Record<string, string[]> = {
+	DRAFT: ["DRAFT", "PUBLISHED"],
+	PUBLISHED: ["PUBLISHED", "REGISTRATION_CLOSED", "ONGOING", "CANCELLED"],
+	REGISTRATION_CLOSED: [
+		"REGISTRATION_CLOSED",
+		"PUBLISHED",
+		"ONGOING",
+		"CANCELLED",
+	],
+	ONGOING: ["ONGOING", "COMPLETED", "CANCELLED"],
+	COMPLETED: ["COMPLETED"],
+	CANCELLED: ["CANCELLED"],
+};
+
 const updateEventSchema = z
 	.object({
 		title: z.string().min(1, "Title is required").optional(),
@@ -2599,6 +2621,24 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 					error: "Not authorized to update this event",
 				},
 				403,
+			);
+		}
+
+		// DEF-EVENTS-006（B2）：状态迁移守卫——非法迁移一律 400（终态不可再生效）
+		if (
+			restUpdateData.status !== undefined &&
+			restUpdateData.status !== existingEvent.status &&
+			!(
+				ALLOWED_EVENT_STATUS_TRANSITIONS[existingEvent.status] ?? []
+			).includes(restUpdateData.status)
+		) {
+			return c.json(
+				{
+					success: false,
+					error: `不允许的活动状态迁移：${existingEvent.status} → ${restUpdateData.status}`,
+					code: "INVALID_STATUS_TRANSITION",
+				},
+				400,
 			);
 		}
 
