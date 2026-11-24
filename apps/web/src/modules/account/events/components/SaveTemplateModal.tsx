@@ -62,7 +62,24 @@ export function SaveTemplateModal({
 			);
 
 			if (response.ok) {
-				toast.success("活动已成功保存为模板！");
+				// DEF-EVENTS-017（B3）：模板编辑页原为硬孤儿（全站 0 入站）——
+				// 保存成功即给出唯一可达路径：toast 附「查看模板」动作直达
+				// /templates/:id/edit（创建者本人，编辑页页内守卫天然放行）。
+				const savedTemplateId = await response
+					.json()
+					.then((payload) => payload?.data?.id as string | undefined)
+					.catch(() => undefined);
+				toast.success("活动已成功保存为模板！", {
+					action: savedTemplateId
+						? {
+								label: "查看模板",
+								onClick: () =>
+									window.location.assign(
+										`/templates/${savedTemplateId}/edit`,
+									),
+							}
+						: undefined,
+				});
 				onClose();
 				// Reset form
 				setTemplateName("");

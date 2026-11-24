@@ -14,6 +14,7 @@ import {
 import {
 	LayoutDashboard,
 	MoreHorizontal,
+	QrCode,
 	ScanLine,
 	Share2,
 	Trophy,
@@ -83,6 +84,17 @@ export function MobileCTA({
 
 	const moreActions = (
 		[
+			// DEF-EVENTS-028（B3）：签到二维码入口接线（MAIN 裁决=接线侧）——
+			// onShowQR/canShowQr 此前声明未使用，APPROVED 用户一键直达
+			// 既有 QRGenerator 弹窗（EventDetailsClient setShowQRGenerator），
+			// 替代原「查看须知 → 查看电子票」两跳动线；非 APPROVED 不渲染
+			{
+				key: "qr",
+				label: "签到二维码",
+				icon: <QrCode className="mr-2 h-4 w-4" />,
+				onClick: onShowQR,
+				show: canShowQr === true,
+			},
 			canCancel
 				? {
 						key: "cancel",

@@ -61,6 +61,7 @@ import {
 	RectangleStackIcon,
 	ShieldCheckIcon,
 	SparklesIcon,
+	TrophyIcon,
 	UsersIcon,
 } from "@heroicons/react/24/outline";
 import { updateLocale } from "@i18n/lib/update-locale";
@@ -118,6 +119,20 @@ export default function MePage() {
 		enabled: !!user,
 	});
 
+	// DEF-EVENTS-018（B3）：我的证书入口计数——GET /api/user/certificates
+	// 首次获得前端消费面（列表页 /me/certificates）
+	const { data: certificatesData, isLoading: certificatesLoading } = useQuery(
+		{
+			queryKey: ["user-certificates", "count"],
+			queryFn: async () => {
+				const response = await fetch("/api/user/certificates");
+				if (!response.ok) return null;
+				return response.json();
+			},
+			enabled: !!user,
+		},
+	);
+
 	const bookmarksCount = useMemo(
 		() => eventBookmarks.length + projectBookmarks.length,
 		[eventBookmarks.length, projectBookmarks.length],
@@ -150,7 +165,12 @@ export default function MePage() {
 		projectBookmarksLoading ||
 		followingLoading ||
 		organizationsLoading ||
-		tasksLoading;
+		tasksLoading ||
+		certificatesLoading;
+
+	const certificatesCount = Array.isArray(certificatesData?.data)
+		? certificatesData.data.length
+		: 0;
 
 	const contentItems: ListItem[] = [
 		{
@@ -182,6 +202,13 @@ export default function MePage() {
 			href: "/me/contributions",
 			count: userProfile?.totalContributions ?? 0,
 			icon: SparklesIcon,
+		},
+		{
+			// DEF-EVENTS-018（B3）：个人中心「我的证书」入口
+			title: "我的证书",
+			href: "/me/certificates",
+			count: certificatesCount,
+			icon: TrophyIcon,
 		},
 	];
 

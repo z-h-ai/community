@@ -24,6 +24,7 @@ import { HackathonManagement } from "@/modules/account/events/components/Hackath
 import { QRScanner } from "@/modules/account/events/components/QRScanner";
 import { SaveTemplateModal } from "@/modules/account/events/components/SaveTemplateModal";
 import { VolunteerManagement } from "@/modules/account/events/components/VolunteerManagement";
+import { EventAwardsManager } from "@/modules/account/events/components/submissions/EventAwardsManager";
 import { EventSubmissionsManager } from "@/modules/account/events/components/submissions/EventSubmissionsManager";
 import { useEventManagement } from "@/modules/account/events/hooks/useEventManagement";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
@@ -360,6 +361,12 @@ export default function EventManagePage() {
 										event.submissionFormConfig
 									}
 								/>
+								{/* DEF-EVENTS-018（B3）：颁奖管理——批量颁奖
+									POST /api/events/:id/awards/batch、获奖记录
+									GET /api/events/:id/awards、证书链接回填 PATCH
+									/api/certificates/:id/url 的前端接通面；作品
+									域关闭时随本 Tab 整体不渲染 */}
+								<EventAwardsManager eventId={eventId} />
 							</TabsContent>
 						)}
 

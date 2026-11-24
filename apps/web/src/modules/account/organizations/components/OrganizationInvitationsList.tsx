@@ -19,7 +19,6 @@ import {
 	useOrganizationInvitationsQuery,
 } from "@account/organizations/lib/api";
 import { authClient } from "@community/lib-client/auth/client";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -29,6 +28,7 @@ import {
 	DropdownMenuTrigger,
 } from "@community/ui/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableRow } from "@community/ui/ui/table";
+import { isOrganizationAdminByMembership } from "@shared/organizations/lib/organization-admin";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
@@ -78,7 +78,11 @@ export function OrganizationInvitationsList({
 			enabled: Boolean(slug),
 		});
 
-	const canUserEditInvitations = isOrganizationAdmin(organization, user);
+	// CROSS-07（B3）：只认组织成员角色，平台角色不再越权
+	const canUserEditInvitations = isOrganizationAdminByMembership(
+		organization,
+		user?.id,
+	);
 
 	const invitations = useMemo(
 		() =>

@@ -6,7 +6,10 @@ import {
 import { type NextRequest, NextResponse } from "next/server";
 import { withQuery } from "ufo";
 
-import { isProtectedRoute } from "@/lib/route-protection";
+import {
+	isProtectedRoute,
+	resolveOrgManageAlias,
+} from "@/lib/route-protection";
 
 const localePrefixPattern = new RegExp(
 	`^/(${Object.keys(appConfig.i18n.locales).join("|")})(?=/|$)`,
@@ -70,7 +73,9 @@ function mapLegacyAppPath(pathname: string) {
 	if (orgMatch) {
 		const slug = orgMatch[1];
 		const rest = orgMatch[2] ?? "";
-		return { pathname: `/orgs/${slug}/manage${rest}` };
+		// DEF-ORG-002（B3）：/orgs/:slug/manage 是幽灵路由（页面已迁走），
+		// legacy /app 迁移链改指真实组织页 /orgs/:slug。
+		return { pathname: `/orgs/${slug}${rest}` };
 	}
 
 	return { pathname: pathname.replace("/app", "") };
@@ -171,6 +176,17 @@ export default async function middleware(req: NextRequest) {
 		return NextResponse.redirect(new URL("/", origin));
 	}
 
+	// DEF-ORG-002（B3）：/orgs/:slug/manage 是幽灵路由（管理面已迁
+	// /orgs/:slug/settings/**，组织主页迁 /orgs/:slug）。保护表条目保留
+	//（未登录仍先登录，只收紧不放宽），已登录的存量 /manage 深链在此
+	// 307 到真实组织页，避免 requireOrganization 主入口与书签链落 404。
+	const orgManageAlias = resolveOrgManageAlias(pathname);
+	if (orgManageAlias) {
+		const redirectUrl = req.nextUrl.clone();
+		redirectUrl.pathname = orgManageAlias;
+		return NextResponse.redirect(redirectUrl, 307);
+	}
+
 	if (
 		appConfig.organizations.enable &&
 		appConfig.organizations.requireOrganization &&
@@ -185,8 +201,10 @@ export default async function middleware(req: NextRequest) {
 
 		return NextResponse.redirect(
 			new URL(
+				// DEF-ORG-002（B3）：落点从幽灵路由 /orgs/:slug/manage 改为
+				// 真实组织页 /orgs/:slug（原 307 目标已 404）。
 				organization
-					? `/orgs/${organization.slug}/manage`
+					? `/orgs/${organization.slug}`
 					: "/orgs/new-organization",
 				origin,
 			),

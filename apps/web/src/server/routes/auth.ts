@@ -1,11 +1,77 @@
-import { auth } from "@community/lib-server/auth";
-import { toLocalDisplayUrl } from "@/server/storage/public-url";
+import { timingSafeEqual } from "crypto";
+import { rateLimit } from "@/server/middleware/rate-limit";
 import { resolveUploadDriver } from "@/server/storage/local-storage";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
+import { auth } from "@community/lib-server/auth";
 import { Hono } from "hono";
+
+// DEF-ACCOUNT-004（B3）：wechat token 代理的合法调用方只有 Better Auth
+// 服务端自身（genericOAuth tokenUrl 回环，authentication: "post"），其
+// client_id/client_secret 恒等于进程内已配置的微信应用凭据。此前的端点
+// 对任意凭据照单转发微信接口，匿名可探测/刷 token（SSRF/滥用面）。这里
+// 改为 OAuth 标准的 client 凭据校验：不匹配配置对 → 401 invalid_client。
+// 常量时间比较避免逐字节探测。
+const timingSafeStringEquals = (a: string, b: string): boolean => {
+	const ab = Buffer.from(a, "utf8");
+	const bb = Buffer.from(b, "utf8");
+	if (ab.length !== bb.length) {
+		return false;
+	}
+	return timingSafeEqual(ab, bb);
+};
+
+const getConfiguredWeChatCredentials = (): Array<[string, string]> => {
+	const pairs: Array<[string, string]> = [];
+	const websiteAppId = process.env.WECHAT_WEBSITE_APP_ID;
+	const websiteAppSecret = process.env.WECHAT_WEBSITE_APP_SECRET;
+	if (websiteAppId && websiteAppSecret) {
+		pairs.push([websiteAppId, websiteAppSecret]);
+	}
+	const serviceAccountAppId = process.env.WECHAT_SERVICE_ACCOUNT_APP_ID;
+	const serviceAccountAppSecret =
+		process.env.WECHAT_SERVICE_ACCOUNT_APP_SECRET;
+	if (serviceAccountAppId && serviceAccountAppSecret) {
+		pairs.push([serviceAccountAppId, serviceAccountAppSecret]);
+	}
+	return pairs;
+};
+
+// 与 wechatOAuth() 的取值口径一致：网站应用 + 服务号两套凭据任一匹配即放行
+//（双 provider 配置下 Better Auth 按当前登录端发送对应一对）。
+const isAuthorizedWeChatClient = (
+	clientId: string | null,
+	clientSecret: string | null,
+): boolean => {
+	if (!clientId || !clientSecret) {
+		return false;
+	}
+	const pairs = getConfiguredWeChatCredentials();
+	if (pairs.length === 0) {
+		return false;
+	}
+	return pairs.some(
+		([appId, appSecret]) =>
+			timingSafeStringEquals(clientId, appId) &&
+			timingSafeStringEquals(clientSecret, appSecret),
+	);
+};
+
+// 限速（生产生效，development 跳过）：合法流程一次微信登录仅 1-2 次交换，
+// 60 次/15 分钟按来源 IP 收敛匿名刷 token 面；凭据校验在其后串行。
+const wechatTokenRateLimit = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	maxRequests: 60,
+	keyGenerator: (c) =>
+		`wechat-token:${
+			c.req.header("x-forwarded-for") ||
+			c.req.header("cf-connecting-ip") ||
+			"anonymous"
+		}`,
+});
 
 export const authRouter = new Hono()
 	// 🔧 微信Token代理端点 - 在Better Auth处理之前拦截
-	.post("/auth/wechat/token", async (c) => {
+	.post("/auth/wechat/token", wechatTokenRateLimit, async (c) => {
 		try {
 			// 获取Better Auth发送的参数
 			const body = await c.req.text();
@@ -17,7 +83,27 @@ export const authRouter = new Hono()
 			const redirectUri = params.get("redirect_uri");
 			const grantType = params.get("grant_type");
 
-			if (!code || !clientId || !clientSecret) {
+			// DEF-ACCOUNT-004：凭据闸门先于业务校验——匿名/伪造凭据一律 401
+			//（!clientId/!clientSecret 同时为 TS 收窄，闸门后两者必为非空串）
+			if (
+				!clientId ||
+				!clientSecret ||
+				!isAuthorizedWeChatClient(clientId, clientSecret)
+			) {
+				return c.json(
+					{
+						error: "invalid_client",
+						error_description: "Client authentication failed",
+					},
+					401,
+					{
+						"Cache-Control": "no-store",
+						Pragma: "no-cache",
+					},
+				);
+			}
+
+			if (!code) {
 				return c.json({ error: "Missing required parameters" }, 400);
 			}
 

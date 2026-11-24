@@ -4,7 +4,10 @@ import { useToast } from "@/hooks/use-toast";
 import { ProfileCoreDialog } from "@/modules/account/profile/components/ProfileCoreDialog";
 import { ProfileCorePreview } from "@/modules/account/profile/components/ProfileCorePreview";
 import { BasicInfoSection } from "@/modules/account/profile/components/sections/BasicInfoSection";
-import { resolveApplicationSubmitError } from "@/modules/public/organizations/components/application-submit-shared";
+import {
+	resolveApplicationSubmitError,
+	resolveOrganizationFetchOutcome,
+} from "@/modules/public/organizations/components/application-submit-shared";
 import {
 	HH_BTN_LG,
 	HH_GROUP_LABEL,
@@ -98,15 +101,23 @@ interface OrganizationApplicationFormProps {
 	slug: string;
 	invitationCode?: string | null;
 	inviterId?: string | null;
+	/**
+	 * DEF-ORG-003（B3）：页面服务端下发的组织身份兜底。私有组织受邀人
+	 * （apply 页已按邀请参数授权放行）在 by-slug GAP-06 口径下拿不到
+	 * 组织数据（404 不泄漏存在性），此前直接落「组织不存在或未公开」
+	 * 死路；兜底身份与页面同源，仅对已授权查看者可见，无新增泄漏面。
+	 */
+	organizationFallback?: OrganizationData | null;
 }
 
 export function OrganizationApplicationForm({
 	slug,
 	invitationCode,
 	inviterId: inviterIdFromQuery,
+	organizationFallback,
 }: OrganizationApplicationFormProps) {
 	const [organization, setOrganization] = useState<OrganizationData | null>(
-		null,
+		organizationFallback ?? null,
 	);
 	const [loading, setLoading] = useState(true);
 	const [organizationNotFound, setOrganizationNotFound] = useState(false);
@@ -361,11 +372,19 @@ export function OrganizationApplicationForm({
 	const fetchOrganization = async () => {
 		try {
 			const response = await fetch(`/api/organizations/by-slug/${slug}`);
-			if (response.ok) {
-				const data = await response.json();
-				setOrganization(data);
+			const data = response.ok ? await response.json() : null;
+			// DEF-ORG-003（B3）：404 且有页面下发兜底身份（私有组织受邀人）
+			// 时不再判「组织不存在或未公开」死路，归一逻辑见
+			// resolveOrganizationFetchOutcome。
+			const outcome = resolveOrganizationFetchOutcome(
+				response.status,
+				data,
+				organizationFallback,
+			);
+			if (outcome.kind === "ok" || outcome.kind === "fallback") {
+				setOrganization(outcome.organization);
 				setOrganizationNotFound(false);
-			} else if (response.status === 404) {
+			} else if (outcome.kind === "notFound") {
 				setOrganization(null);
 				setOrganizationNotFound(true);
 			}

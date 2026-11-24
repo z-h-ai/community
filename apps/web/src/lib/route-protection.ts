@@ -22,6 +22,11 @@ export const protectedRouteMatchers = [
 	/^\/projects\/create(\/|$)/,
 	/^\/projects\/[^/]+\/edit(\/|$)/,
 	/^\/orgs\/[^/]+\/manage(\/|$)/,
+	// DEF-ORG-005 (B3): the org settings console relied solely on its
+	// layout-level guard (session + org admin). Covering it here matches
+	// the top-level /settings entry: login first (with redirectTo), the
+	// layout keeps the org-admin gating. Admin-only tightening.
+	/^\/orgs\/[^/]+\/settings(\/|$)/,
 	// DEF-SHELL-001: previously orphaned authenticated paths.
 	/^\/tasks\/create(\/|$)/,
 	/^\/tasks\/mine(\/|$)/,
@@ -35,4 +40,22 @@ export const protectedRouteMatchers = [
 
 export function isProtectedRoute(pathname: string): boolean {
 	return protectedRouteMatchers.some((matcher) => matcher.test(pathname));
+}
+
+/**
+ * DEF-ORG-002 (B3): /orgs/[slug]/manage is a ghost route — the management
+ * pages moved to /orgs/[slug]/settings/** and the public org page now lives
+ * at /orgs/[slug], but the middleware still references /manage as the 307
+ * target for the requireOrganization root redirect and the legacy /app
+ * migration chain. The protection entry above stays (never remove/narrow),
+ * and the middleware resolves surviving /manage deep links to the real
+ * organization page with this alias.
+ *
+ * Returns the alias target ("/orgs/[slug]") or null when the pathname is
+ * not a /manage deep link. The trailing "/manage" segment is dropped;
+ * deeper legacy segments have no real route either side of the migration.
+ */
+export function resolveOrgManageAlias(pathname: string): string | null {
+	const match = /^\/orgs\/([^/]+)\/manage(?:\/|$)/.exec(pathname);
+	return match ? `/orgs/${match[1]}` : null;
 }

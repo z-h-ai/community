@@ -11,6 +11,7 @@ import {
 import { useMemo, useRef } from "react";
 import type { ReactCropperElement } from "react-cropper";
 import Cropper from "react-cropper";
+import { waitForCropDecode } from "./crop-image-decode";
 
 export function CropImageDialog({
 	image,
@@ -33,15 +34,37 @@ export function CropImageDialog({
 
 	const getCroppedImage = async () => {
 		const cropper = cropperRef.current?.cropper;
+		if (!cropper) {
+			return null;
+		}
 
-		// 图片未成功解码（如 HEIC 在 Chromium/微信内核）时 cropper 可能抛错，
-		// toBlob 也可能永不回调——try/catch + 3s 超时兜底 resolve(null)，
-		// 让 onCrop(null) 的报错分支能触达用户而不是整个 promise 链静默挂死
+		// cropperjs 运行时属性（d.ts 未导出）：ready=源图解码完成可裁剪；
+		// image 在源图加载失败（如 HEIC 在 Chromium/微信内核）时被 stop()
+		// 置 null
+		const runtime = cropper as typeof cropper & {
+			ready?: boolean;
+			image?: HTMLImageElement | null;
+		};
+
+		// DEF-ACCOUNT-008（B3）：解码状态确定性收敛（原实现靠 try/catch +
+		// 3s toBlob 超时 race，慢解码的可解码图会被误报「格式无法解析」，
+		// 失败图则干等 3s）——已解码直接裁剪；已判加载失败立即 null；
+		// 慢解码等待至多 5s 后正常裁剪；超时仍未就绪走 null 明确报错兜底
+		const decoded = await waitForCropDecode({
+			isDecoded: () => Boolean(runtime.ready && runtime.image),
+			hasFailed: () => runtime.image == null,
+		});
+		if (!decoded) {
+			return null;
+		}
+
+		// 解码完成后 toBlob 仍可能挂死——保留超时兜底 resolve(null)，让
+		// onCrop(null) 的报错分支能触达用户而不是整个 promise 链静默挂死
 		const imageBlob = await Promise.race([
 			new Promise<Blob | null>((resolve) => {
 				try {
 					cropper
-						?.getCroppedCanvas({
+						.getCroppedCanvas({
 							maxWidth,
 							maxHeight,
 						})

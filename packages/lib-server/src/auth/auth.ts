@@ -22,6 +22,10 @@ import { parse as parseCookies } from "cookie";
 import { nanoid } from "nanoid";
 import { updateSeatsInOrganizationSubscription } from "./lib/organization";
 import { organizationDirectTrackGuard } from "./lib/organization-direct-track-guard";
+import {
+	buildPhoneTempEmail,
+	phoneTempEmailDomainGuard,
+} from "./lib/phone-email-verification-policy";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -194,7 +198,11 @@ export const auth = betterAuth({
 		// /organization/update-member-role（admin 非 owner 越权授 admin，GAP-13）
 		// 在此按 Hono 同口径收紧；其余认证端点零行为变化。见
 		// ./lib/organization-direct-track-guard.ts
+		// DEF-ACCOUNT-003（B3）：手机通道临时邮箱保留域守卫——邮箱注册/换绑
+		// 不得声明 @sms.www.z-h-ai.com 地址，防两通道身份混淆。见
+		// ./lib/phone-email-verification-policy.ts
 		before: createAuthMiddleware(async (ctx) => {
+			await phoneTempEmailDomainGuard(ctx as any);
 			await organizationDirectTrackGuard(ctx as any);
 		}),
 		after: createAuthMiddleware(async (ctx) => {
@@ -723,6 +731,11 @@ export const auth = betterAuth({
 		...(twoFactorPlugin ? [twoFactorPlugin] : []),
 		username(), // 允许用户使用用户名而不是邮箱登录
 		// 手机号验证插件 - 替代自定义实现
+		// DEF-ACCOUNT-003（B3）：手机通道与邮箱验证的口径收口——手机 OTP
+		// 注册/登录以「OTP 证明手机号占有」为身份验证依据（插件建号即置
+		// phoneNumberVerified=true），明确豁免邮箱验证硬闸（强制补验会打断
+		// 存量手机用户重复登录且临时邮箱域不可达）；豁免不伪造 emailVerified。
+		// 策略与保留域守卫见 ./lib/phone-email-verification-policy.ts
 		phoneNumber({
 			sendOTP: async ({ phoneNumber, code }, request) => {
 				// dev 无真实短信通道：验证码写入 dev 存储，经 /api/dev-auth/otp 查询
@@ -755,12 +768,9 @@ export const auth = betterAuth({
 				}
 			},
 			signUpOnVerification: {
-				getTempEmail: (phoneNumber) => {
-					// 使用手机号确保唯一性，加上时间戳防止冲突
-					const timestamp = Date.now();
-					const cleanPhone = phoneNumber.replace("+", "");
-					return `${cleanPhone}_${timestamp}@sms.www.z-h-ai.com`;
-				},
+				// DEF-ACCOUNT-003（B3）：临时邮箱口径收敛到策略模块
+				// （./lib/phone-email-verification-policy），格式逐字节不变
+				getTempEmail: (phoneNumber) => buildPhoneTempEmail(phoneNumber),
 				getTempName: (phoneNumber) => `用户${phoneNumber.slice(-4)}`,
 			},
 			phoneNumberValidator: async (phoneNumber) => {
@@ -779,8 +789,12 @@ export const auth = betterAuth({
 			allowedAttempts: 3,
 			requireVerification: false, // 允许未验证手机号登录，以支持重复登录场景
 			callbackOnVerification: async ({ phoneNumber, user }, request) => {
+				// DEF-ACCOUNT-003（B3）：手机通道豁免邮箱验证为显式政策——
+				// 身份验证态以 phoneNumberVerified=true 为准（插件建号即置位），
+				// emailVerified 保持 false 不伪造；豁免口径与审计锚点见
+				// ./lib/phone-email-verification-policy.ts
 				logger.info(
-					`Phone number ${phoneNumber} verified for user ${user.id}`,
+					`[PHONE_AUTH] Phone number ${phoneNumber} verified for user ${user.id} (email verification exempted by policy)`,
 				);
 			},
 		}),

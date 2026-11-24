@@ -174,6 +174,56 @@ export interface UserSearchResult {
 	isParticipant?: boolean;
 }
 
+/**
+ * 投票结果端点行（DEF-EVENTS-010，B3）：与
+ * GET /api/events/:eventId/voting-results（routes/hackathon.ts）返回结构对齐。
+ * rank/weightedScore 由服务端按 judgeWeight/publicWeight 统一口径计算，
+ * 前端结果页（最终榜单）不再自行排序。
+ */
+export interface VotingResultEntry {
+	id: string;
+	projectId: string;
+	title: string;
+	description?: string | null;
+	project: {
+		id: string;
+		title: string;
+		description?: string | null;
+		screenshots?: unknown;
+	};
+	user: {
+		id: string;
+		name?: string | null;
+		username?: string | null;
+		image?: string | null;
+	};
+	judgeScore?: number | null;
+	audienceScore?: number | null;
+	finalScore?: number | null;
+	weightedScore: number;
+	rank: number;
+	awards: Array<{
+		award: {
+			id: string;
+			name: string;
+			description?: string | null;
+			level?: string | null;
+			iconUrl?: string | null;
+			badgeUrl?: string | null;
+		};
+	}>;
+}
+
+export interface VotingResultsResponse {
+	submissions: VotingResultEntry[];
+	config: {
+		judgeWeight: number;
+		publicWeight: number;
+		[key: string]: unknown;
+	};
+	lastUpdated: string;
+}
+
 // Submission form configuration types
 export type SubmissionFieldType =
 	| "text"

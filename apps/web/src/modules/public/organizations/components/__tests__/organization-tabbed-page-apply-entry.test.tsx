@@ -53,6 +53,7 @@ vi.mock("../OrganizationMembersTab", () => ({
 
 vi.mock("next/navigation", () => ({
 	useSearchParams: () => new URLSearchParams(),
+	useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
 
 import { OrganizationTabbedPage } from "../OrganizationTabbedPage";
@@ -111,6 +112,29 @@ describe("OrganizationTabbedPage 申请加入入口（DEF-ORG-001）", () => {
 		expect(html).toMatch(/已申请 · 等待组织审核/);
 		expect(html).not.toMatch(/apply/);
 		expect(html).not.toMatch(/申请加入/);
+	});
+
+	it("PENDING 分支补撤回申请动作（DEF-ORG-004，WITHDRAWN 生产者 UI 侧）", () => {
+		const html = renderEntry({
+			isMember: false,
+			isSignedIn: true,
+			hasPendingApplication: true,
+		});
+		expect(html).toMatch(/撤回申请/);
+		expect(html).toMatch(/type="button"/);
+		// 成员与可申请态不出现撤回入口
+		const memberHtml = renderEntry({
+			isMember: true,
+			isSignedIn: true,
+			hasPendingApplication: false,
+		});
+		expect(memberHtml).not.toMatch(/撤回申请/);
+		const applicantHtml = renderEntry({
+			isMember: false,
+			isSignedIn: true,
+			hasPendingApplication: false,
+		});
+		expect(applicantHtml).not.toMatch(/撤回申请/);
 	});
 
 	it("成员只显示已是成员状态文案，不给 apply 链接", () => {
