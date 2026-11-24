@@ -72,6 +72,33 @@ describe("route-protection (middleware 保护表)", () => {
 		});
 	});
 
+	describe("DEF-ORG-005 org 设置台补 middleware 保护（不对称收敛）", () => {
+		const orgSettingsPaths = [
+			"/orgs/my-org/settings",
+			"/orgs/my-org/settings/",
+			"/orgs/my-org/settings/general",
+			"/orgs/my-org/settings/members",
+			"/orgs/my-org/settings/emails/dashboard",
+			"/orgs/my-org/settings/emails/analytics",
+			"/orgs/my-org/settings/emails/campaigns",
+			"/orgs/my-org/settings/danger-zone",
+		];
+
+		it.each(orgSettingsPaths)(
+			"未登录直访 %s 必须命中保护表（redirect 登录，layout 续管 org-admin）",
+			(pathname) => {
+				expect(isProtectedRoute(pathname)).toBe(true);
+			},
+		);
+
+		it.each(["/orgs/my-org", "/orgs/new-organization"])(
+			"%s 仍保持公开（收紧不误伤）",
+			(pathname) => {
+				expect(isProtectedRoute(pathname)).toBe(false);
+			},
+		);
+	});
+
 	describe("DEF-ORG-002 幽灵路由 /orgs/[slug]/manage 别名收敛", () => {
 		it.each([
 			["/orgs/my-org/manage", "/orgs/my-org"],

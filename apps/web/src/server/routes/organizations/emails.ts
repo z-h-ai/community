@@ -4,11 +4,12 @@ import {
 	filterSendableEmails,
 	isSendableEmail,
 } from "@community/lib-server/mail/address";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
 import { zValidator } from "@hono/zod-validator";
 import { getActiveOrganization, getSession } from "@shared/auth/lib/server";
 import { Hono } from "hono";
 import { z } from "zod";
+
+import { isOrganizationAdminByMembership } from "@/modules/shared/organizations/lib/organization-admin";
 
 type Variables = {
 	session: any;
@@ -55,9 +56,12 @@ organizationEmailsRouter.use("/*", async (c, next) => {
 		return c.json({ error: "Organization not found" }, 404);
 	}
 
-	const userIsOrganizationAdmin = isOrganizationAdmin(
+	// DEF-ORG-005（B3）× CROSS-07 调用侧对齐：组织邮件管理 API 守卫只认
+	// 组织成员角色（owner/admin），平台 admin/super_admin 旁路移除
+	//（helper 本体修复归 CROSS-07 票）；只收紧不放宽。
+	const userIsOrganizationAdmin = isOrganizationAdminByMembership(
 		organization,
-		session.user,
+		session.user.id,
 	);
 	if (!userIsOrganizationAdmin) {
 		return c.json({ error: "Insufficient permissions" }, 403);
