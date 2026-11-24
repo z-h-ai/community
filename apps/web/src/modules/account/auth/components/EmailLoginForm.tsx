@@ -371,7 +371,14 @@ export function EmailLoginForm() {
 
 			if (sendCardBack === "true" && targetUser) {
 				const checkProfileAndRedirect = async () => {
-					const updatedSession = await authClient.getSession();
+					// T-ACCT-V5-01 缺口 C：这是「写后回读」判定——刚用
+					// /api/profile/update 补完资料，普通 getSession 会命中
+					// 300s cookie cache 读到旧值，把已补全的资料判成不完整，
+					// 二次弹去 /me/edit。disableCookieCache 强制服务端回读
+					// （与 SessionProvider reloadSession 同款用法）。
+					const updatedSession = await authClient.getSession({
+						query: { disableCookieCache: true },
+					});
 					const sessionUser = updatedSession.data?.user;
 
 					if (sessionUser) {

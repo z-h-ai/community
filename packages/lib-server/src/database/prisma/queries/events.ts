@@ -203,6 +203,7 @@ export async function createEvent(data: {
 	registrationDeadline?: Date;
 	requireApproval: boolean;
 	coverImage?: string;
+	contentImages?: string[];
 	tags: string[];
 	featured?: boolean;
 	status?: EventStatus; // 新增 status 参数
@@ -258,6 +259,7 @@ export async function createEvent(data: {
 		ticketTypes,
 		volunteerRoles,
 		status = "PUBLISHED",
+		contentImages,
 		requireProjectSubmission,
 		submissionsEnabled,
 		askDigitalCardConsent,
@@ -281,7 +283,9 @@ export async function createEvent(data: {
 					votingOpen: votingOpen ?? true,
 				}
 			: {
-					submissionsOpen: submissionsOpen ?? false,
+					// 组织者显式开启作品提交时同步开闸，其余未表态活动维持关闭
+					submissionsOpen:
+						submissionsOpen ?? submissionsEnabled === true,
 					votingOpen: votingOpen ?? false,
 				};
 
@@ -290,6 +294,7 @@ export async function createEvent(data: {
 			...eventData,
 			shortId: generateEventShortId(),
 			status,
+			contentImages: contentImages ?? [],
 			requireProjectSubmission,
 			submissionsEnabled,
 			askDigitalCardConsent,
@@ -1006,6 +1011,7 @@ export async function updateEvent(
 		registrationDeadline: Date;
 		requireApproval: boolean;
 		coverImage: string;
+		contentImages: string[];
 		tags: string[];
 		featured: boolean;
 		requireProjectSubmission: boolean;

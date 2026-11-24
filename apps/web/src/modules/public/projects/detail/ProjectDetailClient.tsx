@@ -4,8 +4,10 @@ import { EmptyState } from "@/modules/public/shared/components/EmptyState";
 import { config } from "@community/config";
 import { CommentSection } from "@community/ui/ui/comments";
 import { Skeleton } from "@community/ui/ui/skeleton";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLinkIcon, VideoIcon } from "lucide-react";
 import Link from "next/link";
+import { useCallback } from "react";
 import { CreationExperience } from "./components/CreationExperience";
 import { MobileBottomToolbar } from "./components/MobileBottomToolbar";
 import { ProjectActions } from "./components/ProjectActions";
@@ -33,9 +35,12 @@ import {
  * 不引入任何投稿（submission）语义：无投稿状态、无投稿计数、无活动投稿卡
  * （B01 WorksSection 的 submission 卡语义不进本页）。
  *
- * 行为零改动：useProjectDetail/useRelatedProjects 数据流、isOwner 判定、
+ * 行为基线：useProjectDetail/useRelatedProjects 数据流、isOwner 判定、
  * ProjectScreenshots/Actions/Sidebar/MobileBottomToolbar 的 props、
- * CommentSection entityType="PROJECT" 全部原样。
+ * CommentSection entityType="PROJECT" 不变。
+ * W7 增改：CommentSection 补 onCountChange 回写详情缓存（ProjectHero 评论计数
+ * 发评论后即时更新）；isOwner 判定结果驱动 Actions/MobileBottomToolbar 的
+ * owner「删除」入口（useProjectDelete）。
  */
 
 // 处理图片URL，确保有正确的协议前缀
@@ -75,6 +80,26 @@ export function ProjectDetailClient({
 		isLoading: isLoadingRelated,
 		error: relatedError,
 	} = useRelatedProjects(projectId);
+	const queryClient = useQueryClient();
+
+	// W7（P2）：评论计数回写详情缓存——ProjectHero 的「N 评论」读 project._count.comments
+	// （详情 staleTime 5min），照 posts 域 PostDetail 的 onCountChange 写法同步，
+	// 发/删评论后评论计数即时更新（先例 PostDetail.handleCountChange）
+	const handleCommentCountChange = useCallback(
+		(count: number) => {
+			queryClient.setQueriesData(
+				{ queryKey: ["project", projectId] },
+				(oldData: any) =>
+					oldData
+						? {
+								...oldData,
+								_count: { ...oldData._count, comments: count },
+							}
+						: oldData,
+			);
+		},
+		[projectId, queryClient],
+	);
 
 	if (isLoading) {
 		return <ProjectDetailSkeleton />;
@@ -256,6 +281,7 @@ export function ProjectDetailClient({
 						placeholder="分享你对这个作品的想法..."
 						showStats={true}
 						allowReplies={true}
+						onCountChange={handleCommentCountChange}
 					/>
 				</div>
 			</div>

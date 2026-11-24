@@ -22,7 +22,12 @@ import type { EventListItem } from "@community/lib-shared/api/api-fetchers";
 import { cn } from "@community/lib-shared/utils";
 import { useTranslations } from "next-intl";
 import { Suspense, useMemo, useState } from "react";
-import { type RegistrationState, eventCta, stageOf } from "../lib/event-stage";
+import {
+	type RegistrationState,
+	eventCta,
+	eventSubmissionCta,
+	stageOf,
+} from "../lib/event-stage";
 import { sortEventsForTimeline } from "../lib/group-events-by-month";
 import { EventCard, getEventTypeLabel } from "./EventCard";
 import { EventFeaturedHero } from "./EventFeaturedHero";
@@ -315,9 +320,20 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 				) : (
 					/* 网格视图（原型 g3）：响应式 1/2/3 列 */
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						{sorted.map((event) => (
-							<EventCard key={event.id} event={event} />
-						))}
+						{sorted.map((event) => {
+							// DEF-CROSS-02（B1）：APPROVED + 投稿开放 → 卡片层投稿直达入口
+							const submissionCta = eventSubmissionCta(
+								event,
+								registrationByEvent.get(event.id),
+							);
+							return (
+								<EventCard
+									key={event.id}
+									event={event}
+									submissionUrl={submissionCta?.href}
+								/>
+							);
+						})}
 					</div>
 				)}
 			</section>

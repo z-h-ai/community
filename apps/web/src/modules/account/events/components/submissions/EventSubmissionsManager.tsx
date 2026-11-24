@@ -18,6 +18,7 @@ import {
 } from "@/modules/account/events/components/huahuo-events";
 
 import {
+	ClipboardCheck,
 	FileDown,
 	Pencil,
 	RefreshCw,
@@ -32,6 +33,7 @@ import {
 	useAdjustSubmissionVotes,
 	useDeleteSubmission,
 	useEventSubmissions,
+	useReviewSubmission,
 } from "@/features/event-submissions/hooks";
 import type {
 	EventSubmission,
@@ -81,6 +83,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@community/ui/ui/table";
+import { Textarea } from "@community/ui/ui/textarea";
 
 interface EventSubmissionsManagerProps {
 	eventId: string;
@@ -114,6 +117,13 @@ export function EventSubmissionsManager({
 		useState<EventSubmission | null>(null);
 	const [submissionToDelete, setSubmissionToDelete] =
 		useState<EventSubmission | null>(null);
+	const [submissionToReview, setSubmissionToReview] =
+		useState<EventSubmission | null>(null);
+	const [reviewStatus, setReviewStatus] = useState<"APPROVED" | "REJECTED">(
+		"APPROVED",
+	);
+	const [reviewNote, setReviewNote] = useState<string>("");
+	const [reviewScore, setReviewScore] = useState<string>("");
 	const [voteInput, setVoteInput] = useState<string>("0");
 
 	const adjustMutation = useAdjustSubmissionVotes(
@@ -123,6 +133,7 @@ export function EventSubmissionsManager({
 		submissionToDelete?.id || "",
 		eventId,
 	);
+	const reviewMutation = useReviewSubmission(submissionToReview?.id || "");
 
 	const filteredSubmissions = useMemo(() => {
 		if (statusFilter === "all") return submissions;
@@ -186,6 +197,46 @@ export function EventSubmissionsManager({
 		}
 	};
 
+	// DEF-EVENTS-001（B1）：作品审核——接通 PUT /api/submissions/:id/review。
+	// 状态枚举仅 APPROVED/REJECTED（与端点 zod 对齐；AWARDED 属 DEF-EVENTS-005 B2 票，
+	// 本批不扩枚举）；judgeScore 与端点一致限 0-100。
+	const handleOpenReview = (submission: EventSubmission) => {
+		setSubmissionToReview(submission);
+		setReviewStatus("APPROVED");
+		setReviewNote("");
+		setReviewScore("");
+	};
+
+	const handleSaveReview = async () => {
+		if (!submissionToReview) return;
+
+		const trimmedNote = reviewNote.trim();
+		let judgeScore: number | undefined;
+		if (reviewScore.trim()) {
+			const parsed = Number.parseFloat(reviewScore);
+			if (Number.isNaN(parsed) || parsed < 0 || parsed > 100) {
+				toast.error("评分需在 0-100 之间");
+				return;
+			}
+			judgeScore = parsed;
+		}
+
+		try {
+			await reviewMutation.mutateAsync({
+				status: reviewStatus,
+				...(trimmedNote ? { reviewNote: trimmedNote } : {}),
+				...(judgeScore !== undefined ? { judgeScore } : {}),
+			});
+			toast.success(
+				reviewStatus === "APPROVED" ? "已通过该作品" : "已拒绝该作品",
+			);
+			setSubmissionToReview(null);
+		} catch (error) {
+			console.error(error);
+			toast.error(error instanceof Error ? error.message : "审核失败");
+		}
+	};
+
 	const renderActionButtons = (
 		submission: EventSubmission,
 		options?: { isMobile?: boolean },
@@ -221,6 +272,15 @@ export function EventSubmissionsManager({
 						<Pencil className="mr-1 h-4 w-4" />
 						编辑
 					</Link>
+				</Button>
+				<Button
+					size="sm"
+					variant="secondary"
+					className={buttonClasses}
+					onClick={() => handleOpenReview(submission)}
+				>
+					<ClipboardCheck className="mr-1 h-4 w-4" />
+					审核
 				</Button>
 				<Button
 					size="sm"
@@ -379,7 +439,7 @@ export function EventSubmissionsManager({
 				<div className="space-y-1">
 					<CardTitle className={HH_H3}>作品管理</CardTitle>
 					<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
-						导出、删除或手动调整作品票数。
+						审核作品（通过/拒绝）、导出、删除或手动调整作品票数。
 					</CardDescription>
 				</div>
 				<div className="flex flex-wrap gap-2">
@@ -684,6 +744,98 @@ export function EventSubmissionsManager({
 							>
 								<SlidersHorizontal className="mr-2 h-4 w-4" />
 								保存
+							</Button>
+						</div>
+					</div>
+				</DialogContent>
+			</Dialog>
+
+			{/* DEF-EVENTS-001（B1）：审核弹窗——通过/拒绝 + 审核意见 + 评分 */}
+			<Dialog
+				open={Boolean(submissionToReview)}
+				onOpenChange={(open) => {
+					if (!open) setSubmissionToReview(null);
+				}}
+			>
+				<DialogContent className="sm:max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+					<DialogHeader>
+						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+							审核作品
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
+							{submissionToReview?.name}
+						</DialogDescription>
+					</DialogHeader>
+					<div className="space-y-3">
+						<div className="grid gap-2">
+							<label className="text-[13px] font-bold text-hh-ink">
+								审核结论
+							</label>
+							<Select
+								value={reviewStatus}
+								onValueChange={(value) =>
+									setReviewStatus(
+										value === "REJECTED"
+											? "REJECTED"
+											: "APPROVED",
+									)
+								}
+							>
+								<SelectTrigger>
+									<SelectValue placeholder="选择审核结论" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="APPROVED">
+										{STATUS_LABELS.APPROVED}
+									</SelectItem>
+									<SelectItem value="REJECTED">
+										{STATUS_LABELS.REJECTED}
+									</SelectItem>
+								</SelectContent>
+							</Select>
+						</div>
+						<div className="grid gap-2">
+							<label className="text-[13px] font-bold text-hh-ink">
+								审核意见（选填）
+							</label>
+							<Textarea
+								rows={3}
+								value={reviewNote}
+								onChange={(event) =>
+									setReviewNote(event.target.value)
+								}
+								placeholder="写给提交者的审核说明"
+							/>
+						</div>
+						<div className="grid gap-2">
+							<label className="text-[13px] font-bold text-hh-ink">
+								评分 0-100（选填）
+							</label>
+							<Input
+								type="number"
+								min={0}
+								max={100}
+								value={reviewScore}
+								onChange={(event) =>
+									setReviewScore(event.target.value)
+								}
+							/>
+						</div>
+						<div className="flex justify-end gap-2">
+							<Button
+								variant="outline"
+								className={cn(HH_BTN_GHOST)}
+								onClick={() => setSubmissionToReview(null)}
+							>
+								取消
+							</Button>
+							<Button
+								onClick={handleSaveReview}
+								disabled={reviewMutation.isPending}
+								className={cn(HH_BTN_PRIMARY)}
+							>
+								<ClipboardCheck className="mr-2 h-4 w-4" />
+								保存审核结果
 							</Button>
 						</div>
 					</div>

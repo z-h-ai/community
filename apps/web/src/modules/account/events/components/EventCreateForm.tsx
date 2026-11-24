@@ -572,10 +572,9 @@ export function EventCreateForm({
 		});
 	}, [activityType, form]);
 
-	const handleFormSubmit = (
-		data: EventFormData,
-		status: "DRAFT" | "PUBLISHED" = "PUBLISHED",
-	) => {
+	// T-EV2-03: payload 组装逻辑抽出为可复用函数（输入 raw values，输出 API payload），
+	// 供「发布」全量校验路径与「保存草稿」跳过校验路径共用
+	const buildSubmissionPayload = (data: EventFormData) => {
 		const formData = { ...data } as EventFormData & {
 			description?: string;
 		};
@@ -617,8 +616,14 @@ export function EventCreateForm({
 			// For external events, use the dedicated external URL field
 			externalUrl: formData.isExternalEvent ? formData.externalUrl : "",
 			// Time conversion: ensure we send UTC ISO strings
-			startTime: new Date(formData.startTime).toISOString(),
-			endTime: new Date(formData.endTime).toISOString(),
+			// T-EV2-03: 草稿路径允许时间为空——缺失/空串时不发送，
+			// 后端对 DRAFT 兜底默认时间；发布路径全量校验保证非空
+			startTime: formData.startTime
+				? new Date(formData.startTime).toISOString()
+				: undefined,
+			endTime: formData.endTime
+				? new Date(formData.endTime).toISOString()
+				: undefined,
 			registrationDeadline: formData.registrationDeadline
 				? new Date(formData.registrationDeadline).toISOString()
 				: undefined,
@@ -701,7 +706,28 @@ export function EventCreateForm({
 			submissionFormConfig: formData.submissionFormConfig || undefined,
 		};
 
-		onSubmit(submissionData, status);
+		return submissionData;
+	};
+
+	// T-EV2-03b: status 不设默认值——主按钮路径透传 undefined，
+	// 由页面层 handleSubmit 的默认值决定（edit 页=活动当前 status，create 页=PUBLISHED）；
+	// 「保存草稿」等显式传 status 的路径不受影响
+	const handleFormSubmit = (
+		data: EventFormData,
+		status?: "DRAFT" | "PUBLISHED",
+	) => {
+		onSubmit(buildSubmissionPayload(data), status);
+	};
+
+	// T-EV2-03: 保存草稿跳过 zod 全量校验，直接用当前表单值构造 payload；
+	// title 是前后端一致的草稿最低要求，为空时给轻提示不发请求
+	const handleSaveDraftClick = () => {
+		const values = form.getValues() as EventFormData;
+		if (!values.title || values.title.trim() === "") {
+			toast.error("请先填写活动标题，再保存草稿");
+			return;
+		}
+		onSubmit(buildSubmissionPayload(values), "DRAFT");
 	};
 
 	const handleFormError = (errors: FieldErrors<EventFormData>) => {
@@ -749,7 +775,7 @@ export function EventCreateForm({
 							onSubmit={onSubmit}
 							onSaveAsTemplate={onSaveAsTemplate}
 							handleSubmit={form.handleSubmit}
-							handleFormSubmit={handleFormSubmit}
+							onSaveDraft={handleSaveDraftClick}
 							isLoading={isLoading}
 							isEdit={isEdit}
 							isEditMode={isEditMode}

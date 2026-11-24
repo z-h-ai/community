@@ -113,12 +113,21 @@ export const authRouter = new Hono()
 					typeof image === "string"
 						? toLocalDisplayUrl(image)
 						: image;
-				if (mapped && mapped !== image) {
+				// S3ACCT-5：body 已被 json() 消费，必须始终以 c.json 重建响应——
+				// 原实现「无变化时 return response」返回断流 body，image 为
+				// null（未上传头像）或已是归一路径时 get-session 500
+				if (mapped !== image) {
 					body.user = { ...body.user, image: mapped };
-					return c.json(body);
 				}
+				const rebuilt = c.json(body);
+				// 透传 better-auth 原响应的 set-cookie（session 刷新/cookieCache），
+				// 重建响应不能丢认证态
+				for (const sc of response.headers.getSetCookie?.() ?? []) {
+					rebuilt.headers.append("set-cookie", sc);
+				}
+				return rebuilt;
 			} catch {
-				// 非 JSON 响应原样返回
+				// 非 JSON 响应原样返回（此时 body 未消费成功）
 			}
 		}
 

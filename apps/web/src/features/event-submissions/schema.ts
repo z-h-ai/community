@@ -11,7 +11,12 @@ export const submissionFormSchema = z.object({
 		.array(
 			z.object({
 				fileName: z.string().min(1),
-				fileUrl: z.string().url(),
+				// local driver（S3 mock）下 fileUrl 是同源回读相对路径
+				// /api/uploads/file/...，z.string().url() 会拒绝并拦截整个表单提交（S3EV-5）
+				fileUrl: z
+					.string()
+					.min(1)
+					.refine((v) => v.startsWith("/") || URL.canParse(v)),
 				fileType: z.string().min(1),
 				mimeType: z.string().optional(),
 				fileSize: z.number().min(0),

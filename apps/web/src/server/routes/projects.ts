@@ -46,13 +46,8 @@ function calculateProjectCompletion(data: {
 	return { completionScore, isComplete };
 }
 
-const createCommentSchema = z.object({
-	content: z
-		.string()
-		.min(1, "Comment cannot be empty")
-		.max(1000, "Comment too long"),
-});
-
+// 旧 createCommentSchema 已随 POST /projects/:id/comments 孤儿路由一并删除（唯一调用方），
+// 项目评论创建统一由 /api/comments（routes/comments.ts createCommentSchema）承接。
 const updateProjectOrderSchema = z.object({
 	projects: z.array(
 		z.object({
@@ -1249,99 +1244,9 @@ export const projectsRouter = new Hono()
 			return c.json({ error: "Internal server error" }, 500);
 		}
 	})
-	.post("/projects/:id/comments", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
-
-			if (!session?.user) {
-				return c.json({ error: "Unauthorized" }, 401);
-			}
-
-			const projectId = c.req.param("id");
-			const body = await c.req.json();
-			const validatedData = createCommentSchema.parse(body);
-
-			// Check if project exists and is public
-			const project = await db.project.findFirst({
-				where: {
-					// :id 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
-					OR: [{ id: projectId }, { shortId: projectId }],
-					user: { profilePublic: true },
-					isComplete: true, // 确保是高完成度作品
-				},
-			});
-
-			if (!project) {
-				return c.json({ error: "Project not found" }, 404);
-			}
-
-			// Create comment
-			const comment = await db.$transaction(async (tx) => {
-				const newComment = await tx.projectComment.create({
-					data: {
-						projectId: project.id,
-						userId: session.user.id,
-						content: validatedData.content,
-					},
-					include: {
-						user: {
-							select: {
-								id: true,
-								name: true,
-								username: true,
-								image: true,
-							},
-						},
-					},
-				});
-
-				await tx.project.update({
-					where: { id: project.id },
-					data: { commentCount: { increment: 1 } },
-				});
-
-				return newComment;
-			});
-
-			// 创建通知
-			try {
-				// 不给自己发通知
-				if (project.userId !== session.user.id) {
-					await NotificationService.notifyProjectComment(
-						project.shortId || project.id,
-						project.title,
-						project.userId,
-						session.user.id,
-						session.user.name,
-					);
-				}
-			} catch (notificationError) {
-				console.error(
-					"Error creating project comment notification:",
-					notificationError,
-				);
-				// 不阻断评论创建流程
-			}
-
-			return c.json({ comment });
-		} catch (error) {
-			console.error("Error creating comment:", error);
-
-			if (error instanceof z.ZodError) {
-				return c.json(
-					{
-						error: "Invalid data",
-						details: error.issues,
-					},
-					400,
-				);
-			}
-
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+	// 旧 POST /projects/:id/comments 孤儿路由已删除：全站零调用方（前端评论统一走
+	// /api/comments，unified comment 表），且该路由写旧 projectComment 表并递增
+	// project.commentCount，会造成「评论区不可见但计数 +1」的口径分叉。
 	.get("/projects/public/detail/:id", async (c) => {
 		try {
 			const session = await auth.api.getSession({
@@ -1375,11 +1280,16 @@ export const projectsRouter = new Hono()
 				},
 			});
 
+			// W2 owner 放行：作者本人查看自己的未完成/未公开作品不按公开口径 404
+			//（SSR findFirst 同样不过滤 isComplete/profilePublic，放行后两端口径一致，
+			// 避免「首屏正常、5 分钟后 refetch 变项目不存在」的分裂；非 owner 维持 404）
+			const isOwner = !!userId && project?.userId === userId;
+
 			if (
 				!project ||
 				!project.user ||
-				!project.user.profilePublic ||
-				!project.isComplete
+				(!isOwner &&
+					(!project.user.profilePublic || !project.isComplete))
 			) {
 				return c.json({ error: "Project not found" }, 404);
 			}
@@ -1391,29 +1301,47 @@ export const projectsRouter = new Hono()
 			});
 
 			// Get user interactions if logged in
-			const [userLike, userBookmark] = userId
-				? await Promise.all([
-						db.projectLike.findUnique({
+			// W4 评论计数统一口径：活路径写统一 comment 表（entityType=PROJECT），
+			// 旧 ProjectComment[] 关系（_count.comments）恒 0；按可见评论口径并行统计
+			//（status=ACTIVE 且未软删，与 SSR page.tsx getProject、queries/comments.ts
+			// getEntityCommentStats 一致），覆盖响应中 _count.comments，避免 5 分钟后
+			// refetch 以恒 0 的旧表计数覆盖 SSR 首屏真实值（前端 ProjectHero 读
+			// _count.comments，响应形状不变，前端零改动）
+			const [userLike, userBookmark, commentCount] = await Promise.all([
+				userId
+					? db.projectLike.findUnique({
 							where: {
 								projectId_userId: {
 									projectId: project.id,
 									userId,
 								},
 							},
-						}),
-						db.projectBookmark.findUnique({
+						})
+					: null,
+				userId
+					? db.projectBookmark.findUnique({
 							where: {
 								projectId_userId: {
 									projectId: project.id,
 									userId,
 								},
 							},
-						}),
-					])
-				: [null, null];
+						})
+					: null,
+				db.comment.count({
+					where: {
+						entityType: "PROJECT",
+						entityId: project.id,
+						status: "ACTIVE",
+						isDeleted: false,
+					},
+				}),
+			]);
 
 			return c.json({
 				...project,
+				// 统一评论表口径覆盖旧 _count.comments（ProjectComment 行数，恒 0）
+				_count: { ...project._count, comments: commentCount },
 				userLike: !!userLike,
 				userBookmark: !!userBookmark,
 			});

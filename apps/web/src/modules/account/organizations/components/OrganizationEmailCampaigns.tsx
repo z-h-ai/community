@@ -16,6 +16,7 @@ import {
 	HH_SEC_TITLE,
 	HH_SELECT_TRIGGER,
 	HH_STAT_NUM,
+	HH_TEXTAREA,
 	HH_TABLE_CELL,
 	HH_TABLE_CONTAINER,
 	HH_TABLE_HEAD,
@@ -25,6 +26,10 @@ import {
 	HH_TAG_SOFT,
 	HH_TAG_WARN,
 } from "@account/organizations/components/huahuo-org-settings";
+import {
+	type OrganizationEmailCampaignType,
+	createOrganizationEmailCampaign,
+} from "@account/organizations/lib/api";
 import { cn } from "@community/lib-shared/utils";
 import {
 	AlertDialog,
@@ -44,6 +49,14 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@community/ui/ui/card";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@community/ui/ui/dialog";
 import { Input } from "@community/ui/ui/input";
 import {
 	Select,
@@ -60,7 +73,8 @@ import {
 	TableHeader,
 	TableRow,
 } from "@community/ui/ui/table";
-import { Eye, Mail, Search, Send, Trash2, Users } from "lucide-react";
+import { Textarea } from "@community/ui/ui/textarea";
+import { Eye, Mail, Plus, Search, Send, Trash2, Users } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -137,6 +151,28 @@ const HH_DIALOG_CONTENT =
 const HH_DIALOG_TITLE = "text-lg leading-[1.3] font-extrabold text-hh-ink";
 const HH_DIALOG_ACTION = `${HH_BTN_PRIMARY} ${HH_BTN_SM}`;
 const HH_DIALOG_CANCEL = `rounded-full border-0 bg-hh-surface text-hh-ink shadow-hh hover:border-transparent hover:bg-hh-fill hover:text-hh-ink ${HH_BTN_SM}`;
+// 票C（ORG-010）：表单错误档（值表 D-7 `.field.error` 文案色），同上在本域文件内复写
+const HH_FIELD_ERROR = "text-xs font-medium text-hh-orange-d";
+
+// 票C（ORG-010）：新建草稿表单——字段集对齐服务端 createCampaignSchema 的必填项
+// （title/type/subject + 正文组装进 content），description 可选；templateId 沿用
+// 站点 admin 同名占位 "simplifiedEmail"，audienceConfig roles 留空 = 全体组织成员
+// （对齐服务端 send 端点的 roles 筛选语义），均为组件内固定值不进表单。
+type CreateEmailCampaignFormState = {
+	title: string;
+	type: OrganizationEmailCampaignType;
+	subject: string;
+	content: string;
+	description: string;
+};
+
+const EMPTY_CREATE_FORM: CreateEmailCampaignFormState = {
+	title: "",
+	type: "NOTIFICATION",
+	subject: "",
+	content: "",
+	description: "",
+};
 
 export function OrganizationEmailCampaigns() {
 	const params = useParams();
@@ -160,6 +196,12 @@ export function OrganizationEmailCampaigns() {
 		| null
 	>(null);
 	const [confirmBusy, setConfirmBusy] = useState(false);
+	// 票C（ORG-010）：新建草稿弹层状态
+	const [createOpen, setCreateOpen] = useState(false);
+	const [createBusy, setCreateBusy] = useState(false);
+	const [createForm, setCreateForm] =
+		useState<CreateEmailCampaignFormState>(EMPTY_CREATE_FORM);
+	const [createError, setCreateError] = useState<string | null>(null);
 
 	useEffect(() => {
 		fetchCampaigns();
@@ -205,6 +247,60 @@ export function OrganizationEmailCampaigns() {
 
 	const deleteCampaign = (campaignId: string, campaignTitle: string) => {
 		setConfirmAction({ kind: "delete", campaignId, campaignTitle });
+	};
+
+	const updateCreateForm = (
+		key: keyof CreateEmailCampaignFormState,
+		value: string,
+	) => {
+		setCreateForm((prev) => ({ ...prev, [key]: value }));
+	};
+
+	// 票C（ORG-010）：提交新建草稿——POST .../admin/emails/campaigns 只创建
+	// scope=ORGANIZATION + status=DRAFT 的内部记录，不调用任何发送端点；
+	// 成功后关闭弹层并沿用既有 fetchCampaigns() 刷新列表。
+	const submitCreateDraft = async () => {
+		if (
+			!createForm.title.trim() ||
+			!createForm.subject.trim() ||
+			!createForm.content.trim()
+		) {
+			setCreateError("请填写活动标题、邮件主题与邮件正文");
+			return;
+		}
+
+		setCreateBusy(true);
+		setCreateError(null);
+		try {
+			const campaign = await createOrganizationEmailCampaign({
+				slug: organizationSlug,
+				payload: {
+					title: createForm.title.trim(),
+					type: createForm.type,
+					templateId: "simplifiedEmail",
+					subject: createForm.subject.trim(),
+					content: {
+						content: createForm.content.trim(),
+						title: createForm.title.trim(),
+					},
+					audienceConfig: { roles: [] },
+					description: createForm.description.trim() || undefined,
+				},
+			});
+			toast.success(`草稿「${campaign.title}」已创建`);
+			setCreateForm(EMPTY_CREATE_FORM);
+			setCreateOpen(false);
+			fetchCampaigns();
+		} catch (error) {
+			console.error("Failed to create email campaign draft:", error);
+			setCreateError(
+				error instanceof Error && error.message
+					? error.message
+					: "创建草稿失败，请稍后重试",
+			);
+		} finally {
+			setCreateBusy(false);
+		}
 	};
 
 	const runConfirmedAction = async () => {
@@ -302,13 +398,23 @@ export function OrganizationEmailCampaigns() {
 	return (
 		<div className="space-y-6">
 			{/* 页内区块标题（壳层 layout 持有 .h1，此处为 .sec-title 20/800）。
-				GAP-24：原「创建活动」死按钮移除——P056 无创建表单页，等创建表单
-				落地后再恢复入口（见 OUTBOX 登记） */}
+				GAP-24 曾移除无表单支撑的「创建活动」死按钮；票C（ORG-010）补齐
+				新建草稿弹层后在此恢复真实入口（只建 DRAFT，不触发发送） */}
 			<div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
 				<div>
 					<h2 className={HH_SEC_TITLE}>组织邮件活动管理</h2>
 					<p className={HH_PAGE_SUB}>创建和管理组织邮件发送活动</p>
 				</div>
+				<Button
+					onClick={() => {
+						setCreateError(null);
+						setCreateOpen(true);
+					}}
+					className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
+				>
+					<Plus className="h-4 w-4" />
+					新建草稿
+				</Button>
 			</div>
 
 			{/* 活动统计概览（值表 §10.2 .card + §2.2 .num：大数字一律 ink） */}
@@ -709,6 +815,166 @@ export function OrganizationEmailCampaigns() {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+
+			{/* 票C（ORG-010）：新建草稿弹层——最小表单字段对齐服务端
+				createCampaignSchema（title/type/subject 必填 + 正文组装进 content，
+				description 可选）；仅创建草稿，无发送动作 */}
+			<Dialog
+				open={createOpen}
+				onOpenChange={(open) => {
+					if (!open && !createBusy) {
+						setCreateOpen(false);
+					}
+				}}
+			>
+				<DialogContent className={HH_DIALOG_CONTENT}>
+					<DialogHeader>
+						<DialogTitle className={HH_DIALOG_TITLE}>
+							新建邮件草稿
+						</DialogTitle>
+						<DialogDescription>
+							草稿仅保存在组织内部，不会直接发送；创建后可在列表中对草稿执行发送或删除。
+						</DialogDescription>
+					</DialogHeader>
+					<div className="space-y-4">
+						<div className="space-y-2">
+							<label
+								htmlFor="org-campaign-title"
+								className={HH_GROUP_TITLE}
+							>
+								活动标题
+							</label>
+							<Input
+								id="org-campaign-title"
+								value={createForm.title}
+								onChange={(e) =>
+									updateCreateForm("title", e.target.value)
+								}
+								placeholder="例如：十一月组织月报"
+								maxLength={120}
+								className={HH_INPUT}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label
+								htmlFor="org-campaign-type"
+								className={HH_GROUP_TITLE}
+							>
+								邮件类型
+							</label>
+							<Select
+								value={createForm.type}
+								onValueChange={(value) =>
+									updateCreateForm(
+										"type",
+										value as OrganizationEmailCampaignType,
+									)
+								}
+							>
+								<SelectTrigger
+									id="org-campaign-type"
+									className={HH_SELECT_TRIGGER}
+								>
+									<SelectValue placeholder="选择邮件类型" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="NEWSLETTER">
+										周报
+									</SelectItem>
+									<SelectItem value="NOTIFICATION">
+										通知
+									</SelectItem>
+									<SelectItem value="MARKETING">
+										营销
+									</SelectItem>
+									<SelectItem value="ANNOUNCEMENT">
+										公告
+									</SelectItem>
+								</SelectContent>
+							</Select>
+						</div>
+						<div className="space-y-2">
+							<label
+								htmlFor="org-campaign-subject"
+								className={HH_GROUP_TITLE}
+							>
+								邮件主题
+							</label>
+							<Input
+								id="org-campaign-subject"
+								value={createForm.subject}
+								onChange={(e) =>
+									updateCreateForm("subject", e.target.value)
+								}
+								placeholder="输入邮件主题..."
+								maxLength={200}
+								className={HH_INPUT}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label
+								htmlFor="org-campaign-content"
+								className={HH_GROUP_TITLE}
+							>
+								邮件正文
+							</label>
+							<Textarea
+								id="org-campaign-content"
+								value={createForm.content}
+								onChange={(e) =>
+									updateCreateForm("content", e.target.value)
+								}
+								placeholder="输入邮件正文..."
+								rows={6}
+								className={HH_TEXTAREA}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label
+								htmlFor="org-campaign-description"
+								className={HH_GROUP_TITLE}
+							>
+								描述（可选）
+							</label>
+							<Input
+								id="org-campaign-description"
+								value={createForm.description}
+								onChange={(e) =>
+									updateCreateForm(
+										"description",
+										e.target.value,
+									)
+								}
+								placeholder="给这份草稿补充说明（可留空）"
+								maxLength={200}
+								className={HH_INPUT}
+							/>
+						</div>
+						{createError && (
+							<p role="alert" className={HH_FIELD_ERROR}>
+								{createError}
+							</p>
+						)}
+					</div>
+					<DialogFooter>
+						<Button
+							variant="outline"
+							disabled={createBusy}
+							onClick={() => setCreateOpen(false)}
+							className={HH_DIALOG_CANCEL}
+						>
+							取消
+						</Button>
+						<Button
+							disabled={createBusy}
+							onClick={submitCreateDraft}
+							className={HH_DIALOG_ACTION}
+						>
+							{createBusy ? "创建中..." : "创建草稿"}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }

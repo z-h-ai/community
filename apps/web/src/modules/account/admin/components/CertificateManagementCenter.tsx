@@ -128,16 +128,22 @@ interface Award {
 	category: string;
 }
 
+// N1b：GET /api/super-admin/projects 返回扁平字段（userName/userId/userAvatar），
+// 无嵌套 user 对象；user? 仅为历史嵌套结构的可选兜底，渲染一律扁平字段优先
 interface Project {
 	id: string;
 	title: string;
-	user: {
+	userName: string | null;
+	userId?: string;
+	user?: {
 		id: string;
 		name: string | null;
 		username: string | null;
 	};
 }
 
+// N1b：GET /api/super-admin/events 返回扁平行（id/title/type/status/startTime/
+// organizerName 等 15 字段），组件仅消费 id/title
 interface Event {
 	id: string;
 	title: string;
@@ -208,11 +214,13 @@ export function CertificateManagementCenter() {
 
 	const fetchAwards = async () => {
 		try {
-			const response = await fetch("/api/badges");
+			// AD09-01（票E）：奖项下拉改用 award 表数据源。原 GET /api/badges 返回
+			// badge 表（两表 id 交集为 0），POST /api/projects/:projectId/awards
+			// 服务端校验 awardId ∈ award 表 → 此前颁发必 404。
+			const response = await fetch("/api/super-admin/awards");
 			if (response.ok) {
 				const data = await response.json();
-				// GET /api/badges 响应键为 badges（SHELL-17）
-				setAwards(data.badges || []);
+				setAwards(data.data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch awards:", error);
@@ -224,7 +232,9 @@ export function CertificateManagementCenter() {
 			const response = await fetch("/api/super-admin/projects");
 			if (response.ok) {
 				const data = await response.json();
-				setProjects(data.data || []);
+				// N1（票I）：该端点返回裸数组（EventsManagement/ProjectsManagement
+				// 均按裸数组消费），此前读 data.data → undefined → 作品下拉恒空。
+				setProjects(data.data || data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch projects:", error);
@@ -236,7 +246,8 @@ export function CertificateManagementCenter() {
 			const response = await fetch("/api/super-admin/events");
 			if (response.ok) {
 				const data = await response.json();
-				setEvents(data.data || []);
+				// N1（票I）：同 fetchProjects，裸数组端点兼容读法（活动下拉恒空同因）。
+				setEvents(data.data || data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch events:", error);
@@ -458,9 +469,13 @@ export function CertificateManagementCenter() {
 												key={project.id}
 												value={project.id}
 											>
+												{/* N1b：端点为扁平 userName，原 project.user.name
+												    在裸数组进场后必 TypeError 崩整页 */}
 												{project.title} -{" "}
-												{project.user.name ||
-													project.user.username}
+												{project.userName ??
+													project.user?.name ??
+													project.user?.username ??
+													project.userId}
 											</SelectItem>
 										))}
 									</SelectContent>

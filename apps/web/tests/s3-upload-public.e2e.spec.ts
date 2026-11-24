@@ -159,6 +159,8 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 	let projectNumericId = "";
 	let projectInternalId = "";
 	let cookieHeader = "";
+	let postUrl = "";
+	let projUrl = "";
 
 	test.beforeAll(async ({ playwright }) => {
 		const request = await playwright.request.newContext();
@@ -249,14 +251,16 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 			return publicUrl;
 		};
 
-		const postUrl = await upload(
+		const postUrlLocal = await upload(
 			`${PREFIX}post-a.png`,
 			makePng(200, 80, 60),
 		);
-		const projUrl = await upload(
+		postUrl = postUrlLocal;
+		const projUrlLocal = await upload(
 			`${PREFIX}proj-b.png`,
 			makePng(60, 120, 200),
 		);
+		projUrl = projUrlLocal;
 
 		// 帖子创建接口写入 images[]
 		const postRes = await request.post(`${BASE}/api/posts`, {
@@ -484,6 +488,158 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 				}
 			}
 		} finally {
+			await request.dispose();
+		}
+	});
+
+	// Skill event-e2e 第 5 节四环补齐：写入环 direct-upload 路径 + 创建/保存环
+	// 落库一致断言 + 回读环三形态（完整路径/COS 绝对/裸 path）出口行为
+	test("场景4：S3 mock 四环验收（direct-upload 写入 + 落库一致 + 回读三形态）", async ({
+		playwright,
+	}) => {
+		const request = await playwright.request.newContext();
+		const extraPosts: string[] = [];
+		try {
+			await login(request);
+
+			// ── 写入环：direct-upload multipart（表单组件走这条）──
+			const directBody = makePng(10, 200, 90);
+			const direct = await request.post(
+				`${BASE}/api/uploads/direct-upload`,
+				{
+					headers: { cookie: cookieHeader },
+					multipart: {
+						file: {
+							name: `${PREFIX}direct-c.png`,
+							mimeType: "image/png",
+							buffer: directBody,
+						},
+						bucket: BUCKET,
+						path: `${PREFIX}direct-c.png`,
+						contentType: "image/png",
+					},
+				},
+			);
+			expect(direct.ok(), "direct-upload 应 200").toBeTruthy();
+			const { fileUrl, publicUrl } = (await direct.json()) as {
+				fileUrl: string;
+				publicUrl: string;
+			};
+			expect(fileUrl).toBe(publicUrl);
+			expect(
+				fileUrl.startsWith(`/api/uploads/file/${BUCKET}/${PREFIX}`),
+				`direct-upload 应返回完整回读路径: ${fileUrl}`,
+			).toBe(true);
+			// 回读字节一致性（cmp 语义）
+			const readback = await request.get(`${BASE}${publicUrl}`);
+			expect(
+				readback.ok(),
+				"direct-upload publicUrl 回读应 200",
+			).toBeTruthy();
+			const readBuf = Buffer.from(await readback.body());
+			expect(
+				readBuf.equals(directBody),
+				"回读字节应与上传一致",
+			).toBeTruthy();
+
+			// ── 创建环 + 保存环：带图 payload 创建实体，API 回读（=DB 内容）
+			// 与上传返回一致，且形态为完整回读路径（无 COS 拼接串）──
+			const createRes = await request.post(`${BASE}/api/posts`, {
+				headers: { cookie: cookieHeader },
+				data: {
+					title: `${PREFIX}帖子C-direct写入四环`,
+					content: `${PREFIX}direct-upload 写入环验收`,
+					images: [publicUrl],
+					channel: "SHOWCASE",
+				},
+			});
+			expect(createRes.ok(), "direct 图帖子创建应成功").toBeTruthy();
+			const created = (await createRes.json()) as { id: string };
+			extraPosts.push(created.id);
+			const refetch = await request.get(
+				`${BASE}/api/posts/${created.id}`,
+			);
+			expect(refetch.ok(), "帖子 API 回读应 200").toBeTruthy();
+			expect(
+				((await refetch.json()) as { images: string[] }).images[0],
+				"落库 images 应与上传返回 publicUrl 一致",
+			).toBe(publicUrl);
+			const projectRefetch = await request.get(
+				`${BASE}/api/projects/${projectInternalId}`,
+			);
+			expect(
+				(
+					(await projectRefetch.json()) as {
+						project?: { screenshots?: string[] };
+					}
+				).project?.screenshots?.[0],
+				"项目落库 screenshots 应与上传返回一致",
+			).toBe(projUrl);
+
+			// ── 回读环三形态：出口（og:image / <img src>）对三种落库形态的行为 ──
+			// 形态1 完整路径 /api/uploads/...：场景1-3 已验（直通展示+metadataBase 拼绝对）
+			// 形态2 COS 绝对 URL 旧数据：外域 URL 原样透传（og:image 输出原绝对 URL，出口不重写外域）
+			const cosUrl = `https://mock-cos-external.example.com/${BUCKET}/${PREFIX}cos-old.png`;
+			const cosPost = await request.post(`${BASE}/api/posts`, {
+				headers: { cookie: cookieHeader },
+				data: {
+					title: `${PREFIX}帖子D-COS绝对形态`,
+					content: `${PREFIX}COS 绝对 URL 形态出口行为`,
+					images: [cosUrl],
+					channel: "SHOWCASE",
+				},
+			});
+			expect(cosPost.ok()).toBeTruthy();
+			const cosId = ((await cosPost.json()) as { id: string }).id;
+			extraPosts.push(cosId);
+			const cosHtml = await (
+				await request.get(`${BASE}/posts/${cosId}`)
+			).text();
+			const cosOg = Array.from(
+				cosHtml.matchAll(
+					/<meta property="og:image" content="([^"]*)"/g,
+				),
+			).map((m) => m[1]);
+			expect(
+				cosOg,
+				`COS 外域 URL 应原样透传: ${JSON.stringify(cosOg)}`,
+			).toContain(cosUrl);
+
+			// 形态3 裸 path：出口直通（不归一），og:image=metadataBase 拼裸 path。
+			// 本域真实落库无此形态（posts 全空、projects 全站内静态路径），登记理论边界：
+			// 若未来出现裸 path 落库需出口接 toLocalDisplayUrl 归一。
+			const barePath = `${PREFIX}bare.png`;
+			const barePost = await request.post(`${BASE}/api/posts`, {
+				headers: { cookie: cookieHeader },
+				data: {
+					title: `${PREFIX}帖子E-裸path形态`,
+					content: `${PREFIX}裸 path 形态出口行为`,
+					images: [barePath],
+					channel: "SHOWCASE",
+				},
+			});
+			expect(barePost.ok()).toBeTruthy();
+			const bareId = ((await barePost.json()) as { id: string }).id;
+			extraPosts.push(bareId);
+			const bareHtml = await (
+				await request.get(`${BASE}/posts/${bareId}`)
+			).text();
+			const bareOg = Array.from(
+				bareHtml.matchAll(
+					/<meta property="og:image" content="([^"]*)"/g,
+				),
+			).map((m) => m[1]);
+			expect(
+				bareOg,
+				`裸 path 应直通（metadataBase 拼站点根）: ${JSON.stringify(bareOg)}`,
+			).toContain(`${BASE}/${barePath}`);
+		} finally {
+			// 场景4 自清理：三条形态 post DELETE（文件由 afterAll 前缀清扫兜底）
+			for (const id of extraPosts) {
+				await request.delete(`${BASE}/api/posts/${id}`, {
+					headers: { cookie: cookieHeader },
+				});
+			}
 			await request.dispose();
 		}
 	});

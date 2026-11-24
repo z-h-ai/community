@@ -17,6 +17,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
+import { resolveUploadDriver } from "../storage/local-storage";
 
 const PUBLIC_SUBMISSION_STATUSES: SubmissionStatus[] = [
 	"SUBMITTED",
@@ -31,7 +32,14 @@ const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 209_715_200);
 const attachmentSchema = z.object({
 	id: z.string().optional(),
 	fileName: z.string().min(1).max(255),
-	fileUrl: z.string().url(),
+	// mock（local driver）下前端上传拿到的是同源相对路径，
+	// z.url() 会拒掉整条提交；放宽为相对路径或合法 URL（S3EV-4）
+	fileUrl: z
+		.string()
+		.max(2048)
+		.refine((v) => v.startsWith("/") || URL.canParse(v), {
+			message: "附件地址格式不正确",
+		}),
 	fileType: z.string().min(1),
 	mimeType: z.string().min(1).max(255).optional(),
 	fileSize: z.number().int().min(0).max(MAX_FILE_SIZE),
@@ -658,6 +666,12 @@ const app = new Hono()
 					memberIds,
 				});
 
+				// DEF-EVENTS-002（B1）：编辑后按状态机回退「待审核 SUBMITTED」
+				// （03 图 §1.3：SUBMITTED/APPROVED/REJECTED --编辑--> SUBMITTED，
+				// re-review 语义）。回退同时清空上一轮审核痕迹（reviewNote/
+				// judgeScore/reviewedAt/reviewedBy）——内容已变，旧结论不再适用，
+				// 重审从干净态开始。审核链入口（PUT review）已由 DEF-EVENTS-001
+				// 接通管理台操作，回退后不再是死锁。
 				await tx.eventProjectSubmission.update({
 					where: { id: submissionId },
 					data: {
@@ -670,6 +684,10 @@ const app = new Hono()
 							? (payload.demoUrl ?? submission.project.url)
 							: submission.project.url,
 						status: "SUBMITTED",
+						reviewNote: null,
+						judgeScore: null,
+						reviewedAt: null,
+						reviewedBy: null,
 					},
 				});
 			});
@@ -1312,6 +1330,9 @@ function serializeSubmission(
 		if (!value) return value;
 		if (value.startsWith("http://") || value.startsWith("https://"))
 			return value;
+		// mock（local driver）下相对 URL 是同源回读路径，拼 COS endpoint 会
+		// 指向不可达域名，原样返回（S3EV-4）
+		if (resolveUploadDriver() === "local") return value;
 		const base = (config.storage.endpoints.public || "")
 			.trim()
 			.replace(/\/+$/, "");

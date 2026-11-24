@@ -1,18 +1,28 @@
 "use client";
 
 import { GradientImage } from "@/modules/public/shared/components/GradientCover";
+import { useConfirmationAlert } from "@/modules/shared/components/ConfirmationAlertProvider";
 import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { useSession } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
 import { CommentSection } from "@community/ui/ui/comments";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { usePostDetail } from "../hooks/use-posts";
+import { toast } from "sonner";
+import {
+	postMutationErrorMessage,
+	useDeletePost,
+	usePostDetail,
+} from "../hooks/use-posts";
 import { POST_CHANNELS, type PostChannelKey } from "../lib/post-channels";
+import { PostCreateForm } from "./PostCreateForm";
 import { PostInteractions } from "./PostInteractions";
 import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
 	HH_CARD,
 	HH_CARD_INTERACTIVE,
 	HH_CARD_LABEL,
@@ -31,8 +41,12 @@ interface PostDetailProps {
 export function PostDetail({ postId }: PostDetailProps) {
 	const { data: post, isLoading } = usePostDetail(postId);
 	const { data: session } = useSession();
+	const router = useRouter();
 	const [commentCount, setCommentCount] = useState<number | null>(null);
+	const [showEdit, setShowEdit] = useState(false);
 	const queryClient = useQueryClient();
+	const deletePost = useDeletePost();
+	const { confirm } = useConfirmationAlert();
 
 	const handleCountChange = useCallback(
 		(count: number) => {
@@ -77,6 +91,28 @@ export function PostDetail({ postId }: PostDetailProps) {
 
 	const channel = POST_CHANNELS[post.channel as PostChannelKey];
 	const ChannelIcon = channel?.icon;
+	const isAuthor = !!session?.user?.id && post.userId === session.user.id;
+
+	// 删除走全局确认链（(main) layout 已挂 ConfirmationAlertProvider）；destructive 按仓库先例（DeleteOrganizationForm）
+	const handleDelete = () => {
+		confirm({
+			title: "删除帖子",
+			message: "删除后无法恢复，确定要删除这条帖子吗？",
+			confirmLabel: "删除",
+			destructive: true,
+			onConfirm: async () => {
+				try {
+					await deletePost.mutateAsync(post.id);
+					toast.success("帖子已删除");
+					router.push("/posts");
+				} catch (error) {
+					toast.error(
+						postMutationErrorMessage(error, "删除失败，请重试"),
+					);
+				}
+			},
+		});
+	};
 
 	return (
 		// 值表 §11.2 长文阅读列推导：版心内收窄 720px 居中（原 max-w-3xl 同族收窄）
@@ -84,13 +120,7 @@ export function PostDetail({ postId }: PostDetailProps) {
 			{/* 正文卡：值表 §10.2 `.card`（HH_CARD，原 glass-panel rounded-[2rem] p-5 sm:p-6 退出） */}
 			<div className={HH_CARD}>
 				<div className="flex items-start gap-3">
-					<Link
-						href={
-							post.user.username
-								? `/u/${post.user.username}`
-								: "#"
-						}
-					>
+					<Link href={`/u/${post.user.username || post.user.id}`}>
 						<UserAvatar
 							name={post.user.name}
 							avatarUrl={post.user.image}
@@ -123,6 +153,28 @@ export function PostDetail({ postId }: PostDetailProps) {
 							{new Date(post.createdAt).toLocaleString("zh-CN")}
 						</p>
 					</div>
+					{isAuthor ? (
+						// 作者操作入口（W1）：编辑复用发帖表单弹窗，删除走全局确认链
+						<div className="ml-auto flex shrink-0 gap-2">
+							<button
+								type="button"
+								onClick={() => setShowEdit(true)}
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							>
+								<Pencil className="h-3.5 w-3.5" />
+								编辑
+							</button>
+							<button
+								type="button"
+								onClick={handleDelete}
+								disabled={deletePost.isPending}
+								className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							>
+								<Trash2 className="h-3.5 w-3.5" />
+								删除
+							</button>
+						</div>
+					) : null}
 				</div>
 
 				{/* 帖题 = §2.2 `.h1`（HH_PAGE_TITLE 30/800，原 3xl/4xl 退出） */}
@@ -190,6 +242,18 @@ export function PostDetail({ postId }: PostDetailProps) {
 					onCountChange={handleCountChange}
 				/>
 			</div>
+
+			{/* 编辑弹窗：复用发帖表单（编辑模式提交 PUT /api/posts/:id，成功 invalidate ["posts"] 后关闭） */}
+			<PostCreateForm
+				open={showEdit}
+				onOpenChange={setShowEdit}
+				postId={post.id}
+				initialValue={{
+					title: post.title ?? "",
+					content: post.content,
+					channel: post.channel,
+				}}
+			/>
 		</div>
 	);
 }

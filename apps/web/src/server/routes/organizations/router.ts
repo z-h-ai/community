@@ -1786,13 +1786,27 @@ export const organizationsRouter = new Hono()
 						parseInvitationMetadata(updatedMetadata);
 				}
 
-				if (actingForTarget) {
+				// OR-4（T-ORG-RUNTIME-01）：站内邀请被邀人本人接受。占位邮箱邀请交给
+				// better-auth acceptInvitation 必 403（其强校验 invitation.email ===
+				// session.user.email，站内邀请的 email 是占位地址，永不相等），且失败
+				// 分支会误清 pendingInvitationId。与 GAP-02 代通过同理走自研事务：
+				// invitation accepted + member 创建 + 清挂起引用 + 游客升级。
+				const isSelfInAppAccept =
+					!actingForTarget &&
+					shouldRestrictToRecipient &&
+					invitationRecord.targetUserId === currentUser.id &&
+					isPlaceholderInvitationEmail(normalizedInvitationEmail);
+
+				if (actingForTarget || isSelfInAppAccept) {
 					// GAP-02：以目标成员身份落库（不走请求头会话的
 					// acceptInvitation——那会把当前操作的 admin 入组）。
 					// 与 better-auth organization 插件 accept 语义保持一致：
 					// invitation 置 accepted + member 关系创建。
 					// OR-2：目标已在上方解析（targetUserId 或按被邀邮箱反查）
-					const targetUserId = actingForTargetUserId as string;
+					// OR-4：本人接受时目标就是当前会话用户
+					const targetUserId = actingForTarget
+						? (actingForTargetUserId as string)
+						: currentUser.id;
 					const targetUserBefore = await db.user.findUnique({
 						where: { id: targetUserId },
 						select: { membershipLevel: true },
@@ -3798,6 +3812,48 @@ export const organizationsRouterExtended = organizationsRouter.get(
 
 			if (!request) {
 				return c.json({ error: "邀请链接无效或已过期" }, 404);
+			}
+
+			// T-ORG-RUNTIME-06：补齐关系校验。该端点唯一消费方是申请表单预填
+			// （OrganizationApplicationForm 仅读取 request.inviter.id/name），
+			// 而被邀请人在提交申请前无法从服务端识别（表无 invitee 身份字段，
+			// applications POST 对 code 也只校验有效性），code 本身就是发给
+			// 被邀请人的凭据。因此持有效 code 的登录用户仍可读取预填所需的
+			// 最小字段，但推荐内容与联系方式（inviteeName / invitationReason /
+			// eligibilityDetails / inviter.email / applicationStatus）仅对
+			// 关系方返回：inviter 本人、目标组织 owner/admin、已关联申请的
+			// 被邀请人，堵住任意登录用户越权读取他人推荐申请详情。
+			const isInviter = request.inviterId === user.id;
+			const isLinkedInvitee = request.application?.userId === user.id;
+
+			let isOrgManager = false;
+			if (!isInviter && !isLinkedInvitee) {
+				const membership = await db.member.findFirst({
+					where: {
+						organizationId: request.organizationId,
+						userId: user.id,
+						role: { in: ["owner", "admin"] },
+					},
+					select: { id: true },
+				});
+				isOrgManager = Boolean(membership);
+			}
+
+			if (!isInviter && !isLinkedInvitee && !isOrgManager) {
+				return c.json({
+					request: {
+						id: request.id,
+						code: request.code,
+						status: request.status,
+						organization: request.organization,
+						inviter: request.inviter
+							? {
+									id: request.inviter.id,
+									name: request.inviter.name,
+								}
+							: null,
+					},
+				});
 			}
 
 			return c.json({

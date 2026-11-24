@@ -8,8 +8,10 @@ import {
 	HH_INPUT,
 } from "@account/organizations/components/huahuo-org-settings";
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
-import { organizationListQueryKey } from "@account/organizations/lib/api";
-import { authClient } from "@community/lib-client/auth/client";
+import {
+	extractOrganizationApiError,
+	organizationListQueryKey,
+} from "@account/organizations/lib/api";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -56,15 +58,29 @@ export function ChangeOrganizationNameForm() {
 		}
 
 		try {
-			const { error } = await authClient.organization.update({
-				organizationId: activeOrganization.id,
-				data: {
-					name,
+			// T-ORG-RUNTIME-03：组织名编辑统一走 Hono PUT /api/organizations/:id
+			// （与 OrganizationCoverImageForm 同族），不再经 better-auth
+			// organization.update 双写——后者绕过 OrganizationUpdateSchema 的
+			// 长度边界与 validateOrganizationContent 文本审核。
+			const response = await fetch(
+				`/api/organizations/${activeOrganization.id}`,
+				{
+					method: "PUT",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ name }),
 				},
-			});
+			);
 
-			if (error) {
-				throw error;
+			if (!response.ok) {
+				const errorBody = await response.json().catch(() => ({}));
+				throw new Error(
+					extractOrganizationApiError(errorBody) ??
+						t(
+							"organizations.settings.notifications.organizationNameNotUpdated",
+						),
+				);
 			}
 
 			toast.success(
@@ -77,11 +93,13 @@ export function ChangeOrganizationNameForm() {
 				queryKey: organizationListQueryKey,
 			});
 			router.refresh();
-		} catch {
+		} catch (e) {
 			toast.error(
-				t(
-					"organizations.settings.notifications.organizationNameNotUpdated",
-				),
+				e instanceof Error && e.message
+					? e.message
+					: t(
+							"organizations.settings.notifications.organizationNameNotUpdated",
+						),
 			);
 		}
 	});
