@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ProfileCoreDialog } from "@/modules/account/profile/components/ProfileCoreDialog";
 import { ProfileCorePreview } from "@/modules/account/profile/components/ProfileCorePreview";
 import { BasicInfoSection } from "@/modules/account/profile/components/sections/BasicInfoSection";
+import { resolveApplicationSubmitError } from "@/modules/public/organizations/components/application-submit-shared";
 import {
 	HH_BTN_LG,
 	HH_GROUP_LABEL,
@@ -115,6 +116,7 @@ export function OrganizationApplicationForm({
 		useState<UserProfileValidation | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitted, setSubmitted] = useState(false);
+	const [duplicateSubmitted, setDuplicateSubmitted] = useState(false);
 	const [profileLoading, setProfileLoading] = useState(true);
 	const [profileSaving, setProfileSaving] = useState<"basic" | "core" | null>(
 		null,
@@ -426,13 +428,17 @@ export function OrganizationApplicationForm({
 			}
 
 			const errorData = await response.json().catch(() => ({}));
-			if (
-				response.status === 400 &&
-				(errorData.error || "").includes(
-					"Already a member of this organization",
-				)
-			) {
+			const submitError = resolveApplicationSubmitError(
+				response.status,
+				errorData.error,
+			);
+			if (submitError === "member") {
 				await checkMembershipStatus();
+				return;
+			}
+			if (submitError === "duplicate") {
+				// DEF-ORG-001（B2）：重复申请不再裸抛英文原文，给持久反馈态
+				setDuplicateSubmitted(true);
 				return;
 			}
 
@@ -670,6 +676,57 @@ export function OrganizationApplicationForm({
 										/>
 									</div>
 								</div>
+							)}
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	if (duplicateSubmitted) {
+		// DEF-ORG-001（B2）：重复申请反馈态——端点 400 "Application already
+		// submitted" 的持久化呈现，替代原英文原文 toast 兜底
+		return (
+			<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
+				<div className="mb-6">
+					<Button
+						variant="ghost"
+						className={cn(HH_BTN_GHOST, "gap-2")}
+						asChild
+					>
+						<Link href={orgDetailsHref}>
+							<ArrowLeft className="h-4 w-4" />
+							{t("backToDetails")}
+						</Link>
+					</Button>
+				</div>
+
+				<div className="py-8 text-center">
+					<CheckCircle className="mx-auto mb-3 h-12 w-12 text-hh-orange" />
+					<h1 className={cn(HH_PAGE_TITLE, "mb-3")}>
+						{t("duplicate.title")}
+					</h1>
+					<p className={cn(HH_MUTED_TEXT, "mb-6")}>
+						{t("duplicate.description", {
+							name: organization.name,
+						})}
+					</p>
+					<div className={cn(HH_CARD, "mx-auto max-w-2xl")}>
+						<div className="mb-6 flex items-center gap-2">
+							<MessageSquare className="h-5 w-5 text-hh-orange" />
+							<h2 className={HH_SEC_TITLE}>
+								{t("submitted.contactAdmin")}
+							</h2>
+						</div>
+						<div className="space-y-4 text-center">
+							<p className={HH_MUTED_TEXT}>
+								{t("submitted.contactTip")}
+							</p>
+							{organization.contactInfo && (
+								<p className="text-sm font-medium text-hh-ink">
+									{organization.contactInfo}
+								</p>
 							)}
 						</div>
 					</div>

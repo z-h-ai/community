@@ -3,6 +3,7 @@ import {
 	type OrganizationTabKey,
 	isOrganizationTabKey,
 } from "@/modules/public/organizations/components/organization-tabs-shared";
+import { db } from "@community/lib-server/database/prisma/client";
 import {
 	getOrganizationById,
 	getOrganizationBySlug,
@@ -126,6 +127,22 @@ export default async function OrganizationPublicPage({
 	const isMemberAdmin =
 		membership?.role === "owner" || membership?.role === "admin";
 
+	// DEF-ORG-001（B2）：申请加入入口状态机——与 isMember 同源（服务端会话），
+	// 查本人 PENDING 申请（schema @@unique([organizationId, userId, status])，
+	// 至多一条），驱动「申请加入 / 已申请 / 已是成员」三态文案。
+	const pendingApplication = session?.user?.id
+		? await db.organizationApplication.findFirst({
+				where: {
+					organizationId: organization.id,
+					userId: session.user.id,
+					status: "PENDING",
+				},
+				select: { id: true },
+			})
+		: null;
+	const hasPendingApplication = Boolean(pendingApplication);
+	const isSignedIn = Boolean(session?.user?.id);
+
 	// 票A（ORG-001/012，诊断 #1 HIGH）：私有组织详情页补成员门槛——
 	// 与同目录 apply/invite-member 及 API by-slug（GAP-06）完全同口径：
 	// 非本组织成员（含匿名）notFound() 不泄漏存在性，本组织成员放行。
@@ -147,6 +164,8 @@ export default async function OrganizationPublicPage({
 			defaultTab={activeTab}
 			isMember={isMember}
 			isMemberAdmin={isMemberAdmin}
+			isSignedIn={isSignedIn}
+			hasPendingApplication={hasPendingApplication}
 		/>
 	);
 }
