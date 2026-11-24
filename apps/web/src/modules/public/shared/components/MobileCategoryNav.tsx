@@ -1,5 +1,6 @@
 "use client";
 
+import { isNavItemActive } from "@/modules/public/shared/lib/nav-active";
 import { cn } from "@community/lib-shared/utils";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { useQuery } from "@tanstack/react-query";
@@ -74,8 +75,10 @@ export function MobileCategoryNav({ className }: { className?: string }) {
 	);
 
 	const router = useRouter();
+	// SHELL-S1（DEF-SHELL-NAV-02）：段边界统一口径（nav-active），
+	// 裸 startsWith 会把 /events-extra 之类前缀撞名路径误纳入栏目。
 	const currentIndex = CATEGORY_ROUTES.findIndex((r) =>
-		normalizedPathname.startsWith(r.href),
+		isNavItemActive(normalizedPathname, r.href),
 	);
 
 	const touchRef = useRef<{
@@ -176,7 +179,7 @@ export function MobileCategoryNav({ className }: { className?: string }) {
 		<div className={cn("sticky top-0 z-30 px-3 pt-3 lg:hidden", className)}>
 			<div className="scrollbar-hide no-scrollbar flex gap-2 overflow-x-auto rounded-[24px] border border-hh-line bg-hh-glass-tabs px-3 py-2 shadow-hh-tabs backdrop-blur-[10px]">
 				{CATEGORY_ROUTES.map(({ key, href }) => {
-					const isActive = normalizedPathname.startsWith(href);
+					const isActive = isNavItemActive(normalizedPathname, href);
 					const targetHref =
 						key === "orgs" && resolvedOrgSlug
 							? `/orgs/${resolvedOrgSlug}`

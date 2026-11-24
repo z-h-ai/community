@@ -1,5 +1,6 @@
 "use client";
 
+import { isNavItemActive } from "@/modules/public/shared/lib/nav-active";
 import { getResourceNavItemKeys } from "@/modules/public/shared/lib/sidebar-nav-policy";
 import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { config } from "@community/config";
@@ -98,10 +99,10 @@ export function TopBar({ className }: { className?: string }) {
 	// /me 误剥成首页、/me/bookmarks 误剥成 /bookmarks，故直接透传 pathname。
 	const normalizedPathname = useMemo(() => pathname || "/", [pathname]);
 
+	// SHELL-S1（DEF-SHELL-NAV-02）：段边界统一口径（nav-active），裸 startsWith
+	// 会让 /members 误亮账号胶囊（isActive("/me") 前缀误命中）。
 	const isActive = (href: string, exact?: boolean) =>
-		exact
-			? normalizedPathname === href
-			: normalizedPathname.startsWith(href);
+		isNavItemActive(normalizedPathname, href, exact);
 
 	/* 「更多」收纳（C-01）：组织/文档/关于 + 登录态通知/设置/管理中心。
 	 * 栏目集合与 sidebar-nav-policy / AppSidebar 同源，不新增去向。 */
