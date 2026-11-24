@@ -6,10 +6,12 @@ import {
 	Contact,
 	Heart,
 	Info,
+	LayoutDashboard,
 	MessageSquare,
 	MoreHorizontal,
 	ScanLine,
 	Share2,
+	Trophy,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -175,16 +177,43 @@ export function Hero({
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" className="w-52">
 							{isEventAdmin ? (
-								<DropdownMenuItem
-									onClick={() =>
-										window.location.assign(
-											`/events/${eventId || event.id}/manage?scan=1`,
-										)
-									}
-								>
-									<ScanLine className="mr-2 h-4 w-4" />
-									扫码验票
-								</DropdownMenuItem>
+								<>
+									{/* DEF-EVENTS-016（B3）：≥lg 桌面顶栏补颁奖墙/活动管理
+										入口——Hero 快捷按钮为 hidden sm:inline-flex lg:hidden
+										（仅 [sm,lg) 可见），≥lg 此前只剩「扫码验票」，顶栏管理
+										动线断；桌面主入口仍是右栏 Management 卡（后台管理/颁奖
+										模式），本项为顶栏口径对齐 */}
+									<DropdownMenuItem
+										onClick={() =>
+											window.location.assign(
+												`/events/${eventId || event.id}/manage`,
+											)
+										}
+									>
+										<LayoutDashboard className="mr-2 h-4 w-4" />
+										活动管理
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() =>
+											window.location.assign(
+												`/events/${eventId || event.id}/awards-ceremony`,
+											)
+										}
+									>
+										<Trophy className="mr-2 h-4 w-4" />
+										颁奖墙
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() =>
+											window.location.assign(
+												`/events/${eventId || event.id}/manage?scan=1`,
+											)
+										}
+									>
+										<ScanLine className="mr-2 h-4 w-4" />
+										扫码验票
+									</DropdownMenuItem>
+								</>
 							) : null}
 							{hasImportantInfo && onShowSuccessInfo ? (
 								<DropdownMenuItem onClick={onShowSuccessInfo}>
