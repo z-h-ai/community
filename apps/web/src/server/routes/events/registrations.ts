@@ -182,6 +182,20 @@ app.post(
 				);
 			}
 
+			// DEF-EVENTS-008（B2）：endTime 硬闸——活动已结束后不再接受报名
+			// （E2E 实证 endTime 已过仍可报名成功；与前端 isEventEnded 同口径
+			// new Date(endTime) < now）
+			if (event.endTime && new Date(event.endTime) < new Date()) {
+				return c.json(
+					{
+						success: false,
+						error: "活动已结束，无法报名",
+						code: "EVENT_ALREADY_ENDED",
+					},
+					400,
+				);
+			}
+
 			// Check if event is external
 			if (event.isExternalEvent) {
 				return c.json(
