@@ -267,6 +267,42 @@ async function uploadFileWithProgress(
 	);
 }
 
+// DEF-CROSS-03（B2）：投稿附件图片接统一 moderate-image 审核链。
+// 返回违规文案（未通过）或 null（通过/服务异常放行）。审核服务异常或
+// 网络失败按 ensureImageSafe 同口径 fail-open 放行——落库侧
+// event-projects.ts ensureSubmissionAttachmentsSafe 仍有硬闸兜底。
+async function moderateImageAttachment(
+	fileUrl: string,
+): Promise<string | null> {
+	try {
+		// mock（local driver）下上传拿到的是同源相对路径，moderate-image
+		// 端点 zod 要求绝对 URL，这里统一补 origin
+		const absoluteUrl = /^https?:\/\//i.test(fileUrl)
+			? fileUrl
+			: `${window.location.origin}${fileUrl}`;
+		const response = await fetch("/api/uploads/moderate-image", {
+			method: "POST",
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ imageUrl: absoluteUrl, mode: "content" }),
+		});
+		const data = (await response.json().catch(() => null)) as {
+			success?: boolean;
+			message?: string;
+		} | null;
+		if (data && data.success === false) {
+			return data.message ?? "附件图片未通过内容审核，请更换后重试";
+		}
+		return null;
+	} catch (error) {
+		console.warn(
+			"附件图片审核服务不可用，上传侧放行（落库侧仍有审核闸）:",
+			error,
+		);
+		return null;
+	}
+}
+
 export function AttachmentUploader({
 	eventId,
 	value,
@@ -328,6 +364,16 @@ export function AttachmentUploader({
 							);
 						},
 					);
+
+					// DEF-CROSS-03（B2）：图片附件直传后立即过统一审核链，
+					// 未通过则抛错走下方 catch（移除草稿 + 提示）
+					if (draft.fileType === "image") {
+						const violationMessage =
+							await moderateImageAttachment(fileUrl);
+						if (violationMessage) {
+							throw new Error(violationMessage);
+						}
+					}
 
 					onChange((current) =>
 						current.map((attachment) =>

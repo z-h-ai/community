@@ -9,6 +9,7 @@ import { normalizeSubmissionFormConfig } from "@/features/event-submissions/util
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
+import { ensureImageSafe } from "@community/lib-server/content-moderation";
 import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { zValidator } from "@hono/zod-validator";
@@ -435,6 +436,19 @@ const app = new Hono()
 					}
 				}
 
+				// DEF-CROSS-03（B2）：投稿附件图片过统一 moderate-image 审核链
+				// （此前投稿域 0 审核调用，直传附件绕过全站图片审核直接公开）
+				if (
+					attachmentsEnabled &&
+					payload.attachments &&
+					payload.attachments.length > 0
+				) {
+					await ensureSubmissionAttachmentsSafe(payload.attachments, {
+						userId: session.user.id,
+						eventId,
+					});
+				}
+
 				const submissionId = await db.$transaction(async (tx) => {
 					const project = await tx.project.create({
 						data: {
@@ -617,6 +631,19 @@ const app = new Hono()
 			if (attachmentsRequired && nextAttachmentCount === 0) {
 				throw new HTTPException(400, {
 					message: "请至少上传 1 个附件",
+				});
+			}
+
+			// DEF-CROSS-03（B2）：编辑投稿同样过统一 moderate-image 审核链
+			// （与落库 replaceAttachments 的生效条件一致）
+			if (
+				attachmentsEnabled &&
+				payload.attachments !== undefined &&
+				payload.attachments.length > 0
+			) {
+				await ensureSubmissionAttachmentsSafe(payload.attachments, {
+					userId: session.user.id,
+					eventId: submission.eventId,
 				});
 			}
 
@@ -1140,6 +1167,37 @@ async function syncProjectMembers(
 	];
 	if (data.length > 0) {
 		await tx.projectMember.createMany({ data, skipDuplicates: true });
+	}
+}
+
+// DEF-CROSS-03（B2）：投稿附件图片审核——接统一 moderate-image 审核链
+// （ensureImageSafe 同口径：违规 → 400 拦截；审核服务/网络异常 → 放行并
+// 记录，与 events.ts 活动图片面等已挂审核面一致）。仅图片附件送审；
+// signed-upload-url 直传机制本身不动（上传基建属 SHELL 域）。
+async function ensureSubmissionAttachmentsSafe(
+	attachments: AttachmentInput[],
+	context: { userId: string; eventId: string },
+) {
+	for (const attachment of attachments) {
+		if (attachment.fileType !== "image") continue;
+		const moderation = await ensureImageSafe(
+			attachment.fileUrl,
+			"content",
+			{ skipIfEmpty: true },
+		);
+		if (!moderation.isApproved) {
+			console.warn("Submission attachment image moderation failed", {
+				userId: context.userId,
+				eventId: context.eventId,
+				fileName: attachment.fileName,
+				fileUrl: attachment.fileUrl,
+				result: moderation.result,
+			});
+			throw new HTTPException(400, {
+				message:
+					moderation.reason ?? "附件图片未通过审核，请更换后重试",
+			});
+		}
 	}
 }
 
