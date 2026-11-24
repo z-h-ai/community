@@ -13,6 +13,10 @@ import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { v4 as uuid } from "uuid";
 import { CropImageDialog } from "./CropImageDialog";
+import {
+	UNPARSABLE_IMAGE_MESSAGE,
+	UNSUPPORTED_IMAGE_MESSAGE_AVATAR,
+} from "./crop-image-decode";
 
 /**
  * T-ACCT-V5-02：失败原因解析。
@@ -67,6 +71,11 @@ export function UserAvatarUpload({
 			setImage(acceptedFiles[0]);
 			setCropDialogOpen(true);
 		},
+		// DEF-ACCOUNT-008（B3）：不支持类型此前被 dropzone 静默丢弃（无
+		// onDropRejected 回调）——补明确提示，与 onCrop(null) 报错同口径
+		onDropRejected: () => {
+			onError?.(UNSUPPORTED_IMAGE_MESSAGE_AVATAR);
+		},
 		accept: {
 			"image/png": [".png"],
 			"image/jpeg": [".jpg", ".jpeg"],
@@ -84,8 +93,8 @@ export function UserAvatarUpload({
 	const onCrop = async (croppedImageData: Blob | null) => {
 		if (!croppedImageData) {
 			// 图片解码失败（如 HEIC 在 Chromium/微信内核）：原先静默 return，
-			// 用户看到的是「点了没反应」，改为明确报错
-			onError?.("图片格式无法解析，请换用 JPG 或 PNG 格式");
+			// 用户看到的是「点了没反应」，改为明确报错（口径收敛到共享常量）
+			onError?.(UNPARSABLE_IMAGE_MESSAGE);
 			return;
 		}
 
