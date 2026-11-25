@@ -130,7 +130,11 @@ export default async function SubmissionVotePage({ params }: PageProps) {
 		requestOrigin: resolveRequestOrigin(headerList),
 		requestHeaders: buildForwardedAuthHeaders(headerList),
 	});
-	if (!submission || submission.eventId !== eventId) {
+	// DEF-EVENTS-039（G08）：slides 二维码下发的是 URL eventId（shortId 形态），
+	// 而 submission.eventId 恒为 canonical id——直接比较会把合法扫码登录回跳
+	// 打成 404 死路。与 G04 同手法：以 getEventById 解析出的 canonical event.id
+	// 归一比对，保留「作品不属于该活动 → 404」的父子一致性守卫语义。
+	if (!submission || submission.eventId !== event.id) {
 		notFound();
 	}
 
