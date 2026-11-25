@@ -127,7 +127,19 @@ function CoverTile({
 	] as const;
 	const tint = tints[Math.abs(tintIndex) % tints.length];
 
-	if (src) {
+	// DEF-PUB-024：有图分支加载失败时回落色底兜底，避免破图。
+	// 仅靠 onError 会漏掉 hydration 前已失败的 img（SSR 直出首屏图片先于
+	// React 事件挂载失败），故挂载后补查 complete && naturalWidth === 0。
+	const imgRef = useRef<HTMLImageElement>(null);
+	const [imgFailed, setImgFailed] = useState(false);
+	useEffect(() => {
+		const el = imgRef.current;
+		if (el?.complete && el.naturalWidth === 0) setImgFailed(true);
+	}, []);
+
+	const showImg = src && !imgFailed;
+
+	if (showImg) {
 		return (
 			<div
 				className={cn(
@@ -137,8 +149,10 @@ function CoverTile({
 			>
 				{/* eslint-disable-next-line @next/next/no-img-element */}
 				<img
+					ref={imgRef}
 					src={src}
 					alt={alt}
+					onError={() => setImgFailed(true)}
 					className="absolute inset-0 h-full w-full object-cover"
 				/>
 			</div>
@@ -166,7 +180,7 @@ function CoverTile({
 					{label}
 				</span>
 			) : null}
-			<span className="relative z-[1] mt-0.5 text-[13px] leading-[1.3] font-extrabold tracking-[-0.02em]">
+			<span className="relative z-[1] mt-0.5 line-clamp-2 text-[13px] leading-[1.3] font-extrabold tracking-[-0.02em]">
 				{sub}
 			</span>
 		</div>

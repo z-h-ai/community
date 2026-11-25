@@ -5,7 +5,7 @@ import { cn } from "@community/lib-shared/utils";
 import { CalendarDaysIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	type RegistrationState,
 	eventCountLine,
@@ -52,6 +52,18 @@ export function EventFeaturedHero({
 	const [index, setIndex] = useState(0);
 	const [paused, setPaused] = useState(false);
 	const [reducedMotion, setReducedMotion] = useState(false);
+	// DEF-PUB-024：海报加载失败回落无图兜底，避免破图（轮播切换活动时重置）。
+	// onError 挂载于 hydration 后，SSR 直出首屏海报若在此之前已失败会丢事件，
+	// 故 ref 挂载后补查 complete && naturalWidth === 0。
+	const posterRef = useRef<HTMLImageElement>(null);
+	const [posterFailed, setPosterFailed] = useState(false);
+
+	useEffect(() => {
+		const el = posterRef.current;
+		if (posterFailed === false && el?.complete && el.naturalWidth === 0) {
+			setPosterFailed(true);
+		}
+	}, [posterFailed, index]);
 
 	useEffect(() => {
 		const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,6 +74,11 @@ export function EventFeaturedHero({
 	}, []);
 
 	const autoplay = events.length > 1 && !paused && !reducedMotion;
+
+	// 轮播切换后重置海报失败态（新活动重新尝试加载）
+	useEffect(() => {
+		setPosterFailed(false);
+	}, [index, events.length]);
 
 	useEffect(() => {
 		if (!autoplay) return;
@@ -126,12 +143,14 @@ export function EventFeaturedHero({
 					"block aspect-[4/3] lg:aspect-[3/4]",
 				)}
 			>
-				{poster ? (
+				{poster && !posterFailed ? (
 					// eslint-disable-next-line @next/next/no-img-element
 					<img
 						key={event.id}
+						ref={posterRef}
 						src={poster}
 						alt=""
+						onError={() => setPosterFailed(true)}
 						className="absolute inset-0 h-full w-full object-cover"
 					/>
 				) : (
