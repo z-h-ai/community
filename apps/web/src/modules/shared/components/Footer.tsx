@@ -84,6 +84,24 @@ export function Footer({ variant = "full" }: FooterProps) {
 					</div>
 				</div>
 
+				<div className="flex flex-col gap-1 text-[13px] leading-5">
+					<p>
+						深圳市智回科技有限公司 · 专注 AI 社区与智能应用产品研发
+					</p>
+					<p>
+						地址：深圳市龙岗区平湖街道禾花社区富安大道8号海源创新中心802K2
+					</p>
+					<p>
+						电话：17679982347 · 邮箱：
+						<a
+							href="mailto:contact@z-h-ai.com"
+							className="hover:text-hh-ink"
+						>
+							contact@z-h-ai.com
+						</a>
+					</p>
+				</div>
+
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
 					<a
 						href="https://beian.miit.gov.cn"
