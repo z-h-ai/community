@@ -146,7 +146,13 @@
 		--radius: 1.5rem;
 
 		--border: var(--border-color);
-		--input: rgba(255, 255, 255, 0.92);
+		/*
+		 * 表单控件边框（border-input 消费面：Checkbox/Select/Input 等）。原值近白
+		 * rgba(255,255,255,.92)，浅色页面白底上完全不可见——用户实测「找不到可选框」。
+		 * 换墨色 45%（≈#8E8E8D on #fff ≈ 3.2:1），达 WCAG 1.4.11 非文本 3:1；
+		 * 与 dark 侧 --input rgba(39,39,42,.9) 同为「实而不噪」的控件描边口径。
+		 */
+		--input: rgba(20, 20, 19, 0.45);
 		/*
 		 * IMPL-S-07（QA-10 D-1 闭环）：focus 环换已签收共享件键盘焦点橙 40% 口径
 		 * （StatusState.tsx 登记的 rgba(217,119,87,.4) 可见化推导；输入 focus 环
