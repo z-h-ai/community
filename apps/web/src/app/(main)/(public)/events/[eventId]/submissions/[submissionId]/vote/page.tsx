@@ -130,14 +130,16 @@ export default async function SubmissionVotePage({ params }: PageProps) {
 		requestOrigin: resolveRequestOrigin(headerList),
 		requestHeaders: buildForwardedAuthHeaders(headerList),
 	});
-	if (!submission || submission.eventId !== eventId) {
+	// 父子一致性守卫须与解析后的 event.id（uuid）比对：大屏/分享拼的 URL 用
+	// shortId（如 mkEv0001），而 API 返回的 submission.eventId 是 uuid——
+	// 直接和 URL 参数比永不相等 → 扫码投票页必 404（S3EV-5 同坑）。
+	if (!submission || submission.eventId !== event.id) {
 		notFound();
 	}
 
-	const isVotingOpen =
-		event.type === "HACKATHON"
-			? Boolean((event as any)?.votingOpen)
-			: false;
+	// 与投票提交接口同口径（只看 votingOpen，不分活动类型）：旧实现非
+	// HACKATHON 硬编码 false，导致 MEETUP 等活动扫码投票页恒显「未开放」。
+	const isVotingOpen = Boolean((event as any)?.votingOpen);
 
 	return (
 		<div className="mx-auto w-full max-w-[720px] px-4 py-6 lg:px-8 lg:py-10">
