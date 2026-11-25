@@ -76,7 +76,6 @@ import {
 interface Contribution {
 	id: string;
 	type: string;
-	title: string;
 	description: string | null;
 	cpValue: number;
 	status: "PENDING" | "APPROVED" | "REJECTED";
@@ -110,6 +109,31 @@ export function chunkForBatchReview(
 		chunks.push(ids.slice(i, i + size));
 	}
 	return chunks;
+}
+
+// DEF-ADMIN-008（B4）：卡片主文案与批量勾选 aria-label 的唯一口径。Prisma
+// Contribution 模型无 title 列（schema.prisma Contribution: type/category/
+// description…），原 :599 卡片 `<h2>{contribution.title}</h2>` 与 :686
+// aria-label 引用 title 恒 undefined（实测渲染「将「undefined」纳入批量审核」）。
+// MAIN 裁决：主文案改用真实存在的 type（ContributionType 枚举，经下方映射出
+// 中文标签），aria-label=「将「<主文案>」纳入批量审核」。导出纯函数供单测锁定。
+export function getTypeLabel(type: string): string {
+	const typeLabels: Record<string, string> = {
+		EVENT_CHECKIN: "活动签到",
+		EVENT_FEEDBACK: "活动反馈",
+		PROJECT_CREATION: "作品创建",
+		PROJECT_UPDATE: "作品更新",
+		PROJECT_LIKE: "作品点赞",
+		COMMENT_CREATION: "评论发布",
+		PROFILE_COMPLETION: "完善资料",
+		VOLUNTEER_SERVICE: "志愿服务",
+		MANUAL_SUBMISSION: "手动提交",
+	};
+	return typeLabels[type] || type;
+}
+
+export function batchReviewCheckboxLabel(type: string): string {
+	return `将「${getTypeLabel(type)}」纳入批量审核`;
 }
 
 export function ContributionReviewCenter() {
@@ -395,21 +419,6 @@ export function ContributionReviewCenter() {
 		}
 	};
 
-	const getTypeLabel = (type: string) => {
-		const typeLabels: Record<string, string> = {
-			EVENT_CHECKIN: "活动签到",
-			EVENT_FEEDBACK: "活动反馈",
-			PROJECT_CREATION: "作品创建",
-			PROJECT_UPDATE: "作品更新",
-			PROJECT_LIKE: "作品点赞",
-			COMMENT_CREATION: "评论发布",
-			PROFILE_COMPLETION: "完善资料",
-			VOLUNTEER_SERVICE: "志愿服务",
-			MANUAL_SUBMISSION: "手动提交",
-		};
-		return typeLabels[type] || type;
-	};
-
 	if (loading) {
 		return (
 			<div className={`${HH_CANVAS} space-y-6 p-6`}>
@@ -595,9 +604,19 @@ export function ContributionReviewCenter() {
 										<User className="h-5 w-5" />
 									</span>
 									<div>
+										{/* DEF-ADMIN-008（B4）：主文案=贡献类型标签（Contribution
+											无 title 列），副文案=描述单行截断（完整描述见下方「贡献描述」块） */}
 										<h2 className={HH_H3}>
-											{contribution.title}
+											{getTypeLabel(contribution.type)}
 										</h2>
+										{contribution.description && (
+											<p
+												className={`mt-1 line-clamp-1 max-w-md text-sm ${HH_MUTED_TEXT}`}
+												title={contribution.description}
+											>
+												{contribution.description}
+											</p>
+										)}
 										<p className={`mt-1 ${HH_MUTED_TEXT}`}>
 											{contribution.user.name} (
 											{contribution.user.email})
@@ -683,7 +702,9 @@ export function ContributionReviewCenter() {
 													)
 												}
 												disabled={batchReviewing}
-												aria-label={`将「${contribution.title}」纳入批量审核`}
+												aria-label={batchReviewCheckboxLabel(
+													contribution.type,
+												)}
 											/>
 											<label
 												htmlFor={`batch-${contribution.id}`}
