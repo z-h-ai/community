@@ -501,6 +501,7 @@ export function EventSubmissionsGallery({
 			popVoteId === submission.id ? "hh-vote-pop" : undefined;
 
 		// 投票未开放时禁用所有投票按钮
+		// G14-F4：votingOpen=false 含「从未开启/已关闭」两态，改中性文案
 		if (!isVotingOpen) {
 			return (
 				<Button
@@ -509,7 +510,7 @@ export function EventSubmissionsGallery({
 					disabled
 					className={cn(buttonTouchClass, HH_VOTE_MUTED)}
 				>
-					投票已结束
+					投票暂未开放
 				</Button>
 			);
 		}
