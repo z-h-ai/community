@@ -147,6 +147,9 @@
 	 * pop  — 投票/点赞点击弹跳（GAP-14，40% 时 scale 1.18，reference style.css:134）。 */
 	--animate-prog: prog 6s linear forwards;
 	--animate-pop: pop 0.4s ease;
+	/* shimmer — 骨架屏扫光（SHELL-S6，reference style.css:290-292 .lz：
+	 * fill 底 30%/白 50%/fill 底 70%，300% 宽度带 1.4s linear infinite） */
+	--animate-shimmer: shimmer 1.4s linear infinite;
 
 	@keyframes prog {
 		to {
@@ -157,6 +160,12 @@
 	@keyframes pop {
 		40% {
 			transform: scale(1.18);
+		}
+	}
+
+	@keyframes shimmer {
+		to {
+			background-position: -300% 0;
 		}
 	}
 }
