@@ -47,14 +47,14 @@ export function MyProjectsListContent() {
 		return (
 			<div className={cn(HH_CARD_DASHED, "py-12")}>
 				<p className={cn("mb-4", HH_DANGER_TEXT)}>
-					{t("projects.myProjects.loadingError")}
+					{t("myProjects.loadingError")}
 				</p>
 				<Button
 					onClick={() => window.location.reload()}
 					variant="outline"
 					className="h-8 rounded-full border-0 bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh hover:shadow-hh-lg"
 				>
-					{t("projects.myProjects.reload")}
+					{t("myProjects.reload")}
 				</Button>
 			</div>
 		);
@@ -78,10 +78,10 @@ export function MyProjectsListContent() {
 					/>
 				</svg>
 				<h3 className={cn(HH_H3, "mb-2")}>
-					{t("projects.myProjects.noProjects")}
+					{t("myProjects.noProjects")}
 				</h3>
 				<p className={cn(HH_MUTED_TEXT_EMPTY, "mx-auto mb-1 max-w-md")}>
-					{t("projects.myProjects.noProjectsDesc")}
+					{t("myProjects.noProjectsDesc")}
 				</p>
 				<p className={HH_MUTED_TEXT_EMPTY}>
 					前往项目管理页面创建您的第一个作品
