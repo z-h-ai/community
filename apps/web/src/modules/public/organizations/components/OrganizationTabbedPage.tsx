@@ -146,7 +146,8 @@ export function OrganizationTabbedPage({
 		<div className={HH_PAGE_SHELL}>
 			{/* GAP-43：头部卡加 .spark-bg 花火水印（relative 只挂定位，
 			不用 overflow-hidden——内部 sticky 移动端 tabs 依赖外层可滚动定位） */}
-			<div className={cn(HH_CARD, "relative mb-5 p-5 lg:p-6")}>
+			{/* G13-D V02：头部卡与内容卡统一 p-6，移动端内文左缘 37→41 对齐（此前 p-5 lg:p-6 造成 4px 失配） */}
+			<div className={cn(HH_CARD, "relative mb-5 p-6")}>
 				{/* 裁切层独立承担 overflow，水印不外溢也不影响 sticky */}
 				<div
 					aria-hidden
