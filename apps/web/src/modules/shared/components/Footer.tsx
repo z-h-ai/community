@@ -110,6 +110,12 @@ export function Footer({ variant = "full" }: FooterProps) {
 					<Link href="/insights" className="hover:text-hh-ink">
 						{t("common.menu.insights")}
 					</Link>
+					{/* DEF-PUBLIC-006（B4）：网站收录域入口——websites 五条端点
+					    （列表/提交/点击计数/点赞/取消点赞）此前全站零前端调用方，
+					    /websites 收录页为唯一消费面，与上排孤儿页同一回收口径 */}
+					<Link href="/websites" className="hover:text-hh-ink">
+						{t("common.menu.websites")}
+					</Link>
 				</div>
 
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
