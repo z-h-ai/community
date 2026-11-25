@@ -130,12 +130,13 @@ export function useEventDetailsState(
 			event.isExternalEvent
 				? false
 				: Boolean(
-						(!existingRegistration ||
-							existingRegistration.status === "CANCELLED") &&
-							(isEventEnded ||
-								isRegistrationClosed ||
-								isEventFull ||
-								event.status !== "PUBLISHED"),
+						existingRegistration?.status === "REJECTED" ||
+							((!existingRegistration ||
+								existingRegistration.status === "CANCELLED") &&
+								(isEventEnded ||
+									isRegistrationClosed ||
+									isEventFull ||
+									event.status !== "PUBLISHED")),
 					),
 		[
 			event.isExternalEvent,
@@ -164,6 +165,9 @@ export function useEventDetailsState(
 					return "审核中";
 				case "WAITLISTED":
 					return "等待中";
+				case "REJECTED":
+					// G14-F3：被拒者明确告知结果且禁用重报（后端 409 同口径）
+					return "报名未通过审核";
 				default:
 					return "重新报名";
 			}

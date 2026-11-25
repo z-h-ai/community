@@ -35,15 +35,43 @@ export function useRegistrationStatus(event: EventLike, user: User) {
 	// 使用 state 来存储当前时间，避免 hydration mismatch
 	// 初始值设为 null，在客户端 mount 后才设置真实时间
 	const [now, setNow] = useState<Date | null>(null);
+	// G14-F3：详情 payload 的 registrations 只带 APPROVED/PENDING/WAITLISTED
+	// （DEF-EVENTS-003 口径，避免公开泄漏被拒者 profile），被拒报名者因此
+	// existingRegistration 判空、CTA 退回「立即报名」。mount 后用单查端点
+	// （GET /api/events/:id/registration，无状态过滤、仅本人）补齐自己的记录。
+	const [myRegistration, setMyRegistration] = useState<Registration | null>(
+		null,
+	);
 
 	useEffect(() => {
 		// 客户端 mount 后设置当前时间
 		setNow(new Date());
 	}, []);
 
+	useEffect(() => {
+		if (!user) return;
+		let cancelled = false;
+		fetch(`/api/events/${event.id}/registration`)
+			.then((res) => (res.ok ? res.json() : null))
+			.then((data) => {
+				if (!cancelled && data?.success && data.data) {
+					setMyRegistration({
+						...data.data,
+						user: { ...data.data.user, id: user.id },
+					});
+				}
+			})
+			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [event.id, user]);
+
 	const existingRegistration = useMemo(
-		() => event.registrations?.find((reg) => reg.user.id === user?.id),
-		[event.registrations, user?.id],
+		() =>
+			event.registrations?.find((reg) => reg.user.id === user?.id) ??
+			myRegistration,
+		[event.registrations, user?.id, myRegistration],
 	);
 
 	// 双重状态判断：时间判断 + 状态判断
