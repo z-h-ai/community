@@ -163,6 +163,7 @@ export function OrganizationTabbedPage({
 								currentName={organization.name}
 								currentLogo={organization.logo}
 								linkSuffix={`?tab=${activeTab}`}
+								fullWidth
 							/>
 						) : (
 							<div className="flex items-center gap-3">
