@@ -254,6 +254,24 @@ export const removeOrganizationMember = async ({
 	return response.json();
 };
 
+// DEF-ORG-005：成员自助退出——走 Hono /members/self（后端按会话定位本人
+// Member 行；member/admin 可退，owner 须先转移所有权返回 403）。
+export const leaveOrganization = async ({ slug }: { slug: string }) => {
+	const response = await fetch(`/api/organizations/${slug}/members/self`, {
+		method: "DELETE",
+	});
+
+	if (!response.ok) {
+		const errorBody = await response.json().catch(() => ({}));
+		throw new Error(
+			extractOrganizationApiError(errorBody) ??
+				"Failed to leave organization",
+		);
+	}
+
+	return response.json();
+};
+
 /*
  * Update organization
  */
