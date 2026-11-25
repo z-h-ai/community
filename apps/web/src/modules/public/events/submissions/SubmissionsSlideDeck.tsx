@@ -43,8 +43,11 @@ import { createFallbackCaptionSrc } from "./utils";
  * 深底文字一律用 on-ink-* 透明度 token，进度/指示条用 on-ink-track 与
  * track-cnav 槽色，强调用 --orange；花火无绿/紫/蓝系 token。
  */
+// DEF-EVENTS-038：移动端 (<sm) 舞台解除 16:9 锁定改为内容自适应高度，
+// 避免右栏固定最小宽（clamp 180px）的二维码面板被 overflow-hidden 裁剪；
+// sm 及以上保持原版 aspect-video 大屏投影比例不变。
 const HH_STAGE =
-	"group relative w-full aspect-video overflow-hidden rounded-[28px] border border-hh-on-ink-chip bg-hh-ink-2 shadow-[var(--hh-shadow-poster)]";
+	"group relative w-full aspect-video overflow-hidden rounded-[28px] border border-hh-on-ink-chip bg-hh-ink-2 shadow-[var(--hh-shadow-poster)] max-sm:aspect-auto";
 const HH_GHOST_ICON =
 	"flex size-10 items-center justify-center rounded-full bg-hh-glass-arrow text-hh-ink shadow-hh outline-none transition-transform duration-200 ease-hh hover:scale-[1.06] focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
 
@@ -495,9 +498,10 @@ export function SubmissionsSlideDeck({
 										</button>
 									</div>
 
-									<div className="w-full h-full min-h-0 grid grid-cols-12">
-										{/* Left Column: Media */}
-										<div className="col-span-8 flex h-full min-h-0 flex-col border-r border-hh-on-ink-chip bg-hh-on-ink-track/60 p-5">
+									{/* DEF-EVENTS-038：<sm 单列堆叠（媒体上/内容+QR 下），sm+ 保持原版 12 列栅格 */}
+									<div className="w-full h-full min-h-0 grid grid-cols-1 sm:grid-cols-12">
+										{/* Left Column: Media — <sm 保底高度，分隔线转横向 */}
+										<div className="col-span-1 flex h-full min-h-0 flex-col border-b border-hh-on-ink-chip bg-hh-on-ink-track/60 p-5 max-sm:min-h-[168px] sm:col-span-8 sm:border-b-0 sm:border-r">
 											{/* Media Box */}
 											<div
 												key={currentSubmission.id}
@@ -619,8 +623,8 @@ export function SubmissionsSlideDeck({
 											</div>
 										</div>
 
-										{/* Right Column: Content & QR */}
-										<div className="col-span-4 h-full min-h-0 flex flex-col p-8 lg:p-10 relative overflow-hidden">
+										{/* Right Column: Content & QR — <sm 收紧内边距，保证 QR 面板完整可见 */}
+										<div className="col-span-1 h-full min-h-0 flex flex-col p-4 sm:col-span-4 sm:p-8 lg:p-10 relative overflow-hidden">
 											{/* Subtle decorative elements */}
 											<div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
 											<div className="pointer-events-none absolute bottom-0 left-0 h-32 w-full bg-gradient-to-t from-hh-ink to-transparent" />
