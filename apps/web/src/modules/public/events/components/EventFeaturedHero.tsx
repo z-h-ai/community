@@ -3,6 +3,7 @@
 import { getEventWallClock } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { CalendarDaysIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -121,12 +122,16 @@ export function EventFeaturedHero({
 				)}
 			>
 				{poster ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
+					/* SHELL-S6（V05）：海报加载失败降级渐变+首字（PB-1 GradientImage
+					 * 语言），不再破图。无 poster 的纸底占位维持原设计不变。 */
+					<GradientImage
 						key={event.id}
 						src={poster}
+						seedId={event.id}
+						title={event.title}
 						alt=""
-						className="absolute inset-0 h-full w-full object-cover"
+						className="absolute inset-0"
+						imgClassName="object-cover"
 					/>
 				) : (
 					<span
