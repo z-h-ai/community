@@ -1229,6 +1229,21 @@ export const organizationsRouter = new Hono()
 					return c.json({ error: "Forbidden - not an admin" }, 403);
 				}
 
+				// DEF-ORG-038（GAP-13 收口）：邀请轨与 PATCH /members/:memberId/role
+				// 同口径——授予 admin 角色的邀请仅 owner 可发起，admin 不得借邀请
+				// 绕过 owner 再造 admin（better-auth 只拦「非 owner 邀 owner」）。
+				// CreateInvitationSchema 的 role 枚举为 member|admin（默认 member），
+				// owner 不可透传，故此处仅显式 admin 需拦截；owner 邀 admin 200、
+				// admin 邀 member 200 维持不变。
+				if (role === "admin" && adminMember.role !== "owner") {
+					return c.json(
+						{
+							error: "只有组织所有者可以授予管理员角色",
+						},
+						403,
+					);
+				}
+
 				if (targetUserId) {
 					const targetUser = await db.user.findUnique({
 						where: { id: targetUserId },
