@@ -3,15 +3,13 @@ name: ops-recon-domain
 on:
   push:
     branches: ["deploy/**"]
-    paths:
-      - ".github/workflows/ops-recon-domain.yml"
 
 jobs:
   recon:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Read-only recon of prod env layout (no secret values)
+      - name: Diagnose builder deploy failure (read-only)
         env:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
@@ -20,8 +18,9 @@ jobs:
           chmod 600 /tmp/dk
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           $SSH 'echo "=== host ==="; hostname; ip -4 addr show | grep "inet " | head -5
-echo "=== service ==="; ps aux | grep -E "next-server|node|pm2" | grep -v grep | head -8
-echo "=== systemd ==="; systemctl list-units --type=service --state=running 2>/dev/null | grep -iE "next|community|node|pm2" | head -5
-echo "=== dirs ==="; ls /opt /srv /var/www /root 2>/dev/null | head -24
-echo "=== nginx ==="; nginx -T 2>/dev/null | grep -E "server_name|proxy_pass|ssl_certificate " | head -15
-echo "=== env files (keys only) ==="; for f in /opt/*/apps/web/.env* /opt/*/.env* /srv/*/apps/web/.env* /root/*/apps/web/.env*; do [ -f "$f" ] && echo "FILE:$f" && grep -oE "^[A-Za-z_]+=" "$f" | head -50; done'
+echo "=== disk ==="; df -h / /opt 2>/dev/null | head -5
+echo "=== deploy cmd ==="; which deploy; file $(which deploy) 2>/dev/null
+echo "=== deploy last log ==="; tail -30 /var/log/deploy.log 2>/dev/null; ls -lt /var/log | head -8
+echo "=== service ==="; ps aux | grep -E "next-server|node|pm2" | grep -v grep | head -6
+echo "=== nginx ==="; nginx -T 2>/dev/null | grep -E "server_name|proxy_pass" | head -12
+echo "=== env files keys only ==="; for f in /opt/*/apps/web/.env* /opt/*/.env* /srv/*/apps/web/.env* /root/*/apps/web/.env*; do [ -f "$f" ] && echo "FILE:$f" && grep -oE "^[A-Za-z_]+=" "$f" | head -50; done'
