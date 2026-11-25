@@ -290,7 +290,8 @@ export function OrganizationCommunityForm() {
 												<button
 													type="button"
 													aria-label={`移除标签 ${tag}`}
-													className="cursor-pointer text-hh-muted transition-colors duration-150 hover:text-hh-ink"
+													/* G13-D V03：12px 命中区经 -m/p-2.5 扩为 32px，tag 视觉不变 */
+													className="inline-flex size-8 -m-2.5 cursor-pointer items-center justify-center rounded-full text-hh-muted transition-colors duration-150 hover:text-hh-ink focus-visible:outline-none focus-visible:shadow-[var(--hh-focus-ring)]"
 													onClick={(e) => {
 														e.preventDefault();
 														e.stopPropagation();

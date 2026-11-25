@@ -463,14 +463,19 @@ export function EnhancedCreateOrganizationForm({
 													className={HH_TAG_MUTED}
 												>
 													{tag}
-													<X
-														className="h-3 w-3 cursor-pointer transition-colors hover:text-hh-orange-d"
+													{/* G13-D V03/V08：X 由裸 svg 改为 button（独立命中 + accessible name + 键盘可达），-m/p-2.5 把 12px 图标扩成 32px 命中区且不改 tag 视觉 */}
+													<button
+														type="button"
+														aria-label={`移除标签 ${tag}`}
+														className="inline-flex size-8 -m-2.5 cursor-pointer items-center justify-center rounded-full text-hh-muted transition-colors duration-150 hover:text-hh-ink focus-visible:outline-none focus-visible:shadow-[var(--hh-focus-ring)]"
 														onClick={(e) => {
 															e.preventDefault();
 															e.stopPropagation();
 															removeTag(tag);
 														}}
-													/>
+													>
+														<X className="h-3 w-3" />
+													</button>
 												</span>
 											))}
 										</div>
