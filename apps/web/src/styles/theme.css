@@ -78,11 +78,18 @@
 
 @layer base {
 	:root {
-		--bg-main: #fafaf9;
+		/*
+		 * T-SHELL-FIX-01（RUN-20261119-HH3A · QV T-SHELL-QV-01 FAIL#2）：
+		 * 浅色根中性色接线花火 token（值表 §1.1），消除「body 底 #FAFAF9≠#FAFAF8、
+		 * zinc 灰系与 --hh-* 双轨分裂」。--background/--foreground/--muted-foreground/
+		 * --border 全链自动对齐；.dark 根不动（花火无暗色规范，FND-05 浅色为直接基准）。
+		 * 多页注释「body 走旧 --bg-main #FAFAF9，本壳自挂 bg-hh-bg」的补偿随之失效可清理。
+		 */
+		--bg-main: var(--hh-bg, #fafaf8);
 		--bg-card: rgba(255, 255, 255, 0.78);
 		--bg-card-strong: rgba(255, 255, 255, 0.92);
 		--bg-elevated: rgba(255, 255, 255, 0.64);
-		--border-color: rgba(15, 23, 42, 0.08);
+		--border-color: var(--hh-line, rgba(20, 20, 19, 0.08));
 		/*
 		 * IMPL-S-07（QA-10 D-1 闭环）：hover 交互边 = 花火 --orange #D97757。
 		 * 值表 §5 唯一 hover 边线语言：.drop:hover 边换橙（style.css:153），
@@ -91,9 +98,10 @@
 		 * 的 hover:border-[var(--border-hover)]；styles/globals.css .glass-panel-hover:hover。
 		 */
 		--border-hover: #d97757;
-		--text-primary: #18181b;
-		--text-secondary: #52525b;
-		--text-muted: #71717a;
+		/* T-SHELL-FIX-01：正文/说明字对齐花火 --ink #141413 / --muted #71706B（值表 §1.1） */
+		--text-primary: var(--hh-ink, #141413);
+		--text-secondary: var(--hh-muted, #71706b);
+		--text-muted: var(--hh-muted, #71706b);
 		/*
 		 * IMPL-S-08（QA-10 D-8 裁决）：品牌语义主色靛蓝 → 花火 --orange #D97757 全站切换。
 		 * 值表 §1.1 --orange；--brand-soft 12% --orange 叠白 ≈ rgb(250,239,235) ≈
@@ -138,7 +146,13 @@
 		--radius: 1.5rem;
 
 		--border: var(--border-color);
-		--input: rgba(255, 255, 255, 0.92);
+		/*
+		 * 表单控件边框（border-input 消费面：Checkbox/Select/Input 等）。原值近白
+		 * rgba(255,255,255,.92)，浅色页面白底上完全不可见——用户实测「找不到可选框」。
+		 * 换墨色 45%（≈#8E8E8D on #fff ≈ 3.2:1），达 WCAG 1.4.11 非文本 3:1；
+		 * 与 dark 侧 --input rgba(39,39,42,.9) 同为「实而不噪」的控件描边口径。
+		 */
+		--input: rgba(20, 20, 19, 0.45);
 		/*
 		 * IMPL-S-07（QA-10 D-1 闭环）：focus 环换已签收共享件键盘焦点橙 40% 口径
 		 * （StatusState.tsx 登记的 rgba(217,119,87,.4) 可见化推导；输入 focus 环
@@ -185,35 +199,42 @@
 		--sidebar-ring: rgba(217, 119, 87, 0.4);
 	}
 
+	/*
+	 * 暗色主题（2026-11-25 用户裁决激活，取代原 zinc/紫黑旧值）：镜像浅色块的
+	 * 花火映射——bg/文字/边/品牌全部回落到 .dark 派生的 --hh-* 暖黑橙体系
+	 * （app/globals.css .dark 块），消除「浅色橙、切暗变紫黑」的双轨分裂。
+	 */
 	.dark {
-		--bg-main: #09090b;
-		--bg-card: rgba(24, 24, 27, 0.56);
-		--bg-card-strong: rgba(24, 24, 27, 0.76);
-		--bg-elevated: rgba(39, 39, 42, 0.62);
-		--border-color: rgba(255, 255, 255, 0.09);
-		--border-hover: rgba(168, 85, 247, 0.34);
-		--text-primary: #fafafa;
-		--text-secondary: #d4d4d8;
-		--text-muted: #a1a1aa;
-		--brand-main: #a855f7;
-		--brand-contrast: #ffffff;
-		--brand-soft: rgba(168, 85, 247, 0.18);
-		--brand-gradient-start: #c084fc;
-		--brand-gradient-end: #7e22ce;
-		--shadow-color: rgba(168, 85, 247, 0.38);
-		--glass-blur: blur(24px);
-		--glass-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.7),
-			0 18px 36px -24px var(--shadow-color);
-		--glass-shadow-hover: 0 34px 72px -36px rgba(0, 0, 0, 0.82),
-			0 24px 44px -28px var(--shadow-color);
-		--spotlight-color: rgba(192, 132, 252, 0.2);
-		--hero-glow-1: rgba(126, 34, 206, 0.32);
-		--hero-glow-2: rgba(59, 130, 246, 0.2);
-		--surface-outline: rgba(255, 255, 255, 0.06);
+		--bg-main: var(--hh-bg, #121110);
+		--bg-card: rgba(29, 28, 25, 0.78);
+		--bg-card-strong: rgba(29, 28, 25, 0.92);
+		--bg-elevated: rgba(29, 28, 25, 0.64);
+		--border-color: var(--hh-line, rgba(240, 238, 230, 0.1));
+		--border-hover: var(--hh-orange, #e08a6b);
+		--text-primary: var(--hh-ink, #f0eee6);
+		--text-secondary: var(--hh-muted, #9d9b93);
+		--text-muted: var(--hh-muted, #9d9b93);
+		--brand-main: var(--hh-orange, #e08a6b);
+		--brand-contrast: #141413;
+		--brand-soft: rgba(217, 119, 87, 0.16);
+		--brand-gradient-start: var(--hh-orange, #e08a6b);
+		--brand-gradient-end: var(--hh-orange, #e08a6b);
+		--shadow-color: rgba(0, 0, 0, 0.5);
+		--glass-blur: blur(16px);
+		--glass-shadow: 0 24px 50px -32px rgba(0, 0, 0, 0.6),
+			0 16px 34px -28px var(--shadow-color);
+		--glass-shadow-hover: 0 34px 70px -36px rgba(0, 0, 0, 0.66),
+			0 22px 40px -28px var(--shadow-color);
+		--spotlight-color: rgba(217, 119, 87, 0.18);
+		--hero-glow-1: rgba(217, 119, 87, 0.18);
+		--hero-glow-2: rgba(240, 238, 230, 0.06);
+		--surface-outline: rgba(255, 255, 255, 0.1);
 
 		--border: var(--border-color);
-		--input: rgba(39, 39, 42, 0.9);
-		--ring: rgba(192, 132, 252, 0.4);
+		/* 控件描边（border-input）：暗底亮色 45%，与浅色侧墨色 45% 同口径反转
+		 * （原 rgba(39,39,42,.9) 在暗面板上同样「可选框隐形」） */
+		--input: rgba(240, 238, 230, 0.45);
+		--ring: rgba(217, 119, 87, 0.4);
 		--background: var(--bg-main);
 		--foreground: var(--text-primary);
 		--primary: var(--brand-main);
@@ -224,8 +245,8 @@
 		--destructive-foreground: #ffffff;
 		--success: #22c55e;
 		--success-foreground: #052e16;
-		--muted: rgba(39, 39, 42, 0.88);
-		--muted-foreground: var(--text-muted);
+		--muted: rgba(42, 40, 37, 0.88);
+		--muted-foreground: var(--text-secondary);
 		--accent: var(--brand-soft);
 		--accent-foreground: var(--text-primary);
 		--popover: var(--bg-card-strong);
@@ -233,14 +254,14 @@
 		--card: var(--bg-card);
 		--card-foreground: var(--text-primary);
 
-		--sidebar: rgba(9, 9, 11, 0.82);
+		--sidebar: rgba(18, 17, 16, 0.82);
 		--sidebar-foreground: var(--text-primary);
 		--sidebar-primary: var(--brand-main);
 		--sidebar-primary-foreground: var(--brand-contrast);
-		--sidebar-accent: rgba(168, 85, 247, 0.2);
+		--sidebar-accent: rgba(217, 119, 87, 0.18);
 		--sidebar-accent-foreground: var(--text-primary);
-		--sidebar-border: rgba(255, 255, 255, 0.08);
-		--sidebar-ring: rgba(192, 132, 252, 0.38);
+		--sidebar-border: rgba(240, 238, 230, 0.08);
+		--sidebar-ring: rgba(217, 119, 87, 0.4);
 	}
 
 	*,

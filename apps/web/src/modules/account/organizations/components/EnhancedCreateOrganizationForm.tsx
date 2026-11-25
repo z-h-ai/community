@@ -1,36 +1,6 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
-import {
-	Form,
-	FormControl,
-	FormDescription,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from "@community/ui/ui/form";
-import { ImageUpload } from "@community/ui/ui/image-upload";
-import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
 import { useDebounce } from "@/hooks/use-debounce";
-import { TAG_PRESETS } from "@community/lib-shared/utils";
-import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
-import {
-	organizationListQueryKey,
-	useCreateOrganizationMutation,
-} from "@account/organizations/lib/api";
-import {
-	HH_BTN_GHOST,
-	HH_BTN_PRIMARY,
-	HH_CHIP_DEFAULT,
-	HH_CHIP_SELECTED,
-	HH_MUTED_TEXT,
-	HH_PAGE_SUB,
-	HH_PAGE_TITLE,
-	HH_SEC_TITLE,
-	HH_TAG_MUTED,
-} from "@/modules/public/organizations/components/huahuo-organizations";
 import {
 	HH_BTN_LG,
 	HH_CHIP,
@@ -45,11 +15,41 @@ import {
 	HH_STEP_TRACK_TODO,
 	HH_TEXTAREA,
 } from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CHIP_DEFAULT,
+	HH_CHIP_SELECTED,
+	HH_MUTED_TEXT,
+	HH_PAGE_SUB,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
+import {
+	organizationListQueryKey,
+	useCreateOrganizationMutation,
+} from "@account/organizations/lib/api";
+import { TAG_PRESETS } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import {
+	Form,
+	FormControl,
+	FormDescription,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@community/ui/ui/form";
+import { ImageUpload } from "@community/ui/ui/image-upload";
+import { Input } from "@community/ui/ui/input";
+import { Textarea } from "@community/ui/ui/textarea";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "@/hooks/router";
-import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@community/lib-shared/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { ExternalLink, Link } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -76,6 +76,8 @@ const formSchema = z.object({
 	logo: z.string().optional(),
 	audienceQrCode: z.string().optional(),
 	membershipRequirements: z.string().optional(),
+	// OR-2（T-ORG-V32-01）：创建入参支持私有组织（后端缺省公开）
+	isPublic: z.boolean(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -105,6 +107,7 @@ export function EnhancedCreateOrganizationForm({
 			logo: "",
 			audienceQrCode: "",
 			membershipRequirements: "",
+			isPublic: true,
 		},
 	});
 
@@ -674,6 +677,60 @@ export function EnhancedCreateOrganizationForm({
 											/500)
 										</span>
 									</FormDescription>
+									<FormMessage className={HH_FIELD_ERROR} />
+								</FormItem>
+							)}
+						/>
+
+						{/* OR-2（T-ORG-V32-01）：公开/私有开关（默认公开）——
+							私有组织不出现在发现列表，仅成员与受邀者可见；
+							选项语言复用 §10.3 chip（选中 orange 底白字） */}
+						<FormField
+							control={form.control}
+							name="isPublic"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel className={HH_FIELD_LABEL}>
+										组织可见性
+									</FormLabel>
+									<FormDescription className={HH_FIELD_HELP}>
+										{field.value
+											? "公开组织：所有人可见，出现在组织列表，可申请加入"
+											: "私有组织：不出现在组织列表，仅本组织成员与受邀者可通过链接访问"}
+									</FormDescription>
+									<FormControl>
+										<div className="flex gap-2">
+											{[
+												{
+													value: true,
+													label: "公开组织",
+												},
+												{
+													value: false,
+													label: "私有组织",
+												},
+											].map((option) => (
+												<button
+													key={String(option.value)}
+													type="button"
+													className={cn(
+														HH_CHIP,
+														field.value ===
+															option.value
+															? HH_CHIP_SELECTED
+															: HH_CHIP_DEFAULT,
+													)}
+													onClick={() =>
+														field.onChange(
+															option.value,
+														)
+													}
+												>
+													{option.label}
+												</button>
+											))}
+										</div>
+									</FormControl>
 									<FormMessage className={HH_FIELD_ERROR} />
 								</FormItem>
 							)}

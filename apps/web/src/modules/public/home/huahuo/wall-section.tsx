@@ -1,3 +1,7 @@
+import {
+	HH_TAG,
+	HH_TAG_INK,
+} from "@/modules/public/projects/components/huahuo-projects";
 import { cn } from "@community/lib-shared/utils";
 import Link from "next/link";
 import type { HomeCopy } from "./home-copy";
@@ -22,7 +26,7 @@ import type { HomeWall, HomeWorkItem } from "./load-home-data";
 /** 封面缺失时的花火色底（值表 §10.2 .cover.auto c0–c3，全部 token 取值） */
 const COVER_TINTS = [
 	{
-		cover: "bg-hh-ink",
+		cover: "bg-hh-fill",
 		title: "text-hh-white",
 		team: "text-hh-on-ink-muted",
 		shape: "bg-hh-primary",
@@ -37,7 +41,7 @@ const COVER_TINTS = [
 		cover: "bg-hh-paper",
 		title: "text-hh-ink",
 		team: "text-hh-muted",
-		shape: "bg-hh-ink",
+		shape: "bg-hh-primary",
 	},
 	{
 		cover: "bg-hh-orange-soft",
@@ -82,12 +86,15 @@ function WallCard({
 	big,
 	tintIndex,
 	showVotes,
+	eventLabel,
 	copy,
 }: {
 	item: HomeWorkItem;
 	big: boolean;
 	tintIndex: number;
 	showVotes: boolean;
+	/** 场次短标（GAP-09 tag.ink；null 不出标签） */
+	eventLabel: string | null;
 	copy: HomeCopy;
 }) {
 	const tint = COVER_TINTS[tintIndex % COVER_TINTS.length];
@@ -172,6 +179,20 @@ function WallCard({
 					big && "lg:flex-none",
 				)}
 			>
+				{/* 值表 §10.5 tag 行（GAP-09）：场次 tag.ink + 作者 tag（reference workCard） */}
+				<div className="flex flex-wrap items-center gap-1.5">
+					{eventLabel ? (
+						<span className={HH_TAG_INK}>{eventLabel}</span>
+					) : null}
+					{item.authorName ? (
+						<span
+							className={cn(HH_TAG, "bg-hh-fill text-hh-muted")}
+						>
+							{item.authorName}
+						</span>
+					) : null}
+				</div>
+
 				{item.coverImage ? (
 					<h4
 						className={cn(
@@ -183,7 +204,8 @@ function WallCard({
 					</h4>
 				) : null}
 
-				{item.tagline ? (
+				{/* GAP-09：非 big 卡不渲染 tagline（仅首卡保留两行说明） */}
+				{big && item.tagline ? (
 					<p className="line-clamp-2 text-[13px] text-hh-muted">
 						{item.tagline}
 					</p>
@@ -242,6 +264,7 @@ export function WallSection({
 							big={index === 0}
 							tintIndex={index}
 							showVotes={wall.showVotes}
+							eventLabel={wall.eventLabel}
 							copy={copy}
 						/>
 					))}

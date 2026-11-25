@@ -1,8 +1,8 @@
 "use client";
 
-import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
+import * as React from "react";
 
 import { cn } from "../lib/utils";
 
@@ -38,7 +38,11 @@ function DialogOverlay({
 		<DialogPrimitive.Overlay
 			data-slot="dialog-overlay"
 			className={cn(
-				"fixed inset-0 z-50 bg-black/45 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+				/*
+				 * T-SHARED-01 SH-02（值表 §10.6 .modal）：遮罩 rgba(20,20,19,.35) +
+				 * blur(4px)，替换旧 bg-black/45。
+				 */
+				"fixed inset-0 z-50 bg-hh-scrim backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 				className,
 			)}
 			{...props}
@@ -60,7 +64,12 @@ function DialogContent({
 			<DialogPrimitive.Content
 				data-slot="dialog-content"
 				className={cn(
-					"fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-3 rounded-lg border border-border bg-background p-4 shadow-lift duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:max-w-lg",
+					/*
+					 * T-SHARED-01 SH-02（值表 §10.6 .box）：rounded-[24px] +
+					 * border-hh-line + bg-hh-surface + shadow-hh-lg + 内距 24px，
+					 * 清除 bg-background/border-border 旧灰系。
+					 */
+					"fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-3 rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:max-w-lg",
 					className,
 				)}
 				{...props}
@@ -69,7 +78,7 @@ function DialogContent({
 				{showCloseButton ? (
 					<DialogPrimitive.Close
 						data-slot="dialog-close"
-						className="absolute right-3 top-3 z-10 rounded-md border border-transparent p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none"
+						className="absolute right-[18px] top-[14px] z-10 rounded-full border border-transparent p-1 text-hh-muted transition-colors hover:bg-hh-fill hover:text-hh-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none"
 					>
 						<XIcon className="size-4" />
 						<span className="sr-only">Close</span>
@@ -111,7 +120,8 @@ function DialogTitle({
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
 			className={cn(
-				"font-brand text-lg font-bold tracking-tight",
+				/* T-SHARED-01 SH-02：标题 ink 700（值表 §10.6 弹窗文案结构 .h2）。 */
+				"font-brand text-lg font-bold tracking-tight text-hh-ink",
 				className,
 			)}
 			{...props}
@@ -126,7 +136,11 @@ function DialogDescription({
 	return (
 		<DialogPrimitive.Description
 			data-slot="dialog-description"
-			className={cn("text-sm text-muted-foreground", className)}
+			className={cn(
+				/* T-SHARED-01 SH-02：描述 muted 14px（值表 §10.6 .muted 说明）。 */
+				"text-sm text-hh-muted",
+				className,
+			)}
 			{...props}
 		/>
 	);

@@ -38,7 +38,7 @@ export function QuestionsForm({
 					<Label className="text-sm font-medium">
 						{question.question}
 						{question.required && (
-							<span className="text-red-500 ml-1">
+							<span className="text-hh-orange-d ml-1">
 								{t("required")}
 							</span>
 						)}

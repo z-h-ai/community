@@ -1,9 +1,9 @@
-import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
-import { db } from "@community/lib-server/database/prisma";
 import {
 	RestrictedAction,
 	canUserDoAction,
 } from "@/features/permissions/visitor-restrictions";
+import { db } from "@community/lib-server/database/prisma";
+import { getVisitorRestrictionsConfig } from "@community/lib-server/system-config/visitor-restrictions";
 import type { MembershipLevel } from "@prisma/client";
 
 export interface EventCreationEligibility {
@@ -21,7 +21,7 @@ export async function getEventCreationEligibility(
 ): Promise<EventCreationEligibility> {
 	const user = await db.user.findUnique({
 		where: { id: userId },
-		select: { id: true, membershipLevel: true },
+		select: { id: true, membershipLevel: true, role: true },
 	});
 
 	if (!user) {
@@ -34,7 +34,7 @@ export async function getEventCreationEligibility(
 
 	const restrictions = await getVisitorRestrictionsConfig();
 	const { allowed, reason } = canUserDoAction(
-		{ membershipLevel: user.membershipLevel },
+		{ membershipLevel: user.membershipLevel, role: user.role },
 		RestrictedAction.CREATE_EVENT,
 		restrictions,
 	);

@@ -1,30 +1,10 @@
 "use client";
 
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import {
-	BarChart,
-	Bar,
-	XAxis,
-	YAxis,
-	CartesianGrid,
-	Tooltip,
-	ResponsiveContainer,
-	LineChart,
-	Line,
-	PieChart,
-	Pie,
-	Cell,
-} from "recharts";
-import { Calendar, Users, TrendingUp, Activity } from "lucide-react";
-import { useEffect, useState } from "react";
-import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
 	HH_CARD,
+	HH_CARD_DASHED,
 	HH_CHART_AXIS,
 	HH_CHART_GRID,
 	HH_CHART_SERIES,
@@ -36,6 +16,32 @@ import {
 	HH_SEC_TITLE,
 	HH_STAT_NUM,
 } from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import { Activity, Calendar, TrendingUp, Users } from "lucide-react";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+	Bar,
+	BarChart,
+	CartesianGrid,
+	Cell,
+	Line,
+	LineChart,
+	Pie,
+	PieChart,
+	ResponsiveContainer,
+	Tooltip,
+	XAxis,
+	YAxis,
+} from "recharts";
 
 interface OrganizationAnalytics {
 	memberGrowth: Array<{ month: string; count: number }>;
@@ -45,11 +51,8 @@ interface OrganizationAnalytics {
 		participants: number;
 	}>;
 	contributionTypes: Array<{ type: string; count: number; cpValue: number }>;
-	memberActivity: Array<{
-		month: string;
-		activeMembers: number;
-		totalMembers: number;
-	}>;
+	// PV-ORG-002：对齐后端实际返回（复用 memberGrowth 的 {month,count} 聚合）
+	memberActivity: Array<{ month: string; count: number }>;
 	topContributors: Array<{ name: string; cpValue: number }>;
 	kpis: {
 		totalMembers: number;
@@ -74,10 +77,13 @@ const CHART_TOOLTIP_STYLE = {
 } as const;
 
 export function OrganizationAnalytics() {
+	// GAP-38：slug 取值源唯一——useParams 取代 window.location 魔法下标
+	const params = useParams();
 	const [analytics, setAnalytics] = useState<OrganizationAnalytics | null>(
 		null,
 	);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 
 	useEffect(() => {
 		fetchAnalytics();
@@ -85,20 +91,50 @@ export function OrganizationAnalytics() {
 
 	const fetchAnalytics = async () => {
 		try {
-			const orgSlug = window.location.pathname.split("/")[2];
+			const orgSlug = params.slug as string;
 			const response = await fetch(
 				`/api/organizations/${orgSlug}/analytics`,
 			);
 			if (response.ok) {
 				const data = await response.json();
 				setAnalytics(data.analytics);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：加载失败落 loadFailed，不再永远骨架（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch analytics:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：失败态 = 虚线卡 + 说明 + 重试（不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					数据统计加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchAnalytics();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading || !analytics) {
 		return (
@@ -319,7 +355,7 @@ export function OrganizationAnalytics() {
 					<CardHeader>
 						<CardTitle className={HH_H3}>成员活跃度</CardTitle>
 						<CardDescription className={HH_META}>
-							活跃成员与总成员对比
+							过去12个月成员数量变化
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -339,19 +375,17 @@ export function OrganizationAnalytics() {
 									stroke={HH_CHART_GRID}
 								/>
 								<Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+								{/* PV-ORG-002（T-ORG-V32-02 · P052）：后端
+									memberActivity 复用 {month,count} 聚合
+									（router.ts "Simplified for now"），原 dataKey
+									totalMembers/activeMembers 字段不存在 → 空图；
+									对齐后端实际结构单线渲染 */}
 								<Line
 									type="monotone"
-									dataKey="totalMembers"
-									stroke={COLORS[2]}
-									strokeWidth={2}
-									name="总成员数"
-								/>
-								<Line
-									type="monotone"
-									dataKey="activeMembers"
+									dataKey="count"
 									stroke={COLORS[0]}
 									strokeWidth={2}
-									name="活跃成员数"
+									name="成员数"
 								/>
 							</LineChart>
 						</ResponsiveContainer>

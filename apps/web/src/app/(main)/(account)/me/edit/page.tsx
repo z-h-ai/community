@@ -13,6 +13,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 
 export async function generateMetadata() {
 	const t = await getTranslations();
@@ -79,12 +80,27 @@ export default async function ProfilePage({
 			whatICanOffer: true,
 			whatIAmLookingFor: true,
 			lifeStatus: true, // 当前状态
+			// 身份验证字段（S3ACCT-3：不查则 Identity 弹窗预填恒空、徽章恒
+			// 「未填写」）。安全边界：本页有 getSession 门槛（无 session 重定向
+			// /auth/login），且 where id = session.user.id，只回本人数据；
+			// 序列化进 RSC payload 的也仅是本人会话视角。
+			realName: true,
+			idCard: true,
+			idCardVerified: true,
+			shippingAddress: true,
+			shippingName: true,
+			shippingPhone: true,
+			identityVerifiedAt: true,
 		},
 	});
 
 	if (!user) {
 		throw new Error("User not found");
 	}
+
+	// S3ACCT-2：local driver 下 DB 裸 path 的 wechatQrCode 归一为同源回读
+	// 相对路径（BasicInfoDialog 回显用）；S3 driver 原样透传
+	user.wechatQrCode = toLocalDisplayUrl(user.wechatQrCode) ?? null;
 
 	// 值表 §10.1 `.btn-ghost` + `.btn-sm`：32px 胶囊、surface 底 + --shadow
 	const viewProfileLink = user?.username && (

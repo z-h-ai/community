@@ -17,6 +17,9 @@ import { notFound } from "next/navigation";
 
 interface PageProps {
 	params: Promise<{ eventId: string }>;
+	// DEF-EVENTS-012（B3）：?mine=1 → 画廊预置「我的作品」过滤
+	// （SubmissionsActionButton APPROVED 关闭投稿分支落点）
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** 投稿画廊页头（花火 §10.3/.btn + §11 页头语言） */
@@ -92,8 +95,16 @@ function GalleryHeader({
 	);
 }
 
-export default async function PublicSubmissionsPage({ params }: PageProps) {
+export default async function PublicSubmissionsPage({
+	params,
+	searchParams,
+}: PageProps) {
 	const { eventId } = await params;
+	// DEF-EVENTS-012（B3）：?mine=1 → 画廊预置「我的作品」过滤视图
+	const resolvedSearchParams = await searchParams;
+	const mineParam = resolvedSearchParams?.mine;
+	const wantsMineFilter =
+		mineParam === "1" || mineParam === "true" || mineParam === "mine";
 
 	// DEMO_JSON 开启 → demo 投影；关闭 → 真实路径（守卫语义不变）
 	// 场景读取故障（read-fail）→ 统一状态组件（可重试），不折叠成 404
@@ -126,7 +137,7 @@ export default async function PublicSubmissionsPage({ params }: PageProps) {
 			notFound();
 		}
 		return (
-			<div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
+			<div className="mx-auto w-full max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
 				<GalleryHeader
 					eventId={eventId}
 					title={demoEvent.title}
@@ -139,11 +150,15 @@ export default async function PublicSubmissionsPage({ params }: PageProps) {
 					eventId={eventId}
 					showResults={!demoEvent.isVotingOpen}
 					isVotingOpen={demoEvent.isVotingOpen}
+					votingEnded={
+						new Date(demoEvent.endTime).getTime() < Date.now()
+					}
 					showVotesOnGallery={demoEvent.showVotesOnGallery}
 					isSubmissionOpen={demoEvent.isSubmissionsOpen}
 					showInlineSubmissionCta
 					dataSource="demo"
 					demoRegistration={demoEvent.registration}
+					defaultFilter={wantsMineFilter ? "mine" : "all"}
 				/>
 			</div>
 		);
@@ -157,10 +172,9 @@ export default async function PublicSubmissionsPage({ params }: PageProps) {
 		notFound();
 	}
 
-	const isVotingOpen =
-		event.type === "HACKATHON"
-			? Boolean((event as any)?.votingOpen)
-			: false;
+	// 与投票提交接口同口径（只看 votingOpen，不分活动类型）：旧实现非
+	// HACKATHON 硬编码 false，导致 MEETUP 等活动画廊投票按钮恒禁用。
+	const isVotingOpen = Boolean((event as any)?.votingOpen);
 
 	const now = new Date();
 	const startTime = new Date(event.startTime);
@@ -178,9 +192,14 @@ export default async function PublicSubmissionsPage({ params }: PageProps) {
 	// 关闭投票时展示最终结果；打开投票时展示实时榜单但不暴露最终排名
 	// （F-02 既有行为：不看 showVotesOnGallery，迁移后仍存在，见页卡登记）
 	const showResults = !isVotingOpen;
+	// 与投票接口 isEventVotingClosed 同口径：endTime 已过才算「已结束」，
+	// 未结束的关闭态显示「投票未开放」（原一刀切「投票已结束」误导）
+	const votingEnded = Boolean(
+		event.endTime && new Date() > new Date(event.endTime),
+	);
 
 	return (
-		<div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
+		<div className="mx-auto w-full max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
 			<GalleryHeader
 				eventId={eventId}
 				title={event.title}
@@ -191,10 +210,12 @@ export default async function PublicSubmissionsPage({ params }: PageProps) {
 				eventId={eventId}
 				showResults={showResults}
 				isVotingOpen={isVotingOpen}
+				votingEnded={votingEnded}
 				showVotesOnGallery={showVotesOnGallery}
 				isSubmissionOpen={isSubmissionOpen}
 				showInlineSubmissionCta
 				dataSource="live"
+				defaultFilter={wantsMineFilter ? "mine" : "all"}
 			/>
 		</div>
 	);

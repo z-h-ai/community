@@ -1,14 +1,15 @@
-import { Hono } from "hono";
 import { db } from "@community/lib-server/database/prisma";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
-import { getActiveOrganization, getSession } from "@shared/auth/lib/server";
 import { sendEmail } from "@community/lib-server/mail";
 import {
 	filterSendableEmails,
 	isSendableEmail,
 } from "@community/lib-server/mail/address";
 import { zValidator } from "@hono/zod-validator";
+import { getActiveOrganization, getSession } from "@shared/auth/lib/server";
+import { Hono } from "hono";
 import { z } from "zod";
+
+import { isOrganizationAdminByMembership } from "@/modules/shared/organizations/lib/organization-admin";
 
 type Variables = {
 	session: any;
@@ -55,9 +56,12 @@ organizationEmailsRouter.use("/*", async (c, next) => {
 		return c.json({ error: "Organization not found" }, 404);
 	}
 
-	const userIsOrganizationAdmin = isOrganizationAdmin(
+	// DEF-ORG-005（B3）× CROSS-07 调用侧对齐：组织邮件管理 API 守卫只认
+	// 组织成员角色（owner/admin），平台 admin/super_admin 旁路移除
+	//（helper 本体修复归 CROSS-07 票）；只收紧不放宽。
+	const userIsOrganizationAdmin = isOrganizationAdminByMembership(
 		organization,
-		session.user,
+		session.user.id,
 	);
 	if (!userIsOrganizationAdmin) {
 		return c.json({ error: "Insufficient permissions" }, 403);
@@ -205,6 +209,56 @@ organizationEmailsRouter.get("/campaigns/:id", async (c) => {
 	}
 });
 
+// 删除组织邮件活动
+// VFY-SHELL-15：组织后台「邮件营销」组件调用 DELETE .../campaigns/:id，后端原先无此路由恒 404。
+// 权限沿用本文件中间件的 org admin 口径；草稿/计划/失败态可删（级联清理邮件任务），
+// 已进入发送（SENDING）或已完成（COMPLETED）的活动返回 409 不可删
+organizationEmailsRouter.delete("/campaigns/:id", async (c) => {
+	const id = c.req.param("id");
+	const organization = c.get("organization");
+
+	try {
+		const campaign = await db.emailCampaign.findFirst({
+			where: {
+				id,
+				organizationId: organization.id,
+			},
+		});
+
+		if (!campaign) {
+			return c.json({ error: "Campaign not found" }, 404);
+		}
+
+		if (campaign.status === "SENDING" || campaign.status === "COMPLETED") {
+			return c.json(
+				{
+					error: `Campaign is ${campaign.status.toLowerCase()} and cannot be deleted`,
+				},
+				409,
+			);
+		}
+
+		// EmailJob 对 campaign 无 onDelete: Cascade，需先清任务再删活动，同一事务保证原子性
+		const [jobDelete] = await db.$transaction([
+			db.emailJob.deleteMany({
+				where: { campaignId: campaign.id },
+			}),
+			db.emailCampaign.delete({
+				where: { id: campaign.id },
+			}),
+		]);
+
+		return c.json({
+			success: true,
+			message: "Campaign deleted successfully",
+			deletedJobs: jobDelete.count,
+		});
+	} catch (error) {
+		console.error("Failed to delete organization campaign:", error);
+		return c.json({ error: "Failed to delete campaign" }, 500);
+	}
+});
+
 // 发送组织邮件活动
 organizationEmailsRouter.post("/campaigns/:id/send", async (c) => {
 	const id = c.req.param("id");
@@ -337,28 +391,58 @@ organizationEmailsRouter.post(
 		const organization = c.get("organization");
 
 		try {
-			let targetEmails = filterSendableEmails(recipients ?? []);
-			let skippedDueToFilter =
-				(recipients?.length ?? 0) - targetEmails.length;
-
-			if (targetEmails.length === 0) {
-				const members = await db.user.findMany({
-					where: {
-						members: {
-							some: {
-								organizationId: organization.id,
-							},
+			// GAP-12：外发边界——邮件只能发给本组织成员邮箱。先取成员可投递
+			// 邮箱集合，recipients 与其求交；外部地址一律剔除，防止组织邮件
+			// 被用作任意地址外发通道
+			const memberEmailRecords = await db.user.findMany({
+				where: {
+					members: {
+						some: {
+							organizationId: organization.id,
 						},
 					},
-					select: {
-						email: true,
-					},
-				});
+				},
+				select: {
+					email: true,
+				},
+			});
+			const memberEmailSet = new Set(
+				memberEmailRecords
+					.map((member) => member.email?.trim().toLowerCase())
+					.filter((email): email is string =>
+						Boolean(email && isSendableEmail(email)),
+					),
+			);
 
-				targetEmails = filterSendableEmails(
-					members.map((member) => member.email),
+			let targetEmails: string[];
+			let skippedDueToFilter: number;
+
+			if ((recipients?.length ?? 0) > 0) {
+				const formatFiltered = filterSendableEmails(
+					recipients as string[],
 				);
-				skippedDueToFilter = members.length - targetEmails.length;
+				const memberScoped = formatFiltered.filter((email) =>
+					memberEmailSet.has(email.trim().toLowerCase()),
+				);
+				skippedDueToFilter =
+					(recipients as string[]).length - memberScoped.length;
+
+				if (memberScoped.length === 0) {
+					return c.json(
+						{
+							error: "收件人必须为本组织成员邮箱",
+							details:
+								"recipients 中不包含任何本组织成员的可投递邮箱",
+						},
+						400,
+					);
+				}
+
+				targetEmails = memberScoped;
+			} else {
+				targetEmails = Array.from(memberEmailSet);
+				skippedDueToFilter =
+					memberEmailRecords.length - targetEmails.length;
 			}
 
 			if (targetEmails.length === 0) {
@@ -487,6 +571,96 @@ organizationEmailsRouter.get("/analytics", async (c) => {
 		const clickRate =
 			openedEmails > 0 ? (clickedEmails / openedEmails) * 100 : 0;
 
+		// GAP-03：趋势/类型图接真实 DB 聚合（原先前端用 Math.random 覆盖）。
+		// 口径与上方 overview 一致：sent=当日任务数，delivered/opened/clicked 按
+		// JobStatus 阶梯计数
+		const periodJobs = await db.emailJob.findMany({
+			where: {
+				campaign: { organizationId: organization.id },
+				createdAt: { gte: startDate },
+			},
+			select: { createdAt: true, status: true },
+		});
+
+		const dayFormat = new Intl.DateTimeFormat("en-CA", {
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			timeZone: "UTC",
+		});
+		const dailyBuckets = new Map<
+			string,
+			{ sent: number; delivered: number; opened: number; clicked: number }
+		>();
+		const cursor = new Date(startDate);
+		for (let i = 0; i <= days; i++) {
+			dailyBuckets.set(dayFormat.format(cursor), {
+				sent: 0,
+				delivered: 0,
+				opened: 0,
+				clicked: 0,
+			});
+			cursor.setDate(cursor.getDate() + 1);
+		}
+		for (const job of periodJobs) {
+			const key = dayFormat.format(new Date(job.createdAt));
+			const bucket = dailyBuckets.get(key);
+			if (!bucket) continue;
+			bucket.sent += 1;
+			if (
+				job.status === "DELIVERED" ||
+				job.status === "OPENED" ||
+				job.status === "CLICKED"
+			) {
+				bucket.delivered += 1;
+			}
+			if (job.status === "OPENED" || job.status === "CLICKED") {
+				bucket.opened += 1;
+			}
+			if (job.status === "CLICKED") {
+				bucket.clicked += 1;
+			}
+		}
+		const performanceData = Array.from(dailyBuckets.entries()).map(
+			([date, data]) => ({ date, ...data }),
+		);
+
+		// 按邮件类型聚合：活动数 + 打开率（打开任务 / 全部任务）
+		const campaignsByType = await db.emailCampaign.groupBy({
+			by: ["type"],
+			where: { organizationId: organization.id },
+			_count: { id: true },
+		});
+		const campaignTypes = await Promise.all(
+			campaignsByType.map(async (entry) => {
+				const campaignsOfType = await db.emailCampaign.findMany({
+					where: {
+						organizationId: organization.id,
+						type: entry.type,
+					},
+					select: { id: true },
+				});
+				const campaignIds = campaignsOfType.map((c) => c.id);
+				const [jobs, opened] = await Promise.all([
+					db.emailJob.count({
+						where: { campaignId: { in: campaignIds } },
+					}),
+					db.emailJob.count({
+						where: {
+							campaignId: { in: campaignIds },
+							status: { in: ["OPENED", "CLICKED"] },
+						},
+					}),
+				]);
+				return {
+					type: entry.type,
+					count: entry._count.id,
+					rate:
+						jobs > 0 ? Math.round((opened / jobs) * 1000) / 10 : 0,
+				};
+			}),
+		);
+
 		return c.json({
 			overview: {
 				totalCampaigns,
@@ -497,6 +671,8 @@ organizationEmailsRouter.get("/analytics", async (c) => {
 				openRate: Math.round(openRate * 100) / 100,
 				clickRate: Math.round(clickRate * 100) / 100,
 			},
+			performanceData,
+			campaignTypes,
 		});
 	} catch (error) {
 		console.error("Failed to fetch organization analytics:", error);
@@ -504,11 +680,21 @@ organizationEmailsRouter.get("/analytics", async (c) => {
 	}
 });
 
-// 生成组织周报数据
-organizationEmailsRouter.get("/weekly-report/data", async (c) => {
-	const { week } = c.req.query();
-	const organization = c.get("organization");
-
+// DEF-ORG-007（B4）：周报取数与组装的唯一实现。data 端点与 send 端点共用——
+// 此前 send 通过 `fetch(c.req.url.replace("/send","/data"))` 自取数，该子请求
+// 不带调用方 cookie，过同一 auth 中间件 getSession() 读不到会话 → 401 →
+// 解构出的 data 为 undefined → data.weekRange 抛错 → send 恒 500。
+// 进程内调用同一函数后输出形状、查询口径零改动；?week= 可选透传使
+// 预览与发送同一窗口（向后兼容：不传时维持默认上周一~周日）。
+async function buildWeeklyReportData(
+	organization: {
+		id: string;
+		slug: string;
+		name: string;
+		logo: string | null;
+	},
+	week?: string,
+) {
 	let startDate = new Date();
 	let endDate = new Date();
 
@@ -526,158 +712,167 @@ organizationEmailsRouter.get("/weekly-report/data", async (c) => {
 		endDate.setDate(endDate.getDate() + 7);
 	}
 
-	try {
-		const [
-			newMembers,
-			organizationEvents,
-			memberContributions,
-			organizationProjects,
-			memberHighlights,
-		] = await Promise.all([
-			db.member.count({
-				where: {
-					organizationId: organization.id,
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
-					},
+	const [
+		newMembers,
+		organizationEvents,
+		memberContributions,
+		organizationProjects,
+		memberHighlights,
+	] = await Promise.all([
+		db.member.count({
+			where: {
+				organizationId: organization.id,
+				createdAt: {
+					gte: startDate,
+					lt: endDate,
 				},
-			}),
-			db.event.findMany({
-				where: {
-					organizationId: organization.id,
-					startTime: {
-						gte: startDate,
-						lt: endDate,
-					},
+			},
+		}),
+		db.event.findMany({
+			where: {
+				organizationId: organization.id,
+				startTime: {
+					gte: startDate,
+					lt: endDate,
 				},
-				include: {
-					_count: {
-						select: { registrations: true },
-					},
+			},
+			include: {
+				_count: {
+					select: { registrations: true },
 				},
-			}),
-			db.contribution.findMany({
-				where: {
-					organizationId: organization.id,
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
-					},
-					status: "APPROVED",
+			},
+		}),
+		db.contribution.findMany({
+			where: {
+				organizationId: organization.id,
+				createdAt: {
+					gte: startDate,
+					lt: endDate,
 				},
-				include: {
-					user: {
-						select: { name: true, email: true },
-					},
+				status: "APPROVED",
+			},
+			include: {
+				user: {
+					select: { name: true, email: true },
 				},
-				orderBy: {
-					cpValue: "desc",
-				},
-				take: 10,
-			}),
-			db.project.findMany({
-				where: {
-					user: {
-						members: {
-							some: {
-								organizationId: organization.id,
-							},
-						},
-					},
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
-					},
-				},
-				include: {
-					user: {
-						select: { name: true },
-					},
-				},
-				take: 5,
-			}),
-			db.user.findMany({
-				where: {
+			},
+			orderBy: {
+				cpValue: "desc",
+			},
+			take: 10,
+		}),
+		db.project.findMany({
+			where: {
+				user: {
 					members: {
 						some: {
 							organizationId: organization.id,
 						},
 					},
-					contributions: {
-						some: {
-							organizationId: organization.id,
-							createdAt: {
-								gte: startDate,
-								lt: endDate,
-							},
-							status: "APPROVED",
-						},
+				},
+				createdAt: {
+					gte: startDate,
+					lt: endDate,
+				},
+			},
+			include: {
+				user: {
+					select: { name: true },
+				},
+			},
+			take: 5,
+		}),
+		db.user.findMany({
+			where: {
+				members: {
+					some: {
+						organizationId: organization.id,
 					},
 				},
-				select: {
-					id: true,
-					name: true,
-					contributions: {
-						where: {
-							organizationId: organization.id,
-							createdAt: {
-								gte: startDate,
-								lt: endDate,
-							},
-							status: "APPROVED",
+				contributions: {
+					some: {
+						organizationId: organization.id,
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
 						},
-						select: {
-							cpValue: true,
-							type: true,
-						},
+						status: "APPROVED",
 					},
 				},
-				take: 5,
-			}),
-		]);
+			},
+			select: {
+				id: true,
+				name: true,
+				contributions: {
+					where: {
+						organizationId: organization.id,
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
+						},
+						status: "APPROVED",
+					},
+					select: {
+						cpValue: true,
+						type: true,
+					},
+				},
+			},
+			take: 5,
+		}),
+	]);
 
-		const weekRange = `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
+	const weekRange = `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
 
-		const reportData = {
-			organizationId: organization.id,
-			organizationSlug: organization.slug,
-			organizationName: organization.name,
-			organizationLogo: organization.logo,
-			weekRange,
-			newMembers,
-			organizationEvents: organizationEvents.map((e: any) => ({
-				id: e.id,
-				title: e.title,
-				startTime: e.startTime.toISOString(),
-				attendeeCount: e._count.registrations,
-				status: e.status,
-			})),
-			memberContributions: memberContributions.map((c: any) => ({
-				id: c.id,
-				userName: c.user.name,
-				type: c.type,
-				cpValue: c.cpValue,
-				description: c.description,
-			})),
-			organizationProjects: organizationProjects.map((p: any) => ({
-				id: p.id,
-				title: p.title,
-				description: p.description,
-				author: p.user.name,
-				stage: p.stage,
-			})),
-			memberHighlights: memberHighlights.map((u: any) => ({
-				id: u.id,
-				name: u.name,
-				cpValue: u.contributions.reduce(
-					(sum: any, c: any) => sum + c.cpValue,
-					0,
-				),
-				achievement: `获得 ${u.contributions.length} 个贡献`,
-			})),
-		};
+	const reportData = {
+		organizationId: organization.id,
+		organizationSlug: organization.slug,
+		organizationName: organization.name,
+		organizationLogo: organization.logo,
+		weekRange,
+		newMembers,
+		organizationEvents: organizationEvents.map((e: any) => ({
+			id: e.id,
+			title: e.title,
+			startTime: e.startTime.toISOString(),
+			attendeeCount: e._count.registrations,
+			status: e.status,
+		})),
+		memberContributions: memberContributions.map((c: any) => ({
+			id: c.id,
+			userName: c.user.name,
+			type: c.type,
+			cpValue: c.cpValue,
+			description: c.description,
+		})),
+		organizationProjects: organizationProjects.map((p: any) => ({
+			id: p.id,
+			title: p.title,
+			description: p.description,
+			author: p.user.name,
+			stage: p.stage,
+		})),
+		memberHighlights: memberHighlights.map((u: any) => ({
+			id: u.id,
+			name: u.name,
+			cpValue: u.contributions.reduce(
+				(sum: any, c: any) => sum + c.cpValue,
+				0,
+			),
+			achievement: `获得 ${u.contributions.length} 个贡献`,
+		})),
+	};
 
+	return reportData;
+}
+
+// 生成组织周报数据（取数唯一实现见 buildWeeklyReportData）
+organizationEmailsRouter.get("/weekly-report/data", async (c) => {
+	const { week } = c.req.query();
+	const organization = c.get("organization");
+
+	try {
+		const reportData = await buildWeeklyReportData(organization, week);
 		return c.json({ data: reportData });
 	} catch (error) {
 		console.error(
@@ -693,12 +888,14 @@ organizationEmailsRouter.post("/weekly-report/send", async (c) => {
 	const session = c.get("session");
 	const organization = c.get("organization");
 
+	// DEF-ORG-007（B4）：?week= 可选透传——与设置页预览同一窗口；
+	// 不传时维持端点既有默认（上周一~周日），向后兼容。
+	const { week } = c.req.query();
+
 	try {
-		// 获取周报数据
-		const reportResponse = await fetch(
-			`${c.req.url.replace("/send", "/data")}`,
-		);
-		const { data } = await reportResponse.json();
+		// 进程内取数（原 fetch 自取不带 cookie 恒 401/500，见
+		// buildWeeklyReportData 注释）
+		const data = await buildWeeklyReportData(organization, week);
 
 		// 获取组织成员
 		const subscribers = await db.user.findMany({

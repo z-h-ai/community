@@ -8,8 +8,54 @@ process.env.BROWSERSLIST_IGNORE_OLD_DATA ??= "1";
 
 const withNextIntl = nextIntlPlugin("./src/modules/i18n/request.ts");
 
+/**
+ * 测试 S3 公开端点 → Next Image 远端严格 allowlist。
+ * NEXT_PUBLIC_S3_ENDPOINT 是桶根形态（path-style 需含桶路径，
+ * 如 http://localhost:9000/huahuo-test-public），只取 protocol+hostname+port
+ * 匹配全部对象 key；仅在该 env 非空时追加（生产构建不注入即不开放，
+ * 避免任意主机/wildcard SSRF），非法 URL 安全跳过，不影响构建。
+ */
+const resolveS3ImageRemotePattern = (): {
+	protocol: "http" | "https";
+	hostname: string;
+	port?: string;
+} | null => {
+	const raw = process.env.NEXT_PUBLIC_S3_ENDPOINT?.trim();
+	if (!raw) {
+		return null;
+	}
+	try {
+		const url = new URL(raw);
+		if (
+			(url.protocol !== "https:" && url.protocol !== "http:") ||
+			url.hostname.includes("*")
+		) {
+			return null;
+		}
+		const pattern: {
+			protocol: "http" | "https";
+			hostname: string;
+			port?: string;
+		} = {
+			protocol: url.protocol === "https:" ? "https" : "http",
+			hostname: url.hostname,
+		};
+		if (url.port) {
+			pattern.port = url.port;
+		}
+		return pattern;
+	} catch {
+		return null;
+	}
+};
+
+const s3ImageRemotePattern = resolveS3ImageRemotePattern();
+
 const nextConfig: NextConfig = {
 	output: "standalone", // 启用 standalone 模式
+	// 构建产物目录可用 NEXT_DIST_DIR 分流（同目录多 dev 实例时避免 .next/dev/lock
+	// 互斥锁冲突，如 e2e 独立端口实例）；未设置时保持默认 .next，行为不变
+	distDir: process.env.NEXT_DIST_DIR || ".next",
 	transpilePackages: [
 		"@community/ui",
 		"@community/lib-client",
@@ -91,7 +137,16 @@ const nextConfig: NextConfig = {
 				protocol: "https",
 				hostname: "thirdwx.qlogo.cn",
 			},
+			// 测试 S3 端点（NEXT_PUBLIC_S3_ENDPOINT 非空才追加；生产不注入即不开放）
+			...(s3ImageRemotePattern ? [s3ImageRemotePattern] : []),
 		],
+		// Next 16 optimizer 对私有/回环 IP 的防护独立于 remotePatterns：
+		// 本地 MinIO 测试端点（localhost 解析到 ::1/127.0.0.1）会被 optimizer
+		// 以 "resolved to private ip" 拒载（400 url parameter is not allowed），
+		// 该开关仅为此放行 optimizer 拉取；与测试端点注入同一条件门——仅
+		// NEXT_PUBLIC_S3_ENDPOINT 注入时开启，生产构建不注入保持默认 false，
+		// SSRF 防护不变。remotePatterns allowlist 仍严格限定单一 host。
+		dangerouslyAllowLocalIP: s3ImageRemotePattern !== null,
 	},
 	async redirects() {
 		return [

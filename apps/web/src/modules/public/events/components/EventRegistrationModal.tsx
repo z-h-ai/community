@@ -22,6 +22,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { HH_MODAL_DESC, HH_MODAL_TITLE } from "../submissions/hh-style";
 import { MiniProgramUpgradePrompt } from "./MiniProgramUpgradePrompt";
 import { PaymentModal, type PaymentOrderData } from "./PaymentModal";
 import { ProfileSection } from "./ProfileSection";
@@ -45,6 +46,22 @@ import {
 	buildWechatPaymentClientContext,
 	buildWechatPaymentClientContextQuery,
 } from "./wechat-payment-client-context";
+
+// ── 花火弹层值表锚点（docs/design-system/rules/huahuo-derived-v1.md §10.6）──
+// .box：max-width 440px / 圆角 24px / padding 30px / --shadow-lg；移动变底部
+// sheet：圆角 24px 24px 0 0、max-height 92vh、padding 26px 20px 32px。
+const HH_MODAL_BOX =
+	// EV-1（T-EVENTS-V32-01）：Dialog 基类是 grid，必须显式 flex 才能让
+	// flex-col 生效——缺 flex 时 max-h + overflow-hidden 裁掉 DialogFooter，
+	// body overflow-y-auto 因高度不受限永不滚动（community 基线 :977 同为
+	// flex flex-col + overflow-hidden，弹窗内滚动、footer 常驻可点）。
+	"!gap-0 !border-hh-line !bg-hh-surface !shadow-hh-lg max-h-[92vh] w-full flex flex-col overflow-hidden rounded-b-none rounded-t-[24px] sm:max-w-[440px] lg:max-h-[90vh] lg:rounded-[24px] max-lg:top-auto max-lg:bottom-0 max-lg:max-w-none max-lg:translate-y-0";
+const HH_MODAL_HEAD =
+	"border-b border-hh-line px-5 pt-[26px] pr-12 pb-4 lg:px-[30px] lg:pt-[30px]";
+const HH_MODAL_BODY = "flex-1 space-y-6 overflow-y-auto px-5 py-4 lg:px-[30px]";
+const HH_MODAL_FOOT =
+	"border-t border-hh-line bg-hh-surface px-5 pt-4 pb-8 lg:px-[30px] lg:pb-[30px]";
+const HH_MODAL_REQUIRED = "text-hh-orange-d";
 
 interface EventRegistrationModalProps {
 	isOpen: boolean;
@@ -974,15 +991,15 @@ export function EventRegistrationModal({
 	return (
 		<>
 			<Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-				<DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col gap-0 overflow-hidden p-0">
-					<DialogHeader className="border-b border-border/60 px-4 pb-3 pt-4 pr-10 sm:px-6 sm:pb-4 sm:pt-5">
-						<DialogTitle>
+				<DialogContent className={HH_MODAL_BOX}>
+					<DialogHeader className={HH_MODAL_HEAD}>
+						<DialogTitle className={HH_MODAL_TITLE}>
 							{t("title", { title: event.title })}
 						</DialogTitle>
-						<DialogDescription>
+						<DialogDescription className={HH_MODAL_DESC}>
 							{t("description")}
 							{event.requireApproval && (
-								<span className="text-orange-600 font-medium">
+								<span className="font-medium text-hh-orange-d">
 									{t("requiresApproval")}
 								</span>
 							)}
@@ -993,7 +1010,7 @@ export function EventRegistrationModal({
 						onSubmit={handleSubmit}
 						className="flex min-h-0 flex-1 flex-col"
 					>
-						<div className="flex-1 space-y-6 overflow-y-auto px-4 py-4 sm:px-6">
+						<div className={HH_MODAL_BODY}>
 							{/* Profile Section */}
 							<ProfileSection
 								userProfile={userProfile}
@@ -1075,7 +1092,9 @@ export function EventRegistrationModal({
 								<div className="space-y-3">
 									<Label className="text-sm font-medium">
 										是否愿意在现场屏幕中公开自我介绍并展示数字名片
-										<span className="text-red-500 ml-1">
+										<span
+											className={`${HH_MODAL_REQUIRED} ml-1`}
+										>
 											*
 										</span>
 									</Label>
@@ -1129,13 +1148,7 @@ export function EventRegistrationModal({
 							/>
 						</div>
 
-						<DialogFooter
-							className="border-t border-border/60 bg-background px-4 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4"
-							style={{
-								paddingBottom:
-									"max(0.75rem, env(safe-area-inset-bottom))",
-							}}
-						>
+						<DialogFooter className={HH_MODAL_FOOT}>
 							<Button
 								type="button"
 								variant="outline"

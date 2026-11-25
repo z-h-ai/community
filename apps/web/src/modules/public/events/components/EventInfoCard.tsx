@@ -2,12 +2,12 @@
 
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { ParticipantInterests } from "@/modules/public/events/components/participant-interests";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import {
 	formatEventDateLong,
 	formatEventTime,
 } from "@/modules/shared/lib/format-event-date";
 import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import {
 	Card,
@@ -308,6 +308,7 @@ export function EventInfoCard({
 													event.organizer.image
 												}
 												className="h-4 w-4"
+												userId={event.organizer.id}
 											/>
 											<span className="text-xs text-muted-foreground truncate">
 												{t("events.organizer")}:{" "}
@@ -321,6 +322,7 @@ export function EventInfoCard({
 											name={event.organizer.name}
 											avatarUrl={event.organizer.image}
 											className="h-5 w-5"
+											userId={event.organizer.id}
 										/>
 										<div className="flex-1 min-w-0">
 											<div className="text-sm font-medium truncate">

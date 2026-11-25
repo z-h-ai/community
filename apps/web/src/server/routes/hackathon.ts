@@ -1,16 +1,44 @@
-import { Hono } from "hono";
-import { zValidator } from "@hono/zod-validator";
-import { z } from "zod";
-import { resolveEventIdentifier } from "@community/lib-server/database";
-import { db } from "@community/lib-server/database/prisma";
-import { auth } from "@community/lib-server/auth/auth";
-import { HTTPException } from "hono/http-exception";
+import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import {
 	HackathonConfigSchema,
 	withHackathonConfigDefaults,
 } from "@/features/hackathon/config";
-import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
-import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { auth } from "@community/lib-server/auth/auth";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
+import { db } from "@community/lib-server/database/prisma";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
+
+// 部分键 PUT 与未知键（被 zod 剥离）原先都会整包覆盖 hackathonConfig，
+// 造成静默清空（VFY-EVENTS-10）。这里改为与库内配置 deep-merge：
+// 对象键一级合并、数组与标量整体替换、库内多余键（含 schema 外键）保留。
+const mergeHackathonConfig = (
+	existing: Record<string, unknown> | null,
+	incoming: Record<string, unknown>,
+): Record<string, unknown> => {
+	const merged: Record<string, unknown> = { ...(existing ?? {}) };
+	for (const [key, value] of Object.entries(incoming)) {
+		const current = merged[key];
+		if (
+			value !== null &&
+			typeof value === "object" &&
+			!Array.isArray(value) &&
+			current !== null &&
+			typeof current === "object" &&
+			!Array.isArray(current)
+		) {
+			merged[key] = {
+				...(current as Record<string, unknown>),
+				...(value as Record<string, unknown>),
+			};
+		} else {
+			merged[key] = value;
+		}
+	}
+	return merged;
+};
 
 const app = new Hono()
 	// 获取黑客松配置
@@ -18,8 +46,7 @@ const app = new Hono()
 		const eventIdentifier = c.req.param("eventId");
 
 		try {
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			const event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					title: true,
@@ -74,13 +101,13 @@ const app = new Hono()
 
 			try {
 				// 检查活动是否存在及权限
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
+				const event = await findEventByIdOrShortId(eventIdentifier, {
 					select: {
 						id: true,
 						type: true,
 						organizerId: true,
 						organizationId: true,
+						hackathonConfig: true,
 					},
 				});
 
@@ -122,11 +149,24 @@ const app = new Hono()
 					});
 				}
 
-				// 更新黑客松配置
+				// 更新黑客松配置（deep-merge：仅部分键或含未知键的 PUT
+				// 不再整包清空库内配置，VFY-EVENTS-10）
+				const existingConfig =
+					typeof event.hackathonConfig === "object" &&
+					event.hackathonConfig !== null &&
+					!Array.isArray(event.hackathonConfig)
+						? (event.hackathonConfig as Record<string, unknown>)
+						: null;
+				const mergedConfig = mergeHackathonConfig(
+					existingConfig,
+					config as Record<string, unknown>,
+				);
+
 				const updatedEvent = await db.event.update({
 					where: { id: event.id },
 					data: {
-						hackathonConfig: config,
+						hackathonConfig:
+							mergedConfig as unknown as typeof config,
 					},
 					select: {
 						id: true,
@@ -157,8 +197,7 @@ const app = new Hono()
 		const eventIdentifier = c.req.param("eventId");
 
 		try {
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			const event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					type: true,
@@ -288,286 +327,35 @@ const app = new Hono()
 		}
 	})
 
-	// 观众投票 API
-	.post(
-		"/events/:eventId/submissions/:submissionId/vote",
-		zValidator(
-			"json",
-			z.object({
-				voteType: z.enum(["AUDIENCE", "JUDGE"]),
-				score: z.number().min(1).max(10).optional(), // 评委投票时使用
-			}),
-		),
-		async (c) => {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
-			if (!session) {
-				throw new HTTPException(401, {
-					message: "Authentication required",
-				});
-			}
+	// 观众投票 API —— 已下线（DEF-EVENTS-023，B4）
+	// 全仓 grep 裁决（CROSS-04/EV-011 同款流程）：本端点（voteType=AUDIENCE/JUDGE
+	// 双轨实现，写 projectLike + judgeScore/audienceScore）零调用方——前端投票
+	// 全量走 event-projects.ts 主链 `POST/DELETE /api/submissions/:submissionId/vote`
+	// （useVoteSubmission/useUnvoteSubmission → SubmissionQrVotePage/
+	// SubmissionDetail/EventSubmissionsGallery），全仓无任何 voteType 请求体
+	// 生产方；其两类能力均有已接线等价通道：
+	// - 观众投票 → 主链投票端点（配额/资格/窗口校验完整）
+	// - 点赞语义 → `POST/DELETE /api/projects/:id/like`（projects.ts）
+	// - 评委评分 → `PUT /api/submissions/:submissionId/review` 的 judgeScore
+	//   （DEF-EVENTS-001 已接线审核链，0-100 口径）
+	// 与主链并存属语义重叠双轨（行为差异：本端点绕过配额/endTime 闸，
+	// projectLike 与 projectVote 两套票数互不相通），按 CROSS-04 手法
+	// 下线为 410 Gone：存量误调用可感知端点迁移而非误以为投票成功。
+	.post("/events/:eventId/submissions/:submissionId/vote", (c) => {
+		return c.json(
+			{
+				success: false,
+				error: "此投票接口已下线：观众投票请用 POST /api/submissions/:submissionId/vote，评委评分请用 PUT /api/submissions/:submissionId/review",
+				code: "ENDPOINT_RETIRED",
+			},
+			410,
+		);
+	})
 
-			const eventIdentifier = c.req.param("eventId");
-			const submissionId = c.req.param("submissionId");
-			const { voteType, score } = c.req.valid("json");
-
-			try {
-				// 检查活动和提交是否存在
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
-					select: {
-						id: true,
-						type: true,
-						submissionsEnabled: true,
-						hackathonConfig: true,
-						organizerId: true,
-						organizationId: true,
-						votingOpen: true,
-					},
-				});
-
-				if (!event || event.type !== "HACKATHON") {
-					throw new HTTPException(404, {
-						message: "Hackathon event not found",
-					});
-				}
-				if (!isEventSubmissionsEnabled(event)) {
-					throw new HTTPException(404, {
-						message: "Hackathon event not found",
-					});
-				}
-				const resolvedEventId = event.id;
-
-				const submission = await db.eventProjectSubmission.findUnique({
-					where: { id: submissionId },
-					select: {
-						id: true,
-						eventId: true,
-						userId: true,
-						status: true,
-						projectId: true,
-					},
-				});
-
-				if (!submission || submission.eventId !== resolvedEventId) {
-					throw new HTTPException(404, {
-						message: "Project submission not found",
-					});
-				}
-
-				// 检查提交状态
-				if (submission.status !== "APPROVED") {
-					throw new HTTPException(400, {
-						message: "Can only vote on approved submissions",
-					});
-				}
-
-				// 检查用户是否投自己的项目
-				if (submission.userId === session.user.id) {
-					throw new HTTPException(400, {
-						message: "Cannot vote for your own project",
-					});
-				}
-
-				// Check if voting is open
-				if (!event.votingOpen) {
-					throw new HTTPException(403, {
-						message: "Voting is closed",
-					});
-				}
-
-				// Get voting config for permission checks
-				const normalizedConfig = withHackathonConfigDefaults(
-					event.hackathonConfig as any,
-				);
-				const votingConfig = normalizedConfig.voting;
-
-				// 权限检查
-				if (voteType === "AUDIENCE") {
-					if (!votingConfig.allowPublicVoting) {
-						throw new HTTPException(403, {
-							message:
-								"Public voting is not enabled for this hackathon",
-						});
-					}
-
-					// 检查观众投票范围
-					const scope =
-						votingConfig.publicVotingScope || "PARTICIPANTS";
-
-					if (scope === "PARTICIPANTS") {
-						// 检查用户是否已报名参加活动
-						const registration =
-							await db.eventRegistration.findUnique({
-								where: {
-									eventId_userId: {
-										eventId: resolvedEventId,
-										userId: session.user.id,
-									},
-								},
-							});
-
-						if (
-							!registration ||
-							registration.status !== "APPROVED"
-						) {
-							throw new HTTPException(403, {
-								message: "Only approved participants can vote",
-							});
-						}
-					} else if (scope === "REGISTERED") {
-						// 只需要是注册用户（已满足，因为有session）
-					}
-					// scope === "ALL" 允许所有人投票
-
-					// 观众投票：检查是否已经投过票（通过ProjectLike系统）
-					if (!submission.projectId) {
-						throw new HTTPException(400, {
-							message:
-								"Submission is missing project information",
-						});
-					}
-
-					const existingLike = await db.projectLike.findUnique({
-						where: {
-							projectId_userId: {
-								projectId: submission.projectId,
-								userId: session.user.id,
-							},
-						},
-					});
-
-					if (existingLike) {
-						throw new HTTPException(400, {
-							message: "You have already voted for this project",
-						});
-					}
-
-					// 创建点赞记录
-					await db.projectLike.create({
-						data: {
-							projectId: submission.projectId,
-							userId: session.user.id,
-						},
-					});
-
-					// 更新观众评分（计算该项目的总点赞数）
-					const totalLikes = await db.projectLike.count({
-						where: { projectId: submission.projectId },
-					});
-
-					// 将点赞转换为分数（1-10分制）
-					// 这里使用简单的线性映射，可以根据需要调整
-					const maxLikesForFullScore = 50; // 假设50个点赞=满分10分
-					const audienceScore = Math.min(
-						10,
-						(totalLikes / maxLikesForFullScore) * 10,
-					);
-
-					await db.eventProjectSubmission.update({
-						where: { id: submissionId },
-						data: { audienceScore },
-					});
-				} else if (voteType === "JUDGE") {
-					if (!votingConfig.enableJudgeVoting) {
-						throw new HTTPException(403, {
-							message:
-								"Judge voting is not enabled for this hackathon",
-						});
-					}
-
-					if (!score) {
-						throw new HTTPException(400, {
-							message: "Score is required for judge voting",
-						});
-					}
-
-					// 检查是否是评委（组织者或管理员）
-					let isJudge = event.organizerId === session.user.id;
-
-					if (!isJudge && event.organizationId) {
-						const membership = await db.member.findUnique({
-							where: {
-								organizationId_userId: {
-									organizationId: event.organizationId,
-									userId: session.user.id,
-								},
-							},
-						});
-						isJudge = Boolean(
-							membership &&
-								(membership.role === "owner" ||
-									membership.role === "admin"),
-						);
-					}
-
-					if (!isJudge) {
-						throw new HTTPException(403, {
-							message: "Only judges can submit judge scores",
-						});
-					}
-
-					// 更新评委评分
-					await db.eventProjectSubmission.update({
-						where: { id: submissionId },
-						data: { judgeScore: score },
-					});
-				}
-
-				// 重新计算最终得分
-				const updatedSubmission =
-					await db.eventProjectSubmission.findUnique({
-						where: { id: submissionId },
-						select: {
-							judgeScore: true,
-							audienceScore: true,
-						},
-					});
-
-				if (updatedSubmission) {
-					const judgeWeight = votingConfig.judgeWeight ?? 0;
-					const publicWeight = votingConfig.publicWeight ?? 1;
-
-					let finalScore: number | null = null;
-					if (
-						updatedSubmission.judgeScore &&
-						updatedSubmission.audienceScore
-					) {
-						finalScore =
-							updatedSubmission.judgeScore * judgeWeight +
-							updatedSubmission.audienceScore * publicWeight;
-					} else if (updatedSubmission.judgeScore) {
-						finalScore = updatedSubmission.judgeScore;
-					} else if (updatedSubmission.audienceScore) {
-						finalScore = updatedSubmission.audienceScore;
-					}
-
-					if (finalScore !== null) {
-						await db.eventProjectSubmission.update({
-							where: { id: submissionId },
-							data: { finalScore },
-						});
-					}
-				}
-
-				return c.json({
-					success: true,
-					message: `${voteType.toLowerCase()} vote submitted successfully`,
-				});
-			} catch (error) {
-				console.error("Error submitting vote:", error);
-				if (error instanceof HTTPException) {
-					throw error;
-				}
-				throw new HTTPException(500, {
-					message: "Failed to submit vote",
-				});
-			}
-		},
-	)
-
-	// 快速控制黑客松流程状态 (管理员专用) - 切换报名/提交/投票开关
+	// 快速控制活动流程状态 (管理员专用) - 切换报名/提交/投票开关
+	// DEF-EVENTS-004（B2）：类型通用化——非 HACKATHON（MEETUP 等）同样具备
+	// submissionsOpen/votingOpen 双向读写通道（E2E ND2-2 实证原类型闸门
+	// 双向 400 锁死；schema 三闸为通用列，非黑客松专属）
 	.put(
 		"/events/:eventId/controls",
 		zValidator(
@@ -600,8 +388,7 @@ const app = new Hono()
 
 			try {
 				// 检查活动是否存在及权限
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
+				const event = await findEventByIdOrShortId(eventIdentifier, {
 					select: {
 						id: true,
 						type: true,
@@ -613,12 +400,6 @@ const app = new Hono()
 				if (!event) {
 					throw new HTTPException(404, {
 						message: "Event not found",
-					});
-				}
-
-				if (event.type !== "HACKATHON") {
-					throw new HTTPException(400, {
-						message: "Event is not a hackathon",
 					});
 				}
 
@@ -680,7 +461,7 @@ const app = new Hono()
 				return c.json({
 					success: true,
 					data: updatedEvent,
-					message: "Hackathon controls updated successfully",
+					message: "Event controls updated successfully",
 				});
 			} catch (error) {
 				console.error("Error updating hackathon controls:", error);

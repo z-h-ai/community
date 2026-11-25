@@ -271,7 +271,7 @@ export function BadgeManagementCenter() {
 			{/* 页面标题 */}
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
-					<h1 className={HH_PAGE_TITLE}>勋章管理</h1>
+					<h2 className={HH_PAGE_TITLE}>勋章管理</h2>
 					<p className={`mt-2 ${HH_PAGE_SUB}`}>管理社区勋章系统</p>
 				</div>
 

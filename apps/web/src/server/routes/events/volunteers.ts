@@ -1,12 +1,14 @@
 import { auth } from "@community/lib-server/auth";
 import { db } from "@community/lib-server/database";
 import { zValidator } from "@hono/zod-validator";
+import { NotificationType } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
-import { NotificationType } from "@prisma/client";
 
+// DEF-EVENTS-009（B2）：ID 补非空边界；处理函数必须消费校验结果
+// （c.req.valid("json")），不得回读原始 body。
 const volunteerApplicationSchema = z.object({
-	eventVolunteerRoleId: z.string(),
+	eventVolunteerRoleId: z.string().min(1),
 	note: z.string().min(1, "请填写申请说明"),
 });
 
@@ -25,7 +27,9 @@ const app = new Hono()
 
 			const user = session.user;
 
-			const { eventVolunteerRoleId, note } = await c.req.json();
+			// DEF-EVENTS-009（B2）：消费 zValidator 校验结果，原 c.req.json()
+			// 回读原始 body 使校验形同虚设（布尔以字符串落库/越权字段可注入）
+			const { eventVolunteerRoleId, note } = c.req.valid("json");
 			const eventId = c.req.param("eventId");
 
 			if (!eventId) {
@@ -109,7 +113,12 @@ const app = new Hono()
 							400,
 						);
 					}
-					if (existingApplication.status === "REJECTED") {
+					if (
+						existingApplication.status === "REJECTED" ||
+						existingApplication.status === "CANCELLED"
+					) {
+						// REJECTED 与 CANCELLED 同走恢复路径：update 既有申请而不是
+						// 再 create（CANCELLED 缺分支曾撞 @@unique → 500，VFY-EVENTS-05）
 						// 确定新状态：根据是否需要审批来决定
 						const newStatus = eventVolunteerRole.requireApproval
 							? "APPLIED"
@@ -237,7 +246,26 @@ const app = new Hono()
 		const user = session.user;
 
 		const eventId = c.req.param("eventId");
-		const { eventVolunteerRoleId } = await c.req.json();
+
+		// Missing/invalid JSON body previously escaped the try below and
+		// surfaced as a 500 (VFY-EVENTS-04); normalize it to 400 here.
+		let eventVolunteerRoleId: unknown;
+		try {
+			const body = await c.req.json();
+			eventVolunteerRoleId =
+				typeof body === "object" && body !== null
+					? (body as Record<string, unknown>).eventVolunteerRoleId
+					: undefined;
+		} catch {
+			return c.json({ error: "Request body must be valid JSON" }, 400);
+		}
+
+		if (
+			typeof eventVolunteerRoleId !== "string" ||
+			eventVolunteerRoleId.length === 0
+		) {
+			return c.json({ error: "eventVolunteerRoleId is required" }, 400);
+		}
 
 		if (!eventId) {
 			return c.json({ error: "Event ID is required" }, 400);

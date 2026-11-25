@@ -9,6 +9,8 @@ export class ApiPerformanceMonitor {
 			count: number;
 			totalTime: number;
 			lastRequest: number;
+			/** 滑动窗口：仅保留近 5 秒请求时间戳，用于重复请求判定 */
+			recent: number[];
 		}
 	> = new Map();
 
@@ -22,17 +24,23 @@ export class ApiPerformanceMonitor {
 	logRequest(endpoint: string, duration: number) {
 		const now = Date.now();
 		const existing = this.requestLog.get(endpoint);
+		const entry = existing ?? {
+			count: 0,
+			totalTime: 0,
+			lastRequest: now,
+			recent: [] as number[],
+		};
 
-		if (existing) {
-			existing.count += 1;
-			existing.totalTime += duration;
-			existing.lastRequest = now;
-		} else {
-			this.requestLog.set(endpoint, {
-				count: 1,
-				totalTime: duration,
-				lastRequest: now,
-			});
+		entry.count += 1;
+		entry.totalTime += duration;
+		entry.lastRequest = now;
+		entry.recent.push(now);
+		while (entry.recent.length > 0 && now - entry.recent[0] >= 5000) {
+			entry.recent.shift();
+		}
+
+		if (!existing) {
+			this.requestLog.set(endpoint, entry);
 		}
 	}
 
@@ -60,12 +68,16 @@ export class ApiPerformanceMonitor {
 		this.requestLog.clear();
 	}
 
-	// 检查是否有重复请求
+	// 检查是否有重复请求：按滑动窗口（近 5 秒实际次数）判定。
+	// 原实现用终身累计 count 与「lastRequest 5 秒内」联合判定，接口累计
+	// 调用超 3 次后每 10 秒误报一次（refetchOnWindowFocus/StrictMode 放大）。
 	checkDuplicateRequests() {
 		const recentRequests = Array.from(this.requestLog.entries())
-			.filter(([_, data]) => Date.now() - data.lastRequest < 5000) // 5秒内
-			.filter(([_, data]) => data.count > 3) // 超过3次请求
-			.map(([endpoint, data]) => ({ endpoint, count: data.count }));
+			.filter(([_, data]) => data.recent.length > 3) // 5 秒窗口内超过 3 次
+			.map(([endpoint, data]) => ({
+				endpoint,
+				count: data.recent.length,
+			}));
 
 		if (recentRequests.length > 0) {
 			console.warn("🚨 发现重复请求:", recentRequests);

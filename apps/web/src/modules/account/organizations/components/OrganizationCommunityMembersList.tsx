@@ -1,19 +1,20 @@
 "use client";
 
-import type { OrganizationMemberRole } from "@community/lib-server/auth";
-import { authClient } from "@community/lib-client/auth/client";
-import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
 import { useSession } from "@account/auth/hooks/use-session";
 import {
 	fullOrganizationQueryKey,
+	removeOrganizationMember,
+	updateOrganizationMemberRole,
 	useFullOrganizationQuery,
 } from "@account/organizations/lib/api";
+import type { OrganizationMemberRole } from "@community/lib-server/auth";
 import {
-	MemberList,
-	type MemberData,
-	type MemberAction,
 	type FilterOption,
+	type MemberAction,
+	type MemberData,
+	MemberList,
 } from "@community/ui/shared/MemberList";
+import { isOrganizationAdminByMembership } from "@shared/organizations/lib/organization-admin";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon, TrashIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -29,7 +30,11 @@ export function OrganizationCommunityMembersList({
 	const { user } = useSession();
 	const { data: organization } = useFullOrganizationQuery(organizationId);
 
-	const userIsOrganizationAdmin = isOrganizationAdmin(organization, user);
+	// CROSS-07（B3）：只认组织成员角色，平台角色不再越权
+	const userIsOrganizationAdmin = isOrganizationAdminByMembership(
+		organization,
+		user?.id,
+	);
 
 	// 转换组织成员数据为 MemberData 格式
 	const transformedMembers: MemberData[] = (organization?.members ?? []).map(
@@ -55,17 +60,21 @@ export function OrganizationCommunityMembersList({
 		}),
 	);
 
+	// T-ORG-RUNTIME-04：成员角色/移除统一走 Hono 路由（:slug 定位组织），
+	// 与 admin 分支（OrganizationMembersAdmin）同口径；不再经 better-auth
+	// updateMemberRole / removeMember 绕过 GAP-13 与「保留≥1 管理者」保护。
 	const updateMemberRole = async (
 		memberId: string,
 		role: OrganizationMemberRole,
 	) => {
+		const slug = organization?.slug;
+		if (!slug) {
+			toast.error("组织信息未加载，无法更新成员角色");
+			return;
+		}
 		toast.promise(
 			async () => {
-				await authClient.organization.updateMemberRole({
-					memberId,
-					role,
-					organizationId,
-				});
+				await updateOrganizationMemberRole({ slug, memberId, role });
 			},
 			{
 				loading: "更新成员角色中...",
@@ -75,18 +84,21 @@ export function OrganizationCommunityMembersList({
 					});
 					return "成员角色更新成功";
 				},
-				error: "成员角色更新失败",
+				error: (e: unknown) =>
+					e instanceof Error ? e.message : "成员角色更新失败",
 			},
 		);
 	};
 
 	const removeMember = async (memberId: string) => {
+		const slug = organization?.slug;
+		if (!slug) {
+			toast.error("组织信息未加载，无法移除成员");
+			return;
+		}
 		toast.promise(
 			async () => {
-				await authClient.organization.removeMember({
-					memberIdOrEmail: memberId,
-					organizationId,
-				});
+				await removeOrganizationMember({ slug, memberId });
 			},
 			{
 				loading: "移除成员中...",
@@ -96,7 +108,8 @@ export function OrganizationCommunityMembersList({
 					});
 					return "成员移除成功";
 				},
-				error: "成员移除失败",
+				error: (e: unknown) =>
+					e instanceof Error ? e.message : "成员移除失败",
 			},
 		);
 	};

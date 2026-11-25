@@ -1,14 +1,34 @@
 import { ProjectsTabs } from "@/modules/public/projects/components/ProjectsTabs";
+import {
+	SITE_FALLBACK_OG_IMAGE,
+	getSiteUrl,
+} from "@/modules/public/shared/lib/og-metadata";
 import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+// SEOP-3（SEO-05）：列表页补 OG（原列表页完全无 og: 标签，社交分享无预览）
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations("projects");
+	const title = t("meta.title");
+	const description = t("meta.description");
 
 	return {
-		title: t("meta.title"),
-		description: t("meta.description"),
+		title,
+		description,
+		openGraph: {
+			title,
+			description,
+			url: `${getSiteUrl()}/projects`,
+			type: "website",
+			images: [SITE_FALLBACK_OG_IMAGE],
+		},
+		twitter: {
+			card: "summary",
+			title,
+			description,
+			images: [SITE_FALLBACK_OG_IMAGE],
+		},
 	};
 }
 

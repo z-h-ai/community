@@ -1,7 +1,3 @@
-import {
-	AdminPermission,
-	hasPermission,
-} from "@community/lib-shared/auth/permissions";
 import { db } from "@community/lib-server/database/prisma/client";
 import {
 	buildRoleAssignmentWhere,
@@ -9,6 +5,10 @@ import {
 	findOverlappingRoleAssignment,
 	getFunctionalRolesForOrganization,
 } from "@community/lib-server/database/prisma/queries/functional-roles";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
 import { Hono } from "hono";
 import { validator } from "hono-openapi/zod";
 import { z } from "zod";
@@ -44,7 +44,10 @@ const assignmentsQuerySchema = z.object({
 const createRoleSchema = z.object({
 	name: z.string().min(1).max(64),
 	description: z.string().min(1).max(500),
-	applicableScope: z.string().max(255).optional(),
+	// ADMIN-15（工单 T-ADMIN-FIX-02）：applicableScope 收紧为枚举——
+	// 两个调用方的默认值分别为 "community"（admin 域）与 "organization"（组织域），
+	// 自由文本（max255）导致 "community-wide" 这类越界值直接入库
+	applicableScope: z.enum(["community", "organization"]).optional(),
 });
 
 const updateRoleSchema = createRoleSchema.partial().extend({

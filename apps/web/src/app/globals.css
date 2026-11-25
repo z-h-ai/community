@@ -83,6 +83,70 @@
 }
 
 /*
+ * 花火暗色派生（2026-11-25 用户裁决激活暗色切换；值表 FND-05「无暗色规范」的
+ * 推导补齐）：墨纸反转、暖黑底、橙提亮。原则：
+ * - --hh-ink/--hh-paper 互换角色（浅色的纸色 #f0eee6 作暗色文字，页面底换暖黑）
+ * - 面板/填充/线按浅色同透明度结构反转到亮色线（--hh-line 同 8-10% 反向）
+ * - --hh-orange 暗底提亮一档（#e08a6b），--hh-orange-d 用途反转（原「深橘」
+ *   在暗底不可辨，换 #e89878 cover-shape 同源浅橘）
+ * - on-ink 族语义 = 「ink 色块上的内容」：浅色 ink 深→白字；暗色 ink 亮→深字
+ * - 投影/遮罩加深（暗底阴影更重），focus 环/橘阴影保持花火橙
+ */
+.dark {
+	--hh-ink: #f0eee6;
+	--hh-ink-2: #d6d3c9;
+	--hh-paper: #191816;
+	--hh-orange: #e08a6b;
+	--hh-orange-d: #e89878;
+	--hh-orange-soft: rgba(217, 119, 87, 0.16);
+	--hh-bg: #121110;
+	--hh-surface: #1d1c19;
+	--hh-fill: #2a2825;
+	--hh-muted: #9d9b93;
+	--hh-line: rgba(240, 238, 230, 0.1);
+	--hh-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+	/*
+	 * --hh-on-accent 暗色反转：消费面 text-hh-white（橙底 CTA 主字 + selected
+	 * chip/tooltip/ink 幕墙主字）。浅色两底均深→白字；暗色橙与 ink 均提亮→深字
+	 * （与 theme.css .dark --brand-contrast #141413 同一推导），否则 selected
+	 * chip 亮底白字不可见（after-dark-events.png 实证）。
+	 */
+	--hh-on-accent: #141413;
+	--hh-cover-shape: #e89878;
+	--hh-warn-bg: rgba(255, 212, 90, 0.1);
+	--hh-warn-text: #f2c14e;
+	--hh-shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+		0 0 0 1px rgba(240, 238, 230, 0.06);
+	--hh-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5),
+		0 0 0 1px rgba(240, 238, 230, 0.06);
+	--hh-shadow-primary: 0 6px 16px rgba(217, 119, 87, 0.3);
+	--hh-shadow-primary-hover: 0 8px 22px rgba(217, 119, 87, 0.42);
+	--hh-focus-ring: 0 0 0 3px rgba(224, 138, 107, 0.22);
+	--hh-line-dash-strong: rgba(240, 238, 230, 0.24);
+	--hh-scrim: rgba(0, 0, 0, 0.55);
+	--hh-line-orange-dash: rgba(224, 138, 107, 0.6);
+	--hh-glass-topbar: rgba(18, 17, 16, 0.86);
+	--hh-glass-tabs: rgba(18, 17, 16, 0.9);
+	--hh-on-ink-muted: rgba(20, 20, 19, 0.62);
+	--hh-on-orange-muted: rgba(20, 20, 19, 0.8);
+	--hh-on-ink-faint: rgba(20, 20, 19, 0.5);
+	--hh-on-ink-label: rgba(20, 20, 19, 0.85);
+	--hh-on-ink-chip: rgba(20, 20, 19, 0.1);
+	--hh-on-ink-track: rgba(20, 20, 19, 0.12);
+	--hh-on-ink-progress: rgba(20, 20, 19, 0.15);
+	--hh-glass-arrow: rgba(42, 40, 37, 0.9);
+	--hh-shadow-toast: 0 8px 30px rgba(0, 0, 0, 0.45);
+	--hh-shadow-mbar: 0 12px 30px rgba(0, 0, 0, 0.5);
+	--hh-shadow-poster: 0 24px 50px rgba(0, 0, 0, 0.55);
+	--hh-shadow-poster-head: 0 20px 44px rgba(0, 0, 0, 0.6);
+	--hh-shadow-poster-feat: 0 14px 32px rgba(0, 0, 0, 0.4);
+	--hh-shadow-poster-mini: 0 14px 30px rgba(0, 0, 0, 0.4);
+	--hh-shadow-tabs: 0 8px 12px -10px rgba(0, 0, 0, 0.5);
+	--hh-track-cnav: rgba(128, 128, 128, 0.4);
+}
+
+/*
  * Tailwind v4 主题映射（真实生效处；tailwind.config.ts 与其保持镜像）。
  */
 @theme {
@@ -138,6 +202,27 @@
 
 	/* 全站缓动（值表 §7：--ease cubic-bezier(.2,.8,.2,1)） */
 	--ease-hh: var(--hh-ease);
+
+	/* 花火动效（值表 §7 动画清单；MAJOR 返工：裸 @keyframes 会被 Tailwind v4
+	 * 产物裁剪，须在 @theme 内注册 --animate-* token + keyframes 才进产物，
+	 * 消费点用 animate-prog / animate-pop utility）：
+	 * prog — 轮播指示器进度填充（GAP-02，6s linear forwards 对齐 AUTOPLAY_MS=6000
+	 * 与 reference style.css:321-323）；
+	 * pop  — 投票/点赞点击弹跳（GAP-14，40% 时 scale 1.18，reference style.css:134）。 */
+	--animate-prog: prog 6s linear forwards;
+	--animate-pop: pop 0.4s ease;
+
+	@keyframes prog {
+		to {
+			width: 100%;
+		}
+	}
+
+	@keyframes pop {
+		40% {
+			transform: scale(1.18);
+		}
+	}
 }
 
 @layer base {

@@ -1,17 +1,29 @@
 import { config } from "@community/config";
 import type { Session } from "@community/lib-server/auth";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
+import { db } from "@community/lib-server/database/prisma";
+import { createModuleLogger } from "@community/lib-server/logs";
 import {
+	deleteFileFromS3,
 	getSignedUploadUrl,
 	uploadFileToS3,
 } from "@community/lib-server/storage";
-import { createModuleLogger } from "@community/lib-server/logs";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
+import {
+	deleteLocalUpload,
+	guessLocalContentType,
+	localUploadUrl,
+	readLocalUpload,
+	resolveUploadDriver,
+	writeLocalUpload,
+} from "../storage/local-storage";
+import { storageReferenceMatches } from "../storage/object-cleanup";
 
 const logger = createModuleLogger("uploads");
 
@@ -32,6 +44,20 @@ for (const [bucketType, bucketName] of Object.entries(
 		bucketAliasEntries.push([trimmedType, trimmedName]);
 		bucketAliasEntries.push([trimmedType.toLowerCase(), trimmedName]);
 	}
+}
+
+// DEF-SHELL-005（B3）：桶名错位历史数据兼容读取。存量对象/落库引用可能带
+// 旧桶名（FINAL-REPORT §五 DEP-ACCT-CROSS-01 桶收口遗留），读取链按别名
+// 归一到当前桶；对象实体迁移由 scripts/storage-bucket-mismatch-audit.ts
+// 盘点并在测试环境演练，生产数据 MAIN 部署时处置
+const LEGACY_BUCKET_ALIASES = ["community-dev-public"];
+for (const legacyBucket of LEGACY_BUCKET_ALIASES) {
+	const currentBucket = config.storage.bucketNames.public?.trim();
+	if (!currentBucket || legacyBucket === currentBucket) {
+		continue;
+	}
+	bucketAliasEntries.push([legacyBucket, currentBucket]);
+	bucketAliasEntries.push([legacyBucket.toLowerCase(), currentBucket]);
 }
 
 const BUCKET_ALIAS_MAP = new Map(bucketAliasEntries);
@@ -87,6 +113,28 @@ const ALLOWED_CONTENT_TYPES = new Map([
 
 // Maximum file path length
 const MAX_PATH_LENGTH = 512;
+
+// DEF-SHELL-004（B3）：直传文件大小上限。与提交附件（event-projects.ts
+// MAX_FILE_SIZE）共用同一 env，默认 200MB——客户端既有上限语义不变
+const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 209_715_200);
+
+// S3 存储必需的环境变量
+const S3_REQUIRED_ENV_KEYS = [
+	"S3_ENDPOINT",
+	"S3_ACCESS_KEY_ID",
+	"S3_SECRET_ACCESS_KEY",
+] as const;
+
+// S3 配置守卫：缺失时返回第一个缺失的键名（VFY-ACCOUNT-11/12）
+const getMissingS3EnvKey = (): string | null => {
+	for (const key of S3_REQUIRED_ENV_KEYS) {
+		const value = process.env[key];
+		if (!value || value.trim().length === 0) {
+			return key;
+		}
+	}
+	return null;
+};
 
 // Validate file path for security
 function validateFilePath(path: string): boolean {
@@ -198,6 +246,117 @@ function hasAccessToBucket(bucket: string, user?: Session["user"]): boolean {
 
 	// Add additional bucket permission logic here as needed
 	// For example: private buckets, organization buckets, etc.
+
+	return false;
+}
+
+// ---------------------------------------------------------------------------
+// DEF-SHELL-002（B3）：删除链与属主校验
+//
+// uploads 域没有上传登记表，无法从 bucket/path 直接推导属主，因此 DELETE 端点
+// 的属主校验走「引用证明」：待删对象必须被请求者可管理的业务记录引用（用户
+// 自持字段 / 组织管理字段 / 作品附件与截图 / 本人活动照片），或请求者为平台
+// 管理员（孤儿回收运维通道）。无任何引用证明一律 403，不泄露对象存在性。
+// ---------------------------------------------------------------------------
+
+async function hasStorageOwnershipProof(
+	bucket: string,
+	storagePath: string,
+	userId: string,
+): Promise<boolean> {
+	const matches = (value: string | null | undefined) =>
+		storageReferenceMatches(value, bucket, storagePath);
+
+	// 1) 用户自持字段（头像 / 微信二维码）
+	const user = await db.user.findUnique({
+		where: { id: userId },
+		select: { image: true, wechatQrCode: true },
+	});
+	if (!user) {
+		return false;
+	}
+	if (matches(user.image) || matches(user.wechatQrCode)) {
+		return true;
+	}
+
+	// 2) 组织管理字段（logo / 封面 / 群二维码，需 owner/admin 成员身份）
+	const managedMemberships = await db.member.findMany({
+		where: { userId, role: { in: ["owner", "admin"] } },
+		select: { organizationId: true },
+	});
+	if (managedMemberships.length > 0) {
+		const organizations = await db.organization.findMany({
+			where: {
+				id: { in: managedMemberships.map((m) => m.organizationId) },
+			},
+			select: {
+				logo: true,
+				coverImage: true,
+				memberQrCode: true,
+				audienceQrCode: true,
+			},
+		});
+		if (
+			organizations.some(
+				(org) =>
+					matches(org.logo) ||
+					matches(org.coverImage) ||
+					matches(org.memberQrCode) ||
+					matches(org.audienceQrCode),
+			)
+		) {
+			return true;
+		}
+	}
+
+	// 3) 作品附件（项目属主或项目成员）；contains 预筛缩小集合后精确比对
+	const attachments = await db.projectAttachment.findMany({
+		where: {
+			fileUrl: { contains: storagePath },
+			project: { OR: [{ userId }, { members: { some: { userId } } }] },
+		},
+		select: { fileUrl: true },
+		take: 20,
+	});
+	if (attachments.some((attachment) => matches(attachment.fileUrl))) {
+		return true;
+	}
+
+	// 4) 作品截图（数组字段，属主或成员）
+	const projectsWithScreenshots = await db.project.findMany({
+		where: {
+			OR: [{ userId }, { members: { some: { userId } } }],
+			screenshots: { isEmpty: false },
+		},
+		select: { screenshots: true },
+	});
+	if (
+		projectsWithScreenshots.some((project) =>
+			project.screenshots.some((screenshot) => matches(screenshot)),
+		)
+	) {
+		return true;
+	}
+
+	// 5) 本人上传的活动照片（原图 / 水印图）
+	const photos = await db.eventPhoto.findMany({
+		where: {
+			userId,
+			OR: [
+				{ imageUrl: { contains: storagePath } },
+				{ watermarkedUrl: { contains: storagePath } },
+			],
+		},
+		select: { imageUrl: true, watermarkedUrl: true },
+		take: 20,
+	});
+	if (
+		photos.some(
+			(photo) => matches(photo.imageUrl) || matches(photo.watermarkedUrl),
+		)
+	) {
+		return true;
+	}
 
 	return false;
 }
@@ -335,6 +494,22 @@ export const uploadsRouter = new Hono<{
 				});
 			}
 
+			// local driver（UPLOAD_DRIVER=local 或 S3 env 缺失自动判定）：
+			// signedUrl 指向本地直传路由，publicUrl 同路径回读，前端流程零改动
+			if (resolveUploadDriver() === "local") {
+				const localUrl = localUploadUrl(resolvedBucket, path);
+				return c.json({ signedUrl: localUrl, publicUrl: localUrl });
+			}
+
+			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-12）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
+			}
+
 			try {
 				const signedUrl = await getSignedUploadUrl(path, {
 					bucket: resolvedBucket,
@@ -353,6 +528,68 @@ export const uploadsRouter = new Hono<{
 	.post(
 		"/direct-upload",
 		authMiddleware,
+		validator(
+			"form",
+			z
+				.object({
+					// DEF-SHELL-004（B3）：formData 此前为手动 as 断言（W-2 弱校验组），
+					// 文件/桶/路径/类型零 schema 约束直达 S3 签名层。补 zod：
+					// file 必须是 File 且非空、不超过 MAX_FILE_SIZE（与提交附件上限
+					// 同一 env，默认 200MB）；bucket/path/contentType 约束与
+					// signed-upload-url 对齐；既有合法请求字段集合不变（100% 兼容）
+					file: z
+						.instanceof(File, { message: "File is required" })
+						.refine((file) => file.size > 0, "File is empty")
+						.refine(
+							(file) => file.size <= MAX_UPLOAD_FILE_SIZE,
+							`File too large (max ${MAX_UPLOAD_FILE_SIZE} bytes)`,
+						),
+					bucket: z
+						.string()
+						.min(1, "Bucket is required")
+						.max(63, "Bucket name too long"),
+					path: z
+						.string()
+						.min(1, "File path is required")
+						.max(
+							MAX_PATH_LENGTH,
+							`Path too long (max ${MAX_PATH_LENGTH} characters)`,
+						)
+						.regex(
+							/^[a-zA-Z0-9._\/-]+$/,
+							"Path contains invalid characters",
+						)
+						.refine(
+							(path) => !path.includes(".."),
+							"Path traversal not allowed",
+						)
+						.refine(
+							(path) => !path.includes("//"),
+							"Double slashes not allowed",
+						)
+						.refine(
+							(path) => !path.startsWith("/"),
+							"Absolute paths not allowed",
+						),
+					contentType: z
+						.string()
+						.optional()
+						.refine((ct) => {
+							if (!ct) return true;
+							const normalized = normalizeMimeType(ct);
+							return (
+								normalized &&
+								ALLOWED_CONTENT_TYPES.has(normalized)
+							);
+						}, "Content type not allowed"),
+				})
+				.refine(
+					(data) => validateContentType(data.contentType, data.path),
+					{
+						message: "Content type does not match file extension",
+					},
+				),
+		),
 		describeRoute({
 			tags: ["Uploads"],
 			summary: "Direct file upload",
@@ -384,32 +621,13 @@ export const uploadsRouter = new Hono<{
 			},
 		}),
 		async (c) => {
-			const formData = await c.req.formData();
-			const file = formData.get("file") as File | null;
-			const bucket = formData.get("bucket") as string | null;
-			const path = formData.get("path") as string | null;
-			const contentType = formData.get("contentType") as
-				| string
-				| null
-				| undefined;
+			const { file, bucket, path, contentType } = c.req.valid("form");
 			const user = c.get("user");
-
-			if (!file) {
-				throw new HTTPException(400, { message: "File is required" });
-			}
-
-			if (!bucket) {
-				throw new HTTPException(400, { message: "Bucket is required" });
-			}
-
-			if (!path) {
-				throw new HTTPException(400, {
-					message: "File path is required",
-				});
-			}
 
 			const resolvedBucket = resolveBucketName(bucket);
 
+			// 纵深防御：schema 已覆盖长度/字符集/穿越，这里保留敏感目录名黑名单
+			//（.env/config/secret/key/password）等 schema 外规则
 			if (!validateFilePath(path)) {
 				throw new HTTPException(400, { message: "Invalid file path" });
 			}
@@ -440,6 +658,32 @@ export const uploadsRouter = new Hono<{
 				throw new HTTPException(403, {
 					message: "Insufficient permissions for this bucket",
 				});
+			}
+
+			// local driver：写本地目录替代 uploadFileToS3，publicUrl 走本地回读路由
+			if (resolveUploadDriver() === "local") {
+				const buffer = Buffer.from(await file.arrayBuffer());
+				const written = await writeLocalUpload(
+					resolvedBucket,
+					path,
+					buffer,
+				);
+				if (!written) {
+					throw new HTTPException(400, {
+						message: "Invalid file path",
+					});
+				}
+				const fileUrl = localUploadUrl(resolvedBucket, path);
+				return c.json({ fileUrl, publicUrl: fileUrl });
+			}
+
+			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-11）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
 			}
 
 			try {
@@ -586,5 +830,191 @@ export const uploadsRouter = new Hono<{
 					},
 				});
 			}
+		},
+	)
+	// local driver 直传端点：signed-upload-url 在 local 模式下把此地址作为
+	// signedUrl 返回，前端照旧 xhr PUT 文件体；仅 local 模式可用
+	.put(
+		"/file/:bucket/:path{.+}",
+		authMiddleware,
+		describeRoute({
+			tags: ["Uploads"],
+			summary: "Local driver direct PUT upload",
+			description:
+				"Write the request body to the local upload directory (UPLOAD_DRIVER=local only)",
+		}),
+		async (c) => {
+			if (resolveUploadDriver() !== "local") {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+
+			const bucket = c.req.param("bucket");
+			const filePath = c.req.param("path");
+			const resolvedBucket = resolveBucketName(bucket);
+
+			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
+				throw new HTTPException(400, { message: "Bucket not allowed" });
+			}
+			if (!validateFilePath(filePath)) {
+				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+
+			const buffer = Buffer.from(await c.req.arrayBuffer());
+			const written = await writeLocalUpload(
+				resolvedBucket,
+				filePath,
+				buffer,
+			);
+			if (!written) {
+				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+			return c.json({
+				fileUrl: localUploadUrl(resolvedBucket, filePath),
+			});
+		},
+	)
+	// DEF-SHELL-002（B3）：uploads 域补删除端点（带属主校验）。删除链此前只清
+	// DB 行不触对象存储，本端点给前端/删除链提供对象回收通道；S3 与 local driver
+	// 双分支语义一致（S3 DeleteObject 幂等，对象不存在同样返回成功）
+	.delete(
+		"/file/:bucket/:path{.+}",
+		authMiddleware,
+		describeRoute({
+			tags: ["Uploads"],
+			summary: "Delete an uploaded object",
+			description:
+				"Delete an uploaded object by bucket and path. Requires an ownership proof: the object must be referenced by a record the requester manages (own avatar/QR code, managed organization fields, own project attachments/screenshots, own event photos), or the requester must be a platform admin.",
+			responses: {
+				200: {
+					description: "Object deleted (or already absent)",
+				},
+				400: {
+					description: "Bad request - invalid bucket or path",
+				},
+				401: {
+					description: "Unauthorized - authentication required",
+				},
+				403: {
+					description:
+						"Forbidden - no ownership proof for this object",
+				},
+				503: {
+					description: "S3 storage not configured",
+				},
+			},
+		}),
+		async (c) => {
+			const bucket = c.req.param("bucket");
+			const filePath = c.req.param("path");
+			const user = c.get("user");
+			const resolvedBucket = resolveBucketName(bucket);
+
+			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
+				throw new HTTPException(400, { message: "Bucket not allowed" });
+			}
+			if (!validateFilePath(filePath)) {
+				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+			if (!hasAccessToBucket(resolvedBucket, user)) {
+				throw new HTTPException(403, {
+					message: "Insufficient permissions for this bucket",
+				});
+			}
+
+			if (!user) {
+				throw new HTTPException(401, {
+					message: "Authentication required",
+				});
+			}
+
+			const isPlatformAdmin = isAdmin(user);
+			if (
+				!isPlatformAdmin &&
+				!(await hasStorageOwnershipProof(
+					resolvedBucket,
+					filePath,
+					user.id,
+				))
+			) {
+				throw new HTTPException(403, {
+					message: "You don't have permission to delete this object",
+				});
+			}
+
+			// local driver：删除本地落盘文件（路径非法 400 / 不存在 404）
+			if (resolveUploadDriver() === "local") {
+				const deleted = await deleteLocalUpload(
+					resolvedBucket,
+					filePath,
+				);
+				if (deleted === null) {
+					throw new HTTPException(400, {
+						message: "Invalid file path",
+					});
+				}
+				if (deleted === false) {
+					throw new HTTPException(404, { message: "Not found" });
+				}
+				return c.json({ success: true });
+			}
+
+			// S3 未配置时明确返回 503 并指出缺失键名（与直传端点守卫一致）
+			const missingS3EnvKey = getMissingS3EnvKey();
+			if (missingS3EnvKey) {
+				return c.json(
+					{ error: `S3 storage not configured: ${missingS3EnvKey}` },
+					503,
+				);
+			}
+
+			try {
+				await deleteFileFromS3(filePath, { bucket: resolvedBucket });
+			} catch (error) {
+				console.error("Failed to delete object:", error);
+				throw new HTTPException(500, {
+					message: "Failed to delete object",
+				});
+			}
+
+			return c.json({ success: true });
+		},
+	)
+	// local driver 公开回读端点（对应 S3 的公开 endpoint），静态服务语义：
+	// 按 bucket/path 回读本地文件，Content-Type 按扩展名推断
+	.get(
+		"/file/:bucket/:path{.+}",
+		describeRoute({
+			tags: ["Uploads"],
+			summary: "Serve locally uploaded file",
+			description:
+				"Read a locally uploaded file by bucket and path (UPLOAD_DRIVER=local only)",
+		}),
+		async (c) => {
+			if (resolveUploadDriver() !== "local") {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+
+			const bucket = c.req.param("bucket");
+			const filePath = c.req.param("path");
+			const resolvedBucket = resolveBucketName(bucket);
+
+			// 公开端点：校验失败一律 404，不区分原因（不泄露路径信息）
+			if (
+				!ALLOWED_BUCKETS.has(resolvedBucket) ||
+				!validateFilePath(filePath)
+			) {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+
+			const content = await readLocalUpload(resolvedBucket, filePath);
+			if (!content) {
+				throw new HTTPException(404, { message: "Not found" });
+			}
+			// Hono c.body 的 Data 形要求 Uint8Array<ArrayBuffer>（Buffer 的
+			// buffer 是 ArrayBufferLike），拷一层兜类型
+			return c.body(new Uint8Array(content), 200, {
+				"Content-Type": guessLocalContentType(filePath),
+				"Cache-Control": "public, max-age=31536000, immutable",
+			});
 		},
 	);

@@ -1,10 +1,12 @@
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 interface MemberCardProps {
 	name: string;
 	image: string | null;
+	/** T-SHELL-V32-01 SH-1：稳定头像分配键（成员用户 id） */
+	userId?: string | null;
 	profileLink?: string;
 	badge?: ReactNode;
 	subtitle?: string | null;
@@ -16,6 +18,7 @@ interface MemberCardProps {
 export function MemberCard({
 	name,
 	image,
+	userId,
 	profileLink,
 	badge,
 	subtitle,
@@ -28,6 +31,7 @@ export function MemberCard({
 			<UserAvatar
 				name={name}
 				avatarUrl={image}
+				userId={userId}
 				className="h-10 w-10 shrink-0"
 			/>
 			<div className="flex-1 min-w-0">
@@ -89,6 +93,7 @@ interface MemberListProps {
 		id: string;
 		name: string;
 		image: string | null;
+		userId?: string | null;
 		profileLink?: string;
 		badge?: ReactNode;
 		subtitle?: string | null;
@@ -118,7 +123,11 @@ export function MemberList({
 			className={`grid gap-2 ${columns === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}
 		>
 			{members.map((member) => (
-				<MemberCard key={member.id} {...member} />
+				<MemberCard
+					key={member.id}
+					{...member}
+					userId={member.userId ?? member.id}
+				/>
 			))}
 		</div>
 	);

@@ -14,11 +14,12 @@ import {
 import {
 	LayoutDashboard,
 	MoreHorizontal,
+	QrCode,
 	ScanLine,
 	Share2,
 	Trophy,
 } from "lucide-react";
-import { HH_BTN_GHOST, HH_BTN_PRIMARY } from "../../hh-style";
+import { HH_BTN_PRIMARY } from "../../hh-style";
 
 type MoreAction = {
 	key: string;
@@ -34,6 +35,8 @@ export function MobileCTA({
 	eventId,
 	isEventAdmin,
 	registerLabel,
+	metaLabel,
+	eventTitle,
 	onRegister,
 	onCancel,
 	onShare,
@@ -54,6 +57,10 @@ export function MobileCTA({
 	eventId: string;
 	isEventAdmin?: boolean;
 	registerLabel: string;
+	/** mbar small 行：日期 · 剩余席位（值表 §10.6 .mbar） */
+	metaLabel?: string;
+	/** mbar b 行：活动名 */
+	eventTitle?: string;
 	onRegister: () => void;
 	onCancel: () => void;
 	onShare: () => void;
@@ -77,6 +84,17 @@ export function MobileCTA({
 
 	const moreActions = (
 		[
+			// DEF-EVENTS-028（B3）：签到二维码入口接线（MAIN 裁决=接线侧）——
+			// onShowQR/canShowQr 此前声明未使用，APPROVED 用户一键直达
+			// 既有 QRGenerator 弹窗（EventDetailsClient setShowQRGenerator），
+			// 替代原「查看须知 → 查看电子票」两跳动线；非 APPROVED 不渲染
+			{
+				key: "qr",
+				label: "签到二维码",
+				icon: <QrCode className="mr-2 h-4 w-4" />,
+				onClick: onShowQR,
+				show: canShowQr === true,
+			},
 			canCancel
 				? {
 						key: "cancel",
@@ -144,19 +162,32 @@ export function MobileCTA({
 
 	return (
 		<>
-			{/* 移动端底部操作条（§9.3/.mbar）：悬浮 24px 圆角 surface 条 + shadow-hh-lg */}
+			{/* 移动端底部报名条（值表 §9.4/§10.6 .mbar，style.css:377）：
+				fixed 下 calc(86px + safe-area)、z 45、圆角 20px、
+				padding 10px 10px 10px 18px；用户裁决（2026-11-20）原版 ink 黑条
+				改 surface 白条（TabBar 同款视觉语言，全站无黑块）；
+				small 日期/席位 + b 活动名双行 */}
 			<div
-				className={cn("fixed inset-x-3 bottom-0 z-30 lg:hidden")}
+				className="fixed inset-x-3 z-[45] lg:hidden"
 				style={{
-					paddingBottom:
-						"calc(12px + env(safe-area-inset-bottom, 12px))",
+					bottom: "calc(86px + env(safe-area-inset-bottom, 0px))",
 				}}
 			>
-				<div className="flex items-center gap-2 rounded-[24px] border border-hh-line bg-hh-surface p-2 shadow-hh-lg">
+				<div className="flex items-center gap-2 rounded-[20px] bg-hh-surface p-2 pl-[18px] text-hh-ink shadow-hh-lg">
+					<div className="min-w-0 flex-1">
+						{metaLabel ? (
+							<small className="block text-[11px] leading-[1.4] text-hh-muted">
+								{metaLabel}
+							</small>
+						) : null}
+						<b className="block truncate text-sm leading-[1.4] font-semibold">
+							{eventTitle ?? registerLabel}
+						</b>
+					</div>
 					{isEventAdmin ? (
 						<Button
 							variant="ghost"
-							className="!h-10 !w-10 !shrink-0 !rounded-full !p-0 !text-hh-ink !shadow-none hover:!bg-hh-fill"
+							className="!h-10 !w-10 !shrink-0 !rounded-full !border-transparent !bg-transparent !p-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
 							onClick={handleManage}
 							aria-label="后台管理"
 						>
@@ -165,7 +196,7 @@ export function MobileCTA({
 					) : null}
 					<Button
 						variant="ghost"
-						className={`${HH_BTN_GHOST} !w-10 shrink-0 !px-0`}
+						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
 						onClick={() => setIsMoreOpen(true)}
 						aria-label="更多操作"
 					>
@@ -173,7 +204,7 @@ export function MobileCTA({
 					</Button>
 					<Button
 						variant="ghost"
-						className={`${HH_BTN_GHOST} !w-10 shrink-0 !px-0`}
+						className="!h-10 !w-10 shrink-0 !rounded-full !border-transparent !bg-transparent !px-0 !text-hh-ink !shadow-none hover:!bg-hh-ink/10"
 						onClick={onShare}
 						aria-label="分享"
 					>
@@ -181,7 +212,7 @@ export function MobileCTA({
 					</Button>
 					<Button
 						variant="ghost"
-						className={`${HH_BTN_PRIMARY} flex-1`}
+						className={`${HH_BTN_PRIMARY} shrink-0`}
 						onClick={onRegister}
 						disabled={registerDisabled}
 					>

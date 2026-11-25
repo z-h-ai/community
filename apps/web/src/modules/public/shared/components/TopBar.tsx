@@ -1,11 +1,12 @@
 "use client";
 
 import { getResourceNavItemKeys } from "@/modules/public/shared/lib/sidebar-nav-policy";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { config } from "@community/config";
 import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { cn } from "@community/lib-shared/utils";
+import { ColorModeToggle } from "@community/ui/shared/ColorModeToggle";
 import { Logo } from "@community/ui/shared/Logo";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -52,8 +53,6 @@ interface TopNavItem {
 
 /** 壳层唯一断点：lg = 901px（C-03，globals.css @theme --breakpoint-lg: 901px） */
 
-const LOCALE_PREFIX_PATTERN = /^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/;
-
 /** 桌面主项（full-style.md「顶栏容量」：活动/作品/动态/任务/排行榜为主项） */
 const PRIMARY_NAV: TopNavItem[] = [
 	{
@@ -96,10 +95,9 @@ export function TopBar({ className }: { className?: string }) {
 	const { user } = useSession();
 	const pathname = usePathname();
 
-	const normalizedPathname = useMemo(() => {
-		const withoutLocale = pathname.replace(LOCALE_PREFIX_PATTERN, "");
-		return withoutLocale || "/";
-	}, [pathname]);
+	// 站点未启用 locale 前缀路由（/zh/me 实测 404）；原两位字母前缀正则会把
+	// /me 误剥成首页、/me/bookmarks 误剥成 /bookmarks，故直接透传 pathname。
+	const normalizedPathname = useMemo(() => pathname || "/", [pathname]);
 
 	const isActive = (href: string, exact?: boolean) =>
 		exact
@@ -203,7 +201,9 @@ export function TopBar({ className }: { className?: string }) {
 					aria-label={config.appName}
 					className="flex shrink-0 items-center rounded-[10px]"
 				>
-					<Logo className="[&_div]:mr-0 [&_img]:h-5 lg:[&_img]:h-[22px]" />
+					{/* 2026-11-25 用户裁决：logo 放大（原值表 §9.2 图高 22px 偏小）——
+					 * 移动 20→28px、桌面 22→32px，顶栏 56/68px 内垂直居中不动 */}
+					<Logo className="[&_div]:mr-0 [&_img]:h-7 lg:[&_img]:h-8" />
 				</NextLink>
 
 				<div className="ml-auto flex items-center">
@@ -272,6 +272,12 @@ export function TopBar({ className }: { className?: string }) {
 						className="mx-[10px] hidden h-[22px] w-px shrink-0 bg-hh-line lg:block"
 					/>
 
+					{/* 暗色切换（2026-11-25 用户裁决激活；参考稿无此控件，按值表
+					 * §11.1 控件语言推导：36px 图标钮、fill hover、聚焦橙环） */}
+					<div className="mr-1 hidden lg:block">
+						<ColorModeToggle />
+					</div>
+
 					{/* 账号胶囊（值表 §9.2/.me、§9.3 移动收敛） */}
 					{user ? (
 						<NextLink
@@ -285,6 +291,7 @@ export function TopBar({ className }: { className?: string }) {
 							<UserAvatar
 								name={user.name ?? ""}
 								avatarUrl={user.image}
+								userId={user.id}
 								className="size-[30px] shrink-0 lg:size-[26px]"
 							/>
 							<span className="hidden max-w-[120px] truncate lg:inline">
@@ -299,7 +306,9 @@ export function TopBar({ className }: { className?: string }) {
 								"px-3.5 shadow-hh lg:px-3 lg:pl-1.5 lg:shadow-none",
 							)}
 						>
-							<UserCircleIcon className="h-[22px] w-[22px] shrink-0 lg:h-[18px] lg:w-[18px]" />
+							{/* 值表 §9.3（style.css:183-184）：移动登录胶囊只留「登录」文字，
+							 * .ic 隐藏；桌面（§9.2）icon+文字 */}
+							<UserCircleIcon className="hidden h-[18px] w-[18px] shrink-0 lg:block" />
 							<span>{t("common.menu.login")}</span>
 						</NextLink>
 					)}

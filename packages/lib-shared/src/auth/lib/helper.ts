@@ -7,11 +7,15 @@ interface ActiveOrganization {
 	members?: ActiveOrganizationMember[] | null;
 }
 
+/**
+ * CROSS-07（B3）：平台 admin/super_admin 不再视作组织管理员，组织管理
+ * 判定只认组织成员角色（owner/admin）。调用侧请优先使用
+ * `isOrganizationAdminByMembership`（apps/web org 域守卫口径）。
+ */
 export function isOrganizationAdmin(
 	organization?: ActiveOrganization | null,
 	user?: {
 		id: string;
-		role?: string | null;
 	} | null,
 ) {
 	const userOrganizationRole = organization?.members?.find((member: any) => {
@@ -21,9 +25,5 @@ export function isOrganizationAdmin(
 		return false;
 	})?.role;
 
-	return (
-		["owner", "admin"].includes(userOrganizationRole ?? "") ||
-		user?.role === "admin" ||
-		user?.role === "super_admin"
-	);
+	return ["owner", "admin"].includes(userOrganizationRole ?? "");
 }

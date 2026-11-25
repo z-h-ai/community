@@ -1,5 +1,6 @@
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { getSession } from "@/modules/shared/auth/lib/server";
 import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { createDemoReader } from "@/server/demo";
 import { db } from "@community/lib-server/database/prisma";
@@ -39,6 +40,22 @@ export interface HomeEventItem {
 	/** 活动类型标签（MEETUP/HACKATHON） */
 	typeLabel: string;
 	isEnded: boolean;
+	/**
+	 * PV-ORG-013（T-ORG-V32-03 OR-4）：活动阶段（real 路径推导，demo 投影
+	 * 不填回落报名中口径）。近期列表 endTime >= now 恒成立，已开始未结束
+	 * 即进行中；COMPLETED 为已结束。
+	 */
+	phase?: "upcoming" | "ongoing" | "ended";
+	/**
+	 * GAP-07 报名面：已通过报名数 / 名额上限 / 当前用户报名态。
+	 * demo 从详情投影取数（approvedRegistrationCount/registration）；real 路径
+	 * 由 DB 聚合接线（返工）：registeredCount = EventRegistration(APPROVED) 计数、
+	 * capacity = Event.maxAttendees（可空，null 时不渲染进度条与剩余名额）、
+	 * myRegistration = 当前会话用户在该场的报名态（未登录为 null）。
+	 */
+	registeredCount: number | null;
+	capacity: number | null;
+	myRegistration: "APPROVED" | "PENDING" | "WAITLISTED" | null;
 }
 
 export interface HomeWorkItem {
@@ -66,6 +83,8 @@ export interface HomeWall {
 	eventId: string;
 	eventTitle: string;
 	eventHref: string;
+	/** 场次短标（活动类型中文名，GAP-09 tag.ink / GAP-18 mini 封面 label 共用） */
+	eventLabel: string | null;
 	items: HomeWorkItem[];
 	showVotes: boolean;
 }
@@ -152,6 +171,9 @@ function loadFromDemo(
 			hostName: detail.organization?.name ?? null,
 			typeLabel: typeLabel(summary.type),
 			isEnded: summary.isEnded,
+			registeredCount: detail.approvedRegistrationCount ?? null,
+			capacity: null,
+			myRegistration: detail.registration ?? null,
 		};
 	};
 
@@ -193,6 +215,7 @@ function loadFromDemo(
 			eventId: wallEvent.id,
 			eventTitle: wallEvent.title,
 			eventHref: eventHref(wallEvent.id, wallEvent.shortId),
+			eventLabel: typeLabel(wallEvent.type),
 			items,
 			showVotes: list.canShowVotes,
 		};
@@ -235,7 +258,7 @@ function loadFromDemo(
 		pastEvents,
 		wall,
 		featuredSubmission,
-		members: scene.users.slice(0, 8).map((user) => ({
+		members: scene.users.slice(0, 12).map((user) => ({
 			name: user.name,
 			image: user.image ?? null,
 		})),
@@ -376,19 +399,111 @@ async function loadFromReal(
 	formatDate: (value: string) => string,
 	typeLabel: (value: string) => string,
 ): Promise<HomeData> {
-	const [upcoming, completed, memberCount, projectCount, eventCount, wall] =
+	const [
+		upcoming,
+		completedRows,
+		memberCount,
+		projectCount,
+		eventCount,
+		wall,
+	] = await Promise.all([
+		getEvents({ status: "PUBLISHED", limit: RECENT_EVENT_LIMIT }),
+		// PV-ORG-012（T-ORG-V32-03 OR-4）：getEvents 把 status=COMPLETED
+		// 翻译成 where.status="PUBLISHED"（lib 禁改），往期直查 DB
+		// status=COMPLETED，取最近结束的场次
+		db.event.findMany({
+			where: { status: "COMPLETED" },
+			select: {
+				id: true,
+				shortId: true,
+				title: true,
+				type: true,
+				status: true,
+				startTime: true,
+				coverImage: true,
+				isOnline: true,
+				address: true,
+				organization: { select: { name: true } },
+				organizer: { select: { name: true } },
+			},
+			orderBy: [{ endTime: "desc" }],
+			take: PAST_EVENT_LIMIT,
+		}),
+		db.user.count(),
+		db.project.count(),
+		db.event.count({ where: { status: "PUBLISHED" } }),
+		loadRealWall(),
+	]);
+
+	// GAP-07/08 数据接线返工（QV FAIL#1/#2）：真实报名面 + 成员头像，全部
+	// 只读 DB 聚合，不建第二数据源、不改 API/权限。列表页只挂近期+往期共
+	// RECENT_EVENT_LIMIT+PAST_EVENT_LIMIT 场的报名聚合。
+	const listedIds = [...upcoming.events, ...completedRows].map(
+		(event) => event.id,
+	);
+	const session = await getSession();
+	const currentUserId = session?.user?.id ?? null;
+
+	const [registrationCounts, capacities, myRegistrations, memberRows] =
 		await Promise.all([
-			getEvents({ status: "PUBLISHED", limit: RECENT_EVENT_LIMIT }),
-			getEvents({
-				status: "COMPLETED",
-				showExpired: true,
-				limit: PAST_EVENT_LIMIT,
+			// 已通过报名数：EventRegistration(APPROVED) 按场聚合
+			db.eventRegistration.groupBy({
+				by: ["eventId"],
+				where: {
+					eventId: { in: listedIds },
+					status: "APPROVED",
+				},
+				_count: { _all: true },
 			}),
-			db.user.count(),
-			db.project.count(),
-			db.event.count({ where: { status: "PUBLISHED" } }),
-			loadRealWall(),
+			// 名额上限：Event.maxAttendees（可空 → capacity null）
+			db.event.findMany({
+				where: { id: { in: listedIds } },
+				select: { id: true, maxAttendees: true },
+			}),
+			// 当前会话用户在列表场次的有效报名态（未登录跳过查询）
+			currentUserId
+				? db.eventRegistration.findMany({
+						where: {
+							userId: currentUserId,
+							eventId: { in: listedIds },
+							status: {
+								in: ["APPROVED", "PENDING", "WAITLISTED"],
+							},
+						},
+						select: { eventId: true, status: true },
+					})
+				: Promise.resolve(
+						[] as Array<{
+							eventId: string;
+							status: "APPROVED" | "PENDING" | "WAITLISTED";
+						}>,
+					),
+			// 帧4 faces2 成员头像：新注册用户前 12（User.name/image 公开档案字段）
+			db.user.findMany({
+				select: { name: true, image: true },
+				orderBy: { createdAt: "desc" },
+				take: 12,
+			}),
 		]);
+
+	const countByEvent = new Map(
+		registrationCounts.map((row) => [row.eventId, row._count._all]),
+	);
+	const capacityByEvent = new Map(
+		capacities.map((row) => [row.id, row.maxAttendees]),
+	);
+	// where 已限定三种有效态，但 Prisma 返回类型仍是全枚举——此处显式收窄
+	const myRegistrationByEvent = new Map<
+		string,
+		"APPROVED" | "PENDING" | "WAITLISTED"
+	>(
+		myRegistrations.map(
+			(row): [string, "APPROVED" | "PENDING" | "WAITLISTED"] => [
+				row.eventId,
+				row.status as "APPROVED" | "PENDING" | "WAITLISTED",
+			],
+		),
+	);
 
 	const toEventItem = (row: {
 		id: string;
@@ -416,14 +531,21 @@ async function loadFromReal(
 		hostName: row.organization?.name ?? row.organizer?.name ?? null,
 		typeLabel: typeLabel(row.type),
 		isEnded: row.status === "COMPLETED",
+		phase:
+			row.status === "COMPLETED"
+				? "ended"
+				: new Date(row.startTime).getTime() <= Date.now()
+					? "ongoing"
+					: "upcoming",
+		registeredCount: countByEvent.get(row.id) ?? 0,
+		capacity: capacityByEvent.get(row.id) ?? null,
+		myRegistration: myRegistrationByEvent.get(row.id) ?? null,
 	});
 
 	const recentEvents = upcoming.events
 		.map(toEventItem)
 		.slice(0, RECENT_EVENT_LIMIT);
-	const pastEvents = completed.events
-		.map(toEventItem)
-		.slice(0, PAST_EVENT_LIMIT);
+	const pastEvents = completedRows.map(toEventItem);
 
 	const wallData: HomeWall | null =
 		wall.event && wall.items.length > 0
@@ -431,6 +553,7 @@ async function loadFromReal(
 					eventId: wall.event.id,
 					eventTitle: wall.event.title,
 					eventHref: eventHref(wall.event.id, wall.event.shortId),
+					eventLabel: typeLabel(wall.event.type),
 					items: wall.items,
 					showVotes:
 						wall.event.type === "HACKATHON"
@@ -462,7 +585,11 @@ async function loadFromReal(
 					coverImage: featured.coverImage,
 				}
 			: null,
-		members: [],
+		// 帧4 faces2（GAP-08 返工）：真实成员头像（新注册前 12），无成员则该帧不 build
+		members: memberRows.map((row) => ({
+			name: row.name,
+			image: row.image ?? null,
+		})),
 		organizations: [],
 	};
 }

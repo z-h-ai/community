@@ -1,41 +1,6 @@
 "use client";
 
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@community/ui/ui/table";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
-import {
-	Calendar,
-	Users,
-	MapPin,
-	Clock,
-	Plus,
-	Edit,
-	Eye,
-	ExternalLink,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
 	HH_BTN_SM,
@@ -58,6 +23,42 @@ import {
 	HH_TAG_WARN,
 } from "@account/organizations/components/huahuo-org-settings";
 import { cn } from "@community/lib-shared/utils";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@community/ui/ui/table";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import {
+	Calendar,
+	Clock,
+	Edit,
+	ExternalLink,
+	Eye,
+	MapPin,
+	Plus,
+	Users,
+} from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface OrganizationEvent {
 	id: string;
@@ -67,7 +68,14 @@ interface OrganizationEvent {
 	shortDescription?: string;
 	startTime: string;
 	endTime: string;
-	status: "DRAFT" | "PUBLISHED" | "CANCELLED";
+	// EV-3：BE-1 管理分支后全状态可见，类型放宽为 DB 全量 6 态
+	status:
+		| "DRAFT"
+		| "PUBLISHED"
+		| "CANCELLED"
+		| "ONGOING"
+		| "COMPLETED"
+		| "REGISTRATION_CLOSED";
 	address?: string;
 	maxAttendees?: number;
 	createdAt: string;
@@ -76,8 +84,11 @@ interface OrganizationEvent {
 }
 
 export function OrganizationEventsAdmin() {
+	// GAP-38：slug 取值源唯一——useParams 取代 window.location 魔法下标
+	const params = useParams();
 	const [events, setEvents] = useState<OrganizationEvent[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [activeTab, setActiveTab] = useState("all");
 
 	useEffect(() => {
@@ -86,7 +97,7 @@ export function OrganizationEventsAdmin() {
 
 	const fetchEvents = async () => {
 		try {
-			const orgSlug = window.location.pathname.split("/")[2];
+			const orgSlug = params.slug as string;
 
 			// First, get the organization ID from the slug
 			const orgResponse = await fetch(
@@ -97,9 +108,13 @@ export function OrganizationEventsAdmin() {
 			}
 			const orgData = await orgResponse.json();
 
-			// Then, get events for this organization - don't specify status to get all events
+			// Then, get events for this organization.
+			// EV-3（T-EVENTS-V31-03）：adminScope=organization 显式参数——
+			// BE 管理分支（T-EVENTS-V31-01 BE-1）对成员 role∈{admin,owner}
+			// 返回全状态活动（DRAFT/CANCELLED/已结束），无权限静默降级为
+			// 默认可见性；游客语义零变化。
 			const response = await fetch(
-				`/api/events?organizationId=${orgData.id}&limit=100`,
+				`/api/events?organizationId=${orgData.id}&adminScope=organization&limit=100`,
 			);
 			if (response.ok) {
 				const data = await response.json();
@@ -118,36 +133,51 @@ export function OrganizationEventsAdmin() {
 				);
 
 				setEvents(eventsWithRegistrationCount);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：活动列表失败落 loadFailed，不再伪装空态（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch events:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
 	};
 
 	const getStatusBadge = (status: string) => {
-		// 值表 §10.5 三色标签（B13 活动先例）：已发布 hot / 草稿 muted / 已取消 warn（零红）
+		// 值表 §10.5 三色标签（B13 活动先例）：hot=发布/进行中高亮、
+		// muted=草稿/已截止/已完结弱化、warn=已取消（零红）。
+		// EV-3：补管理场景全状态三态（口径同 EventCard getStatusStyle）
 		const statusConfig = {
 			DRAFT: {
-				variant: "secondary" as const,
 				className: HH_TAG_MUTED,
 				text: "草稿",
 			},
 			PUBLISHED: {
-				variant: "default" as const,
 				className: HH_TAG_HOT,
 				text: "已发布",
 			},
+			ONGOING: {
+				className: HH_TAG_HOT,
+				text: "进行中",
+			},
+			REGISTRATION_CLOSED: {
+				className: HH_TAG_MUTED,
+				text: "报名截止",
+			},
+			COMPLETED: {
+				className: HH_TAG_MUTED,
+				text: "已完结",
+			},
 			CANCELLED: {
-				variant: "destructive" as const,
 				className: HH_TAG_WARN,
 				text: "已取消",
 			},
 		};
 		return (
 			statusConfig[status as keyof typeof statusConfig] || {
-				variant: "secondary" as const,
 				className: HH_TAG_MUTED,
 				text: status,
 			}
@@ -166,6 +196,31 @@ export function OrganizationEventsAdmin() {
 				return events;
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					组织活动列表加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchEvents();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (
@@ -448,9 +503,6 @@ export function OrganizationEventsAdmin() {
 															}
 														>
 															<Badge
-																variant={
-																	statusConfig.variant
-																}
 																className={
 																	statusConfig.className
 																}

@@ -3,7 +3,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import {
 	Edit,
-	Heart,
 	Image,
 	LayoutGrid,
 	List,
@@ -15,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
@@ -23,6 +22,7 @@ import {
 	useEventSubmissions,
 	useUnvoteSubmission,
 	useVoteSubmission,
+	useVotingResults,
 } from "@/features/event-submissions/hooks";
 import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
 import { usePageVisibility } from "@/hooks/use-page-visibility";
@@ -80,6 +80,8 @@ interface EventSubmissionsGalleryProps {
 	showResults?: boolean;
 	// When true, allow voting; when false, disable voting buttons
 	isVotingOpen?: boolean;
+	// 投票窗口确已结束（endTime 已过）：未结束时关闭态应显示「投票未开放」而非「已结束」
+	votingEnded?: boolean;
 	// When true (default), gallery shows vote counts and live standings; when false, hide them
 	showVotesOnGallery?: boolean;
 	// Whether submissions are currently open for this event
@@ -90,6 +92,8 @@ interface EventSubmissionsGalleryProps {
 	dataSource?: "demo" | "live";
 	/** demo 数据面：活动报名状态来自 demo 投影（真实 /api/events/:id/registration 不存在） */
 	demoRegistration?: "APPROVED" | "PENDING" | "WAITLISTED" | null;
+	/** DEF-EVENTS-012（B3）：预置过滤（?mine=1 → mine，管理我的作品落点） */
+	defaultFilter?: "all" | "mine" | "voted";
 }
 
 // Available sort options
@@ -105,18 +109,22 @@ export function EventSubmissionsGallery({
 	eventId,
 	showResults = false,
 	isVotingOpen = false,
+	votingEnded = false,
 	showVotesOnGallery = true,
 	isSubmissionOpen = false,
 	showInlineSubmissionCta = true,
 	dataSource = "live",
 	demoRegistration = null,
+	defaultFilter = "all",
 }: EventSubmissionsGalleryProps) {
 	// Default to earliest submission order (Oldest -> Newest)
 	const [sortValue, setSortValue] = useState("createdAt:asc");
 	const [sortBy, sortOrder] = sortValue.split(":");
 
-	// 筛选状态
-	const [filter, setFilter] = useState<"all" | "mine" | "voted">("all");
+	// 筛选状态（DEF-EVENTS-012：可由 ?mine=1 预置，落「我的作品」视图）
+	const [filter, setFilter] = useState<"all" | "mine" | "voted">(
+		defaultFilter,
+	);
 	const [viewMode, setViewMode] = useState<"grid" | "list">("list");
 	const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 	const [pendingSubmissionIds, setPendingSubmissionIds] = useState<
@@ -125,6 +133,8 @@ export function EventSubmissionsGallery({
 	const [remainingVotesOverride, setRemainingVotesOverride] = useState<
 		number | null
 	>(null);
+	// .vote pop 反馈（值表 §10.5：点击加 .pop，pop .35s 40% scale(1.18)）——纯视觉，不影响投票数据流
+	const [popVoteId, setPopVoteId] = useState<string | null>(null);
 
 	const markSubmissionPending = (id: string) => {
 		setPendingSubmissionIds((prev) => {
@@ -133,6 +143,23 @@ export function EventSubmissionsGallery({
 			return next;
 		});
 	};
+
+	// 触发 .vote pop（350ms 后移除类名；重复点击重新计时）
+	const votePopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const triggerVotePop = (id: string) => {
+		if (votePopTimer.current) {
+			clearTimeout(votePopTimer.current);
+		}
+		setPopVoteId(id);
+		votePopTimer.current = setTimeout(() => setPopVoteId(null), 350);
+	};
+	useEffect(() => {
+		return () => {
+			if (votePopTimer.current) {
+				clearTimeout(votePopTimer.current);
+			}
+		};
+	}, []);
 
 	const clearSubmissionPending = (id: string) => {
 		setPendingSubmissionIds((prev) => {
@@ -150,6 +177,19 @@ export function EventSubmissionsGallery({
 	// Unified gate: whether we can show any vote numbers or standings in the gallery
 	const canShowVotes =
 		showVotesOnGallery && (showResults || showLiveVoteVisuals);
+
+	// DEF-EVENTS-010（B3）：结果模式接通专用投票结果端点
+	// GET /api/events/:eventId/voting-results（服务端 judgeWeight/publicWeight
+	// 综合分 + rank），最终榜单不再纯客户端排序。非 HACKATHON（端点 400）或
+	// demo 数据面回退既有客户端 voteCount 排序，既有行为 100% 兼容。
+	const { data: votingResults, isError: isVotingResultsError } =
+		useVotingResults(eventId, {
+			enabled: canShowVotes && showResults && dataSource !== "demo",
+		});
+	const serverRankedResults =
+		showResults && !isVotingResultsError
+			? (votingResults?.submissions ?? null)
+			: null;
 
 	// Ensure `voteCount` sort is only used when vote visibility is allowed
 	useEffect(() => {
@@ -458,9 +498,12 @@ export function EventSubmissionsGallery({
 		const noVotesLeft =
 			remainingVotes !== null && remainingVotes <= 0 && !hasVoted;
 		const isPending = pendingSubmissionIds.has(submission.id);
-		const buttonTouchClass = "!h-10 !px-4 !text-sm md:!h-8 md:!px-3.5";
+		// .vote 固定 32px（值表 §10.5，无移动端放大）
+		const buttonTouchClass = "!h-8 !px-3.5 !text-[13px]";
+		const votePopClass =
+			popVoteId === submission.id ? "hh-vote-pop" : undefined;
 
-		// 投票未开放时禁用所有投票按钮
+		// 投票未开放时禁用所有投票按钮（区分「未开放」与「已结束」，避免误导）
 		if (!isVotingOpen) {
 			return (
 				<Button
@@ -469,7 +512,7 @@ export function EventSubmissionsGallery({
 					disabled
 					className={cn(buttonTouchClass, HH_VOTE_MUTED)}
 				>
-					投票已结束
+					{votingEnded ? "投票已结束" : "投票未开放"}
 				</Button>
 			);
 		}
@@ -551,9 +594,12 @@ export function EventSubmissionsGallery({
 				<Button
 					variant="ghost"
 					size="sm"
-					onClick={() => handleUnvote(submission)}
+					onClick={() => {
+						triggerVotePop(submission.id);
+						handleUnvote(submission);
+					}}
 					disabled={isPending}
-					className={cn(buttonTouchClass, HH_VOTE_ON)}
+					className={cn(buttonTouchClass, votePopClass, HH_VOTE_ON)}
 				>
 					{isPending ? (
 						<Loader2 className="h-4 w-4 animate-spin" />
@@ -600,8 +646,11 @@ export function EventSubmissionsGallery({
 				variant="ghost"
 				size="sm"
 				disabled={isPending}
-				onClick={() => handleVote(submission)}
-				className={cn(buttonTouchClass, HH_VOTE)}
+				onClick={() => {
+					triggerVotePop(submission.id);
+					handleVote(submission);
+				}}
+				className={cn(buttonTouchClass, votePopClass, HH_VOTE)}
 			>
 				{isPending ? (
 					<Loader2 className="h-4 w-4 animate-spin" />
@@ -632,6 +681,12 @@ export function EventSubmissionsGallery({
 
 	return (
 		<div className="space-y-6">
+			{/* .vote pop（值表 §10.5，style.css:134）：点击 .35s，40% scale(1.18) */}
+			<style>
+				{
+					"@keyframes hh-vote-pop { 40% { transform: scale(1.18) } } .hh-vote-pop { animation: hh-vote-pop 0.35s var(--hh-ease, cubic-bezier(.2,.8,.2,1)) both; }"
+				}
+			</style>
 			<div className="space-y-3">
 				<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 					<div className="min-w-0">
@@ -690,7 +745,7 @@ export function EventSubmissionsGallery({
 									登录后即可参与投票
 								</p>
 							)
-						) : showResults ? (
+						) : votingEnded ? (
 							<p className="text-sm text-hh-muted">
 								投票已结束，查看最终结果
 							</p>
@@ -794,11 +849,100 @@ export function EventSubmissionsGallery({
 									</DialogHeader>
 
 									<div className="max-h-[60vh] overflow-auto pr-1 space-y-2">
-										{leaderboardSubmissions.length === 0 ? (
+										{serverRankedResults &&
+										serverRankedResults.length > 0 ? (
+											// DEF-EVENTS-010（B3）：结果模式读专用端点，
+											// 服务端统一 rank/综合分口径
+											serverRankedResults
+												.slice(0, 10)
+												.map((entry) => (
+													<button
+														key={entry.id}
+														type="button"
+														className="w-full rounded-[16px] border border-hh-line bg-hh-surface p-2.5 text-left transition-all duration-200 ease-hh hover:bg-hh-fill"
+														onClick={() => {
+															setIsLeaderboardOpen(
+																false,
+															);
+															scrollToSubmission(
+																entry.id,
+															);
+														}}
+													>
+														<div className="flex items-center gap-3">
+															<div
+																className={cn(
+																	"flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-brand text-xs font-bold",
+																	entry.rank ===
+																		1
+																		? "bg-hh-primary text-hh-white"
+																		: entry.rank ===
+																				2
+																			? "bg-hh-selected text-hh-white"
+																			: entry.rank ===
+																					3
+																				? "bg-hh-orange-soft text-hh-orange-d"
+																				: "bg-hh-fill text-hh-muted",
+																)}
+															>
+																{entry.rank}
+															</div>
+															<div className="min-w-0 flex-1">
+																<p className="truncate text-sm font-medium">
+																	{
+																		entry.title
+																	}
+																</p>
+																<p className="truncate text-xs text-hh-muted">
+																	{[
+																		entry
+																			.user
+																			?.name ??
+																			"-",
+																		...(entry
+																			.awards
+																			?.length
+																			? [
+																					entry.awards
+																						.map(
+																							(
+																								item,
+																							) =>
+																								item
+																									.award
+																									.name,
+																						)
+																						.join(
+																							"、",
+																						),
+																				]
+																			: []),
+																	].join(
+																		" · ",
+																	)}
+																</p>
+															</div>
+															<div className="text-right">
+																<p className="font-brand text-sm font-extrabold text-hh-orange-d">
+																	{
+																		entry.weightedScore
+																	}
+																</p>
+																<p className="text-[10px] text-hh-muted">
+																	综合分
+																</p>
+															</div>
+														</div>
+													</button>
+												))
+										) : leaderboardSubmissions.length ===
+											0 ? (
 											<div className="rounded-[16px] border border-dashed border-hh-line bg-hh-fill px-6 py-8 text-center text-[13px] text-hh-muted">
 												暂无榜单数据
 											</div>
 										) : (
+											// 回退：非 HACKATHON（端点 400）/demo 数据面/
+											// 端点暂无达标作品时，维持既有客户端排序
 											leaderboardSubmissions
 												.slice(0, 10)
 												.map((submission, index) => (
@@ -849,7 +993,8 @@ export function EventSubmissionsGallery({
 																{hasVoteCount(
 																	submission,
 																) ? (
-																	<p className="font-brand text-sm font-bold text-hh-orange-d">
+																	<p className="font-brand text-sm font-extrabold text-hh-orange-d">
+																		▲{" "}
 																		{
 																			submission.voteCount
 																		}
@@ -1104,38 +1249,29 @@ export function EventSubmissionsGallery({
 											</div>
 
 											<div className="flex flex-col items-end gap-1 shrink-0 pl-2">
-												{/* 响应未下发票数（响应级权限）→ 按「字段不存在」呈现，不藏 0 也不藏字 */}
+												{/* 票数 `▲ N`（值表 §10.5 投票业务规则，event.js 票数格式） */}
 												{canShowVotes &&
 												hasVoteCount(submission) ? (
-													<div
-														className="mb-1 inline-flex items-center gap-1 text-xs"
+													<span
+														className={cn(
+															"mb-1 inline-flex items-center font-brand text-xs font-extrabold",
+															submission.voteCount >
+																0
+																? "text-hh-orange-d"
+																: "text-hh-muted",
+															showLiveVoteVisuals &&
+																submission.voteCount >
+																	0 &&
+																"text-hh-orange-d",
+														)}
 														title={
 															showResults
 																? "最终票数"
 																: "实时热度"
 														}
 													>
-														<Heart
-															className={cn(
-																"h-3.5 w-3.5 transition-colors",
-																submission.voteCount >
-																	0
-																	? "text-hh-orange-d fill-hh-orange-d"
-																	: "text-hh-muted",
-															)}
-														/>
-														<span
-															className={cn(
-																"font-medium",
-																showLiveVoteVisuals &&
-																	"text-hh-orange-d",
-															)}
-														>
-															{
-																submission.voteCount
-															}
-														</span>
-													</div>
+														▲ {submission.voteCount}
+													</span>
 												) : (
 													<span className="mb-1 inline-flex items-center gap-1 text-xs text-hh-muted">
 														票数未公开
@@ -1298,33 +1434,21 @@ export function EventSubmissionsGallery({
 										<div className="flex items-center gap-1">
 											{canShowVotes &&
 											hasVoteCount(submission) ? (
-												<div
-													className="flex items-center gap-1"
+												<span
+													className={cn(
+														"inline-flex items-center font-brand text-sm font-extrabold",
+														submission.voteCount > 0
+															? "text-hh-orange-d"
+															: "text-hh-muted",
+													)}
 													title={
 														showResults
 															? "最终票数"
 															: "实时热度"
 													}
 												>
-													<Heart
-														className={cn(
-															"h-4 w-4 transition-colors",
-															submission.voteCount >
-																0
-																? "text-hh-orange-d fill-hh-orange-d"
-																: "text-hh-muted",
-														)}
-													/>
-													<span
-														className={cn(
-															"font-medium",
-															showLiveVoteVisuals &&
-																"text-hh-orange-d",
-														)}
-													>
-														{submission.voteCount}
-													</span>
-												</div>
+													▲ {submission.voteCount}
+												</span>
 											) : (
 												<span className="inline-flex items-center gap-1 text-xs text-hh-muted">
 													票数未公开

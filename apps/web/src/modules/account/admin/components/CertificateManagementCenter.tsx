@@ -45,6 +45,7 @@ import {
 	Eye,
 	Plus,
 	Search,
+	ShieldAlert,
 	Trash2,
 	Trophy,
 } from "lucide-react";
@@ -66,6 +67,7 @@ import {
 	HH_FIELD,
 	HH_H3,
 	HH_ICON_BOX_HOT,
+	HH_ICON_BOX_WARN,
 	HH_INPUT,
 	HH_MUTED_TEXT,
 	HH_PAGE_SUB,
@@ -126,16 +128,22 @@ interface Award {
 	category: string;
 }
 
+// N1b：GET /api/super-admin/projects 返回扁平字段（userName/userId/userAvatar），
+// 无嵌套 user 对象；user? 仅为历史嵌套结构的可选兜底，渲染一律扁平字段优先
 interface Project {
 	id: string;
 	title: string;
-	user: {
+	userName: string | null;
+	userId?: string;
+	user?: {
 		id: string;
 		name: string | null;
 		username: string | null;
 	};
 }
 
+// N1b：GET /api/super-admin/events 返回扁平行（id/title/type/status/startTime/
+// organizerName 等 15 字段），组件仅消费 id/title
 interface Event {
 	id: string;
 	title: string;
@@ -162,6 +170,10 @@ export function CertificateManagementCenter() {
 	const [filterCategory, setFilterCategory] = useState<string>("all");
 	const [filterGenerated, setFilterGenerated] = useState<string>("all");
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+	// 列表加载失败态：403 = 无权限（整页错误卡），其余 = 中性失败文案（FE-4 静默治理）
+	const [listError, setListError] = useState<"forbidden" | "error" | null>(
+		null,
+	);
 
 	// 创建证书表单状态
 	const [createForm, setCreateForm] = useState<CertificateCreateForm>({
@@ -186,9 +198,15 @@ export function CertificateManagementCenter() {
 			if (response.ok) {
 				const data = await response.json();
 				setCertificates(data.data || []);
+				setListError(null);
+			} else if (response.status === 403) {
+				setListError("forbidden");
+			} else {
+				setListError("error");
 			}
 		} catch (error) {
 			console.error("Failed to fetch certificates:", error);
+			setListError("error");
 		} finally {
 			setLoading(false);
 		}
@@ -196,7 +214,10 @@ export function CertificateManagementCenter() {
 
 	const fetchAwards = async () => {
 		try {
-			const response = await fetch("/api/badges");
+			// AD09-01（票E）：奖项下拉改用 award 表数据源。原 GET /api/badges 返回
+			// badge 表（两表 id 交集为 0），POST /api/projects/:projectId/awards
+			// 服务端校验 awardId ∈ award 表 → 此前颁发必 404。
+			const response = await fetch("/api/super-admin/awards");
 			if (response.ok) {
 				const data = await response.json();
 				setAwards(data.data || []);
@@ -211,7 +232,9 @@ export function CertificateManagementCenter() {
 			const response = await fetch("/api/super-admin/projects");
 			if (response.ok) {
 				const data = await response.json();
-				setProjects(data.data || []);
+				// N1（票I）：该端点返回裸数组（EventsManagement/ProjectsManagement
+				// 均按裸数组消费），此前读 data.data → undefined → 作品下拉恒空。
+				setProjects(data.data || data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch projects:", error);
@@ -223,7 +246,8 @@ export function CertificateManagementCenter() {
 			const response = await fetch("/api/super-admin/events");
 			if (response.ok) {
 				const data = await response.json();
-				setEvents(data.data || []);
+				// N1（票I）：同 fetchProjects，裸数组端点兼容读法（活动下拉恒空同因）。
+				setEvents(data.data || data || []);
 			}
 		} catch (error) {
 			console.error("Failed to fetch events:", error);
@@ -233,6 +257,8 @@ export function CertificateManagementCenter() {
 	const handleCreateCertificate = async () => {
 		try {
 			const payload = {
+				// 真实路由为 POST /api/projects/:projectId/awards，body.projectId 必填（SHELL-14）
+				projectId: createForm.projectId,
 				awardId: createForm.awardId,
 				eventId:
 					createForm.eventId && createForm.eventId !== NO_EVENT_VALUE
@@ -245,7 +271,7 @@ export function CertificateManagementCenter() {
 			};
 
 			const response = await fetch(
-				`/api/certificates/projects/${createForm.projectId}/awards`,
+				`/api/projects/${createForm.projectId}/awards`,
 				{
 					method: "POST",
 					headers: {
@@ -360,11 +386,41 @@ export function CertificateManagementCenter() {
 		);
 	}
 
+	// 列表加载失败：整页错误卡（403 = 无权限明确态，其余 = 中性失败文案）
+	if (listError) {
+		const forbidden = listError === "forbidden";
+		return (
+			<div className={`${HH_CANVAS} space-y-6 p-6`}>
+				<div className="space-y-6">
+					<div>
+						<h2 className={HH_PAGE_TITLE}>获奖证书管理</h2>
+						<p className={`mt-2 ${HH_PAGE_SUB}`}>
+							管理所有用户的获奖证书
+						</p>
+					</div>
+					<div className={HH_CARD}>
+						<span className={HH_ICON_BOX_WARN}>
+							<ShieldAlert className="h-5 w-5" />
+						</span>
+						<h2 className="mt-3 text-base font-bold text-hh-ink">
+							{forbidden ? "无权限访问" : "证书列表加载失败"}
+						</h2>
+						<p className="mt-1 text-[13px] text-hh-muted">
+							{forbidden
+								? "当前账号无证书管理权限，请联系超级管理员"
+								: "证书列表加载失败，请稍后重试"}
+						</p>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div className={`${HH_CANVAS} space-y-6 p-6`}>
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
-					<h1 className={HH_PAGE_TITLE}>获奖证书管理</h1>
+					<h2 className={HH_PAGE_TITLE}>获奖证书管理</h2>
 					<p className={`mt-2 ${HH_PAGE_SUB}`}>
 						管理所有用户的获奖证书
 					</p>
@@ -413,9 +469,13 @@ export function CertificateManagementCenter() {
 												key={project.id}
 												value={project.id}
 											>
+												{/* N1b：端点为扁平 userName，原 project.user.name
+												    在裸数组进场后必 TypeError 崩整页 */}
 												{project.title} -{" "}
-												{project.user.name ||
-													project.user.username}
+												{project.userName ??
+													project.user?.name ??
+													project.user?.username ??
+													project.userId}
 											</SelectItem>
 										))}
 									</SelectContent>

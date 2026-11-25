@@ -131,6 +131,7 @@
 			"bookmarks": "My Bookmarks",
 			"contributionManagement": "Contribution Management",
 			"eventManagement": "Event Management",
+			"following": "Following",
 			"memberManagement": "Member Management",
 			"organizationAdmin": "Organization Admin",
 			"organizationEvents": "Organization Events",
@@ -337,9 +338,10 @@
 				"serverError": "Server temporarily unavailable, please try again later",
 				"sessionExpired": "Login session has expired, please log in again",
 				"smsServiceNotConfigured": "SMS service is not fully configured, please contact administrator",
-				"tooManyAttempts": "Too many login attempts, please try again later",
+				"tooManyAttempts": "Too many code attempts, please request a new code",
 				"phoneRequired": "Please enter your phone number"
 			},
+			"codeValidityTips": "Code is valid for 10 minutes. After resending, use the code from the latest SMS.",
 			"forgotPassword": "Forgot password?",
 			"hints": {
 				"acceptAgreements": "Please accept the privacy policy and terms of service before continuing with social login",
@@ -621,6 +623,8 @@
 			"description": "By continuing, you agree to our terms and conditions."
 		},
 		"menu": {
+			"aboutCommunity": "About the Community",
+			"agendaGenerator": "Agenda Generator",
 			"allrights": "All Rights Reserved.",
 			"blog": "Blog",
 			"changelog": "Changelog",
@@ -632,10 +636,14 @@
 			"feishuKnowledgeBase": "Feishu Knowledge Base",
 			"icp": "ICP Filing",
 			"icpNumber": "Record No. 2025000000-1",
+			"insights": "Insights",
 			"login": "Login",
+			"members": "Members",
 			"pricing": "Pricing",
 			"privacy": "Privacy Policy",
-			"terms": "Terms of Service"
+			"roles": "Roles",
+			"terms": "Terms of Service",
+			"websites": "Websites"
 		},
 		"reset": "Reset",
 		"saveChanges": "Save changes",
@@ -952,7 +960,8 @@
 				"soon": "View details",
 				"live": "Happening",
 				"result": "View recap",
-				"details": "Event details"
+				"details": "Event details",
+				"submitWork": "Submit work"
 			},
 			"reg": {
 				"approved": "Registered",
@@ -1482,6 +1491,7 @@
 					"approve": "Approve",
 					"noTicketType": "No ticket type",
 					"participant": "Participant",
+					"promote": "Promote to Confirmed",
 					"registered": "Registered",
 					"reject": "Reject",
 					"status": "Status",
@@ -2752,6 +2762,10 @@
 					"scanToContact": "Scan to contact administrator",
 					"title": "Application submitted!",
 					"wechat": "WeChat:"
+				},
+				"duplicate": {
+					"title": "Application already submitted",
+					"description": "Your application to join {name} is pending review by the organization administrators. Please wait for the review result."
 				},
 				"subtitle": "Complete your profile to submit the application",
 				"title": "Apply to join {name}",
@@ -4628,6 +4642,23 @@
 		}
 	},
 	"userProfile": {
+		"achievements": "Achievements",
+		"badgesSection": "Badges",
+		"collaborationInfo": "Collaboration",
+		"comments": "Comments",
+		"commentsCollapse": "Show less",
+		"commentsEmpty": "No comments yet",
+		"commentsExpand": "Show more comments",
+		"deletedComment": "This comment has been deleted",
+		"entityTypes": {
+			"post": "Post",
+			"project": "Project",
+			"event": "Event",
+			"task": "Task",
+			"article": "Article",
+			"organization": "Organization"
+		},
+		"editProfile": "Edit profile",
 		"featured": "Featured",
 		"memberSince": "Member since",
 		"organizations": "Organizations",
@@ -4645,7 +4676,9 @@
 		"skills": "Skills",
 		"statistics": "Statistics",
 		"viewProject": "View Project",
-		"views": "Views"
+		"views": "Views",
+		"whatIAmLookingFor": "What I'm looking for",
+		"whatICanOffer": "What I can offer"
 	},
 	"valueFuture": {
 		"futurePlans": {

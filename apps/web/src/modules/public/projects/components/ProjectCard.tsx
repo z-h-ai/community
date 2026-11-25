@@ -1,5 +1,7 @@
 "use client";
 
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import type { ProjectStage } from "@community/lib-shared/prisma-enums";
 import {
 	getProjectStageLabel,
@@ -8,7 +10,6 @@ import {
 	projectStageLabels,
 } from "@community/lib-shared/project-stage";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Card } from "@community/ui/ui/card";
 import { EyeIcon, HeartIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -59,14 +60,20 @@ interface Project {
 
 interface ProjectCardProps {
 	project: Project;
+	/**
+	 * W2：是否渲染点赞/收藏浮层。「我的作品」列表含未完成项目，公开互动
+	 * 接口对未完成项目返回 404「项目不存在或已下架」，作者在自己卡片上
+	 * 点赞只会得到误导错误，故自己的列表传 false 抑制浮层。
+	 */
+	showInteractions?: boolean;
 }
 
 /**
  * P103 项目卡（花火形态）· 工单 IMPL-R1-11
  *
  * 视觉（值表）：对齐 B01 P088 活动卡族——卡片语言 `.gcard`（padding 0、
- * overflow hidden、圆角 24px、封面 4:3、body `16px 18px 18px` gap 8px）；
- * hover 升 --shadow-lg 并 -2px（§10.2 可点卡）；精选标签用实底橙
+ * overflow hidden、圆角 20px、封面 4:3、body `16px 18px 18px` gap 8px）；
+ * hover 升 --shadow-lg 并 -3px（§10.2 可点卡；GAP-03 校准）；精选标签用实底橙
  * （primary=orange 只用于主行动/高亮）、招募标签用 `.tag hot`；阶段标签是
  * 项目自身的口径信息（`.tag` 默认 fill/muted，12px/600）。
  * 整卡唯一主链接（.stretch 语言）→ `/projects/{shortId||id}`；
@@ -76,7 +83,10 @@ interface ProjectCardProps {
 const TAG_BASE =
 	"inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap";
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({
+	project,
+	showInteractions = true,
+}: ProjectCardProps) {
 	const t = useTranslations();
 	const router = useRouter();
 	const mainImage = project.screenshots?.[0];
@@ -95,8 +105,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
 	return (
 		<Card
 			className={cn(
-				"group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface p-0 shadow-hh",
-				"transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg",
+				"group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-hh-line bg-hh-surface p-0 shadow-hh",
+				"transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[3px] hover:shadow-hh-lg",
 				"focus-within:ring-[3px] focus-within:ring-hh-primary/40",
 			)}
 			tabIndex={0}
@@ -104,25 +114,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
 			aria-label={project.title}
 			onClick={() => router.push(projectHref)}
 		>
-			{/* 封面（4:3，值表 .gcard 海报语言；渐变兜底层常驻，无图或图片加载失败时露出） */}
+			{/* 封面（4:3，值表 .gcard 海报语言；PB-1 渐变占位：无图/加载失败露 hash 渐变+标题首字） */}
 			<div className="relative aspect-[4/3] overflow-hidden bg-hh-fill">
-				<div className="absolute inset-0 bg-hh-paper">
-					<span
-						aria-hidden="true"
-						className="absolute top-[-26%] right-[-14%] aspect-square w-[64%] rounded-full bg-hh-orange-soft"
-					/>
-				</div>
-				{mainImage ? (
-					<img
-						src={mainImage}
-						alt={project.title}
-						loading="lazy"
-						onError={(e) => {
-							e.currentTarget.style.display = "none";
-						}}
-						className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
-					/>
-				) : null}
+				<GradientImage
+					src={mainImage}
+					seedId={project.id}
+					title={project.title}
+					className="absolute inset-0"
+					imgClassName="object-cover transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
+					alt={project.title}
+				/>
 				{/* 精选标签（实底橙 = 主推高亮） */}
 				{project.featured ? (
 					<span
@@ -163,14 +164,15 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					) : null}
 				</div>
 
+				{/* GAP-03：说明两行截断（原单行 truncate 退出） */}
 				{metaLine ? (
-					<p className="truncate text-[13px] text-hh-muted">
+					<p className="line-clamp-2 text-[13px] leading-[1.5] text-hh-muted">
 						{metaLine}
 					</p>
 				) : null}
 
-				{/* Footer：作者 + 项目自身计数（项目口径，非投稿口径） */}
-				<div className="mt-auto flex items-center justify-between gap-2 border-t border-hh-line pt-2">
+				{/* Footer：作者 + 项目自身计数（项目口径，非投稿口径；GAP-03 去上边线） */}
+				<div className="mt-auto flex items-center justify-between gap-2 pt-2">
 					<div
 						onClick={(e) => {
 							e.preventDefault();
@@ -189,6 +191,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 							<UserAvatar
 								name={project.user.name}
 								avatarUrl={project.user.image}
+								userId={project.user.id}
 								className="h-5 w-5"
 							/>
 							<span className="truncate">
@@ -209,26 +212,30 @@ export function ProjectCard({ project }: ProjectCardProps) {
 				</div>
 			</div>
 
-			{/* 点赞/收藏（hover 浮层；z-2 压过整卡点击区） */}
-			<div
-				className="absolute top-2 right-2 z-[2] opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100"
-				onClick={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-				}}
-			>
-				<ProjectInteractions
-					projectId={project.id}
-					initialLikeCount={project.likeCount}
-					initialIsLiked={
-						project.likes ? project.likes.length > 0 : false
-					}
-					initialIsBookmarked={
-						project.bookmarks ? project.bookmarks.length > 0 : false
-					}
-					variant="overlay"
-				/>
-			</div>
+			{/* 点赞/收藏（hover 浮层；z-2 压过整卡点击区）；own 列表抑制渲染（W2） */}
+			{showInteractions ? (
+				<div
+					className="absolute top-2 right-2 z-[2] opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100"
+					onClick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+					}}
+				>
+					<ProjectInteractions
+						projectId={project.id}
+						initialLikeCount={project.likeCount}
+						initialIsLiked={
+							project.likes ? project.likes.length > 0 : false
+						}
+						initialIsBookmarked={
+							project.bookmarks
+								? project.bookmarks.length > 0
+								: false
+						}
+						variant="overlay"
+					/>
+				</div>
+			) : null}
 		</Card>
 	);
 }

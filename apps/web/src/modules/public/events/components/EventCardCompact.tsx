@@ -7,12 +7,18 @@ import {
 	CalendarIcon,
 	MapPinIcon,
 	SettingsIcon,
+	UploadIcon,
 	UsersIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { EventCardEvent } from "./EventCard";
-import { getEventTypeLabel, getStatusStyle } from "./EventCard";
+import {
+	getEventTypeLabel,
+	getRegistrationStatusLabel,
+	getStatusStyle,
+} from "./EventCard";
+import { GradientCover } from "./GradientCover";
 
 /**
  * P088 活动卡（移动紧凑版）· 工单 IMPL-R1-01 任务 4
@@ -29,6 +35,11 @@ interface EventCardCompactProps {
 	registrationStatus?: string;
 	/** URL to manage page for "manage" tab */
 	manageUrl?: string;
+	/**
+	 * DEF-CROSS-02（B1）：卡片层「提交作品」直达链接（判定同 EventCard，
+	 * 调用方经 event-stage.eventSubmissionCta），传入即渲染 CTA 行。
+	 */
+	submissionUrl?: string;
 }
 
 const REGISTRATION_TAG_CLASS: Record<string, string> = {
@@ -47,6 +58,7 @@ export function EventCardCompact({
 	event,
 	registrationStatus,
 	manageUrl,
+	submissionUrl,
 }: EventCardCompactProps) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -73,20 +85,14 @@ export function EventCardCompact({
 			>
 				{/* 缩略图 56px 圆角 12px */}
 				<div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[12px] border border-hh-line bg-hh-fill">
-					{coverImage ? (
-						// eslint-disable-next-line @next/next/no-img-element
-						<img
-							src={coverImage}
-							alt={event.title}
-							loading="lazy"
-							className="h-full w-full object-cover"
-						/>
-					) : (
-						<span
-							aria-hidden="true"
-							className="absolute inset-0 bg-hh-paper"
-						/>
-					)}
+					{/* EV-2（T-EVENTS-V32-01）：无封面或加载失败 → hash 稳定渐变 + 首字（小缩略） */}
+					<GradientCover
+						id={event.id}
+						title={event.title}
+						coverImage={coverImage}
+						variant="thumb"
+						className="absolute inset-0"
+					/>
 					{event.featured ? (
 						<span className="absolute top-0.5 left-0.5 rounded-full bg-hh-primary px-1.5 py-0.5 text-[9px] font-bold text-hh-white uppercase">
 							{t("events.card.featured")}
@@ -109,6 +115,7 @@ export function EventCardCompact({
 								{statusStyle.label}
 							</span>
 						) : null}
+						{/* DEF-EVENTS-029：文案出中文（复用 EventCard 映射），不再直出英文枚举 */}
 						{registrationStatus ? (
 							<span
 								className={cn(
@@ -118,7 +125,7 @@ export function EventCardCompact({
 									] ?? REGISTRATION_TAG_CLASS.CANCELLED,
 								)}
 							>
-								{registrationStatus}
+								{getRegistrationStatusLabel(registrationStatus)}
 							</span>
 						) : null}
 					</div>
@@ -160,6 +167,20 @@ export function EventCardCompact({
 					</div>
 				</div>
 			</Link>
+
+			{/* DEF-CROSS-02（B1）：投稿入口行（判定在调用方，与详情页同口径） */}
+			{submissionUrl ? (
+				<div className="border-t border-hh-line px-3 pt-1.5 pb-1">
+					<Link
+						href={submissionUrl}
+						className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-hh-orange-soft px-3.5 text-[13px] font-semibold text-hh-orange-d transition-colors duration-200 ease-hh hover:bg-hh-primary hover:text-hh-white"
+						onClick={(e) => e.stopPropagation()}
+					>
+						<UploadIcon className="h-3.5 w-3.5" />
+						{t("events.list.cta.submitWork")}
+					</Link>
+				</div>
+			) : null}
 
 			{/* 管理入口 */}
 			{manageUrl ? (

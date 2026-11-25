@@ -12,6 +12,7 @@ import {
 } from "@/modules/public/profile/components/huahuo-profile";
 import { cn } from "@community/lib-shared/utils";
 import { Award, Trophy } from "lucide-react";
+import { useLocale } from "next-intl";
 import type { UserProfile } from "../types";
 import { getBadgeRarityLabel } from "../types";
 
@@ -30,6 +31,15 @@ export function AchievementsSection({
 	const hasBadges = user.userBadges && user.userBadges.length > 0;
 	const isSelf = currentUserId === user.id;
 
+	// zh/en 均未配置 userProfile.achievements key：缺 key 时 t() 直接返回裸 key
+	// 字符串（truthy），`??` 回退无效；用 t.has 先判存在，缺失时按 locale 回退
+	const locale = useLocale();
+	const achievementsTitle = t.has("userProfile.achievements")
+		? t("userProfile.achievements")
+		: locale === "en"
+			? "Achievements"
+			: "成就";
+
 	// Non-self visitors: hide entirely when empty
 	if (!hasCertificates && !hasBadges && !isSelf) {
 		return null;
@@ -40,9 +50,7 @@ export function AchievementsSection({
 		return (
 			<div id="achievements-section">
 				<div className="mb-4 flex items-center gap-4">
-					<h3 className={HH_SEC_TITLE}>
-						{t("userProfile.achievements") ?? "成就"}
-					</h3>
+					<h3 className={HH_SEC_TITLE}>{achievementsTitle}</h3>
 					<span aria-hidden className="h-px flex-1 bg-hh-line" />
 				</div>
 				<div className={HH_CARD_DASHED}>
@@ -86,9 +94,7 @@ export function AchievementsSection({
 		<div id="achievements-section">
 			{/* Section divider */}
 			<div className="mb-4 flex items-center gap-4">
-				<h3 className={HH_SEC_TITLE}>
-					{t("userProfile.achievements") ?? "成就"}
-				</h3>
+				<h3 className={HH_SEC_TITLE}>{achievementsTitle}</h3>
 				<span aria-hidden className="h-px flex-1 bg-hh-line" />
 			</div>
 

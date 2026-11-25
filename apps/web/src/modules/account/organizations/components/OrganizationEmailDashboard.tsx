@@ -3,8 +3,11 @@
 import { EmailComposerForm } from "@/modules/account/emails/components/EmailComposerForm";
 import type { EmailTemplateOption } from "@/modules/account/emails/components/EmailComposerForm";
 import {
+	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
+	HH_BTN_SM,
 	HH_CARD,
+	HH_CARD_DASHED,
 	HH_GROUP_TITLE,
 	HH_H3,
 	HH_META,
@@ -15,6 +18,17 @@ import {
 	HH_SELECT_TRIGGER,
 	HH_STAT_NUM,
 } from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -34,6 +48,14 @@ import {
 import { Mail, Send, Users } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+// 弹层档（值表 §10.6，同值复写、取值源唯一——跨域常量模块不补导出，本文件内复写）
+const HH_DIALOG_CONTENT =
+	"max-h-[90vh] gap-4 overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg";
+const HH_DIALOG_TITLE = "text-lg leading-[1.3] font-extrabold text-hh-ink";
+const HH_DIALOG_ACTION = `${HH_BTN_PRIMARY} ${HH_BTN_SM}`;
+const HH_DIALOG_CANCEL = `rounded-full border-0 bg-hh-surface text-hh-ink shadow-hh hover:border-transparent hover:bg-hh-fill hover:text-hh-ink ${HH_BTN_SM}`;
 
 interface OrganizationMember {
 	id: string;
@@ -55,7 +77,10 @@ export function OrganizationEmailDashboard() {
 	const organizationSlug = (params.slug ?? params.organizationSlug) as string;
 	const [members, setMembers] = useState<OrganizationMember[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [sending, setSending] = useState(false);
+	// GAP-11：群发前二次确认
+	const [confirmSendOpen, setConfirmSendOpen] = useState(false);
 
 	// 邮件表单状态
 	const [emailType, setEmailType] = useState<string>("");
@@ -163,9 +188,14 @@ export function OrganizationEmailDashboard() {
 						userRoleString: member.user.userRoleString ?? null,
 					}));
 				setMembers(membersWithEmail);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：失败落 loadFailed，不再显示「0 名可发送成员」假空态（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch organization members:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -188,22 +218,27 @@ export function OrganizationEmailDashboard() {
 		}
 	};
 
-	const sendEmail = async () => {
+	// GAP-11：校验通过后先弹确认框，真正发送在 performSend
+	const sendEmail = () => {
 		if (!emailType || !subject.trim() || !content.trim()) {
-			alert("请填写完整的邮件信息");
+			toast.error("请填写完整的邮件信息");
 			return;
 		}
 
 		if (members.length === 0) {
-			alert("组织中没有可发送邮件的成员");
+			toast.error("组织中没有可发送邮件的成员");
 			return;
 		}
 
 		if (filteredMembers.length === 0) {
-			alert("当前筛选条件下暂无可发送邮件的成员");
+			toast.error("当前筛选条件下暂无可发送邮件的成员");
 			return;
 		}
 
+		setConfirmSendOpen(true);
+	};
+
+	const performSend = async () => {
 		setSending(true);
 		try {
 			const response = await fetch(
@@ -225,7 +260,7 @@ export function OrganizationEmailDashboard() {
 			);
 
 			if (response.ok) {
-				alert(
+				toast.success(
 					`邮件发送成功！已发送给 ${filteredMembers.length} 位组织成员`,
 				);
 				// 清空表单
@@ -234,15 +269,41 @@ export function OrganizationEmailDashboard() {
 				setContent("");
 			} else {
 				const error = await response.json();
-				alert(`发送失败：${error.message || "未知错误"}`);
+				toast.error(`发送失败：${error.message || "未知错误"}`);
 			}
 		} catch (error) {
 			console.error("Failed to send email:", error);
-			alert("发送失败，请稍后重试");
+			toast.error("发送失败，请稍后重试");
 		} finally {
 			setSending(false);
+			setConfirmSendOpen(false);
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					组织成员列表加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchMembers();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (
@@ -406,6 +467,40 @@ export function OrganizationEmailDashboard() {
 						: `发送给 ${filteredMembers.length} 位成员`}
 				</Button>
 			</div>
+
+			{/* GAP-11：群发前二次确认（D-7） */}
+			<AlertDialog open={confirmSendOpen}>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认发送群发邮件
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							将向 {filteredMembers.length} 位组织成员发送「
+							{subject || "无主题邮件"}
+							」，发送后不可撤回。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel
+							className={HH_DIALOG_CANCEL}
+							disabled={sending}
+						>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							disabled={sending}
+							onClick={(event) => {
+								event.preventDefault();
+								performSend();
+							}}
+						>
+							{sending ? "发送中..." : "确认发送"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

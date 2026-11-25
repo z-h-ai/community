@@ -22,7 +22,12 @@ import type { EventListItem } from "@community/lib-shared/api/api-fetchers";
 import { cn } from "@community/lib-shared/utils";
 import { useTranslations } from "next-intl";
 import { Suspense, useMemo, useState } from "react";
-import { type RegistrationState, eventCta, stageOf } from "../lib/event-stage";
+import {
+	type RegistrationState,
+	eventCta,
+	eventSubmissionCta,
+	stageOf,
+} from "../lib/event-stage";
 import { sortEventsForTimeline } from "../lib/group-events-by-month";
 import { EventCard, getEventTypeLabel } from "./EventCard";
 import { EventFeaturedHero } from "./EventFeaturedHero";
@@ -185,6 +190,20 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 		return map;
 	}, [registrations]);
 
+	// GOLD-03 外部投稿入口（时间线视图）：APPROVED + 投稿开放 → 直达
+	// /submissions/new；判定与网格 EventCard/详情页同口径（eventSubmissionCta）
+	const submissionByEvent = useMemo(() => {
+		const map = new Map<string, string>();
+		for (const event of baseEvents) {
+			const cta = eventSubmissionCta(
+				event,
+				registrationByEvent.get(event.id),
+			);
+			if (cta) map.set(event.id, cta.href);
+		}
+		return map;
+	}, [baseEvents, registrationByEvent]);
+
 	// 派生链：阶段 → 类型 → 搜索 → 排序（原型 render() 同序）
 	const stageFiltered = useMemo(
 		() => baseEvents.filter((event) => matchStage(event, stage, now)),
@@ -311,13 +330,25 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 					<EventTimelineList
 						events={sorted}
 						registrationByEvent={registrationByEvent}
+						submissionByEvent={submissionByEvent}
 					/>
 				) : (
 					/* 网格视图（原型 g3）：响应式 1/2/3 列 */
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						{sorted.map((event) => (
-							<EventCard key={event.id} event={event} />
-						))}
+						{sorted.map((event) => {
+							// DEF-CROSS-02（B1）：APPROVED + 投稿开放 → 卡片层投稿直达入口
+							const submissionCta = eventSubmissionCta(
+								event,
+								registrationByEvent.get(event.id),
+							);
+							return (
+								<EventCard
+									key={event.id}
+									event={event}
+									submissionUrl={submissionCta?.href}
+								/>
+							);
+						})}
 					</div>
 				)}
 			</section>

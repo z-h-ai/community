@@ -1,6 +1,6 @@
 "use client";
 
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -172,13 +172,13 @@ export function VolunteerListModal({
 		switch (status) {
 			case "APPLIED":
 				return (
-					<Badge variant="outline" className="text-yellow-600">
+					<Badge variant="outline" className="text-hh-warn-text">
 						申请中
 					</Badge>
 				);
 			case "APPROVED":
 				return (
-					<Badge variant="default" className="bg-green-600">
+					<Badge variant="default" className="bg-hh-primary">
 						已通过
 					</Badge>
 				);
@@ -293,7 +293,7 @@ export function VolunteerListModal({
 							return (
 								<div
 									key={eventVolunteerRole.id}
-									className="border rounded-lg p-4 transition-all duration-300 border-gray-200 hover:border-gray-300"
+									className="border rounded-lg p-4 transition-all duration-300 border-hh-line hover:border-hh-line"
 								>
 									{/* 角色头部信息 */}
 									<div className="flex items-start justify-between mb-3">
@@ -320,7 +320,7 @@ export function VolunteerListModal({
 													{volunteerRole.description}
 												</p>
 												{eventVolunteerRole.description && (
-													<p className="text-xs text-blue-600 bg-blue-50 p-2 rounded">
+													<p className="text-xs text-hh-orange-d bg-hh-orange-soft p-2 rounded">
 														📝 本次活动特殊说明：
 														{
 															eventVolunteerRole.description
@@ -345,7 +345,7 @@ export function VolunteerListModal({
 
 									{/* 用户申请状态 */}
 									{userApplication && (
-										<div className="mb-3 p-2 bg-gray-50 rounded-lg">
+										<div className="mb-3 p-2 bg-hh-fill rounded-lg">
 											<div className="flex items-center justify-between">
 												<div className="flex items-center gap-2">
 													<ClockIcon className="w-4 h-4" />
@@ -377,7 +377,7 @@ export function VolunteerListModal({
 																	eventVolunteerRole,
 																)
 															}
-															className="text-red-600 hover:text-red-700 hover:bg-red-50"
+															className="text-hh-orange-d hover:text-hh-orange-d hover:bg-hh-orange-soft"
 														>
 															<XMarkIcon className="w-4 h-4 mr-1" />
 															取消申请
@@ -452,7 +452,7 @@ export function VolunteerListModal({
 																	registration
 																		.user.id
 																}`}
-																className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+																className="flex items-center gap-2 p-2 rounded-lg hover:bg-hh-fill transition-colors"
 															>
 																<UserAvatar
 																	name={
@@ -466,6 +466,11 @@ export function VolunteerListModal({
 																			.image
 																	}
 																	className="w-8 h-8"
+																	userId={
+																		registration
+																			.user
+																			.id
+																	}
 																/>
 																<div className="flex-1 min-w-0">
 																	<div className="font-medium text-sm truncate">
@@ -488,7 +493,7 @@ export function VolunteerListModal({
 																	)}
 																</div>
 																{registration.approvedAt && (
-																	<div className="text-xs text-green-600">
+																	<div className="text-xs text-hh-orange-d">
 																		<StarIcon className="w-3 h-3" />
 																	</div>
 																)}

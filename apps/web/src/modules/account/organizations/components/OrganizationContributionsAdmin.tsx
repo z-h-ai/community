@@ -1,39 +1,6 @@
 "use client";
 
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@community/ui/ui/table";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
-import {
-	Trophy,
-	Clock,
-	CheckCircle,
-	XCircle,
-	Eye,
-	User,
-	Calendar,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import {
 	HH_BTN_DANGER_TEXT,
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -57,6 +24,41 @@ import {
 	HH_TAG_WARN,
 } from "@account/organizations/components/huahuo-org-settings";
 import { cn } from "@community/lib-shared/utils";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@community/ui/ui/table";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import {
+	Calendar,
+	CheckCircle,
+	Clock,
+	Eye,
+	Trophy,
+	User,
+	XCircle,
+} from "lucide-react";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface OrganizationContribution {
 	id: string;
@@ -68,7 +70,10 @@ interface OrganizationContribution {
 	description: string;
 	requestedCpValue: number;
 	approvedCpValue?: number;
-	status: "pending" | "organization_approved" | "approved" | "rejected";
+	// OR-1（T-ORG-V32-01）：状态值对齐后端 VFY-ORG-13 大写枚举口径
+	//（GET /:slug/contributions 返回 DB 原值 PENDING/APPROVED/REJECTED/REVISED），
+	// 原小写联合类型与全部字面量比较失配 → 各 tab 筛选恒空、计数恒 0
+	status: "PENDING" | "APPROVED" | "REJECTED" | "REVISED";
 	submittedAt: string;
 	reviewedAt?: string;
 	evidenceUrl?: string;
@@ -76,11 +81,14 @@ interface OrganizationContribution {
 }
 
 export function OrganizationContributionsAdmin() {
+	// GAP-38：slug 取值源唯一——useParams 取代 window.location 魔法下标
+	const params = useParams();
 	const [contributions, setContributions] = useState<
 		OrganizationContribution[]
 	>([]);
 	const [loading, setLoading] = useState(true);
-	const [activeTab, setActiveTab] = useState("pending");
+	const [loadFailed, setLoadFailed] = useState(false);
+	const [activeTab, setActiveTab] = useState("PENDING");
 
 	useEffect(() => {
 		fetchContributions();
@@ -88,16 +96,21 @@ export function OrganizationContributionsAdmin() {
 
 	const fetchContributions = async () => {
 		try {
-			const orgSlug = window.location.pathname.split("/")[2];
+			const orgSlug = params.slug as string;
 			const response = await fetch(
 				`/api/organizations/${orgSlug}/contributions`,
 			);
 			if (response.ok) {
 				const data = await response.json();
 				setContributions(data.contributions || []);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：失败落 loadFailed，不再永远骨架（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch contributions:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -110,7 +123,7 @@ export function OrganizationContributionsAdmin() {
 		comment?: string,
 	) => {
 		try {
-			const orgSlug = window.location.pathname.split("/")[2];
+			const orgSlug = params.slug as string;
 			const response = await fetch(
 				`/api/organizations/${orgSlug}/contributions/${contributionId}`,
 				{
@@ -125,35 +138,44 @@ export function OrganizationContributionsAdmin() {
 			);
 			if (response.ok) {
 				fetchContributions();
+				toast.success(
+					action === "approve" ? "已批准该贡献" : "已拒绝该贡献",
+				);
+			} else {
+				// GAP-10：审核动作失败不再静默（判定/请求零改动，仅补反馈）
+				const errorData = await response
+					.json()
+					.catch(() => ({}) as { error?: string });
+				toast.error(errorData.error || "贡献审核操作失败，请稍后重试");
 			}
 		} catch (error) {
 			console.error("Failed to handle contribution:", error);
+			toast.error("贡献审核请求未完成");
 		}
 	};
 
 	const getStatusBadge = (status: string) => {
 		// 值表 §10.5 三色标签（P041 先例，零红）：待审核 warn / 已批准 hot / 已拒绝 muted
+		// OR-1：键对齐大写枚举；原 organization_approved 在 DB 枚举中不存在
+		//（ContributionStatus = PENDING/APPROVED/REJECTED/REVISED），改映射真实
+		// REVISED「已修订」——原死 tab 恒空、REVISED 记录无处置身
 		const statusConfig = {
-			pending: {
-				variant: "outline" as const,
+			PENDING: {
 				className: HH_TAG_WARN,
 				text: "待组织审核",
 				icon: Clock,
 			},
-			organization_approved: {
-				variant: "default" as const,
+			REVISED: {
 				className: HH_TAG_HOT,
-				text: "组织已批准",
+				text: "已修订",
 				icon: CheckCircle,
 			},
-			approved: {
-				variant: "destructive" as const,
+			APPROVED: {
 				className: HH_TAG_HOT,
 				text: "已批准",
 				icon: CheckCircle,
 			},
-			rejected: {
-				variant: "secondary" as const,
+			REJECTED: {
 				className: HH_TAG_MUTED,
 				text: "已拒绝",
 				icon: XCircle,
@@ -161,26 +183,50 @@ export function OrganizationContributionsAdmin() {
 		};
 		return (
 			statusConfig[status as keyof typeof statusConfig] ||
-			statusConfig.pending
+			statusConfig.PENDING
 		);
 	};
 
+	// OR-1：筛选比较与 tab 值统一对齐大写枚举
 	const getFilteredContributions = () => {
 		switch (activeTab) {
-			case "pending":
-				return contributions.filter((c) => c.status === "pending");
-			case "organization_approved":
-				return contributions.filter(
-					(c) => c.status === "organization_approved",
-				);
-			case "approved":
-				return contributions.filter((c) => c.status === "approved");
-			case "rejected":
-				return contributions.filter((c) => c.status === "rejected");
+			case "PENDING":
+				return contributions.filter((c) => c.status === "PENDING");
+			case "REVISED":
+				return contributions.filter((c) => c.status === "REVISED");
+			case "APPROVED":
+				return contributions.filter((c) => c.status === "APPROVED");
+			case "REJECTED":
+				return contributions.filter((c) => c.status === "REJECTED");
 			default:
 				return contributions;
 		}
 	};
+
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					贡献记录加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchContributions();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
 
 	if (loading) {
 		return (
@@ -193,10 +239,10 @@ export function OrganizationContributionsAdmin() {
 
 	const filteredContributions = getFilteredContributions();
 	const pendingCount = contributions.filter(
-		(c) => c.status === "pending",
+		(c) => c.status === "PENDING",
 	).length;
 	const totalCpValue = contributions
-		.filter((c) => c.status === "approved")
+		.filter((c) => c.status === "APPROVED")
 		.reduce((sum, c) => sum + (c.approvedCpValue || 0), 0);
 
 	return (
@@ -209,7 +255,7 @@ export function OrganizationContributionsAdmin() {
 				</div>
 				{pendingCount > 0 && (
 					// 值表 §10.5 .tag.warn：待办数唯一警告色对（#FFF4D6/#8A6400，P041 先例）
-					<Badge variant="outline" className={HH_TAG_WARN}>
+					<Badge className={HH_TAG_WARN}>
 						{pendingCount} 个待审核
 					</Badge>
 				)}
@@ -265,7 +311,7 @@ export function OrganizationContributionsAdmin() {
 							{contributions.length > 0
 								? Math.round(
 										(contributions.filter(
-											(c) => c.status === "approved",
+											(c) => c.status === "APPROVED",
 										).length /
 											contributions.length) *
 											100,
@@ -293,51 +339,49 @@ export function OrganizationContributionsAdmin() {
 					>
 						<TabsList className={HH_TABS_LIST}>
 							<TabsTrigger
-								value="pending"
+								value="PENDING"
 								className={HH_TABS_TRIGGER}
 							>
 								待审核 (
 								{
 									contributions.filter(
-										(c) => c.status === "pending",
+										(c) => c.status === "PENDING",
 									).length
 								}
 								)
 							</TabsTrigger>
 							<TabsTrigger
-								value="organization_approved"
+								value="REVISED"
 								className={HH_TABS_TRIGGER}
 							>
-								组织已批准 (
+								已修订 (
 								{
 									contributions.filter(
-										(c) =>
-											c.status ===
-											"organization_approved",
+										(c) => c.status === "REVISED",
 									).length
 								}
 								)
 							</TabsTrigger>
 							<TabsTrigger
-								value="approved"
+								value="APPROVED"
 								className={HH_TABS_TRIGGER}
 							>
 								已批准 (
 								{
 									contributions.filter(
-										(c) => c.status === "approved",
+										(c) => c.status === "APPROVED",
 									).length
 								}
 								)
 							</TabsTrigger>
 							<TabsTrigger
-								value="rejected"
+								value="REJECTED"
 								className={HH_TABS_TRIGGER}
 							>
 								已拒绝 (
 								{
 									contributions.filter(
-										(c) => c.status === "rejected",
+										(c) => c.status === "REJECTED",
 									).length
 								}
 								)
@@ -430,7 +474,6 @@ export function OrganizationContributionsAdmin() {
 															}
 														>
 															<Badge
-																variant="outline"
 																className={
 																	HH_TAG_MUTED
 																}
@@ -497,9 +540,6 @@ export function OrganizationContributionsAdmin() {
 														>
 															{/* P041 先例三色（值表 §10.5）：待审核 warn / 已批准 hot / 已拒绝 muted */}
 															<Badge
-																variant={
-																	statusConfig.variant
-																}
 																className={
 																	statusConfig.className
 																}
@@ -540,7 +580,7 @@ export function OrganizationContributionsAdmin() {
 																	<Eye className="w-4 h-4" />
 																</Button>
 																{contribution.status ===
-																	"pending" && (
+																	"PENDING" && (
 																	<>
 																		<Button
 																			size="sm"

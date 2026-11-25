@@ -101,18 +101,18 @@ export function VolunteerPreviewCard({
 	});
 
 	return (
-		<Card className="border-dashed border-2 border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50">
+		<Card className="border-dashed border-2 border-hh-orange-d bg-gradient-to-r from-hh-orange-soft to-hh-orange-soft">
 			<CardContent className="p-4">
 				{/* 标题区域 */}
 				<div className="flex items-center justify-between mb-4">
 					<div className="flex items-center gap-2">
-						<Users className="h-5 w-5 text-orange-600" />
-						<span className="font-medium text-orange-800">
+						<Users className="h-5 w-5 text-hh-orange-d" />
+						<span className="font-medium text-hh-orange-d">
 							{t("events.volunteerRecruitment")}
 						</span>
 						<Badge
 							variant="secondary"
-							className="bg-orange-100 text-orange-700"
+							className="bg-hh-orange-soft text-hh-orange-d"
 						>
 							{totalApplied}/{totalNeeded}人
 						</Badge>
@@ -123,26 +123,26 @@ export function VolunteerPreviewCard({
 				<div className="space-y-3">
 					<div className="grid grid-cols-3 gap-4 text-center">
 						<div className="bg-white/80 rounded-lg p-3">
-							<div className="text-lg font-semibold text-orange-600">
+							<div className="text-lg font-semibold text-hh-orange-d">
 								{totalRoles}
 							</div>
-							<div className="text-xs text-gray-600">
+							<div className="text-xs text-hh-muted">
 								招募角色
 							</div>
 						</div>
 						<div className="bg-white/80 rounded-lg p-3">
-							<div className="text-lg font-semibold text-orange-600">
+							<div className="text-lg font-semibold text-hh-orange-d">
 								{totalNeeded}
 							</div>
-							<div className="text-xs text-gray-600">
+							<div className="text-xs text-hh-muted">
 								需要人数
 							</div>
 						</div>
 						<div className="bg-white/80 rounded-lg p-3">
-							<div className="text-lg font-semibold text-orange-600">
+							<div className="text-lg font-semibold text-hh-orange-d">
 								{totalApplied}
 							</div>
-							<div className="text-xs text-gray-600">
+							<div className="text-xs text-hh-muted">
 								已申请人数
 							</div>
 						</div>
@@ -150,8 +150,8 @@ export function VolunteerPreviewCard({
 
 					{/* 用户申请状态提示 */}
 					{userApplications.length > 0 && (
-						<div className="bg-white/80 rounded-lg p-3 border border-orange-200">
-							<div className="text-sm font-medium text-orange-800 mb-2">
+						<div className="bg-white/80 rounded-lg p-3 border border-hh-orange-d">
+							<div className="text-sm font-medium text-hh-orange-d mb-2">
 								您的申请状态
 							</div>
 							<div className="space-y-1">
@@ -160,7 +160,7 @@ export function VolunteerPreviewCard({
 										key={index}
 										className="flex items-center justify-between text-sm"
 									>
-										<span className="text-gray-700">
+										<span className="text-hh-muted">
 											{app.role}
 										</span>
 										<Badge
@@ -189,7 +189,7 @@ export function VolunteerPreviewCard({
 					{/* 主要操作按钮 */}
 					<Button
 						onClick={onViewAllVolunteers}
-						className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+						className="w-full bg-hh-orange hover:bg-hh-orange text-white"
 						size="lg"
 					>
 						<Users className="h-4 w-4 mr-2" />
@@ -202,7 +202,7 @@ export function VolunteerPreviewCard({
 					</Button>
 
 					{/* 底部提示 */}
-					<div className="text-xs text-orange-600 text-center">
+					<div className="text-xs text-hh-orange-d text-center">
 						💡 志愿者可获得社区积分
 						{volunteerRoles.length > 0 && (
 							<span className="ml-1">

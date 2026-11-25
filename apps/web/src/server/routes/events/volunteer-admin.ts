@@ -1,18 +1,21 @@
 import { auth } from "@community/lib-server/auth";
-import { db, resolveEventIdentifier } from "@community/lib-server/database";
+import { db, findEventByIdOrShortId } from "@community/lib-server/database";
 import { zValidator } from "@hono/zod-validator";
+import { ContributionType, NotificationType } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
-import { ContributionType, NotificationType } from "@prisma/client";
 
+// DEF-EVENTS-009（B2）：ID 补非空边界；处理函数必须消费校验结果
+// （c.req.valid("json")），不得回读原始 body。note 传空串为既有合法
+// 请求（管理台通过时未填意见），不加 min 边界保持兼容。
 const approveVolunteerSchema = z.object({
-	volunteerRegistrationId: z.string(),
+	volunteerRegistrationId: z.string().min(1),
 	approved: z.boolean(),
 	note: z.string().optional(),
 });
 
 const completeVolunteerWorkSchema = z.object({
-	volunteerRegistrationId: z.string(),
+	volunteerRegistrationId: z.string().min(1),
 	completed: z.boolean(),
 });
 
@@ -28,7 +31,8 @@ const app = new Hono()
 
 		const user = session.user;
 
-		const { volunteerRegistrationId, approved, note } = await c.req.json();
+		// DEF-EVENTS-009（B2）：消费 zValidator 校验结果，不再回读原始 body
+		const { volunteerRegistrationId, approved, note } = c.req.valid("json");
 		const eventIdentifierParam = c.req.param("eventId");
 		if (!eventIdentifierParam) {
 			return c.json({ error: "活动不存在" }, 404);
@@ -37,8 +41,7 @@ const app = new Hono()
 
 		try {
 			// 验证活动权限 - 只有活动组织者或组织管理员可以审核
-			const event = await db.event.findUnique({
-				where: resolveEventIdentifier(eventIdentifier),
+			const event = await findEventByIdOrShortId(eventIdentifier, {
 				select: {
 					id: true,
 					shortId: true,
@@ -177,7 +180,8 @@ const app = new Hono()
 
 			const user = session.user;
 
-			const { volunteerRegistrationId, completed } = await c.req.json();
+			// DEF-EVENTS-009（B2）：消费 zValidator 校验结果，不再回读原始 body
+			const { volunteerRegistrationId, completed } = c.req.valid("json");
 			const eventIdentifierParam = c.req.param("eventId");
 			if (!eventIdentifierParam) {
 				return c.json({ error: "活动不存在" }, 404);
@@ -186,8 +190,7 @@ const app = new Hono()
 
 			try {
 				// 验证活动权限
-				const event = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
+				const event = await findEventByIdOrShortId(eventIdentifier, {
 					select: {
 						id: true,
 						shortId: true,

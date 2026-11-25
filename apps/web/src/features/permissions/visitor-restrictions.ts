@@ -7,6 +7,19 @@ import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
 
 export interface UserLevel {
 	membershipLevel?: MembershipLevel | null;
+	/**
+	 * 账号角色（better-auth user.role）。
+	 * super_admin / admin 属于管理侧，豁免新朋友门槛；
+	 * 调用方传入 role 才生效（见 canUserDoAction）。
+	 */
+	role?: string | null;
+}
+
+/**
+ * 管理侧角色判定（对照 apps/web/src/server/routes/permissions.ts 的 role 惯例）
+ */
+export function isPrivilegedRole(role: string | null | undefined): boolean {
+	return role === "admin" || role === "super_admin";
 }
 
 /**
@@ -53,7 +66,10 @@ export interface VisitorRestrictionConfig {
  * 默认新朋友限制配置 - 建议对核心创作行为做限制
  */
 export const DEFAULT_VISITOR_RESTRICTIONS: VisitorRestrictionConfig = {
-	[RestrictedAction.CREATE_COMMENT]: true, // 限制评论
+	// 2026-11-23 用户裁定：评论放开「社区成员」门槛，所有登录用户（含新朋友）
+	// 均可评论；恢复限制只需把此行改回 true（或经 admin 系统配置写
+	// visitor_restrictions 运行时覆盖，key 见 lib-server system-config/visitor-restrictions.ts）。
+	[RestrictedAction.CREATE_COMMENT]: false, // 不限制评论（先放开，后续可改）
 	[RestrictedAction.CREATE_PROJECT]: false, // 限制创建作品
 	[RestrictedAction.CREATE_ORGANIZATION]: true, // 限制创建组织
 	[RestrictedAction.CREATE_EVENT]: false, // 允许创建活动
@@ -79,6 +95,11 @@ export function canUserDoAction(
 	action: RestrictedAction,
 	config: VisitorRestrictionConfig = DEFAULT_VISITOR_RESTRICTIONS,
 ): { allowed: boolean; reason?: string } {
+	// 管理侧角色豁免新朋友门槛（SHELL-11）：super_admin/admin 不受 VISITOR 限制
+	if (isPrivilegedRole(userLevel.role)) {
+		return { allowed: true };
+	}
+
 	// 如果不是新朋友，则允许所有操作
 	if (!isVisitor(userLevel)) {
 		return { allowed: true };

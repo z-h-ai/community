@@ -45,6 +45,9 @@ export const HH_BTN_GHOST = cn(
 /** 值表 §11.3 推导大号主操作：46px 高、宽 100% */
 export const HH_BTN_LG = "h-[46px] w-full";
 
+/** 值表 §10.1 `.btn-sm`：32px 高、横 14px、13px（行内/次要操作，AC-13） */
+export const HH_BTN_SM = "h-8 gap-1.5 px-3.5 text-[13px]";
+
 /** 值表 §10.3 `.field label`：13px/700（错误态随 FormLabel data-error 换橙深） */
 export const HH_FIELD_LABEL = cn(
 	"text-[13px] font-bold text-hh-ink",
@@ -56,6 +59,16 @@ export const HH_FIELD_HELP = "mt-1.5 text-xs leading-[1.6] text-hh-muted";
 
 /** 值表 §10.3 字段错误：橙系文字（覆盖 FormMessage 默认 destructive） */
 export const HH_FIELD_ERROR = "text-xs font-medium text-hh-orange-d";
+
+/**
+ * 值表 §10.3 `.input`（AC-19 单源）：44px / 圆角 14 / 1px line / 底 bg；
+ * focus 橙边 + 橙环（0 0 0 3px rgba(217,119,87,.15)）+ 底 #fff；
+ * `.input.err`（D-7）：错误橙边 + orange-soft 底（同边色，仅底色区分）。
+ * settings/profile 域由此收敛引用（AC-19），auth 页内 4 个本地 HH_INPUT
+ * 保留页内值不动（已验收视觉）。
+ */
+export const HH_INPUT =
+	"h-11 rounded-[14px] border-hh-line bg-hh-bg px-3.5 text-sm text-hh-ink placeholder:text-hh-muted shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:bg-hh-surface focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:ring-hh-orange/15 aria-invalid:border-hh-orange aria-invalid:bg-hh-orange-soft aria-invalid:shadow-none aria-invalid:ring-hh-orange/15";
 
 /** 值表 §10.3 `.notice`：橙浅底提示条（整页错误/成功共用容器） */
 export const HH_NOTICE =
@@ -105,6 +118,69 @@ export function HhNotice({
 		<div className={cn(HH_NOTICE, className)} role="alert">
 			{icon ? <span className="mt-0.5 shrink-0">{icon}</span> : null}
 			<div className="min-w-0 flex-1">{children}</div>
+		</div>
+	);
+}
+
+/**
+ * 值表 §11.3 stagebar（AC-24）：已完成 ink、当前 orange、未到 fill，
+ * 与 EnhancedCreateOrganizationForm:217 同语言（圆点 32px + 0.5 高轨道 +
+ * 标签行两端分列）。仅视觉指示，不承载任何状态逻辑。
+ */
+export const HH_STEP_DONE = "bg-hh-ink text-hh-white";
+export const HH_STEP_CURRENT = "bg-hh-primary text-hh-white shadow-hh-primary";
+export const HH_STEP_TODO = "bg-hh-fill text-hh-muted";
+export const HH_STEP_TRACK_DONE = "bg-hh-ink";
+export const HH_STEP_TRACK_TODO = "bg-hh-fill";
+
+export function HhStagebar({
+	steps,
+	current,
+	className,
+}: {
+	steps: string[];
+	/** 当前步骤（1 起）；小于 current 的步骤呈 ink 完成态 */
+	current: number;
+	className?: string;
+}) {
+	return (
+		<div className={className}>
+			<div className="mb-4 flex items-center justify-between">
+				{steps.map((_, index) => {
+					const step = index + 1;
+					return (
+						<div key={step} className="flex flex-1 items-center">
+							<div
+								className={cn(
+									"flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-200",
+									step < current
+										? HH_STEP_DONE
+										: step === current
+											? HH_STEP_CURRENT
+											: HH_STEP_TODO,
+								)}
+							>
+								{step}
+							</div>
+							{index < steps.length - 1 && (
+								<div
+									className={cn(
+										"mx-2 h-0.5 flex-1 rounded-full transition-colors duration-200",
+										step < current
+											? HH_STEP_TRACK_DONE
+											: HH_STEP_TRACK_TODO,
+									)}
+								/>
+							)}
+						</div>
+					);
+				})}
+			</div>
+			<div className="flex justify-between text-xs text-hh-muted">
+				{steps.map((label) => (
+					<span key={label}>{label}</span>
+				))}
+			</div>
 		</div>
 	);
 }

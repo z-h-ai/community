@@ -1,7 +1,7 @@
 import {
 	createAIClient,
+	getAIConfig,
 	getModelName,
-	streamText,
 } from "@community/lib-server/ai";
 import {
 	createAiChat,
@@ -13,12 +13,17 @@ import {
 } from "@community/lib-server/database";
 import { AiChatSchema } from "@community/lib-server/database/prisma/zod";
 import { logger } from "@community/lib-server/logs";
+import { streamText } from "ai";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
-import { errors } from "../middleware/error-handler";
+import {
+	buildMockAiReply,
+	isAIMockEnabled,
+	mockTextStreamResponse,
+} from "./lib/ai-mock";
 import { verifyOrganizationMembership } from "./organizations/lib/membership";
 
 const MessageSchema = z.object({
@@ -54,25 +59,38 @@ export const aiRouter = new Hono()
 		}),
 		validator(
 			"query",
-			z.object({ organizationId: z.string().optional() }).optional(),
+			z
+				.object({
+					organizationId: z.string().optional(),
+					limit: z.coerce.number().int().min(1).max(100).default(20),
+				})
+				.optional(),
 		),
 		async (c) => {
 			const query = c.req.valid("query");
 			const user = c.get("user");
+			const organizationId = query?.organizationId;
+			const limit = query?.limit ?? 20;
 
 			logger.info("Fetching AI chats", {
 				userId: user.id,
-				organizationId: query?.organizationId,
+				organizationId,
+				limit,
 			});
 
-			const chats = await (query?.organizationId
+			// 组织维度列表与 /:id 分支同款成员校验，防止任意登录用户读他人组织会话
+			if (organizationId) {
+				await verifyOrganizationMembership(organizationId, user.id);
+			}
+
+			const chats = await (organizationId
 				? getAiChatsByOrganizationId({
-						limit: 10,
+						limit,
 						offset: 0,
-						organizationId: query?.organizationId,
+						organizationId,
 					})
 				: getAiChatsByUserId({
-						limit: 10,
+						limit,
 						offset: 0,
 						userId: user.id,
 					}));
@@ -104,7 +122,7 @@ export const aiRouter = new Hono()
 			const chat = await getAiChatById(id);
 
 			if (!chat) {
-				throw errors.notFound("Chat not found");
+				return c.json({ error: "Chat not found" }, 404);
 			}
 
 			if (chat.organizationId) {
@@ -113,7 +131,10 @@ export const aiRouter = new Hono()
 					user.id,
 				);
 			} else if (chat.userId !== user.id) {
-				throw errors.forbidden("You don't have access to this chat");
+				return c.json(
+					{ error: "You don't have access to this chat" },
+					403,
+				);
 			}
 
 			logger.info("Chat retrieved", {
@@ -144,7 +165,7 @@ export const aiRouter = new Hono()
 		validator(
 			"json",
 			z.object({
-				title: z.string().optional(),
+				title: z.string().max(200).optional(),
 				organizationId: z.string().optional(),
 			}),
 		),
@@ -163,7 +184,7 @@ export const aiRouter = new Hono()
 			});
 
 			if (!chat) {
-				throw errors.internal("Failed to create chat");
+				return c.json({ error: "Failed to create chat" }, 500);
 			}
 
 			logger.info("Chat created", {
@@ -192,7 +213,7 @@ export const aiRouter = new Hono()
 				},
 			},
 		}),
-		validator("json", z.object({ title: z.string().optional() })),
+		validator("json", z.object({ title: z.string().max(200).optional() })),
 		async (c) => {
 			const { id } = c.req.param();
 			const { title } = c.req.valid("json");
@@ -201,7 +222,7 @@ export const aiRouter = new Hono()
 			const chat = await getAiChatById(id);
 
 			if (!chat) {
-				throw errors.notFound("Chat not found");
+				return c.json({ error: "Chat not found" }, 404);
 			}
 
 			if (chat.organizationId) {
@@ -210,7 +231,10 @@ export const aiRouter = new Hono()
 					user.id,
 				);
 			} else if (chat.userId !== user.id) {
-				throw errors.forbidden("You don't have access to this chat");
+				return c.json(
+					{ error: "You don't have access to this chat" },
+					403,
+				);
 			}
 
 			const updatedChat = await updateAiChat({
@@ -244,7 +268,7 @@ export const aiRouter = new Hono()
 			const chat = await getAiChatById(id);
 
 			if (!chat) {
-				throw errors.notFound("Chat not found");
+				return c.json({ error: "Chat not found" }, 404);
 			}
 
 			if (chat.organizationId) {
@@ -253,7 +277,10 @@ export const aiRouter = new Hono()
 					user.id,
 				);
 			} else if (chat.userId !== user.id) {
-				throw errors.forbidden("You don't have access to this chat");
+				return c.json(
+					{ error: "You don't have access to this chat" },
+					403,
+				);
 			}
 
 			await deleteAiChat(id);
@@ -299,7 +326,7 @@ export const aiRouter = new Hono()
 			const chat = await getAiChatById(id);
 
 			if (!chat) {
-				throw errors.notFound("Chat not found");
+				return c.json({ error: "Chat not found" }, 404);
 			}
 
 			if (chat.organizationId) {
@@ -308,7 +335,10 @@ export const aiRouter = new Hono()
 					user.id,
 				);
 			} else if (chat.userId !== user.id) {
-				throw errors.forbidden("You don't have access to this chat");
+				return c.json(
+					{ error: "You don't have access to this chat" },
+					403,
+				);
 			}
 
 			logger.info("AI message processing started", {
@@ -317,32 +347,76 @@ export const aiRouter = new Hono()
 				messageCount: messages.length,
 			});
 
+			// 用户消息请求时即落库，不等流结束，避免上游失败时输入静默丢失
+			await updateAiChat({ id, messages });
+
+			// AI 配置缺失前置检查（只读 env，不写入）：无 key/model 时——
+			// dev/非生产走 mock provider（不外呼，模板化回复文本流，消息照常
+			// 落库，T-SHELL-V32-01 SH-3）；生产环境保持 503。
+			const aiConfig = getAIConfig();
+			if (!aiConfig.apiKey || !aiConfig.model) {
+				if (isAIMockEnabled()) {
+					logger.info("AI mock provider responding", {
+						chatId: id,
+						userId: user.id,
+						hasApiKey: Boolean(aiConfig.apiKey),
+						hasModel: Boolean(aiConfig.model),
+					});
+					const mockReply = buildMockAiReply(messages);
+					await updateAiChat({
+						id,
+						messages: [
+							...messages,
+							{ role: "assistant", content: mockReply },
+						],
+					});
+					return mockTextStreamResponse(mockReply);
+				}
+
+				logger.warn("AI service not configured", {
+					chatId: id,
+					userId: user.id,
+					hasApiKey: Boolean(aiConfig.apiKey),
+					hasModel: Boolean(aiConfig.model),
+				});
+				return c.json({ error: "AI service not configured" }, 503);
+			}
+
 			const client = createAIClient();
 			const model = getModelName();
 
-			const response = await streamText(
-				messages.map((m) => m.content).join("\n"),
-				{
-					async onFinish(text: string) {
-						await updateAiChat({
-							id,
-							messages: [
-								...messages,
-								{
-									role: "assistant",
-									content: text,
-								},
-							],
-						});
+			const response = streamText({
+				model: client.chat(model),
+				prompt: messages.map((m) => m.content).join("\n"),
+				onFinish: async (event) => {
+					await updateAiChat({
+						id,
+						messages: [
+							...messages,
+							{
+								role: "assistant",
+								content: event.text,
+							},
+						],
+					});
 
-						logger.info("AI response completed", {
-							chatId: id,
-							userId: user.id,
-							responseLength: text.length,
-						});
-					},
+					logger.info("AI response completed", {
+						chatId: id,
+						userId: user.id,
+						responseLength: event.text.length,
+					});
 				},
-			);
+				onError: ({ error }) => {
+					logger.error("AI response stream failed", {
+						chatId: id,
+						userId: user.id,
+						error:
+							error instanceof Error
+								? error.message
+								: String(error),
+					});
+				},
+			});
 
 			return response.toTextStreamResponse();
 		},

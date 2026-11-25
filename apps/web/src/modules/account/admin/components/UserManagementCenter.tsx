@@ -11,13 +11,13 @@
  */
 
 import { useToast } from "@/hooks/use-toast";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { cn } from "@community/lib-shared/utils";
 import {
 	type FilterOption,
 	type MemberData,
 	MemberList,
 } from "@community/ui/shared/MemberList";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -93,6 +93,10 @@ import {
 
 interface AdminUser extends MemberData {
 	badgeCount: number;
+	// AD-08：服务端 GET /api/super-admin/users 透出的封禁到期字段是 Prisma 原名
+	// banExpires（MemberData 的 bannedUntil 是组织成员列表的字段名，端点不返回，
+	// 读取恒 undefined）。null/undefined 表示无到期时间（未封禁或永久封禁）。
+	banExpires?: string | null;
 }
 
 // 管理员角色选项配置
@@ -479,7 +483,11 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 					},
 					{
 						label: "封禁到期",
-						value: formatDateTimeValue(user.bannedUntil),
+						value: formatDateTimeValue(
+							user.banExpires,
+							// AD-08：封禁中且无到期时间 → 永久；未封禁 → 无信息
+							user.isBanned ? "永久" : "—",
+						),
 					},
 				],
 			},
@@ -513,6 +521,7 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 							<UserAvatar
 								name={user.name || user.email}
 								avatarUrl={user.image ?? undefined}
+								userId={user.id}
 								className="h-16 w-16"
 							/>
 							<div className="space-y-1">
@@ -631,11 +640,12 @@ function renderAdminRoleBadge(role?: string | null) {
 
 function renderBanStatus(user: AdminUser) {
 	if (user.isBanned) {
-		const until = formatDateTimeValue(user.bannedUntil, "");
+		// AD-08：到期字段对齐端点透出的 banExpires；无到期时间视为永久封禁
+		const until = formatDateTimeValue(user.banExpires, "");
 		return (
 			<span className={HH_TAG_WARN}>
 				已封禁
-				{until ? ` · 至 ${until}` : ""}
+				{until ? ` · 至 ${until}` : " · 永久"}
 			</span>
 		);
 	}
@@ -683,7 +693,7 @@ export function UserManagementCenter() {
 						cpValue: user.cpValue,
 						role: user.role,
 						isBanned: user.isBanned,
-						bannedUntil: user.bannedUntil,
+						banExpires: user.banExpires ?? null,
 						createdAt: user.createdAt,
 						totalContributions: user.totalContributions,
 						approvedContributions: user.approvedContributions,
@@ -750,6 +760,19 @@ export function UserManagementCenter() {
 					title: "解封成功",
 					description: "用户已成功解封",
 				});
+			} else if (response.status === 403) {
+				// FE-4：403 失败不再静默，明确无权限反馈
+				toast({
+					title: "解封失败",
+					description: "无权限执行此操作",
+					variant: "destructive",
+				});
+			} else {
+				toast({
+					title: "解封失败",
+					description: "操作失败，请稍后重试",
+					variant: "destructive",
+				});
 			}
 		} catch (error) {
 			console.error("Failed to unban user:", error);
@@ -792,6 +815,9 @@ export function UserManagementCenter() {
 				});
 
 				fetchUsers(currentPage);
+			} else if (response.status === 403) {
+				// FE-4：403 失败不再静默，明确无权限反馈
+				throw new Error("无权限执行此操作");
 			} else {
 				throw new Error(result.error || "设置失败");
 			}
@@ -1028,7 +1054,7 @@ export function UserManagementCenter() {
 		<div className={`${HH_CANVAS} space-y-6 p-4 sm:p-6`}>
 			{/* 页面标题 */}
 			<div>
-				<h1 className={HH_PAGE_TITLE}>用户管理</h1>
+				<h2 className={HH_PAGE_TITLE}>用户管理</h2>
 				<p className={`mt-2 ${HH_PAGE_SUB}`}>管理社区用户和权限</p>
 			</div>
 
@@ -1058,8 +1084,13 @@ export function UserManagementCenter() {
 				})}
 			</div>
 
-			{/* 用户列表（MemberList 为 packages/ui 共享组件，域外只消费） */}
-			<div className={HH_CARD}>
+			{/* 用户列表（MemberList 为 packages/ui 共享组件，域外只消费；red-50 徽章覆写为花火 hot 族，T-ADMIN-V31-02 AD-2，同 huahuo-emails.ts 覆写选择器模式） */}
+			<div
+				className={cn(
+					HH_CARD,
+					"[&_[class*='bg-red-50']]:bg-hh-orange-soft [&_[class*='text-red-700']]:text-hh-orange-d [&_[class*='border-red-200']]:border-hh-line [&_[class*='hover:bg-red-100']]:hover:bg-hh-fill",
+				)}
+			>
 				<h2 className={HH_H3}>用户列表</h2>
 				<div className="mt-4">
 					<MemberList

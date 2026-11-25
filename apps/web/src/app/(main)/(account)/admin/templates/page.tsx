@@ -29,6 +29,7 @@ import {
 	EllipsisHorizontalIcon,
 	EyeIcon,
 	EyeSlashIcon,
+	PencilSquareIcon,
 	StarIcon,
 	UserIcon,
 } from "@heroicons/react/24/outline";
@@ -171,6 +172,21 @@ export default function AdminTemplatesPage() {
 
 		setIsProcessing(true);
 		try {
+			// AD11-01（票F）：body 按 actionType 拆分，四类动作各只写自己的字段。
+			// 原实现 `isActive: actionType === "activate" || actionType !== "deactivate"`
+			// 恒真 → feature/unfeature 也会写 isActive:true，静默复活停用模板。
+			// PATCH 端点两字段均 optional，未传字段零改动。
+			const patchBody: Record<string, boolean> = {};
+			if (actionType === "feature") {
+				patchBody.isFeatured = true;
+			} else if (actionType === "unfeature") {
+				patchBody.isFeatured = false;
+			} else if (actionType === "activate") {
+				patchBody.isActive = true;
+			} else {
+				patchBody.isActive = false;
+			}
+
 			const response = await fetch(
 				`/api/admin/event-templates/${selectedTemplate.id}`,
 				{
@@ -178,12 +194,7 @@ export default function AdminTemplatesPage() {
 					headers: {
 						"Content-Type": "application/json",
 					},
-					body: JSON.stringify({
-						isFeatured: actionType === "feature",
-						isActive:
-							actionType === "activate" ||
-							actionType !== "deactivate",
-					}),
+					body: JSON.stringify(patchBody),
 				},
 			);
 
@@ -270,7 +281,7 @@ export default function AdminTemplatesPage() {
 			<div className={HH_CANVAS}>
 				<div className={HH_PAGE_SHELL}>
 					<div className={HH_PAGE_HEAD}>
-						<h1 className={HH_PAGE_TITLE}>模板管理 - 超级管理员</h1>
+						<h2 className={HH_PAGE_TITLE}>模板管理 - 超级管理员</h2>
 						<p className={HH_PAGE_SUB}>
 							管理所有模板的状态和精选设置...
 						</p>
@@ -300,7 +311,7 @@ export default function AdminTemplatesPage() {
 				<div className={HH_PAGE_HEAD}>
 					<div className="flex flex-wrap items-center gap-2.5">
 						<CogIcon className="size-5 text-hh-orange" />
-						<h1 className={HH_PAGE_TITLE}>模板管理</h1>
+						<h2 className={HH_PAGE_TITLE}>模板管理</h2>
 						<span className={HH_TAG_INK}>超级管理员</span>
 					</div>
 					<p className={HH_PAGE_SUB}>
@@ -541,6 +552,21 @@ export default function AdminTemplatesPage() {
 													align="end"
 													className="rounded-[16px] border-hh-line bg-hh-surface p-1.5 shadow-hh-lg"
 												>
+													{/* DEF-EVENTS-017（B3）：模板编辑页此前为硬孤儿
+														（全站 0 入站，本列表页无编辑跳转）——行内菜单补
+														「编辑模板」入口；编辑页自身校验 createdBy/
+														super_admin，越权由页内守卫回落 */}
+													<DropdownMenuItem
+														onClick={() =>
+															router.push(
+																`/templates/${template.id}/edit`,
+															)
+														}
+														className="rounded-[10px] text-[13px] text-hh-ink focus:bg-hh-fill focus:text-hh-ink"
+													>
+														<PencilSquareIcon className="mr-2 size-4" />
+														编辑模板
+													</DropdownMenuItem>
 													{!template.isFeatured ? (
 														<DropdownMenuItem
 															onClick={() =>

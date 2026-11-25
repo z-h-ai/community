@@ -1,7 +1,7 @@
 "use client";
 
-import { config } from "@community/config";
 import { useContactFormConfig } from "@/hooks/useSiteConfig";
+import { config } from "@community/config";
 import { Logo } from "@community/ui/shared/Logo";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -42,8 +42,15 @@ export function Footer({ variant = "full" }: FooterProps) {
 		);
 	}
 
+	/*
+	 * full 变体（T-SHELL-FIX-01，RUN-20261119-HH3A · QV T-SHELL-QV-01 FAIL#1）：
+	 * 旧语言 text-[11px] + text-muted-foreground(zinc) 清除，换值表 §2.2 页脚语言
+	 * （style.css:50-53：13px / var(--muted)、上边框 1px var(--line)、链接 hover ink）。
+	 * DOM/链接集（blog/changelog/legal/contact/ICP 备案/Powered by）保持不变；
+	 * 移动端 pb-24 让位 fixed TabBar 的既有口径保留。
+	 */
 	return (
-		<footer className="border-t border-border bg-background pb-24 pt-8 text-[11px] text-muted-foreground lg:pb-8">
+		<footer className="border-t border-hh-line bg-hh-bg pb-24 pt-8 text-[13px] text-hh-muted lg:pb-8">
 			<div className="container flex flex-col gap-6">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 					<div>
@@ -53,31 +60,70 @@ export function Footer({ variant = "full" }: FooterProps) {
 							{t("common.menu.allrights")}
 						</p>
 					</div>
-					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold uppercase tracking-wider">
-						<Link href="/blog">{t("common.menu.blog")}</Link>
-						<Link href="/changelog">
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+						<Link href="/blog" className="hover:text-hh-ink">
+							{t("common.menu.blog")}
+						</Link>
+						<Link href="/changelog" className="hover:text-hh-ink">
 							{t("common.menu.changelog")}
 						</Link>
-						<Link href="/legal/privacy-policy">
+						<Link
+							href="/legal/privacy-policy"
+							className="hover:text-hh-ink"
+						>
 							{t("common.menu.privacy")}
 						</Link>
-						<Link href="/legal/terms">
+						<Link href="/legal/terms" className="hover:text-hh-ink">
 							{t("common.menu.terms")}
 						</Link>
 						{contactFormConfig.enabled ? (
-							<Link href="/contact">
+							<Link href="/contact" className="hover:text-hh-ink">
 								{t("common.menu.contact")}
 							</Link>
 						) : null}
 					</div>
 				</div>
 
-				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+				{/*
+				 * DEF-PUBLIC-005（B3）：PUBLIC 孤儿页入口回收——/about /members
+				 * /roles /tools/agenda-generator /insights 此前全站零入站活链
+				 * （B1 §三 O-10/O-11/O-15，仅 /insights 页内自链），内容资产沉没。
+				 * 页脚统一补可达入口；/members 为登录闸门页（游客可见登录 CTA），
+				 * 其余为公开内容页，均无需 middleware 保护。
+				 */}
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+					<Link href="/about" className="hover:text-hh-ink">
+						{t("common.menu.aboutCommunity")}
+					</Link>
+					<Link href="/members" className="hover:text-hh-ink">
+						{t("common.menu.members")}
+					</Link>
+					<Link href="/roles" className="hover:text-hh-ink">
+						{t("common.menu.roles")}
+					</Link>
+					<Link
+						href="/tools/agenda-generator"
+						className="hover:text-hh-ink"
+					>
+						{t("common.menu.agendaGenerator")}
+					</Link>
+					<Link href="/insights" className="hover:text-hh-ink">
+						{t("common.menu.insights")}
+					</Link>
+					{/* DEF-PUBLIC-006（B4）：网站收录域入口——websites 五条端点
+					    （列表/提交/点击计数/点赞/取消点赞）此前全站零前端调用方，
+					    /websites 收录页为唯一消费面，与上排孤儿页同一回收口径 */}
+					<Link href="/websites" className="hover:text-hh-ink">
+						{t("common.menu.websites")}
+					</Link>
+				</div>
+
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
 					<a
 						href="https://beian.miit.gov.cn"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="hover:text-foreground"
+						className="hover:text-hh-ink"
 					>
 						粤ICP备2025404568号-1
 					</a>
@@ -85,7 +131,7 @@ export function Footer({ variant = "full" }: FooterProps) {
 						href="https://01mvp.com"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="hover:text-foreground"
+						className="hover:text-hh-ink"
 					>
 						Powered by 01MVP
 					</a>

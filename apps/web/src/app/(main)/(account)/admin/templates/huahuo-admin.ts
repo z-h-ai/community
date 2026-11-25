@@ -25,7 +25,8 @@ export const HH_CANVAS =
 
 /**
  * 值表 §3 `.page` 版心 1040px 居中。admin 共享壳（layout，R2-13 域）已提供
- * max-w-7xl + px-4 lg:px-8 + py 外距，本批页内只补版心宽度与底部节奏，不再叠侧距。
+ * 1040px 版心 + px-4 lg:px-8 + py 外距（T-ADMIN-FIX-01 版心统一批次），本批页内
+ * 只补版心宽度与底部节奏，不再叠侧距。
  */
 export const HH_PAGE_SHELL = "mx-auto w-full max-w-[1040px] pb-16";
 

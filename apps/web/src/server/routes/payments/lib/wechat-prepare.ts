@@ -16,6 +16,7 @@ import {
 	resolveWechatPaymentChannel,
 } from "@community/lib-shared/payments/wechat-payment";
 import type { PaymentMethod } from "@prisma/client";
+import { createMockWechatOrder, isMockPaymentDriver } from "./mock-driver";
 
 export interface WechatPreparedOrderResponse {
 	orderId: string;
@@ -220,7 +221,11 @@ export const prepareEventTicketWechatPayment = async (
 	});
 
 	// Check if we have the required openId for the payment channel
-	if (channel === WECHAT_PAYMENT_CHANNELS.MINIPROGRAM_BRIDGE) {
+	// T-SHELL-V32-01 SH-2：mock driver 下 dev 无真实微信授权，openid 要求放行
+	if (
+		!isMockPaymentDriver() &&
+		channel === WECHAT_PAYMENT_CHANNELS.MINIPROGRAM_BRIDGE
+	) {
 		if (!order.user.wechatMiniOpenId) {
 			logger.info(
 				"[MINI_BIND_SERVER] wechat-prepare:missing-mini-openid",
@@ -239,6 +244,7 @@ export const prepareEventTicketWechatPayment = async (
 			};
 		}
 	} else if (
+		!isMockPaymentDriver() &&
 		channel === WECHAT_PAYMENT_CHANNELS.WECHAT_JSAPI &&
 		!order.user.wechatOpenId
 	) {
@@ -290,8 +296,17 @@ export const prepareEventTicketWechatPayment = async (
 			amountInCents,
 			appId: miniProgramAppId,
 		});
-		const paymentResult =
-			channel === WECHAT_PAYMENT_CHANNELS.WECHAT_NATIVE
+		const paymentResult = isMockPaymentDriver()
+			? // T-SHELL-V32-01 SH-2：mock driver——本地生成下单结果（不外呼微信），
+				// NATIVE 渠道 codeUrl 指向站内模拟扫码支付端点（GET 即回调 paid）
+				createMockWechatOrder({
+					orderNo: order.orderNo,
+					channel:
+						channel === WECHAT_PAYMENT_CHANNELS.WECHAT_NATIVE
+							? "NATIVE"
+							: "JSAPI",
+				})
+			: channel === WECHAT_PAYMENT_CHANNELS.WECHAT_NATIVE
 				? await createWechatNativeOrder({
 						outTradeNo: order.orderNo,
 						description,

@@ -1,6 +1,6 @@
 "use client";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { EventHostSubscriptionButton } from "@community/ui/shared/EventHostSubscriptionButton";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	Card,
 	CardContent,
@@ -51,6 +51,7 @@ export function OrganizerCard({
 					<UserAvatar
 						name={organizer.name}
 						avatarUrl={organizer.image}
+						userId={organizer.id}
 						className="h-10 w-10"
 					/>
 					<div>

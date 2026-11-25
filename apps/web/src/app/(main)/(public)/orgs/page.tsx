@@ -90,6 +90,7 @@ export default async function OrganizationsPage({
 				{
 					membershipLevel: session.user
 						.membershipLevel as MembershipLevel,
+					role: session.user.role, // SHELL-11: 管理侧角色豁免新朋友门槛
 				},
 				RestrictedAction.CREATE_ORGANIZATION,
 			).allowed

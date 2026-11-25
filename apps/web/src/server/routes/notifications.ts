@@ -12,8 +12,8 @@ const notificationsRouter = new Hono()
 		validator(
 			"query",
 			z.object({
-				page: z.string().default("1").transform(Number),
-				limit: z.string().default("20").transform(Number),
+				page: z.coerce.number().int().min(1).default(1),
+				limit: z.coerce.number().int().min(1).max(100).default(20),
 				type: z
 					.enum([
 						"PROJECT_COMMENT",
@@ -23,6 +23,7 @@ const notificationsRouter = new Hono()
 						"PROJECT_VIEW_MILESTONE",
 						"ORGANIZATION_MEMBER_APPLICATION",
 						"ORGANIZATION_APPLICATION_RESULT",
+						"ORGANIZATION_MEMBER_INVITED",
 						"ORGANIZATION_ROLE_CHANGE",
 						"ORGANIZATION_ANNOUNCEMENT",
 						"ORGANIZATION_MEMBER_REMOVED",
@@ -41,8 +42,12 @@ const notificationsRouter = new Hono()
 						"ACHIEVEMENT_UNLOCKED",
 						"DAILY_REWARD",
 						"USER_BOOKMARKED",
+						"USER_FOLLOWED",
+						"USER_LIKED",
 						"PRIVATE_MESSAGE",
 						"PROFILE_VIEW_MILESTONE",
+						"POST_COMMENT",
+						"POST_LIKE",
 					])
 					.optional(),
 				read: z.enum(["true", "false"]).optional(),
@@ -101,7 +106,9 @@ const notificationsRouter = new Hono()
 							page,
 							limit,
 							total,
-							totalPages: Math.ceil(total / limit),
+							// limit 经 validator 保证 >=1，此处兜底防除零
+							totalPages:
+								limit > 0 ? Math.ceil(total / limit) : null,
 						},
 					},
 				});

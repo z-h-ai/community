@@ -1,10 +1,35 @@
 "use client";
 
-import { BasicInfoDialog } from "@shared/profile/components/BasicInfoDialog";
-import { ProfileCompletionNotice } from "@shared/profile/components/ProfileCompletionNotice";
+import { useToast } from "@/hooks/use-toast";
 import { ProfileCoreDialog } from "@/modules/account/profile/components/ProfileCoreDialog";
 import { ProfileCorePreview } from "@/modules/account/profile/components/ProfileCorePreview";
 import { BasicInfoSection } from "@/modules/account/profile/components/sections/BasicInfoSection";
+import {
+	resolveApplicationSubmitError,
+	resolveOrganizationFetchOutcome,
+} from "@/modules/public/organizations/components/application-submit-shared";
+import {
+	HH_BTN_LG,
+	HH_GROUP_LABEL,
+	HH_SELECT_TRIGGER,
+} from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_CARD,
+	HH_CARD_DASHED,
+	HH_H3,
+	HH_MUTED_TEXT,
+	HH_PAGE_TITLE,
+	HH_SEC_TITLE,
+	HH_TAG_MUTED,
+} from "@/modules/public/organizations/components/huahuo-organizations";
+import { cn } from "@community/lib-shared/utils";
+import {
+	type ProfileRequirementStatus,
+	type UserProfileValidation,
+	validateProfileForOrganizationApplication,
+} from "@community/lib-shared/utils/profile-validation";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -20,28 +45,8 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@community/ui/ui/popover";
-import {
-	HH_BTN_GHOST,
-	HH_BTN_PRIMARY,
-	HH_CARD,
-	HH_CARD_DASHED,
-	HH_H3,
-	HH_MUTED_TEXT,
-	HH_PAGE_TITLE,
-	HH_SEC_TITLE,
-	HH_TAG_MUTED,
-} from "@/modules/public/organizations/components/huahuo-organizations";
-import {
-	HH_BTN_LG,
-	HH_GROUP_LABEL,
-	HH_SELECT_TRIGGER,
-} from "@/modules/public/organizations/components/huahuo-org-forms";
-import {
-	type ProfileRequirementStatus,
-	type UserProfileValidation,
-	validateProfileForOrganizationApplication,
-} from "@community/lib-shared/utils/profile-validation";
-import { cn } from "@community/lib-shared/utils";
+import { BasicInfoDialog } from "@shared/profile/components/BasicInfoDialog";
+import { ProfileCompletionNotice } from "@shared/profile/components/ProfileCompletionNotice";
 import {
 	ArrowLeft,
 	Check,
@@ -56,7 +61,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 
 interface OrganizationMember {
 	id: string;
@@ -97,15 +101,23 @@ interface OrganizationApplicationFormProps {
 	slug: string;
 	invitationCode?: string | null;
 	inviterId?: string | null;
+	/**
+	 * DEF-ORG-003（B3）：页面服务端下发的组织身份兜底。私有组织受邀人
+	 * （apply 页已按邀请参数授权放行）在 by-slug GAP-06 口径下拿不到
+	 * 组织数据（404 不泄漏存在性），此前直接落「组织不存在或未公开」
+	 * 死路；兜底身份与页面同源，仅对已授权查看者可见，无新增泄漏面。
+	 */
+	organizationFallback?: OrganizationData | null;
 }
 
 export function OrganizationApplicationForm({
 	slug,
 	invitationCode,
 	inviterId: inviterIdFromQuery,
+	organizationFallback,
 }: OrganizationApplicationFormProps) {
 	const [organization, setOrganization] = useState<OrganizationData | null>(
-		null,
+		organizationFallback ?? null,
 	);
 	const [loading, setLoading] = useState(true);
 	const [organizationNotFound, setOrganizationNotFound] = useState(false);
@@ -115,6 +127,7 @@ export function OrganizationApplicationForm({
 		useState<UserProfileValidation | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitted, setSubmitted] = useState(false);
+	const [duplicateSubmitted, setDuplicateSubmitted] = useState(false);
 	const [profileLoading, setProfileLoading] = useState(true);
 	const [profileSaving, setProfileSaving] = useState<"basic" | "core" | null>(
 		null,
@@ -359,11 +372,19 @@ export function OrganizationApplicationForm({
 	const fetchOrganization = async () => {
 		try {
 			const response = await fetch(`/api/organizations/by-slug/${slug}`);
-			if (response.ok) {
-				const data = await response.json();
-				setOrganization(data);
+			const data = response.ok ? await response.json() : null;
+			// DEF-ORG-003（B3）：404 且有页面下发兜底身份（私有组织受邀人）
+			// 时不再判「组织不存在或未公开」死路，归一逻辑见
+			// resolveOrganizationFetchOutcome。
+			const outcome = resolveOrganizationFetchOutcome(
+				response.status,
+				data,
+				organizationFallback,
+			);
+			if (outcome.kind === "ok" || outcome.kind === "fallback") {
+				setOrganization(outcome.organization);
 				setOrganizationNotFound(false);
-			} else if (response.status === 404) {
+			} else if (outcome.kind === "notFound") {
 				setOrganization(null);
 				setOrganizationNotFound(true);
 			}
@@ -418,18 +439,25 @@ export function OrganizationApplicationForm({
 			});
 
 			if (response.ok) {
+				// GAP-37：提交成功后清理 URL 邀请参数（invited-code/inviteby），
+				// 防刷新后带着邀请参数回到表单或重复提交
+				router.replace(`/orgs/${slug}/apply`);
 				setSubmitted(true);
 				return;
 			}
 
 			const errorData = await response.json().catch(() => ({}));
-			if (
-				response.status === 400 &&
-				(errorData.error || "").includes(
-					"Already a member of this organization",
-				)
-			) {
+			const submitError = resolveApplicationSubmitError(
+				response.status,
+				errorData.error,
+			);
+			if (submitError === "member") {
 				await checkMembershipStatus();
+				return;
+			}
+			if (submitError === "duplicate") {
+				// DEF-ORG-001（B2）：重复申请不再裸抛英文原文，给持久反馈态
+				setDuplicateSubmitted(true);
 				return;
 			}
 
@@ -667,6 +695,57 @@ export function OrganizationApplicationForm({
 										/>
 									</div>
 								</div>
+							)}
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	if (duplicateSubmitted) {
+		// DEF-ORG-001（B2）：重复申请反馈态——端点 400 "Application already
+		// submitted" 的持久化呈现，替代原英文原文 toast 兜底
+		return (
+			<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
+				<div className="mb-6">
+					<Button
+						variant="ghost"
+						className={cn(HH_BTN_GHOST, "gap-2")}
+						asChild
+					>
+						<Link href={orgDetailsHref}>
+							<ArrowLeft className="h-4 w-4" />
+							{t("backToDetails")}
+						</Link>
+					</Button>
+				</div>
+
+				<div className="py-8 text-center">
+					<CheckCircle className="mx-auto mb-3 h-12 w-12 text-hh-orange" />
+					<h1 className={cn(HH_PAGE_TITLE, "mb-3")}>
+						{t("duplicate.title")}
+					</h1>
+					<p className={cn(HH_MUTED_TEXT, "mb-6")}>
+						{t("duplicate.description", {
+							name: organization.name,
+						})}
+					</p>
+					<div className={cn(HH_CARD, "mx-auto max-w-2xl")}>
+						<div className="mb-6 flex items-center gap-2">
+							<MessageSquare className="h-5 w-5 text-hh-orange" />
+							<h2 className={HH_SEC_TITLE}>
+								{t("submitted.contactAdmin")}
+							</h2>
+						</div>
+						<div className="space-y-4 text-center">
+							<p className={HH_MUTED_TEXT}>
+								{t("submitted.contactTip")}
+							</p>
+							{organization.contactInfo && (
+								<p className="text-sm font-medium text-hh-ink">
+									{organization.contactInfo}
+								</p>
 							)}
 						</div>
 					</div>

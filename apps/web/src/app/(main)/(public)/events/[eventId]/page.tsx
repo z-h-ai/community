@@ -1,6 +1,8 @@
+import { canManageEvent } from "@/features/permissions/events";
 import { EventDetailsWrapper } from "@/modules/public/events/detail/EventDetailsWrapper";
 import { demoEventDetailToEventData } from "@/modules/public/events/detail/demo-view";
 import { SubmissionReadFail } from "@/modules/public/events/submissions/SubmissionReadFail";
+import { getSiteUrl } from "@/modules/public/shared/lib/og-metadata";
 import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
 import type { DemoEventDetail } from "@/server/demo/types";
 import {
@@ -8,6 +10,7 @@ import {
 	getEventPublicById,
 } from "@community/lib-server/database";
 import type { Prisma } from "@prisma/client";
+import { getSession } from "@shared/auth/lib/server";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -72,6 +75,10 @@ export async function generateMetadata({
 		return {
 			title,
 			description,
+			// SEOP-5（SEO-04）：canonical 收敛到规范 id 形态（demo 投影同口径）
+			alternates: {
+				canonical: `${getSiteUrl()}/events/${demoEvent.id}`,
+			},
 			openGraph: {
 				title,
 				description,
@@ -100,6 +107,20 @@ export async function generateMetadata({
 		};
 	}
 
+	// PV-ORG-010：草稿活动元数据同样仅管理者可见，避免标题/摘要经 OG 标签泄漏
+	if (event.status === "DRAFT") {
+		const session = await getSession();
+		const canPreview = session?.user?.id
+			? await canManageEvent(event.id, session.user.id)
+			: false;
+		if (!canPreview) {
+			return {
+				title: "Event Not Found",
+				description: "The requested event could not be found.",
+			};
+		}
+	}
+
 	// 检查活动是否结束（双重判断）
 	const isEventEnded =
 		new Date() >= new Date(event.endTime) || event.status === "COMPLETED";
@@ -126,6 +147,10 @@ export async function generateMetadata({
 		title,
 		description:
 			event.shortDescription?.slice(0, 160) || "No description available",
+		// SEOP-5（SEO-04）：canonical 收敛到规范 id 形态
+		alternates: {
+			canonical: `${getSiteUrl()}/events/${event.id}`,
+		},
 		openGraph: {
 			title: ogTitle,
 			description:
@@ -192,6 +217,18 @@ export default async function EventDetailsPage({
 		notFound();
 	}
 
+	// PV-ORG-010（T-ORG-V32-03 OR-4）：草稿活动不进公开列表，直链也不可绕过——
+	// 仅活动管理员（创建者/活动管理员/组织 owner·admin）可预览，其余一律 404
+	if (event.status === "DRAFT") {
+		const session = await getSession();
+		const canPreview = session?.user?.id
+			? await canManageEvent(event.id, session.user.id)
+			: false;
+		if (!canPreview) {
+			notFound();
+		}
+	}
+
 	const feedbacks =
 		(event as { feedbacks?: EventFeedbackItem[] }).feedbacks ?? [];
 
@@ -215,6 +252,9 @@ export default async function EventDetailsPage({
 		coverImage: event.coverImage || undefined,
 		maxAttendees: event.maxAttendees || undefined,
 		registrationDeadline: event.registrationDeadline?.toISOString(),
+		// DEF-EVENTS-021（B4）：投稿截止时间进首屏投影（前端感知口径）
+		projectSubmissionDeadline:
+			event.projectSubmissionDeadline?.toISOString() ?? null,
 		createdAt: event.createdAt.toISOString(),
 		organizer: {
 			...event.organizer,

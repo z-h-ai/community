@@ -191,7 +191,10 @@ export default function LayoutPreviewPage() {
 			<AnchorNav anchors={enabledAnchors} />
 
 			<div className={cn(HH_PAGE_SHELL, "space-y-10 py-10")}>
-				<div className="grid gap-8 lg:grid-cols-[2fr,1fr]">
+				{/* PV-EVENTS-1（T-EVENTS-V32-02 P080）：Tailwind 任意值内逗号非法，
+					生成 grid-template-columns:2fr,1fr 被浏览器丢弃 → 桌面双栏塌单列、
+					侧栏堆叠页底。任意值内空格分隔须写下划线（2fr_1fr）。 */}
+				<div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
 					<div className="space-y-8">
 						<SectionCard id="intro" title="活动介绍">
 							<p className="leading-[1.7] text-hh-muted">

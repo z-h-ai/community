@@ -1,19 +1,37 @@
-import { Hono } from "hono";
+import { auth } from "@community/lib-server/auth/auth";
+import { db } from "@community/lib-server/database/prisma/client";
 import {
+	checkUserRegistration,
 	getEventRecommendations,
 	refreshEventRecommendations,
 	submitRecommendationFeedback,
-	checkUserRegistration,
 } from "@community/lib-server/database/prisma/queries/event-recommendations";
-import { auth } from "@community/lib-server/auth/auth";
+import { Hono } from "hono";
 import { headers } from "next/headers";
 import { z } from "zod";
+
+// 入口先解析并判定活动存在：不存在的 eventId 返回 404 而不是落到 500
+// （VFY-EVENTS-06）。下游 query 只按 cuid 查询，这里同时兼容 shortId，
+// 统一折算成规范 id 供后续使用。
+const resolveEventId = async (identifier: string) => {
+	const isCuid = identifier.length === 25 && identifier.startsWith("c");
+	const event = await db.event.findFirst({
+		where: isCuid ? { id: identifier } : { shortId: identifier },
+		select: { id: true },
+	});
+	return event?.id ?? null;
+};
 
 export const eventRecommendationsApp = new Hono()
 	// 获取活动推荐
 	.get("/events/:eventId/recommendations", async (c) => {
 		try {
-			const eventId = c.req.param("eventId");
+			const eventIdParam = c.req.param("eventId");
+
+			const eventId = await resolveEventId(eventIdParam);
+			if (!eventId) {
+				return c.json({ error: "Event not found" }, 404);
+			}
 
 			// 尝试获取当前用户（可选）
 			let userId: string | undefined;
@@ -68,7 +86,12 @@ export const eventRecommendationsApp = new Hono()
 	// 刷新推荐
 	.post("/events/:eventId/recommendations/refresh", async (c) => {
 		try {
-			const eventId = c.req.param("eventId");
+			const eventIdParam = c.req.param("eventId");
+
+			const eventId = await resolveEventId(eventIdParam);
+			if (!eventId) {
+				return c.json({ error: "Event not found" }, 404);
+			}
 
 			// 获取当前用户（可选）
 			let userId: string | undefined;

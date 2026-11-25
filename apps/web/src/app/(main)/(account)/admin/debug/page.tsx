@@ -5,6 +5,7 @@ import {
 } from "@community/lib-shared/auth/permissions";
 import { getSession } from "@shared/auth/lib/server";
 import { redirect } from "next/navigation";
+import { AuditLogPanel } from "@/modules/account/admin/components/AuditLogPanel";
 import {
 	HH_BOOL_FALSE,
 	HH_BOOL_TRUE,
@@ -48,7 +49,7 @@ export default async function DebugPage() {
 		<div className={HH_PAGE_CANVAS}>
 			<div className="mx-auto w-full max-w-4xl">
 				<div className="mb-6">
-					<h1 className={HH_PAGE_TITLE}>调试信息</h1>
+					<h2 className={HH_PAGE_TITLE}>调试信息</h2>
 					<p className={HH_PAGE_SUB}>
 						当前登录身份的会话摘要与权限矩阵（只读诊断）
 					</p>
@@ -125,6 +126,12 @@ export default async function DebugPage() {
 							)}
 						</div>
 					</div>
+				</div>
+
+				{/* AD15-01（票H）：审计日志读取面板——AdminLog 只写不读的读取端（client 组件，
+				    数据经 GET /api/super-admin/admin-logs，权限门维持页面现状） */}
+				<div className="mt-8">
+					<AuditLogPanel />
 				</div>
 			</div>
 		</div>

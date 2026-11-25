@@ -117,6 +117,47 @@ export const websitesRouter = new Hono()
 			}
 		},
 	)
+	// Record website click
+	// PUBLIC-06 (VFY-PUBLIC-06): 本路由为公开路由（无需认证），必须注册在 .use(authMiddleware) 之前，
+	// 否则匿名点击会被 auth 中间件拦截 401。
+	.post(
+		"/:websiteId/click",
+		validator("param", z.object({ websiteId: z.string() })),
+		describeRoute({
+			summary: "Record website click",
+			tags: ["Websites"],
+		}),
+		async (c) => {
+			try {
+				const { websiteId } = c.req.valid("param");
+
+				// PUBLIC-03 (VFY-PUBLIC-03): 先判站点存在且已审批（对齐 like 路由语义），
+				// 不存在/未审批返回 404；原先直接 update 带 isApproved 过滤会抛 P2025 变 500。
+				const website = await db.website.findFirst({
+					where: {
+						id: websiteId,
+						isApproved: true,
+					},
+					select: { id: true },
+				});
+
+				if (!website) {
+					return c.json({ error: "Website not found" }, 404);
+				}
+
+				// 更新点击计数（无需认证，任何人都可以点击）
+				await db.website.update({
+					where: { id: website.id },
+					data: { clickCount: { increment: 1 } },
+				});
+
+				return c.json({ success: true });
+			} catch (error) {
+				console.error("Error recording website click:", error);
+				return c.json({ error: "Internal server error" }, 500);
+			}
+		},
+	)
 	// Protected routes
 	.use(authMiddleware)
 	.post(
@@ -273,31 +314,6 @@ export const websitesRouter = new Hono()
 				return c.json({ success: true });
 			} catch (error) {
 				console.error("Error removing website like:", error);
-				return c.json({ error: "Internal server error" }, 500);
-			}
-		},
-	)
-	// Record website click
-	.post(
-		"/:websiteId/click",
-		validator("param", z.object({ websiteId: z.string() })),
-		describeRoute({
-			summary: "Record website click",
-			tags: ["Websites"],
-		}),
-		async (c) => {
-			try {
-				const { websiteId } = c.req.valid("param");
-
-				// 更新点击计数（无需认证，任何人都可以点击）
-				await db.website.update({
-					where: { id: websiteId, isApproved: true },
-					data: { clickCount: { increment: 1 } },
-				});
-
-				return c.json({ success: true });
-			} catch (error) {
-				console.error("Error recording website click:", error);
 				return c.json({ error: "Internal server error" }, 500);
 			}
 		},

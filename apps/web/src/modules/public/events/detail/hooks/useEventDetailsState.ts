@@ -37,8 +37,7 @@ export function useEventDetailsState(
 	const queryClient = useQueryClient();
 
 	const submissionsEnabled = isEventSubmissionsEnabled(event as any);
-	const isHackathonEvent = event.type === "HACKATHON";
-	const showWorks = isHackathonEvent && submissionsEnabled;
+	const showWorks = submissionsEnabled;
 
 	useIncrementViewCount(event.id);
 
@@ -131,11 +130,13 @@ export function useEventDetailsState(
 			event.isExternalEvent
 				? false
 				: Boolean(
-						(!existingRegistration ||
-							existingRegistration.status === "CANCELLED") &&
-							(isEventEnded ||
-								isRegistrationClosed ||
-								isEventFull),
+						existingRegistration?.status === "REJECTED" ||
+							((!existingRegistration ||
+								existingRegistration.status === "CANCELLED") &&
+								(isEventEnded ||
+									isRegistrationClosed ||
+									isEventFull ||
+									event.status !== "PUBLISHED")),
 					),
 		[
 			event.isExternalEvent,
@@ -148,6 +149,13 @@ export function useEventDetailsState(
 
 	const registerLabel = useMemo(() => {
 		if (event.isExternalEvent && event.externalUrl) return "前往报名";
+		// SEOE-1（T-EVENTS-V32-04）：终态优先于登录引导——已结束/已取消活动的
+		// 游客 CTA 不再显示「登录后报名」误导，直接显示终态文案（与
+		// useRegistrationStatus.getRegistrationStatusText 的终态语义对齐）
+		if (!event.isExternalEvent && event.status !== "PUBLISHED") {
+			return "活动不可报名";
+		}
+		if (registrationDisabledReason) return registrationDisabledReason;
 		if (!user) return "登录后报名";
 		if (existingRegistration) {
 			switch (existingRegistration.status) {
@@ -157,6 +165,9 @@ export function useEventDetailsState(
 					return "审核中";
 				case "WAITLISTED":
 					return "等待中";
+				case "REJECTED":
+					// G14-F3：被拒者明确告知结果且禁用重报（后端 409 同口径）
+					return "报名未通过审核";
 				default:
 					return "重新报名";
 			}

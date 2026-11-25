@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "@/hooks/router";
+import { HH_FIELD_ERROR } from "@/modules/public/organizations/components/huahuo-org-forms";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -26,6 +27,8 @@ import {
 } from "@community/ui/ui/card";
 import { ImageUpload } from "@community/ui/ui/image-upload";
 import { Input } from "@community/ui/ui/input";
+// ORG-012（票 B · 诊断 #3）：isPublic 既有 Switch 导出（PrivacySettingsForm 同源）
+import { Switch } from "@community/ui/ui/switch";
 import { Textarea } from "@community/ui/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -56,6 +59,10 @@ const formSchema = z.object({
 	audienceQrCode: z.string().optional(),
 	memberQrCode: z.string().optional(),
 	contactInfo: z.string().optional(),
+	// ORG-012（票 B · 诊断 #3）：创建表单（EnhancedCreateOrganizationForm）
+	// 已支持 isPublic，创建后 settings 无任何切换入口——PUT 通道
+	// （router.ts OrganizationUpdateSchema.isPublic）空转。补齐读改写闭环。
+	isPublic: z.boolean(),
 });
 
 type FormSchema = z.infer<typeof formSchema>;
@@ -79,6 +86,7 @@ export function OrganizationCommunityForm() {
 			audienceQrCode: "",
 			memberQrCode: "",
 			contactInfo: "",
+			isPublic: true,
 		},
 	});
 
@@ -110,6 +118,8 @@ export function OrganizationCommunityForm() {
 					audienceQrCode: data.audienceQrCode ?? "",
 					memberQrCode: data.memberQrCode ?? "",
 					contactInfo: data.contactInfo ?? "",
+					// GET /api/organizations/:id 响应已含 isPublic（实测 a-fullorg.json）
+					isPublic: data.isPublic ?? true,
 				});
 			}
 		} catch (error) {
@@ -121,7 +131,11 @@ export function OrganizationCommunityForm() {
 
 	const addTag = (tag: string) => {
 		if (tag && !selectedTags.includes(tag)) {
-			form.setValue("tags", [...selectedTags, tag]);
+			// PV-ORG-004（T-ORG-V32-02 · P059）：补 shouldDirty 与 removeTag
+			// 对称——否则只加标签时表单非 dirty、保存钮永不可用
+			form.setValue("tags", [...selectedTags, tag], {
+				shouldDirty: true,
+			});
 		}
 	};
 
@@ -196,9 +210,15 @@ export function OrganizationCommunityForm() {
 							<Input
 								id="summary"
 								{...form.register("summary")}
+								aria-invalid={!!form.formState.errors.summary}
 								placeholder="用一句话简洁地介绍你的组织..."
 								className={cn("mt-1.5 w-full", HH_INPUT)}
 							/>
+							{form.formState.errors.summary && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.summary.message}
+								</p>
+							)}
 							<p className={cn("mt-1.5", HH_META)}>
 								这将在组织列表和首页标题下显示
 							</p>
@@ -215,10 +235,18 @@ export function OrganizationCommunityForm() {
 							<Textarea
 								id="description"
 								{...form.register("description")}
+								aria-invalid={
+									!!form.formState.errors.description
+								}
 								placeholder="描述您的组织，使用 Markdown 格式..."
 								rows={6}
 								className={cn("mt-1.5 w-full", HH_TEXTAREA)}
 							/>
+							{form.formState.errors.description && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.description.message}
+								</p>
+							)}
 						</div>
 
 						{/* Location */}
@@ -232,9 +260,15 @@ export function OrganizationCommunityForm() {
 							<Input
 								id="location"
 								{...form.register("location")}
+								aria-invalid={!!form.formState.errors.location}
 								placeholder="例如：北京市海淀区中关村 或 线上社区"
 								className={cn("mt-1.5 w-full", HH_INPUT)}
 							/>
+							{form.formState.errors.location && (
+								<p className={cn("mt-1.5", HH_FIELD_ERROR)}>
+									{form.formState.errors.location.message}
+								</p>
+							)}
 							<p className={cn("mt-1.5", HH_META)}>
 								填写组织的主要活动地点或地区
 							</p>
@@ -413,6 +447,37 @@ export function OrganizationCommunityForm() {
 								})
 							}
 						/>
+
+						{/* ORG-012（票 B · 诊断 #3）：公开/隐私切换。文案语义对齐创建表单
+							EnhancedCreateOrganizationForm 的 isPublic chip（公开=出现在发现列表，
+							私有=仅成员与受邀者可见）；行布局沿用 settings 域 Switch 行
+							（PrivacySettingsForm flex justify-between 卡片行）。本页有 layout
+							admin 守卫，开关天然仅 owner/admin 可达，PUT 侧 router.ts 亦鉴权。 */}
+						<div className="flex flex-row items-center justify-between gap-4 rounded-[14px] border border-hh-line bg-hh-surface p-4">
+							<div className="space-y-0.5">
+								<label
+									className={HH_GROUP_TITLE}
+									htmlFor="isPublic"
+								>
+									公开组织
+								</label>
+								<p className={cn("mt-1", HH_META)}>
+									{form.watch("isPublic")
+										? "公开后任何人都可发现并查看本组织，组织将出现在发现列表"
+										: "私有组织：不出现在组织列表，仅本组织成员与受邀者可通过链接访问"}
+								</p>
+							</div>
+							<Switch
+								id="isPublic"
+								checked={form.watch("isPublic")}
+								onCheckedChange={(checked) =>
+									form.setValue("isPublic", checked, {
+										shouldDirty: true,
+									})
+								}
+								aria-label="公开组织"
+							/>
+						</div>
 
 						<div className="flex justify-end">
 							<Button

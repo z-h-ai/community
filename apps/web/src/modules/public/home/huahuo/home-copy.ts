@@ -22,12 +22,17 @@ export interface HomeCopy {
 	wallEmptyTitle: string;
 	wallEmptyDescription: string;
 	pastTitle: string;
+	/** 往期列表末尾 `.card.soft` 说明卡（GAP-12，reference index.html 往期尾卡） */
+	pastCardTitle: string;
+	pastCardDescription: string;
 	joinTitle: string;
 	joinSteps: Array<{ title: string; description: string }>;
 	faqTitle: string;
 	votesLabel: string;
 	rankLabel: string;
 	registeredLabel: string;
+	/** PV-ORG-013：近期活动卡进行中阶段 chip（已开始未结束场次） */
+	ongoingLabel: string;
 	endedLabel: string;
 	slideLabels: {
 		prev: string;
@@ -62,6 +67,9 @@ const ZH: HomeCopy = {
 	wallEmptyDescription:
 		"报名一场开放投稿的活动，把你的原型提交到作品墙，让社区看见你的想法。",
 	pastTitle: "往期活动",
+	pastCardTitle: "每月 4 场活动",
+	pastCardDescription:
+		"现在主要办 Build Hour（1 小时 AI 黑客松），下一场的题目由大家投票决定。",
 	joinTitle: "怎么加入",
 	joinSteps: [
 		{
@@ -85,6 +93,7 @@ const ZH: HomeCopy = {
 	votesLabel: "票",
 	rankLabel: "第",
 	registeredLabel: "报名中",
+	ongoingLabel: "进行中",
 	endedLabel: "已结束",
 	slideLabels: {
 		prev: "上一张",
@@ -119,6 +128,9 @@ const EN: HomeCopy = {
 	wallEmptyDescription:
 		"Register for an event with submissions open and publish your prototype to the community wall.",
 	pastTitle: "Past events",
+	pastCardTitle: "4 events every month",
+	pastCardDescription:
+		"We mostly run Build Hour (a 1-hour AI hackathon); the next theme is voted by the community.",
 	joinTitle: "How to join",
 	joinSteps: [
 		{
@@ -145,6 +157,7 @@ const EN: HomeCopy = {
 	votesLabel: "votes",
 	rankLabel: "No.",
 	registeredLabel: "Open",
+	ongoingLabel: "Ongoing",
 	endedLabel: "Ended",
 	slideLabels: {
 		prev: "Previous slide",

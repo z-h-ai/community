@@ -17,6 +17,9 @@ import { cn } from "@community/lib-shared/utils";
  *   与 auth 域 huahuo-form.tsx / B10 huahuo-profile.ts 同值不同文件：
  *   常量模块不跨域 import（auth 文件带 "use client"，被服务端组件引入会把
  *   client 边界拖进 RSC 图），故在此按同值复写，取值源唯一（值表）不漂移。
+ *   例外（工单 T-ACCOUNT-FIX-01 AC-19）：`.input` 以 auth 域
+ *   huahuo-form.tsx 为单源 re-export——该常量经核实无服务端组件消费方，
+ *   re-export 绑定不会被 RSC 图取值。
  * - §10.3 表单：.input 44px/圆角 14/1px line/底 var(--bg)；focus 橙边 +
  *   0 0 0 3px rgba(217,119,87,.15) + 底 #fff；.input.err 橙边 + orange-soft 底
  *   （D-7 错误橙口径，覆盖共享 Input 的 aria-invalid 红系；共享 Input 已随
@@ -130,9 +133,10 @@ export const HH_ICON_BTN =
 	"size-9 shrink-0 rounded-full border-hh-line bg-hh-surface text-hh-muted shadow-hh hover:bg-hh-fill hover:text-hh-ink hover:shadow-hh-lg";
 
 /** 值表 §10.3 `.input`：44px / 圆角 14 / 1px line / 底 bg；focus 橙边 + 橙环；
- * `.input.err`（D-7）：错误橙边 + orange-soft 底（同边色，仅底色区分）。 */
-export const HH_INPUT =
-	"h-11 rounded-[14px] border-hh-line bg-hh-bg px-3.5 text-sm text-hh-ink placeholder:text-hh-muted shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:bg-hh-surface focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:ring-hh-orange/15 aria-invalid:border-hh-orange aria-invalid:bg-hh-orange-soft aria-invalid:shadow-none aria-invalid:ring-hh-orange/15";
+ * `.input.err`（D-7）：错误橙边 + orange-soft 底（同边色，仅底色区分）。
+ * AC-19 输入单源收敛：本域该常量改由 auth 域 huahuo-form.tsx 单源导出
+ * （同值），此处按原导出名 re-export，`./huahuo-settings` 消费方不受影响。 */
+export { HH_INPUT } from "@/modules/account/auth/components/huahuo-form";
 
 /**
  * 值表 §10.3 `.select`（token 版：44px/圆角 14/带边/底 bg，弹窗表单档）。
@@ -166,6 +170,8 @@ export const HH_NOTICE =
 export const HH_NOTICE_WARN =
 	"rounded-[14px] border-0 bg-hh-warn-bg px-4 py-3 text-[13px] leading-[1.6] text-hh-warn-text";
 
-/** 值表 §10.3 复选/OTP 槽位：圆角 14、1px line、底 bg、focus 橙边 + 橙环 */
+/** 值表 §10.3 复选/OTP 槽位：圆角 14、1px line、底 bg、focus 橙边 + 橙环。
+ * AC-23 对齐 auth 域 hhOtpSlotClass：data-[active=true] 橙边 + 3px 橙 15% 环、
+ * aria-invalid（hasError）橙边 + orange-soft 底（`.input.err`，仅视觉）。 */
 export const HH_OTP_SLOT =
-	"w-11 h-11 rounded-[14px] border border-hh-line bg-hh-bg text-lg font-bold text-hh-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:shadow-[var(--hh-focus-ring)]";
+	"w-11 h-11 rounded-[14px] border border-hh-line bg-hh-bg text-lg font-bold text-hh-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-visible:border-hh-orange focus-visible:shadow-[var(--hh-focus-ring)] data-[active=true]:border-hh-orange data-[active=true]:ring-[3px] data-[active=true]:ring-hh-orange/15 data-[active=true]:shadow-none aria-invalid:border-hh-orange aria-invalid:bg-hh-orange-soft aria-invalid:shadow-none";

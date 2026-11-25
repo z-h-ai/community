@@ -1,6 +1,10 @@
 "use client";
 
 import {
+	toModerationUrl,
+	toStorageDisplayUrl,
+} from "@/modules/shared/lib/storage-url";
+import {
 	HH_CARD,
 	HH_H3,
 	HH_META,
@@ -14,7 +18,6 @@ import {
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { getPublicStorageUrl } from "@community/lib-shared/storage/url";
 import { cn } from "@community/lib-shared/utils";
 import { Spinner } from "@community/ui/shared/Spinner";
 import {
@@ -32,6 +35,10 @@ import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { v4 as uuid } from "uuid";
 import { CropImageDialog } from "../../settings/components/CropImageDialog";
+import {
+	UNSUPPORTED_IMAGE_MESSAGE_JPG_PNG,
+	reportUnparsableCropImage,
+} from "../../settings/components/crop-image-decode";
 
 export function OrganizationCoverImageForm() {
 	const t = useTranslations();
@@ -47,6 +54,11 @@ export function OrganizationCoverImageForm() {
 		onDrop: (acceptedFiles) => {
 			setImage(acceptedFiles[0]);
 			setCropDialogOpen(true);
+		},
+		// DEF-ACCOUNT-008（B3）：HEIC 等不支持类型此前被 dropzone 静默丢弃
+		//（无 onDropRejected 回调，用户「选了没反应」）——补明确提示
+		onDropRejected: () => {
+			toast.error(UNSUPPORTED_IMAGE_MESSAGE_JPG_PNG);
 		},
 		accept: {
 			"image/png": [".png"],
@@ -67,16 +79,20 @@ export function OrganizationCoverImageForm() {
 
 	const onCrop = async (croppedImageData: Blob | null) => {
 		if (!croppedImageData) {
+			// DEF-ACCOUNT-008（B3）：源图不可解码（如 HEIC 在 Chromium/微信
+			// 内核）时原先静默 return——「点了没反应」，对齐头像链路明确报错
+			reportUnparsableCropImage();
 			return;
 		}
 
 		setUploading(true);
 		try {
 			const path = `cover-${activeOrganization.id}-${uuid()}.png`;
-			const { signedUrl } = await getSignedUploadUrlMutation.mutateAsync({
-				path,
-				bucket: config.storage.bucketNames.public,
-			});
+			const { signedUrl, publicUrl } =
+				await getSignedUploadUrlMutation.mutateAsync({
+					path,
+					bucket: config.storage.bucketNames.public,
+				});
 
 			const uploadResponse = await fetch(signedUrl, {
 				method: "PUT",
@@ -90,8 +106,24 @@ export function OrganizationCoverImageForm() {
 				throw new Error("Failed to upload image");
 			}
 
-			const imageUrl = `${config.storage.endpoints.public}/${path}`;
-			await requestImageModeration(imageUrl, "content");
+			// S3ACCT-1：审核预检 URL 用签名接口回传的 publicUrl（local driver
+			// 是同源回读路由），不再拼 COS 域导致审核拉取 404
+			await requestImageModeration(
+				toModerationUrl(
+					publicUrl,
+					config.storage.bucketNames.public,
+					path,
+				),
+				"content",
+			);
+
+			// S3ORG-3（T-ORG-E2E-S3-01）：local driver 的 signedUrl 是同源相对
+			// 直传路径（此时 publicUrl 与之同值、可直接回读），落库它而非裸
+			// path——裸 path 回读拼 S3 公网 endpoint 在 local mock 下是断链。
+			// S3 模式 signedUrl 为 presigned 绝对地址，维持落库裸 path 契约。
+			const storedCoverImage = signedUrl.startsWith("/")
+				? (publicUrl ?? signedUrl)
+				: path;
 
 			const updateResponse = await fetch(
 				`/api/organizations/${activeOrganization.id}`,
@@ -101,7 +133,7 @@ export function OrganizationCoverImageForm() {
 						"Content-Type": "application/json",
 					},
 					body: JSON.stringify({
-						coverImage: path,
+						coverImage: storedCoverImage,
 					}),
 				},
 			);
@@ -112,7 +144,13 @@ export function OrganizationCoverImageForm() {
 
 			toast.success("组织封面图更新成功");
 
-			const publicCoverUrl = getPublicStorageUrl(path) ?? imageUrl;
+			// S3ACCT-2 × S3ORG-2 冲突合成：cache 预写按实际落库值解析展示
+			// URL——完整回读路径（local driver 落库形态）直通，裸 path（S3
+			// 部署契约）拼 storage 端点
+			const publicCoverUrl =
+				toStorageDisplayUrl(storedCoverImage) ??
+				publicUrl ??
+				storedCoverImage;
 			if (activeOrganization.slug) {
 				queryClient.setQueryData(
 					activeOrganizationQueryKey(activeOrganization.slug),

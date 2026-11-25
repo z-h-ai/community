@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_URL } from "@/lib/brand";
 import { Input } from "@community/ui/ui/input";
 import {
 	Tabs,
@@ -475,7 +476,7 @@ export function AgendaGenerator() {
 </head>
 <body>
     <div class="header">
-        <img src="https://www.z-h-ai.com/logo-white.png" alt="Logo" class="logo">
+        <img src="/images/logo-huahuo-light.svg" alt="花火 Collective" class="logo">
         <div>
             <h1>${agendaData.basicInfo.title}</h1>
             <h3>${agendaData.basicInfo.subtitle}</h3>
@@ -917,7 +918,7 @@ export function AgendaGenerator() {
 																e.target.value,
 															)
 														}
-														placeholder="https://www.z-h-ai.com/..."
+														placeholder={`${SITE_URL}/...`}
 														readOnly={
 															qr.imagePath !==
 															undefined

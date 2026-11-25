@@ -10,9 +10,9 @@ import {
 	hhStatusTagClass,
 } from "@/modules/account/events/components/huahuo-events";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { getProjectStageLabel } from "@community/lib-shared/project-stage";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -70,6 +70,10 @@ interface EventRegistrationsTabProps {
 	loading: boolean;
 	statusFilter: string;
 	requireProjectSubmission?: boolean;
+	/** 名额上限；缺省 = 不限席（晋升按钮不置灰） */
+	maxAttendees?: number;
+	/** 当前占位名额（APPROVED + PENDING 计数，与报名端容量口径一致） */
+	occupyingCount?: number;
 	eventQuestions?: Array<{
 		id: string;
 		question: string;
@@ -98,6 +102,8 @@ export function EventRegistrationsTab({
 	loading,
 	statusFilter,
 	requireProjectSubmission,
+	maxAttendees,
+	occupyingCount = 0,
 	eventQuestions,
 	onStatusFilterChange,
 	onUpdateRegistrationStatus,
@@ -117,6 +123,9 @@ export function EventRegistrationsTab({
 		REJECTED: t("registrations.filter.rejected"),
 		CANCELLED: t("registrations.filter.cancelled"),
 	};
+	// DEF-EVENTS-003（B2）：容量满时「晋升为正式」置灰（与后端容量硬闸同口径）
+	const isCapacityFull =
+		typeof maxAttendees === "number" && occupyingCount >= maxAttendees;
 
 	const handleNavigate = (direction: "prev" | "next") => {
 		if (selectedRegistrationIndex === null) return;
@@ -291,6 +300,10 @@ export function EventRegistrationsTab({
 																	.user.image
 															}
 															className="w-8 h-8"
+															userId={
+																registration
+																	.user.id
+															}
 														/>
 														<div>
 															<Link
@@ -479,6 +492,9 @@ export function EventRegistrationsTab({
 																		eventQuestions={
 																			eventQuestions
 																		}
+																		capacityFull={
+																			isCapacityFull
+																		}
 																		onUpdateStatus={
 																			handleUpdateStatus
 																		}
@@ -570,6 +586,60 @@ export function EventRegistrationsTab({
 																)}
 															</Button>
 														)}
+														{/* DEF-EVENTS-003（B2）：候补 → 晋升为正式 / 拒绝（容量满时晋升置灰） */}
+														{registration.status ===
+															"WAITLISTED" && (
+															<>
+																<Button
+																	size="sm"
+																	variant="outline"
+																	className={cn(
+																		HH_BTN_GHOST,
+																		HH_BTN_SM,
+																	)}
+																	disabled={
+																		isCapacityFull
+																	}
+																	title={
+																		isCapacityFull
+																			? "名额已满，无法晋升"
+																			: undefined
+																	}
+																	onClick={() =>
+																		onUpdateRegistrationStatus(
+																			registration
+																				.user
+																				.id,
+																			"APPROVED",
+																		)
+																	}
+																>
+																	{t(
+																		"registrations.table.promote",
+																	)}
+																</Button>
+																<Button
+																	size="sm"
+																	variant="outline"
+																	className={cn(
+																		HH_BTN_GHOST,
+																		HH_BTN_SM,
+																	)}
+																	onClick={() =>
+																		onUpdateRegistrationStatus(
+																			registration
+																				.user
+																				.id,
+																			"REJECTED",
+																		)
+																	}
+																>
+																	{t(
+																		"registrations.table.reject",
+																	)}
+																</Button>
+															</>
+														)}
 														{(registration.status ===
 															"APPROVED" ||
 															registration.status ===
@@ -621,6 +691,7 @@ export function EventRegistrationsTab({
 										requireProjectSubmission
 									}
 									eventQuestions={eventQuestions}
+									capacityFull={isCapacityFull}
 									onUpdateStatus={handleUpdateStatus}
 									onCancelRegistration={onCancelRegistration}
 									allRegistrations={safeRegistrations}

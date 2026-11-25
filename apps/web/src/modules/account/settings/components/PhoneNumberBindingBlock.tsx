@@ -249,13 +249,13 @@ export function PhoneNumberBindingBlock() {
 			});
 		} catch (error) {
 			console.error("Unbind phone error:", error);
+			// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 			toast({
 				title: "解绑手机号失败",
 				description:
 					error instanceof Error
 						? error.message
 						: "解绑手机号失败，请重试",
-				variant: "destructive",
 			});
 		} finally {
 			setIsSubmitting(false);

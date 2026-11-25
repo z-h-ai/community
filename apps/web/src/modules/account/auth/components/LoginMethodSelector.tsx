@@ -143,7 +143,8 @@ export function LoginMethodSelector() {
 		<div>
 			<MobileLoginHomeButton />
 
-			<h1 className="text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
+			{/* 值表 §2.2 .h1：30px/800/1.2/-.01em（AC-01，与已迁移四页同值） */}
+			<h1 className="font-brand text-[30px] leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-ink">
 				{t("auth.login.title")}
 			</h1>
 			<p className="mt-1.5 mb-5 text-[13px] text-hh-muted">
@@ -161,7 +162,7 @@ export function LoginMethodSelector() {
 							className={cn(
 								HH_BTN_GHOST,
 								HH_BTN_LG,
-								"justify-start gap-2 px-4",
+								"justify-center gap-2 px-4",
 							)}
 							acceptedAgreements={agreementsAccepted}
 							onAgreementRequired={handleSocialAgreementRequired}
@@ -176,7 +177,7 @@ export function LoginMethodSelector() {
 							className={cn(
 								HH_BTN_GHOST,
 								HH_BTN_LG,
-								"justify-start px-4",
+								"justify-center px-4",
 							)}
 							onClick={() => {
 								void ensureAgreementsBefore(handlePhoneLogin);
@@ -195,7 +196,7 @@ export function LoginMethodSelector() {
 							className={cn(
 								HH_BTN_GHOST,
 								HH_BTN_LG,
-								"justify-start px-4",
+								"justify-center px-4",
 							)}
 							onClick={() => {
 								void ensureAgreementsBefore(handleEmailLogin);

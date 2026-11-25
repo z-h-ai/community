@@ -1,73 +1,8 @@
 "use client";
 
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@community/ui/ui/card";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@community/ui/ui/table";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@community/ui/ui/select";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@community/ui/ui/dialog";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@community/ui/ui/alert-dialog";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@community/ui/ui/tabs";
-import {
-	Search,
-	UserCheck,
-	UserX,
-	Crown,
-	Mail,
-	Settings,
-	MessageSquare,
-	Users,
-	Trash2,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 import { InviteMemberForm } from "@account/organizations/components/InviteMemberForm";
 import { OrganizationFunctionalRolesPanel } from "@account/organizations/components/OrganizationFunctionalRolesPanel";
-import { useToast } from "@/hooks/use-toast";
-import Link from "next/link";
-import { Checkbox } from "@community/ui/ui/checkbox";
-import { SendMessageModal } from "./SendMessageModal";
 import {
 	HH_BTN_DANGER_TEXT,
 	HH_BTN_GHOST,
@@ -82,17 +17,83 @@ import {
 	HH_PAGE_SUB,
 	HH_SEC_TITLE,
 	HH_SELECT_TRIGGER,
-	HH_TABS_LIST,
-	HH_TABS_TRIGGER,
 	HH_TABLE_CELL,
 	HH_TABLE_CONTAINER,
 	HH_TABLE_HEAD,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
 	HH_TAG_HOT,
 	HH_TAG_INK,
 	HH_TAG_MUTED,
 	HH_TAG_SOFT,
 } from "@account/organizations/components/huahuo-org-settings";
 import { cn } from "@community/lib-shared/utils";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@community/ui/ui/alert-dialog";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@community/ui/ui/card";
+import { Checkbox } from "@community/ui/ui/checkbox";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@community/ui/ui/dialog";
+import { Input } from "@community/ui/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@community/ui/ui/select";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@community/ui/ui/table";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@community/ui/ui/tabs";
+import {
+	Crown,
+	Mail,
+	MessageSquare,
+	Search,
+	Settings,
+	Trash2,
+	UserCheck,
+	UserX,
+	Users,
+} from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { SendMessageModal } from "./SendMessageModal";
 
 interface OrganizationMember {
 	id: string;
@@ -244,6 +245,8 @@ export function OrganizationMembersAdmin({
 		ReferralInvitationRequest[]
 	>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
+	const [invitationsLoadFailed, setInvitationsLoadFailed] = useState(false);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [roleFilter, setRoleFilter] = useState("all");
 	const [showInviteModal, setShowInviteModal] = useState(false);
@@ -258,8 +261,10 @@ export function OrganizationMembersAdmin({
 	} | null>(null);
 	const { toast } = useToast();
 
-	const getOrgSlug = () =>
-		organizationSlug || window.location.pathname.split("/")[2];
+	// GAP-38：slug 取值源唯一——useParams 取代 window.location 魔法下标
+	const params = useParams();
+
+	const getOrgSlug = () => organizationSlug || (params.slug as string);
 
 	const resolvedOrganizationSlug =
 		organizationSlug || organizationData?.slug || getOrgSlug();
@@ -280,9 +285,14 @@ export function OrganizationMembersAdmin({
 				const data = await response.json();
 				setMembers(data.members || []);
 				setOrganizationData(data.organization);
+				setLoadFailed(false);
+			} else {
+				// GAP-09：成员列表失败落 loadFailed，不再永远骨架（P055 先例）
+				setLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch members:", error);
+			setLoadFailed(true);
 		} finally {
 			setLoading(false);
 		}
@@ -365,9 +375,14 @@ export function OrganizationMembersAdmin({
 				const data = await response.json();
 				setInvitations(data.invitations || []);
 				setReferralRequests(data.referralRequests || []);
+				setInvitationsLoadFailed(false);
+			} else {
+				// GAP-09：邀请列表失败落 invitationsLoadFailed，不再伪装空态
+				setInvitationsLoadFailed(true);
 			}
 		} catch (error) {
 			console.error("Failed to fetch invitations:", error);
+			setInvitationsLoadFailed(true);
 		}
 	};
 
@@ -384,9 +399,25 @@ export function OrganizationMembersAdmin({
 			);
 			if (response.ok) {
 				fetchMembers();
+			} else {
+				// GAP-10：角色变更失败不再静默（判定/请求零改动，仅补反馈）
+				const errorData = await response
+					.json()
+					.catch(() => ({}) as { error?: string });
+				toast({
+					title: "角色变更失败",
+					description:
+						errorData.error || "请稍后重试或检查管理员权限",
+					variant: "destructive",
+				});
 			}
 		} catch (error) {
 			console.error("Failed to update role:", error);
+			toast({
+				title: "操作失败",
+				description: "角色变更请求未完成",
+				variant: "destructive",
+			});
 		}
 	};
 
@@ -501,14 +532,31 @@ export function OrganizationMembersAdmin({
 					});
 				}
 			} else {
-				// For rejection, we need to mark the invitation as expired/rejected
-				// Since there's no direct rejection endpoint, we can update the invitation status
-				// This would need a custom endpoint or we can delete the invitation
-				toast({
-					title: "功能开发中",
-					description: "邀请拒绝功能正在开发中",
-					variant: "destructive",
-				});
+				// GAP-05：接线真实 reject 端点（原先无服务端实现，仅 stub 提示）
+				const response = await fetch(
+					`/api/organizations/invitations/${invitationId}/reject`,
+					{
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+					},
+				);
+
+				if (response.ok) {
+					fetchInvitations();
+					toast({
+						title: "邀请已拒绝",
+						description: "该成员邀请已标记为拒绝",
+					});
+				} else {
+					const errorData = await response
+						.json()
+						.catch(() => ({}) as { error?: string });
+					toast({
+						title: "操作失败",
+						description: errorData.error || "拒绝邀请失败",
+						variant: "destructive",
+					});
+				}
 			}
 		} catch (error) {
 			console.error("Failed to handle invitation:", error);
@@ -681,6 +729,31 @@ export function OrganizationMembersAdmin({
 			request.status === "APPLICATION_SUBMITTED",
 	);
 
+	if (loadFailed) {
+		// GAP-09：加载失败 = 虚线卡 + 说明 + 重试（P055 先例，不伪装空态）
+		return (
+			<div className={cn(HH_CARD_DASHED, "py-10")}>
+				<p className="text-sm font-semibold text-hh-ink">
+					成员管理数据加载失败
+				</p>
+				<p className={cn("mt-1", HH_PAGE_SUB)}>
+					网络或服务暂时不可用，请稍后重试。
+				</p>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-4")}
+					onClick={() => {
+						setLoading(true);
+						fetchMembers();
+					}}
+				>
+					重试
+				</Button>
+			</div>
+		);
+	}
+
 	if (loading) {
 		return (
 			<div className="animate-pulse space-y-6">
@@ -801,9 +874,6 @@ export function OrganizationMembersAdmin({
 										<SelectItem value="admin">
 											管理员
 										</SelectItem>
-										<SelectItem value="core">
-											核心成员
-										</SelectItem>
 									</SelectContent>
 								</Select>
 							</div>
@@ -844,9 +914,6 @@ export function OrganizationMembersAdmin({
 												<SelectContent>
 													<SelectItem value="member">
 														设为普通成员
-													</SelectItem>
-													<SelectItem value="core">
-														设为核心成员
 													</SelectItem>
 													<SelectItem value="admin">
 														设为管理员
@@ -1090,7 +1157,6 @@ export function OrganizationMembersAdmin({
 																			key={
 																				index
 																			}
-																			variant="default"
 																			className={
 																				HH_TAG_SOFT
 																			}
@@ -1104,7 +1170,6 @@ export function OrganizationMembersAdmin({
 														) : member.user
 																?.userRoleString ? (
 															<Badge
-																variant="outline"
 																className={
 																	HH_TAG_MUTED
 																}
@@ -1123,7 +1188,6 @@ export function OrganizationMembersAdmin({
 															member.user.skills
 																.length > 2 && (
 																<Badge
-																	variant="secondary"
 																	className={
 																		HH_TAG_MUTED
 																	}
@@ -1152,18 +1216,6 @@ export function OrganizationMembersAdmin({
 													className={HH_TABLE_CELL}
 												>
 													<Badge
-														variant={
-															member.role ===
-															"owner"
-																? "default"
-																: member.role ===
-																		"admin"
-																	? "destructive"
-																	: member.role ===
-																			"core"
-																		? "secondary"
-																		: "outline"
-														}
 														className={
 															member.role ===
 															"owner"
@@ -1273,9 +1325,6 @@ export function OrganizationMembersAdmin({
 																				<SelectContent>
 																					<SelectItem value="member">
 																						普通成员
-																					</SelectItem>
-																					<SelectItem value="core">
-																						核心成员
 																					</SelectItem>
 																					<SelectItem value="admin">
 																						管理员
@@ -1453,12 +1502,6 @@ export function OrganizationMembersAdmin({
 															>
 																{/* 值表 §10.5：已提交 hot / 等待 muted */}
 																<Badge
-																	variant={
-																		request.status ===
-																		"APPLICATION_SUBMITTED"
-																			? "default"
-																			: "secondary"
-																	}
 																	className={
 																		request.status ===
 																		"APPLICATION_SUBMITTED"
@@ -1940,7 +1983,29 @@ export function OrganizationMembersAdmin({
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
-							{pendingInvitations.length > 0 ? (
+							{invitationsLoadFailed ? (
+								// GAP-09：邀请加载失败显式说明 + 重试（不伪装「暂无邀请」）
+								<div className={cn(HH_CARD_DASHED, "py-8")}>
+									<p className="text-sm font-semibold text-hh-ink">
+										邀请列表加载失败
+									</p>
+									<p className={cn("mt-1", HH_META)}>
+										网络或服务暂时不可用，请稍后重试。
+									</p>
+									<Button
+										variant="outline"
+										size="sm"
+										className={cn(
+											HH_BTN_GHOST,
+											HH_BTN_SM,
+											"mt-3",
+										)}
+										onClick={() => fetchInvitations()}
+									>
+										重试
+									</Button>
+								</div>
+							) : pendingInvitations.length > 0 ? (
 								<div className={HH_TABLE_CONTAINER}>
 									<Table>
 										<TableHeader>

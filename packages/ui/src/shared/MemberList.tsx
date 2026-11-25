@@ -1,5 +1,6 @@
 "use client";
 
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
@@ -34,23 +35,22 @@ import {
 	TableRow,
 } from "@community/ui/ui/table";
 import { UserLevelBadges } from "@dashboard/level/components/LevelBadge";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	Ban,
 	Calendar,
 	Crown,
+	GithubIcon,
+	Globe,
+	LayoutGrid,
+	LayoutList,
+	List,
 	Mail,
 	MoreVerticalIcon,
 	Search,
 	ShieldCheck,
 	TrendingUp,
-	User,
-	LayoutGrid,
-	LayoutList,
-	List,
-	GithubIcon,
 	TwitterIcon,
-	Globe,
+	User,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -365,8 +365,8 @@ export function MemberList({
 		return (
 			<div className="space-y-4">
 				<div className="animate-pulse space-y-4">
-					<div className="h-10 bg-gray-200 rounded" />
-					<div className="h-64 bg-gray-200 rounded" />
+					<div className="h-10 rounded-[16px] bg-hh-fill" />
+					<div className="h-64 rounded-[16px] bg-hh-fill" />
 				</div>
 			</div>
 		);
@@ -468,20 +468,20 @@ export function MemberList({
 
 					<div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
 						{showViewModeToggle && (
-							<div className="flex items-center bg-gray-100 dark:bg-[#1A1A1A] rounded-lg p-0.5">
+							<div className="flex items-center rounded-full bg-hh-surface p-[3px] shadow-hh">
 								<button
 									type="button"
 									onClick={() =>
 										handleViewModeChange("table")
 									}
-									className={`h-7 w-7 flex items-center justify-center rounded-md transition-colors ${viewMode === "table" ? "bg-white dark:bg-[#262626] shadow-sm text-black dark:text-white" : "text-gray-500 dark:text-[#666] hover:text-gray-700 dark:hover:text-[#999]"}`}
+									className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${viewMode === "table" ? "bg-hh-ink text-hh-white" : "text-hh-muted hover:text-hh-ink"}`}
 								>
 									<List className="h-3.5 w-3.5" />
 								</button>
 								<button
 									type="button"
 									onClick={() => handleViewModeChange("grid")}
-									className={`h-7 w-7 flex items-center justify-center rounded-md transition-colors ${viewMode === "grid" ? "bg-white dark:bg-[#262626] shadow-sm text-black dark:text-white" : "text-gray-500 dark:text-[#666] hover:text-gray-700 dark:hover:text-[#999]"}`}
+									className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${viewMode === "grid" ? "bg-hh-ink text-hh-white" : "text-hh-muted hover:text-hh-ink"}`}
 								>
 									<LayoutGrid className="h-3.5 w-3.5" />
 								</button>
@@ -490,7 +490,7 @@ export function MemberList({
 									onClick={() =>
 										handleViewModeChange("compact")
 									}
-									className={`h-7 w-7 flex items-center justify-center rounded-md transition-colors ${viewMode === "compact" ? "bg-white dark:bg-[#262626] shadow-sm text-black dark:text-white" : "text-gray-500 dark:text-[#666] hover:text-gray-700 dark:hover:text-[#999]"}`}
+									className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${viewMode === "compact" ? "bg-hh-ink text-hh-white" : "text-hh-muted hover:text-hh-ink"}`}
 								>
 									<LayoutList className="h-3.5 w-3.5" />
 								</button>
@@ -510,9 +510,9 @@ export function MemberList({
 			{enableBatchSelect &&
 				selectedMembers.size > 0 &&
 				batchActions.length > 0 && (
-					<div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+					<div className="rounded-[16px] border border-hh-line bg-hh-orange-soft p-4">
 						<div className="flex items-center justify-between">
-							<div className="text-sm text-blue-800">
+							<div className="text-sm text-hh-orange-d">
 								已选择 {selectedMembers.size} 个成员
 							</div>
 							<div className="flex items-center gap-2">
@@ -556,7 +556,7 @@ export function MemberList({
 			{/* 成员显示区域 - 根据视图模式渲染 */}
 			{viewMode === "table" ? (
 				// 表格视图
-				<div className="rounded-md border">
+				<div className="rounded-[24px] border border-hh-line">
 					<Table>
 						<TableHeader>
 							<TableRow>
@@ -800,7 +800,7 @@ export function MemberList({
 											<TableCell>
 												<div className="flex items-center gap-1">
 													<TrendingUp className="h-4 w-4 text-primary/60" />
-													<span className="font-medium text-blue-600">
+													<span className="font-medium text-hh-orange-d">
 														{member.cpValue || 0}
 													</span>
 												</div>
@@ -824,7 +824,7 @@ export function MemberList({
 														<span className="text-muted-foreground">
 															通过:
 														</span>
-														<span className="font-medium text-green-600">
+														<span className="font-medium text-hh-orange-d">
 															{member.approvedContributions ||
 																0}
 														</span>
@@ -1064,7 +1064,7 @@ export function MemberList({
 						members.map((member) => (
 							<div
 								key={member.id}
-								className="bg-white dark:bg-[#141414] rounded-lg border border-gray-200 dark:border-[#262626] p-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
+								className="rounded-[16px] border border-hh-line bg-hh-surface p-3 hover:shadow-hh-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
 							>
 								<div className="flex items-center gap-3">
 									{showAvatar && (
@@ -1080,12 +1080,12 @@ export function MemberList({
 												<Link
 													href={`/u/${member.username}`}
 													target="_blank"
-													className="text-black dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
+													className="text-hh-ink group-hover:text-hh-orange-d transition-colors"
 												>
 													{member.name}
 												</Link>
 											) : (
-												<span className="text-black dark:text-white">
+												<span className="text-hh-ink">
 													{member.name}
 												</span>
 											)}
@@ -1107,18 +1107,18 @@ export function MemberList({
 
 								<div className="mt-2.5 space-y-2">
 									{showInviter && (
-										<p className="text-[11px] text-gray-500 dark:text-[#A3A3A3]">
+										<p className="text-[11px] text-hh-muted">
 											邀请人: {renderInviter(member)}
 										</p>
 									)}
 									{showBio && member.bio && (
-										<p className="text-[11px] text-gray-500 dark:text-[#A3A3A3] line-clamp-2">
+										<p className="text-[11px] text-hh-muted line-clamp-2">
 											{member.bio}
 										</p>
 									)}
 
 									{showRegion && member.region && (
-										<p className="text-[11px] text-gray-500 dark:text-[#A3A3A3]">
+										<p className="text-[11px] text-hh-muted">
 											📍 {member.region}
 										</p>
 									)}
@@ -1142,13 +1142,13 @@ export function MemberList({
 													.map((skill, index) => (
 														<span
 															key={index}
-															className="px-1.5 py-0.5 bg-gray-50 dark:bg-[#1A1A1A] text-[9px] font-medium rounded border border-gray-100 dark:border-[#262626] text-gray-600 dark:text-[#A3A3A3]"
+															className="rounded-full bg-hh-fill px-1.5 py-0.5 text-[9px] font-medium text-hh-muted"
 														>
 															{skill}
 														</span>
 													))}
 												{member.skills.length > 3 && (
-													<span className="px-1.5 py-0.5 bg-gray-50 dark:bg-[#1A1A1A] text-[9px] font-medium rounded border border-gray-100 dark:border-[#262626] text-gray-600 dark:text-[#A3A3A3]">
+													<span className="rounded-full bg-hh-fill px-1.5 py-0.5 text-[9px] font-medium text-hh-muted">
 														+
 														{member.skills.length -
 															3}
@@ -1163,7 +1163,7 @@ export function MemberList({
 												member.email && (
 													<a
 														href={`mailto:${member.email}`}
-														className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
+														className="text-hh-muted hover:text-hh-ink transition-colors"
 													>
 														<Mail className="h-3.5 w-3.5" />
 													</a>
@@ -1173,7 +1173,7 @@ export function MemberList({
 													href={member.githubUrl}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
+													className="text-hh-muted hover:text-hh-ink transition-colors"
 												>
 													<GithubIcon className="h-3.5 w-3.5" />
 												</a>
@@ -1183,7 +1183,7 @@ export function MemberList({
 													href={member.twitterUrl}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
+													className="text-hh-muted hover:text-hh-ink transition-colors"
 												>
 													<TwitterIcon className="h-3.5 w-3.5" />
 												</a>
@@ -1193,7 +1193,7 @@ export function MemberList({
 													href={member.websiteUrl}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
+													className="text-hh-muted hover:text-hh-ink transition-colors"
 												>
 													<Globe className="h-3.5 w-3.5" />
 												</a>
@@ -1202,7 +1202,7 @@ export function MemberList({
 									)}
 
 									{customActionsRenderer && (
-										<div className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-[#262626]">
+										<div className="flex items-center gap-2 pt-2 border-t border-hh-line">
 											{customActionsRenderer(member)}
 										</div>
 									)}
@@ -1225,7 +1225,7 @@ export function MemberList({
 						members.map((member) => (
 							<div
 								key={member.id}
-								className="flex items-start gap-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+								className="flex items-start gap-3 rounded-[16px] border border-hh-line p-3 hover:bg-hh-fill transition-colors"
 							>
 								{showAvatar && (
 									<UserAvatar

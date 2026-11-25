@@ -1,9 +1,10 @@
 "use client";
 
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { getStageBadgeStyle } from "@/modules/shared/lib/badge-styles";
 import type { ProjectStage } from "@community/lib-shared/prisma-enums";
 import { getProjectStageLabel } from "@community/lib-shared/project-stage";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { EyeIcon, HeartIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -61,31 +62,17 @@ export function ProjectCardCompact({ project }: ProjectCardCompactProps) {
 			href={projectHref}
 			className="group flex items-center gap-3 bg-card rounded-lg border border-border p-3 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
 		>
-			{/* Thumbnail */}
+			{/* Thumbnail（PB-1：无图/加载失败渐变占位） */}
 			<div className="relative h-16 w-16 shrink-0 overflow-hidden rounded border border-border/50 bg-muted">
-				{mainImage ? (
-					<img
-						src={mainImage}
-						alt={project.title}
-						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-					/>
-				) : (
-					<div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground/30">
-						<svg
-							className="h-6 w-6"
-							fill="none"
-							viewBox="0 0 24 24"
-							stroke="currentColor"
-							strokeWidth={1}
-						>
-							<path
-								strokeLinecap="round"
-								strokeLinejoin="round"
-								d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
-							/>
-						</svg>
-					</div>
-				)}
+				<GradientImage
+					src={mainImage}
+					seedId={project.id}
+					title={project.title}
+					className="absolute inset-0"
+					imgClassName="object-cover transition-transform duration-300 group-hover:scale-105"
+					alt={project.title}
+					textClassName="text-xl font-semibold"
+				/>
 				{/* Badges overlay */}
 				{(project.featured || project.isRecruiting) && (
 					<div className="absolute inset-0 flex items-end justify-start p-1 gap-1">
@@ -147,6 +134,7 @@ export function ProjectCardCompact({ project }: ProjectCardCompactProps) {
 							<UserAvatar
 								name={project.user.name}
 								avatarUrl={project.user.image}
+								userId={project.user.id}
 								className="h-4 w-4"
 							/>
 							<span className="truncate">

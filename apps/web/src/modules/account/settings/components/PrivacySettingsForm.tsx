@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "@/hooks/router";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -52,6 +53,7 @@ interface PrivacySettingsFormProps {
 export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 	const t = useTranslations();
 	const { toast } = useToast();
+	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
 
 	const form = useForm<PrivacySettingsFormData>({
@@ -82,11 +84,15 @@ export function PrivacySettingsForm({ user }: PrivacySettingsFormProps) {
 				title: t("settings.privacy.saveSuccess"),
 				description: t("settings.privacy.saveSuccessDescription"),
 			});
+
+			// 刷新 RSC：隐私设置存库后页面上的开关/下游展示（如主页公开态）
+			// 依赖服务端回读，不刷新则界面停留在旧状态
+			router.refresh();
 		} catch (error) {
+			// D16：花火无红色系，错误回执走 toast 默认胶囊（值表 §11.3）
 			toast({
 				title: t("settings.privacy.saveError"),
 				description: t("settings.privacy.saveErrorDescription"),
-				variant: "destructive",
 			});
 		} finally {
 			setIsLoading(false);

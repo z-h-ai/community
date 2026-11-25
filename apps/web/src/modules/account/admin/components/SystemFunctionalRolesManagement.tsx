@@ -4,12 +4,28 @@
  * P022 /admin/functional-roles 花火迁移（IMPL-R1-15）。
  * 视觉层：画布 #FAFAF8 + 卡族 24px/line/surface（角色行 = fill 底软卡）+
  * 标签四族（启用热橙 / 停用弱）+ 主 CTA 橙 + D-7 错误文案橙深字 + 空态虚线卡。
- * 写动作红线：创建角色 / 停用·启用（直发 PATCH）/ 保存修改全部零点击；
- * 编辑弹窗开→取消可取证。逻辑/数据流零变化。
+ * 写动作红线：创建角色 / 保存修改改为 AlertDialog 二次确认（T-ADMIN-V31-01 FE-5，
+ * 先校验后弹窗，确认回调执行原提交）；停用·启用（直发 PATCH）保持零点击；
+ * 编辑弹窗开→取消可取证。403 失败明确提示「无权限」（FE-4），其余数据流零变化。
  */
 
 import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
 import { useToast } from "@/hooks/use-toast";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@community/ui/ui/alert-dialog";
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
+import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -72,7 +88,18 @@ interface FunctionalRoleItem {
 
 export function SystemFunctionalRolesManagement() {
 	const { toast } = useToast();
+	const { user } = useOptionalSession();
 	const systemRoleMessages = useTranslations("profile.systemRoles");
+
+	// AD-07（工单 T-ADMIN-IMPL-03，断点 D-5）：读/写分离门。
+	// 列表读 GET /api/admin/functional-roles 要求 VIEW_FUNCTIONAL_ROLES
+	//（operation_admin 持有 → 页面保留可见）；创建/编辑/停用启用写端点要求
+	// MANAGE_FUNCTIONAL_ROLES（operation_admin 不持有）→ 写入口按权限条件渲染，
+	// 不再渲染必 403 的按钮。MANAGE_FUNCTIONAL_ROLES 仅 super_admin 持有。
+	const canManageFunctionalRoles = hasPermission(
+		user,
+		AdminPermission.MANAGE_FUNCTIONAL_ROLES,
+	);
 	const resolveRoleDisplayName = useMemo(
 		() =>
 			createFunctionalRoleDisplayNameResolver((key) =>
@@ -99,6 +126,9 @@ export function SystemFunctionalRolesManagement() {
 	const [editScope, setEditScope] = useState("");
 	const [editActive, setEditActive] = useState(true);
 	const [editLoading, setEditLoading] = useState(false);
+	// FE-5：新增/保存修改前的二次确认（受控 open，先校验后弹窗）
+	const [isCreateConfirmOpen, setIsCreateConfirmOpen] = useState(false);
+	const [isEditConfirmOpen, setIsEditConfirmOpen] = useState(false);
 
 	useEffect(() => {
 		void fetchRoles();
@@ -132,7 +162,8 @@ export function SystemFunctionalRolesManagement() {
 		}
 	}
 
-	async function handleCreateRole() {
+	// 表单校验（FE-5：先校验后弹窗——校验失败不进二次确认）
+	function validateCreateForm() {
 		const trimmedName = createName.trim();
 		const trimmedDescription = createDescription.trim();
 
@@ -142,7 +173,7 @@ export function SystemFunctionalRolesManagement() {
 				description: "角色名称和描述不能为空",
 				variant: "destructive",
 			});
-			return;
+			return false;
 		}
 
 		const keyPattern = /^[a-zA-Z][a-zA-Z0-9_]*$/;
@@ -153,6 +184,17 @@ export function SystemFunctionalRolesManagement() {
 					"翻译 key 仅支持字母、数字和下划线，且必须以字母开头",
 				variant: "destructive",
 			});
+			return false;
+		}
+
+		return true;
+	}
+
+	async function handleCreateRole() {
+		const trimmedName = createName.trim();
+		const trimmedDescription = createDescription.trim();
+
+		if (!validateCreateForm()) {
 			return;
 		}
 
@@ -169,6 +211,12 @@ export function SystemFunctionalRolesManagement() {
 			});
 
 			if (!response.ok) {
+				// FE-4：403 不再吞成泛化失败，明确无权限反馈
+				if (response.status === 403) {
+					throw new Error(
+						"无权限执行此操作，仅超级管理员可管理系统职能角色",
+					);
+				}
 				const errorData = await response.json().catch(() => null);
 				throw new Error(errorData?.error || "创建系统职能角色失败");
 			}
@@ -208,6 +256,7 @@ export function SystemFunctionalRolesManagement() {
 		setEditDescription("");
 		setEditScope("");
 		setEditActive(true);
+		setIsEditConfirmOpen(false);
 	}
 
 	async function handleUpdateRole() {
@@ -231,6 +280,12 @@ export function SystemFunctionalRolesManagement() {
 			);
 
 			if (!response.ok) {
+				// FE-4：403 不再吞成泛化失败，明确无权限反馈
+				if (response.status === 403) {
+					throw new Error(
+						"无权限执行此操作，仅超级管理员可管理系统职能角色",
+					);
+				}
 				const errorData = await response.json().catch(() => null);
 				throw new Error(errorData?.error || "更新系统职能角色失败");
 			}
@@ -268,6 +323,12 @@ export function SystemFunctionalRolesManagement() {
 			);
 
 			if (!response.ok) {
+				// FE-4：403 不再吞成泛化失败，明确无权限反馈
+				if (response.status === 403) {
+					throw new Error(
+						"无权限执行此操作，仅超级管理员可管理系统职能角色",
+					);
+				}
 				const errorData = await response.json().catch(() => null);
 				throw new Error(errorData?.error || "更新角色状态失败");
 			}
@@ -293,7 +354,7 @@ export function SystemFunctionalRolesManagement() {
 	return (
 		<div className={`${HH_CANVAS} space-y-6 p-4 sm:p-6`}>
 			<div className="space-y-2">
-				<h1 className={HH_PAGE_TITLE}>系统职能角色管理</h1>
+				<h2 className={HH_PAGE_TITLE}>系统职能角色管理</h2>
 				<p className={HH_PAGE_SUB}>
 					这里管理所有系统预设的职能角色。角色名称会作为翻译 key
 					使用， 如需调整各语言显示，请同步更新
@@ -375,40 +436,46 @@ export function SystemFunctionalRolesManagement() {
 												</p>
 											</div>
 											<div className="flex flex-wrap items-center gap-2">
-												<Button
-													className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
-													variant="outline"
-													size="sm"
-													onClick={() =>
-														openEditDialog(role)
-													}
-												>
-													<Pencil className="h-4 w-4" />
-													编辑
-												</Button>
-												<Button
-													className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
-													variant={
-														role.isActive
-															? "secondary"
-															: "default"
-													}
-													size="sm"
-													onClick={() =>
-														void handleToggleRole(
-															role,
-														)
-													}
-												>
-													{role.isActive ? (
-														<ShieldOff className="h-4 w-4" />
-													) : (
-														<ShieldCheck className="h-4 w-4" />
-													)}
-													{role.isActive
-														? "停用"
-														: "启用"}
-												</Button>
+												{canManageFunctionalRoles && (
+													<>
+														<Button
+															className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+															variant="outline"
+															size="sm"
+															onClick={() =>
+																openEditDialog(
+																	role,
+																)
+															}
+														>
+															<Pencil className="h-4 w-4" />
+															编辑
+														</Button>
+														<Button
+															className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
+															variant={
+																role.isActive
+																	? "secondary"
+																	: "default"
+															}
+															size="sm"
+															onClick={() =>
+																void handleToggleRole(
+																	role,
+																)
+															}
+														>
+															{role.isActive ? (
+																<ShieldOff className="h-4 w-4" />
+															) : (
+																<ShieldCheck className="h-4 w-4" />
+															)}
+															{role.isActive
+																? "停用"
+																: "启用"}
+														</Button>
+													</>
+												)}
 											</div>
 										</div>
 
@@ -439,78 +506,96 @@ export function SystemFunctionalRolesManagement() {
 				</div>
 			</div>
 
-			<div className={HH_CARD}>
-				<div>
+			{canManageFunctionalRoles ? (
+				<div className={HH_CARD}>
+					<div>
+						<h2 className={HH_H3}>新增系统职能角色</h2>
+						<p className={`mt-1 ${HH_MUTED_TEXT}`}>
+							在此创建新的系统级职能角色，创建后可在上方列表管理
+						</p>
+					</div>
+					<div className="mt-4 space-y-3">
+						<div className="grid gap-3 sm:grid-cols-2">
+							<div className="space-y-2">
+								<Label className={HH_FIELD} htmlFor="roleName">
+									角色翻译 key（英文）
+								</Label>
+								<Input
+									id="roleName"
+									className={HH_INPUT}
+									placeholder="例如 founder"
+									value={createName}
+									onChange={(event) =>
+										setCreateName(event.target.value)
+									}
+								/>
+								<p className={HH_META}>
+									仅允许字母、下划线，作为 i18n key。
+								</p>
+							</div>
+							<div className="space-y-2">
+								<Label className={HH_FIELD} htmlFor="roleScope">
+									适用范围（可选）
+								</Label>
+								<Input
+									id="roleScope"
+									className={HH_INPUT}
+									placeholder="例如 community / campus / chapter"
+									value={createScope}
+									onChange={(event) =>
+										setCreateScope(event.target.value)
+									}
+								/>
+							</div>
+						</div>
+						<div className="space-y-2">
+							<Label
+								className={HH_FIELD}
+								htmlFor="roleDescription"
+							>
+								职责描述
+							</Label>
+							<Textarea
+								id="roleDescription"
+								className={HH_TEXTAREA}
+								placeholder="简要描述角色的核心职责"
+								rows={3}
+								value={createDescription}
+								onChange={(event) =>
+									setCreateDescription(event.target.value)
+								}
+							/>
+						</div>
+						<div className="flex justify-end">
+							<Button
+								className={HH_BTN_PRIMARY}
+								// FE-5：先校验，通过后才弹二次确认
+								onClick={() => {
+									if (validateCreateForm()) {
+										setIsCreateConfirmOpen(true);
+									}
+								}}
+								disabled={createLoading}
+							>
+								{createLoading ? (
+									<Loader2 className="h-4 w-4 animate-spin" />
+								) : (
+									<Plus className="h-4 w-4" />
+								)}
+								创建角色
+							</Button>
+						</div>
+					</div>
+				</div>
+			) : (
+				<div className={HH_CARD}>
 					<h2 className={HH_H3}>新增系统职能角色</h2>
 					<p className={`mt-1 ${HH_MUTED_TEXT}`}>
-						在此创建新的系统级职能角色，创建后可在上方列表管理
+						创建/编辑系统职能角色需要 manage_functional_roles
+						权限（仅平台超管），当前账号仅可查看角色列表
 					</p>
 				</div>
-				<div className="mt-4 space-y-3">
-					<div className="grid gap-3 sm:grid-cols-2">
-						<div className="space-y-2">
-							<Label className={HH_FIELD} htmlFor="roleName">
-								角色翻译 key（英文）
-							</Label>
-							<Input
-								id="roleName"
-								className={HH_INPUT}
-								placeholder="例如 founder"
-								value={createName}
-								onChange={(event) =>
-									setCreateName(event.target.value)
-								}
-							/>
-							<p className={HH_META}>
-								仅允许字母、下划线，作为 i18n key。
-							</p>
-						</div>
-						<div className="space-y-2">
-							<Label className={HH_FIELD} htmlFor="roleScope">
-								适用范围（可选）
-							</Label>
-							<Input
-								id="roleScope"
-								className={HH_INPUT}
-								placeholder="例如 community / campus / chapter"
-								value={createScope}
-								onChange={(event) =>
-									setCreateScope(event.target.value)
-								}
-							/>
-						</div>
-					</div>
-					<div className="space-y-2">
-						<Label className={HH_FIELD} htmlFor="roleDescription">
-							职责描述
-						</Label>
-						<Textarea
-							id="roleDescription"
-							className={HH_TEXTAREA}
-							placeholder="简要描述角色的核心职责"
-							rows={3}
-							value={createDescription}
-							onChange={(event) =>
-								setCreateDescription(event.target.value)
-							}
-						/>
-					</div>
-					<div className="flex justify-end">
-						<Button
-							className={HH_BTN_PRIMARY}
-							onClick={() => void handleCreateRole()}
-							disabled={createLoading}
-						>
-							{createLoading ? (
-								<Loader2 className="h-4 w-4 animate-spin" />
-							) : (
-								<Plus className="h-4 w-4" />
-							)}
-							创建角色
-						</Button>
-					</div>
-				</div>
-			</div>
+			)}
 
 			<Dialog
 				open={!!editingRole}
@@ -589,7 +674,8 @@ export function SystemFunctionalRolesManagement() {
 						</Button>
 						<Button
 							className={HH_DIALOG_ACTION}
-							onClick={() => void handleUpdateRole()}
+							// FE-5：保存修改前二次确认
+							onClick={() => setIsEditConfirmOpen(true)}
 							disabled={editLoading}
 						>
 							{editLoading ? (
@@ -602,6 +688,64 @@ export function SystemFunctionalRolesManagement() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
+
+			{/* FE-5 新建角色二次确认（受控 open，确认后才执行原提交） */}
+			<AlertDialog
+				open={isCreateConfirmOpen}
+				onOpenChange={setIsCreateConfirmOpen}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认新建系统职能角色？
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							创建后立即对全站生效，角色翻译 key
+							创建后需同步更新各语言翻译文件。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter className="gap-2">
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => void handleCreateRole()}
+						>
+							确认创建
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			{/* FE-5 保存修改二次确认（受控 open，确认后才执行原提交） */}
+			<AlertDialog
+				open={isEditConfirmOpen}
+				onOpenChange={setIsEditConfirmOpen}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							确认保存职能角色？
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							将保存「{editingRole?.name}
+							」的修改并立即对全站生效。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter className="gap-2">
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => void handleUpdateRole()}
+						>
+							确认保存
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

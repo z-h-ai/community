@@ -1,10 +1,8 @@
 "use client";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
+import { useSession } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -15,27 +13,29 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
-import { toast } from "sonner";
-import {
-	Calendar,
-	Clock,
-	Coins,
-	Star,
-	Building,
-	CheckCircle,
-	XCircle,
-	AlertCircle,
-	FileText,
-	Link as LinkIcon,
-} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
+import { Input } from "@community/ui/ui/input";
+import { Label } from "@community/ui/ui/label";
+import { Textarea } from "@community/ui/ui/textarea";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
+import {
+	AlertCircle,
+	Building,
+	Calendar,
+	CheckCircle,
+	Clock,
+	Coins,
+	FileText,
+	Link as LinkIcon,
+	Star,
+	XCircle,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useState, useEffect } from "react";
-import { useSession } from "@community/lib-client/auth/client";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -147,6 +147,9 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 		"approve",
 	);
 	const [reviewNote, setReviewNote] = useState("");
+
+	// 取消相关状态（发布者取消入口：PUBLISHED/CLAIMED 可取消，预扣 CP 随接口返还）
+	const [showCancelDialog, setShowCancelDialog] = useState(false);
 
 	// 获取任务详情
 	const fetchTask = async () => {
@@ -289,6 +292,30 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 		}
 	};
 
+	// 取消任务（发布者：POST /api/tasks/:id/cancel，服务端锁 publisherId + PUBLISHED/CLAIMED）
+	const handleCancelTask = async () => {
+		try {
+			setActionLoading(true);
+			const response = await fetch(`/api/tasks/${taskId}/cancel`, {
+				method: "POST",
+			});
+
+			if (response.ok) {
+				toast.success("任务已取消，预扣积分已返还");
+				setShowCancelDialog(false);
+				await fetchTask();
+			} else {
+				const error = await response.json();
+				toast.error(error.error || "取消任务失败");
+			}
+		} catch (error) {
+			console.error("取消任务失败:", error);
+			toast.error("取消任务失败");
+		} finally {
+			setActionLoading(false);
+		}
+	};
+
 	// 添加证据链接输入框
 	const addEvidenceUrl = () => {
 		if (evidenceUrls.length < 5) {
@@ -370,6 +397,9 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 		session?.user && task.status === "PUBLISHED" && !isPublisher;
 	const canSubmit = isAssignee && task.status === "CLAIMED";
 	const canReview = isPublisher && task.status === "SUBMITTED";
+	const canCancel =
+		isPublisher &&
+		(task.status === "PUBLISHED" || task.status === "CLAIMED");
 
 	return (
 		<div>
@@ -688,6 +718,20 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 									</button>
 								</div>
 							)}
+							{canCancel && (
+								<button
+									type="button"
+									onClick={() => setShowCancelDialog(true)}
+									disabled={actionLoading}
+									className={cn(
+										HH_BTN_GHOST,
+										HH_DANGER_TEXT,
+										"w-full",
+									)}
+								>
+									取消任务
+								</button>
+							)}
 							{isExpired && task.status === "PUBLISHED" && (
 								<div className="text-center">
 									<AlertCircle className="mx-auto mb-2 h-8 w-8 text-hh-orange-d" />
@@ -710,6 +754,7 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 							<UserAvatar
 								name={task.publisher.name}
 								avatarUrl={task.publisher.image}
+								userId={task.publisher.id}
 								className="h-10 w-10"
 							/>
 							<div>
@@ -920,6 +965,39 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 								: reviewAction === "approve"
 									? "确认通过"
 									: "确认拒绝"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			{/* 取消任务对话框（发布者防误触确认） */}
+			<AlertDialog
+				open={showCancelDialog}
+				onOpenChange={setShowCancelDialog}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							取消任务
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_MUTED_TEXT}>
+							取消后任务将不再可认领，预扣的 {task.cpReward}{" "}
+							积分会返还到你的账户。该操作不可撤销。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							再想想
+						</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleCancelTask}
+							disabled={actionLoading}
+							className={cn(
+								HH_DIALOG_ACTION,
+								"bg-transparent text-hh-orange-d shadow-none hover:bg-hh-fill",
+							)}
+						>
+							{actionLoading ? "取消中..." : "确认取消任务"}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

@@ -1,9 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { HH_FIELD_ERROR } from "@/modules/public/organizations/components/huahuo-org-forms";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_GROUP_TITLE,
+	HH_INPUT,
+	HH_NOTICE,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
+	HH_TEXTAREA,
+} from "@account/organizations/components/huahuo-org-settings";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
-import { Input } from "@community/ui/ui/input";
-import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Dialog,
 	DialogContent,
@@ -11,18 +20,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
+import { Input } from "@community/ui/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@community/ui/ui/tabs";
-import {
-	HH_BTN_GHOST,
-	HH_BTN_PRIMARY,
-	HH_GROUP_TITLE,
-	HH_INPUT,
-	HH_NOTICE,
-	HH_TEXTAREA,
-	HH_TABS_LIST,
-	HH_TABS_TRIGGER,
-} from "@account/organizations/components/huahuo-org-settings";
-import { cn } from "@community/lib-shared/utils";
+import { Textarea } from "@community/ui/ui/textarea";
+import { useState } from "react";
 
 interface SendMessageModalProps {
 	open: boolean;
@@ -47,9 +48,15 @@ export function SendMessageModal({
 	const [subject, setSubject] = useState("");
 	const [content, setContent] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
+	// GAP-18：错误反馈开关——只在尝试提交后亮橙（必填判定 disabled 逻辑零改动）
+	const [submitAttempted, setSubmitAttempted] = useState(false);
+
+	const subjectMissing = submitAttempted && !subject.trim();
+	const contentMissing = submitAttempted && !content.trim();
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+		setSubmitAttempted(true);
 		if (!subject.trim() || !content.trim()) return;
 
 		setIsLoading(true);
@@ -57,6 +64,7 @@ export function SendMessageModal({
 			await onSendMessage(messageType, subject, content);
 			setSubject("");
 			setContent("");
+			setSubmitAttempted(false);
 		} finally {
 			setIsLoading(false);
 		}
@@ -114,6 +122,10 @@ export function SendMessageModal({
 							id="subject"
 							value={subject}
 							onChange={(e) => setSubject(e.target.value)}
+							aria-invalid={subjectMissing || undefined}
+							aria-describedby={
+								subjectMissing ? "subject-error" : undefined
+							}
 							placeholder={
 								messageType === "EMAIL"
 									? "输入邮件主题..."
@@ -122,6 +134,18 @@ export function SendMessageModal({
 							className={HH_INPUT}
 							required
 						/>
+						{subjectMissing && (
+							<p
+								id="subject-error"
+								className={HH_FIELD_ERROR}
+								role="alert"
+							>
+								请输入
+								{messageType === "EMAIL"
+									? "邮件主题"
+									: "消息标题"}
+							</p>
+						)}
 					</div>
 
 					<div className="space-y-2">
@@ -132,11 +156,24 @@ export function SendMessageModal({
 							id="content"
 							value={content}
 							onChange={(e) => setContent(e.target.value)}
+							aria-invalid={contentMissing || undefined}
+							aria-describedby={
+								contentMissing ? "content-error" : undefined
+							}
 							placeholder="输入消息内容..."
 							rows={6}
 							className={HH_TEXTAREA}
 							required
 						/>
+						{contentMissing && (
+							<p
+								id="content-error"
+								className={HH_FIELD_ERROR}
+								role="alert"
+							>
+								请输入消息内容
+							</p>
+						)}
 					</div>
 
 					{/* 值表 §10.3 .notice：橙浅底提示条 */}

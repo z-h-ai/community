@@ -10,6 +10,7 @@ import {
 	type RegistrationState,
 	eventCountLine,
 	eventCta,
+	eventSubmissionCta,
 	stageOf,
 	stageTagLabel,
 } from "../lib/event-stage";
@@ -83,6 +84,11 @@ export function EventFeaturedHero({
 	const detailHref = `/events/${event.shortId || event.id}`;
 	// 直接传 t：eventCta 内部 seatsLeft 文案要带 {n} 插值，单参闭包会丢 vars
 	const cta = eventCta(event, registrationByEvent.get(event.id) ?? null, t);
+	// GOLD-03 外部投稿入口（推荐 hero）：与时间线/网格同口径判定
+	const submissionHref = eventSubmissionCta(
+		event,
+		registrationByEvent.get(event.id) ?? null,
+	)?.href;
 	const clock = getEventWallClock(event.startTime);
 	const venue = event.isOnline
 		? t("events.onlineEvent")
@@ -114,10 +120,10 @@ export function EventFeaturedHero({
 				href={detailHref}
 				tabIndex={-1}
 				aria-label={event.title}
-				// lg 拉伸满行高（原型 .feat .poster stretch）；absolute img 不撑高，必须显式给高度
+				// 值表 §8：海报移动 4:3、≥901px 3:4（.tl .poster 口径）；absolute img 依赖容器 aspect 撑高
 				className={cn(
 					HH_FEAT_POSTER,
-					"block aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[220px]",
+					"block aspect-[4/3] lg:aspect-[3/4]",
 				)}
 			>
 				{poster ? (
@@ -186,6 +192,14 @@ export function EventFeaturedHero({
 				<p className={HH_FEAT_DESC}>{description}</p>
 
 				<div className="mt-4 flex flex-wrap items-center gap-2">
+					{submissionHref ? (
+						<Link
+							href={submissionHref}
+							className={HH_TL_CTA_PRIMARY}
+						>
+							{t("events.list.cta.submitWork")}
+						</Link>
+					) : null}
 					<Link
 						href={cta.href}
 						className={

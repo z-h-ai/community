@@ -1,5 +1,13 @@
 "use client";
 
+import { useRouter } from "@/hooks/router";
+import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
+import { useSession } from "@account/auth/hooks/use-session";
+import { sessionQueryKey } from "@account/auth/lib/api";
+import { config } from "@community/config";
+import { authClient } from "@community/lib-client/auth/client";
+import { AppErrorHandler } from "@community/lib-client/error/handler";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Form,
@@ -11,13 +19,6 @@ import {
 	useFormField,
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
-import { config } from "@community/config";
-import { useRouter } from "@/hooks/router";
-import { authClient } from "@community/lib-client/auth/client";
-import { AppErrorHandler } from "@community/lib-client/error/handler";
-import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
-import { sessionQueryKey } from "@account/auth/lib/api";
-import { useSession } from "@account/auth/hooks/use-session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -36,7 +37,6 @@ import type { ControllerRenderProps, SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { withQuery } from "ufo";
 import { z } from "zod/v4";
-import { cn } from "@community/lib-shared/utils";
 
 const formSchema = z.object({
 	email: z.string().email("请输入有效的邮箱地址"),
@@ -71,9 +71,9 @@ const HH_NOTICE_ERROR =
 const HH_NOTICE_OK =
 	"flex items-start gap-2 rounded-[14px] bg-hh-orange-soft px-4 py-3 text-[13px] leading-[1.6] text-hh-orange-d";
 const HH_SUBMIT =
-	"h-[46px] w-full rounded-full bg-none bg-hh-orange text-sm font-semibold text-hh-white shadow-hh-primary transition-[box-shadow,transform,opacity] duration-200 ease-hh hover:bg-hh-orange hover:shadow-[var(--hh-shadow-primary-hover)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none";
+	"h-[46px] w-full rounded-full bg-none bg-hh-orange text-sm font-semibold text-hh-white shadow-hh-primary transition-[box-shadow,transform,opacity] duration-200 ease-hh hover:bg-hh-orange hover:shadow-[var(--hh-shadow-primary-hover)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none outline-none focus-visible:shadow-[var(--hh-focus-ring)]";
 const HH_GHOST_SM =
-	"inline-flex h-8 items-center justify-center gap-1 rounded-full bg-hh-surface px-3.5 text-xs font-semibold text-hh-ink shadow-hh transition-[box-shadow,transform] duration-200 ease-hh outline-none hover:shadow-hh-lg active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
+	"inline-flex h-8 items-center justify-center gap-1 rounded-full bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh transition-[box-shadow,transform] duration-200 ease-hh outline-none hover:shadow-hh-lg active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none focus-visible:ring-[3px] focus-visible:ring-hh-primary/40";
 
 /**
  * FIX-R2-03（QA-04 缺陷 D1）· aria-invalid 直落 <input> 本体。
@@ -371,7 +371,14 @@ export function EmailLoginForm() {
 
 			if (sendCardBack === "true" && targetUser) {
 				const checkProfileAndRedirect = async () => {
-					const updatedSession = await authClient.getSession();
+					// T-ACCT-V5-01 缺口 C：这是「写后回读」判定——刚用
+					// /api/profile/update 补完资料，普通 getSession 会命中
+					// 300s cookie cache 读到旧值，把已补全的资料判成不完整，
+					// 二次弹去 /me/edit。disableCookieCache 强制服务端回读
+					// （与 SessionProvider reloadSession 同款用法）。
+					const updatedSession = await authClient.getSession({
+						query: { disableCookieCache: true },
+					});
 					const sessionUser = updatedSession.data?.user;
 
 					if (sessionUser) {

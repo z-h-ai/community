@@ -1,11 +1,12 @@
-import { Hono } from "hono";
 import { db } from "@community/lib-server/database/prisma";
-import { isAdmin } from "@community/lib-shared/auth/permissions";
-import { getSession } from "@shared/auth/lib/server";
 import { sendEmail } from "@community/lib-server/mail";
 import { isSendableEmail } from "@community/lib-server/mail/address";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { zValidator } from "@hono/zod-validator";
+import { getSession } from "@shared/auth/lib/server";
+import { Hono } from "hono";
 import { z } from "zod";
+import { isDevEmailCapture, writeDevOutbox } from "../../mail/dev-outbox";
 
 type Variables = {
 	session: any;
@@ -60,6 +61,49 @@ const createCampaignSchema = z.object({
 
 const updateCampaignSchema = createCampaignSchema.partial();
 
+// ADMIN-04（工单 T-ADMIN-FIX-02）：campaigns 列表 query 校验——非法分页/枚举返回 400，
+// 不再把 NaN / 任意字符串直传 prisma 落 500
+const campaignStatusEnum = z.enum([
+	"DRAFT",
+	"SCHEDULED",
+	"SENDING",
+	"COMPLETED",
+	"CANCELLED",
+	"FAILED",
+]);
+
+const campaignTypeEnum = z.enum([
+	"NEWSLETTER",
+	"NOTIFICATION",
+	"MARKETING",
+	"SYSTEM",
+	"ANNOUNCEMENT",
+]);
+
+const campaignsQuerySchema = z.object({
+	// page 必须从 1 开始：page=0 会算出负数 offset 再次引发 prisma 错误
+	page: z.coerce.number().int().min(1).default(1),
+	limit: z.coerce.number().int().min(0).default(20),
+	status: campaignStatusEnum.optional(),
+	type: campaignTypeEnum.optional(),
+});
+
+// ADMIN-04：week 必须是可解析日期，非法返回 400
+const weeklyReportQuerySchema = z.object({
+	week: z
+		.string()
+		.refine((val) => !Number.isNaN(new Date(val).getTime()), {
+			message: "week 必须是合法的日期字符串",
+		})
+		.optional(),
+});
+
+// ADMIN-08（工单 T-ADMIN-FIX-02）：发送必须显式确认，缺 {"confirm":true} 返回 400，
+// 不改变「从库内 audienceConfig 读受众」的设计
+const sendCampaignSchema = z.object({
+	confirm: z.literal(true),
+});
+
 // 权限中间件
 emailsRouter.use("/*", async (c, next) => {
 	const session = await getSession();
@@ -71,58 +115,87 @@ emailsRouter.use("/*", async (c, next) => {
 });
 
 // 获取邮件活动列表
-emailsRouter.get("/campaigns", async (c) => {
-	const { page = "1", limit = "20", status, type } = c.req.query();
+emailsRouter.get(
+	"/campaigns",
+	zValidator("query", campaignsQuerySchema),
+	async (c) => {
+		const {
+			page: pageNum,
+			limit: limitNum,
+			status,
+			type,
+		} = c.req.valid("query");
 
-	const pageNum = Number.parseInt(page);
-	const limitNum = Number.parseInt(limit);
-	const offset = (pageNum - 1) * limitNum;
+		const offset = (pageNum - 1) * limitNum;
 
-	const where: any = {
-		organizationId: null, // 全站邮件
-	};
+		const where: any = {
+			organizationId: null, // 全站邮件
+		};
 
-	if (status) {
-		where.status = status;
-	}
+		if (status) {
+			where.status = status;
+		}
 
-	if (type) {
-		where.type = type;
-	}
+		if (type) {
+			where.type = type;
+		}
 
-	try {
-		const [campaigns, total] = await Promise.all([
-			db.emailCampaign.findMany({
-				where,
-				include: {
-					creator: {
-						select: { name: true, email: true },
+		try {
+			const [campaigns, total] = await Promise.all([
+				db.emailCampaign.findMany({
+					where,
+					include: {
+						creator: {
+							select: { name: true, email: true },
+						},
+						_count: {
+							select: { jobs: true },
+						},
 					},
-					_count: {
-						select: { jobs: true },
-					},
+					orderBy: { createdAt: "desc" },
+					take: limitNum,
+					skip: offset,
+				}),
+				db.emailCampaign.count({ where }),
+			]);
+
+			// T-ADMIN-V32-01 AD-2（ADMIN-14 apps 侧）：CampaignStatus 无 PARTIAL 枚举值
+			// （prisma 红线），混合批次终态仍落 FAILED，用现有值组合区分：
+			//   部分失败 = FAILED + sentCount>0 + failedJobs>0
+			//   全部失败 = FAILED + sentCount=0
+			// 行级明细见 emailJob.status/errorMessage。此处给页内 campaign 附 failedJobs。
+			const failedGroups = campaigns.length
+				? await db.emailJob.groupBy({
+						by: ["campaignId"],
+						where: {
+							campaignId: { in: campaigns.map((c) => c.id) },
+							status: "FAILED",
+						},
+						_count: { _all: true },
+					})
+				: [];
+			const failedMap = new Map(
+				failedGroups.map((g) => [g.campaignId, g._count._all]),
+			);
+
+			return c.json({
+				campaigns: campaigns.map((c) => ({
+					...c,
+					failedJobs: failedMap.get(c.id) ?? 0,
+				})),
+				pagination: {
+					page: pageNum,
+					limit: limitNum,
+					total,
+					totalPages: limitNum > 0 ? Math.ceil(total / limitNum) : 0,
 				},
-				orderBy: { createdAt: "desc" },
-				take: limitNum,
-				skip: offset,
-			}),
-			db.emailCampaign.count({ where }),
-		]);
-
-		return c.json({
-			campaigns,
-			pagination: {
-				page: pageNum,
-				limit: limitNum,
-				total,
-				totalPages: Math.ceil(total / limitNum),
-			},
-		});
-	} catch (error) {
-		console.error("Failed to fetch campaigns:", error);
-		return c.json({ error: "Failed to fetch campaigns" }, 500);
-	}
-});
+			});
+		} catch (error) {
+			console.error("Failed to fetch campaigns:", error);
+			return c.json({ error: "Failed to fetch campaigns" }, 500);
+		}
+	},
+);
 
 // 创建邮件活动
 emailsRouter.post(
@@ -292,67 +365,60 @@ emailsRouter.delete("/campaigns/:id", async (c) => {
 });
 
 // 发送邮件活动
-emailsRouter.post("/campaigns/:id/send", async (c) => {
-	const id = c.req.param("id");
-	const session = c.get("session");
+emailsRouter.post(
+	"/campaigns/:id/send",
+	zValidator("json", sendCampaignSchema),
+	async (c) => {
+		const id = c.req.param("id");
+		const session = c.get("session");
 
-	try {
-		const campaign = await db.emailCampaign.findFirst({
-			where: {
-				id,
-				organizationId: null, // 确保是全站邮件
-			},
-		});
-
-		if (!campaign) {
-			return c.json({ error: "Campaign not found" }, 404);
-		}
-
-		if (campaign.status !== "DRAFT" && campaign.status !== "SCHEDULED") {
-			return c.json({ error: "Campaign is not ready to send" }, 400);
-		}
-
-		// 获取目标受众
-		const audienceConfig = campaign.audienceConfig as any;
-		let users: any[] = [];
-		let skippedRecipients = 0;
-
-		// 根据受众配置查询用户
-		const where: any = {};
-
-		// 如果指定了具体的用户ID
-		if (audienceConfig.userIds?.length > 0) {
-			where.id = { in: audienceConfig.userIds };
-		}
-
-		// 如果指定了组织ID，获取组织成员
-		if (audienceConfig.organizationIds?.length > 0) {
-			const orgWhere = {
-				...where,
-				members: {
-					some: {
-						organizationId: { in: audienceConfig.organizationIds },
-					},
-				},
-			};
-
-			const orgUsers = await db.user.findMany({
-				where: orgWhere,
-				select: {
-					id: true,
-					name: true,
-					email: true,
-					locale: true,
+		try {
+			const campaign = await db.emailCampaign.findFirst({
+				where: {
+					id,
+					organizationId: null, // 确保是全站邮件
 				},
 			});
 
-			// 如果有指定用户ID，需要合并结果
+			if (!campaign) {
+				return c.json({ error: "Campaign not found" }, 404);
+			}
+
+			if (
+				campaign.status !== "DRAFT" &&
+				campaign.status !== "SCHEDULED"
+			) {
+				return c.json({ error: "Campaign is not ready to send" }, 400);
+			}
+
+			// 获取目标受众
+			const audienceConfig = campaign.audienceConfig as any;
+			let users: any[] = [];
+			let skippedRecipients = 0;
+
+			// 根据受众配置查询用户
+			const where: any = {};
+
+			// 如果指定了具体的用户ID
 			if (audienceConfig.userIds?.length > 0) {
-				const directUsers = await db.user.findMany({
-					where: {
-						...where,
-						id: { in: audienceConfig.userIds },
+				where.id = { in: audienceConfig.userIds };
+			}
+
+			// 如果指定了组织ID，获取组织成员
+			if (audienceConfig.organizationIds?.length > 0) {
+				const orgWhere = {
+					...where,
+					members: {
+						some: {
+							organizationId: {
+								in: audienceConfig.organizationIds,
+							},
+						},
 					},
+				};
+
+				const orgUsers = await db.user.findMany({
+					where: orgWhere,
 					select: {
 						id: true,
 						name: true,
@@ -361,110 +427,130 @@ emailsRouter.post("/campaigns/:id/send", async (c) => {
 					},
 				});
 
-				const sanitized = sanitizeRecipients([
-					...directUsers,
-					...orgUsers,
-				]);
-				skippedRecipients += sanitized.skipped;
-				users = sanitized.users;
+				// 如果有指定用户ID，需要合并结果
+				if (audienceConfig.userIds?.length > 0) {
+					const directUsers = await db.user.findMany({
+						where: {
+							...where,
+							id: { in: audienceConfig.userIds },
+						},
+						select: {
+							id: true,
+							name: true,
+							email: true,
+							locale: true,
+						},
+					});
+
+					const sanitized = sanitizeRecipients([
+						...directUsers,
+						...orgUsers,
+					]);
+					skippedRecipients += sanitized.skipped;
+					users = sanitized.users;
+				} else {
+					const sanitized = sanitizeRecipients(orgUsers);
+					skippedRecipients += sanitized.skipped;
+					users = sanitized.users;
+				}
 			} else {
-				const sanitized = sanitizeRecipients(orgUsers);
+				// 只有指定用户ID的情况
+				const directUsers = await db.user.findMany({
+					where,
+					select: {
+						id: true,
+						name: true,
+						email: true,
+						locale: true,
+					},
+				});
+				const sanitized = sanitizeRecipients(directUsers);
 				skippedRecipients += sanitized.skipped;
 				users = sanitized.users;
 			}
-		} else {
-			// 只有指定用户ID的情况
-			const directUsers = await db.user.findMany({
-				where,
-				select: {
-					id: true,
-					name: true,
-					email: true,
-					locale: true,
-				},
-			});
-			const sanitized = sanitizeRecipients(directUsers);
-			skippedRecipients += sanitized.skipped;
-			users = sanitized.users;
-		}
 
-		// 传统的角色和组织筛选（兼容性）
-		if (!audienceConfig.userIds && !audienceConfig.organizationIds) {
-			if (audienceConfig.roles?.length > 0) {
-				where.role = { in: audienceConfig.roles };
-			}
+			// 传统的角色和组织筛选（兼容性）
+			if (!audienceConfig.userIds && !audienceConfig.organizationIds) {
+				if (audienceConfig.roles?.length > 0) {
+					where.role = { in: audienceConfig.roles };
+				}
 
-			if (audienceConfig.organizations?.length > 0) {
-				where.members = {
-					some: {
-						organizationId: { in: audienceConfig.organizations },
+				if (audienceConfig.organizations?.length > 0) {
+					where.members = {
+						some: {
+							organizationId: {
+								in: audienceConfig.organizations,
+							},
+						},
+					};
+				}
+
+				const legacyUsers = await db.user.findMany({
+					where,
+					select: {
+						id: true,
+						name: true,
+						email: true,
+						locale: true,
 					},
-				};
+				});
+				const sanitized = sanitizeRecipients(legacyUsers);
+				skippedRecipients += sanitized.skipped;
+				users = sanitized.users;
 			}
 
-			const legacyUsers = await db.user.findMany({
-				where,
-				select: {
-					id: true,
-					name: true,
-					email: true,
-					locale: true,
+			if (users.length === 0) {
+				return c.json(
+					{
+						error: "No recipients with real email addresses were found",
+					},
+					400,
+				);
+			}
+
+			// 创建邮件任务
+			const emailJobs = users.map((user: any) => ({
+				campaignId: campaign.id,
+				recipient: user.email,
+				userId: user.id,
+				status: "PENDING" as const,
+				scheduledAt: new Date(),
+				context: {
+					userName: user.name,
+					userLocale: user.locale || "en",
+					...((campaign.content as any) || {}),
+				},
+			}));
+
+			// 批量创建邮件任务
+			await db.emailJob.createMany({
+				data: emailJobs,
+			});
+
+			// 更新活动状态
+			await db.emailCampaign.update({
+				where: { id },
+				data: {
+					status: "SENDING",
+					sentAt: new Date(),
+					recipientCount: users.length,
 				},
 			});
-			const sanitized = sanitizeRecipients(legacyUsers);
-			skippedRecipients += sanitized.skipped;
-			users = sanitized.users;
-		}
 
-		if (users.length === 0) {
-			return c.json(
-				{ error: "No recipients with real email addresses were found" },
-				400,
-			);
-		}
+			// 异步发送邮件
+			processEmailQueue(campaign.id);
 
-		// 创建邮件任务
-		const emailJobs = users.map((user: any) => ({
-			campaignId: campaign.id,
-			recipient: user.email,
-			userId: user.id,
-			status: "PENDING" as const,
-			scheduledAt: new Date(),
-			context: {
-				userName: user.name,
-				userLocale: user.locale || "en",
-				...((campaign.content as any) || {}),
-			},
-		}));
-
-		// 批量创建邮件任务
-		await db.emailJob.createMany({
-			data: emailJobs,
-		});
-
-		// 更新活动状态
-		await db.emailCampaign.update({
-			where: { id },
-			data: {
-				status: "SENDING",
-				sentAt: new Date(),
+			return c.json({
+				message: "Campaign sending started",
 				recipientCount: users.length,
-			},
-		});
-
-		// 异步发送邮件
-		processEmailQueue(campaign.id);
-
-		return c.json({
-			message: "Campaign sending started",
-			recipientCount: users.length,
-			skipped: skippedRecipients,
-		});
-	} catch (error) {
-		console.error("Failed to send campaign:", error);
-		return c.json({ error: "Failed to send campaign" }, 500);
-	}
-});
+				skipped: skippedRecipients,
+			});
+		} catch (error) {
+			console.error("Failed to send campaign:", error);
+			return c.json({ error: "Failed to send campaign" }, 500);
+		}
+	},
+);
 
 // 获取邮件统计
 emailsRouter.get("/analytics", async (c) => {
@@ -545,152 +631,159 @@ emailsRouter.get("/analytics", async (c) => {
 });
 
 // 生成周报数据
-emailsRouter.get("/weekly-report/data", async (c) => {
-	const { week } = c.req.query();
+emailsRouter.get(
+	"/weekly-report/data",
+	zValidator("query", weeklyReportQuerySchema),
+	async (c) => {
+		const { week } = c.req.valid("query");
 
-	let startDate = new Date();
-	let endDate = new Date();
+		let startDate = new Date();
+		let endDate = new Date();
 
-	if (week) {
-		// 解析特定周的数据
-		startDate = new Date(week);
-		endDate = new Date(startDate);
-		endDate.setDate(endDate.getDate() + 7);
-	} else {
-		// 默认获取上周数据
-		const today = new Date();
-		const dayOfWeek = today.getDay();
-		const diff =
-			today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1) - 7; // 上周一
-		startDate = new Date(today.setDate(diff));
-		endDate = new Date(startDate);
-		endDate.setDate(endDate.getDate() + 7);
-	}
+		if (week) {
+			// 解析特定周的数据
+			startDate = new Date(week);
+			endDate = new Date(startDate);
+			endDate.setDate(endDate.getDate() + 7);
+		} else {
+			// 默认获取上周数据
+			const today = new Date();
+			const dayOfWeek = today.getDay();
+			const diff =
+				today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1) - 7; // 上周一
+			startDate = new Date(today.setDate(diff));
+			endDate = new Date(startDate);
+			endDate.setDate(endDate.getDate() + 7);
+		}
 
-	try {
-		const [
-			newUsers,
-			newOrganizations,
-			weekEvents,
-			topContributions,
-			featuredProjects,
-			upcomingEvents,
-		] = await Promise.all([
-			db.user.count({
-				where: {
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
+		try {
+			const [
+				newUsers,
+				newOrganizations,
+				weekEvents,
+				topContributions,
+				featuredProjects,
+				upcomingEvents,
+			] = await Promise.all([
+				db.user.count({
+					where: {
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
+						},
 					},
-				},
-			}),
-			db.organization.count({
-				where: {
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
+				}),
+				db.organization.count({
+					where: {
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
+						},
 					},
-				},
-			}),
-			db.event.count({
-				where: {
-					startTime: {
-						gte: startDate,
-						lt: endDate,
+				}),
+				db.event.count({
+					where: {
+						startTime: {
+							gte: startDate,
+							lt: endDate,
+						},
 					},
-				},
-			}),
-			db.contribution.findMany({
-				where: {
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
+				}),
+				db.contribution.findMany({
+					where: {
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
+						},
+						status: "APPROVED",
 					},
-					status: "APPROVED",
-				},
-				include: {
-					user: {
-						select: { name: true },
+					include: {
+						user: {
+							select: { name: true },
+						},
 					},
-				},
-				orderBy: {
-					cpValue: "desc",
-				},
-				take: 5,
-			}),
-			db.project.findMany({
-				where: {
-					featured: true,
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
+					orderBy: {
+						cpValue: "desc",
 					},
-				},
-				include: {
-					user: {
-						select: { name: true },
+					take: 5,
+				}),
+				db.project.findMany({
+					where: {
+						featured: true,
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
+						},
 					},
-				},
-				take: 3,
-			}),
-			db.event.findMany({
-				where: {
-					startTime: {
-						gte: endDate, // 即将到来的活动
+					include: {
+						user: {
+							select: { name: true },
+						},
 					},
-					status: "PUBLISHED",
-				},
-				include: {
-					organizer: {
-						select: { name: true },
+					take: 3,
+				}),
+				db.event.findMany({
+					where: {
+						startTime: {
+							gte: endDate, // 即将到来的活动
+						},
+						status: "PUBLISHED",
 					},
-					organization: {
-						select: { name: true },
+					include: {
+						organizer: {
+							select: { name: true },
+						},
+						organization: {
+							select: { name: true },
+						},
 					},
-				},
-				orderBy: {
-					startTime: "asc",
-				},
-				take: 5,
-			}),
-		]);
+					orderBy: {
+						startTime: "asc",
+					},
+					take: 5,
+				}),
+			]);
 
-		const weekRange = `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
+			const weekRange = `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
 
-		const reportData = {
-			weekRange,
-			newUsers,
-			newOrganizations,
-			totalEvents: weekEvents,
-			topContributions: topContributions.map((c: any) => ({
-				id: c.id,
-				userName: c.user.name,
-				type: c.type,
-				cpValue: c.cpValue,
-				description: c.description,
-			})),
-			featuredProjects: featuredProjects.map((p: any) => ({
-				id: p.id,
-				title: p.title,
-				description: p.description,
-				author: p.user.name,
-				url: p.url,
-			})),
-			upcomingEvents: upcomingEvents.map((e: any) => ({
-				id: e.id,
-				title: e.title,
-				startTime: e.startTime.toISOString(),
-				organizerName: e.organization?.name || e.organizer.name,
-				location: e.isOnline ? "Online" : "TBD",
-			})),
-		};
+			const reportData = {
+				weekRange,
+				newUsers,
+				newOrganizations,
+				totalEvents: weekEvents,
+				topContributions: topContributions.map((c: any) => ({
+					id: c.id,
+					userName: c.user.name,
+					type: c.type,
+					cpValue: c.cpValue,
+					description: c.description,
+				})),
+				featuredProjects: featuredProjects.map((p: any) => ({
+					id: p.id,
+					title: p.title,
+					description: p.description,
+					author: p.user.name,
+					url: p.url,
+				})),
+				upcomingEvents: upcomingEvents.map((e: any) => ({
+					id: e.id,
+					title: e.title,
+					startTime: e.startTime.toISOString(),
+					organizerName: e.organization?.name || e.organizer.name,
+					location: e.isOnline ? "Online" : "TBD",
+				})),
+			};
 
-		return c.json({ data: reportData });
-	} catch (error) {
-		console.error("Failed to generate weekly report data:", error);
-		return c.json({ error: "Failed to generate weekly report data" }, 500);
-	}
-});
+			return c.json({ data: reportData });
+		} catch (error) {
+			console.error("Failed to generate weekly report data:", error);
+			return c.json(
+				{ error: "Failed to generate weekly report data" },
+				500,
+			);
+		}
+	},
+);
 
 // 发送周报
 emailsRouter.post("/weekly-report/send", async (c) => {
@@ -812,15 +905,31 @@ async function processEmailQueue(campaignId: string) {
 						job.campaign.title,
 				};
 
-				await sendEmail({
-					to: job.recipient,
-					templateId: job.campaign.templateId as any,
-					context: emailContext as Omit<
-						unknown,
-						"locale" | "translations"
-					>,
-					locale: (job.user?.locale as "en" | "zh") || "en",
-				});
+				// T-ADMIN-V32-01 AD-3：dev 无 SMTP 时捕获到本地 outbox，不触外部 provider；
+				// ENABLE_EMAIL_IN_DEV=true 或 production 走原 sendEmail，行为不变
+				if (isDevEmailCapture()) {
+					const locale = (job.user?.locale as "en" | "zh") || "en";
+					await writeDevOutbox({
+						to: job.recipient,
+						subject: job.campaign.subject,
+						campaignId,
+						jobId: job.id,
+						templateId: job.campaign.templateId,
+						locale,
+						context: emailContext,
+						capturedAt: new Date().toISOString(),
+					});
+				} else {
+					await sendEmail({
+						to: job.recipient,
+						templateId: job.campaign.templateId as any,
+						context: emailContext as Omit<
+							unknown,
+							"locale" | "translations"
+						>,
+						locale: (job.user?.locale as "en" | "zh") || "en",
+					});
+				}
 
 				// 更新任务状态为已发送
 				await db.emailJob.update({
@@ -866,10 +975,25 @@ async function processEmailQueue(campaignId: string) {
 			// 延迟1秒后继续处理下一批
 			setTimeout(() => processEmailQueue(campaignId), 1000);
 		} else {
-			// 所有邮件处理完成，更新活动状态
+			// ADMIN-14（工单 T-ADMIN-FIX-02）：终态按 job 结果计算——
+			// 全部成功才 COMPLETED；存在 FAILED 即 FAILED，不再一律 COMPLETED。
+			// 注：CampaignStatus 枚举（prisma schema，红线文件）无 PARTIAL 值，
+			// 「混合部分失败」场景与全失败同样落 FAILED，差异由 sentCount/统计字段体现。
+			const [totalJobs, failedJobs] = await Promise.all([
+				db.emailJob.count({
+					where: { campaignId },
+				}),
+				db.emailJob.count({
+					where: { campaignId, status: "FAILED" },
+				}),
+			]);
+
+			const finalStatus =
+				totalJobs === 0 || failedJobs === 0 ? "COMPLETED" : "FAILED";
+
 			await db.emailCampaign.update({
 				where: { id: campaignId },
-				data: { status: "COMPLETED" },
+				data: { status: finalStatus },
 			});
 		}
 	} catch (error) {

@@ -1,9 +1,10 @@
 import { config } from "@community/config";
 import { db, getInvitationById } from "@community/lib-server/database";
 import { getUserByEmail } from "@community/lib-server/database";
-import type { Locale } from "@community/lib-shared/i18n";
 import { logger } from "@community/lib-server/logs";
 import { sendEmail } from "@community/lib-server/mail";
+import { isPlaceholderInvitationEmail } from "@community/lib-shared/auth/invitations";
+import type { Locale } from "@community/lib-shared/i18n";
 import { getBaseUrl } from "@community/lib-shared/utils";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -20,7 +21,11 @@ import {
 import { parse as parseCookies } from "cookie";
 import { nanoid } from "nanoid";
 import { updateSeatsInOrganizationSubscription } from "./lib/organization";
-import { isPlaceholderInvitationEmail } from "@community/lib-shared/auth/invitations";
+import { organizationDirectTrackGuard } from "./lib/organization-direct-track-guard";
+import {
+	buildPhoneTempEmail,
+	phoneTempEmailDomainGuard,
+} from "./lib/phone-email-verification-policy";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -61,10 +66,36 @@ const twoFactorPlugin = (() => {
 
 export const auth = betterAuth({
 	baseURL: appUrl,
-	trustedOrigins: [
-		appUrl,
-		...(process.env.TRUSTED_ORIGINS?.split(",") || []),
-	].filter(Boolean),
+	// DEP-1 根治（2026-11-24）：better-auth 1.4.18 支持函数形态（getTrustedOrigins 会 await）。
+	// 仅当请求 Origin 与请求自身 Host（X-Forwarded-Host 优先，兼容反代）同源时动态放行，
+	// 跨站伪造 Origin 仍被 origin-check 中间件拒绝；保留 appUrl 与 TRUSTED_ORIGINS env 静态项。
+	// 修复前：非 localhost:PORT 的同源访问（127.0.0.1、局域网 IP、公网 IP:8998）所有带 cookie 的
+	// auth 写操作（sign-in/update-user/sign-out）全部 403 INVALID_ORIGIN，用户头像上传失败即此根因。
+	trustedOrigins: (request?: {
+		headers?: { get: (name: string) => string | null };
+	}) => {
+		const list = [
+			appUrl,
+			...(process.env.TRUSTED_ORIGINS?.split(",") || []),
+		].filter(Boolean);
+		const forwardedHost = request?.headers?.get("x-forwarded-host");
+		const host = forwardedHost
+			? forwardedHost.split(",")[0]?.trim()
+			: request?.headers?.get("host");
+		const originHeader = request?.headers?.get("origin") ?? "";
+		if (!host || !originHeader || originHeader === "null") {
+			return list;
+		}
+		try {
+			const origin = new URL(originHeader);
+			if (origin.host === host) {
+				list.push(origin.origin);
+			}
+		} catch {
+			// 非法 Origin 不加白，交回 origin-check 中间件按既有口径拒绝
+		}
+		return list;
+	},
 	appName: config.appName,
 	// 跨子域名 Cookie 配置（用于单点登录）
 	advanced: process.env.COOKIE_DOMAIN
@@ -147,7 +178,10 @@ export const auth = betterAuth({
 		freshAge: 0,
 		cookieCache: {
 			enabled: true,
-			maxAge: config.auth.sessionCookieMaxAge,
+			// 缓存期必须远短于会话期：cookie 命中期间不查库，封禁/降权/登出吊销
+			// 在缓存窗口内不生效。原值与 expiresIn 同为 30 天，导致封禁后旧会话
+			// 最长 30 天仍可写数据（VFY-ADMIN-02/03）。收敛为 5 分钟。
+			maxAge: 300,
 		},
 	},
 	account: {
@@ -159,6 +193,18 @@ export const auth = betterAuth({
 		},
 	},
 	hooks: {
+		// T-ACCT-GAP13-01：封堵 better-auth 组织管理端点双轨直调绕过。
+		// 受信 Origin 会话直调 /organization/update（绕过 Hono 长度/审核）与
+		// /organization/update-member-role（admin 非 owner 越权授 admin，GAP-13）
+		// 在此按 Hono 同口径收紧；其余认证端点零行为变化。见
+		// ./lib/organization-direct-track-guard.ts
+		// DEF-ACCOUNT-003（B3）：手机通道临时邮箱保留域守卫——邮箱注册/换绑
+		// 不得声明 @sms.www.z-h-ai.com 地址，防两通道身份混淆。见
+		// ./lib/phone-email-verification-policy.ts
+		before: createAuthMiddleware(async (ctx) => {
+			await phoneTempEmailDomainGuard(ctx as any);
+			await organizationDirectTrackGuard(ctx as any);
+		}),
 		after: createAuthMiddleware(async (ctx) => {
 			if (ctx.path.startsWith("/organization/accept-invitation")) {
 				const { invitationId } = ctx.body;
@@ -384,6 +430,14 @@ export const auth = betterAuth({
 		},
 	},
 	user: {
+		// DEF-CROSS-01（B1）：additionalFields 补 `input: false` 堵 update-user 自助写入。
+		// better-auth 1.4.18 语义（dist/db/schema.mjs parseInputData）：update-user/sign-up
+		// 收到 input:false 字段的真值 → 400 "X is not allowed to be set"；假值 → 静默剥离。
+		// 服务端直写（自定义 Hono 路由 / databaseHooks 走 Prisma 与 internalAdapter，
+		// 不经 parseInputData）不受影响；output 侧只看 returned，session 返回字段不变。
+		// 保留可写的 5 个资料字段（username/onboardingComplete/locale/bio/userRoleString）
+		// 有合法客户端写入路径：OnboardingForm.tsx:136/281（完善资料黄金链 TC-GOLD-003）、
+		// UserLanguageForm.tsx:38（语言设置）——标 input:false 会直接打断正常注册/资料编辑流程。
 		additionalFields: {
 			username: {
 				type: "string",
@@ -408,58 +462,71 @@ export const auth = betterAuth({
 			whatICanOffer: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			whatIAmLookingFor: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			skills: {
 				type: "string[]",
 				required: false,
+				input: false,
 			},
 			// Level system fields
 			membershipLevel: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 🔧 添加微信相关字段
 			wechatId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatOpenId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatMiniOpenId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			wechatUnionId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			preferredContact: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 手机号字段（自定义API实现，非Better Auth插件）
 			phoneNumber: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			phoneNumberVerified: {
 				type: "boolean",
 				required: false,
+				input: false,
 			},
 			pendingInvitationId: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 			// 角色字段用于权限管理
 			role: {
 				type: "string",
 				required: false,
+				input: false,
 			},
 		},
 		deleteUser: {
@@ -512,10 +579,26 @@ export const auth = betterAuth({
 	},
 	emailVerification: {
 		sendOnSignUp: config.auth.enableSignup,
-		sendVerificationEmail: async (
-			{ user: { email, name }, url }: any,
-			request: any,
-		) => {
+		sendVerificationEmail: async ({ user, url }: any, request: any) => {
+			// dev 无真实邮件通道：注册即自动标记已验证，保证邮箱注册→登录全流程可用
+			if (process.env.NODE_ENV !== "production" && user?.id) {
+				try {
+					await db.user.update({
+						where: { id: user.id },
+						data: { emailVerified: true },
+					});
+					logger.info(
+						`[DEV_MAIL] auto-verified email for user ${user.id} (${user.email})`,
+					);
+				} catch (e) {
+					logger.warn(
+						`[DEV_MAIL] auto-verify failed for user ${user?.id}:`,
+						e,
+					);
+				}
+				return;
+			}
+			const { email, name } = user;
 			const locale = getLocaleFromRequest(request);
 
 			// 为验证URL添加自定义回调参数，指向邮箱验证成功页面
@@ -648,8 +731,19 @@ export const auth = betterAuth({
 		...(twoFactorPlugin ? [twoFactorPlugin] : []),
 		username(), // 允许用户使用用户名而不是邮箱登录
 		// 手机号验证插件 - 替代自定义实现
+		// DEF-ACCOUNT-003（B3）：手机通道与邮箱验证的口径收口——手机 OTP
+		// 注册/登录以「OTP 证明手机号占有」为身份验证依据（插件建号即置
+		// phoneNumberVerified=true），明确豁免邮箱验证硬闸（强制补验会打断
+		// 存量手机用户重复登录且临时邮箱域不可达）；豁免不伪造 emailVerified。
+		// 策略与保留域守卫见 ./lib/phone-email-verification-policy.ts
 		phoneNumber({
 			sendOTP: async ({ phoneNumber, code }, request) => {
+				// dev 无真实短信通道：验证码写入 dev 存储，经 /api/dev-auth/otp 查询
+				if (process.env.NODE_ENV !== "production") {
+					const { rememberDevOtp } = await import("./dev-otp-store");
+					rememberDevOtp(phoneNumber, code);
+					return;
+				}
 				const { sendVerificationCodeSMS } = await import(
 					"@community/lib-server/sms"
 				);
@@ -659,6 +753,12 @@ export const auth = betterAuth({
 				}
 			},
 			sendPasswordResetOTP: async ({ phoneNumber, code }, request) => {
+				// dev 无真实短信通道：同上写入 dev 存储
+				if (process.env.NODE_ENV !== "production") {
+					const { rememberDevOtp } = await import("./dev-otp-store");
+					rememberDevOtp(phoneNumber, code);
+					return;
+				}
 				const { sendVerificationCodeSMS } = await import(
 					"@community/lib-server/sms"
 				);
@@ -668,12 +768,9 @@ export const auth = betterAuth({
 				}
 			},
 			signUpOnVerification: {
-				getTempEmail: (phoneNumber) => {
-					// 使用手机号确保唯一性，加上时间戳防止冲突
-					const timestamp = Date.now();
-					const cleanPhone = phoneNumber.replace("+", "");
-					return `${cleanPhone}_${timestamp}@sms.www.z-h-ai.com`;
-				},
+				// DEF-ACCOUNT-003（B3）：临时邮箱口径收敛到策略模块
+				// （./lib/phone-email-verification-policy），格式逐字节不变
+				getTempEmail: (phoneNumber) => buildPhoneTempEmail(phoneNumber),
 				getTempName: (phoneNumber) => `用户${phoneNumber.slice(-4)}`,
 			},
 			phoneNumberValidator: async (phoneNumber) => {
@@ -688,12 +785,18 @@ export const auth = betterAuth({
 				return validation.isValid;
 			},
 			otpLength: 6,
-			expiresIn: 300, // 5 minutes
+			// DEF-PHONE-MSG：300s→600s。生产无 dev 一键填入，用户切应用抄码普遍超过
+			// 5 分钟导致 "OTP expired"；10 分钟窗口覆盖人工切换时延，安全裕度仍足。
+			expiresIn: 600, // 10 minutes
 			allowedAttempts: 3,
 			requireVerification: false, // 允许未验证手机号登录，以支持重复登录场景
 			callbackOnVerification: async ({ phoneNumber, user }, request) => {
+				// DEF-ACCOUNT-003（B3）：手机通道豁免邮箱验证为显式政策——
+				// 身份验证态以 phoneNumberVerified=true 为准（插件建号即置位），
+				// emailVerified 保持 false 不伪造；豁免口径与审计锚点见
+				// ./lib/phone-email-verification-policy.ts
 				logger.info(
-					`Phone number ${phoneNumber} verified for user ${user.id}`,
+					`[PHONE_AUTH] Phone number ${phoneNumber} verified for user ${user.id} (email verification exempted by policy)`,
 				);
 			},
 		}),

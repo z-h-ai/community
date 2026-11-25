@@ -27,6 +27,7 @@ model User {
   createdAt          DateTime
   updatedAt          DateTime
   username           String?      @unique
+  displayUsername    String? // better-auth username 插件在 /sign-up/email 与 /update-user 注入（DEF-CROSS-06）
   role               String?
   banned             Boolean?
   banReason          String?
@@ -709,7 +710,7 @@ enum CommentEntityType {
 enum CommentStatus {
   ACTIVE      // 正常显示
   HIDDEN      // 隐藏（管理员操作）
-  REVIEWING   // 审核中
+  REVIEWING   // 审核中（DEF-PUBLIC-004 收敛：全仓无写入者的死值，仅为存量兼容保留，不做破坏性迁移；管理端写入口已限定 ACTIVE/HIDDEN/REJECTED）
   REJECTED    // 被拒绝
 }
 

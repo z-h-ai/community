@@ -1,13 +1,23 @@
 "use client";
 
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
-import { Building, Clock, Coins, Search, Star } from "lucide-react";
-import Link from "next/link";
 import {
+	AlertCircle,
+	Building,
+	Clock,
+	Coins,
+	Search,
+	Star,
+} from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
 	HH_CARD_DASHED,
 	HH_CARD_FLUSH,
 	HH_CARD_INTERACTIVE,
@@ -19,8 +29,6 @@ import {
 	HH_SEC_TITLE,
 	HH_SKELETON_BAR,
 	HH_SKELETON_CARD,
-	HH_BTN_PRIMARY,
-	HH_BTN_SM,
 	HH_TAG_INK,
 	HH_TAG_MUTED,
 	HH_TASK_PRIORITY_TAG,
@@ -162,6 +170,7 @@ function TaskCard({ task }: { task: Task }) {
 						<UserAvatar
 							name={task.publisher.name}
 							avatarUrl={task.publisher.image}
+							userId={task.publisher.id}
 							className="h-5 w-5"
 						/>
 						<span className="truncate text-xs font-medium text-hh-muted">
@@ -258,6 +267,8 @@ export function TaskHall() {
 	const [tasks, setTasks] = useState<Task[]>([]);
 	const [featuredTasks, setFeaturedTasks] = useState<Task[]>([]);
 	const [loading, setLoading] = useState(true);
+	// 列表加载失败态（接口失败 ≠ 没有任务，不再静默置空）
+	const [loadError, setLoadError] = useState(false);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [selectedCategory, setSelectedCategory] = useState<string>("all");
 	const [selectedStatus, setSelectedStatus] = useState<string>("open");
@@ -265,11 +276,11 @@ export function TaskHall() {
 	const fetchTasks = async () => {
 		try {
 			setLoading(true);
+			setLoadError(false);
 			const params = new URLSearchParams({
+				// 「已完成」tab 只取 COMPLETED（原值混入 PUBLISHED 会把可认领任务列进已完成）
 				status:
-					selectedStatus === "completed"
-						? "COMPLETED,PUBLISHED"
-						: "PUBLISHED",
+					selectedStatus === "completed" ? "COMPLETED" : "PUBLISHED",
 				organizationId: "null",
 				limit: "20",
 			});
@@ -285,9 +296,12 @@ export function TaskHall() {
 			if (response.ok) {
 				const data = await response.json();
 				setTasks(data.tasks || []);
+			} else {
+				setLoadError(true);
 			}
 		} catch (error) {
 			console.error("获取任务失败:", error);
+			setLoadError(true);
 		} finally {
 			setLoading(false);
 		}
@@ -327,8 +341,8 @@ export function TaskHall() {
 
 	return (
 		<div className="space-y-4">
-			{/* Status / category filter pills（值表 §10.4 `.pills`：筛选 pill 直排在版心，选中 ink 底白字 C-05；原 glass-panel 白玻璃容器退出） */}
-			<div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+			{/* Status / category filter pills（值表 §10.4 `.pills`：筛选 pill 直排在版心 flex-wrap 换行（GAP-15），选中 ink 底白字 C-05；原 glass-panel 白玻璃容器退出） */}
+			<div className="flex flex-wrap items-center gap-2">
 				{statusOptions.map((option) => (
 					<button
 						key={option.value}
@@ -452,6 +466,22 @@ export function TaskHall() {
 								</div>
 							</div>
 						))}
+					</div>
+				) : loadError ? (
+					/* 错误态与空态区分：接口失败 ≠ 没有任务，明确提示 + 重试 */
+					<div className={HH_CARD_DASHED}>
+						<AlertCircle className="mx-auto mb-4 h-10 w-10 text-hh-muted" />
+						<h3 className={cn(HH_H3, "mb-2")}>任务加载失败</h3>
+						<p className={cn(HH_MUTED_TEXT, "mb-6")}>
+							网络异常或服务暂不可用，请稍后重试
+						</p>
+						<button
+							type="button"
+							onClick={() => fetchTasks()}
+							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+						>
+							重试
+						</button>
 					</div>
 				) : tasks.length > 0 ? (
 					<>

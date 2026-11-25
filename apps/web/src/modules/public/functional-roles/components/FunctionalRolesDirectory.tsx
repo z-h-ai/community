@@ -1,8 +1,8 @@
 "use client";
 
 import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { cn } from "@community/lib-shared/utils";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Input } from "@community/ui/ui/input";
 import {
 	Select,
@@ -135,7 +135,10 @@ export function FunctionalRolesDirectory() {
 	const { data: organizationOptions = [] } = useQuery<OrganizationOption[]>({
 		queryKey: ["functional-roles", "organizations"],
 		queryFn: async () => {
-			const response = await fetch("/api/organizations?limit=100");
+			// PV-ORG-003（T-ORG-V32-02 · P104）：API schema 上限 50
+			//（OrganizationQuerySchema max(50)），limit=100 恒 400 →
+			//「所属组织」下拉只剩全部组织；对齐上限
+			const response = await fetch("/api/organizations?limit=50");
 			if (!response.ok) {
 				throw new Error("加载组织列表失败");
 			}

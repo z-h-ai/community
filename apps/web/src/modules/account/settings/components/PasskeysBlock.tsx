@@ -116,7 +116,7 @@ export function PasskeysBlock() {
 						onClick={addPasskey}
 					>
 						<PlusIcon className="mr-1.5 size-4" />
-						Add passkey
+						添加通行密钥
 					</Button>
 				</div>
 			</div>

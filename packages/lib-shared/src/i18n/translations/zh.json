@@ -360,9 +360,10 @@
 				"serverError": "服务器暂时无法响应，请稍后重试",
 				"sessionExpired": "登录会话已过期，请重新登录",
 				"smsServiceNotConfigured": "短信服务配置不完整，请联系管理员",
-				"tooManyAttempts": "登录尝试次数过多，请稍后再试",
+				"tooManyAttempts": "验证码尝试次数过多，请重新发送验证码",
 				"phoneRequired": "请输入手机号码"
 			},
+			"codeValidityTips": "验证码 10 分钟内有效；重新发送后，请使用最新一条短信中的验证码",
 			"forgotPassword": "忘记密码？",
 			"hints": {
 				"acceptAgreements": "请先同意隐私政策和用户协议，然后继续使用第三方登录",
@@ -673,6 +674,8 @@
 			"description": "通过继续，您同意我们的服务条款和隐私政策。"
 		},
 		"menu": {
+			"aboutCommunity": "关于社区",
+			"agendaGenerator": "议程生成器",
 			"allrights": "保留所有权利。",
 			"blog": "博客",
 			"changelog": "更新日志",
@@ -684,10 +687,14 @@
 			"feishuKnowledgeBase": "飞书知识库",
 			"icp": "ICP备案",
 			"icpNumber": "备2025000000号-1",
+			"insights": "数据洞察",
 			"login": "登录",
+			"members": "成员",
 			"pricing": "价格",
 			"privacy": "隐私政策",
-			"terms": "服务条款"
+			"roles": "职能角色",
+			"terms": "服务条款",
+			"websites": "网站收录"
 		},
 		"reset": "重置",
 		"saveChanges": "保存更改",
@@ -1004,7 +1011,8 @@
 				"soon": "看详情",
 				"live": "进行中",
 				"result": "看回顾",
-				"details": "活动详情"
+				"details": "活动详情",
+				"submitWork": "提交作品"
 			},
 			"reg": {
 				"approved": "已报名",
@@ -1534,6 +1542,7 @@
 					"approve": "通过",
 					"noTicketType": "无票种",
 					"participant": "参与者",
+					"promote": "晋升为正式",
 					"registered": "报名时间",
 					"reject": "拒绝",
 					"status": "状态",
@@ -2811,6 +2820,10 @@
 					"scanToContact": "扫码联系管理员",
 					"title": "申请已提交！",
 					"wechat": "微信："
+				},
+				"duplicate": {
+					"title": "已提交过申请",
+					"description": "您的加入申请正在等待 {name} 组织管理员审核，请耐心等待审核结果通知。"
 				},
 				"subtitle": "完善资料后即可提交申请",
 				"title": "申请加入 {name}",
@@ -4215,7 +4228,7 @@
 		"discover": "发现",
 		"docs": "文档",
 		"events": "活动",
-		"home": "主页",
+		"home": "首页",
 		"feed": "动态",
 		"login": "登录",
 		"more": "更多",
@@ -4534,6 +4547,7 @@
 		"title": "社区贡献任务"
 	},
 	"userProfile": {
+		"achievements": "成就",
 		"badgeRarity": {
 			"COMMON": "普通",
 			"EPIC": "史诗",
@@ -4545,6 +4559,19 @@
 		"badgesSection": "勋章收藏",
 		"certificatesSection": "获奖证书",
 		"collaborationInfo": "协作信息",
+		"comments": "评论",
+		"commentsCollapse": "收起",
+		"commentsEmpty": "还没有留下评论",
+		"commentsExpand": "查看更多评论",
+		"deletedComment": "该评论已删除",
+		"entityTypes": {
+			"post": "帖子",
+			"project": "作品",
+			"event": "活动",
+			"task": "任务",
+			"article": "文章",
+			"organization": "组织"
+		},
 		"communityProfile": "社区档案",
 		"connectionSummary": "你们一起参加了 {count} 个活动，真是难得的缘分！",
 		"editProfile": "编辑资料",

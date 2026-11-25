@@ -1,10 +1,10 @@
-import { Hono } from "hono";
-import { zValidator } from "@hono/zod-validator";
-import { z } from "zod";
-import { resolveEventIdentifier } from "@community/lib-server/database";
-import { db } from "@community/lib-server/database/prisma";
 import { auth } from "@community/lib-server/auth/auth";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
+import { db } from "@community/lib-server/database/prisma";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
 
 const app = new Hono()
 	.get("/", async (c) => {
@@ -614,6 +614,11 @@ const app = new Hono()
 				);
 			} catch (error) {
 				console.error("Error duplicating event template:", error);
+				// 不存在的模板已在上方抛 404 HTTPException；catch 原先把它一并
+				// 转 500（VFY-EVENTS-07），这里放行语义状态码再兜底真异常。
+				if (error instanceof HTTPException) {
+					throw error;
+				}
 				throw new HTTPException(500, {
 					message: "Failed to duplicate event template",
 				});
@@ -644,19 +649,21 @@ const app = new Hono()
 
 			try {
 				// 获取原始活动数据
-				const originalEvent = await db.event.findUnique({
-					where: resolveEventIdentifier(eventIdentifier),
-					include: {
-						ticketTypes: true,
-						volunteerRoles: {
-							include: {
-								volunteerRole: true,
+				const originalEvent = await findEventByIdOrShortId(
+					eventIdentifier,
+					{
+						include: {
+							ticketTypes: true,
+							volunteerRoles: {
+								include: {
+									volunteerRole: true,
+								},
 							},
+							questions: true,
+							// schedules: true, // 如果有的话
 						},
-						questions: true,
-						// schedules: true, // 如果有的话
 					},
-				});
+				);
 
 				if (!originalEvent) {
 					throw new HTTPException(404, {

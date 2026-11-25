@@ -1,5 +1,10 @@
 "use client";
 
+import { HH_REQUIRED_STAR } from "@/modules/account/profile/components/huahuo-profile";
+import { cn } from "@community/lib-shared/utils";
+import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
+import { Badge } from "@community/ui/ui/badge";
+import { Button } from "@community/ui/ui/button";
 import {
 	FormControl,
 	FormField,
@@ -8,11 +13,8 @@ import {
 	FormMessage,
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
-import { Button } from "@community/ui/ui/button";
-import { Badge } from "@community/ui/ui/badge";
 import { useState } from "react";
 import type { Control } from "react-hook-form";
-import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 
 interface UserRoleInputProps {
 	control: Control<any>;
@@ -55,8 +57,9 @@ export function UserRoleInput({
 				<FormItem>
 					<FormLabel>
 						用户主要角色
+						{/* AC-17：必填星号 → 值表 §10.3 必填 em 橙色（HH_REQUIRED_STAR） */}
 						{required && (
-							<span className="text-destructive ml-1">*</span>
+							<span className={cn(HH_REQUIRED_STAR)}>*</span>
 						)}
 					</FormLabel>
 					<FormControl>

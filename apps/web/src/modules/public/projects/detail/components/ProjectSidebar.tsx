@@ -32,9 +32,7 @@ interface RelatedProject {
 	subtitle?: string | null;
 	description: string;
 	stage?: string | null;
-	_count: {
-		likes: number;
-	};
+	likeCount: number;
 }
 
 interface ProjectSidebarProps {
@@ -75,7 +73,7 @@ export function ProjectSidebar({
 			<div
 				className={cn(
 					HH_CARD,
-					"max-h-[calc(100vh-5rem)] space-y-5 overflow-y-auto p-5 lg:sticky lg:top-20",
+					"max-h-[calc(100vh-2.5rem)] space-y-5 overflow-y-auto p-5 lg:sticky lg:top-5", // GAP-10 sticky top-5
 				)}
 			>
 				{/* Visit CTA */}
@@ -206,7 +204,7 @@ export function ProjectSidebar({
 											)}
 											<div className="flex items-center gap-1 text-xs font-semibold text-hh-ink">
 												<HeartIcon className="h-3 w-3" />
-												{otherProject._count.likes}
+												{otherProject.likeCount}
 											</div>
 										</div>
 									</Link>

@@ -99,7 +99,8 @@ export function ProjectHero({ project, isOwner }: ProjectHeroProps) {
 			</h1>
 
 			{project.subtitle ? (
-				<p className="mt-3 text-[15px] leading-[1.7] text-hh-muted">
+				// GAP-11：副标题 16px ink/90 行高 1.6（原 15px muted 1.7 退出）
+				<p className="mt-3 text-base leading-[1.6] text-hh-ink/90">
 					{project.subtitle}
 				</p>
 			) : null}

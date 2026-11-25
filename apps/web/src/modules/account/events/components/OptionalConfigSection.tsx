@@ -355,7 +355,7 @@ export function OptionalConfigSection({
 													预览
 												</p>
 												<div className="max-h-64 overflow-y-auto">
-													<div className="prose prose-gray dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
+													<div className="prose text-hh-muted dark:prose-invert max-w-none prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words">
 														<ReactMarkdown
 															remarkPlugins={[
 																remarkGfm,

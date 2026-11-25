@@ -1,7 +1,7 @@
 import { cn } from "@community/lib-shared/utils";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { HeroCarousel } from "./hero-carousel";
+import { HeroBanner } from "./hero-banner";
 import { getHomeCopy } from "./home-copy";
 import { type HomeEventItem, loadHomeData } from "./load-home-data";
 import { SectionTitle, WallSection } from "./wall-section";
@@ -9,9 +9,10 @@ import { SectionTitle, WallSection } from "./wall-section";
 /**
  * P070 首页（花火形态）· 工单 IMPL-R1-01 任务 1–3
  *
- * 版型（rules/home.md）：HOME-01 首屏轮播四责任帧 → HOME-02 社区指标与价值说明 →
- * 「近期活动」（新增数据面 A-01）→ 「作品墙」（新增数据面 A-02，几何契约
- * community-featured-submissions）→ 往期活动 → 怎么加入 / FAQ。
+ * 版型（rules/home.md，2026-11-25 用户裁决静态化）：HOME-01 首屏静态横幅
+ * （原「首屏轮播四责任帧」，作品帧/滚动轮播已按用户反馈移除）→ HOME-02 社区指标
+ * 与价值说明 →「近期活动」（新增数据面 A-01）→ 「作品墙」（新增数据面 A-02，
+ * 几何契约 community-featured-submissions）→ 往期活动 → 怎么加入 / FAQ。
  *
  * 数据：`loadHomeData(locale)`（见 load-home-data.ts）——DEMO_JSON 开启走
  * createDemoReader()，关闭走真实读取路径，失败降级 `available:false` 的引导壳。
@@ -34,15 +35,6 @@ const BTN_SM = cn(
 
 const CARD_BASE =
 	"rounded-[24px] border border-hh-line bg-hh-surface shadow-hh";
-
-/** 值表 §2.2 `.kicker`：12px/700/.14em/uppercase/orange */
-function Kicker({ children }: { children: React.ReactNode }) {
-	return (
-		<p className="text-xs font-bold tracking-[0.14em] text-hh-orange uppercase">
-			{children}
-		</p>
-	);
-}
 
 /** 值表 §10.2 `.card.dashed`：空态标准容器（虚线、居中、40px 24px） */
 function EmptyGuidanceCard({
@@ -156,6 +148,67 @@ function HomeEventCard({
 	);
 }
 
+/**
+ * 往期活动行卡（GAP-12，reference index.html 往期模板）：`a.card` 内
+ * grid `72px 1fr` gap 16 垂直居中——左 3:4 海报（.sm-poster 圆角 10px），
+ * 右 tag 行（typeLabel hot 橙系 + 已结束 tag 默认）+ h2 20px + 13px 副文
+ * （日期 · 地点）。
+ */
+function PastEventRowCard({
+	event,
+	statusLabel,
+}: {
+	event: HomeEventItem;
+	statusLabel: string;
+}) {
+	return (
+		<Link
+			href={event.href}
+			aria-label={event.title}
+			className={cn(
+				CARD_BASE,
+				"group grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4 p-4",
+				"transition-[box-shadow,transform] duration-[250ms] ease-hh hover:-translate-y-[2px] hover:shadow-hh-lg",
+			)}
+		>
+			<div className="relative aspect-[3/4] w-[72px] overflow-hidden rounded-[10px] bg-hh-fill">
+				{event.coverImage ? (
+					// eslint-disable-next-line @next/next/no-img-element
+					<img
+						src={event.coverImage}
+						alt=""
+						loading="lazy"
+						className="absolute inset-0 h-full w-full object-cover"
+					/>
+				) : (
+					<div className="absolute inset-0 flex flex-col justify-end bg-hh-orange-soft p-1.5">
+						<span className="relative text-[9px] font-bold whitespace-nowrap text-hh-orange-d">
+							{event.typeLabel}
+						</span>
+					</div>
+				)}
+			</div>
+			<div className="min-w-0">
+				<div className="mb-3 flex flex-wrap items-center gap-1.5">
+					<span className="inline-flex h-6 items-center rounded-full bg-hh-orange-soft px-2.5 text-xs font-semibold text-hh-orange-d">
+						{event.typeLabel}
+					</span>
+					<span className="inline-flex h-6 items-center rounded-full bg-hh-fill px-2.5 text-xs font-semibold text-hh-muted">
+						{statusLabel}
+					</span>
+				</div>
+				<h3 className="mb-1 line-clamp-2 text-xl leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
+					{event.title}
+				</h3>
+				<p className="truncate text-[13px] text-hh-muted">
+					{event.startLabel}
+					{event.venue ? ` · ${event.venue}` : ""}
+				</p>
+			</div>
+		</Link>
+	);
+}
+
 export async function HuahuoHome({ locale }: { locale: string }) {
 	const [copy, data, faq, join, warm] = await Promise.all([
 		Promise.resolve(getHomeCopy(locale)),
@@ -175,36 +228,8 @@ export async function HuahuoHome({ locale }: { locale: string }) {
 
 	return (
 		<div className="mx-auto w-full max-w-[1040px] px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
-			{/* HOME-01 首屏轮播：社群入口 / 近期活动 / 投稿举例 / 成员组织 */}
-			{data.available ? (
-				<HeroCarousel
-					recentEvents={data.recentEvents}
-					wall={data.wall}
-					featured={data.featuredSubmission}
-					members={data.members}
-					organizations={data.organizations}
-					copy={copy}
-				/>
-			) : (
-				<div className="rounded-[28px] bg-hh-surface p-6 shadow-hh lg:p-12">
-					<Kicker>{copy.kickerIntro}</Kicker>
-					<h1 className="mt-2 text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-ink">
-						{copy.dataUnavailableTitle}
-					</h1>
-					<p className="mt-3 mb-6 max-w-[520px] text-sm text-hh-muted">
-						{copy.dataUnavailableDescription}
-					</p>
-					<Link
-						href="/events"
-						className={cn(
-							BTN_BASE,
-							"bg-hh-primary text-hh-white shadow-hh-primary hover:shadow-[var(--hh-shadow-primary-hover)]",
-						)}
-					>
-						{copy.dataUnavailableCta}
-					</Link>
-				</div>
-			)}
+			{/* HOME-01 首屏静态横幅（词表直读，数据失败也恒渲染） */}
+			<HeroBanner />
 
 			{/* HOME-02 社区指标 + 价值说明（#why 锚点：首帧「了解花火」落点） */}
 			<div id="why" className="scroll-mt-[84px]">
@@ -281,7 +306,12 @@ export async function HuahuoHome({ locale }: { locale: string }) {
 										? "community-recent-event"
 										: undefined
 								}
-								statusLabel={copy.registeredLabel}
+								// PV-ORG-013：已开始未结束的场次不再标「报名中」
+								statusLabel={
+									event.phase === "ongoing"
+										? copy.ongoingLabel
+										: copy.registeredLabel
+								}
 							/>
 						))}
 					</div>
@@ -298,19 +328,32 @@ export async function HuahuoHome({ locale }: { locale: string }) {
 			{/* A-02 作品墙（HOME-03 几何契约） */}
 			<WallSection wall={data.wall} copy={copy} />
 
-			{/* 往期活动 */}
+			{/* 往期活动（GAP-12：横向 72px 海报行卡 + 末尾 .card.soft 说明卡） */}
 			{data.pastEvents.length > 0 ? (
 				<section aria-label={copy.pastTitle}>
 					<SectionTitle title={copy.pastTitle} />
 					<div className="grid gap-4 sm:grid-cols-2">
 						{data.pastEvents.map((event) => (
-							<HomeEventCard
+							<PastEventRowCard
 								key={event.id}
 								event={event}
-								isPast
 								statusLabel={copy.endedLabel}
 							/>
 						))}
+						{/* 值表 `.card.soft`（fill 底无边框）尾卡，居中说明 */}
+						<div
+							className={cn(
+								CARD_BASE,
+								"flex flex-col justify-center border-transparent bg-hh-fill p-6",
+							)}
+						>
+							<h4 className="text-base font-bold text-hh-ink">
+								{copy.pastCardTitle}
+							</h4>
+							<p className="mt-1 text-[13px] leading-[1.6] text-hh-muted">
+								{copy.pastCardDescription}
+							</p>
+						</div>
 					</div>
 				</section>
 			) : null}

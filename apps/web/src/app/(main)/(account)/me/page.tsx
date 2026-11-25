@@ -1,5 +1,6 @@
 "use client";
 
+import { clearCache } from "@/actions/clear-cache";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -15,10 +16,10 @@ import {
 	HH_PAGE_TITLE,
 	HH_PHEAD,
 	HH_PHEAD_ACTS,
-	HH_PSTATS,
 	HH_PROFILE_BIO,
 	HH_PROGRESS_FILL,
 	HH_PROGRESS_TRACK,
+	HH_PSTATS,
 	HH_ROW,
 	HH_ROW_LAST,
 	HH_SEC_TITLE,
@@ -26,8 +27,7 @@ import {
 	HH_STAT_NUM,
 	HH_TAG_MUTED,
 } from "@/modules/account/profile/components/huahuo-profile";
-import { cn } from "@community/lib-shared/utils";
-import { clearCache } from "@/actions/clear-cache";
+import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { COMMUNITY_FEEDBACK_FORM_URL } from "@/modules/shared/lib/community-feedback";
 import { config } from "@community/config";
 import {
@@ -40,13 +40,14 @@ import {
 	useUserRegistrationsQuery,
 } from "@community/lib-client/api/api-hooks";
 import { authClient } from "@community/lib-client/auth/client";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import {
 	calculateLevelProgress,
 	getNextLevelInfo,
 } from "@community/lib-shared/level-utils";
+import { cn } from "@community/lib-shared/utils";
 import { ColorModeToggle } from "@community/ui/shared/ColorModeToggle";
 import { LocaleSwitch } from "@community/ui/shared/LocaleSwitch";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import { Button } from "@community/ui/ui/button";
 import { Skeleton } from "@community/ui/ui/skeleton";
 import {
@@ -54,12 +55,18 @@ import {
 	BookmarkIcon,
 	BriefcaseIcon,
 	CalendarDaysIcon,
+	ChatBubbleLeftRightIcon,
 	ChevronRightIcon,
 	Cog6ToothIcon,
 	DocumentTextIcon,
+	HandThumbUpIcon,
+	IdentificationIcon,
 	RectangleStackIcon,
 	ShieldCheckIcon,
 	SparklesIcon,
+	TrophyIcon,
+	UserGroupIcon,
+	UserPlusIcon,
 	UsersIcon,
 } from "@heroicons/react/24/outline";
 import { updateLocale } from "@i18n/lib/update-locale";
@@ -67,7 +74,6 @@ import { useSession } from "@shared/auth/hooks/use-session";
 import { UserLevelBadges } from "@shared/level/components/LevelBadge";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { useOrganizationsByRoleQuery } from "@shared/organizations/lib/api";
-import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -118,6 +124,20 @@ export default function MePage() {
 		enabled: !!user,
 	});
 
+	// DEF-EVENTS-018（B3）：我的证书入口计数——GET /api/user/certificates
+	// 首次获得前端消费面（列表页 /me/certificates）
+	const { data: certificatesData, isLoading: certificatesLoading } = useQuery(
+		{
+			queryKey: ["user-certificates", "count"],
+			queryFn: async () => {
+				const response = await fetch("/api/user/certificates");
+				if (!response.ok) return null;
+				return response.json();
+			},
+			enabled: !!user,
+		},
+	);
+
 	const bookmarksCount = useMemo(
 		() => eventBookmarks.length + projectBookmarks.length,
 		[eventBookmarks.length, projectBookmarks.length],
@@ -150,7 +170,12 @@ export default function MePage() {
 		projectBookmarksLoading ||
 		followingLoading ||
 		organizationsLoading ||
-		tasksLoading;
+		tasksLoading ||
+		certificatesLoading;
+
+	const certificatesCount = Array.isArray(certificatesData?.data)
+		? certificatesData.data.length
+		: 0;
 
 	const contentItems: ListItem[] = [
 		{
@@ -183,6 +208,13 @@ export default function MePage() {
 			count: userProfile?.totalContributions ?? 0,
 			icon: SparklesIcon,
 		},
+		{
+			// DEF-EVENTS-018（B3）：个人中心「我的证书」入口
+			title: "我的证书",
+			href: "/me/certificates",
+			count: certificatesCount,
+			icon: TrophyIcon,
+		},
 	];
 
 	const favoriteItems: ListItem[] = [
@@ -199,9 +231,44 @@ export default function MePage() {
 			icon: UsersIcon,
 		},
 		{
+			// DEF-ACCOUNT-005（B4）：/me/followers 此前站内零入站活链（B1 §三-7
+			// 硬孤儿），个人域社交动线断——在「我的关注」旁补可达入口。
+			title: "关注我的人",
+			href: "/me/followers",
+			icon: UserPlusIcon,
+		},
+		{
+			// DEF-ACCOUNT-005（B4）：/me/interactive-users 同票硬孤儿（B1 §三-8，
+			// 好友/互关双 Tab 页），与关注动线并排补入口。
+			title: "我的朋友",
+			href: "/me/interactive-users",
+			icon: UserGroupIcon,
+		},
+		{
+			// DEF-ACCOUNT-006（B4）：点赞历史页——GET /api/user/likes 此前零
+			// 前端调用（B2 §3.2），个人域补「我点赞的人」动线。
+			title: "我点赞的人",
+			href: "/me/likes",
+			icon: HandThumbUpIcon,
+		},
+		{
+			// DEF-ACCOUNT-006（B4）：社区成员名录页——GET /api/profile/members
+			// 此前零前端调用（B2 §3.2），公开资料名录能力首次获得消费面。
+			title: "社区成员",
+			href: "/me/members",
+			icon: IdentificationIcon,
+		},
+		{
 			title: t("mePage.messages"),
 			href: "/notifications",
 			icon: RectangleStackIcon,
+		},
+		{
+			// DEF-ACCOUNT-005（B4）：/chatbot 硬孤儿（B1 §三-2，04 BTN-ACCOUNT-015
+			// 断链）——原侧栏入口随设计迁移移除，个人中心补回 AI 助手动线。
+			title: t("app.menu.aiChatbot"),
+			href: "/chatbot",
+			icon: ChatBubbleLeftRightIcon,
 		},
 	];
 
@@ -261,6 +328,7 @@ export default function MePage() {
 							className={HH_AVATAR_LG}
 							name={userProfile?.name || user?.name || ""}
 							avatarUrl={userProfile?.image || user?.image}
+							userId={userProfile?.id || user?.id}
 						/>
 						<div className="min-w-[200px] flex-1">
 							<h1 className={HH_PAGE_TITLE}>

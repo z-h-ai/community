@@ -1,6 +1,5 @@
 "use client";
 
-import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { useUserOrganizations } from "@account/organizations/hooks/use-user-organizations";
 import {
 	DropdownMenu,
@@ -8,6 +7,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@community/ui/ui/dropdown-menu";
+import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
@@ -31,12 +31,12 @@ export function OrganizationSwitcher({
 		<OrganizationLogo
 			name={currentName}
 			logoUrl={currentLogo ?? undefined}
-			className="h-7 w-7 rounded-md border border-border"
+			className="h-7 w-7 rounded-md border border-hh-line"
 		/>
 	);
 
 	const nameElement = (
-		<span className="font-brand text-base font-bold text-foreground">
+		<span className="font-brand text-base font-bold text-hh-ink">
 			{currentName}
 		</span>
 	);
@@ -55,7 +55,7 @@ export function OrganizationSwitcher({
 			<DropdownMenuTrigger className="flex items-center gap-2 outline-none hover:opacity-80 transition-opacity">
 				{logoElement}
 				{nameElement}
-				<ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+				<ChevronDown className="h-3.5 w-3.5 text-hh-muted" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" className="w-56">
 				{organizations.map((org) => (
@@ -67,13 +67,13 @@ export function OrganizationSwitcher({
 							<OrganizationLogo
 								name={org.name}
 								logoUrl={org.logo ?? undefined}
-								className="h-5 w-5 rounded-sm border border-border"
+								className="h-5 w-5 rounded-sm border border-hh-line"
 							/>
 							<span
 								className={`text-sm ${
 									org.slug === currentSlug
-										? "font-bold text-foreground"
-										: "text-gray-600 dark:text-muted-foreground"
+										? "font-bold text-hh-ink"
+										: "text-hh-muted"
 								}`}
 							>
 								{org.name}
