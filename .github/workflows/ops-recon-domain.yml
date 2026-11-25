@@ -2,7 +2,11 @@ name: ops-recon-domain
 
 on:
   push:
-    branches: ["deploy/**"]
+    branches: [main, "deploy/**"]
+
+concurrency:
+  group: ops-recon-domain
+  cancel-in-progress: true
 
 jobs:
   recon:
@@ -20,7 +24,7 @@ jobs:
           $SSH 'echo "=== host ==="; hostname; ip -4 addr show | grep "inet " | head -5
 echo "=== disk ==="; df -h / /opt 2>/dev/null | head -5
 echo "=== deploy cmd ==="; which deploy; file $(which deploy) 2>/dev/null
-echo "=== deploy last log ==="; tail -30 /var/log/deploy.log 2>/dev/null; ls -lt /var/log | head -8
+echo "=== deploy log ==="; tail -30 /var/log/deploy.log 2>/dev/null; ls -lt /var/log 2>/dev/null | head -8
 echo "=== service ==="; ps aux | grep -E "next-server|node|pm2" | grep -v grep | head -6
 echo "=== nginx ==="; nginx -T 2>/dev/null | grep -E "server_name|proxy_pass" | head -12
 echo "=== env files keys only ==="; for f in /opt/*/apps/web/.env* /opt/*/.env* /srv/*/apps/web/.env* /root/*/apps/web/.env*; do [ -f "$f" ] && echo "FILE:$f" && grep -oE "^[A-Za-z_]+=" "$f" | head -50; done'
