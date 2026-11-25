@@ -92,7 +92,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SendMessageModal } from "./SendMessageModal";
 
 interface OrganizationMember {
@@ -254,6 +254,9 @@ export function OrganizationMembersAdmin({
 		new Set(),
 	);
 	const [showMessageModal, setShowMessageModal] = useState(false);
+	// G13-D V08：受控 Dialog（无 DialogTrigger）关闭后 Radix 不会自动归还焦点，记录触发钮手动归还
+	const inviteTriggerRef = useRef<HTMLButtonElement>(null);
+	const messageTriggerRef = useRef<HTMLButtonElement>(null);
 	const [organizationData, setOrganizationData] = useState<{
 		id: string;
 		name: string;
@@ -773,6 +776,7 @@ export function OrganizationMembersAdmin({
 				</div>
 				<div className="flex space-x-2">
 					<Button
+						ref={messageTriggerRef}
 						variant="outline"
 						className={cn(HH_BTN_GHOST)}
 						onClick={() => setShowMessageModal(true)}
@@ -782,6 +786,7 @@ export function OrganizationMembersAdmin({
 						群发消息
 					</Button>
 					<Button
+						ref={inviteTriggerRef}
 						className={HH_BTN_PRIMARY}
 						onClick={() => setShowInviteModal(true)}
 					>
@@ -2270,14 +2275,35 @@ export function OrganizationMembersAdmin({
 			{/* Send Message Modal */}
 			<SendMessageModal
 				open={showMessageModal}
-				onOpenChange={setShowMessageModal}
+				onOpenChange={(open) => {
+					setShowMessageModal(open);
+					// G13-D V08：关闭后焦点归还「群发消息」触发钮
+					if (!open) {
+						window.setTimeout(
+							() => messageTriggerRef.current?.focus(),
+							0,
+						);
+					}
+				}}
 				onSendMessage={handleSendMessage}
 				selectedCount={selectedMembers.size}
 				totalCount={members.length}
 			/>
 
 			{/* Invite Member Modal */}
-			<Dialog open={showInviteModal} onOpenChange={setShowInviteModal}>
+			<Dialog
+				open={showInviteModal}
+				onOpenChange={(open) => {
+					setShowInviteModal(open);
+					// G13-D V08：关闭后焦点归还「邀请成员」触发钮
+					if (!open) {
+						window.setTimeout(
+							() => inviteTriggerRef.current?.focus(),
+							0,
+						);
+					}
+				}}
+			>
 				<DialogContent className="max-w-md">
 					<DialogHeader>
 						<DialogTitle>邀请成员</DialogTitle>
