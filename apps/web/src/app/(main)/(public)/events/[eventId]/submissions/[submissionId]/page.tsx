@@ -99,10 +99,6 @@ export default async function SubmissionDetailPage({ params }: PageProps) {
 		if (!demoSubmission) {
 			notFound();
 		}
-		// 父子 ID 一致性守卫（语义不变）：作品不属于该活动 → 404
-		if (demoSubmission.eventId !== eventId) {
-			notFound();
-		}
 
 		let demoEvent: DemoEventDetail | null = null;
 		try {
@@ -112,6 +108,11 @@ export default async function SubmissionDetailPage({ params }: PageProps) {
 		}
 		if (!demoEvent || !demoEvent.submissionsEnabled) {
 			// 与真实路径 isEventSubmissionsEnabled 守卫同语义
+			notFound();
+		}
+		// 父子 ID 一致性守卫：与解析后的 demo 活动 id 比对——URL 可能是
+		// shortId，submission.eventId 是数据面内部 id，直比 URL 参数会误 404
+		if (demoSubmission.eventId !== demoEvent.id) {
 			notFound();
 		}
 
@@ -165,20 +166,18 @@ export default async function SubmissionDetailPage({ params }: PageProps) {
 		return <SubmissionReadFail eventId={eventId} />;
 	}
 
-	if (submission.eventId !== eventId) {
-		// 父子 ID 一致性守卫（语义不变）：作品不属于该活动 → 404
-		notFound();
-	}
-
 	// Only reveal exact vote counts during the final results stage
 	const event = await getEventById(eventId);
 	if (!event || !isEventSubmissionsEnabled(event as any)) {
 		notFound();
 	}
-	const isVotingOpen =
-		event.type === "HACKATHON"
-			? Boolean((event as any)?.votingOpen)
-			: false;
+	// 父子 ID 一致性守卫：与解析后的 event.id（uuid）比对——作品广场/大屏
+	// 拼的 URL 用 shortId，而 API 返回 submission.eventId 是 uuid，直比
+	// URL 参数永不相等 → 详情页必 404（S3EV-5 同坑，vote 页同修）
+	if (submission.eventId !== event.id) {
+		notFound();
+	}
+	const isVotingOpen = Boolean((event as any)?.votingOpen);
 	const votingConfig =
 		event.type === "HACKATHON"
 			? withHackathonConfigDefaults(
