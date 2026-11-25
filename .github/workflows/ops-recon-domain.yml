@@ -1,0 +1,24 @@
+name: ops-recon-domain
+
+on:
+  workflow_dispatch:
+
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read-only recon of prod env layout (no secret values)
+        env:
+          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+        run: |
+          printf '%s\n' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
+          SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
+          $SSH 'echo "=== host ==="; hostname; ip -4 addr show | grep inet | head -5
+echo "=== service ==="; ps aux | grep -E "next|node|pm2" | grep -v grep | head -8
+echo "=== pm2/systemd ==="; systemctl list-units --type=service --state=running 2>/dev/null | grep -iE "next|community|node" | head -5; pm2 list 2>/dev/null | head -10
+echo "=== deploy dirs ==="; ls /opt /srv /var/www /root 2>/dev/null | head -20
+echo "=== nginx server_name ==="; nginx -T 2>/dev/null | grep -E "server_name|proxy_pass|ssl_certificate " | head -15
+echo "=== env files (names only) ==="; for f in /opt/community*/apps/web/.env* /srv/community*/apps/web/.env* /root/community*/apps/web/.env* /opt/*/apps/web/.env* /opt/*/.env*; do [ -f "$f" ] && echo "FILE:$f" && grep -oE "^[A-Za-z_]+=" "$f" | head -40; done'
