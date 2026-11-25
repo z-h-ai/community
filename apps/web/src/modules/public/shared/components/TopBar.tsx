@@ -200,7 +200,9 @@ export function TopBar({ className }: { className?: string }) {
 					aria-label={config.appName}
 					className="flex shrink-0 items-center rounded-[10px]"
 				>
-					<Logo className="[&_div]:mr-0 [&_img]:h-5 lg:[&_img]:h-[22px]" />
+					{/* 2026-11-25 用户裁决：logo 放大（原值表 §9.2 图高 22px 偏小）——
+					 * 移动 20→28px、桌面 22→32px，顶栏 56/68px 内垂直居中不动 */}
+					<Logo className="[&_div]:mr-0 [&_img]:h-7 lg:[&_img]:h-8" />
 				</NextLink>
 
 				<div className="ml-auto flex items-center">
