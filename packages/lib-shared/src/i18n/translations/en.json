@@ -641,7 +641,8 @@
 			"pricing": "Pricing",
 			"privacy": "Privacy Policy",
 			"roles": "Roles",
-			"terms": "Terms of Service"
+			"terms": "Terms of Service",
+			"websites": "Websites"
 		},
 		"reset": "Reset",
 		"saveChanges": "Save changes",
@@ -4643,6 +4644,19 @@
 		"achievements": "Achievements",
 		"badgesSection": "Badges",
 		"collaborationInfo": "Collaboration",
+		"comments": "Comments",
+		"commentsCollapse": "Show less",
+		"commentsEmpty": "No comments yet",
+		"commentsExpand": "Show more comments",
+		"deletedComment": "This comment has been deleted",
+		"entityTypes": {
+			"post": "Post",
+			"project": "Project",
+			"event": "Event",
+			"task": "Task",
+			"article": "Article",
+			"organization": "Organization"
+		},
 		"editProfile": "Edit profile",
 		"featured": "Featured",
 		"memberSince": "Member since",

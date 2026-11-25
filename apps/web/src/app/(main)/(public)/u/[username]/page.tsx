@@ -1,6 +1,7 @@
 import { APP_NAME } from "@/lib/brand";
 import { AchievementsSection } from "@/modules/public/profile/components/AchievementsSection";
 import { OrganizationsSection } from "@/modules/public/profile/components/OrganizationsSection";
+import { ProfileCommentsSection } from "@/modules/public/profile/components/ProfileCommentsSection";
 import { ProfileHeader } from "@/modules/public/profile/components/ProfileHeader";
 import { ProjectsSection } from "@/modules/public/profile/components/ProjectsSection";
 import {
@@ -444,6 +445,11 @@ export default async function PublicProfilePage({
 						currentUserId={currentUserId}
 						t={t}
 					/>
+
+					{/* DEF-PUBLIC-006（B4）：评论足迹区块——消费既有公开端点
+					    GET /api/comments/user/:userId（此前全站零调用方）；可见性
+					    口径（本人含已删/他人仅 ACTIVE）由端点侧判定，前端零放宽 */}
+					<ProfileCommentsSection userId={user.id} />
 
 					<AchievementsSection
 						user={user}
