@@ -1,10 +1,10 @@
 "use client";
 
+import type { SubmissionFormConfig } from "@/features/event-submissions/types";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { SubmissionFormConfig } from "@/features/event-submissions/types";
 
 interface Event {
 	id: string;
@@ -155,6 +155,8 @@ export function useEventManagement() {
 	const [registrationsLoading, setRegistrationsLoading] = useState(false);
 	const [activeTab, setActiveTab] = useState("overview");
 	const [statusFilter, setStatusFilter] = useState<string>("all");
+	// 请求守卫：丢弃并发下迟到的过期报名列表响应（审核 refetch 与筛选/刷新竞态）
+	const registrationsRequestIdRef = useRef(0);
 
 	const safeSetRegistrations = (newRegistrations: unknown) => {
 		if (Array.isArray(newRegistrations)) {
@@ -208,12 +210,12 @@ export function useEventManagement() {
 	};
 
 	const fetchRegistrations = async () => {
+		// 每次拉取取新序号；响应回来时序号已过期则整体丢弃（含 loading 复位），
+		// 避免并发下旧响应覆盖新状态（DEF-ADM-011 配套修复）
+		const reqId = ++registrationsRequestIdRef.current;
 		setRegistrationsLoading(true);
 		try {
 			const params = new URLSearchParams();
-			if (statusFilter !== "all") {
-				params.set("status", statusFilter);
-			}
 			const limit = Math.max(event?._count?.registrations ?? 0, 50);
 			params.set("limit", limit.toString());
 
@@ -229,6 +231,8 @@ export function useEventManagement() {
 
 			clearTimeout(timeoutId);
 
+			if (reqId !== registrationsRequestIdRef.current) return;
+
 			if (response.ok) {
 				const data = await response.json();
 				safeSetRegistrations(data.data?.registrations || []);
@@ -241,6 +245,7 @@ export function useEventManagement() {
 				toast.error(t("actions.fetchRegistrationsError"));
 			}
 		} catch (error) {
+			if (reqId !== registrationsRequestIdRef.current) return;
 			console.error("Error fetching registrations:", error);
 			safeSetRegistrations([]);
 			if (error instanceof Error && error.name === "AbortError") {
@@ -249,7 +254,9 @@ export function useEventManagement() {
 				toast.error(t("actions.fetchRegistrationsError"));
 			}
 		} finally {
-			setRegistrationsLoading(false);
+			if (reqId === registrationsRequestIdRef.current) {
+				setRegistrationsLoading(false);
+			}
 		}
 	};
 
@@ -516,12 +523,14 @@ export function useEventManagement() {
 	}, [eventId]);
 
 	useEffect(() => {
-		if (event && activeTab === "registrations") {
+		if (event) {
+			// 全量拉取（不再按 statusFilter 服务端筛选）：概览统计卡与报名 tab
+			// 共用同一数据源，筛选改为内存过滤（DEF-ADM-011）
 			fetchRegistrations();
 		}
-	}, [event, activeTab, statusFilter]);
+	}, [event]);
 
-	// Calculate stats
+	// Calculate stats（基于全量 registrations，不随筛选变化）
 	const confirmedCount = (registrations || []).filter(
 		(r) => r.status === "APPROVED",
 	).length;
@@ -529,10 +538,18 @@ export function useEventManagement() {
 		(r) => r.status === "PENDING",
 	).length;
 
+	// 展示用筛选：服务端不再收 status，改前端内存过滤
+	const filteredRegistrations = useMemo(() => {
+		if (!registrations) return [];
+		if (statusFilter === "all") return registrations;
+		return registrations.filter((r) => r.status === statusFilter);
+	}, [registrations, statusFilter]);
+
 	return {
 		// State
 		event,
 		registrations,
+		filteredRegistrations,
 		loading,
 		registrationsLoading,
 		activeTab,
