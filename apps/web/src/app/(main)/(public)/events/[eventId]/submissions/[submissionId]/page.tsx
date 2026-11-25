@@ -165,14 +165,17 @@ export default async function SubmissionDetailPage({ params }: PageProps) {
 		return <SubmissionReadFail eventId={eventId} />;
 	}
 
-	if (submission.eventId !== eventId) {
-		// 父子 ID 一致性守卫（语义不变）：作品不属于该活动 → 404
-		notFound();
-	}
-
 	// Only reveal exact vote counts during the final results stage
 	const event = await getEventById(eventId);
 	if (!event || !isEventSubmissionsEnabled(event as any)) {
+		notFound();
+	}
+
+	// 父子 ID 一致性守卫（语义不变）：作品不属于该活动 → 404。
+	// 路由 eventId 可能是 shortId（首页作品墙 /events/coday26/...），
+	// submission.eventId 恒为 canonical id → 必须与解析后的 event.id 比对，
+	// 不能直接比对 URL 原文（G17：shortId 入口 404）。
+	if (submission.eventId !== event.id) {
 		notFound();
 	}
 	const isVotingOpen =

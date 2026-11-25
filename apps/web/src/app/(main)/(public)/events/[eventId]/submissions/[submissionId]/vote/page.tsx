@@ -130,7 +130,9 @@ export default async function SubmissionVotePage({ params }: PageProps) {
 		requestOrigin: resolveRequestOrigin(headerList),
 		requestHeaders: buildForwardedAuthHeaders(headerList),
 	});
-	if (!submission || submission.eventId !== eventId) {
+	// 父子 ID 一致性守卫：路由 eventId 可能是 shortId（扫码/首页入口），
+	// submission.eventId 恒为 canonical id → 与解析后的 event.id 比对
+	if (!submission || submission.eventId !== event.id) {
 		notFound();
 	}
 
