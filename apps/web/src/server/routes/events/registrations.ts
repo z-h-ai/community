@@ -324,6 +324,19 @@ app.post(
 			console.error("Error registering for event:", error);
 
 			// Handle specific error cases
+			// G14-F2：被拒报名者重报是组织者裁决导致的状态冲突，
+			// 返回 409（与重复报名同族）而非兜底 500
+			if (error.message?.includes("rejected by the organizer")) {
+				return c.json(
+					{
+						success: false,
+						error: error.message,
+						code: "REGISTRATION_REJECTED",
+					},
+					409,
+				);
+			}
+
 			if (error.message?.includes("already registered")) {
 				return c.json(
 					{
