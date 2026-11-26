@@ -582,9 +582,10 @@ export function ContributionDashboard() {
 				</AlertDescription>
 			</Alert>
 
-			{/* 统计卡片 */}
-			<div className="grid grid-cols-3 gap-3 sm:gap-4">
-				<div className={cn(HH_CARD, "p-3 sm:p-6")}>
+			{/* 统计卡片 · AC-D2：<sm 两列折行（2+1）防 min-content 溢出，≥sm 三列不变；
+				卡片 min-w-0 允许 1fr 轨道收缩，长等级名走既有 truncate 优雅截断 */}
+			<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+				<div className={cn(HH_CARD, "min-w-0 p-3 sm:p-6")}>
 					<div className="mb-2 flex items-center justify-between">
 						<span className="text-xs font-bold tracking-wide text-hh-muted uppercase">
 							{t("totalPoints")}
@@ -600,7 +601,7 @@ export function ContributionDashboard() {
 						</p>
 					)}
 				</div>
-				<div className={cn(HH_CARD, "p-3 sm:p-6")}>
+				<div className={cn(HH_CARD, "min-w-0 p-3 sm:p-6")}>
 					<div className="mb-2 flex items-center justify-between">
 						<span className="text-xs font-bold tracking-wide text-hh-muted uppercase">
 							{t("contributionRecords")}
@@ -612,7 +613,7 @@ export function ContributionDashboard() {
 						{t("totalContributions")}
 					</p>
 				</div>
-				<div className={cn(HH_CARD, "p-3 sm:p-6")}>
+				<div className={cn(HH_CARD, "min-w-0 p-3 sm:p-6")}>
 					<div className="mb-2 flex items-center justify-between">
 						<span className="text-xs font-bold tracking-wide text-hh-muted uppercase">
 							{t("levelProgress")}
