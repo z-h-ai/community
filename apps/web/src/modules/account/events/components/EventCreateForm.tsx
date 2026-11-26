@@ -736,7 +736,9 @@ export function EventCreateForm({
 	};
 
 	return (
-		<div className="max-w-4xl mx-auto space-y-6">
+		// DARK-RESPONSIVE-R1 T2：容器不再自带 max-w-4xl 窄条，放开填满页面壳版心
+		// （创建页壳 1040px→内容 976px；编辑页页级容器不在本票白名单，维持其上限）
+		<div className="mx-auto w-full space-y-6">
 			<Form {...form}>
 				<form
 					onSubmit={form.handleSubmit(
