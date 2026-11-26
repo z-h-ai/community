@@ -54,7 +54,10 @@ export default async function OrgSettingsLayout({
 	});
 
 	return (
-		// 值表 §1.1 画布 #FAFAF8 + §3 `.main/.page` 版心 1040px（B12 settings 壳层同族语言）
+		// 值表 §1.1 画布 #FAFAF8 + §3 `.main/.page` 版心 1040px（B12 settings 壳层同族语言）；
+		// DARK-R1 D-ORG-01：本页版心常量桌面档放宽 lg:max-w-[1280px]（huahuo-org-settings.ts
+		// HH_PAGE_SHELL），settings/members 九列宽表格在 1440×900 下「角色」列不再被
+		// 220px 侧栏挤压裁剪；移动档（<901px）1040/16px 侧距不变。
 		<div className={HH_CANVAS}>
 			<MobilePageHeader title={`${organization.name} · 设置`} />
 			<div className={HH_PAGE_SHELL}>

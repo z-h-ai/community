@@ -27,9 +27,13 @@ import { cn } from "@community/lib-shared/utils";
 export const HH_CANVAS =
 	"min-h-[calc(100vh-56px)] bg-hh-bg lg:min-h-[calc(100vh-68px)]";
 
-/** 值表 §3 `.main/.page`：版心 1040px 居中；移动 16px 侧距 + 12px 上距、桌面 32px + 36px（lg=901px） */
+/** 值表 §3 `.main/.page`：版心 1040px 居中；移动 16px 侧距 + 12px 上距、桌面 32px + 36px（lg=901px）。
+ * DARK-R1 D-ORG-01（settings/members 宽表格 1440 桌面「角色」列被裁剪）：桌面档放宽到
+ * lg:max-w-[1280px]——1040 为无断点默认值、lg 为带变体（无断点先、变体后），产物序无冲突，
+ * 与同行 px-4/lg:px-8 同模式；<901px 移动档完全不变。唯一消费方 settings/layout.tsx，
+ * 不外溢其他页。表格侧滚动兜底见 OrganizationMembersAdmin.tsx 内层 overflow-x-auto。 */
 export const HH_PAGE_SHELL =
-	"mx-auto w-full max-w-[1040px] px-4 pt-3 pb-16 lg:px-8 lg:pt-9";
+	"mx-auto w-full max-w-[1040px] px-4 pt-3 pb-16 lg:max-w-[1280px] lg:px-8 lg:pt-9";
 
 /** 值表 §2.2 `.h1`：30px/800/1.2/-.01em（页头主标题） */
 export const HH_PAGE_TITLE =

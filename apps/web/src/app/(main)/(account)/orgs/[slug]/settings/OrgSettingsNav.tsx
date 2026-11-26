@@ -122,15 +122,19 @@ export function OrgSettingsMobileNav({ slug }: { slug: string }) {
 		pathname === href || pathname.startsWith(`${href}/`);
 
 	return (
-		// 值表 §10.4 `.pills` 容器语言：fill 底、圆角 16px、gap 8px、横向滚动
-		<div className="mb-4 flex w-full touch-manipulation gap-2 overflow-x-auto rounded-[16px] bg-hh-fill p-1 text-sm no-scrollbar">
+		// 值表 §10.4 `.pills` 容器语言：fill 底、圆角 16px、gap 6px；flex-wrap 兜底
+		// （D-ORG-05：本导航 10 项，overflow-x-auto 单行滚动会把尾部 pill 截断出视口
+		// 且 no-scrollbar 无可达线索；换行平铺后任何视口全量可见、零横向滚动。
+		// 手法同 ACCOUNT 域 0adab63 先例）
+		<div className="mb-4 flex w-full flex-wrap touch-manipulation gap-1.5 rounded-[16px] bg-hh-fill p-1 text-sm">
 			{navItems.map((item) => (
 				<NextLink
 					key={item.href}
 					href={item.href}
 					className={cn(
-						// 值表 §10.4 `.pill`：32px、横 14px、13px/600、圆角 999
-						"flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-[background,color] duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
+						// 值表 §10.4 `.pill`：32px、横 10px、13px/600、圆角 999
+						//（<sm 隐图标 + 收窄横距换空间；sm–lg 空间富余照常出图标）
+						"flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold whitespace-nowrap transition-[background,color] duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
 						isActive(item.href)
 							? "bg-hh-selected text-hh-white hover:bg-hh-ink-2"
 							: cn(
@@ -139,7 +143,7 @@ export function OrgSettingsMobileNav({ slug }: { slug: string }) {
 								),
 					)}
 				>
-					<item.icon className="h-4 w-4" />
+					<item.icon className="hidden h-4 w-4 shrink-0 sm:block" />
 					<span>{item.label}</span>
 				</NextLink>
 			))}
