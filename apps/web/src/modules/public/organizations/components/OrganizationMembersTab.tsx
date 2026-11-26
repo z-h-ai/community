@@ -138,14 +138,19 @@ export function OrganizationMembersTab({
 
 	return (
 		<div className="space-y-4">
-			<div className="flex items-center justify-between gap-3">
+			{/* D-ORG-03 顺手兜底：390 视口下标题行 + 三按钮（邀请/管理/离开）
+			会挤压溢出——两行均放开 flex-wrap（纯基类，无 lg: 叠加，X-8 安全）。
+			跨域登记：MemberList 表格/网格本体在 packages/ui（禁碰），
+			其中网格视图 `md:grid-cols-2 lg:grid-cols-3`（MemberList.tsx:1055）
+			命中 X-8 同病致桌面只显 2 列，移交 SHELL 处理 */}
+			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<h3 className={HH_H3}>成员列表</h3>
 					<p className={cn(HH_MUTED_TEXT, "mt-0.5")}>
 						共 {sortedMembers.length} 位成员
 					</p>
 				</div>
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<Link
 						href={`/orgs/${slug}/invite-member`}
 						className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
