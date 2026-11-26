@@ -292,7 +292,9 @@ export function EventsTokenBlock() {
 					)}
 				</li>
 			</ul>
-			<pre className="rounded-[14px] bg-hh-fill p-3 font-mono text-xs text-hh-ink">
+			{/* AC-D3：390 视口 curl 长命令把文档撑出横向滚动（doc 402 > 390），
+			    收敛为 pre 自身横向滚动，不再外溢页面 */}
+			<pre className="overflow-x-auto rounded-[14px] bg-hh-fill p-3 font-mono text-xs text-hh-ink">
 				{`curl -X POST https://your-domain/api/events \\
   -H "Authorization: EventsToken <token>" \\
   -H "Content-Type: application/json" \\
