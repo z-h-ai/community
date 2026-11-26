@@ -295,71 +295,74 @@ export function OrganizationInvitationsList({
 			</div>
 
 			<div className={HH_TABLE_CONTAINER}>
-				<Table>
-					<thead className="bg-hh-fill text-xs uppercase text-hh-muted">
-						{table.getHeaderGroups().map((headerGroup) => (
-							<tr key={headerGroup.id}>
-								{headerGroup.headers.map((header) => (
-									<th
-										key={header.id}
-										className={cn(
-											HH_TABLE_HEAD,
-											"text-left uppercase",
-										)}
-									>
-										{header.isPlaceholder
-											? null
-											: flexRender(
-													header.column.columnDef
-														.header,
-													header.getContext(),
-												)}
-									</th>
-								))}
-							</tr>
-						))}
-					</thead>
-					<TableBody>
-						{isLoading ? (
-							<tr>
-								<TableCell
-									colSpan={columns.length}
-									className="px-4 py-6 text-center text-sm text-hh-muted"
-								>
-									加载中...
-								</TableCell>
-							</tr>
-						) : table.getRowModel().rows.length > 0 ? (
-							table.getRowModel().rows.map((row) => (
-								<TableRow key={row.id}>
-									{row.getVisibleCells().map((cell) => (
-										<TableCell
-											key={cell.id}
+				{/* DARK-R1 D-ORG-01：窄容器滚动兜底（与 OrganizationMembersAdmin 四表同法） */}
+				<div className="overflow-x-auto">
+					<Table>
+						<thead className="bg-hh-fill text-xs uppercase text-hh-muted">
+							{table.getHeaderGroups().map((headerGroup) => (
+								<tr key={headerGroup.id}>
+									{headerGroup.headers.map((header) => (
+										<th
+											key={header.id}
 											className={cn(
-												HH_TABLE_CELL,
-												"align-middle",
+												HH_TABLE_HEAD,
+												"text-left uppercase",
 											)}
 										>
-											{flexRender(
-												cell.column.columnDef.cell,
-												cell.getContext(),
-											)}
-										</TableCell>
+											{header.isPlaceholder
+												? null
+												: flexRender(
+														header.column.columnDef
+															.header,
+														header.getContext(),
+													)}
+										</th>
 									))}
-								</TableRow>
-							))
-						) : (
-							<tr>
-								<TableCell
-									colSpan={columns.length}
-									className="px-4 py-6 text-center text-sm text-hh-muted"
-								>
-									暂无待处理邀请
-								</TableCell>
-							</tr>
-						)}
-					</TableBody>
-				</Table>
+								</tr>
+							))}
+						</thead>
+						<TableBody>
+							{isLoading ? (
+								<tr>
+									<TableCell
+										colSpan={columns.length}
+										className="px-4 py-6 text-center text-sm text-hh-muted"
+									>
+										加载中...
+									</TableCell>
+								</tr>
+							) : table.getRowModel().rows.length > 0 ? (
+								table.getRowModel().rows.map((row) => (
+									<TableRow key={row.id}>
+										{row.getVisibleCells().map((cell) => (
+											<TableCell
+												key={cell.id}
+												className={cn(
+													HH_TABLE_CELL,
+													"align-middle",
+												)}
+											>
+												{flexRender(
+													cell.column.columnDef.cell,
+													cell.getContext(),
+												)}
+											</TableCell>
+										))}
+									</TableRow>
+								))
+							) : (
+								<tr>
+									<TableCell
+										colSpan={columns.length}
+										className="px-4 py-6 text-center text-sm text-hh-muted"
+									>
+										暂无待处理邀请
+									</TableCell>
+								</tr>
+							)}
+						</TableBody>
+					</Table>
+				</div>
 			</div>
 		</div>
 	);

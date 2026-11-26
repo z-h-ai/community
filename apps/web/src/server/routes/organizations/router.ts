@@ -368,6 +368,57 @@ const fetchOrganizationMembersWithUsers = async ({
 	});
 };
 
+// DEF-ORG-005：成员自助退出（self-removal）共享语义。
+//
+// 产品口径（ORG 产品地图 MEMBER-USER-JOURNEY / PERMISSION-MATRIX）：
+// - member / admin（含历史墓碑角色 core，member 等价）可自助退出组织；
+// - owner 是唯一所有者，不能退出——须先转移所有权（403 + 明确文案）；
+// - 非成员 / 组织不存在 → 404；admin 移除他人路径不受影响。
+//
+// 状态码风格对齐既有错误面：组织/成员不存在 404（同 "Member not found"）、
+// owner 越权 403（同 "Forbidden - not an admin"）；400
+// （"Cannot remove organization owner"）保留给 admin 路径触达 owner 行的场景。
+const leaveOrganizationSelf = async (
+	slug: string,
+	userId: string,
+): Promise<{ ok: true } | { ok: false; status: 403 | 404; error: string }> => {
+	const organization = await db.organization.findUnique({
+		where: { slug },
+		select: { id: true, name: true, slug: true },
+	});
+
+	if (!organization) {
+		return {
+			ok: false,
+			status: 404,
+			error: "Organization not found",
+		};
+	}
+
+	const selfMember = await db.member.findFirst({
+		where: { organizationId: organization.id, userId },
+	});
+
+	if (!selfMember) {
+		return {
+			ok: false,
+			status: 404,
+			error: "You are not a member of this organization",
+		};
+	}
+
+	if (selfMember.role === "owner") {
+		return {
+			ok: false,
+			status: 403,
+			error: "Organization owner must transfer ownership before leaving",
+		};
+	}
+
+	await db.member.delete({ where: { id: selfMember.id } });
+	return { ok: true };
+};
+
 export const organizationsRouter = new Hono()
 	.basePath("/organizations")
 	.get(
@@ -864,6 +915,42 @@ export const organizationsRouter = new Hono()
 		},
 	)
 	.delete(
+		// DEF-ORG-005：成员自助退出专用端点（member/admin 可退；owner 须先
+		// 转移所有权）。静态段注册在 :memberId 参数路由之前，两者同语义：
+		// /members/self 与 /members/<本人 memberRowId> 均走 self-removal。
+		"/:slug/members/self",
+		authMiddleware,
+		validator(
+			"param",
+			z.object({
+				slug: z.string(),
+			}),
+		),
+		describeRoute({
+			summary: "Leave organization (self-removal)",
+			tags: ["Organizations"],
+		}),
+		async (c) => {
+			const { slug } = c.req.valid("param");
+			const user = c.get("user");
+
+			if (!user) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+
+			try {
+				const result = await leaveOrganizationSelf(slug, user.id);
+				if (!result.ok) {
+					return c.json({ error: result.error }, result.status);
+				}
+				return c.json({ message: "You have left the organization" });
+			} catch (error) {
+				console.error("Error leaving organization:", error);
+				return c.json({ error: "Failed to leave organization" }, 500);
+			}
+		},
+	)
+	.delete(
 		"/:slug/members/:memberId",
 		authMiddleware,
 		validator(
@@ -894,6 +981,40 @@ export const organizationsRouter = new Hono()
 
 				if (!organization) {
 					return c.json({ error: "Organization not found" }, 404);
+				}
+
+				// DEF-ORG-005：自助退出分支——memberId 为 "self" 或等于本人
+				// Member 行 id 时走 self-removal 语义（member/admin 可退，owner
+				// 须先转移所有权），不再要求 admin 权限；admin 移除「他人」的
+				// 原路径在下方原样保留。
+				const selfMemberRow =
+					memberId === "self"
+						? null
+						: await db.member.findFirst({
+								where: {
+									organizationId: organization.id,
+									userId: user.id,
+								},
+								select: { id: true, role: true },
+							});
+
+				if (
+					memberId === "self" ||
+					(selfMemberRow && memberId === selfMemberRow.id)
+				) {
+					const leaveResult = await leaveOrganizationSelf(
+						slug,
+						user.id,
+					);
+					if (!leaveResult.ok) {
+						return c.json(
+							{ error: leaveResult.error },
+							leaveResult.status,
+						);
+					}
+					return c.json({
+						message: "You have left the organization",
+					});
 				}
 
 				// Check if user is organization admin or owner
@@ -1106,6 +1227,21 @@ export const organizationsRouter = new Hono()
 
 				if (!adminMember) {
 					return c.json({ error: "Forbidden - not an admin" }, 403);
+				}
+
+				// DEF-ORG-038（GAP-13 收口）：邀请轨与 PATCH /members/:memberId/role
+				// 同口径——授予 admin 角色的邀请仅 owner 可发起，admin 不得借邀请
+				// 绕过 owner 再造 admin（better-auth 只拦「非 owner 邀 owner」）。
+				// CreateInvitationSchema 的 role 枚举为 member|admin（默认 member），
+				// owner 不可透传，故此处仅显式 admin 需拦截；owner 邀 admin 200、
+				// admin 邀 member 200 维持不变。
+				if (role === "admin" && adminMember.role !== "owner") {
+					return c.json(
+						{
+							error: "只有组织所有者可以授予管理员角色",
+						},
+						403,
+					);
 				}
 
 				if (targetUserId) {

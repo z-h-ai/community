@@ -92,7 +92,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SendMessageModal } from "./SendMessageModal";
 
 interface OrganizationMember {
@@ -254,6 +254,9 @@ export function OrganizationMembersAdmin({
 		new Set(),
 	);
 	const [showMessageModal, setShowMessageModal] = useState(false);
+	// G13-D V08：受控 Dialog（无 DialogTrigger）关闭后 Radix 不会自动归还焦点，记录触发钮手动归还
+	const inviteTriggerRef = useRef<HTMLButtonElement>(null);
+	const messageTriggerRef = useRef<HTMLButtonElement>(null);
 	const [organizationData, setOrganizationData] = useState<{
 		id: string;
 		name: string;
@@ -773,6 +776,7 @@ export function OrganizationMembersAdmin({
 				</div>
 				<div className="flex space-x-2">
 					<Button
+						ref={messageTriggerRef}
 						variant="outline"
 						className={cn(HH_BTN_GHOST)}
 						onClick={() => setShowMessageModal(true)}
@@ -782,6 +786,7 @@ export function OrganizationMembersAdmin({
 						群发消息
 					</Button>
 					<Button
+						ref={inviteTriggerRef}
 						className={HH_BTN_PRIMARY}
 						onClick={() => setShowInviteModal(true)}
 					>
@@ -1008,403 +1013,432 @@ export function OrganizationMembersAdmin({
 							)}
 
 							<div className={HH_TABLE_CONTAINER}>
-								<Table>
-									<TableHeader>
-										<TableRow className="hover:bg-transparent">
-											<TableHead className="w-12">
-												<Checkbox
-													checked={
-														selectedMembers.size ===
-															filteredMembers.length &&
-														filteredMembers.length >
-															0
-													}
-													onCheckedChange={
-														handleSelectAll
-													}
-												/>
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												姓名
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												邮箱
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												邀请人
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												技能标签
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												最后活跃
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												角色
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												加入时间
-											</TableHead>
-											<TableHead
-												className={HH_TABLE_HEAD}
-											>
-												操作
-											</TableHead>
-										</TableRow>
-									</TableHeader>
-									<TableBody>
-										{filteredMembers.map((member) => (
-											<TableRow key={member.id}>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
+								{/* D-ORG-01：内层横向滚动兜底——九列 nowrap 宽表格在窄容器内可滚动到达（角色列不裁剪） */}
+								<div className="overflow-x-auto">
+									<Table>
+										<TableHeader>
+											<TableRow className="hover:bg-transparent">
+												<TableHead className="w-12">
 													<Checkbox
-														checked={selectedMembers.has(
-															member.id,
-														)}
-														onCheckedChange={() =>
-															handleSelectMember(
-																member.id,
-															)
+														checked={
+															selectedMembers.size ===
+																filteredMembers.length &&
+															filteredMembers.length >
+																0
 														}
-														disabled={
-															member.role ===
-															"owner"
+														onCheckedChange={
+															handleSelectAll
 														}
 													/>
-												</TableCell>
-												<TableCell
-													className={cn(
-														HH_TABLE_CELL,
-														"font-semibold text-hh-ink",
-													)}
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
 												>
-													<Link
-														href={`/u/${member.user?.username || member.user?.id}`}
-														className="hover:text-hh-orange-d hover:underline"
+													姓名
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
+												>
+													邮箱
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
+												>
+													邀请人
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
+												>
+													技能标签
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
+												>
+													最后活跃
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
+												>
+													角色
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
+												>
+													加入时间
+												</TableHead>
+												<TableHead
+													className={HH_TABLE_HEAD}
+												>
+													操作
+												</TableHead>
+											</TableRow>
+										</TableHeader>
+										<TableBody>
+											{filteredMembers.map((member) => (
+												<TableRow key={member.id}>
+													<TableCell
+														className={
+															HH_TABLE_CELL
+														}
 													>
-														{member.user?.name ||
-															member.name ||
-															"Unknown"}
-													</Link>
-												</TableCell>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
-													{member.user?.email ||
-														member.email ||
-														"No email"}
-												</TableCell>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
-													{member.inviter ? (
-														member.inviter
-															.username ? (
-															<Link
-																href={`/u/${member.inviter.username}`}
-																className="text-sm text-hh-muted hover:text-hh-orange-d hover:underline"
-															>
-																{member.inviter
-																	.name ||
-																	member
-																		.inviter
-																		.username ||
-																	"未知"}
-															</Link>
-														) : (
-															<span className="text-sm text-hh-muted">
-																{member.inviter
-																	.name ||
-																	"未知"}
-															</span>
-														)
-													) : (
-														<span className="text-xs text-hh-muted">
-															—
-														</span>
-													)}
-												</TableCell>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
-													<div className="flex flex-wrap gap-1 max-w-xs">
-														{member.user?.skills &&
-														member.user.skills
-															.length > 0 ? (
-															member.user.skills
-																.slice(0, 2)
-																.map(
-																	(
-																		skill: string,
-																		index: number,
-																	) => (
-																		<Badge
-																			key={
-																				index
-																			}
-																			className={
-																				HH_TAG_SOFT
-																			}
-																		>
-																			{
-																				skill
-																			}
-																		</Badge>
-																	),
+														<Checkbox
+															checked={selectedMembers.has(
+																member.id,
+															)}
+															onCheckedChange={() =>
+																handleSelectMember(
+																	member.id,
 																)
-														) : member.user
-																?.userRoleString ? (
-															<Badge
-																className={
-																	HH_TAG_MUTED
-																}
-															>
-																{
-																	member.user
-																		.userRoleString
-																}
-															</Badge>
+															}
+															disabled={
+																member.role ===
+																"owner"
+															}
+														/>
+													</TableCell>
+													<TableCell
+														className={cn(
+															HH_TABLE_CELL,
+															"font-semibold text-hh-ink",
+														)}
+													>
+														<Link
+															href={`/u/${member.user?.username || member.user?.id}`}
+															className="hover:text-hh-orange-d hover:underline"
+														>
+															{member.user
+																?.name ||
+																member.name ||
+																"Unknown"}
+														</Link>
+													</TableCell>
+													<TableCell
+														className={
+															HH_TABLE_CELL
+														}
+													>
+														{member.user?.email ||
+															member.email ||
+															"No email"}
+													</TableCell>
+													<TableCell
+														className={
+															HH_TABLE_CELL
+														}
+													>
+														{member.inviter ? (
+															member.inviter
+																.username ? (
+																<Link
+																	href={`/u/${member.inviter.username}`}
+																	className="text-sm text-hh-muted hover:text-hh-orange-d hover:underline"
+																>
+																	{member
+																		.inviter
+																		.name ||
+																		member
+																			.inviter
+																			.username ||
+																		"未知"}
+																</Link>
+															) : (
+																<span className="text-sm text-hh-muted">
+																	{member
+																		.inviter
+																		.name ||
+																		"未知"}
+																</span>
+															)
 														) : (
 															<span className="text-xs text-hh-muted">
-																暂无技能
+																—
 															</span>
 														)}
-														{member.user?.skills &&
+													</TableCell>
+													<TableCell
+														className={
+															HH_TABLE_CELL
+														}
+													>
+														<div className="flex flex-wrap gap-1 max-w-xs">
+															{member.user
+																?.skills &&
 															member.user.skills
-																.length > 2 && (
+																.length > 0 ? (
+																member.user.skills
+																	.slice(0, 2)
+																	.map(
+																		(
+																			skill: string,
+																			index: number,
+																		) => (
+																			<Badge
+																				key={
+																					index
+																				}
+																				className={
+																					HH_TAG_SOFT
+																				}
+																			>
+																				{
+																					skill
+																				}
+																			</Badge>
+																		),
+																	)
+															) : member.user
+																	?.userRoleString ? (
 																<Badge
 																	className={
 																		HH_TAG_MUTED
 																	}
 																>
-																	+
-																	{member.user
-																		.skills
-																		.length -
-																		2}
+																	{
+																		member
+																			.user
+																			.userRoleString
+																	}
 																</Badge>
+															) : (
+																<span className="text-xs text-hh-muted">
+																	暂无技能
+																</span>
 															)}
-													</div>
-												</TableCell>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
-													<span className="text-xs text-hh-muted">
-														{member.lastActiveAt
-															? new Date(
-																	member.lastActiveAt,
-																).toLocaleDateString()
-															: "未知"}
-													</span>
-												</TableCell>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
-													<Badge
+															{member.user
+																?.skills &&
+																member.user
+																	.skills
+																	.length >
+																	2 && (
+																	<Badge
+																		className={
+																			HH_TAG_MUTED
+																		}
+																	>
+																		+
+																		{member
+																			.user
+																			.skills
+																			.length -
+																			2}
+																	</Badge>
+																)}
+														</div>
+													</TableCell>
+													<TableCell
 														className={
-															member.role ===
-															"owner"
-																? HH_TAG_HOT
-																: member.role ===
-																		"admin"
-																	? HH_TAG_INK
-																	: member.role ===
-																			"core"
-																		? HH_TAG_SOFT
-																		: HH_TAG_MUTED
+															HH_TABLE_CELL
 														}
 													>
-														{member.role ===
-															"owner" && (
-															<Crown className="w-3 h-3 mr-1" />
-														)}
-														{member.role ===
-															"admin" && (
-															<Crown className="w-3 h-3 mr-1" />
-														)}
-														{member.role === "owner"
-															? "组织者"
-															: member.role ===
-																	"admin"
-																? "管理员"
+														<span className="text-xs text-hh-muted">
+															{member.lastActiveAt
+																? new Date(
+																		member.lastActiveAt,
+																	).toLocaleDateString()
+																: "未知"}
+														</span>
+													</TableCell>
+													<TableCell
+														className={
+															HH_TABLE_CELL
+														}
+													>
+														<Badge
+															className={
+																member.role ===
+																"owner"
+																	? HH_TAG_HOT
+																	: member.role ===
+																			"admin"
+																		? HH_TAG_INK
+																		: member.role ===
+																				"core"
+																			? HH_TAG_SOFT
+																			: HH_TAG_MUTED
+															}
+														>
+															{member.role ===
+																"owner" && (
+																<Crown className="w-3 h-3 mr-1" />
+															)}
+															{member.role ===
+																"admin" && (
+																<Crown className="w-3 h-3 mr-1" />
+															)}
+															{member.role ===
+															"owner"
+																? "组织者"
 																: member.role ===
-																		"core"
-																	? "核心成员"
-																	: "普通成员"}
-													</Badge>
-												</TableCell>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
-													{new Date(
-														member.createdAt ||
-															member.joinedAt ||
-															Date.now(),
-													).toLocaleDateString()}
-												</TableCell>
-												<TableCell
-													className={HH_TABLE_CELL}
-												>
-													<div className="flex items-center space-x-2">
-														{member.role !==
-															"owner" && (
-															<Dialog>
-																<DialogTrigger
-																	asChild
-																>
-																	<Button
-																		size="sm"
-																		variant="outline"
-																		className={cn(
-																			HH_BTN_GHOST,
-																			HH_BTN_SM,
-																		)}
+																		"admin"
+																	? "管理员"
+																	: member.role ===
+																			"core"
+																		? "核心成员"
+																		: "普通成员"}
+														</Badge>
+													</TableCell>
+													<TableCell
+														className={
+															HH_TABLE_CELL
+														}
+													>
+														{new Date(
+															member.createdAt ||
+																member.joinedAt ||
+																Date.now(),
+														).toLocaleDateString()}
+													</TableCell>
+													<TableCell
+														className={
+															HH_TABLE_CELL
+														}
+													>
+														<div className="flex items-center space-x-2">
+															{member.role !==
+																"owner" && (
+																<Dialog>
+																	<DialogTrigger
+																		asChild
 																	>
-																		<Settings className="w-4 h-4" />
-																	</Button>
-																</DialogTrigger>
-																<DialogContent>
-																	<DialogHeader>
-																		<DialogTitle>
-																			管理成员:{" "}
-																			{member
-																				.user
-																				?.name ||
-																				member.name ||
-																				"Unknown"}
-																		</DialogTitle>
-																		<DialogDescription>
-																			调整成员角色和权限
-																		</DialogDescription>
-																	</DialogHeader>
-																	<div className="space-y-4 pt-4">
-																		<div>
-																			<label
-																				htmlFor={`role-select-${member.id}`}
-																				className="text-sm font-medium"
-																			>
-																				角色
-																			</label>
-																			<Select
-																				value={
-																					member.role
-																				}
-																				onValueChange={(
-																					value,
-																				) =>
-																					handleRoleChange(
-																						member.id,
+																		<Button
+																			size="sm"
+																			variant="outline"
+																			className={cn(
+																				HH_BTN_GHOST,
+																				HH_BTN_SM,
+																			)}
+																		>
+																			<Settings className="w-4 h-4" />
+																		</Button>
+																	</DialogTrigger>
+																	<DialogContent>
+																		<DialogHeader>
+																			<DialogTitle>
+																				管理成员:{" "}
+																				{member
+																					.user
+																					?.name ||
+																					member.name ||
+																					"Unknown"}
+																			</DialogTitle>
+																			<DialogDescription>
+																				调整成员角色和权限
+																			</DialogDescription>
+																		</DialogHeader>
+																		<div className="space-y-4 pt-4">
+																			<div>
+																				<label
+																					htmlFor={`role-select-${member.id}`}
+																					className="text-sm font-medium"
+																				>
+																					角色
+																				</label>
+																				<Select
+																					value={
+																						member.role
+																					}
+																					onValueChange={(
 																						value,
-																					)
-																				}
-																			>
-																				<SelectTrigger
-																					id={`role-select-${member.id}`}
-																					className={cn(
-																						HH_SELECT_TRIGGER,
-																						"mt-1",
-																					)}
+																					) =>
+																						handleRoleChange(
+																							member.id,
+																							value,
+																						)
+																					}
 																				>
-																					<SelectValue />
-																				</SelectTrigger>
-																				<SelectContent>
-																					<SelectItem value="member">
-																						普通成员
-																					</SelectItem>
-																					<SelectItem value="admin">
-																						管理员
-																					</SelectItem>
-																				</SelectContent>
-																			</Select>
-																		</div>
-																		<div className="border-t pt-4">
-																			<AlertDialog>
-																				<AlertDialogTrigger
-																					asChild
-																				>
-																					<Button
-																						variant="destructive"
-																						size="sm"
+																					<SelectTrigger
+																						id={`role-select-${member.id}`}
 																						className={cn(
-																							HH_BTN_GHOST,
-																							HH_BTN_DANGER_TEXT,
-																							"w-full",
+																							HH_SELECT_TRIGGER,
+																							"mt-1",
 																						)}
 																					>
-																						<UserX className="w-4 h-4 mr-2" />
-																						移除成员
-																					</Button>
-																				</AlertDialogTrigger>
-																				<AlertDialogContent>
-																					<AlertDialogHeader>
-																						<AlertDialogTitle>
-																							确认移除成员
-																						</AlertDialogTitle>
-																						<AlertDialogDescription>
-																							您确定要移除成员
-																							"
-																							{member
-																								.user
-																								?.name ||
-																								member.name ||
-																								"Unknown"}
-																							"
-																							吗？此操作无法撤销。
-																						</AlertDialogDescription>
-																					</AlertDialogHeader>
-																					<AlertDialogFooter>
-																						<AlertDialogCancel>
-																							取消
-																						</AlertDialogCancel>
-																						<AlertDialogAction
-																							onClick={() =>
-																								handleRemoveMember(
-																									member.id,
-																								)
-																							}
+																						<SelectValue />
+																					</SelectTrigger>
+																					<SelectContent>
+																						<SelectItem value="member">
+																							普通成员
+																						</SelectItem>
+																						<SelectItem value="admin">
+																							管理员
+																						</SelectItem>
+																					</SelectContent>
+																				</Select>
+																			</div>
+																			<div className="border-t pt-4">
+																				<AlertDialog>
+																					<AlertDialogTrigger
+																						asChild
+																					>
+																						<Button
+																							variant="destructive"
+																							size="sm"
 																							className={cn(
 																								HH_BTN_GHOST,
 																								HH_BTN_DANGER_TEXT,
-																								HH_BTN_SM,
+																								"w-full",
 																							)}
 																						>
-																							确认移除
-																						</AlertDialogAction>
-																					</AlertDialogFooter>
-																				</AlertDialogContent>
-																			</AlertDialog>
+																							<UserX className="w-4 h-4 mr-2" />
+																							移除成员
+																						</Button>
+																					</AlertDialogTrigger>
+																					<AlertDialogContent>
+																						<AlertDialogHeader>
+																							<AlertDialogTitle>
+																								确认移除成员
+																							</AlertDialogTitle>
+																							<AlertDialogDescription>
+																								您确定要移除成员
+																								"
+																								{member
+																									.user
+																									?.name ||
+																									member.name ||
+																									"Unknown"}
+																								"
+																								吗？此操作无法撤销。
+																							</AlertDialogDescription>
+																						</AlertDialogHeader>
+																						<AlertDialogFooter>
+																							<AlertDialogCancel>
+																								取消
+																							</AlertDialogCancel>
+																							<AlertDialogAction
+																								onClick={() =>
+																									handleRemoveMember(
+																										member.id,
+																									)
+																								}
+																								className={cn(
+																									HH_BTN_GHOST,
+																									HH_BTN_DANGER_TEXT,
+																									HH_BTN_SM,
+																								)}
+																							>
+																								确认移除
+																							</AlertDialogAction>
+																						</AlertDialogFooter>
+																					</AlertDialogContent>
+																				</AlertDialog>
+																			</div>
 																		</div>
-																	</div>
-																</DialogContent>
-															</Dialog>
-														)}
-														{member.role ===
-															"owner" && (
-															<span className="text-sm text-hh-muted italic px-3 py-1">
-																组织创建者
-															</span>
-														)}
-													</div>
-												</TableCell>
-											</TableRow>
-										))}
-									</TableBody>
-								</Table>
+																	</DialogContent>
+																</Dialog>
+															)}
+															{member.role ===
+																"owner" && (
+																<span className="text-sm text-hh-muted italic px-3 py-1">
+																	组织创建者
+																</span>
+															)}
+														</div>
+													</TableCell>
+												</TableRow>
+											))}
+										</TableBody>
+									</Table>
+								</div>
 							</div>
 						</CardContent>
 					</Card>
@@ -1422,219 +1456,232 @@ export function OrganizationMembersAdmin({
 						<CardContent>
 							{pendingReferralRequests.length > 0 ? (
 								<div className={HH_TABLE_CONTAINER}>
-									<Table>
-										<TableHeader>
-											<TableRow className="hover:bg-transparent">
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													候选人
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													邀请人
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													当前状态
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													邀请信息
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													操作
-												</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											{pendingReferralRequests.map(
-												(request) => {
-													const inviter =
-														request.inviter;
-													const statusLabel =
-														request.status ===
-														"APPLICATION_SUBMITTED"
-															? "候选人已提交申请"
-															: "等待候选人申请";
-													return (
-														<TableRow
-															key={request.id}
-														>
-															<TableCell
-																className={cn(
-																	HH_TABLE_CELL,
-																	"font-semibold text-hh-ink",
-																)}
+									{/* D-ORG-01 同病同修：内层横向滚动兜底 */}
+									<div className="overflow-x-auto">
+										<Table>
+											<TableHeader>
+												<TableRow className="hover:bg-transparent">
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														候选人
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														邀请人
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														当前状态
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														邀请信息
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														操作
+													</TableHead>
+												</TableRow>
+											</TableHeader>
+											<TableBody>
+												{pendingReferralRequests.map(
+													(request) => {
+														const inviter =
+															request.inviter;
+														const statusLabel =
+															request.status ===
+															"APPLICATION_SUBMITTED"
+																? "候选人已提交申请"
+																: "等待候选人申请";
+														return (
+															<TableRow
+																key={request.id}
 															>
-																{
-																	request.inviteeName
-																}
-															</TableCell>
-															<TableCell
-																className={
-																	HH_TABLE_CELL
-																}
-															>
-																<div className="space-y-1">
-																	<div>
-																		{inviter?.name ||
-																			"未知用户"}
-																	</div>
-																	{inviter?.email ? (
-																		<div className="text-xs text-hh-muted">
-																			{
-																				inviter.email
-																			}
-																		</div>
-																	) : null}
-																</div>
-															</TableCell>
-															<TableCell
-																className={
-																	HH_TABLE_CELL
-																}
-															>
-																{/* 值表 §10.5：已提交 hot / 等待 muted */}
-																<Badge
-																	className={
-																		request.status ===
-																		"APPLICATION_SUBMITTED"
-																			? HH_TAG_HOT
-																			: HH_TAG_MUTED
-																	}
+																<TableCell
+																	className={cn(
+																		HH_TABLE_CELL,
+																		"font-semibold text-hh-ink",
+																	)}
 																>
 																	{
-																		statusLabel
+																		request.inviteeName
 																	}
-																</Badge>
-															</TableCell>
-															<TableCell
-																className={cn(
-																	HH_TABLE_CELL,
-																	"max-w-md",
-																)}
-															>
-																<Dialog>
-																	<DialogTrigger
-																		asChild
-																	>
-																		<Button
-																			variant="ghost"
-																			size="sm"
-																			className="h-auto p-0 text-left font-normal hover:underline"
-																		>
-																			查看邀请详情
-																		</Button>
-																	</DialogTrigger>
-																	<DialogContent className="max-w-3xl max-h-[75vh] overflow-y-auto">
-																		<DialogHeader>
-																			<DialogTitle>
+																</TableCell>
+																<TableCell
+																	className={
+																		HH_TABLE_CELL
+																	}
+																>
+																	<div className="space-y-1">
+																		<div>
+																			{inviter?.name ||
+																				"未知用户"}
+																		</div>
+																		{inviter?.email ? (
+																			<div className="text-xs text-hh-muted">
 																				{
-																					request.inviteeName
-																				}{" "}
-																				的推荐信息
-																			</DialogTitle>
-																			<DialogDescription>
-																				由{" "}
-																				{inviter?.name ||
-																					"未知用户"}{" "}
-																				提交于{" "}
-																				{new Date(
-																					request.createdAt,
-																				).toLocaleString()}
-																			</DialogDescription>
-																		</DialogHeader>
-																		<div className="space-y-4 py-2">
-																			<div className="space-y-2">
-																				<h4 className="font-medium text-sm text-hh-muted">
-																					邀请理由
-																				</h4>
-																				<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
-																					{request.invitationReason ||
-																						"邀请人未填写"}
-																				</div>
+																					inviter.email
+																				}
 																			</div>
-																			<div className="space-y-2">
-																				<h4 className="font-medium text-sm text-hh-muted">
-																					符合加入条件的依据
-																				</h4>
-																				<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
-																					{request.eligibilityDetails ||
-																						"邀请人未补充"}
-																				</div>
-																			</div>
-																			{request.application ? (
+																		) : null}
+																	</div>
+																</TableCell>
+																<TableCell
+																	className={
+																		HH_TABLE_CELL
+																	}
+																>
+																	{/* 值表 §10.5：已提交 hot / 等待 muted */}
+																	<Badge
+																		className={
+																			request.status ===
+																			"APPLICATION_SUBMITTED"
+																				? HH_TAG_HOT
+																				: HH_TAG_MUTED
+																		}
+																	>
+																		{
+																			statusLabel
+																		}
+																	</Badge>
+																</TableCell>
+																<TableCell
+																	className={cn(
+																		HH_TABLE_CELL,
+																		"max-w-md",
+																	)}
+																>
+																	<Dialog>
+																		<DialogTrigger
+																			asChild
+																		>
+																			<Button
+																				variant="ghost"
+																				size="sm"
+																				className="h-auto p-0 text-left font-normal hover:underline"
+																			>
+																				查看邀请详情
+																			</Button>
+																		</DialogTrigger>
+																		<DialogContent className="max-w-3xl max-h-[75vh] overflow-y-auto">
+																			<DialogHeader>
+																				<DialogTitle>
+																					{
+																						request.inviteeName
+																					}{" "}
+																					的推荐信息
+																				</DialogTitle>
+																				<DialogDescription>
+																					由{" "}
+																					{inviter?.name ||
+																						"未知用户"}{" "}
+																					提交于{" "}
+																					{new Date(
+																						request.createdAt,
+																					).toLocaleString()}
+																				</DialogDescription>
+																			</DialogHeader>
+																			<div className="space-y-4 py-2">
 																				<div className="space-y-2">
 																					<h4 className="font-medium text-sm text-hh-muted">
-																						候选人申请情况
+																						邀请理由
 																					</h4>
-																					<div className="p-3 bg-hh-fill rounded-[14px] text-sm">
-																						候选人已于{" "}
-																						{new Date(
-																							request
-																								.application
-																								.submittedAt,
-																						).toLocaleString()}{" "}
-																						提交申请。
+																					<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
+																						{request.invitationReason ||
+																							"邀请人未填写"}
 																					</div>
 																				</div>
-																			) : null}
-																		</div>
-																	</DialogContent>
-																</Dialog>
-															</TableCell>
-															<TableCell
-																className={
-																	HH_TABLE_CELL
-																}
-															>
-																<div className="flex items-center space-x-2">
-																	{request.application ? (
-																		<Button
-																			size="sm"
-																			className={cn(
-																				HH_BTN_PRIMARY,
-																				HH_BTN_SM,
-																			)}
-																			onClick={() => {
-																				setActiveTab(
-																					"applications",
-																				);
-																				window.requestAnimationFrame(
-																					() => {
-																						window.scrollTo(
-																							{
-																								top: 0,
-																								behavior:
-																									"smooth",
-																							},
-																						);
-																					},
-																				);
-																			}}
-																		>
-																			<UserCheck className="w-4 h-4 mr-1" />
-																			前往审批
-																		</Button>
-																	) : (
-																		<span className="text-sm text-hh-muted">
-																			等待候选人提交申请
-																		</span>
-																	)}
-																</div>
-															</TableCell>
-														</TableRow>
-													);
-												},
-											)}
-										</TableBody>
-									</Table>
+																				<div className="space-y-2">
+																					<h4 className="font-medium text-sm text-hh-muted">
+																						符合加入条件的依据
+																					</h4>
+																					<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
+																						{request.eligibilityDetails ||
+																							"邀请人未补充"}
+																					</div>
+																				</div>
+																				{request.application ? (
+																					<div className="space-y-2">
+																						<h4 className="font-medium text-sm text-hh-muted">
+																							候选人申请情况
+																						</h4>
+																						<div className="p-3 bg-hh-fill rounded-[14px] text-sm">
+																							候选人已于{" "}
+																							{new Date(
+																								request
+																									.application
+																									.submittedAt,
+																							).toLocaleString()}{" "}
+																							提交申请。
+																						</div>
+																					</div>
+																				) : null}
+																			</div>
+																		</DialogContent>
+																	</Dialog>
+																</TableCell>
+																<TableCell
+																	className={
+																		HH_TABLE_CELL
+																	}
+																>
+																	<div className="flex items-center space-x-2">
+																		{request.application ? (
+																			<Button
+																				size="sm"
+																				className={cn(
+																					HH_BTN_PRIMARY,
+																					HH_BTN_SM,
+																				)}
+																				onClick={() => {
+																					setActiveTab(
+																						"applications",
+																					);
+																					window.requestAnimationFrame(
+																						() => {
+																							window.scrollTo(
+																								{
+																									top: 0,
+																									behavior:
+																										"smooth",
+																								},
+																							);
+																						},
+																					);
+																				}}
+																			>
+																				<UserCheck className="w-4 h-4 mr-1" />
+																				前往审批
+																			</Button>
+																		) : (
+																			<span className="text-sm text-hh-muted">
+																				等待候选人提交申请
+																			</span>
+																		)}
+																	</div>
+																</TableCell>
+															</TableRow>
+														);
+													},
+												)}
+											</TableBody>
+										</Table>
+									</div>
 								</div>
 							) : (
 								<div className={cn(HH_CARD_DASHED, "py-8")}>
@@ -1657,311 +1704,328 @@ export function OrganizationMembersAdmin({
 						<CardContent>
 							{pendingApplications.length > 0 ? (
 								<div className={HH_TABLE_CONTAINER}>
-									<Table>
-										<TableHeader>
-											<TableRow className="hover:bg-transparent">
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													姓名
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													邮箱
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													联系方式
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													申请时间
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													申请理由
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													操作
-												</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											{pendingApplications.map(
-												(application) => (
-													<TableRow
-														key={application.id}
+									{/* D-ORG-01 同病同修：内层横向滚动兜底 */}
+									<div className="overflow-x-auto">
+										<Table>
+											<TableHeader>
+												<TableRow className="hover:bg-transparent">
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
 													>
-														<TableCell
-															className={cn(
-																HH_TABLE_CELL,
-																"font-semibold text-hh-ink",
-															)}
+														姓名
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														邮箱
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														联系方式
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														申请时间
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														申请理由
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														操作
+													</TableHead>
+												</TableRow>
+											</TableHeader>
+											<TableBody>
+												{pendingApplications.map(
+													(application) => (
+														<TableRow
+															key={application.id}
 														>
-															{application.username ? (
-																<Link
-																	href={`/u/${application.username}`}
-																	className="hover:text-hh-orange-d hover:underline"
-																	target="_blank"
-																>
-																	{
-																		application.name
-																	}
-																</Link>
-															) : (
-																<span>
-																	{
-																		application.name
-																	}
-																</span>
-															)}
-														</TableCell>
-														<TableCell
-															className={
-																HH_TABLE_CELL
-															}
-														>
-															{application.email}
-														</TableCell>
-														<TableCell
-															className={
-																HH_TABLE_CELL
-															}
-														>
-															<div className="flex flex-col gap-1 text-sm">
-																{application.phoneNumber ? (
-																	<span>
-																		手机号：
-																		{
-																			application.phoneNumber
-																		}
-																		{application.phoneNumberVerified ===
-																		false ? (
-																			<span className="ml-1 text-xs text-hh-muted">
-																				未验证
-																			</span>
-																		) : null}
-																	</span>
-																) : null}
-																{application.wechatId ? (
-																	<span>
-																		微信：
-																		{
-																			application.wechatId
-																		}
-																	</span>
-																) : null}
-																{!application.phoneNumber &&
-																!application.wechatId ? (
-																	<span className="text-hh-muted">
-																		未提供
-																	</span>
-																) : null}
-															</div>
-														</TableCell>
-														<TableCell
-															className={
-																HH_TABLE_CELL
-															}
-														>
-															{new Date(
-																application.appliedAt,
-															).toLocaleDateString()}
-														</TableCell>
-														<TableCell
-															className={cn(
-																HH_TABLE_CELL,
-																"max-w-md",
-															)}
-														>
-															<Dialog>
-																<DialogTrigger
-																	asChild
-																>
-																	<Button
-																		variant="ghost"
-																		size="sm"
-																		className="h-auto p-0 text-left font-normal hover:underline"
+															<TableCell
+																className={cn(
+																	HH_TABLE_CELL,
+																	"font-semibold text-hh-ink",
+																)}
+															>
+																{application.username ? (
+																	<Link
+																		href={`/u/${application.username}`}
+																		className="hover:text-hh-orange-d hover:underline"
+																		target="_blank"
 																	>
-																		<div className="max-w-xs truncate">
+																		{
+																			application.name
+																		}
+																	</Link>
+																) : (
+																	<span>
+																		{
+																			application.name
+																		}
+																	</span>
+																)}
+															</TableCell>
+															<TableCell
+																className={
+																	HH_TABLE_CELL
+																}
+															>
+																{
+																	application.email
+																}
+															</TableCell>
+															<TableCell
+																className={
+																	HH_TABLE_CELL
+																}
+															>
+																<div className="flex flex-col gap-1 text-sm">
+																	{application.phoneNumber ? (
+																		<span>
+																			手机号：
 																			{
-																				application.message
+																				application.phoneNumber
 																			}
-																		</div>
-																	</Button>
-																</DialogTrigger>
-																<DialogContent className="max-w-2xl">
-																	<DialogHeader>
-																		<DialogTitle>
-																			申请理由
-																			-{" "}
+																			{application.phoneNumberVerified ===
+																			false ? (
+																				<span className="ml-1 text-xs text-hh-muted">
+																					未验证
+																				</span>
+																			) : null}
+																		</span>
+																	) : null}
+																	{application.wechatId ? (
+																		<span>
+																			微信：
 																			{
-																				application.name
+																				application.wechatId
 																			}
-																		</DialogTitle>
-																		<DialogDescription>
-																			{new Date(
-																				application.appliedAt,
-																			).toLocaleString()}
-																		</DialogDescription>
-																	</DialogHeader>
-																	<div className="space-y-6 py-4 text-sm">
-																		<div className="whitespace-pre-wrap">
-																			{
-																				application.message
-																			}
-																		</div>
-																		<div className="space-y-2 border-t pt-4">
-																			<h4 className="font-medium text-hh-muted">
-																				联系方式
-																			</h4>
-																			{application.phoneNumber ||
-																			application.wechatId ? (
-																				<div className="space-y-1 text-sm">
-																					{application.phoneNumber ? (
-																						<p>
-																							手机号：
-																							{
-																								application.phoneNumber
-																							}
-																							{application.phoneNumberVerified ===
-																							false ? (
-																								<span className="ml-1 text-xs text-hh-muted">
-																									未验证
-																								</span>
-																							) : null}
-																						</p>
-																					) : null}
-																					{application.wechatId ? (
-																						<p>
-																							微信：
-																							{
-																								application.wechatId
-																							}
-																						</p>
-																					) : null}
-																				</div>
-																			) : (
-																				<p className="text-sm text-hh-muted">
-																					未提供
-																				</p>
-																			)}
-																		</div>
-																		{application.inviter ? (
+																		</span>
+																	) : null}
+																	{!application.phoneNumber &&
+																	!application.wechatId ? (
+																		<span className="text-hh-muted">
+																			未提供
+																		</span>
+																	) : null}
+																</div>
+															</TableCell>
+															<TableCell
+																className={
+																	HH_TABLE_CELL
+																}
+															>
+																{new Date(
+																	application.appliedAt,
+																).toLocaleDateString()}
+															</TableCell>
+															<TableCell
+																className={cn(
+																	HH_TABLE_CELL,
+																	"max-w-md",
+																)}
+															>
+																<Dialog>
+																	<DialogTrigger
+																		asChild
+																	>
+																		<Button
+																			variant="ghost"
+																			size="sm"
+																			className="h-auto p-0 text-left font-normal hover:underline"
+																		>
+																			<div className="max-w-xs truncate">
+																				{
+																					application.message
+																				}
+																			</div>
+																		</Button>
+																	</DialogTrigger>
+																	<DialogContent className="max-w-2xl">
+																		<DialogHeader>
+																			<DialogTitle>
+																				申请理由
+																				-{" "}
+																				{
+																					application.name
+																				}
+																			</DialogTitle>
+																			<DialogDescription>
+																				{new Date(
+																					application.appliedAt,
+																				).toLocaleString()}
+																			</DialogDescription>
+																		</DialogHeader>
+																		<div className="space-y-6 py-4 text-sm">
+																			<div className="whitespace-pre-wrap">
+																				{
+																					application.message
+																				}
+																			</div>
 																			<div className="space-y-2 border-t pt-4">
 																				<h4 className="font-medium text-hh-muted">
-																					邀请人
+																					联系方式
 																				</h4>
-																				<p className="text-sm">
-																					{application
-																						.inviter
-																						.name ||
-																						application
+																				{application.phoneNumber ||
+																				application.wechatId ? (
+																					<div className="space-y-1 text-sm">
+																						{application.phoneNumber ? (
+																							<p>
+																								手机号：
+																								{
+																									application.phoneNumber
+																								}
+																								{application.phoneNumberVerified ===
+																								false ? (
+																									<span className="ml-1 text-xs text-hh-muted">
+																										未验证
+																									</span>
+																								) : null}
+																							</p>
+																						) : null}
+																						{application.wechatId ? (
+																							<p>
+																								微信：
+																								{
+																									application.wechatId
+																								}
+																							</p>
+																						) : null}
+																					</div>
+																				) : (
+																					<p className="text-sm text-hh-muted">
+																						未提供
+																					</p>
+																				)}
+																			</div>
+																			{application.inviter ? (
+																				<div className="space-y-2 border-t pt-4">
+																					<h4 className="font-medium text-hh-muted">
+																						邀请人
+																					</h4>
+																					<p className="text-sm">
+																						{application
 																							.inviter
-																							.username ||
-																						"未知"}
-																					{application
-																						.inviter
-																						.email
-																						? `（${application.inviter.email}）`
-																						: null}
-																				</p>
-																			</div>
-																		) : null}
-																		{application.referral ? (
-																			<div className="space-y-3 border-t pt-4">
-																				<h4 className="font-medium text-hh-muted">
-																					邀请人补充信息
-																				</h4>
-																				<div className="rounded-md bg-hh-fill rounded-[14px] p-3 whitespace-pre-wrap">
-																					<strong>
-																						邀请理由：
-																					</strong>
-																					{application
-																						.referral
-																						.invitationReason ||
-																						"暂无"}
+																							.name ||
+																							application
+																								.inviter
+																								.username ||
+																							"未知"}
+																						{application
+																							.inviter
+																							.email
+																							? `（${application.inviter.email}）`
+																							: null}
+																					</p>
 																				</div>
-																				<div className="rounded-md bg-hh-fill rounded-[14px] p-3 whitespace-pre-wrap">
-																					<strong>
-																						符合加入条件的依据：
-																					</strong>
-																					{application
-																						.referral
-																						.eligibilityDetails ||
-																						"暂无"}
+																			) : null}
+																			{application.referral ? (
+																				<div className="space-y-3 border-t pt-4">
+																					<h4 className="font-medium text-hh-muted">
+																						邀请人补充信息
+																					</h4>
+																					<div className="rounded-md bg-hh-fill rounded-[14px] p-3 whitespace-pre-wrap">
+																						<strong>
+																							邀请理由：
+																						</strong>
+																						{application
+																							.referral
+																							.invitationReason ||
+																							"暂无"}
+																					</div>
+																					<div className="rounded-md bg-hh-fill rounded-[14px] p-3 whitespace-pre-wrap">
+																						<strong>
+																							符合加入条件的依据：
+																						</strong>
+																						{application
+																							.referral
+																							.eligibilityDetails ||
+																							"暂无"}
+																					</div>
+																					<p className="text-xs text-hh-muted">
+																						邀请人：
+																						{application
+																							.referral
+																							.inviterName ||
+																							"未知"}
+																						{application
+																							.referral
+																							.inviterEmail
+																							? `（${application.referral.inviterEmail}）`
+																							: null}
+																					</p>
 																				</div>
-																				<p className="text-xs text-hh-muted">
-																					邀请人：
-																					{application
-																						.referral
-																						.inviterName ||
-																						"未知"}
-																					{application
-																						.referral
-																						.inviterEmail
-																						? `（${application.referral.inviterEmail}）`
-																						: null}
-																				</p>
-																			</div>
-																		) : null}
-																	</div>
-																</DialogContent>
-															</Dialog>
-														</TableCell>
-														<TableCell
-															className={
-																HH_TABLE_CELL
-															}
-														>
-															<div className="flex items-center space-x-2">
-																<Button
-																	size="sm"
-																	className={cn(
-																		HH_BTN_PRIMARY,
-																		HH_BTN_SM,
-																	)}
-																	onClick={() =>
-																		handleApplicationAction(
-																			application.id,
-																			"approve",
-																		)
-																	}
-																>
-																	<UserCheck className="w-4 h-4 mr-1" />
-																	通过
-																</Button>
-																<Button
-																	size="sm"
-																	variant="outline"
-																	className={cn(
-																		HH_BTN_GHOST,
-																		HH_BTN_DANGER_TEXT,
-																		HH_BTN_SM,
-																	)}
-																	onClick={() =>
-																		handleApplicationAction(
-																			application.id,
-																			"reject",
-																		)
-																	}
-																>
-																	<UserX className="w-4 h-4 mr-1" />
-																	拒绝
-																</Button>
-															</div>
-														</TableCell>
-													</TableRow>
-												),
-											)}
-										</TableBody>
-									</Table>
+																			) : null}
+																		</div>
+																	</DialogContent>
+																</Dialog>
+															</TableCell>
+															<TableCell
+																className={
+																	HH_TABLE_CELL
+																}
+															>
+																<div className="flex items-center space-x-2">
+																	<Button
+																		size="sm"
+																		className={cn(
+																			HH_BTN_PRIMARY,
+																			HH_BTN_SM,
+																		)}
+																		onClick={() =>
+																			handleApplicationAction(
+																				application.id,
+																				"approve",
+																			)
+																		}
+																	>
+																		<UserCheck className="w-4 h-4 mr-1" />
+																		通过
+																	</Button>
+																	<Button
+																		size="sm"
+																		variant="outline"
+																		className={cn(
+																			HH_BTN_GHOST,
+																			HH_BTN_DANGER_TEXT,
+																			HH_BTN_SM,
+																		)}
+																		onClick={() =>
+																			handleApplicationAction(
+																				application.id,
+																				"reject",
+																			)
+																		}
+																	>
+																		<UserX className="w-4 h-4 mr-1" />
+																		拒绝
+																	</Button>
+																</div>
+															</TableCell>
+														</TableRow>
+													),
+												)}
+											</TableBody>
+										</Table>
+									</div>
 								</div>
 							) : (
 								<div className={cn(HH_CARD_DASHED, "py-8")}>
@@ -2007,247 +2071,264 @@ export function OrganizationMembersAdmin({
 								</div>
 							) : pendingInvitations.length > 0 ? (
 								<div className={HH_TABLE_CONTAINER}>
-									<Table>
-										<TableHeader>
-											<TableRow className="hover:bg-transparent">
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													被邀请人
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													邀请人
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													邀请时间
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													过期时间
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													邀请信息
-												</TableHead>
-												<TableHead
-													className={HH_TABLE_HEAD}
-												>
-													操作
-												</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											{pendingInvitations.map(
-												(invitation) => {
-													const questionnaire =
-														invitation.metadata
-															?.inviterQuestionnaire;
-													return (
-														<TableRow
-															key={invitation.id}
-														>
-															<TableCell
-																className={cn(
-																	HH_TABLE_CELL,
-																	"font-semibold text-hh-ink",
-																)}
-															>
-																<div className="space-y-1">
-																	<div>
-																		{questionnaire?.inviteeName ||
-																			"未知"}
-																	</div>
-																	{invitation.email && (
-																		<div className="text-xs text-hh-muted">
-																			{
-																				invitation.email
-																			}
-																		</div>
-																	)}
-																</div>
-															</TableCell>
-															<TableCell
-																className={
-																	HH_TABLE_CELL
+									{/* D-ORG-01 同病同修：内层横向滚动兜底 */}
+									<div className="overflow-x-auto">
+										<Table>
+											<TableHeader>
+												<TableRow className="hover:bg-transparent">
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														被邀请人
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														邀请人
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														邀请时间
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														过期时间
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														邀请信息
+													</TableHead>
+													<TableHead
+														className={
+															HH_TABLE_HEAD
+														}
+													>
+														操作
+													</TableHead>
+												</TableRow>
+											</TableHeader>
+											<TableBody>
+												{pendingInvitations.map(
+													(invitation) => {
+														const questionnaire =
+															invitation.metadata
+																?.inviterQuestionnaire;
+														return (
+															<TableRow
+																key={
+																	invitation.id
 																}
 															>
-																<div className="space-y-1">
-																	<div>
+																<TableCell
+																	className={cn(
+																		HH_TABLE_CELL,
+																		"font-semibold text-hh-ink",
+																	)}
+																>
+																	<div className="space-y-1">
+																		<div>
+																			{questionnaire?.inviteeName ||
+																				"未知"}
+																		</div>
+																		{invitation.email && (
+																			<div className="text-xs text-hh-muted">
+																				{
+																					invitation.email
+																				}
+																			</div>
+																		)}
+																	</div>
+																</TableCell>
+																<TableCell
+																	className={
+																		HH_TABLE_CELL
+																	}
+																>
+																	<div className="space-y-1">
+																		<div>
+																			{invitation
+																				.inviter
+																				?.name ||
+																				"未知用户"}
+																		</div>
 																		{invitation
 																			.inviter
-																			?.name ||
-																			"未知用户"}
+																			?.email && (
+																			<div className="text-xs text-hh-muted">
+																				{
+																					invitation
+																						.inviter
+																						.email
+																				}
+																			</div>
+																		)}
 																	</div>
-																	{invitation
-																		.inviter
-																		?.email && (
-																		<div className="text-xs text-hh-muted">
-																			{
-																				invitation
-																					.inviter
-																					.email
-																			}
-																		</div>
-																	)}
-																</div>
-															</TableCell>
-															<TableCell
-																className={
-																	HH_TABLE_CELL
-																}
-															>
-																{new Date(
-																	invitation.createdAt,
-																).toLocaleDateString()}
-															</TableCell>
-															<TableCell
-																className={
-																	HH_TABLE_CELL
-																}
-															>
-																<div
-																	className={`text-sm ${
-																		new Date(
-																			invitation.expiresAt,
-																		) <=
-																		new Date()
-																			? "text-hh-orange-d"
-																			: "text-hh-ink"
-																	}`}
+																</TableCell>
+																<TableCell
+																	className={
+																		HH_TABLE_CELL
+																	}
 																>
 																	{new Date(
-																		invitation.expiresAt,
+																		invitation.createdAt,
 																	).toLocaleDateString()}
-																</div>
-															</TableCell>
-															<TableCell
-																className={cn(
-																	HH_TABLE_CELL,
-																	"max-w-md",
-																)}
-															>
-																{questionnaire ? (
-																	<Dialog>
-																		<DialogTrigger
-																			asChild
-																		>
-																			<Button
-																				variant="ghost"
-																				size="sm"
-																				className="h-auto p-0 text-left font-normal hover:underline"
-																			>
-																				查看问卷详情
-																			</Button>
-																		</DialogTrigger>
-																		<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-																			<DialogHeader>
-																				<DialogTitle>
-																					邀请问卷详情
-																					-{" "}
-																					{
-																						questionnaire.inviteeName
-																					}
-																				</DialogTitle>
-																				<DialogDescription>
-																					由{" "}
-																					{invitation
-																						.inviter
-																						?.name ||
-																						"未知用户"}{" "}
-																					填写于{" "}
-																					{new Date(
-																						invitation.createdAt,
-																					).toLocaleString()}
-																				</DialogDescription>
-																			</DialogHeader>
-																			<div className="space-y-6 py-4">
-																				<div className="space-y-2">
-																					<h4 className="font-medium text-sm text-hh-muted">
-																						邀请理由
-																					</h4>
-																					<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
-																						{questionnaire.invitationReason ||
-																							"邀请人未填写"}
-																					</div>
-																				</div>
-																				<div className="space-y-2">
-																					<h4 className="font-medium text-sm text-hh-muted">
-																						符合加入条件的依据
-																					</h4>
-																					<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
-																						{questionnaire.eligibilityDetails ||
-																							"邀请人未补充"}
-																					</div>
-																				</div>
-																			</div>
-																		</DialogContent>
-																	</Dialog>
-																) : (
-																	<span className="text-sm text-hh-muted">
-																		无问卷数据
-																	</span>
-																)}
-															</TableCell>
-															<TableCell
-																className={
-																	HH_TABLE_CELL
-																}
-															>
-																<div className="flex items-center space-x-2">
-																	<Button
-																		size="sm"
-																		className={cn(
-																			HH_BTN_PRIMARY,
-																			HH_BTN_SM,
-																		)}
-																		onClick={() =>
-																			handleInvitationAction(
-																				invitation.id,
-																				"approve",
-																			)
-																		}
-																		disabled={
+																</TableCell>
+																<TableCell
+																	className={
+																		HH_TABLE_CELL
+																	}
+																>
+																	<div
+																		className={`text-sm ${
 																			new Date(
 																				invitation.expiresAt,
 																			) <=
 																			new Date()
-																		}
+																				? "text-hh-orange-d"
+																				: "text-hh-ink"
+																		}`}
 																	>
-																		<UserCheck className="w-4 h-4 mr-1" />
-																		通过
-																	</Button>
-																	<Button
-																		size="sm"
-																		variant="outline"
-																		className={cn(
-																			HH_BTN_GHOST,
-																			HH_BTN_DANGER_TEXT,
-																			HH_BTN_SM,
-																		)}
-																		onClick={() =>
-																			handleInvitationAction(
-																				invitation.id,
-																				"reject",
-																			)
-																		}
-																	>
-																		<UserX className="w-4 h-4 mr-1" />
-																		拒绝
-																	</Button>
-																</div>
-															</TableCell>
-														</TableRow>
-													);
-												},
-											)}
-										</TableBody>
-									</Table>
+																		{new Date(
+																			invitation.expiresAt,
+																		).toLocaleDateString()}
+																	</div>
+																</TableCell>
+																<TableCell
+																	className={cn(
+																		HH_TABLE_CELL,
+																		"max-w-md",
+																	)}
+																>
+																	{questionnaire ? (
+																		<Dialog>
+																			<DialogTrigger
+																				asChild
+																			>
+																				<Button
+																					variant="ghost"
+																					size="sm"
+																					className="h-auto p-0 text-left font-normal hover:underline"
+																				>
+																					查看问卷详情
+																				</Button>
+																			</DialogTrigger>
+																			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+																				<DialogHeader>
+																					<DialogTitle>
+																						邀请问卷详情
+																						-{" "}
+																						{
+																							questionnaire.inviteeName
+																						}
+																					</DialogTitle>
+																					<DialogDescription>
+																						由{" "}
+																						{invitation
+																							.inviter
+																							?.name ||
+																							"未知用户"}{" "}
+																						填写于{" "}
+																						{new Date(
+																							invitation.createdAt,
+																						).toLocaleString()}
+																					</DialogDescription>
+																				</DialogHeader>
+																				<div className="space-y-6 py-4">
+																					<div className="space-y-2">
+																						<h4 className="font-medium text-sm text-hh-muted">
+																							邀请理由
+																						</h4>
+																						<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
+																							{questionnaire.invitationReason ||
+																								"邀请人未填写"}
+																						</div>
+																					</div>
+																					<div className="space-y-2">
+																						<h4 className="font-medium text-sm text-hh-muted">
+																							符合加入条件的依据
+																						</h4>
+																						<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
+																							{questionnaire.eligibilityDetails ||
+																								"邀请人未补充"}
+																						</div>
+																					</div>
+																				</div>
+																			</DialogContent>
+																		</Dialog>
+																	) : (
+																		<span className="text-sm text-hh-muted">
+																			无问卷数据
+																		</span>
+																	)}
+																</TableCell>
+																<TableCell
+																	className={
+																		HH_TABLE_CELL
+																	}
+																>
+																	<div className="flex items-center space-x-2">
+																		<Button
+																			size="sm"
+																			className={cn(
+																				HH_BTN_PRIMARY,
+																				HH_BTN_SM,
+																			)}
+																			onClick={() =>
+																				handleInvitationAction(
+																					invitation.id,
+																					"approve",
+																				)
+																			}
+																			disabled={
+																				new Date(
+																					invitation.expiresAt,
+																				) <=
+																				new Date()
+																			}
+																		>
+																			<UserCheck className="w-4 h-4 mr-1" />
+																			通过
+																		</Button>
+																		<Button
+																			size="sm"
+																			variant="outline"
+																			className={cn(
+																				HH_BTN_GHOST,
+																				HH_BTN_DANGER_TEXT,
+																				HH_BTN_SM,
+																			)}
+																			onClick={() =>
+																				handleInvitationAction(
+																					invitation.id,
+																					"reject",
+																				)
+																			}
+																		>
+																			<UserX className="w-4 h-4 mr-1" />
+																			拒绝
+																		</Button>
+																	</div>
+																</TableCell>
+															</TableRow>
+														);
+													},
+												)}
+											</TableBody>
+										</Table>
+									</div>
 								</div>
 							) : (
 								<div className={cn(HH_CARD_DASHED, "py-8")}>
@@ -2270,14 +2351,35 @@ export function OrganizationMembersAdmin({
 			{/* Send Message Modal */}
 			<SendMessageModal
 				open={showMessageModal}
-				onOpenChange={setShowMessageModal}
+				onOpenChange={(open) => {
+					setShowMessageModal(open);
+					// G13-D V08：关闭后焦点归还「群发消息」触发钮
+					if (!open) {
+						window.setTimeout(
+							() => messageTriggerRef.current?.focus(),
+							0,
+						);
+					}
+				}}
 				onSendMessage={handleSendMessage}
 				selectedCount={selectedMembers.size}
 				totalCount={members.length}
 			/>
 
 			{/* Invite Member Modal */}
-			<Dialog open={showInviteModal} onOpenChange={setShowInviteModal}>
+			<Dialog
+				open={showInviteModal}
+				onOpenChange={(open) => {
+					setShowInviteModal(open);
+					// G13-D V08：关闭后焦点归还「邀请成员」触发钮
+					if (!open) {
+						window.setTimeout(
+							() => inviteTriggerRef.current?.focus(),
+							0,
+						);
+					}
+				}}
+			>
 				<DialogContent className="max-w-md">
 					<DialogHeader>
 						<DialogTitle>邀请成员</DialogTitle>

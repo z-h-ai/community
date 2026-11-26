@@ -126,7 +126,9 @@ export function OrganizationEmailAnalytics() {
 		return (
 			<div className="animate-pulse space-y-6">
 				<div className="h-8 w-64 rounded-[14px] bg-hh-fill" />
-				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+				{/* X-8（D-ORG-04b）：md:+lg: 同属性叠加会被编译序反转（md 覆盖 lg），
+					桌面档一律「移动默认 + 单 lg:N」；骨架与加载后网格同构（1→1→4 / 1→2） */}
+				<div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 					{[...Array(4)].map((_, i) => (
 						<div
 							key={i}
@@ -134,7 +136,7 @@ export function OrganizationEmailAnalytics() {
 						/>
 					))}
 				</div>
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 					<div className="h-80 rounded-[24px] bg-hh-fill" />
 					<div className="h-80 rounded-[24px] bg-hh-fill" />
 				</div>
@@ -191,8 +193,10 @@ export function OrganizationEmailAnalytics() {
 				</div>
 			)}
 
-			{/* KPI 指标（值表 §10.2 .card + §2.2 .num：大数字一律 ink，不再四色） */}
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+			{/* KPI 指标（值表 §10.2 .card + §2.2 .num：大数字一律 ink，不再四色）。
+				X-8（D-ORG-04b）：去掉 md:grid-cols-2——产物 CSS lg: 先于 md: 编译，
+				同属性叠加时 md 覆盖 lg 导致桌面只有 2 列；改「移动默认 + 单 lg 档」 */}
+			<div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 				<Card className={HH_CARD}>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 						<CardTitle className={HH_GROUP_TITLE}>

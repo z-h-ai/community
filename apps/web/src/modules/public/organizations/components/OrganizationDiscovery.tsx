@@ -209,8 +209,10 @@ export function OrganizationDiscovery({
 			)}
 
 			{/* Organizations Grid */}
+			{/* D-ORG-04a（X-8）：产物 CSS lg: 排在 sm:/md: 之前，同属性会被低档
+			覆盖致桌面只剩 2 列——移动默认单列 + 单 lg 档 3 列，不叠中间档 */}
 			{!error && isLoading ? (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 					{[0, 1, 2, 3, 4, 5].map((i) => (
 						<div
 							key={i}
@@ -245,7 +247,8 @@ export function OrganizationDiscovery({
 					) : null}
 				</div>
 			) : !error ? (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				// D-ORG-04a（X-8）：同上——移动单列 + 单 lg 档 3 列（骨架与实体网格同口径）
+				<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 					{organizations.map((org) => (
 						<Link
 							key={org.id}

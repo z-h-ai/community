@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "@/hooks/router";
 import { useSession } from "@account/auth/hooks/use-session";
 import {
 	fullOrganizationQueryKey,
+	leaveOrganization,
 	removeOrganizationMember,
 	updateOrganizationMemberRole,
 	useFullOrganizationQuery,
@@ -14,6 +16,7 @@ import {
 	type MemberData,
 	MemberList,
 } from "@community/ui/shared/MemberList";
+import { useConfirmationAlert } from "@shared/components/ConfirmationAlertProvider";
 import { isOrganizationAdminByMembership } from "@shared/organizations/lib/organization-admin";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon, TrashIcon } from "lucide-react";
@@ -27,6 +30,8 @@ export function OrganizationCommunityMembersList({
 }) {
 	const t = useTranslations();
 	const queryClient = useQueryClient();
+	const router = useRouter();
+	const { confirm } = useConfirmationAlert();
 	const { user } = useSession();
 	const { data: organization } = useFullOrganizationQuery(organizationId);
 
@@ -35,6 +40,14 @@ export function OrganizationCommunityMembersList({
 		organization,
 		user?.id,
 	);
+
+	// DEF-ORG-005：从成员表定位本人 Member 行（userId 匹配，而非 Member 行
+	// id）；owner 是唯一所有者不提供自助退出，member/admin 可退。
+	const selfMemberRow = (organization?.members ?? []).find(
+		(member: { userId?: string | null }) => member.userId === user?.id,
+	);
+	const viewerRole = selfMemberRow?.role ?? null;
+	const viewerIsOwner = viewerRole === "owner";
 
 	// 转换组织成员数据为 MemberData 格式
 	const transformedMembers: MemberData[] = (organization?.members ?? []).map(
@@ -136,21 +149,69 @@ export function OrganizationCommunityMembersList({
 			]
 		: [];
 
-	// 下拉菜单操作
-	const dropdownActions: MemberAction[] = userIsOrganizationAdmin
-		? [
+	// DEF-ORG-005：自助退出（确认弹窗 → DELETE /members/self → 跳转 /orgs）
+	const handleLeaveOrganization = () => {
+		const slug = organization?.slug;
+		if (!slug) {
+			toast.error("组织信息未加载，无法退出组织");
+			return;
+		}
+		const organizationName = organization?.name ?? "组织";
+		confirm({
+			title: "离开组织",
+			message: userIsOrganizationAdmin
+				? `确定要离开「${organizationName}」吗？离开后将放弃管理员权限，重新加入需重新申请。`
+				: `确定要离开「${organizationName}」吗？离开后如需再加入，需重新申请并等待批准。`,
+			destructive: true,
+			confirmLabel: "离开组织",
+			onConfirm: async () => {
+				try {
+					await leaveOrganization({ slug });
+					toast.success(`已退出「${organizationName}」`);
+					queryClient.invalidateQueries({
+						queryKey: fullOrganizationQueryKey(organizationId),
+					});
+					router.replace("/orgs");
+				} catch (error) {
+					toast.error(
+						error instanceof Error
+							? error.message
+							: "退出组织失败，请稍后重试",
+					);
+				}
+			},
+		});
+	};
+
+	// 下拉菜单操作（DEF-ORG-005：非 owner 成员即渲染——本人行「离开组织」，
+	// admin 视角他人行「移除成员」原样保留；owner 不渲染任何动作）
+	const dropdownActions: MemberAction[] = viewerIsOwner
+		? []
+		: [
 				{
 					label: (member: MemberData) =>
-						member.id === user?.id ? "离开组织" : "移除成员",
+						member.id === selfMemberRow?.id
+							? "离开组织"
+							: "移除成员",
 					icon: (member: MemberData) =>
-						member.id === user?.id ? LogOutIcon : TrashIcon,
+						member.id === selfMemberRow?.id
+							? LogOutIcon
+							: TrashIcon,
 					variant: "destructive",
-					onClick: (member) => removeMember(member.id),
-					disabled: (member) =>
-						!userIsOrganizationAdmin || member.role === "owner",
+					onClick: (member) => {
+						if (member.id === selfMemberRow?.id) {
+							handleLeaveOrganization();
+						} else {
+							removeMember(member.id);
+						}
+					},
+					// 非 admin 视角只对自己的行显示「离开组织」，他人行不出动作
+					hidden: (member: MemberData) =>
+						!userIsOrganizationAdmin &&
+						member.id !== selfMemberRow?.id,
+					disabled: (member) => member.role === "owner",
 				},
-			]
-		: [];
+			];
 
 	return (
 		<div className="space-y-4">
