@@ -13,7 +13,7 @@ import {
 	AdminPermission,
 	hasPermission,
 } from "@community/lib-shared/auth/permissions";
-import { useOptionalSession } from "@shared/auth/hooks/use-session";
+import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
 	Card,
@@ -31,6 +31,7 @@ import {
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -158,76 +159,99 @@ export function OrganizationForm({
 		);
 	}
 
+	// 票3（DARK-R1-ADMIN）桌面双栏：lg 起主栏 = 成员管理（宽表格需要宽度），
+	// 侧栏 300px = 编辑组织 + 邀请成员（表单类窄栏友好）。organization 未回
+	// （加载中）保持单列，避免主栏空置；<lg（含移动 390）单列纵排不回归。
 	return (
-		<div className="grid grid-cols-1 gap-4">
-			<Card>
-				<CardHeader>
-					<CardTitle>
-						{organization
-							? t("admin.organizations.form.updateTitle")
-							: t("admin.organizations.form.createTitle")}
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<Form {...form}>
-						<form
-							onSubmit={onSubmit}
-							className="grid grid-cols-1 gap-4"
-						>
-							<FormField
-								control={form.control}
-								name="name"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>
-											{t("admin.organizations.form.name")}
-										</FormLabel>
-										<FormControl>
-											<Input
-												{...field}
-												disabled={
-													!canManageOrganizations
-												}
-											/>
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-
-							{!canManageOrganizations && (
-								<p className={`text-[13px] ${HH_MUTED_TEXT}`}>
-									组织改名需要 manage_organizations
-									权限（仅平台超管），当前账号仅可查看
-								</p>
-							)}
-
-							<div className="flex justify-end">
-								<Button
-									type="submit"
-									disabled={
-										!organization || !canManageOrganizations
-									}
-								>
-									{t("admin.organizations.form.save")}
-								</Button>
-							</div>
-						</form>
-					</Form>
-				</CardContent>
-			</Card>
-
-			{organization && (
-				<>
+		<div
+			className={cn(
+				"grid grid-cols-1 gap-4",
+				organization &&
+					"lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start",
+			)}
+		>
+			{/* 主栏。SettingsItem（共享件）默认按 md 视口断点做「标题 | 内容」双列
+			    拆分（标题列 minmax(180px,240px)），放进 ~420px 主栏会把成员表格压到
+			    ~150px；此处仅在本栏作用域内消费侧叠压为单列堆叠，标题占满主栏宽。 */}
+			<div className="min-w-0 [&>section>div]:lg:grid-cols-1!">
+				{organization && (
 					<OrganizationMembersBlock
 						organizationId={organization.id}
 					/>
+				)}
+			</div>
+
+			{/* 侧栏：编辑组织 + 邀请成员（窄栏纵向堆叠） */}
+			<div className="min-w-0 space-y-4">
+				<Card>
+					<CardHeader>
+						<CardTitle>
+							{organization
+								? t("admin.organizations.form.updateTitle")
+								: t("admin.organizations.form.createTitle")}
+						</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<Form {...form}>
+							<form
+								onSubmit={onSubmit}
+								className="grid grid-cols-1 gap-4"
+							>
+								<FormField
+									control={form.control}
+									name="name"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>
+												{t(
+													"admin.organizations.form.name",
+												)}
+											</FormLabel>
+											<FormControl>
+												<Input
+													{...field}
+													disabled={
+														!canManageOrganizations
+													}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								{!canManageOrganizations && (
+									<p
+										className={`text-[13px] ${HH_MUTED_TEXT}`}
+									>
+										组织改名需要 manage_organizations
+										权限（仅平台超管），当前账号仅可查看
+									</p>
+								)}
+
+								<div className="flex justify-end">
+									<Button
+										type="submit"
+										disabled={
+											!organization ||
+											!canManageOrganizations
+										}
+									>
+										{t("admin.organizations.form.save")}
+									</Button>
+								</div>
+							</form>
+						</Form>
+					</CardContent>
+				</Card>
+
+				{organization && (
 					<InviteMemberForm
 						organizationId={organization.id}
 						organizationSlug={organization.slug}
 					/>
-				</>
-			)}
+				)}
+			</div>
 		</div>
 	);
 }
