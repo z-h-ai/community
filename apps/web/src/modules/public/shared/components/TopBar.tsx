@@ -54,7 +54,10 @@ interface TopNavItem {
 
 /** 壳层唯一断点：lg = 901px（C-03，globals.css @theme --breakpoint-lg: 901px） */
 
-/** 桌面主项（full-style.md「顶栏容量」：活动/作品/动态/任务/排行榜为主项） */
+/** 桌面主项（full-style.md「顶栏容量」：活动/作品/动态/任务/排行榜为主项）
+ * 2026-11-26 用户裁决：导航栏暂时只保留「活动」——其余主项与「更多」收纳
+ * 一并隐藏（通知/设置仍可经账号胶囊→/me 与移动端 TabBar 达成）。恢复置 true。 */
+const SHOW_FULL_NAV = false;
 const PRIMARY_NAV: TopNavItem[] = [
 	{
 		key: "events",
@@ -169,7 +172,9 @@ export function TopBar({ className }: { className?: string }) {
 
 	const primaryItems = useMemo(
 		() =>
-			PRIMARY_NAV.map((item) => ({
+			PRIMARY_NAV.filter(
+				(item) => SHOW_FULL_NAV || item.key === "events",
+			).map((item) => ({
 				...item,
 				label: t(item.label),
 				isI18nKey: false,
@@ -231,43 +236,50 @@ export function TopBar({ className }: { className?: string }) {
 							</NextLink>
 						))}
 
-						{/* 超容收纳「更多」：点击展开，键盘可达，点击外部/Escape 关闭 */}
-						<DropdownMenu>
-							<DropdownMenuTrigger
-								className={cn(
-									NAV_ITEM_CLASS,
-									"cursor-pointer select-none",
-									hasActiveMore && "bg-hh-fill text-hh-ink",
-								)}
-							>
-								{t("tab_nav.more")}
-								<ChevronDownIcon className="h-3.5 w-3.5" />
-							</DropdownMenuTrigger>
-							<DropdownMenuContent
-								align="end"
-								sideOffset={8}
-								className="min-w-[220px] rounded-[24px] border-hh-line bg-hh-surface p-2 shadow-hh-lg"
-							>
-								{translatedMoreItems.map((item) => (
-									<DropdownMenuItem
-										key={item.key}
-										asChild
-										className="rounded-[10px] px-3.5 py-2.5 text-sm font-semibold text-hh-muted outline-none data-[highlighted]:bg-hh-fill data-[highlighted]:text-hh-ink"
-									>
-										<NextLink
-											href={item.href}
-											aria-current={
-												isActive(item.href, item.exact)
-													? "page"
-													: undefined
-											}
+						{/* 超容收纳「更多」：点击展开，键盘可达，点击外部/Escape 关闭
+						 * 2026-11-26 用户裁决：随 SHOW_FULL_NAV 一并隐藏 */}
+						{SHOW_FULL_NAV && (
+							<DropdownMenu>
+								<DropdownMenuTrigger
+									className={cn(
+										NAV_ITEM_CLASS,
+										"cursor-pointer select-none",
+										hasActiveMore &&
+											"bg-hh-fill text-hh-ink",
+									)}
+								>
+									{t("tab_nav.more")}
+									<ChevronDownIcon className="h-3.5 w-3.5" />
+								</DropdownMenuTrigger>
+								<DropdownMenuContent
+									align="end"
+									sideOffset={8}
+									className="min-w-[220px] rounded-[24px] border-hh-line bg-hh-surface p-2 shadow-hh-lg"
+								>
+									{translatedMoreItems.map((item) => (
+										<DropdownMenuItem
+											key={item.key}
+											asChild
+											className="rounded-[10px] px-3.5 py-2.5 text-sm font-semibold text-hh-muted outline-none data-[highlighted]:bg-hh-fill data-[highlighted]:text-hh-ink"
 										>
-											{item.label}
-										</NextLink>
-									</DropdownMenuItem>
-								))}
-							</DropdownMenuContent>
-						</DropdownMenu>
+											<NextLink
+												href={item.href}
+												aria-current={
+													isActive(
+														item.href,
+														item.exact,
+													)
+														? "page"
+														: undefined
+												}
+											>
+												{item.label}
+											</NextLink>
+										</DropdownMenuItem>
+									))}
+								</DropdownMenuContent>
+							</DropdownMenu>
+						)}
 					</nav>
 
 					{/* 1×22px 分隔线（值表 §9.2，style.css:44） */}
