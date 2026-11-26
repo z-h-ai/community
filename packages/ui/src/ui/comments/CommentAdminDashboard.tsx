@@ -17,6 +17,11 @@ import { Card, CardContent } from "@community/ui/ui/card";
 import { Input } from "@community/ui/ui/input";
 import { useCallback, useEffect, useState } from "react";
 
+import type {
+	CommentEntityType,
+	CommentStatus,
+} from "@community/lib-shared/prisma-enums";
+import { UserAvatar } from "@community/ui/shared/UserAvatar";
 import {
 	Dialog,
 	DialogContent,
@@ -49,11 +54,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "@community/ui/ui/table";
-import { UserAvatar } from "@community/ui/shared/UserAvatar";
-import type {
-	CommentEntityType,
-	CommentStatus,
-} from "@community/lib-shared/prisma-enums";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import {
@@ -457,7 +457,7 @@ export function CommentAdminDashboard() {
 					<Card>
 						<CardContent className="p-4">
 							<div className="flex items-center gap-2">
-								<Trash2 className="h-4 w-4 text-gray-500" />
+								<Trash2 className="h-4 w-4 text-hh-muted" />
 								<div>
 									<p className="text-2xl font-bold">
 										{stats.deleted}

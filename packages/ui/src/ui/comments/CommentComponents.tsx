@@ -160,11 +160,9 @@ export function CommentForm({
 	};
 
 	return (
-		<div
-			className={`bg-gray-50 dark:bg-[#1A1A1A] rounded-lg p-3 ${className ?? ""}`}
-		>
+		<div className={`bg-hh-fill rounded-lg p-3 ${className ?? ""}`}>
 			{replyToUser && (
-				<div className="mb-2 text-[11px] font-mono text-gray-500 dark:text-[#A3A3A3]">
+				<div className="mb-2 text-[11px] font-mono text-hh-muted">
 					回复 @{replyToUser}
 				</div>
 			)}
@@ -175,13 +173,13 @@ export function CommentForm({
 				onChange={(e) => setContent(e.target.value)}
 				onFocus={() => setIsFocused(true)}
 				onKeyDown={handleKeyDown}
-				className="min-h-[72px] resize-none border-gray-200 dark:border-[#262626] bg-white dark:bg-[#141414] text-sm focus-visible:ring-1 focus-visible:ring-gray-300 dark:focus-visible:ring-[#333]"
+				className="min-h-[72px] resize-none border-border bg-hh-surface text-sm focus-visible:ring-1 focus-visible:ring-hh-ink/10"
 				maxLength={maxLength}
 				autoFocus={autoFocus}
 			/>
 
 			<div className="flex items-center justify-between mt-2">
-				<div className="text-[10px] font-mono text-gray-400 dark:text-[#A3A3A3]">
+				<div className="text-[10px] font-mono text-hh-muted">
 					{content.length}/{maxLength}
 					{content.length > 0 && (
 						<span className="ml-2">⌘+Enter 发送</span>
@@ -195,7 +193,7 @@ export function CommentForm({
 								type="button"
 								onClick={onCancel}
 								disabled={isSubmitting}
-								className="px-3 py-1 rounded-md text-xs font-bold text-gray-600 dark:text-[#A3A3A3] hover:bg-gray-100 dark:hover:bg-[#1F1F1F] transition-colors disabled:opacity-50"
+								className="px-3 py-1 rounded-md text-xs font-bold text-hh-muted hover:bg-hh-fill transition-colors disabled:opacity-50"
 							>
 								取消
 							</button>
@@ -204,7 +202,7 @@ export function CommentForm({
 							type="button"
 							onClick={handleSubmit}
 							disabled={!content.trim() || isSubmitting}
-							className="bg-black dark:bg-white text-white dark:text-black px-3 py-1 rounded-md text-xs font-bold hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-40 flex items-center gap-1"
+							className="bg-hh-ink text-hh-white px-3 py-1 rounded-md text-xs font-bold hover:bg-hh-ink-2 transition-colors disabled:opacity-40 flex items-center gap-1"
 						>
 							{isSubmitting ? (
 								<div className="h-3 w-3 animate-spin rounded-full border-2 border-current border-r-transparent" />
@@ -308,7 +306,7 @@ export function CommentItem({
 				className={`flex gap-3 ${className ?? ""}`}
 				style={{ marginLeft: `${level * 24}px` }}
 			>
-				<div className="text-[11px] font-mono text-gray-400 dark:text-[#A3A3A3] italic py-2">
+				<div className="text-[11px] font-mono text-hh-muted italic py-2">
 					此评论已被删除
 				</div>
 			</div>
@@ -328,15 +326,15 @@ export function CommentItem({
 
 			<div className="flex-1 min-w-0">
 				<div className="flex items-center gap-2 mb-0.5">
-					<span className="text-xs font-bold text-black dark:text-white truncate">
+					<span className="text-xs font-bold text-hh-ink truncate">
 						{comment.user.name}
 					</span>
 					{comment.user.username && (
-						<span className="text-[10px] font-mono text-gray-400 dark:text-[#A3A3A3] truncate">
+						<span className="text-[10px] font-mono text-hh-muted truncate">
 							@{comment.user.username}
 						</span>
 					)}
-					<span className="text-[10px] font-mono text-gray-400 dark:text-[#A3A3A3] shrink-0">
+					<span className="text-[10px] font-mono text-hh-muted shrink-0">
 						{formatDistanceToNow(new Date(comment.createdAt), {
 							addSuffix: true,
 							locale: zhCN,
@@ -350,7 +348,7 @@ export function CommentItem({
 				</div>
 
 				{comment.replyTo && (
-					<div className="text-[10px] font-mono text-gray-400 dark:text-[#A3A3A3] mb-1">
+					<div className="text-[10px] font-mono text-hh-muted mb-1">
 						回复 @{comment.replyTo.user.name}
 					</div>
 				)}
@@ -360,13 +358,13 @@ export function CommentItem({
 						<Textarea
 							value={editContent}
 							onChange={(e) => setEditContent(e.target.value)}
-							className="min-h-[60px] text-sm border-gray-200 dark:border-[#262626] bg-white dark:bg-[#141414]"
+							className="min-h-[60px] text-sm border-border bg-hh-surface"
 						/>
 						<div className="flex gap-2">
 							<button
 								type="button"
 								onClick={handleEdit}
-								className="bg-black dark:bg-white text-white dark:text-black px-3 py-1 rounded-md text-xs font-bold hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
+								className="bg-hh-ink text-hh-white px-3 py-1 rounded-md text-xs font-bold hover:bg-hh-ink-2 transition-colors"
 							>
 								保存
 							</button>
@@ -376,14 +374,14 @@ export function CommentItem({
 									setIsEditing(false);
 									setEditContent(comment.content);
 								}}
-								className="px-3 py-1 rounded-md text-xs font-bold text-gray-600 dark:text-[#A3A3A3] hover:bg-gray-100 dark:hover:bg-[#1F1F1F] transition-colors"
+								className="px-3 py-1 rounded-md text-xs font-bold text-hh-muted hover:bg-hh-fill transition-colors"
 							>
 								取消
 							</button>
 						</div>
 					</div>
 				) : (
-					<div className="text-sm text-black dark:text-white whitespace-pre-wrap break-words leading-relaxed">
+					<div className="text-sm text-hh-ink whitespace-pre-wrap break-words leading-relaxed">
 						{comment.content}
 					</div>
 				)}
@@ -394,8 +392,8 @@ export function CommentItem({
 						className={`inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
 							comment.isLikedByUser
 								? "text-red-500"
-								: "text-gray-400 dark:text-[#A3A3A3] hover:text-gray-600 dark:hover:text-white"
-						} hover:bg-gray-100 dark:hover:bg-[#1F1F1F] disabled:opacity-40`}
+								: "text-hh-muted hover:text-hh-ink"
+						} hover:bg-hh-fill disabled:opacity-40`}
 						onClick={handleLike}
 						disabled={isLiking || !currentUserId}
 					>
@@ -410,7 +408,7 @@ export function CommentItem({
 					{canReply && currentUserId && (
 						<button
 							type="button"
-							className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-medium text-gray-400 dark:text-[#A3A3A3] hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F1F1F] transition-colors"
+							className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-medium text-hh-muted hover:text-hh-ink hover:bg-hh-fill transition-colors"
 							onClick={() => onReply?.(comment.id, comment.id)}
 						>
 							<Reply className="h-3.5 w-3.5" />
@@ -421,7 +419,7 @@ export function CommentItem({
 					{comment.replyCount > 0 && (
 						<button
 							type="button"
-							className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-medium text-gray-400 dark:text-[#A3A3A3] hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F1F1F] transition-colors"
+							className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-medium text-hh-muted hover:text-hh-ink hover:bg-hh-fill transition-colors"
 							onClick={handleLoadReplies}
 						>
 							<MessageCircle className="h-3.5 w-3.5" />
@@ -435,7 +433,7 @@ export function CommentItem({
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="inline-flex items-center justify-center w-6 h-6 rounded-md text-gray-400 dark:text-[#A3A3A3] hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F1F1F] transition-colors"
+									className="inline-flex items-center justify-center w-6 h-6 rounded-md text-hh-muted hover:text-hh-ink hover:bg-hh-fill transition-colors"
 								>
 									<MoreHorizontal className="h-3.5 w-3.5" />
 								</button>
