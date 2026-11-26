@@ -17,9 +17,9 @@ import Link from "next/link";
  * `available:false` 降级壳。纯服务端组件，无 hooks、无轮播 JS。
  *
  * 视觉（值表 §10.8 intro 帧）：圆角 28px overflow hidden、bg-hh-paper；
- * 双层 hero-title 首行 EN 档 clamp(40px,5.4vw,68px)、次行 CN 档
- * clamp(24px,3vw,36px)（值表 §2.2）；spark 水印桌面 420px / right -80 /
- * bottom -150 / .9、s-paper 移动 180px / right -50 / bottom -60 / .5
+ * 双层 hero-title 两行同档 clamp(40px,5.4vw,68px)（2026-11-26 用户裁决，
+ * 原次行 CN 档 24–36px 主次失衡）；spark 水印桌面 420px / right -80 /
+ * bottom -150 / .9、移动 180px / right -50 / bottom -60 / .5
  * （reference style.css:306,395）；底部内距不再为指示器/箭头留位（控件已删）。
  */
 
@@ -44,27 +44,54 @@ function Kicker({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * 花火 spark 水印（reference assets/spark-light.svg 的内联 12 芒简化版）：
- * 放射芒用同一 userSpaceOnUse 径向渐变（中心透明 → 芒尖实色）表达「根部渐隐」，
- * 中心保留墨色四角星。纯确定性几何（无随机、无时钟），SSR 稳定。
+ * 花火 spark 水印（2026-11-26 按 logo-huahuo-light.svg 花火构造重做）：
+ * 与 logo 同构——12 根芒各自独立 linearGradient（沿芒轴根部透明 → 芒尖实色，
+ * 替换旧版误用的单一径向渐变）、12 芒 12 色（#AA4830–#F2BC92 深浅错落）、
+ * 芒尖带实色圆点（火花头）、长短参差（88–185）且角度带 ±3° 自然扰动
+ * （替代旧版等长等角的机械感）；外围 8 颗散点同 logo 色板与参差半径；
+ * 中心保留墨色四角星（var(--hh-ink) 随主题切换）。纯确定性几何
+ * （无随机、无时钟），SSR 稳定。
  */
-function SparkMark({ className }: { className?: string }) {
-	const rays = Array.from({ length: 12 }, (_, k) => {
-		const angle = (k * Math.PI) / 6;
-		const dx = Math.cos(angle);
-		const dy = Math.sin(angle);
-		const px = -dy;
-		const py = dx;
-		const point = (radius: number, halfWidth: number, side: number) =>
-			`${(256 + dx * radius + px * halfWidth * side).toFixed(1)},${(256 + dy * radius + py * halfWidth * side).toFixed(1)}`;
-		return `M${point(84, 6.5, 1)} L${point(205, 9.5, 1)} L${point(205, 9.5, -1)} L${point(84, 6.5, -1)} Z`;
-	});
-	const dots = Array.from({ length: 8 }, (_, k) => {
-		const angle = ((k * 45 + 22) * Math.PI) / 180;
-		const color = ["#C46246", "#E18D69", "#EDAF86"][k % 3];
-		return { angle, color };
-	});
+type SparkRay = {
+	angle: number; // 度：0 = 正右，90 = 正下（SVG y 轴向下）
+	inner: number; // 芒根距中心
+	outer: number; // 芒尖距中心
+	color: string; // logo 色板原值
+	dotR: number; // 芒尖火花头半径（logo 4.6–6.9 × 512/215 换算）
+};
 
+const SPARK_RAYS: SparkRay[] = [
+	{ angle: -90, inner: 66, outer: 184, color: "#B45238", dotR: 16 },
+	{ angle: -58, inner: 64, outer: 109, color: "#D16F50", dotR: 12 },
+	{ angle: -32, inner: 66, outer: 159, color: "#DF8664", dotR: 14 },
+	{ angle: 1, inner: 62, outer: 92, color: "#E69974", dotR: 11 },
+	{ angle: 30, inner: 66, outer: 174, color: "#F2BC92", dotR: 15 },
+	{ angle: 59, inner: 62, outer: 117, color: "#EDAD85", dotR: 12 },
+	{ angle: 90, inner: 66, outer: 153, color: "#EAA57F", dotR: 14 },
+	{ angle: 122, inner: 62, outer: 98, color: "#DD8260", dotR: 11 },
+	{ angle: 150, inner: 66, outer: 185, color: "#CB694C", dotR: 16 },
+	{ angle: 180, inner: 62, outer: 113, color: "#BF5D42", dotR: 12 },
+	{ angle: -149, inner: 66, outer: 164, color: "#AA4830", dotR: 14 },
+	{ angle: -120, inner: 60, outer: 88, color: "#B9573D", dotR: 11 },
+];
+
+// 外围散点：logo 同款「非等距 + 半径参差」节奏（角度/半径/点径/色板均取自 logo）
+const SPARK_DOTS = [
+	{ angle: -75, radius: 204, r: 7.2, color: "#C46246" },
+	{ angle: -16, radius: 147, r: 6.0, color: "#E18D69" },
+	{ angle: 15, radius: 218, r: 8.6, color: "#EDAF86" },
+	{ angle: 75, radius: 156, r: 6.0, color: "#E89F79" },
+	{ angle: 105, radius: 212, r: 7.2, color: "#E59672" },
+	{ angle: 165, radius: 142, r: 6.0, color: "#CA684B" },
+	{ angle: -165, radius: 209, r: 8.6, color: "#B45238" },
+	{ angle: -105, radius: 154, r: 6.0, color: "#BE5C41" },
+];
+
+// 芒形：根细（半宽 3.5）尖宽（半宽 11）的楔形，与 logo「根窄尖宽 + 火花头收尾」一致
+const RAY_ROOT_HW = 3.5;
+const RAY_TIP_HW = 11;
+
+function SparkMark({ className }: { className?: string }) {
 	return (
 		<svg
 			viewBox="0 0 512 512"
@@ -73,58 +100,75 @@ function SparkMark({ className }: { className?: string }) {
 			className={className}
 		>
 			<defs>
-				<radialGradient
-					cx="256"
-					cy="256"
-					r="215"
-					gradientUnits="userSpaceOnUse"
-					id="hh-spark-deep"
-				>
-					<stop offset="0" stopColor="#B45238" stopOpacity="0" />
-					<stop
-						offset="0.55"
-						stopColor="#B45238"
-						stopOpacity="0.55"
-					/>
-					<stop offset="1" stopColor="#B45238" />
-				</radialGradient>
-				<radialGradient
-					cx="256"
-					cy="256"
-					r="215"
-					gradientUnits="userSpaceOnUse"
-					id="hh-spark-light"
-				>
-					<stop offset="0" stopColor="#DF8664" stopOpacity="0" />
-					<stop
-						offset="0.55"
-						stopColor="#DF8664"
-						stopOpacity="0.55"
-					/>
-					<stop offset="1" stopColor="#DF8664" />
-				</radialGradient>
+				{SPARK_RAYS.map((ray, k) => {
+					const rad = (ray.angle * Math.PI) / 180;
+					const dx = Math.cos(rad);
+					const dy = Math.sin(rad);
+					return (
+						<linearGradient
+							key={ray.color}
+							id={`hh-ray-${k}`}
+							gradientUnits="userSpaceOnUse"
+							x1={(256 + dx * ray.inner).toFixed(1)}
+							y1={(256 + dy * ray.inner).toFixed(1)}
+							x2={(256 + dx * ray.outer).toFixed(1)}
+							y2={(256 + dy * ray.outer).toFixed(1)}
+						>
+							<stop
+								offset="0"
+								stopColor={ray.color}
+								stopOpacity="0"
+							/>
+							<stop
+								offset="0.55"
+								stopColor={ray.color}
+								stopOpacity="0.55"
+							/>
+							<stop offset="1" stopColor={ray.color} />
+						</linearGradient>
+					);
+				})}
 			</defs>
-			{rays.map((d, k) => (
-				<path
-					key={d.slice(0, 24)}
-					d={d}
-					fill={
-						k % 2 ? "url(#hh-spark-light)" : "url(#hh-spark-deep)"
-					}
-				/>
-			))}
-			{dots.map(({ angle, color }, k) => (
-				<circle
-					key={`${color}-${k}`}
-					cx={(256 + Math.cos(angle) * 242).toFixed(1)}
-					cy={(256 + Math.sin(angle) * 242).toFixed(1)}
-					r={k % 3 === 0 ? 7 : 5}
-					fill={color}
-					opacity="0.7"
-				/>
-			))}
+			{SPARK_RAYS.map((ray, k) => {
+				const rad = (ray.angle * Math.PI) / 180;
+				const dx = Math.cos(rad);
+				const dy = Math.sin(rad);
+				const px = -dy;
+				const py = dx;
+				const point = (
+					radius: number,
+					halfWidth: number,
+					side: number,
+				) =>
+					`${(256 + dx * radius + px * halfWidth * side).toFixed(1)},${(256 + dy * radius + py * halfWidth * side).toFixed(1)}`;
+				const d = `M${point(ray.inner, RAY_ROOT_HW, 1)} L${point(ray.outer, RAY_TIP_HW, 1)} L${point(ray.outer, RAY_TIP_HW, -1)} L${point(ray.inner, RAY_ROOT_HW, -1)} Z`;
+				return (
+					<g key={`${ray.angle}-${ray.color}`}>
+						<path d={d} fill={`url(#hh-ray-${k})`} />
+						<circle
+							cx={(256 + dx * ray.outer).toFixed(1)}
+							cy={(256 + dy * ray.outer).toFixed(1)}
+							r={ray.dotR}
+							fill={ray.color}
+						/>
+					</g>
+				);
+			})}
+			{SPARK_DOTS.map(({ angle, radius, r, color }) => {
+				const rad = (angle * Math.PI) / 180;
+				return (
+					<circle
+						key={`${angle}-${color}`}
+						cx={(256 + Math.cos(rad) * radius).toFixed(1)}
+						cy={(256 + Math.sin(rad) * radius).toFixed(1)}
+						r={r}
+						fill={color}
+						opacity="0.7"
+					/>
+				);
+			})}
 			<path
-				d="M256,216 Q262,250 296,256 Q262,262 256,296 Q250,262 216,256 Q250,250 256,216Z"
+				d="M256,208 Q263.2,248 304,256 Q263.2,264 256,304 Q248.8,264 208,256 Q248.8,248 256,208Z"
 				fill="var(--hh-ink)"
 			/>
 		</svg>
@@ -141,13 +185,13 @@ export async function HeroBanner() {
 		>
 			<SparkMark className="pointer-events-none absolute right-[-80px] bottom-[-150px] w-[420px] opacity-90 max-lg:right-[-50px] max-lg:bottom-[-60px] max-lg:w-[180px] max-lg:opacity-50" />
 			<Kicker>{t("v2.communityTag")}</Kicker>
-			{/* 双层 hero-title（值表 §2.2 index.html:84-85）：首行 EN 档
-				clamp(40px,5.4vw,68px)、次行 CN 档 clamp(24px,3vw,36px) */}
+			{/* 双层 hero-title：2026-11-26 用户裁决两行同档字号（原次行 CN 档
+				clamp(24px,3vw,36px) 视觉上主次失衡，统一为 EN 档 clamp(40px,5.4vw,68px)） */}
 			<h1 className="mt-2 text-hh-ink">
 				<span className="block text-[clamp(40px,5.4vw,68px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
 					{t("v2.titlePart1")}
 				</span>
-				<span className="mt-1 block text-[clamp(24px,3vw,36px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
+				<span className="mt-1 block text-[clamp(40px,5.4vw,68px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
 					{t("v2.titlePart2")}
 				</span>
 			</h1>
