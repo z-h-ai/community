@@ -64,10 +64,10 @@ export default async function EventSubmissionSlidesPage({ params }: PageProps) {
 		notFound();
 	}
 
-	const isVotingOpen =
-		event.type === "HACKATHON"
-			? Boolean((event as any)?.votingOpen)
-			: false;
+	// 与投票提交接口同口径（event-projects 投票闸只看 votingOpen，不分活动类型）：
+	// 旧实现非 HACKATHON 硬编码 false，导致 MEETUP 等活动大屏二维码永远指向
+	// 查看页而非投票页（投票接口实际开着）。
+	const isVotingOpen = Boolean((event as any)?.votingOpen);
 	const votingConfig =
 		event.type === "HACKATHON"
 			? withHackathonConfigDefaults(

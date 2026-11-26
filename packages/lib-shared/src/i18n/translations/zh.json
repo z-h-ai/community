@@ -360,9 +360,10 @@
 				"serverError": "服务器暂时无法响应，请稍后重试",
 				"sessionExpired": "登录会话已过期，请重新登录",
 				"smsServiceNotConfigured": "短信服务配置不完整，请联系管理员",
-				"tooManyAttempts": "登录尝试次数过多，请稍后再试",
+				"tooManyAttempts": "验证码尝试次数过多，请重新发送验证码",
 				"phoneRequired": "请输入手机号码"
 			},
+			"codeValidityTips": "验证码 10 分钟内有效；重新发送后，请使用最新一条短信中的验证码",
 			"forgotPassword": "忘记密码？",
 			"hints": {
 				"acceptAgreements": "请先同意隐私政策和用户协议，然后继续使用第三方登录",

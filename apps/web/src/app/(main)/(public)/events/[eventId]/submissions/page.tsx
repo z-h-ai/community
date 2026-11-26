@@ -137,7 +137,7 @@ export default async function PublicSubmissionsPage({
 			notFound();
 		}
 		return (
-			<div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
+			<div className="mx-auto w-full max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
 				<GalleryHeader
 					eventId={eventId}
 					title={demoEvent.title}
@@ -150,6 +150,9 @@ export default async function PublicSubmissionsPage({
 					eventId={eventId}
 					showResults={!demoEvent.isVotingOpen}
 					isVotingOpen={demoEvent.isVotingOpen}
+					votingEnded={
+						new Date(demoEvent.endTime).getTime() < Date.now()
+					}
 					showVotesOnGallery={demoEvent.showVotesOnGallery}
 					isSubmissionOpen={demoEvent.isSubmissionsOpen}
 					showInlineSubmissionCta
@@ -169,10 +172,9 @@ export default async function PublicSubmissionsPage({
 		notFound();
 	}
 
-	const isVotingOpen =
-		event.type === "HACKATHON"
-			? Boolean((event as any)?.votingOpen)
-			: false;
+	// 与投票提交接口同口径（只看 votingOpen，不分活动类型）：旧实现非
+	// HACKATHON 硬编码 false，导致 MEETUP 等活动画廊投票按钮恒禁用。
+	const isVotingOpen = Boolean((event as any)?.votingOpen);
 
 	const now = new Date();
 	const startTime = new Date(event.startTime);
@@ -190,9 +192,14 @@ export default async function PublicSubmissionsPage({
 	// 关闭投票时展示最终结果；打开投票时展示实时榜单但不暴露最终排名
 	// （F-02 既有行为：不看 showVotesOnGallery，迁移后仍存在，见页卡登记）
 	const showResults = !isVotingOpen;
+	// 与投票接口 isEventVotingClosed 同口径：endTime 已过才算「已结束」，
+	// 未结束的关闭态显示「投票未开放」（原一刀切「投票已结束」误导）
+	const votingEnded = Boolean(
+		event.endTime && new Date() > new Date(event.endTime),
+	);
 
 	return (
-		<div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
+		<div className="mx-auto w-full max-w-[1040px] space-y-6 px-4 pt-6 pb-16 lg:px-8">
 			<GalleryHeader
 				eventId={eventId}
 				title={event.title}
@@ -203,6 +210,7 @@ export default async function PublicSubmissionsPage({
 				eventId={eventId}
 				showResults={showResults}
 				isVotingOpen={isVotingOpen}
+				votingEnded={votingEnded}
 				showVotesOnGallery={showVotesOnGallery}
 				isSubmissionOpen={isSubmissionOpen}
 				showInlineSubmissionCta

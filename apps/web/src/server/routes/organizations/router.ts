@@ -205,6 +205,20 @@ const CreateInvitationSchema = z.object({
 	targetUserId: z.string().optional(),
 });
 
+/**
+ * DEF-ORG-006（B4）乙案 W4 加严：邀请接受回填 member 时的角色归一。
+ * 存量邀请记录（历史数据）可能携带非标准角色字符串（如已废弃的 "core"），
+ * 回填前只放行 owner/admin/member 三个合法值，其余（含 null/undefined）
+ * 一律归一为 "member"——墓碑角色不再通过回填再生产。
+ */
+const INVITED_MEMBER_ROLES = ["owner", "admin", "member"] as const;
+
+export function normalizeInvitedMemberRole(role: unknown): string {
+	return (INVITED_MEMBER_ROLES as readonly unknown[]).includes(role)
+		? (role as string)
+		: "member";
+}
+
 async function getMissingProfileFields(userId: string) {
 	const user = await db.user.findUnique({
 		where: { id: userId },
@@ -941,8 +955,11 @@ export const organizationsRouter = new Hono()
 		),
 		validator(
 			"json",
+			// DEF-ORG-006（B4）乙案收紧：移除墓碑角色 "core"——该角色全站权限
+			// 判定均只认 owner/admin（core 与 member 等价），属历史半成品；
+			// 不再允许新授。存量 core 成员的展示面（徽章/文案）保留不变。
 			z.object({
-				role: z.enum(["member", "admin", "core"]),
+				role: z.enum(["member", "admin"]),
 			}),
 		),
 		describeRoute({
@@ -1833,7 +1850,13 @@ export const organizationsRouter = new Hono()
 									organizationId:
 										invitationRecord.organizationId,
 									userId: targetUserId,
-									role: invitationRecord.role ?? "member",
+									// DEF-ORG-006（B4）乙案 W4 加严：历史邀请
+									// 记录可能携带非标准角色（如已废弃的
+									// "core"），落库前归一——owner/admin/member
+									// 三个合法值原样保留，其余一律按 member。
+									role: normalizeInvitedMemberRole(
+										invitationRecord.role,
+									),
 									createdAt: new Date(),
 									invitedBy: invitationRecord.inviterId,
 									invitationId,

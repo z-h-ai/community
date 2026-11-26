@@ -7,6 +7,12 @@
  * + 描述块 fill 底 + 证据链橙深字 + 空态虚线卡。
  * 写动作红线：通过/拒绝为直发写接口（无弹窗闸门），取证全程零点击。
  * 逻辑/数据流零变化。
+ * DEF-ADMIN-003（B3）：补批量审核面板——POST /api/admin/contributions/batch-review
+ * （REVIEW_CONTRIBUTIONS 门 + zod + 终态跳过，端点既有但全站零调用方）此前
+ * 不可达，审核只能逐条处理。现待审卡可勾选纳入批量，批量通过/驳回带二次
+ * 确认（对齐 FE-5），超 20 条按服务端 schema 上限分片顺序提交并聚合结果；
+ * 失败项按服务端固定错误码映射为可读文案，不影响成功项。既有单条审核
+ * 数据流零变化。
  */
 
 import { cn } from "@community/lib-shared/utils";
@@ -21,6 +27,7 @@ import {
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
 import { Button } from "@community/ui/ui/button";
+import { Checkbox } from "@community/ui/ui/checkbox";
 import { Textarea } from "@community/ui/ui/textarea";
 import {
 	Calendar,
@@ -69,7 +76,6 @@ import {
 interface Contribution {
 	id: string;
 	type: string;
-	title: string;
 	description: string | null;
 	cpValue: number;
 	status: "PENDING" | "APPROVED" | "REJECTED";
@@ -80,6 +86,54 @@ interface Contribution {
 		name: string;
 		email: string;
 	};
+}
+
+// DEF-ADMIN-003（B3）：批量审核面板接通 POST /api/admin/contributions/batch-review。
+// 服务端 batchReviewSchema 限单次 contributionIds 1..20（contribution-admin.ts），
+// 超量选择按 20 条一片顺序提交，结果按片聚合，单条失败不影响其余。
+export const BATCH_REVIEW_CHUNK_SIZE = 20;
+
+export const BATCH_ERROR_LABELS: Record<string, string> = {
+	CONTRIBUTION_NOT_FOUND: "贡献不存在",
+	ALREADY_REVIEWED: "已被审核过（终态，不可重复审核）",
+	CONFLICT: "写入冲突，请刷新后重试",
+	REVIEW_FAILED: "审核失败",
+};
+
+export function chunkForBatchReview(
+	ids: string[],
+	size = BATCH_REVIEW_CHUNK_SIZE,
+): string[][] {
+	const chunks: string[][] = [];
+	for (let i = 0; i < ids.length; i += size) {
+		chunks.push(ids.slice(i, i + size));
+	}
+	return chunks;
+}
+
+// DEF-ADMIN-008（B4）：卡片主文案与批量勾选 aria-label 的唯一口径。Prisma
+// Contribution 模型无 title 列（schema.prisma Contribution: type/category/
+// description…），原 :599 卡片 `<h2>{contribution.title}</h2>` 与 :686
+// aria-label 引用 title 恒 undefined（实测渲染「将「undefined」纳入批量审核」）。
+// MAIN 裁决：主文案改用真实存在的 type（ContributionType 枚举，经下方映射出
+// 中文标签），aria-label=「将「<主文案>」纳入批量审核」。导出纯函数供单测锁定。
+export function getTypeLabel(type: string): string {
+	const typeLabels: Record<string, string> = {
+		EVENT_CHECKIN: "活动签到",
+		EVENT_FEEDBACK: "活动反馈",
+		PROJECT_CREATION: "作品创建",
+		PROJECT_UPDATE: "作品更新",
+		PROJECT_LIKE: "作品点赞",
+		COMMENT_CREATION: "评论发布",
+		PROFILE_COMPLETION: "完善资料",
+		VOLUNTEER_SERVICE: "志愿服务",
+		MANUAL_SUBMISSION: "手动提交",
+	};
+	return typeLabels[type] || type;
+}
+
+export function batchReviewCheckboxLabel(type: string): string {
+	return `将「${getTypeLabel(type)}」纳入批量审核`;
 }
 
 export function ContributionReviewCenter() {
@@ -101,6 +155,12 @@ export function ContributionReviewCenter() {
 		rejected: 0,
 		total: 0,
 	});
+	// DEF-ADMIN-003：批量审核——选中待审项 + 二次确认（对齐 FE-5 单条确认口径）
+	const [selectedIds, setSelectedIds] = useState<string[]>([]);
+	const [batchReviewing, setBatchReviewing] = useState(false);
+	const [confirmBatch, setConfirmBatch] = useState<{
+		action: "APPROVE" | "REJECT";
+	} | null>(null);
 
 	useEffect(() => {
 		fetchStats(); // 初始化时获取统计数据
@@ -215,6 +275,122 @@ export function ContributionReviewCenter() {
 		}
 	};
 
+	// DEF-ADMIN-003：批量审核（仅当前列表中的待审项可勾选；终态项由服务端
+	// ADMIN-11 守卫兜底，返回 ALREADY_REVIEWED 不改判）
+	const pendingIds = contributions
+		.filter((contribution) => contribution.status === "PENDING")
+		.map((contribution) => contribution.id);
+	const allPendingSelected =
+		pendingIds.length > 0 &&
+		pendingIds.every((id) => selectedIds.includes(id));
+
+	const togglePendingSelection = (id: string) => {
+		setSelectedIds((current) =>
+			current.includes(id)
+				? current.filter((selected) => selected !== id)
+				: [...current, id],
+		);
+	};
+
+	const toggleAllPending = () => {
+		setSelectedIds(allPendingSelected ? [] : pendingIds);
+	};
+
+	const handleBatchReview = async (action: "APPROVE" | "REJECT") => {
+		if (selectedIds.length === 0) {
+			return;
+		}
+
+		setBatchReviewing(true);
+		try {
+			const status = action === "APPROVE" ? "APPROVED" : "REJECTED";
+			const successIds: string[] = [];
+			const failureReasons = new Map<string, string>();
+
+			// 服务端单次限 20 条：按片顺序提交，聚合为一份结果
+			for (const chunk of chunkForBatchReview(selectedIds)) {
+				try {
+					const response = await fetch(
+						"/api/admin/contributions/batch-review",
+						{
+							method: "POST",
+							headers: {
+								"Content-Type": "application/json",
+							},
+							body: JSON.stringify({
+								contributionIds: chunk,
+								status,
+								reviewNote: reviewNote || undefined,
+							}),
+						},
+					);
+
+					const data = (await response.json().catch(() => null)) as {
+						results?: {
+							id: string;
+							success: boolean;
+							error?: string;
+						}[];
+					} | null;
+
+					if (!response.ok || !data?.results) {
+						for (const id of chunk) {
+							failureReasons.set(id, "REVIEW_FAILED");
+						}
+						continue;
+					}
+
+					for (const result of data.results) {
+						if (result.success) {
+							successIds.push(result.id);
+						} else {
+							failureReasons.set(
+								result.id,
+								result.error ?? "REVIEW_FAILED",
+							);
+						}
+					}
+				} catch (error) {
+					console.error(
+						"Failed to batch review contributions:",
+						error,
+					);
+					for (const id of chunk) {
+						failureReasons.set(id, "REVIEW_FAILED");
+					}
+				}
+			}
+
+			if (failureReasons.size === 0) {
+				toast.success(
+					`批量${action === "APPROVE" ? "通过" : "驳回"}完成：成功 ${successIds.length} 条${
+						action === "APPROVE"
+							? "，积分已按贡献类型发放"
+							: "，结果已记录"
+					}`,
+				);
+			} else {
+				const reasonCounts = new Map<string, number>();
+				for (const reason of failureReasons.values()) {
+					const label = BATCH_ERROR_LABELS[reason] ?? reason;
+					reasonCounts.set(label, (reasonCounts.get(label) ?? 0) + 1);
+				}
+				const reasonSummary = [...reasonCounts]
+					.map(([label, count]) => `${label} ${count} 条`)
+					.join("，");
+				toast.warning(
+					`批量${action === "APPROVE" ? "通过" : "驳回"}完成：成功 ${successIds.length} 条，失败 ${failureReasons.size} 条（${reasonSummary}）`,
+				);
+			}
+
+			setSelectedIds([]);
+			fetchContributions();
+			fetchStats();
+		} finally {
+			setBatchReviewing(false);
+		}
+	};
+
 	const getStatusBadge = (status: string) => {
 		switch (status) {
 			case "PENDING":
@@ -241,21 +417,6 @@ export function ContributionReviewCenter() {
 			default:
 				return null;
 		}
-	};
-
-	const getTypeLabel = (type: string) => {
-		const typeLabels: Record<string, string> = {
-			EVENT_CHECKIN: "活动签到",
-			EVENT_FEEDBACK: "活动反馈",
-			PROJECT_CREATION: "作品创建",
-			PROJECT_UPDATE: "作品更新",
-			PROJECT_LIKE: "作品点赞",
-			COMMENT_CREATION: "评论发布",
-			PROFILE_COMPLETION: "完善资料",
-			VOLUNTEER_SERVICE: "志愿服务",
-			MANUAL_SUBMISSION: "手动提交",
-		};
-		return typeLabels[type] || type;
 	};
 
 	if (loading) {
@@ -360,6 +521,66 @@ export function ContributionReviewCenter() {
 				})}
 			</div>
 
+			{/* DEF-ADMIN-003：批量审核栏——当前列表存在待审项时出现，
+			    勾选待审卡后可一次通过/驳回（超 20 条自动分片顺序提交） */}
+			{pendingIds.length > 0 && (
+				<div
+					className={cn(HH_CARD, "flex flex-wrap items-center gap-3")}
+				>
+					<Checkbox
+						id="batch-select-all"
+						checked={allPendingSelected}
+						onCheckedChange={toggleAllPending}
+						disabled={batchReviewing}
+						aria-label="全选待审贡献"
+					/>
+					<label
+						htmlFor="batch-select-all"
+						className={cn(
+							HH_MUTED_TEXT,
+							"cursor-pointer select-none",
+						)}
+					>
+						全选待审（{pendingIds.length}）
+					</label>
+					<span className={cn(HH_MUTED_TEXT, "text-[13px]")}>
+						已选 {selectedIds.length} 项
+					</span>
+					<div className="ml-auto flex space-x-2">
+						<Button
+							size="sm"
+							className={`${HH_BTN_PRIMARY} ${HH_BTN_SM}`}
+							disabled={
+								selectedIds.length === 0 ||
+								batchReviewing ||
+								confirmBatch !== null
+							}
+							onClick={() =>
+								setConfirmBatch({ action: "APPROVE" })
+							}
+						>
+							<CheckCircle className="h-4 w-4" />
+							批量通过
+						</Button>
+						<Button
+							size="sm"
+							className={`${HH_BTN_GHOST} ${HH_BTN_SM} ${HH_BTN_DANGER_TEXT}`}
+							disabled={
+								selectedIds.length === 0 ||
+								batchReviewing ||
+								confirmBatch !== null
+							}
+							onClick={() =>
+								setConfirmBatch({ action: "REJECT" })
+							}
+						>
+							<XCircle className="h-4 w-4" />
+							批量驳回
+						</Button>
+					</div>
+				</div>
+			)}
+
 			{/* 贡献列表 */}
 			<div className="space-y-4">
 				{contributions.length === 0 ? (
@@ -383,9 +604,19 @@ export function ContributionReviewCenter() {
 										<User className="h-5 w-5" />
 									</span>
 									<div>
+										{/* DEF-ADMIN-008（B4）：主文案=贡献类型标签（Contribution
+											无 title 列），副文案=描述单行截断（完整描述见下方「贡献描述」块） */}
 										<h2 className={HH_H3}>
-											{contribution.title}
+											{getTypeLabel(contribution.type)}
 										</h2>
+										{contribution.description && (
+											<p
+												className={`mt-1 line-clamp-1 max-w-md text-sm ${HH_MUTED_TEXT}`}
+												title={contribution.description}
+											>
+												{contribution.description}
+											</p>
+										)}
 										<p className={`mt-1 ${HH_MUTED_TEXT}`}>
 											{contribution.user.name} (
 											{contribution.user.email})
@@ -458,6 +689,33 @@ export function ContributionReviewCenter() {
 								{/* 审核操作 (仅待审核状态显示)——写动作零点击 */}
 								{contribution.status === "PENDING" && (
 									<div className="space-y-3 border-t border-hh-line pt-4">
+										{/* DEF-ADMIN-003：纳入批量审核勾选 */}
+										<div className="flex items-center gap-2">
+											<Checkbox
+												id={`batch-${contribution.id}`}
+												checked={selectedIds.includes(
+													contribution.id,
+												)}
+												onCheckedChange={() =>
+													togglePendingSelection(
+														contribution.id,
+													)
+												}
+												disabled={batchReviewing}
+												aria-label={batchReviewCheckboxLabel(
+													contribution.type,
+												)}
+											/>
+											<label
+												htmlFor={`batch-${contribution.id}`}
+												className={cn(
+													HH_MUTED_TEXT,
+													"cursor-pointer select-none",
+												)}
+											>
+												纳入批量审核
+											</label>
+										</div>
 										<div>
 											<label
 												className={`mb-2 block ${HH_FIELD}`}
@@ -556,6 +814,48 @@ export function ContributionReviewCenter() {
 							{confirmReview?.action === "REJECT"
 								? "确认驳回"
 								: "确认通过"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			{/* DEF-ADMIN-003：批量审核二次确认（确认回调执行分片提交，payload 与单条口径一致） */}
+			<AlertDialog
+				open={confirmBatch !== null}
+				onOpenChange={(open) => !open && setConfirmBatch(null)}
+			>
+				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					<AlertDialogHeader>
+						<AlertDialogTitle className={HH_DIALOG_TITLE}>
+							{confirmBatch?.action === "REJECT"
+								? `确认批量驳回 ${selectedIds.length} 条贡献审核？`
+								: `确认批量通过 ${selectedIds.length} 条贡献审核？`}
+						</AlertDialogTitle>
+						<AlertDialogDescription className={HH_DIALOG_DESC}>
+							{confirmBatch?.action === "REJECT"
+								? "驳回后立即生效并逐条记录审核备注与审计日志，贡献者可在贡献记录中查看结果。"
+								: "通过后立即按贡献类型逐条发放积分并记录审计日志，结果对全站生效。"}
+							{reviewNote
+								? "已填写的审核备注将随每条记录写入。"
+								: "当前未填写审核备注，将以无备注写入。"}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel className={HH_DIALOG_CANCEL}>
+							取消
+						</AlertDialogCancel>
+						<AlertDialogAction
+							className={HH_DIALOG_ACTION}
+							onClick={() => {
+								if (confirmBatch) {
+									void handleBatchReview(confirmBatch.action);
+								}
+								setConfirmBatch(null);
+							}}
+						>
+							{confirmBatch?.action === "REJECT"
+								? "确认批量驳回"
+								: "确认批量通过"}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

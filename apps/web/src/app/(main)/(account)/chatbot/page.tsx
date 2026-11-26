@@ -1,15 +1,17 @@
 import { AiChat } from "@account/ai/components/AiChat";
+import { aiChatListQueryKey, aiChatQueryKey } from "@account/ai/lib/api";
 import {
 	HH_CANVAS,
 	HH_PAGE_SHELL,
 	HH_PAGE_SUB,
 	HH_PAGE_TITLE,
 } from "@account/events/components/huahuo-events";
-import { aiChatListQueryKey, aiChatQueryKey } from "@account/ai/lib/api";
 import {
 	getServerApiClient,
 	getServerQueryClient,
 } from "@community/lib-server/server";
+import { getSession } from "@shared/auth/lib/server";
+import { redirect } from "next/navigation";
 
 /**
  * P030 /chatbot · 花火化（工单 IMPL-R1-08）
@@ -18,8 +20,21 @@ import {
  *   不再消费共享 PageHeader（modules/shared 域非本单白名单，禁碰）。
  * - 取数/prefetch 逻辑零改动（ai.chats.$get + queryClient.prefetchQuery 原样保留，
  *   发送仍走既有 `/api/ai/chats/:chatId/messages` 口径，无新增真实 AI 能力）。
+ *
+ * DEF-ACCOUNT-005（B4）：补服务端会话门。该页是 (account) 组内唯一既无
+ * middleware 覆盖也无页内会话门的登录态页——AI chats API 挂 authMiddleware，
+ * 匿名直访此前直接抛「Failed to fetch chats」错误页而非导流登录。
+ * middleware 保护表同票补 `/chatbot` 条目；这里补页内门与 ACCOUNT-001
+ * （/projects/:id/edit）同手法，两道闸对称。权限只收紧：匿名 → redirect
+ * 登录（redirectTo 回跳），登录用户流程不变。
  */
 export default async function AiDemoPage() {
+	const session = await getSession();
+
+	if (!session) {
+		return redirect("/auth/login?redirectTo=%2Fchatbot");
+	}
+
 	const queryClient = getServerQueryClient();
 	const apiClient = await getServerApiClient();
 

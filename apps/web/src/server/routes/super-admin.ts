@@ -109,6 +109,16 @@ const reviewContributionSchema = z.object({
 	note: z.string().optional(),
 });
 
+// DEF-ADMIN-001（B3）：featured 切换请求体 schema——此前 /events/:id/featured 与
+// /projects/:id/featured 两个 PATCH 端点裸 `c.req.json()` 解构直取，非布尔脏值
+// （字符串/数字/缺失/对象）原样落 featured 列（缺失时 prisma 忽略 undefined 静默
+// no-op，类型错值 500）。zod 收口后既有合法请求 `{ featured: boolean }` 行为
+// 100% 不变，非法 body → 400 且不触库（zValidator 挂在鉴权中间件之后，
+// 未授权仍 403，不回 400 + zod 细节）。
+const featuredToggleSchema = z.object({
+	featured: z.boolean(),
+});
+
 const createBadgeSchema = z.object({
 	name: z.string().min(1, "勋章名称不能为空"),
 	description: z.string().min(1, "勋章描述不能为空"),
@@ -1204,55 +1214,62 @@ export const superAdminRouter = new Hono()
 	})
 
 	// PATCH /events/:id/featured - 切换活动精选状态
-	.patch("/events/:id/featured", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
+	.patch(
+		"/events/:id/featured",
+		// DEF-ADMIN-001（B3）：鉴权中间件先于 zValidator（403 优先于 400），
+		// 与本文件既有 /users/:id/ban 链式顺序一致
+		requirePermission(AdminPermission.MANAGE_SYSTEM),
+		zValidator("json", featuredToggleSchema),
+		async (c) => {
+			try {
+				const session = await auth.api.getSession({
+					headers: c.req.raw.headers,
+				});
 
-			if (
-				!session?.user ||
-				!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
-			) {
-				return c.json({ error: "Access denied" }, 403);
+				if (
+					!session?.user ||
+					!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
+				) {
+					return c.json({ error: "Access denied" }, 403);
+				}
+
+				const eventId = c.req.param("id");
+				const { featured } = c.req.valid("json");
+
+				// 检查活动是否存在
+				const event = await db.event.findUnique({
+					where: { id: eventId },
+				});
+
+				if (!event) {
+					return c.json({ error: "活动不存在" }, 404);
+				}
+
+				// 更新精选状态
+				const updatedEvent = await db.event.update({
+					where: { id: eventId },
+					data: { featured },
+				});
+
+				// 记录管理员操作
+				await logAdminAction({
+					adminId: session.user.id,
+					action: featured ? "FEATURE_EVENT" : "UNFEATURE_EVENT",
+					targetType: "Event",
+					targetId: eventId,
+					details: { eventTitle: event.title, featured },
+				});
+
+				return c.json({
+					success: true,
+					featured: updatedEvent.featured,
+				});
+			} catch (error) {
+				console.error("Error updating event featured status:", error);
+				return c.json({ error: "Internal server error" }, 500);
 			}
-
-			const eventId = c.req.param("id");
-			const { featured } = await c.req.json();
-
-			// 检查活动是否存在
-			const event = await db.event.findUnique({
-				where: { id: eventId },
-			});
-
-			if (!event) {
-				return c.json({ error: "活动不存在" }, 404);
-			}
-
-			// 更新精选状态
-			const updatedEvent = await db.event.update({
-				where: { id: eventId },
-				data: { featured },
-			});
-
-			// 记录管理员操作
-			await logAdminAction({
-				adminId: session.user.id,
-				action: featured ? "FEATURE_EVENT" : "UNFEATURE_EVENT",
-				targetType: "Event",
-				targetId: eventId,
-				details: { eventTitle: event.title, featured },
-			});
-
-			return c.json({
-				success: true,
-				featured: updatedEvent.featured,
-			});
-		} catch (error) {
-			console.error("Error updating event featured status:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+		},
+	)
 
 	// DELETE /events/:id - 删除活动
 	.delete("/events/:id", async (c) => {
@@ -1457,55 +1474,61 @@ export const superAdminRouter = new Hono()
 	})
 
 	// PATCH /projects/:id/featured - 切换作品精选状态
-	.patch("/projects/:id/featured", async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
+	.patch(
+		"/projects/:id/featured",
+		// DEF-ADMIN-001（B3）：同 /events/:id/featured，鉴权先于 zValidator
+		requirePermission(AdminPermission.MANAGE_SYSTEM),
+		zValidator("json", featuredToggleSchema),
+		async (c) => {
+			try {
+				const session = await auth.api.getSession({
+					headers: c.req.raw.headers,
+				});
 
-			if (
-				!session?.user ||
-				!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
-			) {
-				return c.json({ error: "Access denied" }, 403);
+				if (
+					!session?.user ||
+					!hasPermission(session.user, AdminPermission.MANAGE_SYSTEM)
+				) {
+					return c.json({ error: "Access denied" }, 403);
+				}
+
+				const projectId = c.req.param("id");
+				const { featured } = c.req.valid("json");
+
+				// 检查作品是否存在
+				const project = await db.project.findUnique({
+					where: { id: projectId },
+				});
+
+				if (!project) {
+					return c.json({ error: "作品不存在" }, 404);
+				}
+
+				// 更新精选状态
+				const updatedProject = await db.project.update({
+					where: { id: projectId },
+					data: { featured },
+				});
+
+				// 记录管理员操作
+				await logAdminAction({
+					adminId: session.user.id,
+					action: featured ? "FEATURE_PROJECT" : "UNFEATURE_PROJECT",
+					targetType: "Project",
+					targetId: projectId,
+					details: { projectTitle: project.title, featured },
+				});
+
+				return c.json({
+					success: true,
+					featured: updatedProject.featured,
+				});
+			} catch (error) {
+				console.error("Error updating project featured status:", error);
+				return c.json({ error: "Internal server error" }, 500);
 			}
-
-			const projectId = c.req.param("id");
-			const { featured } = await c.req.json();
-
-			// 检查作品是否存在
-			const project = await db.project.findUnique({
-				where: { id: projectId },
-			});
-
-			if (!project) {
-				return c.json({ error: "作品不存在" }, 404);
-			}
-
-			// 更新精选状态
-			const updatedProject = await db.project.update({
-				where: { id: projectId },
-				data: { featured },
-			});
-
-			// 记录管理员操作
-			await logAdminAction({
-				adminId: session.user.id,
-				action: featured ? "FEATURE_PROJECT" : "UNFEATURE_PROJECT",
-				targetType: "Project",
-				targetId: projectId,
-				details: { projectTitle: project.title, featured },
-			});
-
-			return c.json({
-				success: true,
-				featured: updatedProject.featured,
-			});
-		} catch (error) {
-			console.error("Error updating project featured status:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+		},
+	)
 
 	// DELETE /projects/:id - 删除作品
 	.delete("/projects/:id", async (c) => {
@@ -1587,71 +1610,92 @@ export const superAdminRouter = new Hono()
 	// （MANAGE_SYSTEM_CONFIG：ROLE_PERMISSIONS 里 super_admin 全集必含；
 	// operation_admin 未持有 → 403）。details 为 Json 字段原样返回
 	// （写入侧已核查：logAdminAction 调用点均不含密码/token 明文）。
-	.get("/admin-logs", zValidator("query", adminLogQuerySchema), async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
-
-			if (
-				!session?.user ||
-				!hasPermission(
-					session.user,
-					AdminPermission.MANAGE_SYSTEM_CONFIG,
-				)
-			) {
-				return c.json({ error: "Access denied" }, 403);
+	// DEF-ADMIN-007（B4）：分页参数校验不再走 zValidator 默认失败响应——
+	// 非法 limit（如 101）曾把 zod 全量 issue 原样回给客户端。改为自定义
+	// hook 短路：非法 query → 400 固定业务文案（响应体不含 zod 内部细节），
+	// 鉴权先于参数校验的既有顺序保持（zValidator 原位于鉴权之前）。
+	.get(
+		"/admin-logs",
+		(c, next) => {
+			const parsed = adminLogQuerySchema.safeParse(c.req.query());
+			if (!parsed.success) {
+				return c.json(
+					{
+						error: "Invalid page/limit, must be integers (page >= 1, 1 <= limit <= 100)",
+					},
+					400,
+				);
 			}
+			return next();
+		},
+		async (c) => {
+			try {
+				const session = await auth.api.getSession({
+					headers: c.req.raw.headers,
+				});
 
-			const { page, limit, action, targetType } = c.req.valid("query");
-			const skip = (page - 1) * limit;
+				if (
+					!session?.user ||
+					!hasPermission(
+						session.user,
+						AdminPermission.MANAGE_SYSTEM_CONFIG,
+					)
+				) {
+					return c.json({ error: "Access denied" }, 403);
+				}
 
-			const where: {
-				action?: string;
-				targetType?: string;
-			} = {};
-			if (action) {
-				where.action = action;
-			}
-			if (targetType) {
-				where.targetType = targetType;
-			}
+				// hook 已保证合法（含 default 回填），此处 parse 必成功
+				const { page, limit, action, targetType } =
+					adminLogQuerySchema.parse(c.req.query());
+				const skip = (page - 1) * limit;
 
-			const [logs, total] = await Promise.all([
-				db.adminLog.findMany({
-					where,
-					include: {
-						admin: {
-							select: {
-								id: true,
-								name: true,
-								username: true,
-								email: true,
+				const where: {
+					action?: string;
+					targetType?: string;
+				} = {};
+				if (action) {
+					where.action = action;
+				}
+				if (targetType) {
+					where.targetType = targetType;
+				}
+
+				const [logs, total] = await Promise.all([
+					db.adminLog.findMany({
+						where,
+						include: {
+							admin: {
+								select: {
+									id: true,
+									name: true,
+									username: true,
+									email: true,
+								},
 							},
 						},
-					},
-					orderBy: { createdAt: "desc" },
-					skip,
-					take: limit,
-				}),
-				db.adminLog.count({ where }),
-			]);
+						orderBy: { createdAt: "desc" },
+						skip,
+						take: limit,
+					}),
+					db.adminLog.count({ where }),
+				]);
 
-			return c.json({
-				success: true,
-				data: logs,
-				pagination: {
-					page,
-					limit,
-					total,
-					totalPages: Math.ceil(total / limit),
-				},
-			});
-		} catch (error) {
-			console.error("Error fetching admin logs:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+				return c.json({
+					success: true,
+					data: logs,
+					pagination: {
+						page,
+						limit,
+						total,
+						totalPages: Math.ceil(total / limit),
+					},
+				});
+			} catch (error) {
+				console.error("Error fetching admin logs:", error);
+				return c.json({ error: "Internal server error" }, 500);
+			}
+		},
+	)
 
 	// 获奖证书管理路由
 	// GET /certificates - 获取所有获奖证书

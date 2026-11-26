@@ -13,7 +13,11 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { EventCardEvent } from "./EventCard";
-import { getEventTypeLabel, getStatusStyle } from "./EventCard";
+import {
+	getEventTypeLabel,
+	getRegistrationStatusLabel,
+	getStatusStyle,
+} from "./EventCard";
 import { GradientCover } from "./GradientCover";
 
 /**
@@ -111,6 +115,7 @@ export function EventCardCompact({
 								{statusStyle.label}
 							</span>
 						) : null}
+						{/* DEF-EVENTS-029：文案出中文（复用 EventCard 映射），不再直出英文枚举 */}
 						{registrationStatus ? (
 							<span
 								className={cn(
@@ -120,7 +125,7 @@ export function EventCardCompact({
 									] ?? REGISTRATION_TAG_CLASS.CANCELLED,
 								)}
 							>
-								{registrationStatus}
+								{getRegistrationStatusLabel(registrationStatus)}
 							</span>
 						) : null}
 					</div>

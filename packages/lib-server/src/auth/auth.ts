@@ -785,7 +785,9 @@ export const auth = betterAuth({
 				return validation.isValid;
 			},
 			otpLength: 6,
-			expiresIn: 300, // 5 minutes
+			// DEF-PHONE-MSG：300s→600s。生产无 dev 一键填入，用户切应用抄码普遍超过
+			// 5 分钟导致 "OTP expired"；10 分钟窗口覆盖人工切换时延，安全裕度仍足。
+			expiresIn: 600, // 10 minutes
 			allowedAttempts: 3,
 			requireVerification: false, // 允许未验证手机号登录，以支持重复登录场景
 			callbackOnVerification: async ({ phoneNumber, user }, request) => {

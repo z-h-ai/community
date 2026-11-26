@@ -1,3 +1,5 @@
+// DEF-EVENTS-022（B4）：报名状态枚举单一事实源（对齐 Prisma 六值全集）
+import { REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
 import { NotificationService } from "@/features/notifications/service";
 import { canManageEvent } from "@/features/permissions/events";
 import { auth } from "@community/lib-server/auth";
@@ -60,29 +62,15 @@ const registerSchema = z.object({
 		.default([]),
 });
 
+// DEF-EVENTS-022（B4）：状态枚举改引共享全集常量（单一事实源），
+// 值集与原手写枚举完全一致，行为零变化。
 const updateRegistrationSchema = z.object({
-	status: z.enum([
-		"PENDING_PAYMENT",
-		"PENDING",
-		"APPROVED",
-		"WAITLISTED",
-		"REJECTED",
-		"CANCELLED",
-	]),
+	status: z.enum(REGISTRATION_STATUSES),
 	reviewNote: z.string().optional(),
 });
 
 const getRegistrationsSchema = z.object({
-	status: z
-		.enum([
-			"PENDING_PAYMENT",
-			"PENDING",
-			"APPROVED",
-			"WAITLISTED",
-			"REJECTED",
-			"CANCELLED",
-		])
-		.optional(),
+	status: z.enum(REGISTRATION_STATUSES).optional(),
 	page: z
 		.string()
 		.transform((val) => Number.parseInt(val) || 1)
@@ -324,6 +312,19 @@ app.post(
 			console.error("Error registering for event:", error);
 
 			// Handle specific error cases
+			// G14-F2：被拒报名者重报是组织者裁决导致的状态冲突，
+			// 返回 409（与重复报名同族）而非兜底 500
+			if (error.message?.includes("rejected by the organizer")) {
+				return c.json(
+					{
+						success: false,
+						error: error.message,
+						code: "REGISTRATION_REJECTED",
+					},
+					409,
+				);
+			}
+
 			if (error.message?.includes("already registered")) {
 				return c.json(
 					{
