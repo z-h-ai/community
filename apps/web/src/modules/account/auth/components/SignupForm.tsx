@@ -39,8 +39,8 @@ import { withQuery } from "ufo";
 import { z } from "zod/v4";
 import {
 	type OAuthProvider,
-	oAuthProviders,
 	WECHAT_LOGIN_ENABLED,
+	oAuthProviders,
 } from "../constants/oauth-providers";
 import { SocialSigninButton } from "./SocialSigninButton";
 import { HH_BTN_GHOST, HH_BTN_LG } from "./huahuo-form";
@@ -267,13 +267,18 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 
 					<Form {...form}>
 						<form
-							className="flex flex-col items-stretch gap-[18px]"
+							/* DARK-R1-ACCOUNT T1：桌面（≥lg）字段两列平铺，短字段并排、
+							    长字段/整行件 col-span-full；<lg 仍 flex 单列，零变化 */
+							className="flex flex-col items-stretch gap-[18px] lg:grid lg:grid-cols-2 lg:gap-x-6"
 							onSubmit={form.handleSubmit(onSubmit)}
 						>
 							{form.formState.isSubmitted &&
 								form.formState.errors.root && (
 									<div
-										className={HH_NOTICE_ERROR}
+										className={cn(
+											HH_NOTICE_ERROR,
+											"lg:col-span-full",
+										)}
 										role="alert"
 									>
 										<AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
@@ -352,7 +357,7 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 								control={form.control}
 								name="password"
 								render={({ field }) => (
-									<FormItem className="gap-2">
+									<FormItem className="gap-2 lg:col-span-full">
 										<FormLabel className={HH_LABEL}>
 											{t("auth.signup.password")}
 										</FormLabel>
@@ -370,7 +375,7 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 								control={form.control}
 								name="acceptAgreements"
 								render={({ field }) => (
-									<FormItem className="flex flex-row items-start gap-2.5 space-x-0 space-y-0">
+									<FormItem className="flex flex-row items-start gap-2.5 space-x-0 space-y-0 lg:col-span-full">
 										<FormControl>
 											<Checkbox
 												checked={field.value}
@@ -416,7 +421,7 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 							/>
 
 							<Button
-								className={HH_SUBMIT}
+								className={cn(HH_SUBMIT, "lg:col-span-full")}
 								type="submit"
 								disabled={form.formState.isSubmitting}
 							>
