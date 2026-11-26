@@ -1,11 +1,10 @@
 "use client";
 
+import { useContactFormMutation } from "@/modules/public/home/lib/api";
 import {
 	type ContactFormValues,
 	contactFormSchema,
 } from "@/server/routes/contact/types";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useContactFormMutation } from "@/modules/public/home/lib/api";
 import { Alert, AlertTitle } from "@community/ui/ui/alert";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -18,6 +17,7 @@ import {
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { MailCheckIcon, MailIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -50,9 +50,9 @@ export function ContactForm() {
 			{form.formState.isSubmitSuccessful ? (
 				<Alert
 					variant="default"
-					className="border-green-200 bg-green-50 text-green-800"
+					className="border-hh-line bg-hh-fill text-hh-ink"
 				>
-					<MailCheckIcon />
+					<MailCheckIcon className="text-hh-orange-d" />
 					<AlertTitle>
 						{t("contact.form.notifications.success")}
 					</AlertTitle>
@@ -72,37 +72,39 @@ export function ContactForm() {
 							</Alert>
 						)}
 
-						<FormField
-							control={form.control}
-							name="name"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>
-										{t("contact.form.name")}
-									</FormLabel>
-									<FormControl>
-										<Input {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+							<FormField
+								control={form.control}
+								name="name"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>
+											{t("contact.form.name")}
+										</FormLabel>
+										<FormControl>
+											<Input {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 
-						<FormField
-							control={form.control}
-							name="email"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>
-										{t("contact.form.email")}
-									</FormLabel>
-									<FormControl>
-										<Input {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+							<FormField
+								control={form.control}
+								name="email"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>
+											{t("contact.form.email")}
+										</FormLabel>
+										<FormControl>
+											<Input {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
 
 						<FormField
 							control={form.control}
