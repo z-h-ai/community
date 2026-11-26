@@ -224,7 +224,7 @@ export function TiptapRichEditor({
 					onClick={() => editor.chain().focus().toggleBold().run()}
 					className={`h-8 w-8 p-0 ${
 						editor.isActive("bold")
-							? "bg-blue-100 text-blue-700"
+							? "bg-hh-orange-soft text-hh-orange-d"
 							: ""
 					}`}
 					title="粗体"
@@ -239,7 +239,7 @@ export function TiptapRichEditor({
 					onClick={() => editor.chain().focus().toggleItalic().run()}
 					className={`h-8 w-8 p-0 ${
 						editor.isActive("italic")
-							? "bg-blue-100 text-blue-700"
+							? "bg-hh-orange-soft text-hh-orange-d"
 							: ""
 					}`}
 					title="斜体"
@@ -254,7 +254,7 @@ export function TiptapRichEditor({
 					onClick={() => editor.chain().focus().toggleStrike().run()}
 					className={`h-8 w-8 p-0 ${
 						editor.isActive("strike")
-							? "bg-blue-100 text-blue-700"
+							? "bg-hh-orange-soft text-hh-orange-d"
 							: ""
 					}`}
 					title="删除线"
@@ -273,7 +273,7 @@ export function TiptapRichEditor({
 					}
 					className={`h-8 w-8 p-0 ${
 						editor.isActive("bulletList")
-							? "bg-blue-100 text-blue-700"
+							? "bg-hh-orange-soft text-hh-orange-d"
 							: ""
 					}`}
 					title="无序列表"
@@ -290,7 +290,7 @@ export function TiptapRichEditor({
 					}
 					className={`h-8 w-8 p-0 ${
 						editor.isActive("orderedList")
-							? "bg-blue-100 text-blue-700"
+							? "bg-hh-orange-soft text-hh-orange-d"
 							: ""
 					}`}
 					title="有序列表"
@@ -307,7 +307,7 @@ export function TiptapRichEditor({
 					}
 					className={`h-8 w-8 p-0 ${
 						editor.isActive("blockquote")
-							? "bg-blue-100 text-blue-700"
+							? "bg-hh-orange-soft text-hh-orange-d"
 							: ""
 					}`}
 					title="引用"
