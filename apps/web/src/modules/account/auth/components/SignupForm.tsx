@@ -40,6 +40,7 @@ import { z } from "zod/v4";
 import {
 	type OAuthProvider,
 	oAuthProviders,
+	WECHAT_LOGIN_ENABLED,
 } from "../constants/oauth-providers";
 import { SocialSigninButton } from "./SocialSigninButton";
 import { HH_BTN_GHOST, HH_BTN_LG } from "./huahuo-form";
@@ -427,8 +428,13 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 						</form>
 					</Form>
 
+					{/* 2026-11-26：仅在有「启用中」的社交登录时渲染分隔线与社交区，
+					    避免微信随 WECHAT_LOGIN_ENABLED 隐藏后残留空分隔线 */}
 					{config.auth.enableSignup &&
-						config.auth.enableSocialLogin && (
+						config.auth.enableSocialLogin &&
+						Object.keys(oAuthProviders).some(
+							(p) => p !== "wechat" || WECHAT_LOGIN_ENABLED,
+						) && (
 							<>
 								<div className="relative my-6">
 									<div className="h-px bg-hh-line" />
@@ -444,9 +450,12 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 										form.watch("acceptAgreements");
 
 									// Separate WeChat and other social login providers
-									const wechatProvider = socialProviders.find(
-										(p) => p === "wechat",
-									);
+									// 微信随 WECHAT_LOGIN_ENABLED 隐藏（2026-11-26 暂不支持）
+									const wechatProvider = WECHAT_LOGIN_ENABLED
+										? socialProviders.find(
+												(p) => p === "wechat",
+											)
+										: undefined;
 									const otherProviders =
 										socialProviders.filter(
 											(p) => p !== "wechat",

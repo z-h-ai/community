@@ -110,6 +110,32 @@ export function Footer({ variant = "full" }: FooterProps) {
 					<Link href="/insights" className="hover:text-hh-ink">
 						{t("common.menu.insights")}
 					</Link>
+					{/* DEF-PUBLIC-006（B4）：网站收录域入口——websites 五条端点
+					    （列表/提交/点击计数/点赞/取消点赞）此前全站零前端调用方，
+					    /websites 收录页为唯一消费面，与上排孤儿页同一回收口径 */}
+					<Link href="/websites" className="hover:text-hh-ink">
+						{t("common.menu.websites")}
+					</Link>
+				</div>
+
+				{/* 2026-11-25 main 侧 59bd9bf：页脚补充公司业务简介、办公地址与
+				 * 联系方式（公安备案审核要求），与上排入口排、下方备案号区相邻 */}
+				<div className="flex flex-col gap-1 text-[13px] leading-5">
+					<p>
+						深圳市智回科技有限公司 · 专注 AI 社区与智能应用产品研发
+					</p>
+					<p>
+						地址：深圳市龙岗区平湖街道禾花社区富安大道8号海源创新中心802K2
+					</p>
+					<p>
+						电话：17679982347 · 邮箱：
+						<a
+							href="mailto:contact@z-h-ai.com"
+							className="hover:text-hh-ink"
+						>
+							contact@z-h-ai.com
+						</a>
+					</p>
 				</div>
 
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
