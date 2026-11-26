@@ -342,13 +342,10 @@ export function CommentAdminDashboard() {
 
 	return (
 		<div className="space-y-6">
-			{/* 页面标题和统计 */}
-			<div className="flex items-center justify-between">
-				<div>
-					<h2 className="text-2xl font-bold">评论管理</h2>
-					<p className="text-muted-foreground">管理和审核用户评论</p>
-				</div>
-
+			{/* DARK-R1 X-1（ADMIN 移交消费）：双页头收敛——page 层 HH_PAGE_HEAD
+			    已渲染「评论管理」标题，组件内不再重复 h2/副标题，只保留
+			    系统设置/刷新操作行（功能不变）。 */}
+			<div className="flex justify-end">
 				<div className="flex gap-2">
 					<Button
 						variant="outline"
@@ -371,9 +368,11 @@ export function CommentAdminDashboard() {
 				</div>
 			</div>
 
-			{/* 统计卡片 */}
+			{/* 统计卡片——DARK-R1 X-2（ADMIN 移交消费）：admin 侧栏布局下桌面
+			    内容列仅 ~724px，md:grid-cols-6 每列 ~100px 致卡内文字竖排断行；
+			    改阶梯断点 md:3 → lg:4（724px 时 ~175px/列）→ xl:6，≥4 列且不塌陷。 */}
 			{stats && (
-				<div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+				<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
 					<Card>
 						<CardContent className="p-4">
 							<div className="flex items-center gap-2">
