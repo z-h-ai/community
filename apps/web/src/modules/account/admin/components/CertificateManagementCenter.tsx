@@ -633,13 +633,15 @@ export function CertificateManagementCenter() {
 								className={`${HH_SEARCH_INPUT} pl-9`}
 							/>
 						</div>
-						<div className="flex gap-2">
+						{/* DARK-R1-ADMIN 票4：窄视口三个固定 120px 触发器放不下，
+						    压到 min-content 仍溢出 41px → 允许换行 + 窄屏半宽（sm 起恢复 120px）。 */}
+						<div className="flex flex-wrap gap-2">
 							<Select
 								value={filterLevel}
 								onValueChange={setFilterLevel}
 							>
 								<SelectTrigger
-									className={`${HH_SELECT_TRIGGER} h-11 w-[120px]`}
+									className={`${HH_SELECT_TRIGGER} h-11 w-[calc(50%-6px)] sm:w-[120px]`}
 								>
 									<SelectValue placeholder="奖项级别" />
 								</SelectTrigger>
@@ -657,7 +659,7 @@ export function CertificateManagementCenter() {
 								onValueChange={setFilterCategory}
 							>
 								<SelectTrigger
-									className={`${HH_SELECT_TRIGGER} h-11 w-[120px]`}
+									className={`${HH_SELECT_TRIGGER} h-11 w-[calc(50%-6px)] sm:w-[120px]`}
 								>
 									<SelectValue placeholder="奖项类别" />
 								</SelectTrigger>
@@ -684,7 +686,7 @@ export function CertificateManagementCenter() {
 								onValueChange={setFilterGenerated}
 							>
 								<SelectTrigger
-									className={`${HH_SELECT_TRIGGER} h-11 w-[120px]`}
+									className={`${HH_SELECT_TRIGGER} h-11 w-[calc(50%-6px)] sm:w-[120px]`}
 								>
 									<SelectValue placeholder="生成状态" />
 								</SelectTrigger>

@@ -12,6 +12,10 @@
 import { createFunctionalRoleDisplayNameResolver } from "@/features/functional-roles/display-name";
 import { useToast } from "@/hooks/use-toast";
 import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
+import {
 	AlertDialog,
 	AlertDialogAction,
 	AlertDialogCancel,
@@ -21,11 +25,6 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
-import {
-	AdminPermission,
-	hasPermission,
-} from "@community/lib-shared/auth/permissions";
-import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -38,6 +37,7 @@ import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import { Switch } from "@community/ui/ui/switch";
 import { Textarea } from "@community/ui/ui/textarea";
+import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import {
 	Loader2,
 	Pencil,
@@ -405,12 +405,17 @@ export function SystemFunctionalRolesManagement() {
 							</p>
 						</div>
 					) : (
-						<div className="space-y-3">
+						/* 票3（DARK-R1-ADMIN）桌面平铺：角色卡单列窄条改 ≥sm 两列网格，
+						    单卡内部布局零改动；min-w-0 防长翻译 key 撑破网格列。 */
+						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 							{roles.map((role) => {
 								const displayName =
 									resolveRoleDisplayName(role);
 								return (
-									<div key={role.id} className={HH_CARD_SOFT}>
+									<div
+										key={role.id}
+										className={`${HH_CARD_SOFT} min-w-0`}
+									>
 										<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 											<div>
 												<div className="flex flex-wrap items-center gap-2">
