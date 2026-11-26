@@ -11,6 +11,13 @@
  * /events/series/manage/** were previously unprotected and only relied on
  * in-page client-side redirects. They are now covered so protection is
  * symmetric. Existing entries must never be removed or narrowed.
+ *
+ * DEF-ACCOUNT-005 (B4): /chatbot is an authenticated-only page (AI chats
+ * API is behind authMiddleware) but was the last (account) group route with
+ * neither middleware coverage nor an in-page session gate — anonymous visits
+ * hit an opaque "Failed to fetch chats" error instead of the login redirect.
+ * Covered here so the account-side protection is symmetric with the rest of
+ * the group; the page itself adds a server-side gate in the same ticket.
  */
 export const protectedRouteMatchers = [
 	/^\/me(\/|$)/,
@@ -36,6 +43,9 @@ export const protectedRouteMatchers = [
 	// Covers /events/series/manage, /events/series/manage/create and
 	// /events/series/manage/[seriesId]/edit.
 	/^\/events\/series\/manage(\/|$)/,
+	// DEF-ACCOUNT-005: AI 聊天页此前是 (account) 组内唯一既无 middleware
+	// 覆盖也无页内会话门的登录态页（匿名直访落「获取会话失败」错误页）。
+	/^\/chatbot(\/|$)/,
 ] as const;
 
 export function isProtectedRoute(pathname: string): boolean {

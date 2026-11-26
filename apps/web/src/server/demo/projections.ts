@@ -182,8 +182,8 @@ export function getEvent(
 	const event = findEvent(context, eventId);
 	const summary = toEventSummary(context, event.id);
 	const submissionsEnabled = isEventSubmissionsEnabled(event);
-	const isVotingOpen =
-		event.type === "HACKATHON" && (event.votingOpen ?? false);
+	// 与投票提交接口同口径（只看 votingOpen，不分活动类型），live 大屏/投票页同步修正
+	const isVotingOpen = event.votingOpen ?? false;
 	const submissionWindowOpen =
 		(event.submissionsOpen ?? true) &&
 		new Date(event.startTime).getTime() <= context.now.getTime() &&

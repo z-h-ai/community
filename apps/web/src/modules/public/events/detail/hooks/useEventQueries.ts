@@ -24,6 +24,9 @@ export const eventKeys = {
 		[...eventKeys.all, "userFeedback", id, userId] as const,
 	projectSubmissions: (id: string) =>
 		[...eventKeys.all, "projectSubmissions", id] as const,
+	// DEF-EVENTS-025（B4）：AI 推荐簇（GET / refresh 共用同一缓存键）
+	recommendations: (id: string) =>
+		[...eventKeys.all, "recommendations", id] as const,
 };
 
 // Event engagement hook

@@ -55,6 +55,8 @@ export function SubmissionQrVotePage(props: {
 	eventTitle: string | null;
 	submission: GallerySubmission;
 	isVotingOpen: boolean;
+	/** 投票窗口确已结束（endTime 已过）：关闭态区分「未开放」与「已结束」 */
+	votingEnded?: boolean;
 	/** demo = DEMO_JSON 投影（/api/demo/...），live = 真实 API（默认） */
 	dataSource?: "demo" | "live";
 	/** demo 数据面：活动报名状态来自 demo 投影（真实报名接口不适用演示身份） */
@@ -66,6 +68,7 @@ export function SubmissionQrVotePage(props: {
 		eventTitle,
 		submission,
 		isVotingOpen,
+		votingEnded = false,
 		dataSource = "live",
 		demoRegistration = null,
 	} = props;
@@ -419,11 +422,17 @@ export function SubmissionQrVotePage(props: {
 			};
 		}
 		if (!isVotingOpen) {
-			return {
-				tone: "muted" as const,
-				title: "投票已结束",
-				description: "本活动已停止投票",
-			};
+			return votingEnded
+				? {
+						tone: "muted" as const,
+						title: "投票已结束",
+						description: "本活动已停止投票",
+					}
+				: {
+						tone: "muted" as const,
+						title: "投票未开放",
+						description: "本活动暂未开放投票",
+					};
 		}
 		if (autoVoteState === "running") {
 			return {
@@ -549,7 +558,11 @@ export function SubmissionQrVotePage(props: {
 				</div>
 				<div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
 					<Badge className={isVotingOpen ? HH_TAG_HOT : HH_TAG}>
-						{isVotingOpen ? "投票中" : "已结束"}
+						{isVotingOpen
+							? "投票中"
+							: votingEnded
+								? "已结束"
+								: "未开放"}
 					</Badge>
 					<Button
 						variant="ghost"

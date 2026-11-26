@@ -56,6 +56,7 @@ export default function EventManagePage() {
 	const {
 		event,
 		registrations,
+		filteredRegistrations,
 		loading,
 		registrationsLoading,
 		activeTab,
@@ -317,7 +318,7 @@ export default function EventManagePage() {
 							className="mt-3 lg:mt-6"
 						>
 							<EventRegistrationsTab
-								registrations={registrations}
+								registrations={filteredRegistrations}
 								loading={registrationsLoading}
 								statusFilter={statusFilter}
 								requireProjectSubmission={
