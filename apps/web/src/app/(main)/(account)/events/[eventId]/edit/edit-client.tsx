@@ -333,12 +333,19 @@ export default function EventEditPage() {
 		// DEF-EVENTS-006（B2）：非 DRAFT/PUBLISHED 中间态（REGISTRATION_CLOSED/
 		// ONGOING/COMPLETED/CANCELLED）保存时原样保留——编辑页不再把进行中/
 		// 已完成活动静默打回 PUBLISHED（服务端迁移守卫会拒该跳变）
-		status: string = event?.status ?? "PUBLISHED",
+		status?: string,
 	) => {
 		setIsSubmitting(true);
 
+		// T-EV2-03：显式 status（保存草稿/发布）优先，未传时沿用当前活动状态
+		const effectiveStatus = status ?? event?.status ?? "PUBLISHED";
+		// DEF-EVENTS-031（MAIN 裁决方案①）：仅「保存草稿」显式动作停留编辑页 +
+		// toast 暂存成功，不再把只想暂存的组织者带离编辑上下文；主按钮保存/
+		// 表单「发布」跳管理台、横幅快速发布停留原页两路径现状保持不动
+		const isDraftAction = status === "DRAFT";
+
 		try {
-			const dataWithStatus = { ...formData, status };
+			const dataWithStatus = { ...formData, status: effectiveStatus };
 
 			const response = await fetch(`/api/events/${eventId}`, {
 				method: "PUT",
@@ -352,9 +359,15 @@ export default function EventEditPage() {
 				// T-EV2-04: 编辑成功后立即失效活动列表/详情等缓存，
 				// 避免返回列表页时 staleTime 窗口内仍展示编辑前的旧内容
 				cacheInvalidation.onEventUpdate(queryClient, eventId);
-				const actionText = status === "DRAFT" ? "保存为草稿" : "更新";
-				toast.success(`活动${actionText}成功！`);
-				router.push(`/events/${eventId}/manage`);
+				if (isDraftAction) {
+					toast.success("草稿已暂存");
+				} else {
+					// 非「保存草稿」路径文案维持原口径（含主按钮存 DRAFT 场景）
+					const actionText =
+						effectiveStatus === "DRAFT" ? "保存为草稿" : "更新";
+					toast.success(`活动${actionText}成功！`);
+					router.push(`/events/${eventId}/manage`);
+				}
 			} else {
 				const error = await response.json();
 				// Handle content moderation errors with more specific messaging

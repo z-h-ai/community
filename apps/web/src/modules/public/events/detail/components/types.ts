@@ -22,6 +22,8 @@ export interface EventData {
 	requireApproval: boolean;
 	requireProjectSubmission?: boolean;
 	submissionsEnabled?: boolean | null;
+	/** DEF-EVENTS-021（B4）：投稿截止时间（ISO 字符串；前端感知口径，服务端投稿门同源） */
+	projectSubmissionDeadline?: string | null;
 	registrationSuccessInfo?: string;
 	registrationSuccessImage?: string;
 	registrationPendingInfo?: string;

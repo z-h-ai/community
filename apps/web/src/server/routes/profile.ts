@@ -644,6 +644,8 @@ export const profileRouter = new Hono()
 			// 分页参数：limit 默认 50、上限 200，非法值返回 400（VFY-ACCOUNT-13）
 			const limitParam = c.req.query("limit");
 			const offsetParam = c.req.query("offset");
+			const pageParam = c.req.query("page");
+			const searchParam = c.req.query("search");
 
 			let limit = 50;
 			if (limitParam !== undefined && limitParam !== "") {
@@ -675,12 +677,53 @@ export const profileRouter = new Hono()
 					);
 				}
 				offset = parsedOffset;
+			} else if (pageParam !== undefined && pageParam !== "") {
+				// DEF-ACCOUNT-006（B4）：UserCardList 消费面按 page/limit 翻页——
+				// 未显式传 offset 时由 page 推导，存量 offset 调用方语义不变
+				const parsedPage = Number(pageParam);
+				if (!Number.isInteger(parsedPage) || parsedPage < 1) {
+					return c.json(
+						{ error: "Invalid page: must be a positive integer" },
+						400,
+					);
+				}
+				offset = (parsedPage - 1) * limit;
 			}
 
+			// DEF-ACCOUNT-006（B4）：名录搜索（name/bio/skills，口径对齐
+			// user/follows.ts 同款搜索条件）
+			const search = searchParam?.trim();
+			const searchCondition = search
+				? {
+						OR: [
+							{
+								name: {
+									contains: search,
+									mode: "insensitive" as const,
+								},
+							},
+							{
+								bio: {
+									contains: search,
+									mode: "insensitive" as const,
+								},
+							},
+							{
+								skills: {
+									hasSome: [search],
+								},
+							},
+						],
+					}
+				: {};
+
+			const memberWhere = {
+				profilePublic: true, // Only show public profiles
+				...searchCondition,
+			};
+
 			const members = await db.user.findMany({
-				where: {
-					profilePublic: true, // Only show public profiles
-				},
+				where: memberWhere,
 				select: {
 					id: true,
 					name: true,
@@ -731,7 +774,29 @@ export const profileRouter = new Hono()
 				};
 			});
 
-			return c.json({ members: sanitizedMembers });
+			// DEF-ACCOUNT-006（B4）：补 UserCardList 兼容分页面
+			//（data.users + data.pagination，page/limit/total/totalPages），
+			// `members` 键原样保留——存量契约（privacy-trim VFY-ACCOUNT-13
+			// 断言）不破坏。count 结果缺省（mock/极端场景）按 0 处理。
+			const totalRows = await db.user.count({ where: memberWhere });
+			const total = typeof totalRows === "number" ? totalRows : 0;
+			const page = offsetParam
+				? Math.floor(offset / limit) + 1
+				: Number.parseInt(pageParam ?? "1") || 1;
+
+			return c.json({
+				success: true,
+				data: {
+					users: sanitizedMembers,
+					pagination: {
+						page,
+						limit,
+						total,
+						totalPages: Math.ceil(total / limit),
+					},
+				},
+				members: sanitizedMembers,
+			});
 		} catch (error) {
 			console.error("Error fetching members:", error);
 			return c.json({ error: "Internal server error" }, 500);

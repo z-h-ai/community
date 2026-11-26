@@ -360,9 +360,10 @@
 				"serverError": "服务器暂时无法响应，请稍后重试",
 				"sessionExpired": "登录会话已过期，请重新登录",
 				"smsServiceNotConfigured": "短信服务配置不完整，请联系管理员",
-				"tooManyAttempts": "登录尝试次数过多，请稍后再试",
+				"tooManyAttempts": "验证码尝试次数过多，请重新发送验证码",
 				"phoneRequired": "请输入手机号码"
 			},
+			"codeValidityTips": "验证码 10 分钟内有效；重新发送后，请使用最新一条短信中的验证码",
 			"forgotPassword": "忘记密码？",
 			"hints": {
 				"acceptAgreements": "请先同意隐私政策和用户协议，然后继续使用第三方登录",
@@ -692,7 +693,8 @@
 			"pricing": "价格",
 			"privacy": "隐私政策",
 			"roles": "职能角色",
-			"terms": "服务条款"
+			"terms": "服务条款",
+			"websites": "网站收录"
 		},
 		"reset": "重置",
 		"saveChanges": "保存更改",
@@ -4557,6 +4559,19 @@
 		"badgesSection": "勋章收藏",
 		"certificatesSection": "获奖证书",
 		"collaborationInfo": "协作信息",
+		"comments": "评论",
+		"commentsCollapse": "收起",
+		"commentsEmpty": "还没有留下评论",
+		"commentsExpand": "查看更多评论",
+		"deletedComment": "该评论已删除",
+		"entityTypes": {
+			"post": "帖子",
+			"project": "作品",
+			"event": "活动",
+			"task": "任务",
+			"article": "文章",
+			"organization": "组织"
+		},
 		"communityProfile": "社区档案",
 		"connectionSummary": "你们一起参加了 {count} 个活动，真是难得的缘分！",
 		"editProfile": "编辑资料",

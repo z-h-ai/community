@@ -23,8 +23,12 @@ import {
 	PencilIcon,
 	PhoneIcon,
 	UserIcon,
+	WandSparklesIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast as sonnerToast } from "sonner";
 
 const GENDER_OPTIONS = [
 	{ value: "MALE", label: "男" },
@@ -52,9 +56,45 @@ export function BasicInfoSection({
 	onOpenDialog,
 }: BasicInfoSectionProps) {
 	const t = useTranslations();
+	const router = useRouter();
+	const [isGeneratingUsername, setIsGeneratingUsername] = useState(false);
 	const genderLabel =
 		GENDER_OPTIONS.find((option) => option.value === initialData.gender)
 			?.label ?? "未填写";
+
+	/**
+	 * DEF-ACCOUNT-006（B4）：接线 POST /api/profile/generate-username——
+	 * 此前该端点零前端调用（B2 §3.2 无入口端点簇）。端点语义：无用户名时
+	 * 生成并直接落库（幂等：已有用户名原样返回），故按钮仅在未设置用户名
+	 * 时出现；成功后 router.refresh() 让服务端页回读最新 username。
+	 */
+	const handleGenerateUsername = async () => {
+		setIsGeneratingUsername(true);
+		try {
+			const response = await fetch("/api/profile/generate-username", {
+				method: "POST",
+			});
+			const data = await response.json();
+
+			if (!response.ok || !data.success) {
+				sonnerToast.error("生成用户名失败", {
+					description: data.error || "请稍后重试",
+				});
+				return;
+			}
+
+			sonnerToast.success(
+				data.message === "Username already exists"
+					? "你已设置过用户名"
+					: `已生成并保存用户名：${data.username}`,
+			);
+			router.refresh();
+		} catch {
+			sonnerToast.error("生成用户名失败", { description: "请稍后重试" });
+		} finally {
+			setIsGeneratingUsername(false);
+		}
+	};
 
 	// 值表 §10.2 卡内字段格：14px 圆角 fill 底（AC-08，去 dark: 分支）
 	const fieldClassName = "rounded-[14px] bg-hh-fill p-3";
@@ -110,6 +150,19 @@ export function BasicInfoSection({
 						<p className={valueClassName}>
 							{initialData.username || "未填写"}
 						</p>
+						{!initialData.username && (
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								disabled={isGeneratingUsername}
+								onClick={handleGenerateUsername}
+								className={cn(HH_BTN_GHOST, HH_BTN_SM, "mt-2")}
+							>
+								<WandSparklesIcon className="mr-1 h-3.5 w-3.5" />
+								{isGeneratingUsername ? "生成中…" : "自动生成"}
+							</Button>
+						)}
 					</div>
 
 					<div className={fieldClassName}>

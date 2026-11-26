@@ -33,6 +33,7 @@ import { z } from "zod/v4";
 import {
 	type OAuthProvider,
 	oAuthProviders,
+	WECHAT_LOGIN_ENABLED,
 } from "../constants/oauth-providers";
 import { SocialSigninButton } from "./SocialSigninButton";
 import { HH_BTN_GHOST, HH_BTN_LG, HH_BTN_PRIMARY } from "./huahuo-form";
@@ -155,19 +156,23 @@ export function LoginMethodSelector() {
 
 			<Form {...form}>
 				<div className="space-y-3">
-					{/* 微信登录 */}
-					{config.auth.enableSocialLogin && oAuthProviders.wechat && (
-						<SocialSigninButton
-							provider="wechat"
-							className={cn(
-								HH_BTN_GHOST,
-								HH_BTN_LG,
-								"justify-center gap-2 px-4",
-							)}
-							acceptedAgreements={agreementsAccepted}
-							onAgreementRequired={handleSocialAgreementRequired}
-						/>
-					)}
+					{/* 微信登录(2026-11-26 起随 WECHAT_LOGIN_ENABLED 隐藏,暂不支持) */}
+					{config.auth.enableSocialLogin &&
+						oAuthProviders.wechat &&
+						WECHAT_LOGIN_ENABLED && (
+							<SocialSigninButton
+								provider="wechat"
+								className={cn(
+									HH_BTN_GHOST,
+									HH_BTN_LG,
+									"justify-center gap-2 px-4",
+								)}
+								acceptedAgreements={agreementsAccepted}
+								onAgreementRequired={
+									handleSocialAgreementRequired
+								}
+							/>
+						)}
 
 					{/* 手机号登录 */}
 					{config.auth.enablePhoneLogin && (

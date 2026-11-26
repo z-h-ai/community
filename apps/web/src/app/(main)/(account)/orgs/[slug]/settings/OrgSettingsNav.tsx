@@ -65,6 +65,13 @@ function getNavItems(slug: string): OrgSettingsNavItem[] {
 			icon: BarChart3Icon,
 		},
 		{
+			// DEF-ORG-007（B4）：组织周报入口——weekly-report data/send
+			// 两端点此前全站零调用方，本页为唯一消费面
+			label: "组织周报",
+			href: `/orgs/${slug}/settings/emails/weekly-report`,
+			icon: MailIcon,
+		},
+		{
 			label: "危险操作",
 			href: `/orgs/${slug}/settings/danger-zone`,
 			icon: AlertTriangleIcon,

@@ -111,6 +111,66 @@ const COMMENT_CONFIG_KEY_SET_ALL = new Set([
 	COMMENT_REQUIRE_APPROVAL_ENTRY.key,
 ]);
 
+/**
+ * DEF-ADMIN-004（B4）：服务端 GET /api/super-admin/config 只返回已落库行
+ * （db.systemConfig.findMany，无默认注入）。全新环境 visitor_restrictions
+ * 无行时（运行时 getVisitorRestrictionsConfig 有 DEFAULT 兜底、功能正常），
+ * 配置中心「新朋友权限限制」卡不渲染 → 管理界面不可达——这就是票体
+ * 「无管理界面可维护该配置」的真实可达性缺口。本函数把未落库 key 以默认值
+ * 补行（visitor_restrictions / contact_form / comments.*），已有行原样保留
+ * （值与 updatedAt/updatedBy 不被默认覆盖）。模块级纯函数，便于缺陷回归单测。
+ */
+export function mergeDefaultConfigRows(
+	configs: SystemConfig[],
+): SystemConfig[] {
+	const ensureConfigEntry = (
+		rows: SystemConfig[],
+		key: string,
+		defaultValue: unknown,
+		description: string,
+	): SystemConfig[] => {
+		if (rows.some((item) => item.key === key)) {
+			return rows;
+		}
+
+		return [
+			...rows,
+			{
+				key,
+				value: JSON.parse(JSON.stringify(defaultValue)),
+				description,
+				updatedAt: new Date().toISOString(),
+			},
+		];
+	};
+
+	const serverConfigs = configs.filter((item) => item.key !== "beta_banner");
+	const withVisitorRestrictions = ensureConfigEntry(
+		serverConfigs,
+		"visitor_restrictions",
+		DEFAULT_VISITOR_RESTRICTIONS,
+		"新朋友操作限制配置",
+	);
+	const withContactForm = ensureConfigEntry(
+		withVisitorRestrictions,
+		"contact_form",
+		DEFAULT_CONTACT_FORM_CONFIG,
+		"联系表单配置",
+	);
+	const withCommentConfigs = COMMENT_CONFIG_ENTRIES_ALL.reduce(
+		(acc, entry) =>
+			ensureConfigEntry(
+				acc,
+				entry.key,
+				entry.defaultValue,
+				entry.description,
+			),
+		withContactForm,
+	);
+
+	return withCommentConfigs.sort((a, b) => a.key.localeCompare(b.key));
+}
+
 interface SystemConfigCenterProps {
 	/**
 	 * AD-05/F1（角色口缝）：评论配置卡是否可管理。
@@ -211,50 +271,9 @@ export function SystemConfigCenter({
 			}
 
 			const data = await response.json();
-			const ensureConfigEntry = (
-				configs: SystemConfig[],
-				key: string,
-				defaultValue: any,
-				description: string,
-			) => {
-				if (configs.some((item) => item.key === key)) {
-					return configs;
-				}
-
-				return [
-					...configs,
-					{
-						key,
-						value: JSON.parse(JSON.stringify(defaultValue)),
-						description,
-						updatedAt: new Date().toISOString(),
-					},
-				];
-			};
-
-			const serverConfigs = (data.configs ?? []).filter(
-				(c: SystemConfig) => c.key !== "beta_banner",
-			);
-			const withContactForm = ensureConfigEntry(
-				serverConfigs,
-				"contact_form",
-				DEFAULT_CONTACT_FORM_CONFIG,
-				"联系表单配置",
-			);
-			const withCommentConfigs = COMMENT_CONFIG_ENTRIES_ALL.reduce(
-				(acc, entry) =>
-					ensureConfigEntry(
-						acc,
-						entry.key,
-						entry.defaultValue,
-						entry.description,
-					),
-				withContactForm,
-			);
-			const sortedConfigs = withCommentConfigs.sort(
-				(a: SystemConfig, b: SystemConfig) =>
-					a.key.localeCompare(b.key),
-			);
+			// DEF-ADMIN-004（B4）：默认行合并提为模块级 mergeDefaultConfigRows
+			//（含 visitor_restrictions 注入），逻辑见该函数注释。
+			const sortedConfigs = mergeDefaultConfigRows(data.configs ?? []);
 
 			setConfigs(sortedConfigs);
 

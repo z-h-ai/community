@@ -46,6 +46,8 @@ interface EventTimelineListProps {
 	events: EventCardEvent[];
 	/** eventId → 我的报名状态（游客传空 Map） */
 	registrationByEvent: Map<string, RegistrationState>;
+	/** eventId → 投稿直达 href（调用方经 event-stage.eventSubmissionCta 判定；GOLD-03 外部投稿入口） */
+	submissionByEvent?: Map<string, string>;
 }
 
 /** 月份分组标题（原型：`YYYY 年 M 月 · N 场`；hot 排序单组不渲染标题） */
@@ -94,9 +96,11 @@ function StageTags({ event }: { event: EventCardEvent }) {
 function TimelineRow({
 	event,
 	registration,
+	submissionUrl,
 }: {
 	event: EventCardEvent;
 	registration: RegistrationState | null;
+	submissionUrl?: string;
 }) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -154,8 +158,25 @@ function TimelineRow({
 				</p>
 			</div>
 
-			{/* CTA 列（移动 col-span-full 占满，原型 RWD-10） */}
-			<div className={HH_TL_CTA_CELL}>
+			{/* CTA 列（移动 col-span-full 占满，原型 RWD-10）。
+				GOLD-03 外部投稿入口：APPROVED + 投稿开放时在上位给 primary
+				「提交作品」直达 /submissions/new（判定同 EventCard/eventSubmissionCta），
+				报名态 ghost 退居其后——不要求先进详情页。 */}
+			<div
+				className={cn(
+					HH_TL_CTA_CELL,
+					"flex flex-row flex-wrap items-center gap-1.5 lg:flex-col lg:items-stretch",
+				)}
+			>
+				{submissionUrl ? (
+					<Link
+						href={submissionUrl}
+						className={HH_TL_CTA_PRIMARY}
+						onClick={(e) => e.stopPropagation()}
+					>
+						{t("events.list.cta.submitWork")}
+					</Link>
+				) : null}
 				<Link
 					href={cta.href}
 					className={
@@ -178,6 +199,7 @@ function TimelineRow({
 export function EventTimelineList({
 	events,
 	registrationByEvent,
+	submissionByEvent,
 }: EventTimelineListProps) {
 	const groups = groupEventsByMonth(events);
 
@@ -194,6 +216,7 @@ export function EventTimelineList({
 								registration={
 									registrationByEvent.get(event.id) ?? null
 								}
+								submissionUrl={submissionByEvent?.get(event.id)}
 							/>
 						))}
 					</div>
