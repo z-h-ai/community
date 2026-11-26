@@ -147,6 +147,12 @@ export interface SubmissionCtaEvent {
 	id: string;
 }
 
+/** 投稿 CTA 判定结果：href + 取词 key（无作品→提交作品 /new；有作品→修改作品 /edit） */
+export interface SubmissionCta {
+	href: string;
+	labelKey: "events.list.cta.submitWork" | "events.list.cta.editWork";
+}
+
 /**
  * DEF-CROSS-02（B1）：分发表 submission 分支——卡片层「提交作品」入口判定。
  *
@@ -154,17 +160,26 @@ export interface SubmissionCtaEvent {
  * - 报名 APPROVED（PENDING 旁路属 DEF-EVENTS-007 B2 后端票，前端不放开）
  * - 投稿开放：插件 submissionsEnabled（HACKATHON/requireProjectSubmission 缺省
  *   开启，复用 isEventSubmissionsEnabled 单一判定源）且 submissionsOpen 闸未关
- * 返回 null = 不可投（卡片不渲染投稿 CTA），文案由调用方取词
- * events.list.cta.submitWork。
+ * - DEF-EVENTS-034（G03）：传 mySubmission（GET /api/user/registrations
+ *   每项 mySubmission，本人在该活动最新一条投稿）时分流 /edit——原版
+ *   community 卡片语义「无作品直达 /new，有作品按权限到 /edit」。
+ * 返回 null = 不可投（卡片不渲染投稿 CTA），文案由调用方取 labelKey。
  */
 export function eventSubmissionCta(
 	event: SubmissionCtaEvent,
 	registrationStatus?: string | null,
-): { href: string } | null {
+	mySubmission?: { id: string } | null,
+): SubmissionCta | null {
 	if (registrationStatus !== "APPROVED") return null;
 	if (!isEventSubmissionsEnabled(event)) return null;
 	if (event.submissionsOpen === false) return null;
-	return { href: `/events/${event.shortId || event.id}/submissions/new` };
+	const base = `/events/${event.shortId || event.id}/submissions`;
+	return mySubmission
+		? {
+				href: `${base}/${mySubmission.id}/edit`,
+				labelKey: "events.list.cta.editWork",
+			}
+		: { href: `${base}/new`, labelKey: "events.list.cta.submitWork" };
 }
 
 /**

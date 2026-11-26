@@ -52,9 +52,9 @@ import {
 	StopIcon,
 	TrashIcon,
 } from "@heroicons/react/24/outline";
-import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { useConfirmationAlert } from "@shared/components/ConfirmationAlertProvider";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -668,7 +668,8 @@ export default function EventEditPage() {
 				}
 			/>
 			<div className={HH_PAGE_SHELL}>
-				<div className="mx-auto max-w-4xl">
+				{/* DARK-RESPONSIVE-R1 T2：放开页级 max-w-4xl 窄条，填满 1040 壳与 create 页口径一致 */}
+				<div className="w-full">
 					{/* Header */}
 					<div className="mb-8 flex items-start justify-between">
 						<div>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { SubmissionCta } from "@/modules/public/events/lib/event-stage";
 import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { Card } from "@community/ui/ui/card";
@@ -36,10 +37,11 @@ interface EventCardCompactProps {
 	/** URL to manage page for "manage" tab */
 	manageUrl?: string;
 	/**
-	 * DEF-CROSS-02（B1）：卡片层「提交作品」直达链接（判定同 EventCard，
+	 * DEF-CROSS-02（B1）：卡片层「提交作品」直达入口（判定同 EventCard，
 	 * 调用方经 event-stage.eventSubmissionCta），传入即渲染 CTA 行。
+	 * DEF-EVENTS-034（G03）：升级为 { href, labelKey }（/new 与 /edit 分流）。
 	 */
-	submissionUrl?: string;
+	submissionCta?: SubmissionCta;
 }
 
 const REGISTRATION_TAG_CLASS: Record<string, string> = {
@@ -58,7 +60,7 @@ export function EventCardCompact({
 	event,
 	registrationStatus,
 	manageUrl,
-	submissionUrl,
+	submissionCta,
 }: EventCardCompactProps) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -169,15 +171,15 @@ export function EventCardCompact({
 			</Link>
 
 			{/* DEF-CROSS-02（B1）：投稿入口行（判定在调用方，与详情页同口径） */}
-			{submissionUrl ? (
+			{submissionCta ? (
 				<div className="border-t border-hh-line px-3 pt-1.5 pb-1">
 					<Link
-						href={submissionUrl}
+						href={submissionCta.href}
 						className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-hh-orange-soft px-3.5 text-[13px] font-semibold text-hh-orange-d transition-colors duration-200 ease-hh hover:bg-hh-primary hover:text-hh-white"
 						onClick={(e) => e.stopPropagation()}
 					>
 						<UploadIcon className="h-3.5 w-3.5" />
-						{t("events.list.cta.submitWork")}
+						{t(submissionCta.labelKey)}
 					</Link>
 				</div>
 			) : null}

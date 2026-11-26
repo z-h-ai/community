@@ -1012,7 +1012,8 @@
 				"live": "进行中",
 				"result": "看回顾",
 				"details": "活动详情",
-				"submitWork": "提交作品"
+				"submitWork": "提交作品",
+				"editWork": "修改作品"
 			},
 			"reg": {
 				"approved": "已报名",

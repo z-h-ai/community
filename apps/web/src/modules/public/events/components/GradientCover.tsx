@@ -17,21 +17,27 @@ function hashOf(t: string): number {
 	return [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 }
 
-/** 四套配色（原型 .cover.c0-c3）：bg 底色 / fg 首字色 / shape 装饰形色与圆角 */
+/**
+ * 四套配色（原型 .cover.c0-c3）：bg 底色 / fg 首字色 / shape 装饰形色与圆角。
+ * DARK-R1-T1：fg 一律 on-accent（--hh-on-accent：浅色 #fff / 暗色 #141413 反转），
+ * 不再硬编码 #FFFFFF——暗色 ink 翻亮 (#f0eee6)、橙翻浅 (#e08a6b) 后白字白底
+ * 1.15:1 不可辨；深字在两主题实测 15.9:1 / 7.0:1。shape 用已登记 token
+ * --hh-cover-shape（值同 #E89878，去魔法值）。
+ */
 const PALETTE = [
-	// c0：ink 底白字 + 橙圆
+	// c0：ink 底 on-accent 字 + 橙圆
 	{
 		bg: "var(--hh-ink)",
-		fg: "#FFFFFF",
+		fg: "var(--hh-on-accent)",
 		shape: "var(--hh-orange)",
 		shapeRadius: "9999px",
 		overlay: "rgba(255,255,255,0.10)",
 	},
-	// c1：橙底白字 + #E89878 圆角方（style.css:123）
+	// c1：橙底 on-accent 字 + cover-shape 圆角方（style.css:123）
 	{
 		bg: "var(--hh-orange)",
-		fg: "#FFFFFF",
-		shape: "#E89878",
+		fg: "var(--hh-on-accent)",
+		shape: "var(--hh-cover-shape)",
 		shapeRadius: "30%",
 		overlay: "rgba(255,255,255,0.16)",
 	},

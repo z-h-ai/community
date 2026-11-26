@@ -96,13 +96,28 @@ interface SubmissionDraftPayload extends Record<string, unknown> {
 }
 
 /** 值表 §11.3 长表单推导：每步/每区块一张 .card，标题行 + 字段区 */
-// DEF-PUB-V07：HH_CARD_HEAD 为 flex 行内布局，窄屏长描述（授权说明 16 字）会把
-// 标题挤压换行；flex-wrap 让放不下的描述掉到标题下方，md 宽屏同行排版不变。
-const COMPACT_CARD_HEADER = cn(
-	HH_CARD_HEAD,
-	"flex-wrap gap-x-3 gap-y-0.5 py-4",
-);
+// DARK-R1-19：390 窄幅卡头标题被副标题挤压折行（「授权说/明」），允许换行让副标题整行落下
+const COMPACT_CARD_HEADER = cn(HH_CARD_HEAD, "flex-wrap gap-x-3 gap-y-1 py-4");
 const COMPACT_CARD_CONTENT = cn(HH_CARD_BODY, "space-y-[18px]");
+
+/**
+ * DARK-R1-19/20 富文本工具栏暗色适配（页侧遮罩，不改共享组件）：
+ * 工具栏本体在共享组件 packages/ui/src/ui/tiptap-rich-editor.tsx
+ * （bg-gray-50/50 浅底、bg-gray-300 分隔线、bg-blue-100 激活态，均无 dark
+ * 配套，暗色下呈 #8B8B8A 灰带割裂）。本域对 packages/ui 无写权，已登记跨域
+ * 移交由 SHELL 治本；此处仅在消费侧用结构选择器做 dark 遮罩：
+ * - 工具栏（编辑器根下首个 border-b 行）：暗色换 --hh-fill 底 + --hh-line 边
+ * - 分隔线（工具栏内直接子 div）：暗色换 --hh-line
+ * - 激活态按钮（bg-blue-100/text-blue-700）：暗色换 orange-soft/orange-d
+ * 亮色零改动；SHELL 治本后此遮罩可整体删除。
+ */
+const RICH_EDITOR_DARK_FIX = cn(
+	"dark:[&>div>div:first-child]:border-hh-line",
+	"dark:[&>div>div:first-child]:bg-hh-fill",
+	"dark:[&>div>div:first-child>div]:bg-hh-line",
+	"dark:[&_button.bg-blue-100]:bg-hh-orange-soft",
+	"dark:[&_button.bg-blue-100]:text-hh-orange-d",
+);
 
 export function EventSubmissionForm({
 	eventId,
@@ -616,57 +631,57 @@ export function EventSubmissionForm({
 										)}
 									/>
 								)}
-							</div>
-							{demoUrlEnabled && (
-								<FormField
-									control={form.control}
-									name="demoUrl"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel
-												className={HH_FIELD_LABEL}
-											>
-												{demoUrlLabel}{" "}
-												{demoUrlRequired ? (
-													<span
-														className={
-															HH_REQUIRED_STAR
-														}
-													>
-														*
-													</span>
-												) : (
-													<span className="text-xs font-normal text-hh-muted">
-														(选填)
-													</span>
-												)}
-											</FormLabel>
-											<FormControl>
-												<Input
-													className={HH_INPUT}
-													placeholder={
-														demoUrlPlaceholder
-													}
-													{...field}
-												/>
-											</FormControl>
-											{demoUrlDescription && (
-												<FormDescription
-													className={cn(
-														"mt-1.5",
-														HH_FIELD_HELP,
-													)}
+								{demoUrlEnabled && (
+									<FormField
+										control={form.control}
+										name="demoUrl"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel
+													className={HH_FIELD_LABEL}
 												>
-													{demoUrlDescription}
-												</FormDescription>
-											)}
-											<FormMessage
-												className={HH_FIELD_ERROR}
-											/>
-										</FormItem>
-									)}
-								/>
-							)}
+													{demoUrlLabel}{" "}
+													{demoUrlRequired ? (
+														<span
+															className={
+																HH_REQUIRED_STAR
+															}
+														>
+															*
+														</span>
+													) : (
+														<span className="text-xs font-normal text-hh-muted">
+															(选填)
+														</span>
+													)}
+												</FormLabel>
+												<FormControl>
+													<Input
+														className={HH_INPUT}
+														placeholder={
+															demoUrlPlaceholder
+														}
+														{...field}
+													/>
+												</FormControl>
+												{demoUrlDescription && (
+													<FormDescription
+														className={cn(
+															"mt-1.5",
+															HH_FIELD_HELP,
+														)}
+													>
+														{demoUrlDescription}
+													</FormDescription>
+												)}
+												<FormMessage
+													className={HH_FIELD_ERROR}
+												/>
+											</FormItem>
+										)}
+									/>
+								)}
+							</div>
 							<FormField
 								control={form.control}
 								name="description"
@@ -679,7 +694,12 @@ export function EventSubmissionForm({
 											</span>
 										</FormLabel>
 										<FormControl>
-											<div className="min-h-[150px]">
+											<div
+												className={cn(
+													"min-h-[150px]",
+													RICH_EDITOR_DARK_FIX,
+												)}
+											>
 												<TiptapRichEditor
 													value={field.value}
 													onChange={(html) =>
@@ -908,7 +928,7 @@ export function EventSubmissionForm({
 															作品授权协议
 														</DialogTitle>
 													</DialogHeader>
-													<div className="prose max-w-none text-[15px] leading-[1.7] prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words [--tw-prose-body:#141413] [--tw-prose-bold:#141413] [--tw-prose-bullets:#D97757] [--tw-prose-captions:#71706B] [--tw-prose-code:#B95E40] [--tw-prose-counters:#71706B] [--tw-prose-headings:#141413] [--tw-prose-hr:rgba(20,20,19,0.08)] [--tw-prose-links:#B95E40] [--tw-prose-quotes:#71706B]">
+													<div className="prose max-w-none text-[15px] leading-[1.7] prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words prose-p:break-words [--tw-prose-body:var(--hh-ink)] [--tw-prose-bold:var(--hh-ink)] [--tw-prose-bullets:var(--hh-orange)] [--tw-prose-captions:var(--hh-muted)] [--tw-prose-code:var(--hh-orange-d)] [--tw-prose-counters:var(--hh-muted)] [--tw-prose-headings:var(--hh-ink)] [--tw-prose-hr:var(--hh-line)] [--tw-prose-links:var(--hh-orange-d)] [--tw-prose-quotes:var(--hh-muted)]">
 														<ReactMarkdown
 															remarkPlugins={[
 																remarkGfm,

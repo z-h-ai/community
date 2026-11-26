@@ -1,6 +1,9 @@
 "use client";
 
-import { stageOf } from "@/modules/public/events/lib/event-stage";
+import {
+	type SubmissionCta,
+	stageOf,
+} from "@/modules/public/events/lib/event-stage";
 import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { Card } from "@community/ui/ui/card";
@@ -81,11 +84,13 @@ interface EventCardProps {
 	/** URL to manage page for "manage" tab */
 	manageUrl?: string;
 	/**
-	 * DEF-CROSS-02（B1）：卡片层「提交作品」直达链接（`/events/:id/submissions/new`）。
-	 * 判定在调用方经 event-stage.eventSubmissionCta（APPROVED + 投稿开放），
-	 * 传入即渲染 CTA 行（z-2 压过整卡链接）；缺省不渲染，游客语义零变化。
+	 * DEF-CROSS-02（B1）：卡片层「提交作品」直达入口。判定在调用方经
+	 * event-stage.eventSubmissionCta（APPROVED + 投稿开放），传入即渲染
+	 * CTA 行（z-2 压过整卡链接）；缺省不渲染，游客语义零变化。
+	 * DEF-EVENTS-034（G03）：升级为 { href, labelKey }——无作品「提交作品」
+	 * → /new，有作品「修改作品」→ /edit（原版卡片语义）。
 	 */
-	submissionUrl?: string;
+	submissionCta?: SubmissionCta;
 }
 
 /** 报名状态 → 花火状态标签底色（值表 §10.5：hot/tag/tag.warn；shared badge-styles 禁改） */
@@ -235,7 +240,7 @@ export function EventCard({
 	event,
 	registrationStatus,
 	manageUrl,
-	submissionUrl,
+	submissionCta,
 }: EventCardProps) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -358,15 +363,15 @@ export function EventCard({
 
 			{/* DEF-CROSS-02（B1）：投稿入口行（z-2 压过整卡链接；判定在调用方
 				event-stage.eventSubmissionCta，与详情页 Sidebar/MobileCTA 同口径） */}
-			{submissionUrl ? (
+			{submissionCta ? (
 				<div className="relative z-[2] border-t border-hh-line px-3 pt-2 pb-1">
 					<Link
-						href={submissionUrl}
+						href={submissionCta.href}
 						className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-hh-orange-soft px-3.5 text-[13px] font-semibold text-hh-orange-d outline-none transition-shadow duration-200 ease-hh hover:shadow-hh focus-visible:ring-[3px] focus-visible:ring-hh-primary/40"
 						onClick={(e) => e.stopPropagation()}
 					>
 						<UploadIcon className="h-3.5 w-3.5" />
-						{t("events.list.cta.submitWork")}
+						{t(submissionCta.labelKey)}
 					</Link>
 				</div>
 			) : null}

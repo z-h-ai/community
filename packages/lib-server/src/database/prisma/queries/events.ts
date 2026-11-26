@@ -2007,6 +2007,15 @@ export async function getUserEventRegistrations(
 								},
 							},
 						},
+						// DEF-EVENTS-034（G03）：本人最新一条投稿（卡片「修改作品」
+						// /edit 分流数据源；EventRegistration 与投稿无 FK，按
+						// eventId + userId 嵌套过滤取最新一条，无则空数组）
+						projectSubmissions: {
+							where: { userId },
+							select: { id: true, status: true },
+							orderBy: { createdAt: "desc" },
+							take: 1,
+						},
 					},
 				},
 			},
@@ -2020,7 +2029,18 @@ export async function getUserEventRegistrations(
 	]);
 
 	return {
-		registrations,
+		registrations: registrations.map((registration) => {
+			const { projectSubmissions, ...event } = registration.event;
+			return {
+				...registration,
+				// DEF-EVENTS-034（G03）：本人最新一条投稿平铺为 mySubmission
+				// （无投稿为 null），卡片「修改作品」/edit 分流数据源
+				event: {
+					...event,
+					mySubmission: projectSubmissions[0] ?? null,
+				},
+			};
+		}),
 		pagination: {
 			page,
 			limit,

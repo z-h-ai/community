@@ -231,7 +231,7 @@ app.post(
 			let inviteId: string | undefined;
 			if (inviteCodeCandidate) {
 				const invite = await findEventInviteByCode(
-					eventId,
+					event.id,
 					inviteCodeCandidate,
 				);
 				if (invite) {
@@ -240,8 +240,12 @@ app.post(
 			}
 
 			// Use the updated registerForEvent function with ticket type support
+			// DEF-EVENTS-035（G02）：shortId URL 报名——registerForEvent 只按
+			// canonical id 查活动，传原始 shortId 会抛 "Event not found"→500；
+			// 统一传 getEventById 解析出的 canonical event.id（与 submissions
+			// 路由同口径）。
 			const registration = await registerForEvent({
-				eventId,
+				eventId: event.id,
 				userId: session.user.id,
 				ticketTypeId,
 				inviteId,
@@ -265,7 +269,7 @@ app.post(
 						await db.eventProjectSubmission.findUnique({
 							where: {
 								eventId_projectId: {
-									eventId,
+									eventId: event.id,
 									projectId,
 								},
 							},
@@ -281,7 +285,7 @@ app.post(
 						if (project) {
 							await db.eventProjectSubmission.create({
 								data: {
-									eventId,
+									eventId: event.id,
 									projectId,
 									userId: session.user.id,
 									submissionType: "DEMO_PROJECT", // Use existing enum value for registration-based submissions
@@ -332,6 +336,18 @@ app.post(
 						error: "You are already registered for this event",
 					},
 					409,
+				);
+			}
+
+			// DEF-EVENTS-036（G02）：REJECTED 后重新报名是业务拒绝而非服务器
+			// 错误，按 403 返回原消息（registerForEvent 抛出）。
+			if (error.message?.includes("was rejected by the organizer")) {
+				return c.json(
+					{
+						success: false,
+						error: error.message,
+					},
+					403,
 				);
 			}
 

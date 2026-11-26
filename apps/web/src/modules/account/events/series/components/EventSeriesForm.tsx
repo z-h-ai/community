@@ -190,8 +190,17 @@ export function EventSeriesForm({
 								: "编辑系列活动"}
 						</h2>
 					</div>
+					{/*
+						DARK-R1-22/23 桌面平铺：卡体改单 grid（md 起两列）。
+						短字段（系列名称/Slug/归属主办方/简介/标签/公开开关）按
+						auto-placement 并排，长字段（详细介绍）md:col-span-2 通栏；
+						DOM 字段顺序不变，移动端 grid-cols-1 单列不破版。
+					*/}
 					<div
-						className={cn(HH_CARD_BODY, "flex flex-col gap-[18px]")}
+						className={cn(
+							HH_CARD_BODY,
+							"grid grid-cols-1 gap-[18px] md:grid-cols-2",
+						)}
 					>
 						<FormField
 							control={form.control}
@@ -215,88 +224,78 @@ export function EventSeriesForm({
 							)}
 						/>
 
-						<div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
-							<FormField
-								control={form.control}
-								name="slug"
-								render={({ field }) => (
-									<FormItem className="gap-2">
-										<FormLabel className={HH_FIELD_LABEL}>
-											Slug（可选）
-										</FormLabel>
-										<FormControl>
-											<Input
-												id="series-slug"
-												className={HH_FIELD_INPUT}
-												placeholder="留空自动生成"
-												{...field}
-											/>
-										</FormControl>
-										<FormDescription
-											className={HH_FIELD_HELP}
-										>
-											留空将根据系列名称自动生成
-										</FormDescription>
-										<FormMessage
-											className={HH_FIELD_MESSAGE}
+						<FormField
+							control={form.control}
+							name="slug"
+							render={({ field }) => (
+								<FormItem className="gap-2">
+									<FormLabel className={HH_FIELD_LABEL}>
+										Slug（可选）
+									</FormLabel>
+									<FormControl>
+										<Input
+											id="series-slug"
+											className={HH_FIELD_INPUT}
+											placeholder="留空自动生成"
+											{...field}
 										/>
-									</FormItem>
-								)}
-							/>
+									</FormControl>
+									<FormDescription className={HH_FIELD_HELP}>
+										留空将根据系列名称自动生成
+									</FormDescription>
+									<FormMessage className={HH_FIELD_MESSAGE} />
+								</FormItem>
+							)}
+						/>
 
-							<FormField
-								control={form.control}
-								name="organizationId"
-								render={({ field }) => (
-									<FormItem className="gap-2">
-										<FormLabel className={HH_FIELD_LABEL}>
-											归属主办方
-										</FormLabel>
-										<FormControl>
-											<Select
-												value={field.value}
-												onValueChange={field.onChange}
+						<FormField
+							control={form.control}
+							name="organizationId"
+							render={({ field }) => (
+								<FormItem className="gap-2">
+									<FormLabel className={HH_FIELD_LABEL}>
+										归属主办方
+									</FormLabel>
+									<FormControl>
+										<Select
+											value={field.value}
+											onValueChange={field.onChange}
+										>
+											<SelectTrigger
+												id="series-org"
+												className={HH_FIELD_SELECT}
 											>
-												<SelectTrigger
-													id="series-org"
-													className={HH_FIELD_SELECT}
+												<SelectValue placeholder="选择归属（可选）" />
+											</SelectTrigger>
+											<SelectContent className="rounded-[14px] border-hh-line bg-hh-surface shadow-hh-lg">
+												<SelectItem
+													value="none"
+													className="rounded-[10px] text-[15px] text-hh-ink data-[highlighted]:bg-hh-fill data-[highlighted]:text-hh-ink"
 												>
-													<SelectValue placeholder="选择归属（可选）" />
-												</SelectTrigger>
-												<SelectContent className="rounded-[14px] border-hh-line bg-hh-surface shadow-hh-lg">
-													<SelectItem
-														value="none"
-														className="rounded-[10px] text-[15px] text-hh-ink data-[highlighted]:bg-hh-fill data-[highlighted]:text-hh-ink"
-													>
-														个人主办
-													</SelectItem>
-													{organizations.map(
-														(organization) => (
-															<SelectItem
-																key={
-																	organization.id
-																}
-																value={
-																	organization.id
-																}
-																className="rounded-[10px] text-[15px] text-hh-ink data-[highlighted]:bg-hh-fill data-[highlighted]:text-hh-ink"
-															>
-																{
-																	organization.name
-																}
-															</SelectItem>
-														),
-													)}
-												</SelectContent>
-											</Select>
-										</FormControl>
-										<FormMessage
-											className={HH_FIELD_MESSAGE}
-										/>
-									</FormItem>
-								)}
-							/>
-						</div>
+													个人主办
+												</SelectItem>
+												{organizations.map(
+													(organization) => (
+														<SelectItem
+															key={
+																organization.id
+															}
+															value={
+																organization.id
+															}
+															className="rounded-[10px] text-[15px] text-hh-ink data-[highlighted]:bg-hh-fill data-[highlighted]:text-hh-ink"
+														>
+															{organization.name}
+														</SelectItem>
+													),
+												)}
+											</SelectContent>
+										</Select>
+									</FormControl>
+									<FormMessage className={HH_FIELD_MESSAGE} />
+								</FormItem>
+							)}
+						/>
 
 						<FormField
 							control={form.control}
@@ -324,7 +323,7 @@ export function EventSeriesForm({
 							control={form.control}
 							name="richContent"
 							render={({ field }) => (
-								<FormItem className="gap-2">
+								<FormItem className="gap-2 md:col-span-2">
 									<FormLabel className={HH_FIELD_LABEL}>
 										详细介绍（可选）
 									</FormLabel>
@@ -342,53 +341,47 @@ export function EventSeriesForm({
 							)}
 						/>
 
-						<div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
-							<FormField
-								control={form.control}
-								name="coverImage"
-								render={({ field }) => (
-									<FormItem className="gap-2">
-										<FormLabel className={HH_FIELD_LABEL}>
-											封面图 URL
-										</FormLabel>
-										<FormControl>
-											<Input
-												id="series-cover"
-												className={HH_FIELD_INPUT}
-												placeholder="https://..."
-												{...field}
-											/>
-										</FormControl>
-										<FormMessage
-											className={HH_FIELD_MESSAGE}
+						<FormField
+							control={form.control}
+							name="coverImage"
+							render={({ field }) => (
+								<FormItem className="gap-2">
+									<FormLabel className={HH_FIELD_LABEL}>
+										封面图 URL
+									</FormLabel>
+									<FormControl>
+										<Input
+											id="series-cover"
+											className={HH_FIELD_INPUT}
+											placeholder="https://..."
+											{...field}
 										/>
-									</FormItem>
-								)}
-							/>
+									</FormControl>
+									<FormMessage className={HH_FIELD_MESSAGE} />
+								</FormItem>
+							)}
+						/>
 
-							<FormField
-								control={form.control}
-								name="logoImage"
-								render={({ field }) => (
-									<FormItem className="gap-2">
-										<FormLabel className={HH_FIELD_LABEL}>
-											Logo 链接
-										</FormLabel>
-										<FormControl>
-											<Input
-												id="series-logo"
-												className={HH_FIELD_INPUT}
-												placeholder="https://..."
-												{...field}
-											/>
-										</FormControl>
-										<FormMessage
-											className={HH_FIELD_MESSAGE}
+						<FormField
+							control={form.control}
+							name="logoImage"
+							render={({ field }) => (
+								<FormItem className="gap-2">
+									<FormLabel className={HH_FIELD_LABEL}>
+										Logo 链接
+									</FormLabel>
+									<FormControl>
+										<Input
+											id="series-logo"
+											className={HH_FIELD_INPUT}
+											placeholder="https://..."
+											{...field}
 										/>
-									</FormItem>
-								)}
-							/>
-						</div>
+									</FormControl>
+									<FormMessage className={HH_FIELD_MESSAGE} />
+								</FormItem>
+							)}
+						/>
 
 						<FormField
 							control={form.control}

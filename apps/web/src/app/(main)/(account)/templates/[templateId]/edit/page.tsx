@@ -342,7 +342,8 @@ export default function TemplateEditPage(props: {
 	return (
 		<div className={HH_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
-				<div className="mx-auto max-w-4xl">
+				{/* DARK-RESPONSIVE-R1 T2：放开页级 max-w-4xl 窄条，填满 1040 壳与 create 页口径一致 */}
+				<div className="w-full">
 					<div className="mb-8">
 						<div className="mb-2 flex items-center gap-2">
 							<Button

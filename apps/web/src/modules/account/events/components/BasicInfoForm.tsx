@@ -131,12 +131,14 @@ export function BasicInfoForm({
 				</div>
 			</div>
 			<div className="space-y-6 px-4 py-6 md:px-6">
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+				{/* DARK-RESPONSIVE-R1 T2：桌面 ≥lg 短字段两列平铺（标题+类型 /
+					组织+系列），长字段独立全宽；移动 <lg 单列自然 */}
+				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 					<FormField
 						control={control}
 						name="title"
 						render={({ field }) => (
-							<FormItem className="md:col-span-2">
+							<FormItem>
 								<FormLabel>活动标题 *</FormLabel>
 								<FormControl>
 									<Input
@@ -152,7 +154,7 @@ export function BasicInfoForm({
 						control={control}
 						name="type"
 						render={({ field }) => (
-							<FormItem className="md:col-span-2">
+							<FormItem>
 								<FormLabel>活动类型 *</FormLabel>
 								<Select
 									onValueChange={field.onChange}
@@ -353,7 +355,7 @@ export function BasicInfoForm({
 						control={control}
 						name="organizerContact"
 						render={({ field }) => (
-							<FormItem className="md:col-span-2">
+							<FormItem>
 								<FormLabel>主办方联系方式</FormLabel>
 								<FormControl>
 									<Input
@@ -506,7 +508,7 @@ export function BasicInfoForm({
 					</div>
 
 					<div className="flex justify-center">
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full md:max-w-2xl">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
 							<FormField
 								control={control}
 								name="startTime"

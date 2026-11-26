@@ -196,16 +196,20 @@ export function MyEventsListContent({
 		options?: {
 			registrationStatusMap?: Record<string, string>;
 			showManage?: boolean;
+			/** DEF-EVENTS-034（G03）：eventId → 本人最新投稿（/edit 分流） */
+			mySubmissionMap?: Record<string, { id: string }>;
 		},
 	) => {
 		if (events.length === 0) return null;
 		// DEF-CROSS-02（B1）：APPROVED + 投稿开放 → 卡片层投稿直达入口
 		// （判定走 event-stage.eventSubmissionCta，与详情页 Sidebar/MobileCTA 同口径）
-		const submissionUrlFor = (event: EventCardEvent) =>
+		// DEF-EVENTS-034（G03）：有作品分流 /edit（修改作品）
+		const submissionCtaFor = (event: EventCardEvent) =>
 			eventSubmissionCta(
 				event,
 				options?.registrationStatusMap?.[event.id],
-			)?.href;
+				options?.mySubmissionMap?.[event.id],
+			);
 		return (
 			<>
 				{/* Desktop: grid cards */}
@@ -217,7 +221,7 @@ export function MyEventsListContent({
 							registrationStatus={
 								options?.registrationStatusMap?.[event.id]
 							}
-							submissionUrl={submissionUrlFor(event)}
+							submissionCta={submissionCtaFor(event) ?? undefined}
 							manageUrl={
 								options?.showManage
 									? `/events/${event.shortId || event.id}/manage`
@@ -235,7 +239,7 @@ export function MyEventsListContent({
 							registrationStatus={
 								options?.registrationStatusMap?.[event.id]
 							}
-							submissionUrl={submissionUrlFor(event)}
+							submissionCta={submissionCtaFor(event) ?? undefined}
 							manageUrl={
 								options?.showManage
 									? `/events/${event.shortId || event.id}/manage`
@@ -250,9 +254,17 @@ export function MyEventsListContent({
 
 	// Build registration status map: eventId -> registrationStatus
 	const registrationStatusMap: Record<string, string> = {};
+	// DEF-EVENTS-034（G03）：eventId → 本人最新投稿（/edit 分流）
+	const mySubmissionMap: Record<string, { id: string }> = {};
 	const registeredEvents: EventCardEvent[] = registrations.map(
 		(reg: Registration) => {
 			registrationStatusMap[reg.event.id] = reg.status;
+			const myId = (
+				reg.event as EventCardEvent & {
+					mySubmission?: { id?: string } | null;
+				}
+			).mySubmission?.id;
+			if (myId) mySubmissionMap[reg.event.id] = { id: myId };
 			return reg.event as EventCardEvent;
 		},
 	);
@@ -325,6 +337,7 @@ export function MyEventsListContent({
 							{registeredEvents.length > 0
 								? renderEventGrid(registeredEvents, {
 										registrationStatusMap,
+										mySubmissionMap,
 									})
 								: renderEmptyState("registered")}
 						</TabsContent>

@@ -335,10 +335,17 @@ export function SendCommunicationForm({
 				</div>
 
 				<div className="space-y-2">
-					<div className="flex items-center justify-between text-xs lg:text-sm">
-						<span className="text-hh-muted">发送次数限制</span>
-						<div className="flex items-center gap-2">
-							<span className="text-xs font-semibold text-hh-ink lg:text-sm">
+					{/*
+						DARK-R1-18：390 视口下「发送次数限制」与「0/8 + 剩余徽标」
+						互挤，标签被压成一字一行。容器放行换行，两侧各自
+						shrink-0 + nowrap 保完整；窄幅时计数组落到下一行，不溢出。
+					*/}
+					<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs lg:text-sm">
+						<span className="shrink-0 whitespace-nowrap text-hh-muted">
+							发送次数限制
+						</span>
+						<div className="flex shrink-0 items-center gap-2">
+							<span className="whitespace-nowrap text-xs font-semibold text-hh-ink lg:text-sm">
 								{limitInfo.totalUsed} / {limitInfo.maxAllowed}
 							</span>
 							<Badge

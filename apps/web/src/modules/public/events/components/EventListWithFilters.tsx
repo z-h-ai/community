@@ -345,7 +345,7 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 								<EventCard
 									key={event.id}
 									event={event}
-									submissionUrl={submissionCta?.href}
+									submissionCta={submissionCta ?? undefined}
 								/>
 							);
 						})}
