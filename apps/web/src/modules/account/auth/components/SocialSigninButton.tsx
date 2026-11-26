@@ -11,7 +11,10 @@ import {
 import { getWeChatEnvironmentInfo } from "@community/lib-shared/utils/wechat-environment";
 import { useQueryState } from "nuqs";
 import { parseAsString } from "nuqs";
-import { oAuthProviders } from "../constants/oauth-providers";
+import {
+	oAuthProviders,
+	WECHAT_LOGIN_ENABLED,
+} from "../constants/oauth-providers";
 
 export function SocialSigninButton({
 	provider,
@@ -118,6 +121,12 @@ export function SocialSigninButton({
 		}
 		await performSignIn();
 	};
+
+	// 微信登录暂未启用（WECHAT_LOGIN_ENABLED=false）：统一在此隐藏，
+	// 未来新增社交登录入口自动受同一开关约束（放在所有 hooks 之后，合规）
+	if (provider === "wechat" && !WECHAT_LOGIN_ENABLED) {
+		return null;
+	}
 
 	return (
 		<Button
