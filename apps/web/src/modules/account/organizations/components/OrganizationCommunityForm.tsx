@@ -201,9 +201,17 @@ export function OrganizationCommunityForm() {
 						</span>
 					</div>
 				) : (
-					<form onSubmit={onSubmit} className="w-full space-y-6">
-						{/* Summary */}
-						<div>
+					<form
+						onSubmit={onSubmit}
+						className="grid w-full grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-x-8"
+					>
+						{/* DARK-R1 D-ORG-02 桌面平铺：长表单单列纵排 → 移动默认单列 +
+							单 lg:grid-cols-2（无 sm/md+lg 同属性叠加）；短字段（一句话介绍/
+							组织地址）并排，长字段（介绍/标签/二维码/联系方式/隐私行）
+							lg:col-span-2 通栏，按钮行通栏右对齐。字段 DOM 顺序、校验与
+							提交链路零改动。 */}
+						{/* Summary（短字段：桌面与组织地址并排 row1 col1） */}
+						<div className="lg:col-start-1 lg:row-start-1">
 							<label className={HH_GROUP_TITLE} htmlFor="summary">
 								组织一句话介绍
 							</label>
@@ -224,8 +232,8 @@ export function OrganizationCommunityForm() {
 							</p>
 						</div>
 
-						{/* Description */}
-						<div>
+						{/* Description（长字段：桌面通栏 row2） */}
+						<div className="lg:col-span-2 lg:row-start-2">
 							<label
 								className={HH_GROUP_TITLE}
 								htmlFor="description"
@@ -249,8 +257,8 @@ export function OrganizationCommunityForm() {
 							)}
 						</div>
 
-						{/* Location */}
-						<div>
+						{/* Location（短字段：桌面与一句话介绍并排 row1 col2；DOM 顺序不变） */}
+						<div className="lg:col-start-2 lg:row-start-1">
 							<label
 								className={HH_GROUP_TITLE}
 								htmlFor="location"
@@ -274,8 +282,8 @@ export function OrganizationCommunityForm() {
 							</p>
 						</div>
 
-						{/* Tags */}
-						<div>
+						{/* Tags（长字段：桌面通栏） */}
+						<div className="lg:col-span-2">
 							<span className={HH_GROUP_TITLE}>组织标签</span>
 							<div className="mt-2 space-y-4">
 								{/* Selected tags（值表 §10.5 `.tag`：fill 底 ink 字 + 可移除） */}
@@ -384,8 +392,8 @@ export function OrganizationCommunityForm() {
 							</div>
 						</div>
 
-						{/* QR Codes */}
-						<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+						{/* QR Codes（桌面通栏容器，内部两码保持 lg 两列） */}
+						<div className="grid grid-cols-1 gap-6 lg:col-span-2 lg:grid-cols-2">
 							<div>
 								<ImageUpload
 									label="观众群二维码"
@@ -439,22 +447,24 @@ export function OrganizationCommunityForm() {
 							</div>
 						</div>
 
-						{/* Contact Info */}
-						<ContactInfoEditor
-							value={form.watch("contactInfo")}
-							onChange={(contactInfo) =>
-								form.setValue("contactInfo", contactInfo, {
-									shouldDirty: true,
-								})
-							}
-						/>
+						{/* Contact Info（长字段：桌面通栏） */}
+						<div className="lg:col-span-2">
+							<ContactInfoEditor
+								value={form.watch("contactInfo")}
+								onChange={(contactInfo) =>
+									form.setValue("contactInfo", contactInfo, {
+										shouldDirty: true,
+									})
+								}
+							/>
+						</div>
 
 						{/* ORG-012（票 B · 诊断 #3）：公开/隐私切换。文案语义对齐创建表单
 							EnhancedCreateOrganizationForm 的 isPublic chip（公开=出现在发现列表，
 							私有=仅成员与受邀者可见）；行布局沿用 settings 域 Switch 行
 							（PrivacySettingsForm flex justify-between 卡片行）。本页有 layout
 							admin 守卫，开关天然仅 owner/admin 可达，PUT 侧 router.ts 亦鉴权。 */}
-						<div className="flex flex-row items-center justify-between gap-4 rounded-[14px] border border-hh-line bg-hh-surface p-4">
+						<div className="flex flex-row items-center justify-between gap-4 rounded-[14px] border border-hh-line bg-hh-surface p-4 lg:col-span-2">
 							<div className="space-y-0.5">
 								<label
 									className={HH_GROUP_TITLE}
@@ -480,7 +490,8 @@ export function OrganizationCommunityForm() {
 							/>
 						</div>
 
-						<div className="flex justify-end">
+						{/* 按钮行：桌面通栏右对齐（lg:col-span-2） */}
+						<div className="flex justify-end lg:col-span-2">
 							<Button
 								type="submit"
 								size="sm"

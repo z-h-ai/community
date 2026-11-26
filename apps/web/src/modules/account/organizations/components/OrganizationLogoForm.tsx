@@ -7,6 +7,7 @@ import {
 import {
 	HH_CARD,
 	HH_H3,
+	HH_META,
 	HH_MUTED_TEXT,
 } from "@account/organizations/components/huahuo-org-settings";
 import { useActiveOrganization } from "@account/organizations/hooks/use-active-organization";
@@ -18,6 +19,7 @@ import {
 import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
 import { config } from "@community/config";
 import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { cn } from "@community/lib-shared/utils";
 import { Spinner } from "@community/ui/shared/Spinner";
 import {
 	Card,
@@ -28,6 +30,7 @@ import {
 } from "@community/ui/ui/card";
 import { OrganizationLogo } from "@shared/organizations/components/OrganizationLogo";
 import { useQueryClient } from "@tanstack/react-query";
+import { Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
@@ -49,7 +52,7 @@ export function OrganizationLogoForm() {
 	const queryClient = useQueryClient();
 	const getSignedUploadUrlMutation = useSignedUploadUrlMutation();
 
-	const { getRootProps, getInputProps } = useDropzone({
+	const { getRootProps, getInputProps, isDragActive } = useDropzone({
 		onDrop: (acceptedFiles) => {
 			setImage(acceptedFiles[0]);
 			setCropDialogOpen(true);
@@ -176,6 +179,16 @@ export function OrganizationLogoForm() {
 		}
 	};
 
+	// D-ORG-02：无 logo 时 OrganizationLogo（shared，只读）渲染的 BoringAvatar
+	// sunset 兜底被用户当成「已有 Logo」，加上 dropzone 本体无虚线环/无提示/cursor
+	// 默认值，整卡呈现「标题 + 96px 圆形色块」的假 logo 空态，无法感知可上传。
+	// 修复点只在消费层展示：无 logo 时改渲染纯 CSS 上传占位（虚线圆环 + 图标 +
+	// 提示文字），有 logo 时保留预览并加 hover 更换提示；上传 handler/mutation
+	// 与校验零改动。
+	const hasLogo =
+		typeof activeOrganization.logo === "string" &&
+		activeOrganization.logo.trim().length > 0;
+
 	return (
 		<Card className={HH_CARD}>
 			<CardHeader>
@@ -187,22 +200,59 @@ export function OrganizationLogoForm() {
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<div
-					className="relative size-24 rounded-full outline-none focus-visible:shadow-[var(--hh-focus-ring)]"
-					{...getRootProps()}
-				>
-					<input {...getInputProps()} />
-					<OrganizationLogo
-						className="size-24 cursor-pointer text-xl"
-						logoUrl={activeOrganization.logo}
-						name={activeOrganization.name ?? ""}
-					/>
+				<div className="flex items-center gap-4">
+					<div
+						className={cn(
+							"relative size-24 shrink-0 cursor-pointer rounded-full outline-none transition-colors duration-150 focus-visible:shadow-[var(--hh-focus-ring)]",
+							hasLogo
+								? "overflow-hidden bg-hh-fill hover:shadow-hh-lg"
+								: "border-[1.5px] border-dashed border-[color:var(--hh-line-dash-strong)] bg-hh-bg hover:border-hh-orange hover:bg-hh-orange-soft",
+						)}
+						{...getRootProps()}
+					>
+						<input {...getInputProps()} />
 
-					{uploading && (
-						<div className="absolute inset-0 z-20 flex items-center justify-center rounded-full bg-hh-surface/90">
-							<Spinner />
-						</div>
-					)}
+						{hasLogo ? (
+							<>
+								<OrganizationLogo
+									className="size-24 cursor-pointer text-xl"
+									logoUrl={activeOrganization.logo}
+									name={activeOrganization.name ?? ""}
+								/>
+								<div className="absolute inset-0 z-10 flex items-center justify-center rounded-full bg-hh-scrim opacity-0 transition-opacity duration-150 hover:opacity-100">
+									<span className="text-[11px] leading-[1.4] font-semibold text-hh-white">
+										更换 Logo
+									</span>
+								</div>
+							</>
+						) : (
+							<div className="flex size-full flex-col items-center justify-center gap-1 text-hh-muted">
+								<Upload className="size-4" />
+								<span className="text-[11px] leading-[1.4] font-semibold">
+									上传 Logo
+								</span>
+							</div>
+						)}
+
+						{uploading && (
+							<div className="absolute inset-0 z-20 flex items-center justify-center rounded-full bg-hh-surface/90">
+								<Spinner />
+							</div>
+						)}
+					</div>
+
+					<div className="min-w-0">
+						<p className={HH_MUTED_TEXT}>
+							{isDragActive
+								? "放开以上传 Logo"
+								: hasLogo
+									? "点击或拖拽更换 Logo"
+									: "点击或拖拽上传 Logo"}
+						</p>
+						<p className={cn("mt-1", HH_META)}>
+							支持 PNG、JPEG 格式
+						</p>
+					</div>
 				</div>
 			</CardContent>
 

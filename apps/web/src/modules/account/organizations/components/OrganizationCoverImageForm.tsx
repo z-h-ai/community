@@ -251,7 +251,9 @@ export function OrganizationCoverImageForm() {
 							<div className="absolute inset-0 flex items-center justify-center rounded-[16px] bg-black/40 opacity-0 transition-opacity duration-150 hover:opacity-100">
 								<div className="text-center text-white">
 									<Upload className="mx-auto mb-2 h-6 w-6" />
-									<p className={HH_MUTED_TEXT}>
+									{/* D-ORG-02 同族自查：遮罩文字原 HH_MUTED_TEXT（灰）压在
+										bg-black/40 上对比不足且与白色图标脱节，改白字（仅展示层） */}
+									<p className="text-sm leading-[1.6] text-hh-white">
 										点击或拖拽更换封面图
 									</p>
 								</div>
