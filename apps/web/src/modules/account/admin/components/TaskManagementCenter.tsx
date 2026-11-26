@@ -266,9 +266,16 @@ export function TaskManagementCenter() {
 
 		return (
 			<TableRow key={task.id}>
-				<TableCell className="font-medium">
+				{/**
+				 * DARK-R1 票2：标题列 max-w 封顶。实测该列 min-content 517px
+				 * （line-clamp -webkit-box 撑出）把 8 列总宽顶到 1245px，封顶 280px
+				 * 后全表落到 ~1008px，8 列自然展开且容器横滚可达；标题单行截断。
+				 */}
+				<TableCell className="max-w-[280px] font-medium">
 					<div>
-						<div className="font-semibold">{task.title}</div>
+						<div className="truncate font-semibold">
+							{task.title}
+						</div>
 						<div className="text-sm text-muted-foreground line-clamp-1">
 							{task.description}
 						</div>
@@ -353,16 +360,14 @@ export function TaskManagementCenter() {
 
 	return (
 		<div className="space-y-8">
-			{/* 页头 */}
-			<div className="flex items-center justify-between">
-				<div>
-					<h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-						任务管理中心
-					</h2>
-					<p className="text-muted-foreground mt-2">
-						管理社区贡献任务的发布、审核和统计
-					</p>
-				</div>
+			{/**
+			 * DARK-R1 票2：页头去重。本组件原内部页头「任务管理中心/管理社区贡献任务
+			 * 的发布、审核和统计」与 tasks/page.tsx 的 HH_PAGE_HEAD「任务管理/管理社区
+			 * 任务的发布、审核与状态流转」双标题双副文重复，故删除内部标题+副文，
+			 * 页头只由 page.tsx 承担。「创建任务」是 /tasks/create 的功能入口不许丢，
+			 * 原挂在已删页头右侧，现改挂统计卡上方的工具行（flex justify-end）。
+			 */}
+			<div className="flex items-center justify-end">
 				<Button asChild>
 					<a href="/tasks/create">
 						<Plus className="w-4 h-4 mr-2" />
@@ -475,7 +480,14 @@ export function TaskManagementCenter() {
 									加载中...
 								</div>
 							) : tasks.length > 0 ? (
-								<Table>
+								/**
+								 * DARK-R1 票2 宽表平铺兜底：内容列实测 724px 放不下 8 列。
+								 * 给内表 min-w 让各列按内容自然展开，由共享 Table 自带的
+								 * overflow-x-auto 容器（packages/ui/ui/table.tsx）横滚到达
+								 * 最右操作列；单元格 whitespace-nowrap 已由共享
+								 * TableHead/TableCell 提供，不另叠。
+								 */
+								<Table className="min-w-[960px]">
 									<TableHeader>
 										<TableRow>
 											<TableHead>任务标题</TableHead>
@@ -544,7 +556,8 @@ export function TaskManagementCenter() {
 											加载中...
 										</div>
 									) : tasks.length > 0 ? (
-										<Table>
+										/* DARK-R1 票2：同 ALL 页签，min-w 保 8 列全展开 + 容器横滚 */
+										<Table className="min-w-[960px]">
 											<TableHeader>
 												<TableRow>
 													<TableHead>

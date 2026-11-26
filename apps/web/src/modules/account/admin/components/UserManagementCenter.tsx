@@ -869,7 +869,10 @@ export function UserManagementCenter() {
 		};
 
 		return (
-			<div className="flex items-center gap-2">
+			// DARK-R1 票2：操作列 min-w 托底——自动列宽分配此前把该列压到 45px，
+			// 按钮（解封/操作下拉）溢出列框被裁。min-w 抬高该单元格 min-content，
+			// 列宽不再低于按钮总宽；封禁行（解封+操作两钮）自然更宽。
+			<div className="flex min-w-[150px] items-center gap-2">
 				{/* 解封按钮 - 单独显示（写动作，零点击） */}
 				{member.isBanned && (
 					<Button
@@ -1084,11 +1087,18 @@ export function UserManagementCenter() {
 				})}
 			</div>
 
-			{/* 用户列表（MemberList 为 packages/ui 共享组件，域外只消费；red-50 徽章覆写为花火 hot 族，T-ADMIN-V31-02 AD-2，同 huahuo-emails.ts 覆写选择器模式） */}
+			{/* 用户列表（MemberList 为 packages/ui 共享组件，域外只消费；red-50 徽章覆写为花火 hot 族，T-ADMIN-V31-02 AD-2，同 huahuo-emails.ts 覆写选择器模式）
+			 * DARK-R1 票2 宽表平铺兜底：admin 内容列实测 724px（版心 1040 − 侧栏 220 −
+			 * gap 32）放不下 6 列，操作列此前被压到 45px 且无可见滚动条，按钮不可达。
+			 * MemberList 域外禁改，从本卡对内表下 min-w 让 6 列按内容自然展开，由共享
+			 * Table 自带的 overflow-x-auto 容器（packages/ui/ui/table.tsx）横滚到达
+			 * 最右操作列；单元格 whitespace-nowrap 已由共享 TableHead/TableCell 提供。
+			 */}
 			<div
 				className={cn(
 					HH_CARD,
 					"[&_[class*='bg-red-50']]:bg-hh-orange-soft [&_[class*='text-red-700']]:text-hh-orange-d [&_[class*='border-red-200']]:border-hh-line [&_[class*='hover:bg-red-100']]:hover:bg-hh-fill",
+					"[&_table]:min-w-[960px]",
 				)}
 			>
 				<h2 className={HH_H3}>用户列表</h2>
