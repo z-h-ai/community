@@ -1,27 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { z } from "zod/v4";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import type { OrganizationMemberRole } from "@community/lib-server/auth";
-import { UserPlus, Link2, Mail, Bell, Copy, Loader2 } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	MemberSearchInput,
 	type MemberSearchUser,
 } from "@shared/components/MemberSearchInput";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Bell, Copy, Link2, Loader2, Mail, UserPlus } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod/v4";
 
-import { SettingsItem } from "@shared/components/SettingsItem";
 import { OrganizationRoleSelect } from "@account/organizations/components/OrganizationRoleSelect";
 import {
+	HH_BTN_GHOST,
+	HH_BTN_PRIMARY,
+	HH_BTN_SM,
+	HH_INPUT,
+	HH_META,
+	HH_NOTICE,
+	HH_PANEL,
+	HH_TABS_LIST,
+	HH_TABS_TRIGGER,
+} from "@account/organizations/components/huahuo-org-settings";
+import {
+	type CreateOrganizationInvitationPayload,
+	type OrganizationInvitationSummary,
 	createOrganizationInvitation,
 	fullOrganizationQueryKey,
 	organizationInvitationsQueryKey,
-	type CreateOrganizationInvitationPayload,
-	type OrganizationInvitationSummary,
 } from "@account/organizations/lib/api";
+import { cn } from "@community/lib-shared/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -40,18 +51,7 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import {
-	HH_BTN_GHOST,
-	HH_BTN_PRIMARY,
-	HH_BTN_SM,
-	HH_INPUT,
-	HH_META,
-	HH_NOTICE,
-	HH_PANEL,
-	HH_TABS_LIST,
-	HH_TABS_TRIGGER,
-} from "@account/organizations/components/huahuo-org-settings";
-import { cn } from "@community/lib-shared/utils";
+import { SettingsItem } from "@shared/components/SettingsItem";
 
 const INVITABLE_ROLES: OrganizationMemberRole[] = ["member", "admin"];
 
@@ -351,8 +351,10 @@ export function InviteMemberForm({
 
 				<TabsContent value="email" className="space-y-4">
 					<Form {...emailForm}>
+						{/* 桌面 lg 档两列平铺（默认 1 列 + 单 lg:N，X-8 禁令合规）：
+							邮箱/角色并排、按钮行通栏；校验与提交链路零变化 */}
 						<form
-							className="space-y-4"
+							className="grid grid-cols-1 gap-4 lg:grid-cols-2"
 							onSubmit={handleEmailSubmit}
 						>
 							<FormField
@@ -396,7 +398,7 @@ export function InviteMemberForm({
 								)}
 							/>
 
-							<div className="flex justify-end">
+							<div className="flex justify-end lg:col-span-2">
 								<Button
 									type="submit"
 									className={HH_BTN_PRIMARY}
@@ -426,8 +428,10 @@ export function InviteMemberForm({
 
 				<TabsContent value="in-app" className="space-y-4">
 					<Form {...directForm}>
+						{/* 桌面 lg 档两列平铺（默认 1 列 + 单 lg:N，X-8 禁令合规）：
+							搜索用户/角色并排、按钮通栏；校验与提交链路零变化 */}
 						<form
-							className="space-y-4"
+							className="grid grid-cols-1 gap-4 lg:grid-cols-2"
 							onSubmit={handleDirectSubmit}
 						>
 							<div className="space-y-2">
@@ -476,6 +480,7 @@ export function InviteMemberForm({
 								className={cn(
 									HH_BTN_PRIMARY,
 									"flex items-center",
+									"lg:col-span-2",
 								)}
 								disabled={
 									pendingAction !== null || !selectedUser

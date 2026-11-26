@@ -216,7 +216,10 @@ export function EnhancedCreateOrganizationForm({
 	]);
 
 	return (
-		<div className="mx-auto w-full max-w-2xl">
+		// 桌面平铺：lg 档放宽版心（单 lg:N 档，X-8 禁令合规；390 移动仍 max-w-2xl 单列）。
+		// 注意：本组件由 new-organization 页的 max-w-2xl 容器包裹，页级版心未放宽前
+		// lg:max-w-4xl 不生效（已上报域级，页文件不在本票白名单）
+		<div className="mx-auto w-full max-w-2xl lg:max-w-4xl">
 			{/* 进度指示器（值表 §11.3：复用 §10.7 .stagebar 语言——已完成 ink、当前 orange、未到 fill） */}
 			<div className="mb-8">
 				<div className="flex items-center justify-between mb-4">
@@ -264,9 +267,11 @@ export function EnhancedCreateOrganizationForm({
 
 			<Form {...form}>
 				<form onSubmit={onSubmit} className="space-y-8">
-					{/* 基础信息 */}
-					<div className="space-y-6">
-						<div className="border-b border-hh-line pb-2">
+					{/* 基础信息（桌面 lg 档两列平铺：短字段并排、介绍/地址通栏；移动 1 列不变。
+						X-8 禁令合规：仅「默认 + 单 lg:N」，无 sm:/md: 同属性叠加。
+						字段顺序、校验、提交逻辑零变化） */}
+					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+						<div className="border-b border-hh-line pb-2 lg:col-span-2">
 							<h2
 								className={cn(
 									HH_SEC_TITLE,
@@ -367,7 +372,7 @@ export function EnhancedCreateOrganizationForm({
 							control={form.control}
 							name="description"
 							render={({ field }) => (
-								<FormItem>
+								<FormItem className="lg:col-span-2">
 									<FormLabel className={HH_FIELD_LABEL}>
 										组织介绍{" "}
 										<span className="text-hh-orange">
@@ -398,7 +403,7 @@ export function EnhancedCreateOrganizationForm({
 							control={form.control}
 							name="location"
 							render={({ field }) => (
-								<FormItem>
+								<FormItem className="lg:col-span-2">
 									<FormLabel className={HH_FIELD_LABEL}>
 										组织地址{" "}
 										<span className="text-hh-orange">
@@ -616,9 +621,10 @@ export function EnhancedCreateOrganizationForm({
 						/>
 					</div>
 
-					{/* 社区管理 */}
-					<div className="space-y-6">
-						<div className="border-b border-hh-line pb-2">
+					{/* 社区管理（桌面 lg 档两列平铺：二维码上传通栏、加入条件+可见性并排；
+						DOM 顺序=视觉顺序不变，X-8 禁令合规） */}
+					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+						<div className="border-b border-hh-line pb-2 lg:col-span-2">
 							<h2
 								className={cn(
 									HH_SEC_TITLE,
@@ -639,7 +645,7 @@ export function EnhancedCreateOrganizationForm({
 							control={form.control}
 							name="audienceQrCode"
 							render={({ field }) => (
-								<FormItem>
+								<FormItem className="lg:col-span-2">
 									<FormControl>
 										<ImageUpload
 											label="观众群二维码"

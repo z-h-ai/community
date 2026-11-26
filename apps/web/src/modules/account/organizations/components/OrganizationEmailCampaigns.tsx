@@ -16,7 +16,6 @@ import {
 	HH_SEC_TITLE,
 	HH_SELECT_TRIGGER,
 	HH_STAT_NUM,
-	HH_TEXTAREA,
 	HH_TABLE_CELL,
 	HH_TABLE_CONTAINER,
 	HH_TABLE_HEAD,
@@ -25,6 +24,7 @@ import {
 	HH_TAG_MUTED,
 	HH_TAG_SOFT,
 	HH_TAG_WARN,
+	HH_TEXTAREA,
 } from "@account/organizations/components/huahuo-org-settings";
 import {
 	type OrganizationEmailCampaignType,
@@ -417,8 +417,10 @@ export function OrganizationEmailCampaigns() {
 				</Button>
 			</div>
 
-			{/* 活动统计概览（值表 §10.2 .card + §2.2 .num：大数字一律 ink） */}
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+			{/* 活动统计概览（值表 §10.2 .card + §2.2 .num：大数字一律 ink）。
+				X-8（D-ORG-04b）：去掉 md:grid-cols-2——产物 CSS lg: 先于 md: 编译，
+				同属性叠加时 md 覆盖 lg 导致桌面只有 2 列；改「移动默认 + 单 lg 档」 */}
+			<div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 				<Card className={HH_CARD}>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 						<CardTitle className={HH_GROUP_TITLE}>
@@ -827,7 +829,9 @@ export function OrganizationEmailCampaigns() {
 					}
 				}}
 			>
-				<DialogContent className={HH_DIALOG_CONTENT}>
+				<DialogContent
+					className={cn(HH_DIALOG_CONTENT, "sm:max-w-2xl")}
+				>
 					<DialogHeader>
 						<DialogTitle className={HH_DIALOG_TITLE}>
 							新建邮件草稿
@@ -836,7 +840,9 @@ export function OrganizationEmailCampaigns() {
 							草稿仅保存在组织内部，不会直接发送；创建后可在列表中对草稿执行发送或删除。
 						</DialogDescription>
 					</DialogHeader>
-					<div className="space-y-4">
+					{/* 桌面平铺（单 lg 档，X-8 禁令合规）：短字段并排，正文/主题/描述通栏；
+						字段顺序、校验、提交链路零变化 */}
+					<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 						<div className="space-y-2">
 							<label
 								htmlFor="org-campaign-title"
@@ -893,7 +899,7 @@ export function OrganizationEmailCampaigns() {
 								</SelectContent>
 							</Select>
 						</div>
-						<div className="space-y-2">
+						<div className="space-y-2 lg:col-span-2">
 							<label
 								htmlFor="org-campaign-subject"
 								className={HH_GROUP_TITLE}
@@ -911,7 +917,7 @@ export function OrganizationEmailCampaigns() {
 								className={HH_INPUT}
 							/>
 						</div>
-						<div className="space-y-2">
+						<div className="space-y-2 lg:col-span-2">
 							<label
 								htmlFor="org-campaign-content"
 								className={HH_GROUP_TITLE}
@@ -929,7 +935,7 @@ export function OrganizationEmailCampaigns() {
 								className={HH_TEXTAREA}
 							/>
 						</div>
-						<div className="space-y-2">
+						<div className="space-y-2 lg:col-span-2">
 							<label
 								htmlFor="org-campaign-description"
 								className={HH_GROUP_TITLE}
@@ -951,7 +957,10 @@ export function OrganizationEmailCampaigns() {
 							/>
 						</div>
 						{createError && (
-							<p role="alert" className={HH_FIELD_ERROR}>
+							<p
+								role="alert"
+								className={cn(HH_FIELD_ERROR, "lg:col-span-2")}
+							>
 								{createError}
 							</p>
 						)}

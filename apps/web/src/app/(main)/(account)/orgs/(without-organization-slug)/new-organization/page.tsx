@@ -71,7 +71,8 @@ export default async function NewOrganizationPage() {
 	}
 
 	return (
-		<div className="mx-auto w-full max-w-2xl px-4 pt-3 pb-16 lg:pt-9">
+		// DARK-R1 D-ORG-04b：页级版心放开桌面档，避免盖住表单组件的 lg:max-w-4xl 两列平铺
+		<div className="mx-auto w-full max-w-2xl px-4 pt-3 pb-16 lg:max-w-4xl lg:pt-9">
 			<EnhancedCreateOrganizationForm />
 		</div>
 	);
