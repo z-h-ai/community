@@ -195,7 +195,7 @@ function PostFeedInner({ defaultCreateOpen = false }: PostFeedProps) {
 					</p>
 				</div>
 			) : (
-				<div className="space-y-3">
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					{posts.map((post: any) => (
 						<PostCard key={post.id} post={post} />
 					))}
