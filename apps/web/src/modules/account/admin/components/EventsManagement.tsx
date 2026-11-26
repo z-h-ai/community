@@ -232,76 +232,76 @@ export function EventsManagement() {
 	return (
 		<div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
 			{/* 统计卡片 */}
-			<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-				<Card>
-					<CardContent className="p-3 sm:p-4">
+			<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+				<Card className="min-w-0 md:p-2">
+					<CardContent className="p-3 md:p-0">
 						<div className="flex items-center space-x-2">
 							<Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									总活动数
 								</p>
-								<p className="text-xl sm:text-2xl font-bold">
+								<p className="text-xl sm:text-2xl font-bold truncate">
 									{stats.total}
 								</p>
 							</div>
 						</div>
 					</CardContent>
 				</Card>
-				<Card>
-					<CardContent className="p-3 sm:p-4">
+				<Card className="min-w-0 md:p-2">
+					<CardContent className="p-3 md:p-0">
 						<div className="flex items-center space-x-2">
 							<TrendingUp className="h-4 w-4 text-hh-orange-d flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									已发布
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-hh-orange-d">
+								<p className="text-xl sm:text-2xl font-bold truncate text-hh-orange-d">
 									{stats.published}
 								</p>
 							</div>
 						</div>
 					</CardContent>
 				</Card>
-				<Card>
-					<CardContent className="p-3 sm:p-4">
+				<Card className="min-w-0 md:p-2">
+					<CardContent className="p-3 md:p-0">
 						<div className="flex items-center space-x-2">
 							<Clock className="h-4 w-4 text-hh-warn-text flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									草稿
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-hh-warn-text">
+								<p className="text-xl sm:text-2xl font-bold truncate text-hh-warn-text">
 									{stats.draft}
 								</p>
 							</div>
 						</div>
 					</CardContent>
 				</Card>
-				<Card>
-					<CardContent className="p-3 sm:p-4">
+				<Card className="min-w-0 md:p-2">
+					<CardContent className="p-3 md:p-0">
 						<div className="flex items-center space-x-2">
 							<Users className="h-4 w-4 text-hh-muted flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									总报名数
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-hh-ink">
+								<p className="text-xl sm:text-2xl font-bold truncate text-hh-ink">
 									{stats.totalRegistrations}
 								</p>
 							</div>
 						</div>
 					</CardContent>
 				</Card>
-				<Card className="col-span-2 sm:col-span-1">
-					<CardContent className="p-3 sm:p-4">
+				<Card className="min-w-0 md:p-2 col-span-2 sm:col-span-1">
+					<CardContent className="p-3 md:p-0">
 						<div className="flex items-center space-x-2">
 							<Trash2 className="h-4 w-4 text-hh-orange-d flex-shrink-0" />
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm font-medium truncate">
 									已取消
 								</p>
-								<p className="text-xl sm:text-2xl font-bold text-hh-orange-d">
+								<p className="text-xl sm:text-2xl font-bold truncate text-hh-orange-d">
 									{stats.cancelled}
 								</p>
 							</div>
@@ -340,9 +340,9 @@ export function EventsManagement() {
 								<Card key={event.id}>
 									<CardContent className="p-4">
 										<div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-											<div className="flex-1 space-y-3">
+											<div className="min-w-0 flex-1 space-y-3">
 												<div className="flex flex-col sm:flex-row sm:items-center gap-2">
-													<h3 className="font-semibold text-lg">
+													<h3 className="min-w-0 font-semibold text-lg">
 														{event.title}
 													</h3>
 													<div className="flex flex-wrap gap-2">
@@ -458,12 +458,12 @@ export function EventsManagement() {
 												</div>
 											</div>
 
-											<div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2">
+											<div className="flex flex-col gap-2 sm:w-[120px] sm:shrink-0">
 												<Button
 													variant="outline"
 													size="sm"
 													asChild
-													className="w-full sm:w-auto"
+													className="w-full"
 												>
 													<Link
 														href={`/events/${event.shortId || event.id}`}
@@ -486,7 +486,7 @@ export function EventsManagement() {
 													onClick={() =>
 														toggleFeatured(event)
 													}
-													className={`w-full sm:w-auto ${
+													className={`w-full ${
 														event.featured
 															? "bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft hover:text-hh-orange-d"
 															: ""
@@ -515,7 +515,7 @@ export function EventsManagement() {
 													onClick={() =>
 														handleDeleteEvent(event)
 													}
-													className="w-full sm:w-auto"
+													className="w-full"
 												>
 													<Trash2 className="h-4 w-4 mr-1" />
 													<span className="sm:inline">
