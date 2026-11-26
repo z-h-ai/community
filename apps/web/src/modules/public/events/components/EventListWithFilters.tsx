@@ -190,6 +190,20 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 		return map;
 	}, [registrations]);
 
+	// GOLD-03 外部投稿入口（时间线视图）：APPROVED + 投稿开放 → 直达
+	// /submissions/new；判定与网格 EventCard/详情页同口径（eventSubmissionCta）
+	const submissionByEvent = useMemo(() => {
+		const map = new Map<string, string>();
+		for (const event of baseEvents) {
+			const cta = eventSubmissionCta(
+				event,
+				registrationByEvent.get(event.id),
+			);
+			if (cta) map.set(event.id, cta.href);
+		}
+		return map;
+	}, [baseEvents, registrationByEvent]);
+
 	// 派生链：阶段 → 类型 → 搜索 → 排序（原型 render() 同序）
 	const stageFiltered = useMemo(
 		() => baseEvents.filter((event) => matchStage(event, stage, now)),
@@ -316,6 +330,7 @@ function EventListContent({ demo }: { demo?: DemoEventsListPayload }) {
 					<EventTimelineList
 						events={sorted}
 						registrationByEvent={registrationByEvent}
+						submissionByEvent={submissionByEvent}
 					/>
 				) : (
 					/* 网格视图（原型 g3）：响应式 1/2/3 列 */

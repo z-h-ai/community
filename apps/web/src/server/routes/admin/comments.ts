@@ -42,10 +42,26 @@ const requireSuperAdminMiddleware = async (
 	await next();
 };
 
+/**
+ * DEF-PUBLIC-004（B3）· 收敛死值路线（票体二选一裁决）：
+ * CommentStatus 四值中仅 REVIEWING 全仓无任何写入者（票体「三值无生产者」经
+ * HEAD 复核收敛为单值——HIDDEN/REJECTED 由管理台批准/隐藏/拒绝批量动作生产、
+ * ACTIVE 为创建默认值）。管理端状态写入口因此收敛到下述三值，杜绝把评论写成
+ * 无下游语义的 REVIEWING（公开读取按 status=ACTIVE 过滤，非 ACTIVE 行为等价）。
+ * DB 枚举保留 REVIEWING 仅为存量兼容，不做破坏性迁移（见 schema.prisma 注）；
+ * 审核语义维持「管理删评论 = isDeleted 软删」，不启用状态机（权限只收紧，
+ * 既有合法请求——三值写入——零变化）。
+ */
+export const MANAGED_COMMENT_STATUSES = [
+	"ACTIVE",
+	"HIDDEN",
+	"REJECTED",
+] as const;
+
 // 验证 schemas
 const batchUpdateSchema = z.object({
 	commentIds: z.array(z.string()),
-	status: z.nativeEnum(CommentStatus),
+	status: z.enum(MANAGED_COMMENT_STATUSES),
 });
 
 const batchDeleteSchema = z.object({
@@ -464,7 +480,8 @@ app.put(
 	zValidator(
 		"json",
 		z.object({
-			status: z.nativeEnum(CommentStatus),
+			// DEF-PUBLIC-004（B3）：写入口与 batch-update 同口径，拒绝死值 REVIEWING。
+			status: z.enum(MANAGED_COMMENT_STATUSES),
 		}),
 	),
 	async (c) => {

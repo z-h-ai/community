@@ -874,9 +874,6 @@ export function OrganizationMembersAdmin({
 										<SelectItem value="admin">
 											管理员
 										</SelectItem>
-										<SelectItem value="core">
-											核心成员
-										</SelectItem>
 									</SelectContent>
 								</Select>
 							</div>
@@ -917,9 +914,6 @@ export function OrganizationMembersAdmin({
 												<SelectContent>
 													<SelectItem value="member">
 														设为普通成员
-													</SelectItem>
-													<SelectItem value="core">
-														设为核心成员
 													</SelectItem>
 													<SelectItem value="admin">
 														设为管理员
@@ -1331,9 +1325,6 @@ export function OrganizationMembersAdmin({
 																				<SelectContent>
 																					<SelectItem value="member">
 																						普通成员
-																					</SelectItem>
-																					<SelectItem value="core">
-																						核心成员
 																					</SelectItem>
 																					<SelectItem value="admin">
 																						管理员

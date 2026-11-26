@@ -84,6 +84,60 @@ export function Footer({ variant = "full" }: FooterProps) {
 					</div>
 				</div>
 
+				{/*
+				 * DEF-PUBLIC-005（B3）：PUBLIC 孤儿页入口回收——/about /members
+				 * /roles /tools/agenda-generator /insights 此前全站零入站活链
+				 * （B1 §三 O-10/O-11/O-15，仅 /insights 页内自链），内容资产沉没。
+				 * 页脚统一补可达入口；/members 为登录闸门页（游客可见登录 CTA），
+				 * 其余为公开内容页，均无需 middleware 保护。
+				 */}
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+					<Link href="/about" className="hover:text-hh-ink">
+						{t("common.menu.aboutCommunity")}
+					</Link>
+					<Link href="/members" className="hover:text-hh-ink">
+						{t("common.menu.members")}
+					</Link>
+					<Link href="/roles" className="hover:text-hh-ink">
+						{t("common.menu.roles")}
+					</Link>
+					<Link
+						href="/tools/agenda-generator"
+						className="hover:text-hh-ink"
+					>
+						{t("common.menu.agendaGenerator")}
+					</Link>
+					<Link href="/insights" className="hover:text-hh-ink">
+						{t("common.menu.insights")}
+					</Link>
+					{/* DEF-PUBLIC-006（B4）：网站收录域入口——websites 五条端点
+					    （列表/提交/点击计数/点赞/取消点赞）此前全站零前端调用方，
+					    /websites 收录页为唯一消费面，与上排孤儿页同一回收口径 */}
+					<Link href="/websites" className="hover:text-hh-ink">
+						{t("common.menu.websites")}
+					</Link>
+				</div>
+
+				{/* 2026-11-25 main 侧 59bd9bf：页脚补充公司业务简介、办公地址与
+				 * 联系方式（公安备案审核要求），与上排入口排、下方备案号区相邻 */}
+				<div className="flex flex-col gap-1 text-[13px] leading-5">
+					<p>
+						深圳市智回科技有限公司 · 专注 AI 社区与智能应用产品研发
+					</p>
+					<p>
+						地址：深圳市龙岗区平湖街道禾花社区富安大道8号海源创新中心802K2
+					</p>
+					<p>
+						电话：17679982347 · 邮箱：
+						<a
+							href="mailto:contact@z-h-ai.com"
+							className="hover:text-hh-ink"
+						>
+							contact@z-h-ai.com
+						</a>
+					</p>
+				</div>
+
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
 					<a
 						href="https://beian.miit.gov.cn"

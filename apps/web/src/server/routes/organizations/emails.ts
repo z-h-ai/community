@@ -680,11 +680,21 @@ organizationEmailsRouter.get("/analytics", async (c) => {
 	}
 });
 
-// 生成组织周报数据
-organizationEmailsRouter.get("/weekly-report/data", async (c) => {
-	const { week } = c.req.query();
-	const organization = c.get("organization");
-
+// DEF-ORG-007（B4）：周报取数与组装的唯一实现。data 端点与 send 端点共用——
+// 此前 send 通过 `fetch(c.req.url.replace("/send","/data"))` 自取数，该子请求
+// 不带调用方 cookie，过同一 auth 中间件 getSession() 读不到会话 → 401 →
+// 解构出的 data 为 undefined → data.weekRange 抛错 → send 恒 500。
+// 进程内调用同一函数后输出形状、查询口径零改动；?week= 可选透传使
+// 预览与发送同一窗口（向后兼容：不传时维持默认上周一~周日）。
+async function buildWeeklyReportData(
+	organization: {
+		id: string;
+		slug: string;
+		name: string;
+		logo: string | null;
+	},
+	week?: string,
+) {
 	let startDate = new Date();
 	let endDate = new Date();
 
@@ -702,158 +712,167 @@ organizationEmailsRouter.get("/weekly-report/data", async (c) => {
 		endDate.setDate(endDate.getDate() + 7);
 	}
 
-	try {
-		const [
-			newMembers,
-			organizationEvents,
-			memberContributions,
-			organizationProjects,
-			memberHighlights,
-		] = await Promise.all([
-			db.member.count({
-				where: {
-					organizationId: organization.id,
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
-					},
+	const [
+		newMembers,
+		organizationEvents,
+		memberContributions,
+		organizationProjects,
+		memberHighlights,
+	] = await Promise.all([
+		db.member.count({
+			where: {
+				organizationId: organization.id,
+				createdAt: {
+					gte: startDate,
+					lt: endDate,
 				},
-			}),
-			db.event.findMany({
-				where: {
-					organizationId: organization.id,
-					startTime: {
-						gte: startDate,
-						lt: endDate,
-					},
+			},
+		}),
+		db.event.findMany({
+			where: {
+				organizationId: organization.id,
+				startTime: {
+					gte: startDate,
+					lt: endDate,
 				},
-				include: {
-					_count: {
-						select: { registrations: true },
-					},
+			},
+			include: {
+				_count: {
+					select: { registrations: true },
 				},
-			}),
-			db.contribution.findMany({
-				where: {
-					organizationId: organization.id,
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
-					},
-					status: "APPROVED",
+			},
+		}),
+		db.contribution.findMany({
+			where: {
+				organizationId: organization.id,
+				createdAt: {
+					gte: startDate,
+					lt: endDate,
 				},
-				include: {
-					user: {
-						select: { name: true, email: true },
-					},
+				status: "APPROVED",
+			},
+			include: {
+				user: {
+					select: { name: true, email: true },
 				},
-				orderBy: {
-					cpValue: "desc",
-				},
-				take: 10,
-			}),
-			db.project.findMany({
-				where: {
-					user: {
-						members: {
-							some: {
-								organizationId: organization.id,
-							},
-						},
-					},
-					createdAt: {
-						gte: startDate,
-						lt: endDate,
-					},
-				},
-				include: {
-					user: {
-						select: { name: true },
-					},
-				},
-				take: 5,
-			}),
-			db.user.findMany({
-				where: {
+			},
+			orderBy: {
+				cpValue: "desc",
+			},
+			take: 10,
+		}),
+		db.project.findMany({
+			where: {
+				user: {
 					members: {
 						some: {
 							organizationId: organization.id,
 						},
 					},
-					contributions: {
-						some: {
-							organizationId: organization.id,
-							createdAt: {
-								gte: startDate,
-								lt: endDate,
-							},
-							status: "APPROVED",
-						},
+				},
+				createdAt: {
+					gte: startDate,
+					lt: endDate,
+				},
+			},
+			include: {
+				user: {
+					select: { name: true },
+				},
+			},
+			take: 5,
+		}),
+		db.user.findMany({
+			where: {
+				members: {
+					some: {
+						organizationId: organization.id,
 					},
 				},
-				select: {
-					id: true,
-					name: true,
-					contributions: {
-						where: {
-							organizationId: organization.id,
-							createdAt: {
-								gte: startDate,
-								lt: endDate,
-							},
-							status: "APPROVED",
+				contributions: {
+					some: {
+						organizationId: organization.id,
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
 						},
-						select: {
-							cpValue: true,
-							type: true,
-						},
+						status: "APPROVED",
 					},
 				},
-				take: 5,
-			}),
-		]);
+			},
+			select: {
+				id: true,
+				name: true,
+				contributions: {
+					where: {
+						organizationId: organization.id,
+						createdAt: {
+							gte: startDate,
+							lt: endDate,
+						},
+						status: "APPROVED",
+					},
+					select: {
+						cpValue: true,
+						type: true,
+					},
+				},
+			},
+			take: 5,
+		}),
+	]);
 
-		const weekRange = `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
+	const weekRange = `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
 
-		const reportData = {
-			organizationId: organization.id,
-			organizationSlug: organization.slug,
-			organizationName: organization.name,
-			organizationLogo: organization.logo,
-			weekRange,
-			newMembers,
-			organizationEvents: organizationEvents.map((e: any) => ({
-				id: e.id,
-				title: e.title,
-				startTime: e.startTime.toISOString(),
-				attendeeCount: e._count.registrations,
-				status: e.status,
-			})),
-			memberContributions: memberContributions.map((c: any) => ({
-				id: c.id,
-				userName: c.user.name,
-				type: c.type,
-				cpValue: c.cpValue,
-				description: c.description,
-			})),
-			organizationProjects: organizationProjects.map((p: any) => ({
-				id: p.id,
-				title: p.title,
-				description: p.description,
-				author: p.user.name,
-				stage: p.stage,
-			})),
-			memberHighlights: memberHighlights.map((u: any) => ({
-				id: u.id,
-				name: u.name,
-				cpValue: u.contributions.reduce(
-					(sum: any, c: any) => sum + c.cpValue,
-					0,
-				),
-				achievement: `获得 ${u.contributions.length} 个贡献`,
-			})),
-		};
+	const reportData = {
+		organizationId: organization.id,
+		organizationSlug: organization.slug,
+		organizationName: organization.name,
+		organizationLogo: organization.logo,
+		weekRange,
+		newMembers,
+		organizationEvents: organizationEvents.map((e: any) => ({
+			id: e.id,
+			title: e.title,
+			startTime: e.startTime.toISOString(),
+			attendeeCount: e._count.registrations,
+			status: e.status,
+		})),
+		memberContributions: memberContributions.map((c: any) => ({
+			id: c.id,
+			userName: c.user.name,
+			type: c.type,
+			cpValue: c.cpValue,
+			description: c.description,
+		})),
+		organizationProjects: organizationProjects.map((p: any) => ({
+			id: p.id,
+			title: p.title,
+			description: p.description,
+			author: p.user.name,
+			stage: p.stage,
+		})),
+		memberHighlights: memberHighlights.map((u: any) => ({
+			id: u.id,
+			name: u.name,
+			cpValue: u.contributions.reduce(
+				(sum: any, c: any) => sum + c.cpValue,
+				0,
+			),
+			achievement: `获得 ${u.contributions.length} 个贡献`,
+		})),
+	};
 
+	return reportData;
+}
+
+// 生成组织周报数据（取数唯一实现见 buildWeeklyReportData）
+organizationEmailsRouter.get("/weekly-report/data", async (c) => {
+	const { week } = c.req.query();
+	const organization = c.get("organization");
+
+	try {
+		const reportData = await buildWeeklyReportData(organization, week);
 		return c.json({ data: reportData });
 	} catch (error) {
 		console.error(
@@ -869,12 +888,14 @@ organizationEmailsRouter.post("/weekly-report/send", async (c) => {
 	const session = c.get("session");
 	const organization = c.get("organization");
 
+	// DEF-ORG-007（B4）：?week= 可选透传——与设置页预览同一窗口；
+	// 不传时维持端点既有默认（上周一~周日），向后兼容。
+	const { week } = c.req.query();
+
 	try {
-		// 获取周报数据
-		const reportResponse = await fetch(
-			`${c.req.url.replace("/send", "/data")}`,
-		);
-		const { data } = await reportResponse.json();
+		// 进程内取数（原 fetch 自取不带 cookie 恒 401/500，见
+		// buildWeeklyReportData 注释）
+		const data = await buildWeeklyReportData(organization, week);
 
 		// 获取组织成员
 		const subscribers = await db.user.findMany({

@@ -1,18 +1,18 @@
 "use client";
 
-import { cn } from "@community/lib-shared/utils";
 import { HH_BTN_DANGER_TEXT } from "@account/organizations/components/huahuo-org-settings";
-import { usePathname } from "next/navigation";
-import NextLink from "next/link";
+import { cn } from "@community/lib-shared/utils";
 import {
-	SettingsIcon,
-	UsersIcon,
+	AlertTriangleIcon,
+	BarChart3Icon,
 	CalendarDaysIcon,
 	FolderOpenIcon,
-	BarChart3Icon,
 	MailIcon,
-	AlertTriangleIcon,
+	SettingsIcon,
+	UsersIcon,
 } from "lucide-react";
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 
 interface OrgSettingsNavItem {
 	label: string;
@@ -49,8 +49,26 @@ function getNavItems(slug: string): OrgSettingsNavItem[] {
 			icon: BarChart3Icon,
 		},
 		{
+			// DEF-ORG-005（B3）：emails 三子页入口补全，孤儿页 campaigns/analytics 可达
 			label: "邮件",
 			href: `/orgs/${slug}/settings/emails/dashboard`,
+			icon: MailIcon,
+		},
+		{
+			label: "邮件活动",
+			href: `/orgs/${slug}/settings/emails/campaigns`,
+			icon: MailIcon,
+		},
+		{
+			label: "邮件分析",
+			href: `/orgs/${slug}/settings/emails/analytics`,
+			icon: BarChart3Icon,
+		},
+		{
+			// DEF-ORG-007（B4）：组织周报入口——weekly-report data/send
+			// 两端点此前全站零调用方，本页为唯一消费面
+			label: "组织周报",
+			href: `/orgs/${slug}/settings/emails/weekly-report`,
 			icon: MailIcon,
 		},
 		{

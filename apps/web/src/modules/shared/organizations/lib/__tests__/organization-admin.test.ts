@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { isOrganizationAdmin } from "@community/lib-shared/auth/lib/helper";
+
 import { isOrganizationAdminByMembership } from "../organization-admin";
 
 /**
@@ -72,5 +74,71 @@ describe("isOrganizationAdminByMembership（CROSS-07 调用侧口径）", () => 
 		expect(isOrganizationAdminByMembership({ members: null }, "u-1")).toBe(
 			false,
 		);
+	});
+});
+
+/**
+ * CROSS-07（B3）helper 本体：lib-shared `isOrganizationAdmin` 平台角色
+ * 旁路移除后的口径——平台 admin/super_admin 非成员不再判管理员，
+ * 组织成员 owner/admin 判定不回归。
+ */
+describe("isOrganizationAdmin（lib-shared helper，CROSS-07 收紧后）", () => {
+	const org = (members: Array<{ userId?: string; role?: string }>) => ({
+		members,
+	});
+
+	it("平台 admin/super_admin 非组织成员 → false（旁路移除）", () => {
+		expect(
+			isOrganizationAdmin(org([{ userId: "u-2", role: "member" }]), {
+				id: "u-1",
+				role: "admin",
+			}),
+		).toBe(false);
+		expect(
+			isOrganizationAdmin(org([]), { id: "u-1", role: "super_admin" }),
+		).toBe(false);
+		expect(isOrganizationAdmin(null, { id: "u-1", role: "admin" })).toBe(
+			false,
+		);
+	});
+
+	it("组织成员 owner/admin → true（不回归）", () => {
+		expect(
+			isOrganizationAdmin(
+				org([
+					{ userId: "u-1", role: "owner" },
+					{ userId: "u-2", role: "member" },
+				]),
+				{ id: "u-1", role: undefined },
+			),
+		).toBe(true);
+		expect(
+			isOrganizationAdmin(org([{ userId: "u-2", role: "admin" }]), {
+				id: "u-2",
+			}),
+		).toBe(true);
+	});
+
+	it("组织普通成员/非成员 → false", () => {
+		expect(
+			isOrganizationAdmin(org([{ userId: "u-1", role: "member" }]), {
+				id: "u-1",
+				role: "admin",
+			}),
+		).toBe(false);
+		expect(
+			isOrganizationAdmin(org([{ userId: "u-2", role: "owner" }]), {
+				id: "u-9",
+			}),
+		).toBe(false);
+	});
+
+	it("平台 admin 兼具组织 owner 成员身份 → true（成员身份优先口径）", () => {
+		expect(
+			isOrganizationAdmin(org([{ userId: "u-1", role: "owner" }]), {
+				id: "u-1",
+				role: "super_admin",
+			}),
+		).toBe(true);
 	});
 });

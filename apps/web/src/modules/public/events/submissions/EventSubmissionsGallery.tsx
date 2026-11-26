@@ -80,6 +80,8 @@ interface EventSubmissionsGalleryProps {
 	showResults?: boolean;
 	// When true, allow voting; when false, disable voting buttons
 	isVotingOpen?: boolean;
+	// 投票窗口确已结束（endTime 已过）：未结束时关闭态应显示「投票未开放」而非「已结束」
+	votingEnded?: boolean;
 	// When true (default), gallery shows vote counts and live standings; when false, hide them
 	showVotesOnGallery?: boolean;
 	// Whether submissions are currently open for this event
@@ -107,6 +109,7 @@ export function EventSubmissionsGallery({
 	eventId,
 	showResults = false,
 	isVotingOpen = false,
+	votingEnded = false,
 	showVotesOnGallery = true,
 	isSubmissionOpen = false,
 	showInlineSubmissionCta = true,
@@ -500,8 +503,7 @@ export function EventSubmissionsGallery({
 		const votePopClass =
 			popVoteId === submission.id ? "hh-vote-pop" : undefined;
 
-		// 投票未开放时禁用所有投票按钮
-		// G14-F4：votingOpen=false 含「从未开启/已关闭」两态，改中性文案
+		// 投票未开放时禁用所有投票按钮（区分「未开放」与「已结束」，避免误导）
 		if (!isVotingOpen) {
 			return (
 				<Button
@@ -510,7 +512,7 @@ export function EventSubmissionsGallery({
 					disabled
 					className={cn(buttonTouchClass, HH_VOTE_MUTED)}
 				>
-					投票暂未开放
+					{votingEnded ? "投票已结束" : "投票未开放"}
 				</Button>
 			);
 		}
@@ -743,7 +745,7 @@ export function EventSubmissionsGallery({
 									登录后即可参与投票
 								</p>
 							)
-						) : showResults ? (
+						) : votingEnded ? (
 							<p className="text-sm text-hh-muted">
 								投票已结束，查看最终结果
 							</p>

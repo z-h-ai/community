@@ -1003,6 +1003,16 @@ const updateEventSchema = z
 			.string()
 			.transform((val) => (val ? new Date(val) : undefined))
 			.optional(),
+		// DEF-EVENTS-037（G05）：投稿截止时间原被 zod 静默剥离——投稿闸
+		// （event-projects.ts projectSubmissionDeadline 过期拦截）永远读
+		// 到 null，组织者无法配置投稿期限。收录进 PUT schema；显式 null
+		// 清除期限，string 转 Date。
+		projectSubmissionDeadline: z
+			.union([z.string(), z.null()])
+			.transform((val) =>
+				val === null || val === "" ? null : new Date(val),
+			)
+			.optional(),
 		requireApproval: z.boolean().optional(),
 		registrationSuccessInfo: z.string().optional(),
 		registrationSuccessImage: z.string().optional(),

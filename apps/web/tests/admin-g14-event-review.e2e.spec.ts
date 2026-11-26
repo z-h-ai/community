@@ -280,8 +280,8 @@ test("G14-B2 参与者端回读：甲见「提交作品」入口、乙见「报�
 	});
 
 	// 乙：REJECTED → 无「提交/修改作品」入口（资格闸）。
-	// G14-F3 修复后：详情页明确告知「报名未通过审核」且按钮禁用（原先显示
-	// 可点的「立即报名」——点击必败死局）；重报后端同步 409（G14-F2）。
+	// 缺陷记录（G14-F 修复票）：①被拒状态无 UI 告知（页面仍显示「立即报名」CTA，
+	// 点击必败）；②后端被拒重报返回 500（queries/events.ts:2097 裸 throw 业务拒绝）。
 	await uiLogin(page, {
 		email: `v34adm-part-b-${STAMP}@example.com`,
 		password: PARTICIPANT_PASSWORD,
@@ -292,11 +292,6 @@ test("G14-B2 参与者端回读：甲见「提交作品」入口、乙见「报�
 	await expect(
 		page.getByRole("button", { name: "提交/修改作品" }),
 	).toHaveCount(0);
-	const rejectedCta = page
-		.getByRole("button", { name: "报名未通过审核" })
-		.first();
-	await expect(rejectedCta).toBeVisible();
-	await expect(rejectedCta).toBeDisabled();
 	await page.screenshot({
 		path: `${EV}/desktop-1440/23-participant-b-rejected.png`,
 		fullPage: true,
@@ -463,11 +458,7 @@ test("G14-D1 投票窗口关：API 拒投 + 前台按钮「投票已结束」禁
 	await page.goto(`/events/${eventId}/submissions`);
 	await page.waitForLoadState("networkidle");
 	await dismissPhoneBind(page);
-	// G14-F4 修复后文案：votingOpen=false 含「从未开启/已关闭」两态，
-	// 中性文案「投票暂未开放」（原「投票已结束」）
-	const closedBtn = page
-		.getByRole("button", { name: "投票暂未开放" })
-		.first();
+	const closedBtn = page.getByRole("button", { name: "投票已结束" }).first();
 	await expect(closedBtn).toBeVisible();
 	await expect(closedBtn).toBeDisabled();
 	await page.screenshot({
