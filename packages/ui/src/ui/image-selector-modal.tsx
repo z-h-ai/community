@@ -100,7 +100,7 @@ export function ImageSelectorModal({
 				<DialogTrigger asChild>
 					<div className="relative group cursor-pointer">
 						{/* 默认图片显示 */}
-						<div className="relative aspect-video w-full max-w-sm sm:max-w-md lg:max-w-sm rounded-lg overflow-hidden border border-dashed border-gray-300 hover:border-gray-400 transition-colors">
+						<div className="relative aspect-video w-full max-w-sm sm:max-w-md lg:max-w-sm rounded-lg overflow-hidden border border-dashed border-border hover:border-hh-muted transition-colors">
 							{displayImage ? (
 								<>
 									<img
@@ -120,12 +120,12 @@ export function ImageSelectorModal({
 								</>
 							) : (
 								/* 空状态 */
-								<div className="w-full h-full flex flex-col items-center justify-center text-gray-500">
+								<div className="w-full h-full flex flex-col items-center justify-center text-hh-muted">
 									<Upload className="h-8 w-8 sm:h-12 sm:w-12 mb-2" />
 									<p className="text-xs sm:text-sm font-medium">
 										点击选择图片
 									</p>
-									<p className="text-xs text-gray-400 hidden sm:block">
+									<p className="text-xs text-hh-muted hidden sm:block">
 										支持模板或自定义上传
 									</p>
 								</div>
@@ -201,7 +201,7 @@ export function ImageSelectorModal({
 										key={category}
 										className="space-y-2 sm:space-y-3"
 									>
-										<h4 className="text-sm font-medium text-gray-900 px-1">
+										<h4 className="text-sm font-medium text-hh-ink px-1">
 											{categoryNames[category] ||
 												category}
 										</h4>
@@ -260,7 +260,7 @@ export function ImageSelectorModal({
 									<h3 className="text-base sm:text-lg font-medium mb-2">
 										上传自定义图片
 									</h3>
-									<p className="text-xs sm:text-sm text-gray-600 mb-4">
+									<p className="text-xs sm:text-sm text-hh-muted mb-4">
 										推荐尺寸: 800x800px (正方形)，支持
 										JPG、PNG、WebP 格式，最大 5MB
 									</p>

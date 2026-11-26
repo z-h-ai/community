@@ -283,7 +283,7 @@ export function ParticipantAvatars({
 								"h-8 w-8 border ring-2",
 								darkBackground
 									? "border-white/10 ring-white/20"
-									: "border-gray-200 ring-white",
+									: "border-border ring-card",
 							)}
 						/>
 					</div>
@@ -295,7 +295,7 @@ export function ParticipantAvatars({
 							"flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-medium z-[1]",
 							darkBackground
 								? "border-white/20 bg-white/10 text-white"
-								: "border-white bg-gray-100 text-gray-600",
+								: "border-card bg-hh-fill text-hh-muted",
 						)}
 					>
 						+{remainingCount}

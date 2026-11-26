@@ -5,6 +5,7 @@ import {
 	getMobileHomeHref,
 	getUserTabKeys,
 } from "@/modules/public/shared/lib/mobile-entry-policy";
+import { isNavItemActive } from "@/modules/public/shared/lib/nav-active";
 import { useKeyboardDetection } from "@community/lib-client/hooks/use-keyboard-detection";
 import { cn } from "@community/lib-shared/utils";
 import { isWeChatBrowser } from "@community/lib-shared/utils/browser-detect";
@@ -153,15 +154,14 @@ export function TabBar() {
 	// 栏目高亮（避免双亮）。专属页签按路径段边界命中（SHELL-101）：
 	// startsWith 裸前缀会让 /members 误亮「我的」、/events-suffix 误亮
 	// 「活动」，故要求整段相等或后跟「/」。
-	const isTabActive = (tab: Tab) => {
-		if (tab.key === "home") {
-			return normalizedPathname === "/";
-		}
-		return (
-			normalizedPathname === tab.href ||
-			normalizedPathname.startsWith(`${tab.href}/`)
+	// SHELL-S1：规则收敛到 nav-active.isNavItemActive 共享口径，
+	// 与 TopBar/MobileCategoryNav 同源（防止再次单点漂移）。
+	const isTabActive = (tab: Tab) =>
+		isNavItemActive(
+			normalizedPathname,
+			tab.href,
+			tab.key === "home" ? true : undefined,
 		);
-	};
 
 	return (
 		<nav

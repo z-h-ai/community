@@ -480,15 +480,15 @@ export function CommentSystem({
 			{/* Section Header */}
 			<div className="flex items-center justify-between mb-4">
 				<div className="flex items-center gap-3">
-					<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-gray-400 dark:text-[#A3A3A3]">
+					<h3 className="font-brand text-sm font-bold uppercase tracking-wide text-hh-muted">
 						评论
 					</h3>
 					{showStats && stats && (
-						<span className="px-1.5 py-0.5 bg-gray-100 dark:bg-[#1F1F1F] text-gray-600 dark:text-[#A3A3A3] rounded-md text-[10px] font-bold border border-gray-200 dark:border-[#262626]">
+						<span className="px-1.5 py-0.5 bg-hh-fill text-hh-muted rounded-md text-[10px] font-bold border border-border">
 							{stats.totalComments}
 						</span>
 					)}
-					<div className="h-px bg-gray-100 dark:bg-[#262626] flex-1" />
+					<div className="h-px bg-hh-ink/10 flex-1" />
 				</div>
 
 				<div className="flex items-center gap-1 ml-3">
@@ -496,7 +496,7 @@ export function CommentSystem({
 						<DropdownMenuTrigger asChild>
 							<button
 								type="button"
-								className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold text-gray-500 dark:text-[#A3A3A3] hover:bg-gray-100 dark:hover:bg-[#1F1F1F] transition-colors"
+								className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold text-hh-muted hover:bg-hh-fill transition-colors"
 							>
 								{sortBy === "createdAt" ? "时间" : "热度"}
 								{sortDirection === "desc" ? (
@@ -540,7 +540,7 @@ export function CommentSystem({
 					<button
 						type="button"
 						onClick={handleRefresh}
-						className="inline-flex items-center justify-center w-7 h-7 rounded-md text-gray-400 dark:text-[#A3A3A3] hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F1F1F] transition-colors"
+						className="inline-flex items-center justify-center w-7 h-7 rounded-md text-hh-muted hover:text-hh-ink hover:bg-hh-fill transition-colors"
 					>
 						<RefreshCw className="h-3.5 w-3.5" />
 					</button>
@@ -548,9 +548,9 @@ export function CommentSystem({
 			</div>
 
 			{showStats && stats && (
-				<div className="flex gap-3 text-[11px] font-mono text-gray-400 dark:text-[#A3A3A3] mb-4">
+				<div className="flex gap-3 text-[11px] font-mono text-hh-muted mb-4">
 					<span>{stats.topLevelComments} 条评论</span>
-					<span className="w-px h-3 bg-gray-200 dark:bg-[#262626]" />
+					<span className="w-px h-3 bg-hh-ink/10" />
 					<span>{stats.replies} 条回复</span>
 				</div>
 			)}
@@ -578,7 +578,7 @@ export function CommentSystem({
 								isSubmitting={submitting}
 								onCancel={() => setReplyState(null)}
 								autoFocus={true}
-								className="border-l-2 border-gray-300 dark:border-[#333]"
+								className="border-l-2 border-border"
 							/>
 						)}
 					</>
@@ -606,7 +606,7 @@ export function CommentSystem({
 							return (
 								<div key={comment.id}>
 									{index > 0 && (
-										<div className="h-px bg-gray-100 dark:bg-[#1F1F1F] my-3" />
+										<div className="h-px bg-hh-ink/10 my-3" />
 									)}
 									<CommentItem
 										comment={comment}
@@ -634,7 +634,7 @@ export function CommentSystem({
 									type="button"
 									onClick={handleLoadMore}
 									disabled={loading}
-									className="px-4 py-1.5 rounded-full text-xs font-bold border border-gray-200 dark:border-[#262626] text-black dark:text-white hover:bg-gray-50 dark:hover:bg-[#1A1A1A] transition-colors disabled:opacity-40"
+									className="px-4 py-1.5 rounded-full text-xs font-bold border border-border text-hh-ink hover:bg-hh-fill transition-colors disabled:opacity-40"
 								>
 									{loading ? "加载中..." : "加载更多评论"}
 								</button>
@@ -644,8 +644,8 @@ export function CommentSystem({
 						{/* 空状态 */}
 						{comments.length === 0 && !loading && (
 							<div className="text-center py-10">
-								<MessageCircle className="h-8 w-8 mx-auto mb-3 text-gray-300 dark:text-[#333]" />
-								<p className="text-xs text-gray-400 dark:text-[#A3A3A3]">
+								<MessageCircle className="h-8 w-8 mx-auto mb-3 text-hh-muted" />
+								<p className="text-xs text-hh-muted">
 									还没有评论，来发表第一条评论吧
 								</p>
 							</div>

@@ -60,7 +60,7 @@ export function ProfileCompletionNotice({
 			return (
 				<Button
 					size={variant === "compact" ? "sm" : "default"}
-					className="rounded-full bg-black px-4 text-xs font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-muted"
+					className="rounded-full bg-hh-ink px-4 text-xs font-bold text-hh-white hover:bg-hh-ink-2"
 					asChild
 				>
 					<Link href={actionHref}>{resolvedActionLabel}</Link>
@@ -72,7 +72,7 @@ export function ProfileCompletionNotice({
 			<Button
 				size={variant === "compact" ? "sm" : "default"}
 				onClick={onAction}
-				className="rounded-full bg-black px-4 text-xs font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-muted"
+				className="rounded-full bg-hh-ink px-4 text-xs font-bold text-hh-white hover:bg-hh-ink-2"
 			>
 				{resolvedActionLabel}
 			</Button>
@@ -84,7 +84,7 @@ export function ProfileCompletionNotice({
 			<span>
 				{validation.completedCount}/{validation.totalRequiredFields}
 			</span>
-			<div className="flex-1 h-1.5 bg-black/10 rounded-full overflow-hidden">
+			<div className="flex-1 h-1.5 bg-hh-ink/10 rounded-full overflow-hidden">
 				<div
 					className="h-full rounded-full transition-all bg-amber-500"
 					style={{ width: `${validation.completionPercentage}%` }}
