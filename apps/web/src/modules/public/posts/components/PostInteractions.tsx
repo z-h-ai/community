@@ -50,6 +50,8 @@ export function PostInteractions({
 			<Button
 				variant="ghost"
 				size="sm"
+				// DEF-PUB-026：视觉文本仅计数，可访问名按状态给全（MWG accessibility 4.1.2）
+				aria-label={isLiked ? "取消点赞" : "点赞"}
 				className={cn(
 					"h-8 gap-1 px-2 text-xs",
 					HH_INTERACT_BASE,
@@ -103,6 +105,8 @@ export function PostInteractions({
 			<Button
 				variant="ghost"
 				size="sm"
+				// DEF-PUB-026：icon-only 收藏钮补可访问名（MWG accessibility 4.1.2）
+				aria-label={isBookmarked ? "取消收藏" : "收藏"}
 				className={cn(
 					"h-8 px-2 text-xs",
 					HH_INTERACT_BASE,

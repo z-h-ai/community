@@ -7,10 +7,15 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { SparklesIcon, TrophyIcon } from "@heroicons/react/24/outline";
+import {
+	ExclamationTriangleIcon,
+	SparklesIcon,
+	TrophyIcon,
+} from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
+import { HH_BTN_GHOST, HH_BTN_SM } from "../posts/components/huahuo-posts";
 import { type LeaderboardPeriod, useLeaderboard } from "./hooks/useLeaderboard";
 import {
 	HH_CARD_DASHED,
@@ -36,7 +41,7 @@ import {
 export function LeaderboardPage() {
 	const t = useTranslations();
 	const [period, setPeriod] = useState<LeaderboardPeriod>("all");
-	const { data, isLoading } = useLeaderboard(period);
+	const { data, isLoading, isError, refetch } = useLeaderboard(period);
 
 	/** 值表 §10.7 `.rank .bar`：填充条按本期榜首值归一（0 无数据时不渲染条） */
 	const maxRankValue =
@@ -179,6 +184,38 @@ export function LeaderboardPage() {
 													/>
 												</div>
 											))}
+										</div>
+									) : isError ? (
+										// DEF-PUB-016：错误态 ≠ 空态——接口失败明确提示 + 重试
+										//（对齐 PostFeed W1 错误语言，HH_CARD_DASHED）
+										<div className="p-6">
+											<div className={HH_CARD_DASHED}>
+												<div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-hh-fill text-hh-muted">
+													<ExclamationTriangleIcon className="h-5 w-5" />
+												</div>
+												<h3
+													className={cn(
+														HH_H3,
+														"mb-2",
+													)}
+												>
+													排行榜加载失败
+												</h3>
+												<p className={HH_MUTED_TEXT}>
+													网络异常，请稍后重试
+												</p>
+												<button
+													type="button"
+													onClick={() => refetch()}
+													className={cn(
+														HH_BTN_GHOST,
+														HH_BTN_SM,
+														"mt-4",
+													)}
+												>
+													重试
+												</button>
+											</div>
 										</div>
 									) : data?.rankings &&
 										data.rankings.length > 0 ? (

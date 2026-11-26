@@ -4,6 +4,7 @@ import { cn } from "@community/lib-shared/utils";
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
@@ -125,6 +126,13 @@ export function PostCreateForm({
 					<DialogTitle className={HH_DIALOG_TITLE}>
 						{isEdit ? "编辑帖子" : "发布帖子"}
 					</DialogTitle>
+					{/* DEF-PUB-026 伴生：Radix Dialog 缺 Description 会 console 警告且
+					    读屏缺上下文——补视觉隐藏描述 */}
+					<DialogDescription className="sr-only">
+						{isEdit
+							? "修改帖子内容后保存。"
+							: "选择频道并填写内容，发布到社区动态。"}
+					</DialogDescription>
 				</DialogHeader>
 
 				<div className="space-y-4">

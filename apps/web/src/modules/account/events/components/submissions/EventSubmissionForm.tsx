@@ -96,7 +96,12 @@ interface SubmissionDraftPayload extends Record<string, unknown> {
 }
 
 /** 值表 §11.3 长表单推导：每步/每区块一张 .card，标题行 + 字段区 */
-const COMPACT_CARD_HEADER = cn(HH_CARD_HEAD, "gap-1 py-4");
+// DEF-PUB-V07：HH_CARD_HEAD 为 flex 行内布局，窄屏长描述（授权说明 16 字）会把
+// 标题挤压换行；flex-wrap 让放不下的描述掉到标题下方，md 宽屏同行排版不变。
+const COMPACT_CARD_HEADER = cn(
+	HH_CARD_HEAD,
+	"flex-wrap gap-x-3 gap-y-0.5 py-4",
+);
 const COMPACT_CARD_CONTENT = cn(HH_CARD_BODY, "space-y-[18px]");
 
 export function EventSubmissionForm({

@@ -1,17 +1,7 @@
 "use client";
 
+import { useSession } from "@community/lib-client/auth/client";
 import { cn } from "@community/lib-shared/utils";
-import { Input } from "@community/ui/ui/input";
-import { Label } from "@community/ui/ui/label";
-import { Textarea } from "@community/ui/ui/textarea";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@community/ui/ui/select";
-import { Switch } from "@community/ui/ui/switch";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -22,24 +12,34 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@community/ui/ui/alert-dialog";
-import { toast } from "sonner";
-import { ArrowLeft, Calendar, Coins, AlertCircle, Info } from "lucide-react";
+import { Input } from "@community/ui/ui/input";
+import { Label } from "@community/ui/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@community/ui/ui/select";
+import { Switch } from "@community/ui/ui/switch";
+import { Textarea } from "@community/ui/ui/textarea";
 import { format } from "date-fns";
+import { AlertCircle, ArrowLeft, Calendar, Coins, Info } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { useSession } from "@community/lib-client/auth/client";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
 	HH_CARD,
 	HH_CARD_LABEL,
 	HH_CARD_SOFT,
+	HH_DANGER_TEXT,
 	HH_DIALOG_ACTION,
 	HH_DIALOG_CANCEL,
 	HH_DIALOG_CONTENT,
 	HH_DIALOG_TITLE,
-	HH_DANGER_TEXT,
 	HH_ERROR_TEXT,
 	HH_H3,
 	HH_INPUT,
@@ -316,7 +316,7 @@ export function CreateTask() {
 				</div>
 			</div>
 
-			<div className="max-w-4xl">
+			<div className="max-w-none">
 				{/* 用户CP信息（§10.2 `.card.soft` fill 底） */}
 				{userInfo && (
 					<div
@@ -355,7 +355,7 @@ export function CreateTask() {
 										填写任务的基本信息
 									</p>
 								</div>
-								<div className="space-y-4 pt-2">
+								<div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
 									{/* 任务标题 */}
 									<div className="space-y-1.5">
 										<Label htmlFor="title">
@@ -390,7 +390,7 @@ export function CreateTask() {
 									</div>
 
 									{/* 任务描述 */}
-									<div className="space-y-1.5">
+									<div className="space-y-1.5 sm:col-span-full">
 										<Label htmlFor="description">
 											任务描述 *
 										</Label>
@@ -425,7 +425,7 @@ export function CreateTask() {
 									</div>
 
 									{/* 任务分类 */}
-									<div className="space-y-1.5">
+									<div className="space-y-1.5 sm:col-start-2 sm:row-start-1">
 										<Label>任务分类 *</Label>
 										<Select
 											value={formData.category}
@@ -485,7 +485,7 @@ export function CreateTask() {
 										设置任务的奖励、优先级等
 									</p>
 								</div>
-								<div className="space-y-4 pt-2">
+								<div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
 									{/* CP奖励 */}
 									<div className="space-y-1.5">
 										<Label htmlFor="cpReward">
@@ -579,7 +579,7 @@ export function CreateTask() {
 									</div>
 
 									{/* 截止时间 */}
-									<div className="space-y-1.5">
+									<div className="space-y-1.5 sm:col-span-full">
 										<Label htmlFor="deadline">
 											截止时间（可选）
 										</Label>
@@ -614,7 +614,7 @@ export function CreateTask() {
 
 									{/* 精选任务（仅管理员） */}
 									{isAdmin && (
-										<div className="flex items-center justify-between rounded-[14px] border border-transparent bg-hh-fill p-3">
+										<div className="flex items-center justify-between rounded-[14px] border border-transparent bg-hh-fill p-3 sm:col-span-full">
 											<div>
 												<Label
 													htmlFor="featured"

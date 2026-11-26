@@ -24,7 +24,9 @@ export default async function MarketingLayout({ children }: PropsWithChildren) {
 		<div className="flex min-h-screen w-full flex-col bg-hh-bg">
 			<TopBar />
 			<main className="relative flex w-full flex-1 flex-col pb-24 lg:pb-0">
-				<MobileCategoryNav />
+				{/* DEF-PUB-023：吸顶让位 TopBar（h-14）——组件注释 S-02 约定由 layout 传
+				    className（cn=twMerge，top-14 覆盖默认 top-0），否则滚动后栏目条被顶栏盖住 */}
+				<MobileCategoryNav className="top-14" />
 				{children}
 				<Footer />
 			</main>

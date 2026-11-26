@@ -95,7 +95,7 @@ export function TeamSection({
 								</AvatarFallback>
 							</Avatar>
 							<div>
-								<p className="text-sm font-semibold text-hh-ink">
+								<p className="text-sm font-semibold whitespace-nowrap text-hh-ink">
 									{leader?.name ?? "未选择"}
 								</p>
 								{leader?.username && (
@@ -123,7 +123,9 @@ export function TeamSection({
 			</div>
 
 			<div className="space-y-3">
-				<div className="flex items-center justify-between">
+				{/* DEF-PUB-V07：窄屏右侧 scope pill 组挤压左侧标题组（团队成员被压成竖排），
+					flex-wrap 让 pill 组掉行；标题 nowrap 双保险 */}
+				<div className="flex flex-wrap items-center justify-between gap-y-2">
 					<div className="flex items-center gap-2">
 						<Users className="size-4 text-hh-muted" />
 						<p className="text-sm font-semibold text-hh-ink">

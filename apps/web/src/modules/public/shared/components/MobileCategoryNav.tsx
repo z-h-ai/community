@@ -190,7 +190,9 @@ export function MobileCategoryNav({ className }: { className?: string }) {
 							href={targetHref}
 							aria-current={isActive ? "page" : undefined}
 							className={cn(
-								"spring-press flex h-8 shrink-0 items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 ease-hh",
+								// DEF-PUB-025：视觉保持 .pills 32px 高度，触控热区经伪元素扩至
+								// ≥44px（form-factor-adaptation / WCAG 2.5.5）
+								"spring-press relative flex h-8 shrink-0 items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 ease-hh before:absolute before:inset-x-0 before:-inset-y-1.5 before:rounded-full before:content-['']",
 								isActive
 									? "bg-hh-selected text-hh-white"
 									: "bg-hh-surface text-hh-muted shadow-hh hover:bg-hh-fill hover:text-hh-ink",

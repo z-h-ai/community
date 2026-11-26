@@ -1,6 +1,6 @@
+import { ContactForm } from "@/modules/public/home/components/ContactForm";
 import { getContactFormConfig } from "@community/lib-server/system-config/contact-form";
 import { cn } from "@community/lib-shared/utils";
-import { ContactForm } from "@/modules/public/home/components/ContactForm";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
@@ -77,7 +77,7 @@ export default async function ContactPage() {
 	return (
 		<div className={HH_PAGE_CANVAS}>
 			<div className={HH_PAGE_SHELL}>
-				<div className="mx-auto flex w-full max-w-xl flex-col">
+				<div className="mx-auto flex w-full max-w-[720px] flex-col lg:max-w-[880px]">
 					<div className="mb-6">
 						<h1 className={HH_PAGE_TITLE}>{t("contact.title")}</h1>
 						<p className={HH_PAGE_SUB}>

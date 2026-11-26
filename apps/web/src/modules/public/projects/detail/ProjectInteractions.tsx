@@ -112,6 +112,8 @@ export function ProjectInteractions({
 		<Button
 			variant={liked ? "default" : "outline"}
 			size="sm"
+			// DEF-PUB-026：视觉文本仅计数，可访问名按状态给全（MWG accessibility 4.1.2）
+			aria-label={liked ? "取消点赞" : "点赞"}
 			onClick={handleLike}
 			disabled={isLoading}
 			className={cn(
