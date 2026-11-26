@@ -336,11 +336,8 @@ function NotificationList({
 	);
 
 	const handleNotificationSelect = async (notification: NotificationItem) => {
-		if (!notification.actionUrl) {
-			setSelectedNotification(notification);
-			return;
-		}
-
+		// 已读标记对两个分支都生效：无 actionUrl 的通知点开详情也计已读，
+		// 否则未读 badge 永不下降（ACCOUNT-011）
 		if (!notification.read) {
 			try {
 				await fetch(`/api/notifications/${notification.id}/read`, {
@@ -349,6 +346,11 @@ function NotificationList({
 			} catch (error) {
 				console.error("Failed to mark notification as read:", error);
 			}
+		}
+
+		if (!notification.actionUrl) {
+			setSelectedNotification(notification);
+			return;
 		}
 
 		const isExternalUrl = /^https?:\/\//.test(notification.actionUrl);

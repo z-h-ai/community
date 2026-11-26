@@ -122,15 +122,18 @@ export function SettingsMobileNav() {
 	const isActive = (href: string) => pathname === href;
 
 	return (
-		// 值表 §10.4 `.pills` 容器语言：fill 底、圆角、gap 8px、横向滚动
-		<div className="mb-4 flex w-full touch-manipulation gap-2 overflow-x-auto rounded-[16px] bg-hh-fill p-1 text-sm no-scrollbar">
+		// 值表 §10.4 `.pills` 容器语言：fill 底、圆角、gap 6px；flex-wrap 兜底
+		// （AC-D3：390 视口 5 项全量可见、零横向滚动，原 overflow-x-auto 会把
+		// 「通知设置/危险区域」藏出视口且 no-scrollbar 无可达线索）
+		<div className="mb-4 flex w-full flex-wrap touch-manipulation gap-1.5 rounded-[16px] bg-hh-fill p-1 text-sm">
 			{navItems.map((item) => (
 				<NextLink
 					key={item.href}
 					href={item.href}
 					className={cn(
-						// 值表 §10.4 `.pill`：32px、横 14px、13px/600、圆角 999
-						"flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-[background,color] duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
+						// 值表 §10.4 `.pill`：32px、横 10px、13px/600、圆角 999
+						//（<sm 隐图标 + 收窄横距，5 项 390 单行放得下；sm–lg 空间富余照常出图标）
+						"flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold whitespace-nowrap transition-[background,color] duration-200 ease-hh outline-none focus-visible:shadow-[var(--hh-focus-ring)]",
 						isActive(item.href)
 							? "bg-hh-selected text-hh-white hover:bg-hh-ink-2"
 							: cn(
@@ -139,7 +142,7 @@ export function SettingsMobileNav() {
 								),
 					)}
 				>
-					<item.icon className="h-4 w-4" />
+					<item.icon className="hidden h-4 w-4 shrink-0 sm:block" />
 					<span>{item.label}</span>
 				</NextLink>
 			))}

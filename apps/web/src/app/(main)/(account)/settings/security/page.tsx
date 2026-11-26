@@ -35,8 +35,11 @@ export default async function AccountSettingsPage() {
 
 	const userAccounts = await getUserAccounts();
 
+	// better-auth listUserAccounts 返回字段是 providerId（无 provider），
+	// 按 .provider 判定恒 undefined → 已设密码用户被误判「未设置」
 	const userHasPassword = userAccounts?.some(
-		(account: { provider?: string }) => account.provider === "credential",
+		(account: { providerId?: string }) =>
+			account.providerId === "credential",
 	);
 
 	const queryClient = getServerQueryClient();

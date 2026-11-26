@@ -473,148 +473,183 @@ export default function MePage() {
 						) : null;
 					})()}
 
-				<Section title={t("mePage.myContent")}>
-					{contentItems.map((item, index) => (
-						<ListRow
-							key={item.href}
-							item={item}
-							isLoading={isLoading}
-							isLast={index === contentItems.length - 1}
-						/>
-					))}
-				</Section>
+				{/* AC-D5：桌面 ≥lg 双栏平铺——左栏「我的内容/我的组织」、右栏「我的收藏/
+					设置与帮助」；移动 <lg 包装层透明，段落次序与 mt-9 间距零变化 */}
+				<div className="lg:mt-[52px] lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
+					<div className="min-w-0">
+						<Section
+							title={t("mePage.myContent")}
+							className="lg:mt-0"
+						>
+							{contentItems.map((item, index) => (
+								<ListRow
+									key={item.href}
+									item={item}
+									isLoading={isLoading}
+									isLast={index === contentItems.length - 1}
+								/>
+							))}
+						</Section>
 
-				<Section title={t("mePage.myOrganizations")}>
-					<div className={HH_CARD}>
-						{organizationsLoading ? (
-							<div className="space-y-3">
-								<Skeleton className="h-11 w-full rounded-[14px] bg-hh-fill" />
-								<Skeleton className="h-11 w-full rounded-[14px] bg-hh-fill" />
-							</div>
-						) : joinedOrganizations.length > 0 ? (
-							joinedOrganizations.map((organization, index) => (
+						<Section title={t("mePage.myOrganizations")}>
+							<div className={HH_CARD}>
+								{organizationsLoading ? (
+									<div className="space-y-3">
+										<Skeleton className="h-11 w-full rounded-[14px] bg-hh-fill" />
+										<Skeleton className="h-11 w-full rounded-[14px] bg-hh-fill" />
+									</div>
+								) : joinedOrganizations.length > 0 ? (
+									joinedOrganizations.map(
+										(organization, index) => (
+											<Link
+												key={organization.id}
+												href={`/orgs/${organization.slug ?? organization.id}`}
+												className={cn(
+													HH_ROW,
+													"min-h-11 justify-between rounded-[8px] px-2 transition-colors duration-200 hover:bg-hh-fill",
+													index ===
+														joinedOrganizations.length -
+															1
+														? HH_ROW_LAST
+														: null,
+												)}
+											>
+												<div className="flex min-w-0 items-center gap-3">
+													<OrganizationLogo
+														name={organization.name}
+														logoUrl={
+															organization.logo
+														}
+														className="h-8 w-8 rounded-[8px]"
+													/>
+													<div className="min-w-0">
+														<div className="truncate text-sm font-semibold text-hh-ink">
+															{organization.name}
+														</div>
+														<div className="text-xs text-hh-muted">
+															{getRoleLabel(
+																organization.memberRole,
+															)}
+														</div>
+													</div>
+												</div>
+												<ChevronRightIcon className="h-4 w-4 shrink-0 text-hh-muted" />
+											</Link>
+										),
+									)
+								) : (
+									<div
+										className={cn(
+											HH_CARD_DASHED,
+											"shadow-none",
+										)}
+									>
+										<p className="text-[13px] leading-[1.6] text-hh-muted">
+											{t("mePage.noOrganizations")}
+										</p>
+									</div>
+								)}
 								<Link
-									key={organization.id}
-									href={`/orgs/${organization.slug ?? organization.id}`}
+									href="/orgs"
 									className={cn(
 										HH_ROW,
-										"min-h-11 justify-between rounded-[8px] px-2 transition-colors duration-200 hover:bg-hh-fill",
-										index === joinedOrganizations.length - 1
-											? HH_ROW_LAST
-											: null,
+										HH_ROW_LAST,
+										"min-h-11 justify-between rounded-[8px] px-2 text-sm font-semibold text-hh-ink transition-colors duration-200 hover:bg-hh-fill",
 									)}
 								>
-									<div className="flex min-w-0 items-center gap-3">
-										<OrganizationLogo
-											name={organization.name}
-											logoUrl={organization.logo}
-											className="h-8 w-8 rounded-[8px]"
-										/>
-										<div className="min-w-0">
-											<div className="truncate text-sm font-semibold text-hh-ink">
-												{organization.name}
-											</div>
-											<div className="text-xs text-hh-muted">
-												{getRoleLabel(
-													organization.memberRole,
-												)}
-											</div>
-										</div>
-									</div>
+									<span>
+										{t("mePage.discoverOrganizations")}
+									</span>
 									<ChevronRightIcon className="h-4 w-4 shrink-0 text-hh-muted" />
 								</Link>
-							))
-						) : (
-							<div className={cn(HH_CARD_DASHED, "shadow-none")}>
-								<p className="text-[13px] leading-[1.6] text-hh-muted">
-									{t("mePage.noOrganizations")}
-								</p>
 							</div>
-						)}
-						<Link
-							href="/orgs"
-							className={cn(
-								HH_ROW,
-								HH_ROW_LAST,
-								"min-h-11 justify-between rounded-[8px] px-2 text-sm font-semibold text-hh-ink transition-colors duration-200 hover:bg-hh-fill",
-							)}
+						</Section>
+					</div>
+					<div className="min-w-0">
+						<Section
+							title={t("mePage.myFavorites")}
+							className="lg:mt-0"
 						>
-							<span>{t("mePage.discoverOrganizations")}</span>
-							<ChevronRightIcon className="h-4 w-4 shrink-0 text-hh-muted" />
-						</Link>
-					</div>
-				</Section>
+							<div className={HH_CARD}>
+								{favoriteItems.map((item, index) => (
+									<ListRow
+										key={item.href}
+										item={item}
+										isLoading={isLoading}
+										showCount={item.count !== undefined}
+										isLast={
+											index === favoriteItems.length - 1
+										}
+									/>
+								))}
+							</div>
+						</Section>
 
-				<Section title={t("mePage.myFavorites")}>
-					<div className={HH_CARD}>
-						{favoriteItems.map((item, index) => (
-							<ListRow
-								key={item.href}
-								item={item}
-								isLoading={isLoading}
-								showCount={item.count !== undefined}
-								isLast={index === favoriteItems.length - 1}
-							/>
-						))}
+						<Section title={t("mePage.settingsAndHelp")}>
+							<div className={HH_CARD}>
+								{isAdmin(user) && (
+									<ListRow
+										item={{
+											title: "超级管理中心",
+											href: "/admin/dashboard",
+											icon: ShieldCheckIcon,
+										}}
+										isLoading={false}
+										showCount={false}
+									/>
+								)}
+								<ListRow
+									item={{
+										title: t("tab_nav.docs"),
+										href: "/docs",
+										icon: BookOpenIcon,
+									}}
+									isLoading={false}
+									showCount={false}
+								/>
+								<ListRow
+									item={{
+										title: t(
+											"settings.menu.account.general",
+										),
+										href: "/settings/general",
+										icon: Cog6ToothIcon,
+									}}
+									isLoading={false}
+									showCount={false}
+									isLast
+								/>
+								<SettingsRow label={t("mePage.darkMode")}>
+									<ColorModeToggle />
+								</SettingsRow>
+								<SettingsRow
+									label={t("mePage.language")}
+									isLast
+								>
+									{config.i18n.enabled ? (
+										<LocaleSwitch
+											onLocaleChange={updateLocale}
+										/>
+									) : null}
+								</SettingsRow>
+							</div>
+							<Button
+								asChild
+								variant="outline"
+								size="sm"
+								className={cn(HH_BTN_GHOST, "mt-3 w-full")}
+							>
+								<a
+									href={COMMUNITY_FEEDBACK_FORM_URL}
+									target="_blank"
+									rel="noreferrer"
+								>
+									{t("mePage.feedbackSuggestion")}
+								</a>
+							</Button>
+						</Section>
 					</div>
-				</Section>
-
-				<Section title={t("mePage.settingsAndHelp")}>
-					<div className={HH_CARD}>
-						{isAdmin(user) && (
-							<ListRow
-								item={{
-									title: "超级管理中心",
-									href: "/admin/dashboard",
-									icon: ShieldCheckIcon,
-								}}
-								isLoading={false}
-								showCount={false}
-							/>
-						)}
-						<ListRow
-							item={{
-								title: t("tab_nav.docs"),
-								href: "/docs",
-								icon: BookOpenIcon,
-							}}
-							isLoading={false}
-							showCount={false}
-						/>
-						<ListRow
-							item={{
-								title: t("settings.menu.account.general"),
-								href: "/settings/general",
-								icon: Cog6ToothIcon,
-							}}
-							isLoading={false}
-							showCount={false}
-							isLast
-						/>
-						<SettingsRow label={t("mePage.darkMode")}>
-							<ColorModeToggle />
-						</SettingsRow>
-						<SettingsRow label={t("mePage.language")} isLast>
-							{config.i18n.enabled ? (
-								<LocaleSwitch onLocaleChange={updateLocale} />
-							) : null}
-						</SettingsRow>
-					</div>
-					<Button
-						asChild
-						variant="outline"
-						size="sm"
-						className={cn(HH_BTN_GHOST, "mt-3 w-full")}
-					>
-						<a
-							href={COMMUNITY_FEEDBACK_FORM_URL}
-							target="_blank"
-							rel="noreferrer"
-						>
-							{t("mePage.feedbackSuggestion")}
-						</a>
-					</Button>
-				</Section>
+				</div>
 
 				{/* 退出登录（值表 §11.4：花火无红色系，ghost 壳 + orange-d 文字） */}
 				<Button
@@ -631,16 +666,20 @@ export default function MePage() {
 	);
 }
 
-/** 值表 §2.2 `.sec-title`：20px/800 标题 + 1px line 延伸；移动上 36px、桌面 52px */
+/** 值表 §2.2 `.sec-title`：20px/800 标题 + 1px line 延伸；移动上 36px、桌面 52px
+ *  AC-D5：className 供桌面分栏时覆写 lg 外距（首段 lg:mt-0，改由分栏栅格承担），
+ *  移动端 mt-9 恒不变。 */
 function Section({
 	title,
 	children,
+	className,
 }: {
 	title: string;
 	children: React.ReactNode;
+	className?: string;
 }) {
 	return (
-		<section className="mt-9 lg:mt-[52px]">
+		<section className={cn("mt-9", className ?? "lg:mt-[52px]")}>
 			<div className="mb-[18px] flex items-center gap-4">
 				<h2 className={HH_SEC_TITLE}>{title}</h2>
 				<span aria-hidden className="h-px flex-1 bg-hh-line" />

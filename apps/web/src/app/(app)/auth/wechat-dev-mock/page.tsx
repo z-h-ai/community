@@ -35,8 +35,10 @@ export default function WechatDevMockPage() {
 	};
 
 	return (
-		<div className="flex min-h-[70vh] w-full items-center justify-center px-4">
-			<div className="w-full max-w-[380px] rounded-[24px] border border-hh-line bg-hh-surface p-8 text-center shadow-hh">
+		<div className="flex min-h-[70vh] w-full items-center justify-center px-4 lg:min-h-0 lg:px-0">
+			{/* DARK-R1-ACCOUNT T1：桌面进 auth 分栏壳右栏后摊平内层小卡（避免卡中卡）；
+			    <lg 保持原有内层卡片不动 */}
+			<div className="w-full max-w-[380px] rounded-[24px] border border-hh-line bg-hh-surface p-8 text-center shadow-hh lg:max-w-none lg:rounded-[24px] lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
 				<div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#07C160]/10 text-[28px]">
 					💬
 				</div>
