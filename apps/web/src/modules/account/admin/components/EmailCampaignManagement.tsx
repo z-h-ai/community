@@ -344,8 +344,10 @@ export function EmailCampaignManagement() {
 				</CardHeader>
 				<CardContent>
 					{/* 搜索和筛选 */}
-					<div className="flex items-center space-x-4 mb-6">
-						<div className="relative flex-1">
+					{/* DARK-R1-ADMIN 票4：窄视口一行放不下 搜索+两个 w-32 触发器（min-content 溢出 50px）→
+					    space-x-4 改 gap-4 并允许换行；搜索框窄屏独占整行，两个筛选器半宽并排（sm 起恢复原布局）。 */}
+					<div className="flex flex-wrap items-center gap-4 mb-6">
+						<div className="relative min-w-0 w-full sm:w-auto sm:flex-1">
 							{/* pl-10! 压过页级叠压 HH_EMAILS_SCOPE 的 [&_input]:px-3.5（PV-ADMIN-001）；
 							    top-3.5 对齐叠压 h-11 输入框的图标垂直居中（h-10 时代为 top-3） */}
 							<Search className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
@@ -360,7 +362,7 @@ export function EmailCampaignManagement() {
 							value={statusFilter}
 							onValueChange={setStatusFilter}
 						>
-							<SelectTrigger className="w-32">
+							<SelectTrigger className="w-[calc(50%-12px)] sm:w-32">
 								<SelectValue placeholder="状态筛选" />
 							</SelectTrigger>
 							<SelectContent>
@@ -379,7 +381,7 @@ export function EmailCampaignManagement() {
 							value={typeFilter}
 							onValueChange={setTypeFilter}
 						>
-							<SelectTrigger className="w-32">
+							<SelectTrigger className="w-[calc(50%-12px)] sm:w-32">
 								<SelectValue placeholder="类型筛选" />
 							</SelectTrigger>
 							<SelectContent>

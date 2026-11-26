@@ -438,7 +438,7 @@ export function SystemConfigCenter({
 		}
 
 		return (
-			<div className="border-t border-dashed border-border/60 pt-2 text-xs text-muted-foreground">
+			<div className="border-t border-dashed border-border/60 pt-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">
 				{config.updatedAt && (
 					<div>
 						最后更新：
@@ -1256,14 +1256,16 @@ export function SystemConfigCenter({
 									key={item.entry.key}
 									className="flex items-start justify-between gap-3 rounded-md border border-border/60 bg-background px-3 py-2"
 								>
-									<div className="space-y-1">
+									<div className="min-w-0 space-y-1">
 										<p className="text-sm font-medium">
 											{item.entry.label}
 										</p>
 										<p className="text-[11px] text-muted-foreground">
 											{item.entry.description}
 										</p>
-										<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
+										{/* DARK-R1-ADMIN 票4：点分 key 是长 mono 词（comments.require_approval），
+										    窄列不可断行会撑破行内布局。 */}
+										<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70 [overflow-wrap:anywhere]">
 											{item.entry.key}
 										</p>
 									</div>
@@ -1335,7 +1337,7 @@ export function SystemConfigCenter({
 						</div>
 
 						{latestConfig?.updatedAt && (
-							<div className="border-t border-dashed border-border/60 pt-2 text-xs text-muted-foreground">
+							<div className="border-t border-dashed border-border/60 pt-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">
 								<div>
 									最后更新：
 									{new Date(
@@ -1509,11 +1511,14 @@ export function SystemConfigCenter({
 											key={entry.path}
 											className="flex items-center justify-between gap-3 rounded-md border border-border/60 bg-background px-3 py-2"
 										>
-											<div className="space-y-0.5">
+											<div className="min-w-0 space-y-0.5">
 												<p className="text-sm font-medium">
 													{entry.label}
 												</p>
-												<p className="font-mono text-[11px] text-muted-foreground">
+												{/* DARK-R1-ADMIN 票4：配置路径是长 mono 词（如
+												    organizations.enableUsersToCreateOrganizations），
+												    移动端窄列无法断行 → 整页横向溢出 87px。 */}
+												<p className="font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]">
 													{entry.path}
 												</p>
 											</div>
