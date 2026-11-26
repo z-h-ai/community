@@ -80,6 +80,13 @@
 	--hh-shadow-poster-mini: 0 14px 30px rgba(0, 0, 0, 0.18);
 	--hh-shadow-tabs: 0 8px 12px -10px rgba(20, 20, 19, 0.12);
 	--hh-track-cnav: rgba(128, 128, 128, 0.35);
+	/*
+	 * DARK-R1-SHELL（DRK-01）：骨架 shimmer 扫光高亮带。浅色 = 纯白（值表
+	 * style.css:290-292 .lz 原 50% 白带）；暗色 = 亮纸色 22%（纯白在 #2a2825
+	 * 填充底上扫光过刺眼，降档为与 --hh-line 同源的柔和高光）。
+	 * 消费面：CardSkeleton.tsx Bar 渐变 50% 停。
+	 */
+	--hh-shimmer-high: #ffffff;
 }
 
 /*
@@ -144,6 +151,7 @@
 	--hh-shadow-poster-mini: 0 14px 30px rgba(0, 0, 0, 0.4);
 	--hh-shadow-tabs: 0 8px 12px -10px rgba(0, 0, 0, 0.5);
 	--hh-track-cnav: rgba(128, 128, 128, 0.4);
+	--hh-shimmer-high: rgba(240, 238, 230, 0.22);
 }
 
 /*

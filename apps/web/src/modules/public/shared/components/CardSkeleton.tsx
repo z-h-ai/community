@@ -20,7 +20,7 @@ function Bar({ className }: { className?: string }) {
 		<div
 			aria-hidden="true"
 			className={cn(
-				"animate-shimmer rounded-full bg-[linear-gradient(100deg,var(--hh-fill)_30%,#fff_50%,var(--hh-fill)_70%)] bg-[length:300%_100%]",
+				"animate-shimmer rounded-full bg-[linear-gradient(100deg,var(--hh-fill)_30%,var(--hh-shimmer-high)_50%,var(--hh-fill)_70%)] bg-[length:300%_100%]",
 				className,
 			)}
 		/>

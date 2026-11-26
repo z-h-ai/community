@@ -196,7 +196,10 @@ export function TopBar({ className }: { className?: string }) {
 				className,
 			)}
 		>
-			<div className="mx-auto flex h-14 max-w-[1120px] items-center gap-1 px-4 lg:h-[68px] lg:px-8">
+			{/* DARK-R1-SHELL（WIDTH-01）：内容区对齐全站骨架容器口径——原
+			 * max-w-[1120px]+lg:px-8 与 container（max-w-7xl=1280、padding 24px）
+			 * 双轨，顶栏 logo 与页面 container 左缘错位 8px；统一 max-w-7xl+lg:px-6。 */}
+			<div className="mx-auto flex h-14 max-w-7xl items-center gap-1 px-4 lg:h-[68px] lg:px-6">
 				<NextLink
 					href="/"
 					aria-label={config.appName}

@@ -21,7 +21,7 @@ export function Footer({ variant = "full" }: FooterProps) {
 		// DOM 文案保持不变，仅换文字/分隔线视觉语言。
 		return (
 			<footer className="w-full border-t border-hh-line">
-				<div className="container max-w-6xl py-6 text-center text-[13px] text-hh-muted pb-24 md:pb-6">
+				<div className="container py-6 text-center text-[13px] text-hh-muted pb-24 md:pb-6">
 					<span>
 						<a
 							href="https://01mvp.com"
@@ -51,16 +51,23 @@ export function Footer({ variant = "full" }: FooterProps) {
 	 */
 	return (
 		<footer className="border-t border-hh-line bg-hh-bg pb-24 pt-8 text-[13px] text-hh-muted lg:pb-8">
-			<div className="container flex flex-col gap-6">
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-					<div>
+			{/*
+			 * DARK-R1-SHELL（WIDTH-03）：桌面壳层平铺——<lg 保持原单列流
+			 * （DOM 顺序不动）；≥lg 转 12 列 grid：品牌+版权 | 主链接排（右列
+			 * 首行），公司信息 | 孤儿页入口排（右列次行），备案号全宽收尾带
+			 * 分隔线。块1 用 lg:contents 让子块直接成为 grid item，四块按
+			 * col-start/row-start 显式落位，移动/平板视觉零变化。
+			 */}
+			<div className="container flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:gap-y-5">
+				<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between lg:contents">
+					<div className="lg:col-start-1 lg:col-span-5 lg:row-start-1">
 						<Logo className="[&_img]:h-8 [&_img]:md:h-8" />
 						<p className="mt-2">
 							© {new Date().getFullYear()} {config.appName}.{" "}
 							{t("common.menu.allrights")}
 						</p>
 					</div>
-					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold lg:col-start-6 lg:col-span-7 lg:row-start-1 lg:content-start lg:gap-x-5">
 						<Link href="/blog" className="hover:text-hh-ink">
 							{t("common.menu.blog")}
 						</Link>
@@ -91,7 +98,7 @@ export function Footer({ variant = "full" }: FooterProps) {
 				 * 页脚统一补可达入口；/members 为登录闸门页（游客可见登录 CTA），
 				 * 其余为公开内容页，均无需 middleware 保护。
 				 */}
-				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] lg:col-start-6 lg:col-span-7 lg:row-start-2 lg:gap-x-5">
 					<Link href="/about" className="hover:text-hh-ink">
 						{t("common.menu.aboutCommunity")}
 					</Link>
@@ -120,7 +127,7 @@ export function Footer({ variant = "full" }: FooterProps) {
 
 				{/* 2026-11-25 main 侧 59bd9bf：页脚补充公司业务简介、办公地址与
 				 * 联系方式（公安备案审核要求），与上排入口排、下方备案号区相邻 */}
-				<div className="flex flex-col gap-1 text-[13px] leading-5">
+				<div className="flex flex-col gap-1 text-[13px] leading-5 lg:col-start-1 lg:col-span-5 lg:row-start-2">
 					<p>
 						深圳市智回科技有限公司 · 专注 AI 社区与智能应用产品研发
 					</p>
@@ -138,7 +145,7 @@ export function Footer({ variant = "full" }: FooterProps) {
 					</p>
 				</div>
 
-				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] lg:col-span-12 lg:row-start-3 lg:mt-1 lg:border-t lg:border-hh-line lg:pt-5">
 					<a
 						href="https://beian.miit.gov.cn"
 						target="_blank"
