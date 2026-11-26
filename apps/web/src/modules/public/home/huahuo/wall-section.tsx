@@ -23,31 +23,44 @@ import type { HomeWall, HomeWorkItem } from "./load-home-data";
  *   `/events/{eventId}/submissions/{submissionId}`（demo 演示 ID 与真实 ID 同路径）。
  */
 
-/** 封面缺失时的花火色底（值表 §10.2 .cover.auto c0–c3，全部 token 取值） */
+/**
+ * 封面缺失时的花火色底（值表 §10.2 .cover.auto c0–c3，全部 token 取值）。
+ *
+ * DARK-R1 X-5 重配：原组合亮暗双主题不达 WCAG 4.5（tint0 `bg-hh-fill`×
+ * `text-hh-white` 实测亮 1.11 / 暗 1.25（--hh-white→--hh-on-accent 暗色反转
+ * 为 #141413）；tint3 亮 3.93；tint1 亮 3.12；tint2 team `muted` 亮 4.27）。
+ * 现按 WCAG 2.x 实测重配（浅底 ink/ink-2 双主题 8–16:1；橙底 `ink` +
+ * `dark:text-hh-white` 5.90/7.04，叠 shape 圆 7.54/4.88 仍达标）；shape 圆
+ * 统一弱化到 /25 以下，避免暗色全量橙圆叠入标题区（重叠区原 2.25 ✗）。
+ */
 const COVER_TINTS = [
 	{
 		cover: "bg-hh-fill",
-		title: "text-hh-white",
-		team: "text-hh-on-ink-muted",
-		shape: "bg-hh-primary",
+		kicker: "text-hh-ink-2",
+		title: "text-hh-ink",
+		team: "text-hh-ink-2",
+		shape: "bg-hh-primary/25",
 	},
 	{
 		cover: "bg-hh-primary",
-		title: "text-hh-white",
-		team: "text-hh-on-orange-muted",
-		shape: "bg-hh-white/30",
+		kicker: "text-hh-ink dark:text-hh-white",
+		title: "text-hh-ink dark:text-hh-white",
+		team: "text-hh-ink dark:text-hh-white",
+		shape: "bg-hh-white/20",
 	},
 	{
 		cover: "bg-hh-paper",
+		kicker: "text-hh-ink-2",
 		title: "text-hh-ink",
-		team: "text-hh-muted",
-		shape: "bg-hh-primary",
+		team: "text-hh-ink-2",
+		shape: "bg-hh-primary/25",
 	},
 	{
 		cover: "bg-hh-orange-soft",
-		title: "text-hh-orange-d",
-		team: "text-hh-orange-d/80",
-		shape: "bg-hh-primary",
+		kicker: "text-hh-ink-2",
+		title: "text-hh-ink",
+		team: "text-hh-ink-2",
+		shape: "bg-hh-primary/25",
 	},
 ] as const;
 
@@ -147,7 +160,12 @@ function WallCard({
 							tint.shape,
 						)}
 					/>
-					<span className="relative z-[1] text-[11px] leading-5 font-bold tracking-[0.12em] opacity-70">
+					<span
+						className={cn(
+							"relative z-[1] text-[11px] leading-5 font-bold tracking-[0.12em]",
+							tint.kicker,
+						)}
+					>
 						{copy.kickerWall}
 					</span>
 					<h4
