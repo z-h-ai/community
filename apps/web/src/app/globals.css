@@ -159,8 +159,13 @@
  */
 @theme {
 	/* C-03 / design.md D-2（BREAKING，已批准）：lg 由 1024px → 901px，
-	 * 使既有 lg:hidden / hidden lg:block 语义对齐花火唯一断点 900/901。 */
-	--breakpoint-lg: 901px;
+	 * 使既有 lg:hidden / hidden lg:block 语义对齐花火唯一断点 900/901。
+	 * DARK-R1-SHELL（X-8）：值不变，px → 等值 rem（56.3125rem×16px=901px）。
+	 * Tailwind v4 对 min-width 断点 media 按值排序，px/rem 单位混合时
+	 * 901px 无法与默认 rem 断点（sm 40rem/md 48rem/xl 80rem）比较，
+	 * lg 规则被排到 sm/md 之前——同属性 sm:X lg:Y 组合在桌面被 sm 覆盖，
+	 * lg: 档全量失效（ADMIN 票 1 实证）。统一 rem 后排序恢复 sm<md<lg<xl。 */
+	--breakpoint-lg: 56.3125rem;
 
 	/* 全站字体（FND-01）：Manrope + 中文栈，弃用 Inter / Space Grotesk */
 	--font-sans:

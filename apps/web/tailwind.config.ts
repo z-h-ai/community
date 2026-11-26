@@ -14,10 +14,14 @@ const config: Config = {
 			 * 见 docs/design-system/rules/huahuo-derived-v1.md §8）。
 			 * 注意：本仓库实际走 Tailwind v4 管线（postcss @tailwindcss/postcss，
 			 * 未加载本 JS 配置），lg=901px 的真实生效处在 src/app/globals.css 的
-			 * `@theme { --breakpoint-lg: 901px }`；此处为镜像声明，保持两边一致。
+			 * `@theme { --breakpoint-lg: 56.3125rem }`；此处为镜像声明，保持两边一致。
+			 * DARK-R1-SHELL（X-8）：px → 等值 rem（56.3125rem×16px=901px）——
+			 * px/rem 单位混合会使 Tailwind v4 对断点 media 的排序失效（lg 被
+			 * 排到 sm/md 之前，同属性 sm:X lg:Y 在桌面被 sm 覆盖，lg 档全量失效），
+			 * 统一 rem 后排序恢复 sm<md<lg<xl。详见 globals.css 同名注释。
 			 */
 			screens: {
-				lg: "901px",
+				lg: "56.3125rem",
 			},
 			colors: {
 				/*
