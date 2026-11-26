@@ -209,7 +209,7 @@ export function DigitalBusinessCardGallery({
 			/>
 
 			{/* Content */}
-			<div className="relative w-full h-full sm:h-[90vh] sm:max-w-6xl flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 sm:rounded-2xl sm:border sm:shadow-2xl overflow-hidden">
+			<div className="relative w-full h-full sm:h-[90vh] sm:max-w-6xl flex flex-col bg-gradient-to-br from-hh-bg to-hh-fill sm:rounded-2xl sm:border sm:shadow-2xl overflow-hidden">
 				{/* Header Bar */}
 				<div className="relative z-50 bg-background/95 backdrop-blur-sm border-b px-4 py-3 flex items-center justify-between">
 					<div className="flex items-center gap-3">
@@ -310,7 +310,7 @@ export function DigitalBusinessCardGallery({
 							<Button
 								variant="outline"
 								size="icon"
-								className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white shadow-lg z-20 h-10 w-10 sm:h-12 sm:w-12"
+								className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-hh-fill/90 hover:bg-hh-fill shadow-lg z-20 h-10 w-10 sm:h-12 sm:w-12"
 								onClick={goToPrevious}
 								disabled={isDownloading}
 							>
@@ -319,7 +319,7 @@ export function DigitalBusinessCardGallery({
 							<Button
 								variant="outline"
 								size="icon"
-								className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white shadow-lg z-20 h-10 w-10 sm:h-12 sm:w-12"
+								className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-hh-fill/90 hover:bg-hh-fill shadow-lg z-20 h-10 w-10 sm:h-12 sm:w-12"
 								onClick={goToNext}
 								disabled={isDownloading}
 							>
