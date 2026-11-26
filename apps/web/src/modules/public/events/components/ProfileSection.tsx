@@ -341,7 +341,11 @@ function ProfileEditForm({
 	});
 
 	return (
-		<div className="bg-white rounded-md border p-4 space-y-4">
+		// DARK-R1-T1：bg-white 硬编码白块在暗色下与浅字同相（实测 1.16:1），
+		// 换 bg-hh-surface + border-hh-line（浅色两值与原白块/默认边一致零回归）；
+		// placeholder 暗色继承 --muted-foreground 仅 4.19:1，容器级补深字占位色
+		// （--hh-ink-2，覆盖本块全部 input/textarea，含 ContactInfoForm 子件）。
+		<div className="bg-hh-surface border-hh-line rounded-md border p-4 space-y-4 dark:[&_input::placeholder]:text-hh-ink-2 dark:[&_textarea::placeholder]:text-hh-ink-2">
 			{isFieldEnabled("name") && (
 				<div className="space-y-2">
 					<Label className="text-sm font-medium">

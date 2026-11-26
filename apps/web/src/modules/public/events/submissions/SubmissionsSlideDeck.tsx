@@ -390,7 +390,7 @@ export function SubmissionsSlideDeck({
 							>
 								放映模式
 							</Badge>
-							<div className="text-xs font-bold uppercase tracking-[0.12em] text-hh-on-ink-faint">
+							<div className="text-xs font-bold uppercase tracking-[0.12em] text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 								{eventTitle}
 							</div>
 						</div>
@@ -459,7 +459,7 @@ export function SubmissionsSlideDeck({
 										<p className="text-xl font-semibold text-hh-on-ink-label">
 											暂无可展示的作品
 										</p>
-										<p className="mt-1 text-sm text-hh-on-ink-faint">
+										<p className="mt-1 text-sm text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 											{onlyApproved
 												? "当前列表为空，可尝试关闭「仅已通过」过滤"
 												: "还没有人提交作品"}
@@ -543,7 +543,7 @@ export function SubmissionsSlideDeck({
 														您的浏览器不支持视频播放
 													</video>
 												) : (
-													<div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-hh-on-ink-faint">
+													<div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-hh-on-ink-label">
 														{audio ? (
 															<div className="w-full max-w-md rounded-[16px] border border-hh-on-ink-chip bg-hh-on-ink-track/60 p-4">
 																<AudioPlayer
@@ -699,7 +699,7 @@ export function SubmissionsSlideDeck({
 																)}
 															</ul>
 														) : (
-															<p className="text-base text-hh-on-ink-faint italic">
+															<p className="text-base text-hh-on-ink-faint italic dark:text-hh-on-ink-muted">
 																这个作品很神秘，没有提供详细介绍...
 															</p>
 														)}
@@ -710,7 +710,7 @@ export function SubmissionsSlideDeck({
 															.teamLeader
 															?.name && (
 															<div className="flex items-center gap-2 rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip px-3 py-1.5 text-[13px]">
-																<span className="text-hh-on-ink-faint">
+																<span className="text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 																	队长
 																</span>
 																<span className="font-semibold text-hh-on-ink-label">
@@ -727,7 +727,7 @@ export function SubmissionsSlideDeck({
 																.teamMembers
 																.length > 0 && (
 																<div className="flex items-center gap-2 rounded-full border border-hh-on-ink-chip bg-hh-on-ink-chip px-3 py-1.5 text-[13px]">
-																	<span className="text-hh-on-ink-faint">
+																	<span className="text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 																		团队
 																	</span>
 																	<span className="font-semibold text-hh-on-ink-label">
@@ -819,7 +819,7 @@ export function SubmissionsSlideDeck({
 																		/>
 																	</button>
 																	<div className="flex flex-col justify-center gap-2 min-w-0">
-																		<p className="text-xs leading-relaxed text-hh-on-ink-muted">
+																		<p className="text-xs leading-relaxed text-hh-on-ink-muted dark:text-hh-on-ink-label">
 																			{isVotingOpen
 																				? "手机扫码即可投票"
 																				: "手机扫码即可查看作品详情"}
@@ -828,7 +828,7 @@ export function SubmissionsSlideDeck({
 																			<Button
 																				variant="outline"
 																				size="sm"
-																				className="h-7 justify-start rounded-full border-transparent bg-hh-on-ink-track px-3 text-xs text-hh-on-ink-muted hover:bg-hh-on-ink-chip hover:text-hh-white"
+																				className="h-7 justify-start rounded-full border-transparent bg-hh-on-ink-track px-3 text-xs text-hh-on-ink-label hover:bg-hh-on-ink-chip hover:text-hh-white"
 																				onClick={() =>
 																					void copyText(
 																						qrUrl,
@@ -840,7 +840,7 @@ export function SubmissionsSlideDeck({
 																			<Button
 																				variant="outline"
 																				size="sm"
-																				className="h-7 justify-start rounded-full border-transparent bg-hh-on-ink-track px-3 text-xs text-hh-on-ink-muted hover:bg-hh-on-ink-chip hover:text-hh-white"
+																				className="h-7 justify-start rounded-full border-transparent bg-hh-on-ink-track px-3 text-xs text-hh-on-ink-label hover:bg-hh-on-ink-chip hover:text-hh-white"
 																				onClick={() =>
 																					setIsQrZoomOpen(
 																						true,
@@ -856,7 +856,7 @@ export function SubmissionsSlideDeck({
 																				投票进行中
 																			</div>
 																		) : (
-																			<div className="text-xs text-hh-on-ink-faint">
+																			<div className="text-xs text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 																				投票已结束
 																			</div>
 																		)}

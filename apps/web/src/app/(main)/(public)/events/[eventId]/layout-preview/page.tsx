@@ -399,7 +399,11 @@ export default function LayoutPreviewPage() {
 
 function Hero() {
 	return (
-		<div className="relative isolate overflow-hidden bg-hh-ink text-hh-white">
+		// DARK-R1-T1：本 hero 背后是「照片 + black 渐变遮罩」，不随 .dark 反转；
+		// bg-hh-ink/text-hh-white 在暗色翻成亮米幕+深字后与暗遮罩同相（实测 meta
+		// chip 2.33:1 / tag chip 1.54:1），故暗色补 dark: 恢复暗幕白字（--hh-bg
+		// 暖黑 + --hh-ink 亮字，全 token 派生）；浅色两值与原类一致零回归。
+		<div className="relative isolate overflow-hidden bg-hh-ink text-hh-white dark:bg-hh-bg dark:text-hh-ink">
 			<div
 				className="absolute inset-0 opacity-40"
 				style={{
@@ -412,14 +416,14 @@ function Hero() {
 			/>
 			<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/40 to-transparent" />
 			<div className={cn(HH_PAGE_INNER, "relative space-y-4 py-12")}>
-				<div className="inline-flex items-center gap-2 rounded-full bg-hh-on-ink-chip px-3 py-1 text-sm text-hh-on-ink-label">
+				<div className="inline-flex items-center gap-2 rounded-full bg-hh-on-ink-chip px-3 py-1 text-sm text-hh-on-ink-label dark:text-hh-ink">
 					<span className="size-2 rounded-full bg-hh-primary" />
 					线下 · 黑客松
 				</div>
 				<h1 className="font-brand text-[clamp(32px,4.2vw,48px)] leading-[1.15] font-extrabold tracking-[-0.02em]">
 					{mockEvent.title}
 				</h1>
-				<div className="flex flex-wrap gap-3 text-sm text-hh-on-ink-label">
+				<div className="flex flex-wrap gap-3 text-sm text-hh-on-ink-label dark:text-hh-ink">
 					<span className="inline-flex items-center gap-2 rounded-full bg-hh-on-ink-chip px-3 py-1">
 						<CalendarDays className="size-4" />
 						{mockEvent.dateRange}
@@ -439,7 +443,7 @@ function Hero() {
 							key={tag}
 							className={cn(
 								HH_TAG,
-								"bg-hh-on-ink-chip text-hh-on-ink-label tracking-[0.02em]",
+								"bg-hh-on-ink-chip text-hh-on-ink-label tracking-[0.02em] dark:text-hh-ink",
 							)}
 						>
 							{tag}

@@ -1210,7 +1210,7 @@ export function EventSubmissionsGallery({
 														)}
 												</div>
 
-												<p className="text-xs text-hh-muted/80 line-clamp-1">
+												<p className="text-xs text-hh-muted line-clamp-1">
 													{submission.tagline ||
 														submission.description ||
 														"暂未填写简介"}
@@ -1325,7 +1325,7 @@ export function EventSubmissionsGallery({
 														? "音频作品"
 														: "暂无封面"}
 											</div>
-											<div className="text-xs text-hh-muted/80">
+											<div className="text-xs text-hh-muted">
 												点开查看详情
 											</div>
 										</div>
@@ -1425,7 +1425,7 @@ export function EventSubmissionsGallery({
 												</Badge>
 											)}
 									</div>
-									<p className="text-sm text-hh-muted/80 line-clamp-2 leading-relaxed">
+									<p className="text-sm text-hh-muted line-clamp-2 leading-relaxed">
 										{submission.tagline ||
 											submission.description ||
 											"暂未填写简介"}

@@ -335,7 +335,7 @@ export default function AwardsCeremonyPage() {
 									<h2 className="text-[clamp(32px,5vw,56px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-hh-white">
 										颁奖盛典
 									</h2>
-									<p className="text-[clamp(18px,2.2vw,24px)] leading-[1.4] font-semibold text-hh-primary">
+									<p className="text-[clamp(18px,2.2vw,24px)] leading-[1.4] font-semibold text-hh-primary dark:text-hh-on-ink-muted">
 										即将揭晓最终结果
 									</p>
 								</div>
@@ -352,7 +352,7 @@ export default function AwardsCeremonyPage() {
 								</Button>
 							</div>
 
-							<p className="mt-6 text-sm text-hh-on-ink-faint">
+							<p className="mt-6 text-sm text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 								按{" "}
 								<span className="rounded-[8px] bg-hh-on-ink-chip px-2 py-1 text-hh-on-ink-label">
 									空格
@@ -436,7 +436,7 @@ export default function AwardsCeremonyPage() {
 											<div className="space-y-2">
 												{currentWinner.teamLeader && (
 													<p className="text-xl">
-														<span className="text-hh-on-ink-faint">
+														<span className="text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 															队长：
 														</span>
 														<span className="font-semibold">
@@ -452,7 +452,7 @@ export default function AwardsCeremonyPage() {
 													currentWinner.teamMembers
 														.length > 0 && (
 														<p className="text-lg">
-															<span className="text-hh-on-ink-faint">
+															<span className="text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 																队员：
 															</span>
 															{currentWinner.teamMembers
@@ -536,7 +536,7 @@ export default function AwardsCeremonyPage() {
 									{currentIndex + 1} / {topThree.length}
 								</p>
 								{!isFullscreen && (
-									<p className="mt-2 text-xs text-hh-on-ink-faint">
+									<p className="mt-2 text-xs text-hh-on-ink-faint dark:text-hh-on-ink-muted">
 										提示：使用 ← → 切换获奖作品 | 空格键
 										切换自动播放 | F 键全屏
 									</p>
