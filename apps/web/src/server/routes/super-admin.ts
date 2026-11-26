@@ -1610,71 +1610,92 @@ export const superAdminRouter = new Hono()
 	// （MANAGE_SYSTEM_CONFIG：ROLE_PERMISSIONS 里 super_admin 全集必含；
 	// operation_admin 未持有 → 403）。details 为 Json 字段原样返回
 	// （写入侧已核查：logAdminAction 调用点均不含密码/token 明文）。
-	.get("/admin-logs", zValidator("query", adminLogQuerySchema), async (c) => {
-		try {
-			const session = await auth.api.getSession({
-				headers: c.req.raw.headers,
-			});
-
-			if (
-				!session?.user ||
-				!hasPermission(
-					session.user,
-					AdminPermission.MANAGE_SYSTEM_CONFIG,
-				)
-			) {
-				return c.json({ error: "Access denied" }, 403);
+	// DEF-ADMIN-007（B4）：分页参数校验不再走 zValidator 默认失败响应——
+	// 非法 limit（如 101）曾把 zod 全量 issue 原样回给客户端。改为自定义
+	// hook 短路：非法 query → 400 固定业务文案（响应体不含 zod 内部细节），
+	// 鉴权先于参数校验的既有顺序保持（zValidator 原位于鉴权之前）。
+	.get(
+		"/admin-logs",
+		(c, next) => {
+			const parsed = adminLogQuerySchema.safeParse(c.req.query());
+			if (!parsed.success) {
+				return c.json(
+					{
+						error: "Invalid page/limit, must be integers (page >= 1, 1 <= limit <= 100)",
+					},
+					400,
+				);
 			}
+			return next();
+		},
+		async (c) => {
+			try {
+				const session = await auth.api.getSession({
+					headers: c.req.raw.headers,
+				});
 
-			const { page, limit, action, targetType } = c.req.valid("query");
-			const skip = (page - 1) * limit;
+				if (
+					!session?.user ||
+					!hasPermission(
+						session.user,
+						AdminPermission.MANAGE_SYSTEM_CONFIG,
+					)
+				) {
+					return c.json({ error: "Access denied" }, 403);
+				}
 
-			const where: {
-				action?: string;
-				targetType?: string;
-			} = {};
-			if (action) {
-				where.action = action;
-			}
-			if (targetType) {
-				where.targetType = targetType;
-			}
+				// hook 已保证合法（含 default 回填），此处 parse 必成功
+				const { page, limit, action, targetType } =
+					adminLogQuerySchema.parse(c.req.query());
+				const skip = (page - 1) * limit;
 
-			const [logs, total] = await Promise.all([
-				db.adminLog.findMany({
-					where,
-					include: {
-						admin: {
-							select: {
-								id: true,
-								name: true,
-								username: true,
-								email: true,
+				const where: {
+					action?: string;
+					targetType?: string;
+				} = {};
+				if (action) {
+					where.action = action;
+				}
+				if (targetType) {
+					where.targetType = targetType;
+				}
+
+				const [logs, total] = await Promise.all([
+					db.adminLog.findMany({
+						where,
+						include: {
+							admin: {
+								select: {
+									id: true,
+									name: true,
+									username: true,
+									email: true,
+								},
 							},
 						},
-					},
-					orderBy: { createdAt: "desc" },
-					skip,
-					take: limit,
-				}),
-				db.adminLog.count({ where }),
-			]);
+						orderBy: { createdAt: "desc" },
+						skip,
+						take: limit,
+					}),
+					db.adminLog.count({ where }),
+				]);
 
-			return c.json({
-				success: true,
-				data: logs,
-				pagination: {
-					page,
-					limit,
-					total,
-					totalPages: Math.ceil(total / limit),
-				},
-			});
-		} catch (error) {
-			console.error("Error fetching admin logs:", error);
-			return c.json({ error: "Internal server error" }, 500);
-		}
-	})
+				return c.json({
+					success: true,
+					data: logs,
+					pagination: {
+						page,
+						limit,
+						total,
+						totalPages: Math.ceil(total / limit),
+					},
+				});
+			} catch (error) {
+				console.error("Error fetching admin logs:", error);
+				return c.json({ error: "Internal server error" }, 500);
+			}
+		},
+	)
 
 	// 获奖证书管理路由
 	// GET /certificates - 获取所有获奖证书

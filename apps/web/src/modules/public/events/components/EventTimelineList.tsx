@@ -8,7 +8,6 @@ import {
 	type RegistrationState,
 	eventCountLine,
 	eventCta,
-	eventSubmissionCta,
 	isStageActive,
 	stageOf,
 	stageTagLabel,
@@ -47,8 +46,8 @@ interface EventTimelineListProps {
 	events: EventCardEvent[];
 	/** eventId → 我的报名状态（游客传空 Map） */
 	registrationByEvent: Map<string, RegistrationState>;
-	/** DEF-EVENTS-034（G03）：eventId → 本人最新投稿（/edit 分流；游客传空 Map） */
-	mySubmissionByEvent?: Map<string, { id: string }>;
+	/** eventId → 投稿直达 href（调用方经 event-stage.eventSubmissionCta 判定；GOLD-03 外部投稿入口） */
+	submissionByEvent?: Map<string, string>;
 }
 
 /** 月份分组标题（原型：`YYYY 年 M 月 · N 场`；hot 排序单组不渲染标题） */
@@ -97,12 +96,11 @@ function StageTags({ event }: { event: EventCardEvent }) {
 function TimelineRow({
 	event,
 	registration,
-	mySubmission,
+	submissionUrl,
 }: {
 	event: EventCardEvent;
 	registration: RegistrationState | null;
-	/** DEF-EVENTS-034（G03）：本人最新投稿，有则「修改作品」/edit 分流 */
-	mySubmission?: { id: string };
+	submissionUrl?: string;
 }) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -110,11 +108,6 @@ function TimelineRow({
 	const stage = stageOf(event);
 	// 直接传 t：eventCta/eventCountLine 内部要带插值 vars，单参闭包会丢 {n}
 	const cta = eventCta(event, registration, t);
-	// DEF-EVENTS-033（G03）：默认时间线视图补外部投稿 CTA（判定与 grid 卡/
-	// 详情页 Sidebar 同口径 event-stage.eventSubmissionCta；APPROVED + 投稿
-	// 开放才渲染，未报名/待审/关闭不渲染）。存在时报名 CTA 降为 ghost，
-	// 投稿为主按钮。
-	const submissionCta = eventSubmissionCta(event, registration, mySubmission);
 	const clock = getEventWallClock(event.startTime);
 
 	const venue = event.isOnline
@@ -165,29 +158,31 @@ function TimelineRow({
 				</p>
 			</div>
 
-			{/* CTA 列（移动 col-span-full 占满，原型 RWD-10） */}
+			{/* CTA 列（移动 col-span-full 占满，原型 RWD-10）。
+				GOLD-03 外部投稿入口：APPROVED + 投稿开放时在上位给 primary
+				「提交作品」直达 /submissions/new（判定同 EventCard/eventSubmissionCta），
+				报名态 ghost 退居其后——不要求先进详情页。 */}
 			<div
 				className={cn(
 					HH_TL_CTA_CELL,
-					"flex flex-wrap items-center gap-2",
+					"flex flex-row flex-wrap items-center gap-1.5 lg:flex-col lg:items-stretch",
 				)}
 			>
-				{submissionCta ? (
+				{submissionUrl ? (
 					<Link
-						href={submissionCta.href}
+						href={submissionUrl}
 						className={HH_TL_CTA_PRIMARY}
+						onClick={(e) => e.stopPropagation()}
 					>
-						{t(submissionCta.labelKey)}
+						{t("events.list.cta.submitWork")}
 					</Link>
 				) : null}
 				<Link
 					href={cta.href}
 					className={
-						submissionCta
-							? HH_TL_CTA_GHOST
-							: cta.variant === "primary"
-								? HH_TL_CTA_PRIMARY
-								: HH_TL_CTA_GHOST
+						cta.variant === "primary"
+							? HH_TL_CTA_PRIMARY
+							: HH_TL_CTA_GHOST
 					}
 				>
 					{cta.label}
@@ -204,7 +199,7 @@ function TimelineRow({
 export function EventTimelineList({
 	events,
 	registrationByEvent,
-	mySubmissionByEvent,
+	submissionByEvent,
 }: EventTimelineListProps) {
 	const groups = groupEventsByMonth(events);
 
@@ -221,9 +216,7 @@ export function EventTimelineList({
 								registration={
 									registrationByEvent.get(event.id) ?? null
 								}
-								mySubmission={mySubmissionByEvent?.get(
-									event.id,
-								)}
+								submissionUrl={submissionByEvent?.get(event.id)}
 							/>
 						))}
 					</div>

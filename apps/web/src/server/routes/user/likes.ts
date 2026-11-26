@@ -1,5 +1,5 @@
-import { db } from "@community/lib-server/database/prisma/client";
 import { NotificationService } from "@/features/notifications/service";
+import { db } from "@community/lib-server/database/prisma/client";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { validator } from "hono-openapi/zod";
@@ -122,6 +122,9 @@ export const likesRouter = new Hono()
 					.string()
 					.transform((val) => Number.parseInt(val) || 20)
 					.optional(),
+				// DEF-ACCOUNT-006（B4）：点赞历史页 UserCardList 搜索框消费——
+				// 搜被点赞人的 name/bio/skills（口径对齐 user/follows.ts）
+				search: z.string().optional(),
 			}),
 		),
 		describeRoute({
@@ -135,6 +138,30 @@ export const likesRouter = new Hono()
 				const page = params.page || 1;
 				const limit = params.limit || 20;
 				const offset = (page - 1) * limit;
+				const search = params.search?.trim();
+				const likedUserSearchCondition = search
+					? {
+							OR: [
+								{
+									name: {
+										contains: search,
+										mode: "insensitive" as const,
+									},
+								},
+								{
+									bio: {
+										contains: search,
+										mode: "insensitive" as const,
+									},
+								},
+								{
+									skills: {
+										hasSome: [search],
+									},
+								},
+							],
+						}
+					: {};
 
 				// 获取用户点赞的用户列表
 				const likesQuery = db.userLike.findMany({
@@ -142,6 +169,7 @@ export const likesRouter = new Hono()
 						userId: user.id,
 						likedUser: {
 							profilePublic: true,
+							...likedUserSearchCondition,
 						},
 					},
 					include: {
@@ -155,6 +183,12 @@ export const likesRouter = new Hono()
 								region: true,
 								userRoleString: true,
 								skills: true,
+								// DEF-ACCOUNT-006（B4）：UserCardList 卡片消费面需要
+								// profilePublic（/u 链接渲染开关）与 currentWorkOn；
+								// 联系方式字段（email/wechatId）不进 select，缺省
+								// 不渲染（隐私安全缺省，与 /members 裁剪口径同向）
+								profilePublic: true,
+								currentWorkOn: true,
 								createdAt: true,
 							},
 						},
@@ -172,6 +206,7 @@ export const likesRouter = new Hono()
 						userId: user.id,
 						likedUser: {
 							profilePublic: true,
+							...likedUserSearchCondition,
 						},
 					},
 				});

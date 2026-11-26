@@ -240,20 +240,39 @@ export function PhoneVerifyForm() {
 		);
 
 		if (error) {
-			let friendlyMessage = t("auth.login.errors.codeExpiredOrIncorrect");
+			// better-auth 1.4.x 返回英文空格形式 message（"Invalid OTP"/"OTP expired"），
+			// 旧判断只匹配下划线形式（INVALID_OTP）导致永远走 else 透传英文原文（DEF-PHONE-MSG）。
+			// 分级映射：过期/不存在 → 重新获取；错码 → 检查重试；超次 → 重新发送；其余透传原文。
+			const rawMessage = error.message || "";
 
 			if (
-				error.message?.includes("INVALID_OTP") ||
-				error.message?.includes("OTP_EXPIRED") ||
-				error.message?.includes("验证码错误或已过期")
+				rawMessage.includes("Too many attempts") ||
+				rawMessage.includes("TOO_MANY_ATTEMPTS")
 			) {
-				friendlyMessage = t("auth.login.errors.codeExpiredOrIncorrect");
-			} else {
-				friendlyMessage = error.message;
+				form.setError("root", {
+					message: t("auth.login.errors.tooManyAttempts"),
+				});
+				return;
+			}
+
+			if (
+				rawMessage.includes("Invalid OTP") ||
+				rawMessage.includes("INVALID_OTP") ||
+				rawMessage.includes("OTP expired") ||
+				rawMessage.includes("OTP_EXPIRED") ||
+				rawMessage.includes("OTP not found") ||
+				rawMessage.includes("OTP_NOT_FOUND") ||
+				rawMessage.includes("验证码错误或已过期")
+			) {
+				form.setError("root", {
+					message: t("auth.login.errors.codeExpiredOrIncorrect"),
+				});
+				return;
 			}
 
 			form.setError("root", {
-				message: friendlyMessage,
+				message:
+					rawMessage || t("auth.login.errors.codeExpiredOrIncorrect"),
 			});
 			return;
 		}
@@ -432,6 +451,10 @@ export function PhoneVerifyForm() {
 								{t("auth.login.resendVerificationCode")}
 							</Button>
 						)}
+						{/* DEF-PHONE-MSG：有效期与旧码失效提示，降低过期/旧码误输率 */}
+						<p className="mt-1 text-[12px] text-hh-muted">
+							{t("auth.login.codeValidityTips")}
+						</p>
 					</div>
 
 					<Button

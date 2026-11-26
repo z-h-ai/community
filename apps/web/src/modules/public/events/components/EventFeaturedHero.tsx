@@ -34,8 +34,6 @@ interface EventFeaturedHeroProps {
 	/** 推荐选集（调用侧截好 ≤5 条；≤1 条时不轮播不出 dots） */
 	events: EventCardEvent[];
 	registrationByEvent: Map<string, RegistrationState>;
-	/** DEF-EVENTS-034（G03）：eventId → 本人最新投稿（/edit 分流；游客传空 Map） */
-	mySubmissionByEvent?: Map<string, { id: string }>;
 }
 
 /**
@@ -48,7 +46,6 @@ interface EventFeaturedHeroProps {
 export function EventFeaturedHero({
 	events,
 	registrationByEvent,
-	mySubmissionByEvent,
 }: EventFeaturedHeroProps) {
 	const t = useTranslations();
 	const locale = useLocale();
@@ -87,14 +84,11 @@ export function EventFeaturedHero({
 	const detailHref = `/events/${event.shortId || event.id}`;
 	// 直接传 t：eventCta 内部 seatsLeft 文案要带 {n} 插值，单参闭包会丢 vars
 	const cta = eventCta(event, registrationByEvent.get(event.id) ?? null, t);
-	// DEF-EVENTS-033（G03）：推荐大卡同口径补外部投稿 CTA（grid 卡/
-	// 时间线行一致判定 event-stage.eventSubmissionCta）。存在时报名
-	// CTA 降为 ghost，投稿为主按钮。
-	const submissionCta = eventSubmissionCta(
+	// GOLD-03 外部投稿入口（推荐 hero）：与时间线/网格同口径判定
+	const submissionHref = eventSubmissionCta(
 		event,
 		registrationByEvent.get(event.id) ?? null,
-		mySubmissionByEvent?.get(event.id),
-	);
+	)?.href;
 	const clock = getEventWallClock(event.startTime);
 	const venue = event.isOnline
 		? t("events.onlineEvent")
@@ -198,22 +192,20 @@ export function EventFeaturedHero({
 				<p className={HH_FEAT_DESC}>{description}</p>
 
 				<div className="mt-4 flex flex-wrap items-center gap-2">
-					{submissionCta ? (
+					{submissionHref ? (
 						<Link
-							href={submissionCta.href}
+							href={submissionHref}
 							className={HH_TL_CTA_PRIMARY}
 						>
-							{t(submissionCta.labelKey)}
+							{t("events.list.cta.submitWork")}
 						</Link>
 					) : null}
 					<Link
 						href={cta.href}
 						className={
-							submissionCta
-								? HH_TL_CTA_GHOST
-								: cta.variant === "primary"
-									? HH_TL_CTA_PRIMARY
-									: HH_TL_CTA_GHOST
+							cta.variant === "primary"
+								? HH_TL_CTA_PRIMARY
+								: HH_TL_CTA_GHOST
 						}
 					>
 						{cta.label}
