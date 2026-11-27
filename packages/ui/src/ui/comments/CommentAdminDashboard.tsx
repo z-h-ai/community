@@ -1140,7 +1140,8 @@ export function CommentAdminDashboard() {
 								</div>
 							</div>
 
-							<div className="grid grid-cols-2 gap-4">
+							{/* MODAL-FIT-R1-D 字段栅格规范：390 单列防挤，sm 起两列封顶 */}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<div>
 									<Label>实体类型</Label>
 									<p className="mt-1">
@@ -1158,7 +1159,8 @@ export function CommentAdminDashboard() {
 								</div>
 							</div>
 
-							<div className="grid grid-cols-2 gap-4">
+							{/* MODAL-FIT-R1-D 字段栅格规范：390 单列防挤，sm 起两列封顶 */}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<div>
 									<Label>点赞数</Label>
 									<p className="mt-1">
@@ -1173,7 +1175,8 @@ export function CommentAdminDashboard() {
 								</div>
 							</div>
 
-							<div className="grid grid-cols-2 gap-4">
+							{/* MODAL-FIT-R1-D 字段栅格规范：390 单列防挤，sm 起两列封顶 */}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<div>
 									<Label>创建时间</Label>
 									<p className="mt-1 text-sm">

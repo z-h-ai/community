@@ -77,6 +77,18 @@ function DialogContent({
 					 * EventRegistrationModal HH_MODAL_BOX 模式追加
 					 * （max-lg:top-auto max-lg:bottom-0 max-lg:max-w-none
 					 * max-lg:translate-y-0 rounded-b-none rounded-t-[24px]）。
+					 *
+					 * MODAL-FIT-R1-E twMerge 前缀铁律（X-ACCT-2/X-PUB-1 全仓收口）：
+					 * 实例覆盖宽度必须带同断点 sm: 前缀。两形态坑：
+					 * ① 实例写无前缀 max-w-* 会挤掉下方移动端兜底
+					 *    max-w-[calc(100%-2rem)]，390 视口贴边溢出；
+					 * ② 本基类 sm:max-w-* 是变体类，会覆盖实例写的无前缀
+					 *    max-w 类——覆盖从未生效（桌面恒吃基线默认）。
+					 *
+					 * MODAL-FIT-R1-D 表单字段栅格规范（口径修正稿）：字段栅格一律
+					 * grid-cols-1 sm:grid-cols-2 + gap-4；不做三列（lg:grid-cols-3
+					 * 字段排布算超口径）；卡片墙/列表卡多列豁免（缩略图墙 gap≥3）；
+					 * 纵向行距 space-y-4~6 不压缩（用户要呼吸感）。
 					 */
 					"fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-3 rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:max-w-2xl",
 					className,

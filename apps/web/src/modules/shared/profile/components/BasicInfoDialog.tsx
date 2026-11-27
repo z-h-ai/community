@@ -187,14 +187,15 @@ export function BasicInfoDialog({
 				<Form {...form}>
 					<form
 						onSubmit={form.handleSubmit(handleSave)}
-						className="flex min-h-0 flex-1 flex-col space-y-4"
+						className="flex min-h-0 flex-1 flex-col space-y-6"
 					>
-						{/* MODAL-FIT-R1-C 减滚动三板斧（统筹方案 §三）：滚动收进 body 兜底，*/}
-						{/* DialogFooter 常驻可点，不随字段区滚出视口。 */}
-						<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+						{/* MODAL-FIT-R1-C：滚动收进 body 兜底，DialogFooter 常驻可点，不随字段区滚出视口。 */}
+						{/* MODAL-FIT-R1-D 表单字段栅格规范：字段栅格一律 grid-cols-1 sm:grid-cols-2 + gap-4； */}
+						{/* 不做三列；纵向行距保持 space-y-4~6（用户反馈要呼吸感，撤销 space-y 压缩方向）。 */}
+						<div className="min-h-0 flex-1 space-y-6 overflow-y-auto">
 							{/* 基础身份信息 */}
 							<div className="space-y-4">
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 									<FormField
 										control={form.control}
 										name="name"
@@ -292,7 +293,7 @@ export function BasicInfoDialog({
 							</div>
 
 							{/* 地区和性别信息 */}
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{/* 地区信息 */}
 								<FormField
 									control={form.control}
@@ -361,9 +362,9 @@ export function BasicInfoDialog({
 								/>
 							</div>
 
-							{/* 联系方式信息 */}
+							{/* 联系方式信息：原 md:grid-cols-3 字段三列超口径，MODAL-FIT-R1-D 改两列封顶 */}
 							<div className="space-y-4">
-								<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+								<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 									<FormField
 										control={form.control}
 										name="phoneNumber"
