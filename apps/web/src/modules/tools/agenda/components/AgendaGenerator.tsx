@@ -1082,7 +1082,8 @@ export function AgendaGenerator() {
 											placeholder="13:00-14:00"
 										/>
 									</div>
-									<div className="lg:col-span-2">
+									{/* FORM-SOLO-R1：单列栅格下 lg:col-span-2 会创建隐式第二轨（字段被挤窄列），清除定位类 */}
+									<div>
 										<label
 											className={cn(
 												HH_FIELD_LABEL,

@@ -389,8 +389,8 @@ export function CreateTask() {
 										</p>
 									</div>
 
-									{/* 任务描述 */}
-									<div className="space-y-1.5 sm:col-span-full">
+									{/* 任务描述（FORM-SOLO-R1：单列栅格下 sm:col-span-full 隐式列残留清理） */}
+									<div className="space-y-1.5">
 										<Label htmlFor="description">
 											任务描述 *
 										</Label>
@@ -424,8 +424,8 @@ export function CreateTask() {
 										</p>
 									</div>
 
-									{/* 任务分类 */}
-									<div className="space-y-1.5 sm:col-start-2 sm:row-start-1">
+									{/* 任务分类（FORM-SOLO-R1：sm:col-start/row-start 隐式列定位残留清理） */}
+									<div className="space-y-1.5">
 										<Label>任务分类 *</Label>
 										<Select
 											value={formData.category}
@@ -578,8 +578,8 @@ export function CreateTask() {
 										</Select>
 									</div>
 
-									{/* 截止时间 */}
-									<div className="space-y-1.5 sm:col-span-full">
+									{/* 截止时间（FORM-SOLO-R1：sm:col-span-full 隐式列残留清理） */}
+									<div className="space-y-1.5">
 										<Label htmlFor="deadline">
 											截止时间（可选）
 										</Label>
@@ -612,9 +612,9 @@ export function CreateTask() {
 										)}
 									</div>
 
-									{/* 精选任务（仅管理员） */}
+									{/* 精选任务（仅管理员；FORM-SOLO-R1：sm:col-span-full 隐式列残留清理） */}
 									{isAdmin && (
-										<div className="flex items-center justify-between rounded-[14px] border border-transparent bg-hh-fill p-3 sm:col-span-full">
+										<div className="flex items-center justify-between rounded-[14px] border border-transparent bg-hh-fill p-3">
 											<div>
 												<Label
 													htmlFor="featured"
