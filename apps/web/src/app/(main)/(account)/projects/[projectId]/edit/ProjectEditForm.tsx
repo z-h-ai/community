@@ -286,7 +286,7 @@ export function ProjectEditForm({
 					</div>
 					<div className={HH_CARD_BODY}>
 						<div className="space-y-4">
-							<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+							<div className="grid grid-cols-1 gap-4">
 								<FormField
 									control={form.control}
 									name="url"

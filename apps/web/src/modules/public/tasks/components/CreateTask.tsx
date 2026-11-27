@@ -355,7 +355,7 @@ export function CreateTask() {
 										填写任务的基本信息
 									</p>
 								</div>
-								<div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+								<div className="grid grid-cols-1 gap-4 pt-2">
 									{/* 任务标题 */}
 									<div className="space-y-1.5">
 										<Label htmlFor="title">
@@ -485,7 +485,7 @@ export function CreateTask() {
 										设置任务的奖励、优先级等
 									</p>
 								</div>
-								<div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+								<div className="grid grid-cols-1 gap-4 pt-2">
 									{/* CP奖励 */}
 									<div className="space-y-1.5">
 										<Label htmlFor="cpReward">
