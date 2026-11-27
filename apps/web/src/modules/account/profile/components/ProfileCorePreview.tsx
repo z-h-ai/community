@@ -170,7 +170,10 @@ export function ProfileCorePreview({
 					)}
 
 					{(userRoleString || currentWorkOn || lifeStatus) && (
-						<div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+						// MODAL-FIT-R1 X-ORG-2（MAIN 验收亲修）：字段栅格两列封顶+gap-4，
+						// 撤 md:grid-cols-3 三列（org 申请页「核心档案」卡 1280 实证三列
+						// 值块拥挤，同 BasicInfoSection 病根，统筹三·补口径）
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							{userRoleString && (
 								<div className={fieldPanelClass}>
 									<label className={fieldLabelClass}>
