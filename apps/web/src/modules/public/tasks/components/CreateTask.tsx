@@ -829,7 +829,10 @@ export function CreateTask() {
 				open={showConfirmDialog}
 				onOpenChange={setShowConfirmDialog}
 			>
-				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+				{/* MODAL-FIT-R1 确认类 → sm:max-w-md */}
+				<AlertDialogContent
+					className={cn(HH_DIALOG_CONTENT, "sm:max-w-md")}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className={HH_DIALOG_TITLE}>
 							确认发布任务
