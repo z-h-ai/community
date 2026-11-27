@@ -526,7 +526,8 @@ export function EmailManagementDashboard() {
 					}
 				}}
 			>
-				<DialogContent>
+				{/* MODAL-FIT-R1：确认类显式定档 md（SHELL 拟改共享默认 2xl，实例须自写宽度） */}
+				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle>确认创建邮件活动</DialogTitle>
 						<DialogDescription>
@@ -564,7 +565,8 @@ export function EmailManagementDashboard() {
 					}
 				}}
 			>
-				<DialogContent>
+				{/* MODAL-FIT-R1：确认类显式定档 md（SHELL 拟改共享默认 2xl，实例须自写宽度） */}
+				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle>确认发送邮件</DialogTitle>
 						<DialogDescription>

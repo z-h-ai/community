@@ -613,14 +613,16 @@ export function TaskManagementCenter() {
 					open={isDetailDialogOpen}
 					onOpenChange={setIsDetailDialogOpen}
 				>
-					<DialogContent className="sm:max-w-[800px] max-h-[80vh] overflow-y-auto">
+					{/* MODAL-FIT-R1：详情面板定档 3xl 上限（原 800px 超 768 档位口径），
+					    纵向间距 space-y-6→space-y-4 降滚动；max-h/内滚动兜底保留 */}
+					<DialogContent className="sm:max-w-3xl max-h-[80vh] overflow-y-auto">
 						<DialogHeader>
 							<DialogTitle>{selectedTask.title}</DialogTitle>
 							<DialogDescription>
 								任务详情和参与情况
 							</DialogDescription>
 						</DialogHeader>
-						<div className="space-y-6">
+						<div className="space-y-4">
 							{/* 基本信息 */}
 							<div className="grid grid-cols-2 gap-4">
 								<div>

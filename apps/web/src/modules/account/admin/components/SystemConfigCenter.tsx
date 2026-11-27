@@ -1386,7 +1386,10 @@ export function SystemConfigCenter({
 					open={confirmCommentSave}
 					onOpenChange={setConfirmCommentSave}
 				>
-					<AlertDialogContent className={HH_DIALOG_CONTENT}>
+					{/* MODAL-FIT-R1：确认类定档 md，覆盖 token 内 sm:max-w-lg */}
+					<AlertDialogContent
+						className={`${HH_DIALOG_CONTENT} sm:max-w-md`}
+					>
 						<AlertDialogHeader>
 							<AlertDialogTitle className={HH_DIALOG_TITLE}>
 								确认保存评论系统配置？
@@ -1614,7 +1617,10 @@ export function SystemConfigCenter({
 				open={confirmSaveKey !== null}
 				onOpenChange={(open) => !open && setConfirmSaveKey(null)}
 			>
-				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+				{/* MODAL-FIT-R1：确认类定档 md，覆盖 token 内 sm:max-w-lg */}
+				<AlertDialogContent
+					className={`${HH_DIALOG_CONTENT} sm:max-w-md`}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className={HH_DIALOG_TITLE}>
 							确认保存系统配置？

@@ -123,7 +123,8 @@ export function UserCpAdjust({
 					</Button>
 				)}
 			</DialogTrigger>
-			<DialogContent className={HH_DIALOG_CONTENT}>
+			{/* MODAL-FIT-R1：表单类定档 2xl，覆盖 token 内 sm:max-w-lg（与 UserBanDialog 同口径） */}
+			<DialogContent className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}>
 				<DialogHeader>
 					<DialogTitle className={HH_DIALOG_TITLE}>
 						调整 {userName} 的积分

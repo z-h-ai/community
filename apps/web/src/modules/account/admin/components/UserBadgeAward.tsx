@@ -173,6 +173,7 @@ export function UserBadgeAward({
 					</Button>
 				)}
 			</DialogTrigger>
+			{/* MODAL-FIT-R1：表单/选择列表类定档 2xl（已合规保留），纵向间距压缩降滚动 */}
 			<DialogContent className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}>
 				<DialogHeader>
 					<DialogTitle className={HH_DIALOG_TITLE}>
@@ -180,7 +181,7 @@ export function UserBadgeAward({
 					</DialogTitle>
 				</DialogHeader>
 
-				<div className="space-y-6">
+				<div className="space-y-4">
 					{/* 用户已拥有的勋章 */}
 					{userBadges.length > 0 && (
 						<div>
@@ -209,7 +210,8 @@ export function UserBadgeAward({
 					{/* 选择勋章 */}
 					<div>
 						<h4 className={`mb-3 ${HH_FIELD}`}>选择要颁发的勋章</h4>
-						<div className="grid max-h-64 grid-cols-1 gap-3 overflow-y-auto">
+						{/* MODAL-FIT-R1：勋章卡 sm 起两列，缩短内滚列表高度 */}
+						<div className="grid max-h-64 gap-3 overflow-y-auto sm:grid-cols-2">
 							{badges.map((badge) => {
 								const rarityInfo = getRarityInfo(badge.rarity);
 								const Icon = rarityInfo.icon;

@@ -336,6 +336,7 @@ export function VolunteerRoleManagement() {
 									添加角色
 								</Button>
 							</DialogTrigger>
+							{/* MODAL-FIT-R1：表单类定档 2xl（已合规保留），间距压缩+两列提前到 sm 降滚动 */}
 							<DialogContent
 								className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}
 							>
@@ -356,9 +357,9 @@ export function VolunteerRoleManagement() {
 										onSubmit={form.handleSubmit(
 											handleSubmit,
 										)}
-										className="space-y-6 py-2"
+										className="space-y-4 py-2"
 									>
-										<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+										<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 											<FormField
 												control={form.control}
 												name="name"
