@@ -63,7 +63,7 @@ export function AdvancedSettingsModal({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+			<DialogContent className="sm:max-w-2xl max-h-[85vh] lg:max-h-[88vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 						<CogIcon className="w-5 h-5" />
@@ -74,7 +74,7 @@ export function AdvancedSettingsModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-6 py-4">
+				<div className="space-y-4 py-4">
 					{/* 标签设置 */}
 					<div>
 						{/* <Label>标签</Label> */}

@@ -25,7 +25,7 @@ export function EventQRGeneratorModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent className="max-w-[min(512px,95vw)] mx-auto">
+			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>{t("eventQR.title")}</DialogTitle>
 					<DialogDescription className="text-center">

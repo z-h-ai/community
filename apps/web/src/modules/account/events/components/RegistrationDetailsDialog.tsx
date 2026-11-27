@@ -240,8 +240,8 @@ export function RegistrationDetailsDialog({
 
 	return (
 		<>
-			<DialogContent className="max-w-2xl rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
-				<div className="max-h-[90vh] overflow-y-auto">
+			<DialogContent className="sm:max-w-3xl rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				<div className="max-h-[88vh] overflow-y-auto">
 					{/* Navigation buttons */}
 					{allRegistrations &&
 						allRegistrations.length > 1 &&
@@ -286,7 +286,7 @@ export function RegistrationDetailsDialog({
 							<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
 								{t("registrations.dialog.contactInformation")}
 							</h4>
-							<div className="space-y-1 text-sm">
+							<div className="grid gap-1 text-sm sm:grid-cols-2 sm:gap-x-4">
 								<p>
 									<strong>
 										{t("registrations.dialog.email")}
@@ -320,7 +320,7 @@ export function RegistrationDetailsDialog({
 							<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
 								用户详情
 							</h4>
-							<div className="space-y-1 text-sm">
+							<div className="grid gap-1 text-sm sm:grid-cols-2 sm:gap-x-4">
 								{registration.user.userRoleString && (
 									<p>
 										<strong>用户角色</strong>{" "}
@@ -342,7 +342,7 @@ export function RegistrationDetailsDialog({
 									</p>
 								)}
 								{registration.user.bio && (
-									<p>
+									<p className="sm:col-span-2">
 										<strong>
 											{t("registrations.dialog.bio")}
 										</strong>{" "}
@@ -356,7 +356,7 @@ export function RegistrationDetailsDialog({
 							<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
 								屏幕展示偏好
 							</h4>
-							<div className="space-y-1 text-sm">
+							<div className="grid gap-1 text-sm sm:grid-cols-2 sm:gap-x-4">
 								<p>
 									<strong>允许屏幕展示自我介绍</strong>{" "}
 									<span
@@ -383,7 +383,7 @@ export function RegistrationDetailsDialog({
 								<h4 className="text-[15px] font-semibold text-hh-ink mb-2">
 									{t("registrations.dialog.order.title")}
 								</h4>
-								<div className="space-y-1 text-sm">
+								<div className="grid gap-1 text-sm sm:grid-cols-2 sm:gap-x-4">
 									<p>
 										<strong>
 											{t(
@@ -610,7 +610,7 @@ export function RegistrationDetailsDialog({
 
 			{/* 取消报名确认对话框 */}
 			<Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				<DialogContent className="sm:max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							取消报名确认

@@ -234,7 +234,7 @@ export function QuestionsModal({
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg focus:outline-none">
+			<DialogContent className="sm:max-w-2xl max-h-[85vh] lg:max-h-[88vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg focus:outline-none">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 						<QuestionMarkCircleIcon className="w-5 h-5" />
@@ -268,7 +268,7 @@ export function QuestionsModal({
 								<div
 									key={question.id || `question-${index}`}
 									className={cn(
-										"space-y-4 rounded-[14px] border border-hh-line bg-hh-surface p-4 transition-all",
+										"space-y-3 rounded-[14px] border border-hh-line bg-hh-surface p-4 transition-all",
 										{
 											"opacity-50": isDragging,
 											"border-hh-orange shadow-hh":
@@ -346,55 +346,59 @@ export function QuestionsModal({
 										/>
 									</div>
 
-									<div className="space-y-2">
-										<Label>问题描述（可选）</Label>
-										<Textarea
-											placeholder="为参与者提供更详细的问题说明..."
-											rows={2}
-											value={question.description || ""}
-											onChange={(e) =>
-												updateQuestion(
-													index,
-													"description",
-													e.target.value,
-												)
-											}
-										/>
-									</div>
+									<div className="gap-3 sm:grid sm:grid-cols-2">
+										<div className="space-y-2">
+											<Label>问题描述（可选）</Label>
+											<Textarea
+												placeholder="为参与者提供更详细的问题说明..."
+												rows={2}
+												value={
+													question.description || ""
+												}
+												onChange={(e) =>
+													updateQuestion(
+														index,
+														"description",
+														e.target.value,
+													)
+												}
+											/>
+										</div>
 
-									<div className="space-y-2">
-										<Label>问题类型</Label>
-										<Select
-											value={question.type || "TEXT"}
-											onValueChange={(value) =>
-												updateQuestion(
-													index,
-													"type",
-													value as Question["type"],
-												)
-											}
-										>
-											<SelectTrigger className="w-48">
-												<SelectValue />
-											</SelectTrigger>
-											<SelectContent>
-												<SelectItem value="TEXT">
-													单行文本
-												</SelectItem>
-												<SelectItem value="TEXTAREA">
-													多行文本
-												</SelectItem>
-												<SelectItem value="SELECT">
-													下拉选择
-												</SelectItem>
-												<SelectItem value="CHECKBOX">
-													多选框
-												</SelectItem>
-												<SelectItem value="RADIO">
-													单选框
-												</SelectItem>
-											</SelectContent>
-										</Select>
+										<div className="space-y-2">
+											<Label>问题类型</Label>
+											<Select
+												value={question.type || "TEXT"}
+												onValueChange={(value) =>
+													updateQuestion(
+														index,
+														"type",
+														value as Question["type"],
+													)
+												}
+											>
+												<SelectTrigger className="w-full sm:w-48">
+													<SelectValue />
+												</SelectTrigger>
+												<SelectContent>
+													<SelectItem value="TEXT">
+														单行文本
+													</SelectItem>
+													<SelectItem value="TEXTAREA">
+														多行文本
+													</SelectItem>
+													<SelectItem value="SELECT">
+														下拉选择
+													</SelectItem>
+													<SelectItem value="CHECKBOX">
+														多选框
+													</SelectItem>
+													<SelectItem value="RADIO">
+														单选框
+													</SelectItem>
+												</SelectContent>
+											</Select>
+										</div>
 									</div>
 
 									{OPTION_TYPES.includes(
