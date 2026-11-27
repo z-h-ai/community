@@ -819,7 +819,10 @@ export function OrganizationApplicationForm({
 	}
 
 	return (
-		<div className="mx-auto w-full max-w-4xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
+		// MODAL-FIT-R1-org A：版心桌面档放宽 896→1024（lg:max-w-5xl）。病根=窄容器：
+		// lg:grid-cols-3 主布局塞 896px 时表单区仅 ~520px，内嵌三列字段每列 ~170px
+		// 拥挤（用户反馈「很拥挤」）；移动档 max-w-4xl 不变。
+		<div className="mx-auto w-full max-w-4xl lg:max-w-5xl px-4 pt-3 pb-16 lg:px-8 lg:pt-9">
 			<div className="mb-6">
 				<Button
 					variant="ghost"
@@ -922,7 +925,8 @@ export function OrganizationApplicationForm({
 						</div>
 						<div>
 							<form onSubmit={handleSubmit} className="space-y-6">
-								<div className="space-y-3">
+								{/* MODAL-FIT-R1-org A：字段组行距 3→4（口径 space-y-4~6） */}
+								<div className="space-y-4">
 									<div className={HH_GROUP_LABEL}>
 										{t("form.inviterTitle")}
 									</div>
