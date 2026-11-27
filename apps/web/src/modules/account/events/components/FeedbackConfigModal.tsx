@@ -173,7 +173,7 @@ export function FeedbackConfigModal({
 										</div>
 
 										{/* Question Type + Required */}
-										<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+										<div className="grid grid-cols-1 gap-3">
 											<div>
 												<label className="text-[13px] font-bold text-hh-ink">
 													问题类型
@@ -258,7 +258,7 @@ export function FeedbackConfigModal({
 										</div>
 
 										{/* Placeholder + Max Length for text inputs */}
-										<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+										<div className="grid grid-cols-1 gap-4">
 											{(question.type === "text" ||
 												question.type ===
 													"textarea") && (

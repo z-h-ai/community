@@ -121,7 +121,7 @@ export function TicketTypesModal({
 										<TrashIcon className="w-4 h-4" />
 									</Button>
 								</div>
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<div className="grid grid-cols-1 gap-4">
 									<FormField
 										control={control}
 										name={`ticketTypes.${index}.name`}
@@ -168,7 +168,7 @@ export function TicketTypesModal({
 										)}
 									/>
 								</div>
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+								<div className="grid grid-cols-1 gap-4 mt-4">
 									<FormField
 										control={control}
 										name={`ticketTypes.${index}.quantity`}
