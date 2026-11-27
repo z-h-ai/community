@@ -18,6 +18,9 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+// FORM-SOLO-R1-E4：页头按钮统一引用本模块既有 HH_BTN 档，去掉 size="sm"
+// 与手写 h-10 串的混排（hover 语义随常量：ghost 升投影不换底）
+import { HH_BTN_GHOST, HH_BTN_PRIMARY } from "../detail/hh-style";
 
 /**
  * P088 活动发现 · 页签与页头（工单 IMPL-R1-01 任务 4–7）
@@ -110,9 +113,8 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 						公开入口；游客分支同步露出（系列页为 PUB 页，无会话门槛） */}
 					<Button
 						asChild
-						size="sm"
 						variant="outline"
-						className="h-10 w-full rounded-full border-hh-line bg-hh-surface px-[18px] text-sm font-semibold text-hh-ink shadow-hh transition-shadow duration-200 ease-hh hover:bg-hh-fill hover:text-hh-ink md:w-auto"
+						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
 					>
 						<Link href="/events/series">
 							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
@@ -154,9 +156,8 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 						补公开入口（同游客分支），置于创建入口左侧次要位 */}
 					<Button
 						asChild
-						size="sm"
 						variant="outline"
-						className="h-10 w-full rounded-full border-hh-line bg-hh-surface px-[18px] text-sm font-semibold text-hh-ink shadow-hh transition-shadow duration-200 ease-hh hover:bg-hh-fill hover:text-hh-ink md:w-auto"
+						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
 					>
 						<Link href="/events/series">
 							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
@@ -165,11 +166,9 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 					</Button>
 					<Button
 						asChild
-						size="sm"
 						variant="pill"
 						className={cn(
-							"h-10 rounded-full bg-hh-primary px-[18px] text-sm font-semibold text-hh-white",
-							"shadow-hh-primary transition-shadow duration-200 ease-hh hover:shadow-[var(--hh-shadow-primary-hover)]",
+							HH_BTN_PRIMARY,
 							/*
 							 * DEF-CROSS-05（B2）：移动端露出创建入口——原 `hidden md:inline-flex`
 							 * 使 ≤md 视口无任何创建活动入口。改全视口可见：移动端随页头 flex-col

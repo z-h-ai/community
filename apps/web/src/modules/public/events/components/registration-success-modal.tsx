@@ -240,8 +240,9 @@ export function RegistrationSuccessModal({
 						window.location.assign(`${eventHref}/submissions/new`);
 					}}
 					variant="outline"
-					className="px-6 sm:px-8 py-2 font-medium w-full sm:w-auto border-hh-orange-soft bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft/70 hover:text-hh-orange-d"
-					size="lg"
+					// FORM-SOLO-R1-E4：尺寸档 h-10 rounded-full（花火按钮规范形）；HH_BTN_LG 档
+					// 本模块不存在（新增违反统筹口径4），常量收敛归 FORM-CROSS-1
+					className="h-10 rounded-full px-6 font-medium w-full sm:w-auto border-hh-orange-soft bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft/70 hover:text-hh-orange-d"
 				>
 					立即提交作品
 				</Button>
@@ -253,20 +254,18 @@ export function RegistrationSuccessModal({
 						onShowQR();
 					}}
 					variant="outline"
-					className="px-6 sm:px-8 py-2 font-medium w-full sm:w-auto border-hh-line text-hh-muted hover:bg-hh-fill hover:text-hh-ink"
-					size="lg"
+					className="h-10 rounded-full px-6 font-medium w-full sm:w-auto border-hh-line text-hh-muted hover:bg-hh-fill hover:text-hh-ink"
 				>
 					查看电子票
 				</Button>
 			)}
 			<Button
 				onClick={onClose}
-				className={`px-6 sm:px-8 py-2 text-white font-medium w-full sm:w-auto ${
+				className={`h-10 rounded-full px-6 text-white font-medium w-full sm:w-auto ${
 					isPendingState
 						? "bg-hh-orange hover:bg-hh-orange"
 						: "bg-hh-ink hover:bg-hh-ink-2"
 				}`}
-				size="lg"
 			>
 				我已阅读并确认
 			</Button>
