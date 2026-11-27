@@ -447,8 +447,8 @@ export function CertificateManagementCenter() {
 								为作品颁发奖项和证书
 							</DialogDescription>
 						</DialogHeader>
-						{/* MODAL-FIT-R1：短字段两列并排 + 间距压缩，降低 800 视口滚动 */}
-						<div className="grid gap-3 py-4 sm:grid-cols-2">
+						{/* MODAL-FIT-R1：短字段两列并排（gap-4 呼吸感） */}
+						<div className="grid gap-4 py-4 sm:grid-cols-2">
 							<div className="grid gap-2">
 								<Label className={HH_FIELD} htmlFor="project">
 									作品

@@ -75,7 +75,7 @@ export function TicketTypesModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-4 py-4">
+				<div className="space-y-6 py-4">
 					<div className="space-y-4">
 						<div className="flex items-center justify-between">
 							<div>

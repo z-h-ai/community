@@ -357,9 +357,9 @@ export function VolunteerRoleManagement() {
 										onSubmit={form.handleSubmit(
 											handleSubmit,
 										)}
-										className="space-y-4 py-2"
+										className="space-y-6 py-2"
 									>
-										<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+										<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 											<FormField
 												control={form.control}
 												name="name"

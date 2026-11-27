@@ -217,7 +217,7 @@ export function CommunicationDetails({
 					</div>
 				</DialogHeader>
 
-				<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+				<div className="min-h-0 flex-1 space-y-6 overflow-y-auto">
 					{/* 统计概览 */}
 					<Card className={HH_CARD}>
 						<CardHeader className="border-b-0 px-0 pb-3 pt-0">

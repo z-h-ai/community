@@ -126,7 +126,7 @@ export function ProfileCoreDialog({
 				<Form {...form}>
 					<form
 						onSubmit={form.handleSubmit(handleSave)}
-						className="space-y-4"
+						className="space-y-6"
 					>
 						<FormField
 							control={form.control}
@@ -161,7 +161,7 @@ export function ProfileCoreDialog({
 							)}
 						/>
 
-						<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<FormField
 								control={form.control}
 								name="userRoleString"

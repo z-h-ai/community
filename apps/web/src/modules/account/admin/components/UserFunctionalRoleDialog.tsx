@@ -595,8 +595,7 @@ export function UserFunctionalRoleDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				{/* MODAL-FIT-R1：纵向间距压缩 space-y-6→space-y-4，降低 800 视口滚动 */}
-				<div className="space-y-4">
+				<div className="space-y-6">
 					<section className="space-y-3">
 						<div className="flex items-center justify-between">
 							<h3 className={HH_CARD_LABEL}>当前任期</h3>
@@ -700,7 +699,7 @@ export function UserFunctionalRoleDialog({
 
 					<section className={HH_PANEL}>
 						<h3 className={HH_CARD_LABEL}>新增职能角色任期</h3>
-						<div className="mt-3 grid gap-3 md:grid-cols-2">
+						<div className="mt-3 grid gap-4 md:grid-cols-2">
 							<div className="space-y-2">
 								<Label className={HH_FIELD}>选择组织</Label>
 								<Popover

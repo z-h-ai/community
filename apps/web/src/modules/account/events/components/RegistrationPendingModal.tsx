@@ -60,7 +60,7 @@ export function RegistrationPendingModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-4 py-4">
+				<div className="space-y-6 py-4">
 					<FormField
 						control={control}
 						name="registrationPendingInfo"

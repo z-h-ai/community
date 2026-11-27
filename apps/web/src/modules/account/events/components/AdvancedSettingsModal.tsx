@@ -74,7 +74,7 @@ export function AdvancedSettingsModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-4 py-4">
+				<div className="space-y-6 py-4">
 					{/* 标签设置 */}
 					<div>
 						{/* <Label>标签</Label> */}

@@ -143,7 +143,7 @@ export function VolunteerModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-4 py-4">
+				<div className="space-y-6 py-4">
 					{/* 志愿者功能说明 */}
 					<div className="rounded-[14px] border border-hh-line bg-hh-bg p-4">
 						<h4 className="mb-2 text-[15px] font-semibold text-hh-ink">
@@ -265,7 +265,7 @@ export function VolunteerModal({
 										</Button>
 									</div>
 
-									<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 										<FormField
 											control={control}
 											name={`volunteerRoles.${index}.recruitCount`}

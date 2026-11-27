@@ -181,7 +181,7 @@ export function UserBadgeAward({
 					</DialogTitle>
 				</DialogHeader>
 
-				<div className="space-y-4">
+				<div className="space-y-6">
 					{/* 用户已拥有的勋章 */}
 					{userBadges.length > 0 && (
 						<div>

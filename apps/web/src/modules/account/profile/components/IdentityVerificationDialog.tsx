@@ -144,7 +144,7 @@ export function IdentityVerificationDialog({
 				<Form {...form}>
 					<form
 						onSubmit={form.handleSubmit(handleSave)}
-						className="space-y-4"
+						className="space-y-6"
 					>
 						{/* 身份信息部分 */}
 						<div className="space-y-4">
@@ -155,7 +155,7 @@ export function IdentityVerificationDialog({
 								</h3>
 							</div>
 
-							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{/* 真实姓名 */}
 								<FormField
 									control={form.control}
@@ -237,7 +237,7 @@ export function IdentityVerificationDialog({
 							</p>
 
 							{/* 收件人姓名和电话 */}
-							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<FormField
 									control={form.control}
 									name="shippingName"
