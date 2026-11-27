@@ -120,8 +120,8 @@ export function PostCreateForm({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			{/* 值表 §10.6 `.box`：surface/圆角 24/padding 30/--shadow-lg（HH_DIALOG_CONTENT 作用域覆盖，原 bg-background 玻璃盒退出） */}
-			<DialogContent className={cn(HH_DIALOG_CONTENT, "sm:max-w-lg")}>
+			{/* 值表 §10.6 `.box`：surface/圆角 24/padding 30/--shadow-lg（HH_DIALOG_CONTENT 作用域覆盖，原 bg-background 玻璃盒退出）；MODAL-FIT-R1 表单类 → sm:max-w-2xl */}
+			<DialogContent className={cn(HH_DIALOG_CONTENT, "sm:max-w-2xl")}>
 				<DialogHeader>
 					<DialogTitle className={HH_DIALOG_TITLE}>
 						{isEdit ? "编辑帖子" : "发布帖子"}
@@ -136,41 +136,46 @@ export function PostCreateForm({
 				</DialogHeader>
 
 				<div className="space-y-4">
-					<Select
-						value={channel}
-						onValueChange={(v) => setChannel(v as PostChannel)}
-					>
-						{/* 值表 §10.3 `.select` token 档：44px/圆角 14/带边/底 bg */}
-						<SelectTrigger className={HH_SELECT_TRIGGER}>
-							<SelectValue placeholder="选择频道" />
-						</SelectTrigger>
-						<SelectContent>
-							{(
-								Object.keys(POST_CHANNELS) as PostChannelKey[]
-							).map((key) => {
-								const ch = POST_CHANNELS[key];
-								const Icon = ch.icon;
-								return (
-									<SelectItem key={key} value={key}>
-										<span className="flex items-center gap-2">
-											<Icon
-												className={`h-4 w-4 ${ch.color}`}
-											/>
-											{ch.label}
-										</span>
-									</SelectItem>
-								);
-							})}
-						</SelectContent>
-					</Select>
+					{/* MODAL-FIT-R1 减滚动：频道/标题短字段桌面两列并排（移动端保持单列纵向，字段顺序不变） */}
+					<div className="space-y-4 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
+						<Select
+							value={channel}
+							onValueChange={(v) => setChannel(v as PostChannel)}
+						>
+							{/* 值表 §10.3 `.select` token 档：44px/圆角 14/带边/底 bg */}
+							<SelectTrigger className={HH_SELECT_TRIGGER}>
+								<SelectValue placeholder="选择频道" />
+							</SelectTrigger>
+							<SelectContent>
+								{(
+									Object.keys(
+										POST_CHANNELS,
+									) as PostChannelKey[]
+								).map((key) => {
+									const ch = POST_CHANNELS[key];
+									const Icon = ch.icon;
+									return (
+										<SelectItem key={key} value={key}>
+											<span className="flex items-center gap-2">
+												<Icon
+													className={`h-4 w-4 ${ch.color}`}
+												/>
+												{ch.label}
+											</span>
+										</SelectItem>
+									);
+								})}
+							</SelectContent>
+						</Select>
 
-					<Input
-						placeholder="标题（可选）"
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-						maxLength={200}
-						className={HH_INPUT}
-					/>
+						<Input
+							placeholder="标题（可选）"
+							value={title}
+							onChange={(e) => setTitle(e.target.value)}
+							maxLength={200}
+							className={HH_INPUT}
+						/>
+					</div>
 
 					<Textarea
 						placeholder="分享你的想法..."
