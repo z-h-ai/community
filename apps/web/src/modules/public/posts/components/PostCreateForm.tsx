@@ -5,6 +5,7 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
@@ -136,8 +137,8 @@ export function PostCreateForm({
 				</DialogHeader>
 
 				<div className="space-y-4">
-					{/* MODAL-FIT-R1 字段栅格：频道/标题 grid-cols-1 sm:grid-cols-2 + gap-4（移动单列纵向，桌面两列，字段顺序不变） */}
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					{/* FORM-SOLO-R1 字段栅格：频道/标题单列（输入字段任何断点不多列，字段顺序不变） */}
+					<div className="grid grid-cols-1 gap-4">
 						<Select
 							value={channel}
 							onValueChange={(v) => setChannel(v as PostChannel)}
@@ -186,7 +187,13 @@ export function PostCreateForm({
 						className={HH_TEXTAREA}
 					/>
 
-					<div className="flex justify-end gap-2">
+					{/* FORM-SOLO-R1 弹窗 footer：DialogFooter 规整（原直排裸 div）+ 上边
+					    line 分隔（idiom 同 EventRegistrationModal HH_MODAL_FOOT 的
+					    border-t + pt-4）；flex-row justify-end 保持原右对齐单行排布
+					    （覆盖基类移动端 flex-col-reverse，交互不变）。取消 = HH_BTN_GHOST
+					    与发布 = HH_DIALOG_ACTION 同为 HH_BTN 40px 档（HH_DIALOG_ACTION
+					    即 HH_BTN_PRIMARY），同高同族。 */}
+					<DialogFooter className="flex-row justify-end gap-2 border-t border-hh-line pt-4">
 						<button
 							type="button"
 							onClick={() => onOpenChange(false)}
@@ -208,7 +215,7 @@ export function PostCreateForm({
 									? "保存"
 									: "发布"}
 						</button>
-					</div>
+					</DialogFooter>
 				</div>
 			</DialogContent>
 		</Dialog>

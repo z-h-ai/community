@@ -100,9 +100,13 @@ export function SubmissionsActionButton({
 		toast.error("需要报名才能提交作品");
 	};
 
-	// FORM-SOLO-R1-E4（FORM-CROSS-3）：去掉 size="lg" 时的 "!h-11 !px-6" 二次
-	// !important 覆写（手写尺寸组合违反统筹口径 4）——统一引用 HH_BTN_PRIMARY
-	// 档 h-10（页面 CTA h-11→h-10 属本轮全站按钮统一口径的预期变化）
+	// FORM-SOLO-R1（FORM-CROSS-3，events E4+public P3 双侧同治理，合并取详注）：
+	// 删除 size==="lg" 死分支（!h-11 44px 非设计档位 32/40/48）。两处调用点
+	// （EventSubmissionsGallery.tsx:760 传 size="sm"、submissions/page.tsx:78 传
+	// size="lg"）均显式传 className，?? 兜底分支实际不可达，删分支字符串行为零
+	// 影响；size prop 类型保留（继续透传 Button size），只删死字符串。统一引用
+	// HH_BTN_PRIMARY 档。
+
 	const actionClassName = className ?? HH_BTN_PRIMARY;
 
 	if (!user) {

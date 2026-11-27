@@ -201,7 +201,7 @@ export function ProfileActions({
 						variant="outline"
 						size="sm"
 						onClick={handleShareProfile}
-						className="hidden items-center gap-2 lg:flex"
+						className={cn("hidden items-center lg:flex", HH_BTN_SM)}
 					>
 						<Share2 className="h-4 w-4" />
 						分享
@@ -216,7 +216,10 @@ export function ProfileActions({
 					<>
 						<a
 							href="/me/edit"
-							className="inline-flex h-8 flex-1 items-center justify-center rounded-full border border-transparent bg-hh-surface px-3.5 text-[13px] font-semibold text-hh-ink shadow-hh transition-[box-shadow,background] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:outline-none"
+							className={cn(
+								"inline-flex flex-1 items-center justify-center rounded-full border border-transparent bg-hh-surface font-semibold text-hh-ink shadow-hh transition-[box-shadow,background] duration-200 ease-hh hover:bg-hh-fill hover:shadow-hh-lg focus-visible:shadow-[var(--hh-focus-ring)] focus-visible:outline-none",
+								HH_BTN_SM,
+							)}
 						>
 							编辑资料
 						</a>
@@ -235,7 +238,7 @@ export function ProfileActions({
 								variant="outline"
 								size="sm"
 								onClick={onShowQR}
-								className="flex items-center gap-2"
+								className={cn("flex items-center", HH_BTN_SM)}
 							>
 								<QrCodeIcon className="h-4 w-4" />
 								二维码

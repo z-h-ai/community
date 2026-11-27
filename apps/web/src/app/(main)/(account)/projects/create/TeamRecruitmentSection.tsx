@@ -326,7 +326,7 @@ export function TeamRecruitmentSection({ form }: TeamRecruitmentSectionProps) {
 						/>
 
 						{/* 所需技能和团队规模 */}
-						<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+						<div className="grid grid-cols-1 gap-4">
 							<FormField
 								control={form.control}
 								name="teamSkills"
