@@ -161,9 +161,12 @@ export function SimpleEventFeedbackDialog({
 
 	const canSubmit = rating > 0;
 
+	// MODAL-FIT-R1-C1：反馈属表单类，max-w-md(448) 升档 sm:max-w-2xl(672)；
+	// 自定义问卷可超一屏 → Dialog 基类是 grid，显式 flex flex-col 才能让
+	// body 滚动、底部按钮区常驻（坑见 EventRegistrationModal 顶部注释）
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+			<DialogContent className="max-w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col overflow-hidden sm:max-w-2xl">
 				<DialogHeader className="pb-3 text-left">
 					<div className="space-y-1">
 						<DialogTitle className="text-base font-semibold">
@@ -233,7 +236,8 @@ export function SimpleEventFeedbackDialog({
 					</div>
 				</DialogHeader>
 
-				<div className="space-y-4">
+				{/* MODAL-FIT-R1-C1：正文成为滚动区，min-h-0 让 flex 子项可收缩 */}
+				<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
 					{/* 评分 */}
 					<div className="space-y-2">
 						<Label className="text-sm font-medium">
@@ -374,7 +378,8 @@ export function SimpleEventFeedbackDialog({
 				</div>
 
 				{/* 提交按钮 */}
-				<div className="flex gap-2 pt-3">
+				{/* MODAL-FIT-R1-C1：按钮区常驻视口内，不随正文滚动 */}
+				<div className="flex gap-2 shrink-0 border-t border-hh-line pt-3">
 					<Button
 						variant="outline"
 						onClick={() => onOpenChange(false)}

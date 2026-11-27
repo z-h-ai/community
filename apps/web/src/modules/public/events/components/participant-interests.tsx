@@ -206,7 +206,9 @@ export function ParticipantInterests({
 							)}
 						</Button>
 					</DialogTrigger>
-					<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+					{/* MODAL-FIT-R1-C1：宽度已在内容类档内；用户名单可超一屏 → 显式
+					    flex flex-col 让头部常驻、名单区滚动（基类 grid 需显式 flex） */}
+					<DialogContent className="max-w-[calc(100vw-2rem)] max-h-[80vh] flex flex-col overflow-hidden sm:max-w-2xl">
 						<DialogHeader>
 							<DialogTitle className="flex items-center gap-2">
 								<HeartSolidIcon className="w-5 h-5 text-hh-orange-d" />
@@ -214,7 +216,7 @@ export function ParticipantInterests({
 								{interestedInUsers.length})
 							</DialogTitle>
 						</DialogHeader>
-						<div className="mt-4">
+						<div className="mt-4 min-h-0 flex-1 overflow-y-auto">
 							{renderUserList(interestedInUsers)}
 						</div>
 					</DialogContent>
@@ -242,7 +244,8 @@ export function ParticipantInterests({
 							)}
 						</Button>
 					</DialogTrigger>
-					<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+					{/* MODAL-FIT-R1-C1：同上，头部常驻、名单区滚动 */}
+					<DialogContent className="max-w-[calc(100vw-2rem)] max-h-[80vh] flex flex-col overflow-hidden sm:max-w-2xl">
 						<DialogHeader>
 							<DialogTitle className="flex items-center gap-2">
 								<HeartIcon className="w-5 h-5 text-hh-orange-d" />
@@ -250,7 +253,7 @@ export function ParticipantInterests({
 								({interestedByUsers.length})
 							</DialogTitle>
 						</DialogHeader>
-						<div className="mt-4">
+						<div className="mt-4 min-h-0 flex-1 overflow-y-auto">
 							{renderUserList(interestedByUsers)}
 						</div>
 					</DialogContent>

@@ -139,7 +139,9 @@ export function VolunteerApplicationModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleClose}>
-			<DialogContent className="max-w-2xl">
+			{/* MODAL-FIT-R1-C1：表单类维持 sm:max-w-2xl 档；角色卡+二维码内容可超一屏
+			    → Dialog 基类是 grid，显式 flex flex-col 让正文滚动、按钮区常驻 */}
+			<DialogContent className="max-w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col overflow-hidden sm:max-w-2xl">
 				<DialogHeader>
 					<DialogTitle>申请志愿者角色</DialogTitle>
 					<DialogDescription>
@@ -148,9 +150,13 @@ export function VolunteerApplicationModal({
 				</DialogHeader>
 
 				{!isSubmitted ? (
-					<form onSubmit={handleSubmit} className="space-y-6">
+					<form
+						onSubmit={handleSubmit}
+						className="flex min-h-0 flex-1 flex-col space-y-4"
+					>
+						{/* MODAL-FIT-R1-C1：form 变纵向 flex（基类 grid 下必须显式 flex），space-y-6→4 压间距 */}
 						{/* 角色信息 */}
-						<Card>
+						<Card className="shrink-0">
 							<CardHeader>
 								<CardTitle className="flex items-center gap-3">
 									<div className="w-8 h-8 flex items-center justify-center text-lg">
@@ -233,7 +239,8 @@ export function VolunteerApplicationModal({
 						</Card>
 
 						{/* 申请表单 */}
-						<div className="space-y-4">
+						{/* MODAL-FIT-R1-C1：申请说明区成为滚动主体 */}
+						<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
 							<div>
 								<Label
 									htmlFor="note"
@@ -258,7 +265,8 @@ export function VolunteerApplicationModal({
 						</div>
 
 						{/* 提交按钮 */}
-						<div className="flex gap-3 justify-end">
+						{/* MODAL-FIT-R1-C1：按钮区常驻，不随正文滚动 */}
+						<div className="flex shrink-0 gap-3 justify-end">
 							<Button
 								type="button"
 								variant="outline"
@@ -275,9 +283,10 @@ export function VolunteerApplicationModal({
 						</div>
 					</form>
 				) : (
-					<div className="space-y-6">
+					<div className="flex min-h-0 flex-1 flex-col space-y-4">
+						{/* MODAL-FIT-R1-C1：成功态同走长弹窗结构，联系卡滚动、关闭按钮常驻 */}
 						{/* 申请成功提示 */}
-						<div className="text-center space-y-3 py-6">
+						<div className="shrink-0 text-center space-y-3 py-6">
 							<div className="text-6xl">✅</div>
 							<div>
 								<h3 className="text-lg font-medium text-hh-orange-d">
@@ -291,7 +300,8 @@ export function VolunteerApplicationModal({
 
 						{/* 联系信息 */}
 						{(eventContactInfo || eventWechatQrCode) && (
-							<Card>
+							// MODAL-FIT-R1-C1：联系卡（含二维码）成为滚动区
+							<Card className="min-h-0 flex-1 overflow-y-auto">
 								<CardHeader>
 									<CardTitle className="text-base">
 										活动联系方式
@@ -333,7 +343,8 @@ export function VolunteerApplicationModal({
 							</Card>
 						)}
 
-						<div className="flex justify-end">
+						{/* MODAL-FIT-R1-C1：关闭按钮常驻 */}
+						<div className="flex shrink-0 justify-end">
 							<Button onClick={handleClose}>关闭</Button>
 						</div>
 					</div>
