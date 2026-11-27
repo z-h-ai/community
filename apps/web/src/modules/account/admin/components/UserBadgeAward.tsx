@@ -12,6 +12,7 @@ import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
 	DialogContent,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -22,7 +23,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
 	HH_DIALOG_ACTION,
-	HH_DIALOG_CANCEL,
 	HH_DIALOG_CONTENT,
 	HH_DIALOG_TITLE,
 	HH_FIELD,
@@ -298,18 +298,7 @@ export function UserBadgeAward({
 					</div>
 
 					{/* 操作按钮（确认颁发 = 写动作，零点击） */}
-					<div className="flex justify-end space-x-2">
-						<Button
-							className={HH_DIALOG_CANCEL}
-							variant="outline"
-							onClick={() => {
-								setIsOpen(false);
-								setSelectedBadgeId("");
-								setReason("");
-							}}
-						>
-							取消
-						</Button>
+					<DialogFooter>
 						<Button
 							className={HH_DIALOG_ACTION}
 							onClick={handleAward}
@@ -317,7 +306,7 @@ export function UserBadgeAward({
 						>
 							{loading ? "颁发中..." : "确认颁发"}
 						</Button>
-					</div>
+					</DialogFooter>
 				</div>
 			</DialogContent>
 		</Dialog>

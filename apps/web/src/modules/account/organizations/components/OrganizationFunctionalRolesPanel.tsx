@@ -567,7 +567,7 @@ export function OrganizationFunctionalRolesPanel({
 							创建组织自定义角色
 						</h4>
 						{/* MODAL-FIT-R1-E：字段栅格 gap-4 呼吸感 */}
-						<div className="grid gap-4 md:grid-cols-2">
+						<div className="grid grid-cols-1 gap-4">
 							<div className="space-y-2">
 								<Label htmlFor="roleName">角色名称</Label>
 								<Input
@@ -763,7 +763,7 @@ export function OrganizationFunctionalRolesPanel({
 							新增任期
 						</h4>
 						{/* MODAL-FIT-R1-E：字段栅格 gap-4 呼吸感 */}
-						<div className="grid gap-4 md:grid-cols-2">
+						<div className="grid grid-cols-1 gap-4">
 							<div className="space-y-2">
 								<Label htmlFor="memberSelect">选择成员</Label>
 								<Select

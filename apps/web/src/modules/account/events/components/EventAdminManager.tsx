@@ -44,6 +44,7 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -539,7 +540,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 
 								<div className="space-y-3">
 									<Label>权限设置</Label>
-									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+									<div className="grid grid-cols-1 gap-4">
 										<div className="flex items-center space-x-2">
 											<Checkbox
 												id="canEditEvent"
@@ -614,16 +615,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 									</div>
 								</div>
 
-								<div className="flex justify-end space-x-2">
-									<Button
-										type="button"
-										onClick={() =>
-											setInviteDialogOpen(false)
-										}
-										className={cn(HH_BTN_GHOST)}
-									>
-										取消
-									</Button>
+								<DialogFooter>
 									<Button
 										type="submit"
 										disabled={
@@ -641,7 +633,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 												? "发送邀请"
 												: "添加管理员"}
 									</Button>
-								</div>
+								</DialogFooter>
 							</form>
 						</DialogContent>
 					</Dialog>

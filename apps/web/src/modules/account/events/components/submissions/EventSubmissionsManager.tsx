@@ -63,6 +63,7 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
@@ -735,14 +736,7 @@ export function EventSubmissionsManager({
 								</p>
 							) : null}
 						</div>
-						<div className="flex justify-end gap-2">
-							<Button
-								variant="outline"
-								className={cn(HH_BTN_GHOST)}
-								onClick={() => setSubmissionToAdjust(null)}
-							>
-								取消
-							</Button>
+						<DialogFooter>
 							<Button
 								onClick={handleSaveAdjust}
 								disabled={adjustMutation.isPending}
@@ -751,7 +745,7 @@ export function EventSubmissionsManager({
 								<SlidersHorizontal className="mr-2 h-4 w-4" />
 								保存
 							</Button>
-						</div>
+						</DialogFooter>
 					</div>
 				</DialogContent>
 			</Dialog>
@@ -833,14 +827,7 @@ export function EventSubmissionsManager({
 								}
 							/>
 						</div>
-						<div className="flex justify-end gap-2">
-							<Button
-								variant="outline"
-								className={cn(HH_BTN_GHOST)}
-								onClick={() => setSubmissionToReview(null)}
-							>
-								取消
-							</Button>
+						<DialogFooter>
 							<Button
 								onClick={handleSaveReview}
 								disabled={reviewMutation.isPending}
@@ -849,7 +836,7 @@ export function EventSubmissionsManager({
 								<ClipboardCheck className="mr-2 h-4 w-4" />
 								保存审核结果
 							</Button>
-						</div>
+						</DialogFooter>
 					</div>
 				</DialogContent>
 			</Dialog>

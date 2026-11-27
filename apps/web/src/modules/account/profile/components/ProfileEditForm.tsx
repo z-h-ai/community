@@ -6,10 +6,8 @@ import {
 	HH_BTN_PRIMARY,
 } from "@/modules/account/auth/components/huahuo-form";
 import { ProfileCompletionNotice } from "@/modules/account/profile/components/ProfileCompletionNotice";
-import { HH_BTN_SM } from "@/modules/account/profile/components/huahuo-profile";
 import { useSession } from "@account/auth/hooks/use-session";
 import { cacheInvalidation } from "@community/lib-client/cache-config";
-import { cn } from "@community/lib-shared/utils";
 import { PROFILE_LIMITS } from "@community/lib-shared/utils/profile-limits";
 import {
 	type ProfileFieldKey,
@@ -1157,7 +1155,9 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 						onManageIdentity={handleOpenIdentityDialog}
 					/>
 
-					{/* 全局保存按钮（值表 §10.1：ghost sm + primary sm；分隔线 1px line） */}
+					{/* 全局保存按钮（FORM-SOLO-R1：页面场景统一 HH_BTN 档——
+						主保存 HH_BTN_PRIMARY、次操作 HH_BTN_GHOST，均 h-10
+						rounded-full；分隔线 1px line） */}
 					<div className="flex flex-wrap justify-end gap-3 border-t border-hh-line pt-4">
 						<Button
 							type="button"
@@ -1166,7 +1166,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 							disabled={Object.values(sectionStates).some(
 								(state) => state.isLoading,
 							)}
-							className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+							className={HH_BTN_GHOST}
 						>
 							{t("profile.form.reset")}
 						</Button>
@@ -1176,7 +1176,7 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 							disabled={Object.values(sectionStates).some(
 								(state) => state.isLoading,
 							)}
-							className={cn(HH_BTN_PRIMARY, HH_BTN_SM)}
+							className={HH_BTN_PRIMARY}
 						>
 							{Object.values(sectionStates).some(
 								(state) => state.isLoading,

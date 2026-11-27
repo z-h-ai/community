@@ -41,6 +41,8 @@ import {
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
+	HH_BTN_GHOST,
+	HH_BTN_SM,
 	HH_DIALOG_ACTION,
 	HH_DIALOG_CANCEL,
 	HH_DIALOG_CONTENT,
@@ -501,7 +503,7 @@ export function SystemConfigCenter({
 						{renderConfigMeta(config)}
 						<div className="flex justify-end gap-2 pt-1">
 							<Button
-								className="bg-green-600 hover:bg-green-700"
+								className={`${HH_DIALOG_ACTION} ${HH_BTN_SM}`}
 								size="sm"
 								onClick={() => setConfirmSaveKey(config.key)}
 								disabled={!hasChanges || saving === config.key}
@@ -515,6 +517,7 @@ export function SystemConfigCenter({
 								<Button
 									variant="outline"
 									size="sm"
+									className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
 									onClick={() =>
 										handleResetConfig(config.key)
 									}
@@ -1356,7 +1359,7 @@ export function SystemConfigCenter({
 
 						<div className="flex justify-end gap-2 pt-1">
 							<Button
-								className="bg-green-600 hover:bg-green-700"
+								className={`${HH_DIALOG_ACTION} ${HH_BTN_SM}`}
 								size="sm"
 								onClick={() => setConfirmCommentSave(true)}
 								disabled={
@@ -1370,6 +1373,7 @@ export function SystemConfigCenter({
 								<Button
 									variant="outline"
 									size="sm"
+									className={`${HH_BTN_GHOST} ${HH_BTN_SM}`}
 									onClick={handleResetCommentConfigs}
 									disabled={isSaving}
 								>

@@ -547,7 +547,7 @@ export function SubmissionFormConfigEditor({
 									</div>
 								</div>
 
-								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+								<div className="grid grid-cols-1 gap-3">
 									<div className="space-y-1">
 										<Label>字段名</Label>
 										<Input
@@ -840,7 +840,7 @@ export function SubmissionFormConfigEditor({
 										</div>
 									</div>
 
-									<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+									<div className="grid grid-cols-1 gap-4">
 										<div className="space-y-2">
 											<Label>字段标识 (key)</Label>
 											<Input
@@ -873,7 +873,7 @@ export function SubmissionFormConfigEditor({
 										</div>
 									</div>
 
-									<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+									<div className="grid grid-cols-1 gap-4">
 										<div className="space-y-2">
 											<Label>字段类型</Label>
 											<Select

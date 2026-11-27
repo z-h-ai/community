@@ -12,6 +12,7 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -25,7 +26,6 @@ import { toast } from "sonner";
 import {
 	HH_BTN_DANGER_TEXT,
 	HH_BTN_GHOST,
-	HH_DIALOG_CANCEL,
 	HH_DIALOG_CONTENT,
 	HH_DIALOG_DESC,
 	HH_DIALOG_TITLE,
@@ -152,19 +152,7 @@ export function UserBanDialog({
 					</div>
 
 					{/* 操作按钮（确认封禁 = 写动作，零点击） */}
-					<div className="flex justify-end space-x-2 pt-4">
-						<Button
-							className={HH_DIALOG_CANCEL}
-							variant="outline"
-							onClick={() => {
-								setIsOpen(false);
-								setReason("");
-								setExpiresAt("");
-							}}
-							disabled={loading}
-						>
-							取消
-						</Button>
+					<DialogFooter className="pt-4">
 						<Button
 							className={dangerBtn}
 							onClick={handleSubmit}
@@ -172,7 +160,7 @@ export function UserBanDialog({
 						>
 							{loading ? "处理中..." : "确认封禁"}
 						</Button>
-					</div>
+					</DialogFooter>
 				</div>
 			</DialogContent>
 		</Dialog>

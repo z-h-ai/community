@@ -552,7 +552,7 @@ export function EventSubmissionForm({
 							</CardDescription>
 						</CardHeader>
 						<CardContent className={COMPACT_CARD_CONTENT}>
-							<div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
+							<div className="grid grid-cols-1 gap-[18px]">
 								<FormField
 									control={form.control}
 									name="name"
