@@ -369,7 +369,11 @@ export function EventShareModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent className="max-w-[min(512px,95vw)] mx-auto p-6">
+			{/* MODAL-FIT-R1-C（统筹方案 §三）：旧 max-w-[min(512px,95vw)] 非三档
+				口径 → sm:max-w-2xl（672 内容类主档；桌面实际宽由基线 sm:max-w-2xl
+				兜住，此处显式落档）；mx-auto 与基线居中 translate 重复、p-6 与基线
+				重复，一并去掉。移动端沿用基线 max-w-[calc(100%-2rem)] 全宽兜底。 */}
+			<DialogContent className="sm:max-w-2xl">
 				<DialogHeader className="space-y-3">
 					<div className="flex items-center gap-2 relative">
 						{view !== "menu" && (

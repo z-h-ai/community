@@ -167,7 +167,13 @@ export function BasicInfoDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
+			{/* MODAL-FIT-R1-C（统筹方案 §三）：宽度档 sm:max-w-[700px] 非三档
+				口径 → sm:max-w-2xl（672 表单/内容类主档）；外层 flex flex-col +
+				max-h + overflow-hidden，滚动收进 body，footer 常驻可点
+				（EventRegistrationModal HH_MODAL_BOX 同坑：缺 flex 时
+				overflow-hidden 会裁掉 footer、body 永不滚动）；移动端 <901px
+				统一底部 sheet 形态。 */}
+			<DialogContent className="flex flex-col overflow-hidden max-h-[92vh] sm:max-w-2xl lg:max-h-[88vh] max-lg:top-auto max-lg:bottom-0 max-lg:max-w-none max-lg:translate-y-0 max-lg:rounded-b-none max-lg:rounded-t-[24px]">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						<User className="h-5 w-5" />
@@ -181,279 +187,299 @@ export function BasicInfoDialog({
 				<Form {...form}>
 					<form
 						onSubmit={form.handleSubmit(handleSave)}
-						className="space-y-6"
+						className="flex min-h-0 flex-1 flex-col space-y-4"
 					>
-						{/* 基础身份信息 */}
-						<div className="space-y-4">
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								<FormField
-									control={form.control}
-									name="name"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>
-												{t("profile.name.label")}
-											</FormLabel>
-											<FormControl>
-												<Input
-													{...field}
-													placeholder={t(
-														"profile.name.placeholder",
-													)}
-												/>
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="username"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>
-												{t(
-													"profile.basicInfo.username.label",
-												)}
-											</FormLabel>
-											<FormControl>
-												<div className="relative">
+						{/* MODAL-FIT-R1-C 减滚动三板斧（统筹方案 §三）：滚动收进 body 兜底，*/}
+						{/* DialogFooter 常驻可点，不随字段区滚出视口。 */}
+						<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+							{/* 基础身份信息 */}
+							<div className="space-y-4">
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									<FormField
+										control={form.control}
+										name="name"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>
+													{t("profile.name.label")}
+												</FormLabel>
+												<FormControl>
 													<Input
 														{...field}
 														placeholder={t(
-															"profile.basicInfo.username.placeholder",
+															"profile.name.placeholder",
 														)}
-														className="pr-8"
-														onChange={(e) => {
-															field.onChange(e);
-															debouncedCheckUsername(
-																e.target.value,
-															);
-														}}
 													/>
-													<div className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4">
-														{usernameStatus ===
-															"checking" && (
-															<div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-														)}
-														{usernameStatus ===
-															"available" && (
-															<div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
-																<div className="w-2 h-2 bg-white rounded-full" />
-															</div>
-														)}
-														{usernameStatus ===
-															"taken" && (
-															<div className="w-4 h-4 bg-red-500 rounded-full flex items-center justify-center">
-																<div className="w-2 h-2 bg-white rounded-full" />
-															</div>
-														)}
-													</div>
-												</div>
-											</FormControl>
-											<FormDescription>
-												独特的用户名，用于个人主页链接，如：/u/yourname
-											</FormDescription>
-											{usernameMessage && (
-												<div
-													className={`text-xs mt-1 ${
-														usernameStatus ===
-														"available"
-															? "text-green-600"
-															: usernameStatus ===
-																		"taken" ||
-																	usernameStatus ===
-																		"invalid"
-																? "text-red-600"
-																: "text-muted-foreground"
-													}`}
-												>
-													{usernameMessage}
-												</div>
-											)}
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							</div>
-						</div>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
 
-						{/* 地区和性别信息 */}
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							{/* 地区信息 */}
-							<FormField
-								control={form.control}
-								name="region"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel className="flex items-center gap-2">
-											<MapPinIcon className="h-4 w-4" />
-											所在地区
-										</FormLabel>
-										<FormControl>
-											<Input
-												{...field}
-												placeholder="如：北京、上海、深圳、远程等"
-											/>
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-
-							{/* 性别信息 */}
-							<FormField
-								control={form.control}
-								name="gender"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>性别</FormLabel>
-										<FormControl>
-											<div className="flex flex-wrap gap-2">
-												{GENDER_OPTIONS.map(
-													(option) => (
-														<Button
-															key={option.value}
-															type="button"
-															variant={
-																field.value ===
-																option.value
-																	? "default"
-																	: "outline"
-															}
-															size="sm"
-															className="h-8 px-3 text-sm"
-															onClick={() =>
+									<FormField
+										control={form.control}
+										name="username"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>
+													{t(
+														"profile.basicInfo.username.label",
+													)}
+												</FormLabel>
+												<FormControl>
+													<div className="relative">
+														<Input
+															{...field}
+															placeholder={t(
+																"profile.basicInfo.username.placeholder",
+															)}
+															className="pr-8"
+															onChange={(e) => {
 																field.onChange(
-																	option.value,
-																)
-															}
-														>
-															<span className="mr-1 text-sm">
-																{option.icon}
-															</span>
-															{option.label}
-														</Button>
-													),
+																	e,
+																);
+																debouncedCheckUsername(
+																	e.target
+																		.value,
+																);
+															}}
+														/>
+														<div className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4">
+															{usernameStatus ===
+																"checking" && (
+																<div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+															)}
+															{usernameStatus ===
+																"available" && (
+																<div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+																	<div className="w-2 h-2 bg-white rounded-full" />
+																</div>
+															)}
+															{usernameStatus ===
+																"taken" && (
+																<div className="w-4 h-4 bg-red-500 rounded-full flex items-center justify-center">
+																	<div className="w-2 h-2 bg-white rounded-full" />
+																</div>
+															)}
+														</div>
+													</div>
+												</FormControl>
+												<FormDescription>
+													独特的用户名，用于个人主页链接，如：/u/yourname
+												</FormDescription>
+												{usernameMessage && (
+													<div
+														className={`text-xs mt-1 ${
+															usernameStatus ===
+															"available"
+																? "text-green-600"
+																: usernameStatus ===
+																			"taken" ||
+																		usernameStatus ===
+																			"invalid"
+																	? "text-red-600"
+																	: "text-muted-foreground"
+														}`}
+													>
+														{usernameMessage}
+													</div>
 												)}
-											</div>
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-						</div>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+							</div>
 
-						{/* 联系方式信息 */}
-						<div className="space-y-4">
-							<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+							{/* 地区和性别信息 */}
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								{/* 地区信息 */}
 								<FormField
 									control={form.control}
-									name="phoneNumber"
+									name="region"
 									render={({ field }) => (
 										<FormItem>
 											<FormLabel className="flex items-center gap-2">
-												<PhoneIcon className="h-4 w-4" />
-												手机号
-											</FormLabel>
-											<FormControl>
-												<PhoneInput
-													value={field.value || ""}
-													onChange={(value) =>
-														field.onChange(value)
-													}
-													defaultCountry="+86"
-													placeholder="请输入手机号"
-													showValidation={false}
-												/>
-											</FormControl>
-											<FormDescription>
-												手机号将用于联系方式和账号安全，仅互关可见
-											</FormDescription>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="wechatId"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel className="flex items-center gap-2">
-												<MessageSquare className="h-4 w-4" />
-												微信号
+												<MapPinIcon className="h-4 w-4" />
+												所在地区
 											</FormLabel>
 											<FormControl>
 												<Input
 													{...field}
-													value={field.value || ""}
-													placeholder="请输入微信号"
+													placeholder="如：北京、上海、深圳、远程等"
 												/>
 											</FormControl>
-											<FormDescription>
-												微信号仅互相关注的成员可见
-											</FormDescription>
 											<FormMessage />
 										</FormItem>
 									)}
 								/>
 
-								{/* email 只读展示：修改走「账号安全」（需邮件验证），
-									不再提供假的可编辑入口（S3ACCT-3）。注意：这里脱离
-									FormField 渲染，只能用纯元素（FormLabel/FormDescription
-									依赖 useFormField 上下文，脱离会 throw） */}
-								<FormItem>
-									<label className="flex items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-										<MailIcon className="h-4 w-4" />
-										邮箱
-									</label>
-									<Input
-										value={initialData.email || ""}
-										readOnly
-										aria-readonly="true"
-										placeholder="未绑定邮箱"
-										type="email"
-										className="text-hh-muted cursor-not-allowed"
-										tabIndex={-1}
-									/>
-									<p className="text-sm text-muted-foreground">
-										邮箱用于活动通知与联系，仅互关可见；如需修改请前往
-										「账号安全」设置，需完成邮件验证
-									</p>
-								</FormItem>
-							</div>
-
-							{/* 微信二维码上传 */}
-							<div className="mt-6">
+								{/* 性别信息 */}
 								<FormField
 									control={form.control}
-									name="wechatQrCode"
+									name="gender"
 									render={({ field }) => (
 										<FormItem>
+											<FormLabel>性别</FormLabel>
 											<FormControl>
-												<WechatQrCodeUpload
-													userId={userId}
-													currentQrCode={field.value}
-													onSuccess={(imageUrl) => {
-														field.onChange(
-															imageUrl,
-														);
-													}}
-													onRemove={() => {
-														field.onChange("");
-													}}
-													disabled={isLoading}
-												/>
+												<div className="flex flex-wrap gap-2">
+													{GENDER_OPTIONS.map(
+														(option) => (
+															<Button
+																key={
+																	option.value
+																}
+																type="button"
+																variant={
+																	field.value ===
+																	option.value
+																		? "default"
+																		: "outline"
+																}
+																size="sm"
+																className="h-8 px-3 text-sm"
+																onClick={() =>
+																	field.onChange(
+																		option.value,
+																	)
+																}
+															>
+																<span className="mr-1 text-sm">
+																	{
+																		option.icon
+																	}
+																</span>
+																{option.label}
+															</Button>
+														),
+													)}
+												</div>
 											</FormControl>
 											<FormMessage />
 										</FormItem>
 									)}
 								/>
 							</div>
-						</div>
 
+							{/* 联系方式信息 */}
+							<div className="space-y-4">
+								<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+									<FormField
+										control={form.control}
+										name="phoneNumber"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className="flex items-center gap-2">
+													<PhoneIcon className="h-4 w-4" />
+													手机号
+												</FormLabel>
+												<FormControl>
+													<PhoneInput
+														value={
+															field.value || ""
+														}
+														onChange={(value) =>
+															field.onChange(
+																value,
+															)
+														}
+														defaultCountry="+86"
+														placeholder="请输入手机号"
+														showValidation={false}
+													/>
+												</FormControl>
+												<FormDescription>
+													手机号将用于联系方式和账号安全，仅互关可见
+												</FormDescription>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="wechatId"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className="flex items-center gap-2">
+													<MessageSquare className="h-4 w-4" />
+													微信号
+												</FormLabel>
+												<FormControl>
+													<Input
+														{...field}
+														value={
+															field.value || ""
+														}
+														placeholder="请输入微信号"
+													/>
+												</FormControl>
+												<FormDescription>
+													微信号仅互相关注的成员可见
+												</FormDescription>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									{/* email 只读展示：修改走「账号安全」（需邮件验证），
+										不再提供假的可编辑入口（S3ACCT-3）。注意：这里脱离
+										FormField 渲染，只能用纯元素（FormLabel/FormDescription
+										依赖 useFormField 上下文，脱离会 throw） */}
+									<FormItem>
+										<label className="flex items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+											<MailIcon className="h-4 w-4" />
+											邮箱
+										</label>
+										<Input
+											value={initialData.email || ""}
+											readOnly
+											aria-readonly="true"
+											placeholder="未绑定邮箱"
+											type="email"
+											className="text-hh-muted cursor-not-allowed"
+											tabIndex={-1}
+										/>
+										<p className="text-sm text-muted-foreground">
+											邮箱用于活动通知与联系，仅互关可见；如需修改请前往
+											「账号安全」设置，需完成邮件验证
+										</p>
+									</FormItem>
+								</div>
+
+								{/* 微信二维码上传 */}
+								<div className="mt-4">
+									<FormField
+										control={form.control}
+										name="wechatQrCode"
+										render={({ field }) => (
+											<FormItem>
+												<FormControl>
+													<WechatQrCodeUpload
+														userId={userId}
+														currentQrCode={
+															field.value
+														}
+														onSuccess={(
+															imageUrl,
+														) => {
+															field.onChange(
+																imageUrl,
+															);
+														}}
+														onRemove={() => {
+															field.onChange("");
+														}}
+														disabled={isLoading}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+							</div>
+						</div>
 						<DialogFooter>
 							<Button
 								type="button"
