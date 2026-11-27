@@ -41,7 +41,9 @@ export function ContactInfoForm({
 					(手机号接收活动重要通知，邮箱接收资料和社区后续更新)
 				</span>
 			</Label>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+			{/* FORM-SOLO-R1-E2（用户裁决②覆盖 MODAL-FIT-R1 两列口径）：输入字段一律单列，
+			    任何断点不多列；间距 gap-3→gap-4 与宿主 ProfileEditForm 容器对齐 */}
+			<div className="grid grid-cols-1 gap-4">
 				{isPhoneEnabled && (
 					<div className="space-y-2">
 						<Label className="text-xs text-muted-foreground">

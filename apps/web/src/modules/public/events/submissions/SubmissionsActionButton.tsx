@@ -100,8 +100,10 @@ export function SubmissionsActionButton({
 		toast.error("需要报名才能提交作品");
 	};
 
-	const actionClassName =
-		className ?? `${HH_BTN_PRIMARY}${size === "lg" ? " !h-11 !px-6" : ""}`;
+	// FORM-SOLO-R1-E4（FORM-CROSS-3）：去掉 size="lg" 时的 "!h-11 !px-6" 二次
+	// !important 覆写（手写尺寸组合违反统筹口径 4）——统一引用 HH_BTN_PRIMARY
+	// 档 h-10（页面 CTA h-11→h-10 属本轮全站按钮统一口径的预期变化）
+	const actionClassName = className ?? HH_BTN_PRIMARY;
 
 	if (!user) {
 		return (

@@ -13,6 +13,7 @@ import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
 	DialogContent,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
@@ -28,6 +29,8 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
+// FORM-SOLO-R1-E4：footer 按钮组引用本模块既有 HH_BTN 档，不手写尺寸组合
+import { HH_BTN_GHOST, HH_BTN_PRIMARY } from "../detail/hh-style";
 import type { EventRegistration } from "./types";
 
 export interface PaymentOrderData {
@@ -688,18 +691,27 @@ export function PaymentModal({
 						</div>
 					)}
 
-					<div className="flex justify-end gap-2">
+					{/* FORM-SOLO-R1-E4：直排按钮组规整进 DialogFooter，按钮升 HH_BTN 档
+					    （h-10 rounded-full，与弹窗 footer 同高同风格） */}
+					<DialogFooter className="gap-2">
 						{status === "PENDING" && (
-							<Button variant="outline" onClick={handleCancel}>
+							<Button
+								variant="outline"
+								className={HH_BTN_GHOST}
+								onClick={handleCancel}
+							>
 								{order.isExisting
 									? t("cancelOrderAndRetry")
 									: t("cancelOrder")}
 							</Button>
 						)}
-						<Button onClick={() => onOpenChange(false)}>
+						<Button
+							className={HH_BTN_PRIMARY}
+							onClick={() => onOpenChange(false)}
+						>
 							{t("close")}
 						</Button>
-					</div>
+					</DialogFooter>
 				</div>
 			</DialogContent>
 		</Dialog>

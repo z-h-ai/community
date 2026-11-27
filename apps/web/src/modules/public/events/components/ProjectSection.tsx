@@ -19,6 +19,9 @@ import {
 } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
+// FORM-SOLO-R1-E3：内嵌按钮组统一引用本模块既有 HH_BTN 档（h-10 与弹窗
+// footer 同高同风格），不手写 h-8/h-10 组合
+import { HH_BTN_GHOST, HH_BTN_PRIMARY } from "../detail/hh-style";
 import { ProjectCard } from "./ProjectCard";
 import type { Project } from "./types";
 
@@ -38,6 +41,9 @@ interface ProjectSectionProps {
 	onProjectSelect: (projectId: string) => void;
 	onRefreshProjects: () => void;
 	onCreateNewProject: () => void;
+	// FORM-SOLO-R1-E3：弹窗宿主传 true——快速填写表单去「取消」（弹窗 footer
+	// 已有取消/确认组）；页面版缺省 false 保留取消（无 footer，收起合理）
+	embeddedInModal?: boolean;
 	onToggleInlineEdit: (show: boolean) => void;
 	onSaveProject: () => void;
 	onUpdateEditingProject: (project: Partial<EditingProject>) => void;
@@ -53,6 +59,7 @@ export function ProjectSection({
 	onProjectSelect,
 	onRefreshProjects,
 	onCreateNewProject,
+	embeddedInModal = false,
 	onToggleInlineEdit,
 	onSaveProject,
 	onUpdateEditingProject,
@@ -120,7 +127,13 @@ export function ProjectSection({
 					savingProject={savingProject}
 					onUpdateEditingProject={onUpdateEditingProject}
 					onSave={onSaveProject}
-					onCancel={() => onToggleInlineEdit(false)}
+					// FORM-SOLO-R1-E3：弹窗场景不传 onCancel（按钮组仅「保存信息」）；
+					// 页面场景取消=收起快速填写表单
+					onCancel={
+						embeddedInModal
+							? undefined
+							: () => onToggleInlineEdit(false)
+					}
 				/>
 			)}
 
@@ -191,7 +204,7 @@ interface ProjectQuickCreateFormProps {
 	savingProject: boolean;
 	onUpdateEditingProject: (project: Partial<EditingProject>) => void;
 	onSave: () => void;
-	onCancel: () => void;
+	onCancel?: () => void;
 }
 
 function ProjectQuickCreateForm({
@@ -279,30 +292,51 @@ function ProjectQuickCreateForm({
 					</Select>
 				</div>
 
-				<div className="flex justify-end gap-2 pt-2">
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={onCancel}
-						disabled={savingProject}
-					>
-						取消
-					</Button>
-					<Button
-						type="button"
-						size="sm"
-						onClick={onSave}
-						disabled={
-							savingProject ||
-							!editingProject.title.trim() ||
-							!editingProject.subtitle.trim() ||
-							!editingProject.stage
-						}
-					>
-						{savingProject ? "保存中..." : "保存信息"}
-					</Button>
-				</div>
+				{/* FORM-SOLO-R1-E3：页面场景（onCancel 存在）取消+保存 h-10 同档；
+				    弹窗场景仅「保存信息」一个按钮（footer 已有取消/确认组）。
+				    HH_BTN 档引用见文件头注释 */}
+				{onCancel ? (
+					<div className="flex justify-end gap-2 pt-2">
+						<Button
+							type="button"
+							variant="outline"
+							className={HH_BTN_GHOST}
+							onClick={onCancel}
+							disabled={savingProject}
+						>
+							取消
+						</Button>
+						<Button
+							type="button"
+							className={HH_BTN_PRIMARY}
+							onClick={onSave}
+							disabled={
+								savingProject ||
+								!editingProject.title.trim() ||
+								!editingProject.subtitle.trim() ||
+								!editingProject.stage
+							}
+						>
+							{savingProject ? "保存中..." : "保存信息"}
+						</Button>
+					</div>
+				) : (
+					<div className="flex justify-end pt-2">
+						<Button
+							type="button"
+							className={HH_BTN_PRIMARY}
+							onClick={onSave}
+							disabled={
+								savingProject ||
+								!editingProject.title.trim() ||
+								!editingProject.subtitle.trim() ||
+								!editingProject.stage
+							}
+						>
+							{savingProject ? "保存中..." : "保存信息"}
+						</Button>
+					</div>
+				)}
 
 				<div className="flex justify-center pt-2">
 					<Button

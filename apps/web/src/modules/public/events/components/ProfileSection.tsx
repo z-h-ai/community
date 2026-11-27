@@ -15,6 +15,9 @@ import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
 import { Textarea } from "@community/ui/ui/textarea";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
+// FORM-SOLO-R1-E2/E3：内嵌按钮组统一引用本模块既有 HH_BTN 档（h-10 与弹窗
+// footer 同高同风格），不手写 h-8/h-10 组合
+import { HH_BTN_GHOST, HH_BTN_PRIMARY } from "../detail/hh-style";
 import { ContactInfoForm } from "./ContactInfoForm";
 import type { UserProfile } from "./types";
 
@@ -44,6 +47,10 @@ interface ProfileSectionProps {
 	savingProfile: boolean;
 	profileLoading: boolean;
 	fieldConfig?: any;
+	// FORM-SOLO-R1-E2：弹窗宿主传 true——编辑态按钮组去「取消」（弹窗 footer
+	// 已有取消/确认组，内嵌再出一组即用户点名的同屏双按钮组冲突）；页面版
+	// 缺省 false 保留「取消」（页面无 footer，收起编辑态合理）
+	embeddedInModal?: boolean;
 	onToggleInlineEdit: (show: boolean) => void;
 	onSaveProfile: () => void;
 	onUpdateEditingProfile: (profile: Partial<EditingProfile>) => void;
@@ -61,6 +68,7 @@ export function ProfileSection({
 	savingProfile,
 	profileLoading,
 	fieldConfig,
+	embeddedInModal = false,
 	onToggleInlineEdit,
 	onSaveProfile,
 	onUpdateEditingProfile,
@@ -233,22 +241,36 @@ export function ProfileSection({
 						onLifeStatusChange={onLifeStatusChange}
 						onSave={onSaveProfile}
 						showRequired={true}
-						onCancel={() => {
-							onUpdateEditingProfile({
-								name: userProfile?.name || "",
-								bio: userProfile?.bio || "",
-								userRoleString:
-									userProfile?.userRoleString || "",
-								currentWorkOn: userProfile?.currentWorkOn || "",
-								phoneNumber: userProfile?.phoneNumber || "",
-								email: userProfile?.email || "",
-								lifeStatus: userProfile?.lifeStatus || "",
-								wechatId: userProfile?.wechatId || "",
-								shippingAddress:
-									userProfile?.shippingAddress || "",
-							});
-							onToggleInlineEdit(false);
-						}}
+						// FORM-SOLO-R1-E2：弹窗场景不传 onCancel（按钮组仅「保存更新」，
+						// 收起动作由「编辑」按钮 toggle 对称完成）；页面场景保留取消=
+						// 重置并收起编辑态
+						onCancel={
+							embeddedInModal
+								? undefined
+								: () => {
+										onUpdateEditingProfile({
+											name: userProfile?.name || "",
+											bio: userProfile?.bio || "",
+											userRoleString:
+												userProfile?.userRoleString ||
+												"",
+											currentWorkOn:
+												userProfile?.currentWorkOn ||
+												"",
+											phoneNumber:
+												userProfile?.phoneNumber || "",
+											email: userProfile?.email || "",
+											lifeStatus:
+												userProfile?.lifeStatus || "",
+											wechatId:
+												userProfile?.wechatId || "",
+											shippingAddress:
+												userProfile?.shippingAddress ||
+												"",
+										});
+										onToggleInlineEdit(false);
+									}
+						}
 					/>
 				)}
 			</div>
@@ -345,11 +367,11 @@ function ProfileEditForm({
 		// 换 bg-hh-surface + border-hh-line（浅色两值与原白块/默认边一致零回归）；
 		// placeholder 暗色继承 --muted-foreground 仅 4.19:1，容器级补深字占位色
 		// （--hh-ink-2，覆盖本块全部 input/textarea，含 ContactInfoForm 子件）。
-		// MODAL-FIT-R1：space-y-4 → sm 起两列栅格（短字段并排省纵向高度）；
-		// MODAL-FIT-R1-D 口径修正：栅格间距统一 gap-4（用户反馈拥挤后要呼吸感，
-		// 拥挤病根是窄容器 672 已修，两列+gap-4 是正解）；
-		// bio/邮寄地址等长文本 col-span-full 留单列；字段 DOM 顺序零改动。
-		<div className="bg-hh-surface border-hh-line rounded-md border p-4 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start dark:[&_input::placeholder]:text-hh-ink-2 dark:[&_textarea::placeholder]:text-hh-ink-2">
+		// MODAL-FIT-R1：space-y-4 → sm 起两列栅格；
+		// FORM-SOLO-R1-E2（用户裁决②，覆盖 MODAL-FIT-R1 两列口径）：输入字段
+		// 一律 grid-cols-1 单列——任何断点不做多列；报名弹窗宿主已升 4xl(896)，
+		// 单列纵向过长由宽度+折叠摘要态消化；行距 gap-4 不压缩；字段 DOM 顺序零改动。
+		<div className="bg-hh-surface border-hh-line rounded-md border p-4 grid grid-cols-1 gap-4 dark:[&_input::placeholder]:text-hh-ink-2 dark:[&_textarea::placeholder]:text-hh-ink-2">
 			{isFieldEnabled("name") && (
 				<div className="space-y-2">
 					<Label className="text-sm font-medium">
@@ -442,7 +464,7 @@ function ProfileEditForm({
 				</div>
 			)}
 			{isFieldEnabled("bio") && (
-				<div className="space-y-2 sm:col-span-full">
+				<div className="space-y-2">
 					<Label className="text-sm font-medium">
 						个人简介
 						{(showRequired || isFieldRequired("bio")) && (
@@ -482,7 +504,7 @@ function ProfileEditForm({
 			)}
 			{isFieldEnabled("lifeStatus") && (
 				// MODAL-FIT-R1：状态选择器为一排 pills，半宽会折行反增高度 → 通栏
-				<div className="space-y-2 sm:col-span-full">
+				<div className="space-y-2">
 					<Label className="text-sm font-medium">
 						当前状态
 						{(showRequired || isFieldRequired("lifeStatus")) && (
@@ -500,7 +522,7 @@ function ProfileEditForm({
 
 			{/* Contact Information（MODAL-FIT-R1：通栏一格，内部 phone|email 自带 md 两列） */}
 			{(isFieldEnabled("phoneNumber") || isFieldEnabled("email")) && (
-				<div className="sm:col-span-full">
+				<div className="">
 					<ContactInfoForm
 						phoneNumber={editingProfile.phoneNumber}
 						email={editingProfile.email}
@@ -534,7 +556,7 @@ function ProfileEditForm({
 			)}
 
 			{isFieldEnabled("shippingAddress") && (
-				<div className="space-y-2 sm:col-span-full">
+				<div className="space-y-2">
 					<Label className="text-sm font-medium">
 						邮寄地址
 						{(showRequired ||
@@ -555,12 +577,16 @@ function ProfileEditForm({
 				</div>
 			)}
 
+			{/* FORM-SOLO-R1-E2：按钮组治理——页面场景（onCancel 存在）取消+保存
+			    与 footer 同档 h-10；弹窗/资料不全场景（无 onCancel）仅「保存更新」
+			    一个按钮（弹窗 footer 已有取消/确认组，同屏不再出第二组；资料不全
+			    用户此前无内嵌保存按钮属缺陷，一并补齐）。HH_BTN 档引用见文件头注释 */}
 			{onCancel ? (
 				<div className="flex justify-end gap-2">
 					<Button
 						type="button"
 						variant="outline"
-						size="sm"
+						className={HH_BTN_GHOST}
 						onClick={onCancel}
 						disabled={savingProfile}
 					>
@@ -568,7 +594,7 @@ function ProfileEditForm({
 					</Button>
 					<Button
 						type="button"
-						size="sm"
+						className={HH_BTN_PRIMARY}
 						onClick={onSave}
 						disabled={savingProfile || hasMissingRequired}
 					>
@@ -576,25 +602,37 @@ function ProfileEditForm({
 					</Button>
 				</div>
 			) : (
-				<div className="flex justify-center">
-					<Button
-						type="button"
-						variant="ghost"
-						size="sm"
-						asChild
-						className="text-xs text-muted-foreground hover:text-foreground"
-					>
-						<a
-							href="/me/edit#essential-info"
-							target="_blank"
-							rel="noopener noreferrer"
-							className="flex items-center gap-1"
+				<>
+					<div className="flex justify-end">
+						<Button
+							type="button"
+							className={HH_BTN_PRIMARY}
+							onClick={onSave}
+							disabled={savingProfile || hasMissingRequired}
 						>
-							完整编辑
-							<ArrowTopRightOnSquareIcon className="w-3 h-3" />
-						</a>
-					</Button>
-				</div>
+							{savingProfile ? "保存中..." : "保存更新"}
+						</Button>
+					</div>
+					<div className="flex justify-center">
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							asChild
+							className="text-xs text-muted-foreground hover:text-foreground"
+						>
+							<a
+								href="/me/edit#essential-info"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="flex items-center gap-1"
+							>
+								完整编辑
+								<ArrowTopRightOnSquareIcon className="w-3 h-3" />
+							</a>
+						</Button>
+					</div>
+				</>
 			)}
 		</div>
 	);
