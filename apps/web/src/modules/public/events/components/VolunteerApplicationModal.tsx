@@ -152,9 +152,10 @@ export function VolunteerApplicationModal({
 				{!isSubmitted ? (
 					<form
 						onSubmit={handleSubmit}
-						className="flex min-h-0 flex-1 flex-col space-y-4"
+						className="flex min-h-0 flex-1 flex-col space-y-6"
 					>
-						{/* MODAL-FIT-R1-C1：form 变纵向 flex（基类 grid 下必须显式 flex），space-y-6→4 压间距 */}
+						{/* MODAL-FIT-R1-C1：form 变纵向 flex（基类 grid 下必须显式 flex）；
+						    D 口径修正：space-y 保持原 6 不压缩（用户要呼吸感） */}
 						{/* 角色信息 */}
 						<Card className="shrink-0">
 							<CardHeader>
@@ -283,7 +284,7 @@ export function VolunteerApplicationModal({
 						</div>
 					</form>
 				) : (
-					<div className="flex min-h-0 flex-1 flex-col space-y-4">
+					<div className="flex min-h-0 flex-1 flex-col space-y-6">
 						{/* MODAL-FIT-R1-C1：成功态同走长弹窗结构，联系卡滚动、关闭按钮常驻 */}
 						{/* 申请成功提示 */}
 						<div className="shrink-0 text-center space-y-3 py-6">

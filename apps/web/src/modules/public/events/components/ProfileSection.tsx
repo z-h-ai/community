@@ -346,8 +346,10 @@ function ProfileEditForm({
 		// placeholder 暗色继承 --muted-foreground 仅 4.19:1，容器级补深字占位色
 		// （--hh-ink-2，覆盖本块全部 input/textarea，含 ContactInfoForm 子件）。
 		// MODAL-FIT-R1：space-y-4 → sm 起两列栅格（短字段并排省纵向高度）；
+		// MODAL-FIT-R1-D 口径修正：栅格间距统一 gap-4（用户反馈拥挤后要呼吸感，
+		// 拥挤病根是窄容器 672 已修，两列+gap-4 是正解）；
 		// bio/邮寄地址等长文本 col-span-full 留单列；字段 DOM 顺序零改动。
-		<div className="bg-hh-surface border-hh-line rounded-md border p-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-start dark:[&_input::placeholder]:text-hh-ink-2 dark:[&_textarea::placeholder]:text-hh-ink-2">
+		<div className="bg-hh-surface border-hh-line rounded-md border p-4 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start dark:[&_input::placeholder]:text-hh-ink-2 dark:[&_textarea::placeholder]:text-hh-ink-2">
 			{isFieldEnabled("name") && (
 				<div className="space-y-2">
 					<Label className="text-sm font-medium">

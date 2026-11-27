@@ -72,11 +72,12 @@ export function TicketSelection({
 				{t("selectTicketType")}
 			</Label>
 			{hasMultipleOptions ? (
-				// MODAL-FIT-R1：多票种卡 sm 起两列并排（短选项卡），移动单列
+				// MODAL-FIT-R1：多票种卡 sm 起两列并排（短选项卡），移动单列；
+				// MODAL-FIT-R1-D：字段栅格间距统一 gap-4（呼吸感口径）
 				<RadioGroup
 					value={selectedTicketType}
 					onValueChange={onTicketTypeChange}
-					className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+					className="grid grid-cols-1 gap-4 sm:grid-cols-2"
 				>
 					{availableTicketTypes
 						.filter((ticket) => ticket)
@@ -156,8 +157,8 @@ export function TicketSelection({
 						onValueChange={(value) =>
 							onQuantityChange(Number(value))
 						}
-						// MODAL-FIT-R1：票档条目 sm 起两列并排
-						className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+						// MODAL-FIT-R1：票档条目 sm 起两列并排；D 口径间距统一 gap-4
+						className="grid grid-cols-1 gap-4 sm:grid-cols-2"
 					>
 						{tiers.map((tier) => (
 							<div

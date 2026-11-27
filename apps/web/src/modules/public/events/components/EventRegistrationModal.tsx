@@ -60,8 +60,9 @@ const HH_MODAL_BOX =
 	"!gap-0 !border-hh-line !bg-hh-surface !shadow-hh-lg max-h-[92vh] w-full flex flex-col overflow-hidden rounded-b-none rounded-t-[24px] sm:max-w-2xl lg:max-h-[88vh] lg:rounded-[24px] max-lg:top-auto max-lg:bottom-0 max-lg:max-w-none max-lg:translate-y-0";
 const HH_MODAL_HEAD =
 	"border-b border-hh-line px-5 pt-[26px] pr-12 pb-4 lg:px-[30px] lg:pt-[30px]";
-// MODAL-FIT-R1：space-y-6 → space-y-4 压缩纵向间距（减滚动三板斧之二）。
-const HH_MODAL_BODY = "flex-1 space-y-4 overflow-y-auto px-5 py-4 lg:px-[30px]";
+// MODAL-FIT-R1-D 口径修正：撤销 space-y-6→4 压缩——用户反馈「双栏拥挤」后
+// 要求保留呼吸感；拥挤的病根是窄容器（已修 672），行距保持 space-y-6 不再压。
+const HH_MODAL_BODY = "flex-1 space-y-6 overflow-y-auto px-5 py-4 lg:px-[30px]";
 const HH_MODAL_FOOT =
 	"border-t border-hh-line bg-hh-surface px-5 pt-4 pb-8 lg:px-[30px] lg:pb-[30px]";
 const HH_MODAL_REQUIRED = "text-hh-orange-d";
