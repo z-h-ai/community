@@ -1,6 +1,7 @@
 "use client";
 
 import { SITE_URL } from "@/lib/brand";
+import { cn } from "@community/lib-shared/utils";
 import { Input } from "@community/ui/ui/input";
 import {
 	Tabs,
@@ -9,7 +10,6 @@ import {
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
 import { Textarea } from "@community/ui/ui/textarea";
-import { cn } from "@community/lib-shared/utils";
 import {
 	Download,
 	ExternalLink,
@@ -19,8 +19,6 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useState } from "react";
-import { AgendaPreview } from "./AgendaPreview";
-import { AgendaPrintPreview } from "./AgendaPrintPreview";
 import {
 	HH_BTN_ICON,
 	HH_BTN_PRIMARY,
@@ -34,6 +32,8 @@ import {
 	HH_TABS_TRIGGER,
 	HH_TEXTAREA,
 } from "../huahuo-agenda";
+import { AgendaPreview } from "./AgendaPreview";
+import { AgendaPrintPreview } from "./AgendaPrintPreview";
 
 /**
  * P109 /tools/agenda-generator · 工单 IMPL-R1-14（B21）花火化
@@ -648,7 +648,7 @@ export function AgendaGenerator() {
 								</p>
 							</div>
 							<div className="space-y-4">
-								<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+								<div className="grid grid-cols-1 gap-4">
 									<div>
 										<label
 											htmlFor="title"
@@ -696,7 +696,7 @@ export function AgendaGenerator() {
 										/>
 									</div>
 								</div>
-								<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+								<div className="grid grid-cols-1 gap-4">
 									<div>
 										<label
 											htmlFor="date"
@@ -766,7 +766,7 @@ export function AgendaGenerator() {
 										}
 									/>
 								</div>
-								<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+								<div className="grid grid-cols-1 gap-4">
 									<div>
 										<label
 											htmlFor="sponsor"
@@ -872,7 +872,7 @@ export function AgendaGenerator() {
 										className="grid grid-cols-1 items-start gap-4 rounded-[14px] border border-hh-line p-4 lg:grid-cols-4"
 									>
 										<div className="space-y-3 lg:col-span-3">
-											<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+											<div className="grid grid-cols-1 gap-3">
 												<div>
 													<label
 														className={cn(
@@ -1058,7 +1058,7 @@ export function AgendaGenerator() {
 							{agendaData.schedule.map((item, index) => (
 								<div
 									key={index}
-									className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5"
+									className="grid grid-cols-1 items-start gap-4"
 								>
 									<div>
 										<label
@@ -1201,7 +1201,7 @@ export function AgendaGenerator() {
 							{agendaData.roles.map((role, index) => (
 								<div
 									key={index}
-									className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3"
+									className="grid grid-cols-1 items-start gap-4"
 								>
 									<div>
 										<label
