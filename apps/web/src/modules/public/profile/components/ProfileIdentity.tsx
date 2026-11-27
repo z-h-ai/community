@@ -198,7 +198,8 @@ export function ProfileIdentity({
 						<span className="truncate">{value}</span>
 					</span>
 				</DialogTrigger>
-				<DialogContent>
+				{/* MODAL-FIT-R1 展示类 → sm:max-w-md */}
+				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle>{label}</DialogTitle>
 					</DialogHeader>
@@ -385,7 +386,8 @@ export function ProfileIdentity({
 											+{normalizedSkills.length - 5}
 										</span>
 									</DialogTrigger>
-									<DialogContent>
+									{/* MODAL-FIT-R1 内容类（列表）→ sm:max-w-2xl */}
+									<DialogContent className="sm:max-w-2xl">
 										<DialogHeader>
 											<DialogTitle>技能</DialogTitle>
 										</DialogHeader>

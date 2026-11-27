@@ -816,8 +816,9 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 				open={showSubmitDialog}
 				onOpenChange={setShowSubmitDialog}
 			>
+				{/* MODAL-FIT-R1 表单类 → sm:max-w-2xl（补 sm: 前缀：无前缀 max-w 会被基类 sm:max-w-lg 变体覆盖，桌面从未生效） */}
 				<AlertDialogContent
-					className={cn(HH_DIALOG_CONTENT, "max-w-2xl")}
+					className={cn(HH_DIALOG_CONTENT, "sm:max-w-2xl")}
 				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className={HH_DIALOG_TITLE}>
@@ -908,7 +909,10 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 				open={showReviewDialog}
 				onOpenChange={setShowReviewDialog}
 			>
-				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+				{/* MODAL-FIT-R1 确认类 → sm:max-w-md */}
+				<AlertDialogContent
+					className={cn(HH_DIALOG_CONTENT, "sm:max-w-md")}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className={HH_DIALOG_TITLE}>
 							{reviewAction === "approve"
@@ -975,7 +979,10 @@ export function TaskDetail({ taskId }: TaskDetailProps) {
 				open={showCancelDialog}
 				onOpenChange={setShowCancelDialog}
 			>
-				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+				{/* MODAL-FIT-R1 确认类 → sm:max-w-md */}
+				<AlertDialogContent
+					className={cn(HH_DIALOG_CONTENT, "sm:max-w-md")}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className={HH_DIALOG_TITLE}>
 							取消任务

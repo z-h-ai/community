@@ -122,7 +122,8 @@ export function ProfileQRDialog({
 				className="fixed inset-0 z-40 bg-[var(--hh-scrim)]"
 				onClick={onClose}
 			/>
-			<div className="fixed top-1/2 left-1/2 z-50 min-w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh-lg">
+			{/* MODAL-FIT-R1 确认/展示类 → md 档 448（本分支仅 isMobile=false 即 ≥769px 视口渲染；w-[calc(100%-2rem)] 冗余防溢出） */}
+			<div className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[448px] -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-hh-line bg-hh-surface p-6 shadow-hh-lg">
 				<div className="flex justify-center mb-4">
 					<div className="rounded-[14px] border border-hh-line bg-hh-bg p-3">
 						<QRCode value={profileUrl} size={240} level="M" />

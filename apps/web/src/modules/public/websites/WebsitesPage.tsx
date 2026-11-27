@@ -212,7 +212,8 @@ function SubmitWebsiteDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface sm:max-w-[480px]">
+			{/* MODAL-FIT-R1 表单类 → sm:max-w-2xl */}
+			<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface sm:max-w-2xl">
 				<DialogHeader>
 					<DialogTitle className="text-hh-ink">
 						提交网站收录
@@ -222,38 +223,43 @@ function SubmitWebsiteDialog({
 					</DialogDescription>
 				</DialogHeader>
 				<div className="space-y-3">
-					<div className="space-y-1">
-						<label
-							htmlFor="website-name"
-							className="text-[13px] font-semibold text-hh-ink"
-						>
-							网站名称 *
-						</label>
-						<Input
-							id="website-name"
-							value={name}
-							onChange={(event) => setName(event.target.value)}
-							maxLength={100}
-							placeholder="站点名称"
-							className="rounded-[12px] border-hh-line bg-hh-bg"
-						/>
+					{/* MODAL-FIT-R1 字段栅格：名称/地址 grid-cols-1 sm:grid-cols-2 + gap-4（移动单列，字段顺序不变） */}
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<div className="space-y-1">
+							<label
+								htmlFor="website-name"
+								className="text-[13px] font-semibold text-hh-ink"
+							>
+								网站名称 *
+							</label>
+							<Input
+								id="website-name"
+								value={name}
+								onChange={(event) =>
+									setName(event.target.value)
+								}
+								maxLength={100}
+								placeholder="站点名称"
+								className="rounded-[12px] border-hh-line bg-hh-bg"
+							/>
+						</div>
+						<div className="space-y-1">
+							<label
+								htmlFor="website-url"
+								className="text-[13px] font-semibold text-hh-ink"
+							>
+								网站地址 *
+							</label>
+							<Input
+								id="website-url"
+								value={url}
+								onChange={(event) => setUrl(event.target.value)}
+								placeholder="https://example.com"
+								className="rounded-[12px] border-hh-line bg-hh-bg"
+							/>
+						</div>
 					</div>
-					<div className="space-y-1">
-						<label
-							htmlFor="website-url"
-							className="text-[13px] font-semibold text-hh-ink"
-						>
-							网站地址 *
-						</label>
-						<Input
-							id="website-url"
-							value={url}
-							onChange={(event) => setUrl(event.target.value)}
-							placeholder="https://example.com"
-							className="rounded-[12px] border-hh-line bg-hh-bg"
-						/>
-					</div>
-					<div className="grid gap-3 sm:grid-cols-2">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div className="space-y-1">
 							<label
 								htmlFor="website-category"
