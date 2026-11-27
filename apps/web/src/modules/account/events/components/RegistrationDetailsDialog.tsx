@@ -508,7 +508,7 @@ export function RegistrationDetailsDialog({
 					</div>
 
 					{/* 操作按钮 */}
-					<div className="flex justify-end gap-2 border-t border-hh-line pt-4">
+					<DialogFooter className="border-t border-hh-line pt-4">
 						{registration.status === "PENDING" && (
 							<>
 								<Button
@@ -604,7 +604,7 @@ export function RegistrationDetailsDialog({
 								取消报名
 							</Button>
 						)}
-					</div>
+					</DialogFooter>
 				</div>
 			</DialogContent>
 

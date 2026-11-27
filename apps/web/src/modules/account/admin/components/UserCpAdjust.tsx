@@ -13,6 +13,7 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -27,7 +28,6 @@ import {
 	HH_BTN_DANGER_TEXT,
 	HH_BTN_GHOST,
 	HH_DIALOG_ACTION,
-	HH_DIALOG_CANCEL,
 	HH_DIALOG_CONTENT,
 	HH_DIALOG_DESC,
 	HH_DIALOG_TITLE,
@@ -196,19 +196,7 @@ export function UserCpAdjust({
 					</div>
 
 					{/* 操作按钮（确认调整 = 写动作，零点击） */}
-					<div className="flex justify-end space-x-2 pt-4">
-						<Button
-							className={HH_DIALOG_CANCEL}
-							variant="outline"
-							onClick={() => {
-								setIsOpen(false);
-								setCpChange(0);
-								setReason("");
-							}}
-							disabled={loading}
-						>
-							取消
-						</Button>
+					<DialogFooter className="pt-4">
 						<Button
 							className={confirmBtn}
 							onClick={handleSubmit}
@@ -218,7 +206,7 @@ export function UserCpAdjust({
 						>
 							{loading ? "处理中..." : "确认调整"}
 						</Button>
-					</div>
+					</DialogFooter>
 				</div>
 			</DialogContent>
 		</Dialog>

@@ -29,11 +29,11 @@ import {
 } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import {
-	PencilIcon,
-	Globe,
 	Github,
-	Twitter,
+	Globe,
 	MessageCircle,
+	PencilIcon,
+	Twitter,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -223,7 +223,8 @@ export function SocialAccountsSection({
 				) : (
 					// 编辑模式
 					<div className="space-y-4">
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+						{/* FORM-SOLO-R1 B1：编辑态输入字段栅格纯单列 */}
+						<div className="grid grid-cols-1 gap-4">
 							<FormField
 								control={control}
 								name="githubUrl"
