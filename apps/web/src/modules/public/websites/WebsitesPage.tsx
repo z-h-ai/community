@@ -223,8 +223,8 @@ function SubmitWebsiteDialog({
 					</DialogDescription>
 				</DialogHeader>
 				<div className="space-y-3">
-					{/* MODAL-FIT-R1 减滚动：名称/地址短字段桌面两列并排（移动端保持单列，字段顺序不变） */}
-					<div className="grid gap-3 sm:grid-cols-2">
+					{/* MODAL-FIT-R1 字段栅格：名称/地址 grid-cols-1 sm:grid-cols-2 + gap-4（移动单列，字段顺序不变） */}
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div className="space-y-1">
 							<label
 								htmlFor="website-name"
@@ -259,7 +259,7 @@ function SubmitWebsiteDialog({
 							/>
 						</div>
 					</div>
-					<div className="grid gap-3 sm:grid-cols-2">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div className="space-y-1">
 							<label
 								htmlFor="website-category"

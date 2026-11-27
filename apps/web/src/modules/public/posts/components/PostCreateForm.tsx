@@ -136,8 +136,8 @@ export function PostCreateForm({
 				</DialogHeader>
 
 				<div className="space-y-4">
-					{/* MODAL-FIT-R1 减滚动：频道/标题短字段桌面两列并排（移动端保持单列纵向，字段顺序不变） */}
-					<div className="space-y-4 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
+					{/* MODAL-FIT-R1 字段栅格：频道/标题 grid-cols-1 sm:grid-cols-2 + gap-4（移动单列纵向，桌面两列，字段顺序不变） */}
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<Select
 							value={channel}
 							onValueChange={(v) => setChannel(v as PostChannel)}
