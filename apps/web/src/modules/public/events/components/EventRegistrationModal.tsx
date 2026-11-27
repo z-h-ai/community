@@ -48,17 +48,20 @@ import {
 } from "./wechat-payment-client-context";
 
 // ── 花火弹层值表锚点（docs/design-system/rules/huahuo-derived-v1.md §10.6）──
-// .box：max-width 440px / 圆角 24px / padding 30px / --shadow-lg；移动变底部
+// .box：圆角 24px / padding 30px / --shadow-lg；移动变底部
 // sheet：圆角 24px 24px 0 0、max-height 92vh、padding 26px 20px 32px。
+// MODAL-FIT-R1：max-width 440px → sm:max-w-2xl（672px，表单/内容类档位），
+// 桌面 max-h 90vh → 88vh；宽高只动档位类，footer 常驻结构不变（见下坑注释）。
 const HH_MODAL_BOX =
 	// EV-1（T-EVENTS-V32-01）：Dialog 基类是 grid，必须显式 flex 才能让
 	// flex-col 生效——缺 flex 时 max-h + overflow-hidden 裁掉 DialogFooter，
 	// body overflow-y-auto 因高度不受限永不滚动（community 基线 :977 同为
 	// flex flex-col + overflow-hidden，弹窗内滚动、footer 常驻可点）。
-	"!gap-0 !border-hh-line !bg-hh-surface !shadow-hh-lg max-h-[92vh] w-full flex flex-col overflow-hidden rounded-b-none rounded-t-[24px] sm:max-w-[440px] lg:max-h-[90vh] lg:rounded-[24px] max-lg:top-auto max-lg:bottom-0 max-lg:max-w-none max-lg:translate-y-0";
+	"!gap-0 !border-hh-line !bg-hh-surface !shadow-hh-lg max-h-[92vh] w-full flex flex-col overflow-hidden rounded-b-none rounded-t-[24px] sm:max-w-2xl lg:max-h-[88vh] lg:rounded-[24px] max-lg:top-auto max-lg:bottom-0 max-lg:max-w-none max-lg:translate-y-0";
 const HH_MODAL_HEAD =
 	"border-b border-hh-line px-5 pt-[26px] pr-12 pb-4 lg:px-[30px] lg:pt-[30px]";
-const HH_MODAL_BODY = "flex-1 space-y-6 overflow-y-auto px-5 py-4 lg:px-[30px]";
+// MODAL-FIT-R1：space-y-6 → space-y-4 压缩纵向间距（减滚动三板斧之二）。
+const HH_MODAL_BODY = "flex-1 space-y-4 overflow-y-auto px-5 py-4 lg:px-[30px]";
 const HH_MODAL_FOOT =
 	"border-t border-hh-line bg-hh-surface px-5 pt-4 pb-8 lg:px-[30px] lg:pb-[30px]";
 const HH_MODAL_REQUIRED = "text-hh-orange-d";
@@ -1111,6 +1114,8 @@ export function EventRegistrationModal({
 												value === "true",
 											)
 										}
+										// MODAL-FIT-R1：两选项横排（390 宽可容纳），省一行纵向高度
+										className="flex flex-wrap gap-x-6 gap-y-2"
 									>
 										<div className="flex items-center space-x-2">
 											<RadioGroupItem
