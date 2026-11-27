@@ -131,7 +131,8 @@ export function SubmissionFormConfigSection({
 						编辑
 					</Button>
 				</DialogTrigger>
-				<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				{/* MODAL-FIT-R1：表单配置编辑器 2xl 档（原 max-w-4xl 超口径） */}
+				<DialogContent className="max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							<FileText className="w-5 h-5" />

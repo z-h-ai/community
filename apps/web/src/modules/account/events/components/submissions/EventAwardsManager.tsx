@@ -426,7 +426,8 @@ export function EventAwardsManager({ eventId }: { eventId: string }) {
 			</div>
 
 			<Dialog open={isBatchOpen} onOpenChange={setIsBatchOpen}>
-				<DialogContent className="max-w-lg rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				{/* MODAL-FIT-R1：批量颁奖（奖项+作品列表）表单/列表 2xl 档；box flex-col + 正文滚动保 footer 常驻 */}
+				<DialogContent className="flex max-h-[85vh] flex-col rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-2xl lg:max-h-[88vh]">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							批量颁奖
@@ -436,7 +437,7 @@ export function EventAwardsManager({ eventId }: { eventId: string }) {
 						</DialogDescription>
 					</DialogHeader>
 
-					<div className="space-y-4">
+					<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
 						<div className="space-y-2">
 							<Label htmlFor="award-catalog">奖项</Label>
 							<Select
@@ -583,7 +584,7 @@ export function EventAwardsManager({ eventId }: { eventId: string }) {
 					if (!open) setRecordToLink(null);
 				}}
 			>
-				<DialogContent className="max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							回填证书链接

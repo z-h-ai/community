@@ -197,7 +197,8 @@ export function OptionalConfigSection({
 									编辑字段
 								</Button>
 							</DialogTrigger>
-							<DialogContent className="max-h-[80vh] max-w-4xl overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+							{/* MODAL-FIT-R1：多栏字段卡片 3xl 上限档（原 max-w-4xl 超口径） */}
+							<DialogContent className="max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-3xl">
 								<DialogHeader>
 									<DialogTitle className="flex items-center gap-2">
 										<QuestionMarkCircleIcon className="w-5 h-5" />
@@ -640,7 +641,8 @@ export function OptionalConfigSection({
 									编辑
 								</Button>
 							</DialogTrigger>
-							<DialogContent className="max-h-[80vh] max-w-4xl overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+							{/* MODAL-FIT-R1：设置表单 2xl 档（原 max-w-4xl 超口径） */}
+							<DialogContent className="max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-2xl">
 								<DialogHeader>
 									<DialogTitle className="flex items-center gap-2">
 										<CodeBracketSquareIcon className="w-5 h-5" />

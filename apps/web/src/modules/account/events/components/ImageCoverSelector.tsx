@@ -165,7 +165,8 @@ export function ImageCoverSelector({
 					</div>
 				</DialogTrigger>
 
-				<DialogContent className="w-[95vw] max-w-5xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+				{/* MODAL-FIT-R1：模板多栏选择器 3xl 上限档（原 max-w-5xl 超口径） */}
+				<DialogContent className="max-h-[85vh] overflow-y-auto p-4 sm:p-6 sm:max-w-3xl lg:max-h-[88vh]">
 					<DialogHeader className="pb-4">
 						<DialogTitle className="flex items-center gap-2 text-lg">
 							<Image className="h-5 w-5" />

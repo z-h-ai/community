@@ -478,7 +478,7 @@ export function EventInvitesTab({ eventId }: EventInvitesTabProps) {
 				open={!!qrInvite}
 				onOpenChange={(open) => !open && setQrInvite(null)}
 			>
-				<DialogContent className="max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							{t("qrTitle")}

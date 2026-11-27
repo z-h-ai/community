@@ -763,7 +763,8 @@ export function EventSubmissionsManager({
 					if (!open) setSubmissionToReview(null);
 				}}
 			>
-				<DialogContent className="sm:max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				{/* MODAL-FIT-R1：审核表单（结论/意见/评分）2xl 档 */}
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							审核作品

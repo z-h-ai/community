@@ -372,7 +372,8 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 								</span>
 							</Button>
 						</DialogTrigger>
-						<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-md">
+						{/* MODAL-FIT-R1：邀请表单 2xl 档 + 桌面 88vh 内兜底滚动 */}
+						<DialogContent className="flex max-h-[85vh] flex-col rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-2xl lg:max-h-[88vh]">
 							<DialogHeader>
 								<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 									添加活动管理员
@@ -385,7 +386,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 							</DialogHeader>
 							<form
 								onSubmit={handleInviteSubmit}
-								className="space-y-4"
+								className="min-h-0 flex-1 space-y-4 overflow-y-auto"
 							>
 								{/* DEF-EVENTS-019（B3）：邀请方式切换 */}
 								<div className="flex items-center gap-1 rounded-full border border-hh-line bg-hh-fill p-1">
@@ -538,7 +539,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 
 								<div className="space-y-3">
 									<Label>权限设置</Label>
-									<div className="space-y-2">
+									<div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
 										<div className="flex items-center space-x-2">
 											<Checkbox
 												id="canEditEvent"

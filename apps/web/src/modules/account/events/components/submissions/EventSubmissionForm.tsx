@@ -922,7 +922,7 @@ export function EventSubmissionForm({
 													setWorkAuthorizationAgreementDialogOpen
 												}
 											>
-												<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+												<DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-2xl">
 													<DialogHeader>
 														<DialogTitle>
 															作品授权协议
