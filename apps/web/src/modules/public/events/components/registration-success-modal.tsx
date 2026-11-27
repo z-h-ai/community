@@ -398,13 +398,20 @@ export function RegistrationSuccessModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-[600px] max-h-[85vh] sm:max-h-[80vh] overflow-y-auto p-4 sm:p-6">
-				<DialogHeader>{renderHeader(true)}</DialogHeader>
+			{/* MODAL-FIT-R1-B：桌面整体滚 → body 滚 + 确认按钮常驻底部
+				（Dialog 基类是 grid，必须显式 flex 才能让 flex-col 生效，
+				参照 EventRegistrationModal HH_MODAL_BOX 注释） */}
+			<DialogContent className="sm:max-w-[600px] flex max-h-[85vh] flex-col overflow-hidden sm:max-h-[88vh] p-4 sm:p-6">
+				<DialogHeader className="shrink-0">
+					{renderHeader(true)}
+				</DialogHeader>
 
-				<div className="space-y-3 sm:space-y-4">
-					{infoSection}
+				<div className="flex min-h-0 flex-1 flex-col space-y-3 sm:space-y-4">
+					<div className="min-h-0 flex-1 overflow-y-auto pr-1">
+						{infoSection}
+					</div>
 
-					<div className="flex justify-center pt-2 sm:pt-4 border-t">
+					<div className="flex shrink-0 justify-center border-t pt-2 sm:pt-4">
 						{confirmationButton}
 					</div>
 				</div>

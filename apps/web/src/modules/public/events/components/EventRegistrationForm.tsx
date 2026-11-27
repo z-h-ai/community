@@ -1184,7 +1184,9 @@ export function EventRegistrationForm({
 												</span>
 											</FormLabel>
 											<FormControl>
+												{/* MODAL-FIT-R1-B：Consent 选项横排，避免纵向堆叠拉高表单 */}
 												<RadioGroup
+													className="flex flex-wrap gap-x-6 gap-y-2"
 													value={
 														field.value === null
 															? ""
