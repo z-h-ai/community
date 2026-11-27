@@ -320,8 +320,10 @@ export function ParticipantAvatars({
 						</Button>
 					</DialogTrigger>
 				) : null}
+				{/* MODAL-FIT-R1-B：参与者列表为内容类，落主档 sm:max-w-2xl，
+				    sm: 前缀保留基线移动端全宽兜底。 */}
 				<DialogContent
-					className="max-w-2xl max-h-[85vh] overflow-hidden flex flex-col"
+					className="sm:max-w-2xl max-h-[85vh] overflow-hidden flex flex-col"
 					onOpenAutoFocus={(e) => e.preventDefault()}
 				>
 					<DialogHeader>

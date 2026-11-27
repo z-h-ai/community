@@ -951,13 +951,14 @@ export function CommentAdminDashboard() {
 				</div>
 			)}
 
-			{/* 系统配置对话框 */}
+			{/* 系统配置对话框——MODAL-FIT-R1-B：简单设置落确认档
+			    sm:max-w-md，sm: 前缀保留基线移动端全宽兜底。 */}
 			{config && (
 				<Dialog
 					open={showConfigDialog}
 					onOpenChange={setShowConfigDialog}
 				>
-					<DialogContent className="max-w-md">
+					<DialogContent className="sm:max-w-md">
 						<DialogHeader>
 							<DialogTitle>评论系统设置</DialogTitle>
 							<DialogDescription>
@@ -1099,9 +1100,10 @@ export function CommentAdminDashboard() {
 				</AlertDialogContent>
 			</AlertDialog>
 
-			{/* 评论详情对话框 */}
+			{/* 评论详情对话框——MODAL-FIT-R1-B：内容类落主档 sm:max-w-2xl，
+			    sm: 前缀保留基线移动端全宽兜底。 */}
 			<Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
-				<DialogContent className="max-w-2xl">
+				<DialogContent className="sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle>评论详情</DialogTitle>
 					</DialogHeader>
@@ -1138,7 +1140,8 @@ export function CommentAdminDashboard() {
 								</div>
 							</div>
 
-							<div className="grid grid-cols-2 gap-4">
+							{/* MODAL-FIT-R1-D 字段栅格规范：390 单列防挤，sm 起两列封顶 */}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<div>
 									<Label>实体类型</Label>
 									<p className="mt-1">
@@ -1147,15 +1150,17 @@ export function CommentAdminDashboard() {
 										)}
 									</p>
 								</div>
-								<div>
+								<div className="min-w-0">
 									<Label>实体 ID</Label>
-									<p className="mt-1 text-sm font-mono">
+									{/* MODAL-FIT-R1-B：长 ID 390px 两列网格内强制断行，防横向溢出 */}
+									<p className="mt-1 text-sm font-mono break-all">
 										{selectedComment.entityId}
 									</p>
 								</div>
 							</div>
 
-							<div className="grid grid-cols-2 gap-4">
+							{/* MODAL-FIT-R1-D 字段栅格规范：390 单列防挤，sm 起两列封顶 */}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<div>
 									<Label>点赞数</Label>
 									<p className="mt-1">
@@ -1170,7 +1175,8 @@ export function CommentAdminDashboard() {
 								</div>
 							</div>
 
-							<div className="grid grid-cols-2 gap-4">
+							{/* MODAL-FIT-R1-D 字段栅格规范：390 单列防挤，sm 起两列封顶 */}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<div>
 									<Label>创建时间</Label>
 									<p className="mt-1 text-sm">

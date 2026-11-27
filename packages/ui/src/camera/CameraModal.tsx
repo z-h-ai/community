@@ -175,11 +175,14 @@ export function CameraModal({ open, onClose, onCapture }: CameraModalProps) {
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
+			{/* MODAL-FIT-R1-B（00-统筹方案 §三 宽度三档）：相机为内容类弹窗，
+			    上限档 sm:max-w-3xl（768px），替换超档 max-w-4xl（896px）；
+			    sm: 前缀保留基线 max-w-[calc(100%-2rem)] 移动端全宽兜底。 */}
 			<DialogContent
 				className={
 					capturedImage
-						? "max-w-4xl w-full max-h-[90vh] p-0 overflow-hidden"
-						: "md:max-w-4xl w-full h-[90vh] md:h-[80vh] md:max-h-[700px] md:p-0 p-0 overflow-hidden"
+						? "sm:max-w-3xl w-full max-h-[90vh] p-0 overflow-hidden"
+						: "sm:max-w-3xl w-full h-[90vh] md:h-[80vh] md:max-h-[700px] md:p-0 p-0 overflow-hidden"
 				}
 			>
 				<DialogHeader className="px-4 py-3 border-b z-10 bg-background">

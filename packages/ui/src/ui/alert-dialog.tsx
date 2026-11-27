@@ -68,8 +68,19 @@ function AlertDialogContent({
 					 * T-SHARED-01 SH-02（值表 §10.6 .box，与 dialog.tsx 同口径）：
 					 * rounded-[24px] + border-hh-line + bg-hh-surface + shadow-hh-lg，
 					 * 清除 bg-background/shadow-lg 旧灰系。
+					 *
+					 * MODAL-FIT-R1 任务 A（00-统筹方案 §三 宽度三档）：alert 多为
+					 * 确认/提示类，默认档 sm:max-w-md（448px）；内容较长时调用方
+					 * 覆盖 sm:max-w-2xl。移动端统一底部 sheet 形态（对齐
+					 * EventRegistrationModal HH_MODAL_BOX 模式）：max-lg 贴底全宽、
+					 * 上圆角 24px，桌面 ≥lg 保持居中弹窗。
+					 *
+					 * MODAL-FIT-R1-E twMerge 前缀铁律（X-ACCT-2/X-PUB-1 全仓收口）：
+					 * 实例覆盖宽度必须带同断点 sm: 前缀——无前缀 max-w-* 既会
+					 * 挤掉下方移动端兜底 max-w-[calc(100%-2rem)]（390 贴边），
+					 * 又会被本基类变体类 sm:max-w-md 覆盖（覆盖从未生效）。
 					 */
-					"bg-hh-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-[24px] border border-hh-line p-6 shadow-hh-lg duration-200 sm:max-w-lg",
+					"bg-hh-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-[24px] border border-hh-line p-6 shadow-hh-lg duration-200 max-lg:top-auto max-lg:bottom-0 max-lg:max-w-none max-lg:translate-y-0 max-lg:rounded-b-none max-lg:rounded-t-[24px] sm:max-w-md",
 					className,
 				)}
 				{...props}
