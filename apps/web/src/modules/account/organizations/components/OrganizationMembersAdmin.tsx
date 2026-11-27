@@ -1311,7 +1311,7 @@ export function OrganizationMembersAdmin({
 																			<Settings className="w-4 h-4" />
 																		</Button>
 																	</DialogTrigger>
-																	<DialogContent>
+																	<DialogContent className="sm:max-w-md">
 																		<DialogHeader>
 																			<DialogTitle>
 																				管理成员:{" "}
@@ -1578,7 +1578,7 @@ export function OrganizationMembersAdmin({
 																				查看邀请详情
 																			</Button>
 																		</DialogTrigger>
-																		<DialogContent className="max-w-3xl max-h-[75vh] overflow-y-auto">
+																		<DialogContent className="sm:max-w-3xl max-h-[75vh] overflow-y-auto">
 																			<DialogHeader>
 																				<DialogTitle>
 																					{
@@ -1859,7 +1859,7 @@ export function OrganizationMembersAdmin({
 																			</div>
 																		</Button>
 																	</DialogTrigger>
-																	<DialogContent className="max-w-2xl">
+																	<DialogContent className="sm:max-w-2xl">
 																		<DialogHeader>
 																			<DialogTitle>
 																				申请理由
@@ -2225,7 +2225,9 @@ export function OrganizationMembersAdmin({
 																					查看问卷详情
 																				</Button>
 																			</DialogTrigger>
-																			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+																			{/* MODAL-FIT-R1 D2：超大内容档上限 sm:max-w-3xl（原 max-w-4xl 超口径，
+																				两段文字块无需更宽）；sm: 前缀使移动端回落共享全宽档 */}
+																			<DialogContent className="sm:max-w-3xl max-h-[80vh] overflow-y-auto">
 																				<DialogHeader>
 																					<DialogTitle>
 																						邀请问卷详情
@@ -2380,7 +2382,9 @@ export function OrganizationMembersAdmin({
 					}
 				}}
 			>
-				<DialogContent className="max-w-md">
+				{/* MODAL-FIT-R1 D2：表单档 sm:max-w-2xl（InviteMemberForm 内部单 lg 档
+					两列平铺需宽度承接）；sm: 前缀使移动端回落共享全宽档 */}
+				<DialogContent className="sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle>邀请成员</DialogTitle>
 						<DialogDescription>

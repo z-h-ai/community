@@ -288,7 +288,9 @@ export function LoginMethodSelector() {
 					}
 				}}
 			>
-				<DialogContent>
+				{/* MODAL-FIT-R1 D2：确认/提示档 sm:max-w-md（DialogContent 纯确认框
+					也显式声明宽度，不依赖共享默认值） */}
+				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle>{agreementDialogTitle}</DialogTitle>
 						<DialogDescription>

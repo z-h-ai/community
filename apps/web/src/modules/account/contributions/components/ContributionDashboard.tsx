@@ -431,7 +431,7 @@ export function ContributionDashboard() {
 							{t("declareContribution")}
 						</Button>
 					</DialogTrigger>
-					<DialogContent className="max-h-[90vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-6 shadow-hh-lg sm:max-w-[600px]">
+					<DialogContent className="max-h-[90vh] lg:max-h-[88vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-6 shadow-hh-lg sm:max-w-2xl">
 						<DialogHeader>
 							<DialogTitle className="text-[22px] leading-[1.3] font-extrabold tracking-[-0.01em] text-hh-ink">
 								{t("declareContribution")}
@@ -440,8 +440,10 @@ export function ContributionDashboard() {
 								{t("dialogDescription")}
 							</DialogDescription>
 						</DialogHeader>
-						<div className="space-y-4">
-							<div>
+						{/* MODAL-FIT-R1 D2：短字段两列平铺（申请积分/证据链接并排，
+							类型选择与详细描述长字段通栏）；字段顺序、校验、提交链路零变化 */}
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+							<div className="sm:col-span-2">
 								<Label htmlFor="type" className={HH_LABEL}>
 									{t("contributionType")}
 								</Label>
@@ -481,7 +483,7 @@ export function ContributionDashboard() {
 									</SelectContent>
 								</Select>
 							</div>
-							<div>
+							<div className="sm:col-span-2">
 								<Label
 									htmlFor="description"
 									className={HH_LABEL}

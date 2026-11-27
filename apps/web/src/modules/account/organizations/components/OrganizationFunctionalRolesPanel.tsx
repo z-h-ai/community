@@ -1039,7 +1039,9 @@ export function OrganizationFunctionalRolesPanel({
 					}
 				}}
 			>
-				<DialogContent className="max-w-lg">
+				{/* MODAL-FIT-R1 D2：表单档 sm:max-w-2xl（显式声明，不依赖共享默认值）；
+					移动端回落共享 max-w-[calc(100%-2rem)]，不再被无前缀 max-w-lg 锁死 */}
+				<DialogContent className="sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle>编辑职能角色</DialogTitle>
 						<DialogDescription>
