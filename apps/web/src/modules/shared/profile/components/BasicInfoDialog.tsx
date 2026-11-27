@@ -1,5 +1,6 @@
 "use client";
 
+import { WechatQrCodeUpload } from "@account/profile/components/WechatQrCodeUpload";
 import { config } from "@community/config";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -34,7 +35,6 @@ import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDebounceCallback } from "usehooks-ts";
 import { z } from "zod/v4";
-import { WechatQrCodeUpload } from "@account/profile/components/WechatQrCodeUpload";
 
 // 性别选项配置
 const GENDER_OPTIONS = [
