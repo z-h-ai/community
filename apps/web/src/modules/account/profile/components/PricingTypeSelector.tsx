@@ -89,7 +89,7 @@ export function PricingTypeSelector({
 						newValue === "null" ? null : (newValue as PricingType),
 					)
 				}
-				className="grid grid-cols-2 gap-3"
+				className="grid grid-cols-1 gap-4 sm:grid-cols-2"
 			>
 				{PRICING_TYPE_OPTIONS.map((option) => {
 					const IconComponent = option.icon;

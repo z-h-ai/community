@@ -804,7 +804,8 @@ export function SendCommunicationForm({
 				</Form>
 
 				<AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
-					<AlertDialogContent className="max-h-[90vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+					{/* MODAL-FIT-R1：确认发送含摘要/预览内容 2xl 档；高度收敛到 88vh 内 */}
+					<AlertDialogContent className="max-h-[85vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-2xl lg:max-h-[88vh]">
 						<AlertDialogHeader>
 							<AlertDialogTitle className="flex items-center space-x-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 								{formData && getTypeIcon()}

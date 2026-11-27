@@ -131,7 +131,8 @@ export function BasicInfoSection({
 				</div>
 			</CardHeader>
 			<CardContent className="pt-4">
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{/* MODAL-FIT-R1-E：字段展示栅格两列封顶 + gap-4（用户点名「组织申请拥挤」病根一半） */}
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<div className={fieldClassName}>
 						<label className={labelClassName}>
 							<UserIcon className="h-3 w-3" />

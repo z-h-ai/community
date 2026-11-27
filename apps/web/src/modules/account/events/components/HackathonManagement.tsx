@@ -584,7 +584,7 @@ export function HackathonManagement({
 							</CardTitle>
 						</CardHeader>
 						<CardContent className="space-y-4">
-							<div className="grid grid-cols-2 gap-4">
+							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 								<div>
 									<Label htmlFor="maxTeamSize">
 										最大团队规模
@@ -836,7 +836,7 @@ export function HackathonManagement({
 													删除
 												</Button>
 											</div>
-											<div className="grid grid-cols-2 gap-4">
+											<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 												<div>
 													<Label>奖项名称</Label>
 													<Input
@@ -986,7 +986,7 @@ export function HackathonManagement({
 														删除
 													</Button>
 												</div>
-												<div className="grid grid-cols-2 gap-4">
+												<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 													<div>
 														<Label>
 															{type === "tools"

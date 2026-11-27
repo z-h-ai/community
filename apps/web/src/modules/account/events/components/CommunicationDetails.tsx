@@ -188,7 +188,9 @@ export function CommunicationDetails({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[80vh] max-w-4xl overflow-hidden rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+			{/* MODAL-FIT-R1：详情/记录列表 3xl 上限档；box flex-col + 正文滚动，
+				header 与统计常驻，避免 80vh 截断无兜底滚动 */}
+			<DialogContent className="flex max-h-[85vh] flex-col overflow-hidden rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-3xl lg:max-h-[88vh]">
 				<DialogHeader>
 					<div className="flex items-center space-x-3">
 						{communication.type === "EMAIL" ? (
@@ -215,7 +217,7 @@ export function CommunicationDetails({
 					</div>
 				</DialogHeader>
 
-				<div className="space-y-6">
+				<div className="min-h-0 flex-1 space-y-6 overflow-y-auto">
 					{/* 统计概览 */}
 					<Card className={HH_CARD}>
 						<CardHeader className="border-b-0 px-0 pb-3 pt-0">
@@ -324,12 +326,12 @@ export function CommunicationDetails({
 					{/* 发送记录 */}
 					<Card className={HH_CARD}>
 						<CardHeader className="border-b-0 px-0 pb-3 pt-0">
-							<div className="flex items-center justify-between">
+							<div className="flex items-center justify-between gap-2">
 								<CardTitle className={HH_H3}>
 									发送记录
 								</CardTitle>
-								<div className="flex items-center space-x-2">
-									<div className="relative">
+								<div className="flex min-w-0 items-center space-x-2">
+									<div className="relative min-w-0 flex-1 sm:max-w-64">
 										<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hh-muted" />
 										<Input
 											placeholder="搜索用户..."
@@ -337,13 +339,17 @@ export function CommunicationDetails({
 											onChange={(e) =>
 												setSearchTerm(e.target.value)
 											}
-											className="w-64 pl-10"
+											className="w-full pl-10"
 										/>
 									</div>
 									<Button
 										size="sm"
 										variant="outline"
-										className={cn(HH_BTN_GHOST, HH_BTN_SM)}
+										className={cn(
+											HH_BTN_GHOST,
+											HH_BTN_SM,
+											"shrink-0",
+										)}
 									>
 										<Download className="mr-2 h-4 w-4" />
 										导出

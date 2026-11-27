@@ -32,8 +32,8 @@ import { withQuery } from "ufo";
 import { z } from "zod/v4";
 import {
 	type OAuthProvider,
-	oAuthProviders,
 	WECHAT_LOGIN_ENABLED,
+	oAuthProviders,
 } from "../constants/oauth-providers";
 import { SocialSigninButton } from "./SocialSigninButton";
 import { HH_BTN_GHOST, HH_BTN_LG, HH_BTN_PRIMARY } from "./huahuo-form";
@@ -288,7 +288,9 @@ export function LoginMethodSelector() {
 					}
 				}}
 			>
-				<DialogContent>
+				{/* MODAL-FIT-R1 D2：确认/提示档 sm:max-w-md（DialogContent 纯确认框
+					也显式声明宽度，不依赖共享默认值） */}
+				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle>{agreementDialogTitle}</DialogTitle>
 						<DialogDescription>

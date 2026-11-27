@@ -146,8 +146,10 @@ const TYPE_LABEL: Record<string, string> = {
 
 // GAP-11：弹层语言（值表 §10.6 `.box` 同族档；org settings 常量模块无此档，
 // 按「同值复写、取值源唯一」先例在本域文件内复写，不跨域补导出）
+// MODAL-FIT-R1 D2：桌面高度上限收到 88vh（移动默认 + 单 lg 档，X-8 合规），
+// 移动端保持 90vh 兜底；宽度档由各 DialogContent 实例显式声明
 const HH_DIALOG_CONTENT =
-	"max-h-[90vh] gap-4 overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg";
+	"max-h-[90vh] lg:max-h-[88vh] gap-4 overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg";
 const HH_DIALOG_TITLE = "text-lg leading-[1.3] font-extrabold text-hh-ink";
 const HH_DIALOG_ACTION = `${HH_BTN_PRIMARY} ${HH_BTN_SM}`;
 const HH_DIALOG_CANCEL = `rounded-full border-0 bg-hh-surface text-hh-ink shadow-hh hover:border-transparent hover:bg-hh-fill hover:text-hh-ink ${HH_BTN_SM}`;

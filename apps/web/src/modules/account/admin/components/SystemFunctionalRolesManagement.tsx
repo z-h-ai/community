@@ -520,7 +520,8 @@ export function SystemFunctionalRolesManagement() {
 						</p>
 					</div>
 					<div className="mt-4 space-y-3">
-						<div className="grid gap-3 sm:grid-cols-2">
+						{/* MODAL-FIT-R1-E：字段栅格 gap-4 呼吸感 */}
+						<div className="grid gap-4 sm:grid-cols-2">
 							<div className="space-y-2">
 								<Label className={HH_FIELD} htmlFor="roleName">
 									角色翻译 key（英文）
@@ -606,7 +607,8 @@ export function SystemFunctionalRolesManagement() {
 				open={!!editingRole}
 				onOpenChange={(open) => !open && closeEditDialog()}
 			>
-				<DialogContent className={HH_DIALOG_CONTENT}>
+				{/* MODAL-FIT-R1：表单类定档 2xl，覆盖 token 内 sm:max-w-lg */}
+				<DialogContent className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}>
 					<DialogHeader>
 						<DialogTitle className={HH_DIALOG_TITLE}>
 							编辑系统职能角色
@@ -699,7 +701,10 @@ export function SystemFunctionalRolesManagement() {
 				open={isCreateConfirmOpen}
 				onOpenChange={setIsCreateConfirmOpen}
 			>
-				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+				{/* MODAL-FIT-R1：确认类定档 md，覆盖 token 内 sm:max-w-lg */}
+				<AlertDialogContent
+					className={`${HH_DIALOG_CONTENT} sm:max-w-md`}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className={HH_DIALOG_TITLE}>
 							确认新建系统职能角色？
@@ -728,7 +733,10 @@ export function SystemFunctionalRolesManagement() {
 				open={isEditConfirmOpen}
 				onOpenChange={setIsEditConfirmOpen}
 			>
-				<AlertDialogContent className={HH_DIALOG_CONTENT}>
+				{/* MODAL-FIT-R1：确认类定档 md，覆盖 token 内 sm:max-w-lg */}
+				<AlertDialogContent
+					className={`${HH_DIALOG_CONTENT} sm:max-w-md`}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className={HH_DIALOG_TITLE}>
 							确认保存职能角色？

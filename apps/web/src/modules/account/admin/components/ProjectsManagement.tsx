@@ -637,7 +637,8 @@ export function ProjectsManagement() {
 				open={deleteDialogOpen}
 				onOpenChange={setDeleteDialogOpen}
 			>
-				<AlertDialogContent>
+				{/* MODAL-FIT-R1：确认类显式定档 md（SHELL 拟改共享默认 2xl，实例须自写宽度） */}
+				<AlertDialogContent className="sm:max-w-md">
 					<AlertDialogHeader>
 						<AlertDialogTitle>确认删除作品</AlertDialogTitle>
 						<AlertDialogDescription>

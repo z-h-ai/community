@@ -573,7 +573,8 @@ export function VolunteerManagement({
 				open={isApprovalDialogOpen}
 				onOpenChange={setIsApprovalDialogOpen}
 			>
-				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+				{/* MODAL-FIT-R1：拒绝原因轻表单 md 档（显式覆盖共享默认，避免随 SHELL 基线漂移） */}
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 							拒绝志愿者申请

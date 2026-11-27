@@ -439,7 +439,8 @@ export function BasicInfoForm({
 												</span>
 											</Button>
 										</DialogTrigger>
-										<DialogContent className="max-h-[85vh] w-[min(100vw-2rem,1100px)] max-w-5xl overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+										{/* MODAL-FIT-R1：富文本弹窗编辑统一 3xl 上限档（原 max-w-5xl 超口径） */}
+										<DialogContent className="max-h-[85vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-3xl">
 											<DialogHeader>
 												<DialogTitle className="flex items-center gap-2">
 													<ArrowsPointingOutIcon className="w-5 h-5" />

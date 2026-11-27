@@ -566,7 +566,8 @@ export function OrganizationFunctionalRolesPanel({
 						<h4 className="text-sm font-semibold text-hh-muted">
 							创建组织自定义角色
 						</h4>
-						<div className="grid gap-3 md:grid-cols-2">
+						{/* MODAL-FIT-R1-E：字段栅格 gap-4 呼吸感 */}
+						<div className="grid gap-4 md:grid-cols-2">
 							<div className="space-y-2">
 								<Label htmlFor="roleName">角色名称</Label>
 								<Input
@@ -761,7 +762,8 @@ export function OrganizationFunctionalRolesPanel({
 						<h4 className="text-sm font-semibold text-hh-muted">
 							新增任期
 						</h4>
-						<div className="grid gap-3 md:grid-cols-2">
+						{/* MODAL-FIT-R1-E：字段栅格 gap-4 呼吸感 */}
+						<div className="grid gap-4 md:grid-cols-2">
 							<div className="space-y-2">
 								<Label htmlFor="memberSelect">选择成员</Label>
 								<Select
@@ -1039,7 +1041,9 @@ export function OrganizationFunctionalRolesPanel({
 					}
 				}}
 			>
-				<DialogContent className="max-w-lg">
+				{/* MODAL-FIT-R1 D2：表单档 sm:max-w-2xl（显式声明，不依赖共享默认值）；
+					移动端回落共享 max-w-[calc(100%-2rem)]，不再被无前缀 max-w-lg 锁死 */}
+				<DialogContent className="sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle>编辑职能角色</DialogTitle>
 						<DialogDescription>

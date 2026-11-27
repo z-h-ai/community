@@ -77,7 +77,9 @@ export function SendMessageModal({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-lg">
+			{/* MODAL-FIT-R1 D2：表单档 sm:max-w-2xl（正文 textarea 属长字段，
+				单列通栏即可，无需两列栅格）；移动端回落共享全宽档 */}
+			<DialogContent className="sm:max-w-2xl">
 				<DialogHeader>
 					<DialogTitle>群发消息</DialogTitle>
 					<DialogDescription>{recipientText}</DialogDescription>

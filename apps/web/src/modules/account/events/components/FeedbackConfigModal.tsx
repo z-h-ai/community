@@ -119,7 +119,7 @@ export function FeedbackConfigModal({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+			<DialogContent className="sm:max-w-2xl max-h-[88vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
 					<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 						配置反馈问卷
@@ -257,56 +257,70 @@ export function FeedbackConfigModal({
 											/>
 										</div>
 
-										{/* Placeholder for text inputs */}
-										{(question.type === "text" ||
-											question.type === "textarea") && (
-											<div>
-												<label className="text-[13px] font-bold text-hh-ink">
-													输入提示
-												</label>
-												<Input
-													value={
-														question.placeholder ||
-														""
-													}
-													onChange={(e) =>
-														updateQuestion(index, {
-															placeholder:
-																e.target.value,
-														})
-													}
-													placeholder="可选的输入提示"
-												/>
-											</div>
-										)}
-
-										{/* Max Length for text inputs */}
-										{(question.type === "text" ||
-											question.type === "textarea") && (
-											<div>
-												<label className="text-[13px] font-bold text-hh-ink">
-													最大长度（可选）
-												</label>
-												<Input
-													type="number"
-													value={
-														question.maxLength || ""
-													}
-													onChange={(e) =>
-														updateQuestion(index, {
-															maxLength: e.target
-																.value
-																? Number.parseInt(
+										{/* Placeholder + Max Length for text inputs */}
+										<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+											{(question.type === "text" ||
+												question.type ===
+													"textarea") && (
+												<div>
+													<label className="text-[13px] font-bold text-hh-ink">
+														输入提示
+													</label>
+													<Input
+														value={
+															question.placeholder ||
+															""
+														}
+														onChange={(e) =>
+															updateQuestion(
+																index,
+																{
+																	placeholder:
 																		e.target
 																			.value,
-																	)
-																: undefined,
-														})
-													}
-													placeholder="不限制"
-												/>
-											</div>
-										)}
+																},
+															)
+														}
+														placeholder="可选的输入提示"
+													/>
+												</div>
+											)}
+
+											{/* Max Length for text inputs */}
+											{(question.type === "text" ||
+												question.type ===
+													"textarea") && (
+												<div>
+													<label className="text-[13px] font-bold text-hh-ink">
+														最大长度（可选）
+													</label>
+													<Input
+														type="number"
+														value={
+															question.maxLength ||
+															""
+														}
+														onChange={(e) =>
+															updateQuestion(
+																index,
+																{
+																	maxLength: e
+																		.target
+																		.value
+																		? Number.parseInt(
+																				e
+																					.target
+																					.value,
+																			)
+																		: undefined,
+																},
+															)
+														}
+														placeholder="不限制"
+													/>
+												</div>
+											)}
+										</div>
 
 										{/* Options for choice questions */}
 										{(question.type === "single_choice" ||

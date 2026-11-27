@@ -112,7 +112,7 @@ export function ProfileCoreDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+			<DialogContent className="sm:max-w-2xl max-h-[88vh] overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						<User className="h-5 w-5" />
@@ -161,7 +161,7 @@ export function ProfileCoreDialog({
 							)}
 						/>
 
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<FormField
 								control={form.control}
 								name="userRoleString"
@@ -231,41 +231,40 @@ export function ProfileCoreDialog({
 									</FormItem>
 								)}
 							/>
+							<FormField
+								control={form.control}
+								name="currentWorkOn"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>当前在做</FormLabel>
+										<FormControl>
+											<Input
+												{...field}
+												placeholder="如：在做AI产品"
+												maxLength={CURRENT_WORK_MAX}
+											/>
+										</FormControl>
+										<div className="flex items-center justify-between">
+											<FormDescription>
+												一句话描述即可（10字以内）
+											</FormDescription>
+											<span
+												className={cn(
+													"text-sm",
+													isCurrentWorkExceeded
+														? HH_CHAR_COUNTER_DANGER
+														: "text-muted-foreground",
+												)}
+											>
+												{currentWorkOnValue.length}/
+												{CURRENT_WORK_MAX}
+											</span>
+										</div>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 						</div>
-
-						<FormField
-							control={form.control}
-							name="currentWorkOn"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>当前在做</FormLabel>
-									<FormControl>
-										<Input
-											{...field}
-											placeholder="如：在做AI产品"
-											maxLength={CURRENT_WORK_MAX}
-										/>
-									</FormControl>
-									<div className="flex items-center justify-between">
-										<FormDescription>
-											一句话描述即可（10字以内）
-										</FormDescription>
-										<span
-											className={cn(
-												"text-sm",
-												isCurrentWorkExceeded
-													? HH_CHAR_COUNTER_DANGER
-													: "text-muted-foreground",
-											)}
-										>
-											{currentWorkOnValue.length}/
-											{CURRENT_WORK_MAX}
-										</span>
-									</div>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
 
 						<DialogFooter>
 							<Button

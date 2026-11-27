@@ -33,11 +33,11 @@ import {
 import { Form } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
-import { AlertTriangle, Lock, Shield, CheckCircle } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod/v4";
+import { AlertTriangle, CheckCircle, Lock, Shield } from "lucide-react";
 import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod/v4";
 
 const identityVerificationSchema = z.object({
 	realName: z
@@ -116,7 +116,7 @@ export function IdentityVerificationDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+			<DialogContent className="sm:max-w-2xl max-h-[88vh] overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						<Shield className="h-5 w-5 text-hh-muted" />
@@ -155,7 +155,7 @@ export function IdentityVerificationDialog({
 								</h3>
 							</div>
 
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{/* 真实姓名 */}
 								<FormField
 									control={form.control}
@@ -237,7 +237,7 @@ export function IdentityVerificationDialog({
 							</p>
 
 							{/* 收件人姓名和电话 */}
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								<FormField
 									control={form.control}
 									name="shippingName"

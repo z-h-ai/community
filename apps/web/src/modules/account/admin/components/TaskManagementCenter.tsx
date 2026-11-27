@@ -613,7 +613,8 @@ export function TaskManagementCenter() {
 					open={isDetailDialogOpen}
 					onOpenChange={setIsDetailDialogOpen}
 				>
-					<DialogContent className="sm:max-w-[800px] max-h-[80vh] overflow-y-auto">
+					{/* MODAL-FIT-R1：详情面板定档 3xl 上限（原 800px 超 768 档位口径） */}
+					<DialogContent className="sm:max-w-3xl max-h-[80vh] overflow-y-auto">
 						<DialogHeader>
 							<DialogTitle>{selectedTask.title}</DialogTitle>
 							<DialogDescription>

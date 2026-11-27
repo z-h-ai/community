@@ -132,7 +132,7 @@ export function VolunteerModal({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+			<DialogContent className="sm:max-w-2xl max-h-[85vh] lg:max-h-[88vh] overflow-y-auto rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 						<UserGroupIcon className="size-5 text-hh-muted" />
@@ -265,7 +265,7 @@ export function VolunteerModal({
 										</Button>
 									</div>
 
-									<div className="grid grid-cols-2 gap-3">
+									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 										<FormField
 											control={control}
 											name={`volunteerRoles.${index}.recruitCount`}

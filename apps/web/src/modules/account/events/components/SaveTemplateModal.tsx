@@ -105,7 +105,7 @@ export function SaveTemplateModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleClose}>
-			<DialogContent className="max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+			<DialogContent className="sm:max-w-md rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
 				<DialogHeader>
 					<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
 						保存为模板

@@ -11,6 +11,10 @@
  * 逻辑/数据流零变化。
  */
 
+import {
+	AdminPermission,
+	hasPermission,
+} from "@community/lib-shared/auth/permissions";
 import { Button } from "@community/ui/ui/button";
 import {
 	Dialog,
@@ -54,10 +58,6 @@ import {
 	UserGroupIcon,
 } from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-	AdminPermission,
-	hasPermission,
-} from "@community/lib-shared/auth/permissions";
 import { useOptionalSession } from "@shared/auth/hooks/use-session";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -336,6 +336,7 @@ export function VolunteerRoleManagement() {
 									添加角色
 								</Button>
 							</DialogTrigger>
+							{/* MODAL-FIT-R1：表单类定档 2xl（已合规保留），间距压缩+两列提前到 sm 降滚动 */}
 							<DialogContent
 								className={`${HH_DIALOG_CONTENT} sm:max-w-2xl`}
 							>
