@@ -51,6 +51,7 @@ import { LocaleSwitch } from "@community/ui/shared/LocaleSwitch";
 import { Button } from "@community/ui/ui/button";
 import { Skeleton } from "@community/ui/ui/skeleton";
 import {
+	ArrowRightStartOnRectangleIcon,
 	BookOpenIcon,
 	BookmarkIcon,
 	BriefcaseIcon,
@@ -617,50 +618,62 @@ export default function MePage() {
 									}}
 									isLoading={false}
 									showCount={false}
-									isLast
 								/>
 								<SettingsRow label={t("mePage.darkMode")}>
 									<ColorModeToggle />
 								</SettingsRow>
-								<SettingsRow
-									label={t("mePage.language")}
-									isLast
-								>
+								<SettingsRow label={t("mePage.language")}>
 									{config.i18n.enabled ? (
 										<LocaleSwitch
 											onLocaleChange={updateLocale}
 										/>
 									) : null}
 								</SettingsRow>
-							</div>
-							<Button
-								asChild
-								variant="outline"
-								size="sm"
-								className={cn(HH_BTN_GHOST, "mt-3 w-full")}
-							>
+								{/* D1（FORM-SOLO-R1）：反馈从底部全宽按钮收编为设置列表行，与相邻行同构 */}
 								<a
 									href={COMMUNITY_FEEDBACK_FORM_URL}
 									target="_blank"
 									rel="noreferrer"
+									className={cn(
+										HH_ROW,
+										"min-h-11 justify-between rounded-[8px] px-2 transition-colors duration-200 hover:bg-hh-fill",
+									)}
 								>
-									{t("mePage.feedbackSuggestion")}
+									<div className="flex items-center gap-3">
+										<ChatBubbleLeftRightIcon className="h-4 w-4 shrink-0 text-hh-muted" />
+										<span className="text-sm font-semibold text-hh-ink">
+											{t("mePage.feedbackSuggestion")}
+										</span>
+									</div>
+									<ChevronRightIcon className="h-4 w-4 shrink-0 text-hh-muted" />
 								</a>
-							</Button>
+								{/* D1（FORM-SOLO-R1）：退出登录入列（用户裁决④）红字行，页面底部全宽按钮删除 */}
+								<button
+									type="button"
+									onClick={handleLogout}
+									disabled={isLoggingOut}
+									className={cn(
+										HH_ROW,
+										HH_ROW_LAST,
+										"min-h-11 w-full justify-between rounded-[8px] px-2 text-left transition-colors duration-200 hover:bg-hh-fill disabled:pointer-events-none disabled:opacity-40",
+									)}
+								>
+									<div className="flex items-center gap-3">
+										<ArrowRightStartOnRectangleIcon className="h-4 w-4 shrink-0 text-hh-orange-d" />
+										<span
+											className={cn(
+												"text-sm font-semibold",
+												HH_BTN_DANGER,
+											)}
+										>
+											{t("mePage.logout")}
+										</span>
+									</div>
+								</button>
+							</div>
 						</Section>
 					</div>
 				</div>
-
-				{/* 退出登录（值表 §11.4：花火无红色系，ghost 壳 + orange-d 文字） */}
-				<Button
-					type="button"
-					variant="outline"
-					className={cn(HH_BTN_GHOST, HH_BTN_DANGER, "mt-3 w-full")}
-					disabled={isLoggingOut}
-					onClick={handleLogout}
-				>
-					{t("mePage.logout")}
-				</Button>
 			</div>
 		</div>
 	);
