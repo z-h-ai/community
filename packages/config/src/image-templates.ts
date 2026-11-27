@@ -1,5 +1,8 @@
 // 图片模板库配置
 // 存储不同类型活动的默认封面图片
+// 2026-11-27 用户裁决：原 9 个 URL 中 8 个 COS 全 404（桶文件已失）、1 个 unsplash
+// 外链不可控——全部换站内托管 SVG（apps/web/public/event-templates/<id>.svg，
+// 800×1067 3:4，花火视觉语言：暖黑/暖纸/橙/米白 + sparkle，随代码部署零外链依赖）
 
 export interface ImageTemplate {
 	id: string;
@@ -14,21 +17,21 @@ export const IMAGE_TEMPLATES: ImageTemplate[] = [
 	{
 		id: "tech-1",
 		name: "抽象网络",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/tech-3-technology.jpeg",
+		url: "/event-templates/tech-1.svg",
 		category: "tech",
 		description: "抽象网络连接图案",
 	},
 	{
 		id: "tech-2",
 		name: "数字艺术",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/tech-4-technology.jpeg",
+		url: "/event-templates/tech-2.svg",
 		category: "tech",
 		description: "数字化抽象艺术",
 	},
 	{
 		id: "tech-3",
 		name: "代码矩阵",
-		url: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&h=800&fit=crop&crop=center",
+		url: "/event-templates/tech-3.svg",
 		category: "tech",
 		description: "代码背景设计",
 	},
@@ -37,42 +40,42 @@ export const IMAGE_TEMPLATES: ImageTemplate[] = [
 	{
 		id: "gradient-1",
 		name: "科技渐变",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/tech-1-technology.jpeg",
+		url: "/event-templates/gradient-1.svg",
 		category: "gradient",
 		description: "蓝紫渐变科技背景",
 	},
 	{
 		id: "gradient-2",
 		name: "商务渐变",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/business-1-business.jpeg",
+		url: "/event-templates/gradient-2.svg",
 		category: "gradient",
 		description: "专业蓝色渐变背景",
 	},
 	{
 		id: "gradient-3",
 		name: "社交渐变",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/social-1-social.jpeg",
+		url: "/event-templates/gradient-3.svg",
 		category: "gradient",
 		description: "温暖橙色渐变背景",
 	},
 	{
 		id: "gradient-4",
 		name: "社区渐变",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/social-4-social.jpeg",
+		url: "/event-templates/gradient-4.svg",
 		category: "gradient",
 		description: "社区友好渐变",
 	},
 	{
 		id: "gradient-6",
 		name: "几何科技",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/tech-2-technology.jpeg",
+		url: "/event-templates/gradient-6.svg",
 		category: "gradient",
 		description: "几何图形科技风格",
 	},
 	{
 		id: "gradient-7",
 		name: "抽象线条",
-		url: "https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com/public/event-templates/business-3-business.jpeg",
+		url: "/event-templates/gradient-7.svg",
 		category: "gradient",
 		description: "抽象线条设计",
 	},

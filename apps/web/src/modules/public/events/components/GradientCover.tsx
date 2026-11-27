@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@community/lib-shared/utils";
 import { useEffect, useState } from "react";
 
 /**
@@ -110,13 +111,16 @@ export function GradientCover({
 	}
 
 	const c = PALETTE[hashOf(id) % PALETTE.length];
-	const initial = [...String(title).trim()][0] ?? "活";
+	const text = String(title).trim() || "花火活动";
 	const isThumb = variant === "thumb";
 
 	return (
 		<div
 			aria-hidden={children ? undefined : true}
-			className={`relative flex items-center justify-center overflow-hidden ${className ?? ""}`}
+			// cn/twMerge 让调用方 position 类（如 EventCard 的 absolute inset-0）
+			// 覆盖默认 relative——此前模板字符串拼接两者共存，computed position
+			// 落 relative 且无内容高度，h=0 + overflow-hidden 把整块渐变裁空
+			className={cn("relative overflow-hidden", className)}
 			style={{
 				backgroundColor: c.bg,
 				backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0) 30%, ${c.overlay} 100%)`,
@@ -129,19 +133,27 @@ export function GradientCover({
 					style={{ background: c.shape, borderRadius: c.shapeRadius }}
 				/>
 			) : null}
-			{/* 标题首字（原型 avatar 语言 name.slice(0,1)）；有 children（详情头图
-				overlay 自带标题）时退场避免叠字 */}
+			{/* 有 children（详情头图 overlay 自带标题）时文字整体退场避免叠字；
+				thumb 小缩略空间有限保留首字；poster 排版完整标题（2026-11-26 用户
+				裁决：单字封面信息量太差，标题是封面内容的一部分） */}
 			{!children ? (
-				<span
-					className={
-						isThumb
-							? "font-brand text-sm font-bold"
-							: "font-brand text-4xl font-bold tracking-tight"
-					}
-					style={{ color: c.fg }}
-				>
-					{initial}
-				</span>
+				isThumb ? (
+					<span
+						className="absolute inset-0 flex items-center justify-center font-brand text-sm font-bold"
+						style={{ color: c.fg }}
+					>
+						{[...text][0]}
+					</span>
+				) : (
+					<span className="absolute inset-x-0 bottom-0 flex flex-col p-5">
+						<span
+							className="line-clamp-3 font-brand text-2xl font-bold leading-snug tracking-tight"
+							style={{ color: c.fg }}
+						>
+							{text}
+						</span>
+					</span>
+				)
 			) : null}
 			{inner}
 		</div>

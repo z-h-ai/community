@@ -85,6 +85,12 @@ interface GradientCoverProps {
 	className?: string;
 	/** 首字字号 class（默认自适应） */
 	textClassName?: string;
+	/**
+	 * 占位文字版式：glyph=居中首字（默认，posts/projects 列表缩略不变）；
+	 * title=左下完整标题排版（2026-11-26 用户裁决：活动门面单字信息量差，
+	 * EventFeaturedHero 推荐位用 title）
+	 */
+	titleLayout?: "glyph" | "title";
 }
 
 /** 纯渐变占位（无图片语义，直接渲染） */
@@ -93,20 +99,37 @@ export function GradientCover({
 	title,
 	className,
 	textClassName,
+	titleLayout = "glyph",
 }: GradientCoverProps) {
 	const preset = presetForSeed(seedId);
 	const glyph = firstGlyph(title);
+	const titleText = (title ?? "").trim();
+	const showTitle = titleLayout === "title" && titleText;
 	return (
 		<div
 			aria-hidden="true"
 			data-slot="gradient-cover"
 			className={cn(
-				"flex h-full w-full items-center justify-center overflow-hidden",
+				"flex h-full w-full overflow-hidden",
+				// title 版式走 flex-col justify-end（不依赖定位上下文，容器被
+				// 调用方 absolute 化时也不会错位）；glyph 版式保持居中
+				showTitle
+					? "flex-col justify-end"
+					: "items-center justify-center",
 				className,
 			)}
 			style={{ background: preset.background }}
 		>
-			{glyph ? (
+			{showTitle ? (
+				<span className="p-5">
+					<span
+						className="line-clamp-3 font-brand text-2xl font-bold leading-snug tracking-tight"
+						style={{ color: preset.text }}
+					>
+						{titleText}
+					</span>
+				</span>
+			) : glyph ? (
 				<span
 					className={cn(
 						"font-brand leading-none select-none",
@@ -133,6 +156,8 @@ interface GradientImageProps {
 	alt?: string;
 	/** 占位首字字号 class 透传 */
 	textClassName?: string;
+	/** 占位文字版式透传（glyph=首字 / title=标题排版） */
+	titleLayout?: "glyph" | "title";
 }
 
 /**
@@ -149,6 +174,7 @@ export function GradientImage({
 	imgClassName,
 	alt = "",
 	textClassName,
+	titleLayout,
 }: GradientImageProps) {
 	const [failed, setFailed] = useState(false);
 	const showImage = Boolean(src) && !failed;
@@ -162,6 +188,7 @@ export function GradientImage({
 				title={title}
 				className="absolute inset-0"
 				textClassName={textClassName}
+				titleLayout={titleLayout}
 			/>
 			{showImage ? (
 				// eslint-disable-next-line @next/next/no-img-element

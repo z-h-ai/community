@@ -39,6 +39,7 @@ import {
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
 import { GradientCover } from "@/modules/public/events/components/GradientCover";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
+import { getRandomTemplate } from "@community/config/image-templates";
 import { cacheInvalidation } from "@community/lib-client/cache-config";
 import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
 import { cn } from "@community/lib-shared/utils";
@@ -51,8 +52,8 @@ import {
 	ClockIcon,
 	PlusIcon,
 } from "@heroicons/react/24/outline";
-import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@shared/auth/hooks/use-session";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -299,7 +300,15 @@ export default function CreateEventPage() {
 	) => {
 		setIsLoading(true);
 		try {
-			const submitData = { ...data, status };
+			const submitData = {
+				...data,
+				status,
+				// 2026-11-26 用户裁决：未选封面时自动分配站内模板图——原先落库为空，
+				// 前端只能渲染单字渐变封面，观感差。按活动类型从模板库随机取一张
+				// （9 张均已站内托管，零外链依赖）
+				coverImage:
+					data.coverImage?.trim() || getRandomTemplate(data.type).url,
+			};
 
 			const response = await fetch("/api/events", {
 				method: "POST",

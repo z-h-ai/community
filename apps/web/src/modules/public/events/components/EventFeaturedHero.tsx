@@ -1,9 +1,9 @@
 "use client";
 
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
 import { getEventWallClock } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { CalendarDaysIcon, MapPinIcon } from "@heroicons/react/24/outline";
-import { GradientImage } from "@/modules/public/shared/components/GradientCover";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -128,8 +128,9 @@ export function EventFeaturedHero({
 				)}
 			>
 				{poster ? (
-					/* SHELL-S6（V05）：海报加载失败降级渐变+首字（PB-1 GradientImage
-					 * 语言），不再破图。无 poster 的纸底占位维持原设计不变。 */
+					/* SHELL-S6（V05）：海报加载失败降级渐变占位（PB-1 GradientImage
+					 * 语言），不再破图。2026-11-26 用户裁决：占位从居中首字升级为
+					 * 标题排版（titleLayout=title）——推荐位是活动门面，单字信息量差 */
 					<GradientImage
 						key={event.id}
 						src={poster}
@@ -138,6 +139,7 @@ export function EventFeaturedHero({
 						alt=""
 						className="absolute inset-0"
 						imgClassName="object-cover"
+						titleLayout="title"
 					/>
 				) : (
 					<span

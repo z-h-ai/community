@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Badge } from "@community/ui/ui/badge";
 
+import { GradientCover } from "@/modules/public/events/components/GradientCover";
 import {
 	stageOf,
 	stageTagLabel,
@@ -149,23 +150,17 @@ export function EvHead({
 				</dl>
 			</div>
 
-			{/* 海报列（style.css:333）：rotate(2deg)；阴影随纸色化改常规 shadow-hh-lg */}
+			{/* 海报列（style.css:333）：rotate(2deg)；阴影随纸色化改常规 shadow-hh-lg。
+				2026-11-26：历史活动 coverImage 存 COS 死链（桶文件已失），裸 img 破图
+				暴露——统一走 GradientCover，加载失败自动降级花火渐变+标题排版封面 */}
 			<div className="relative mt-6 lg:mt-0">
-				{event.coverImage ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
-						src={event.coverImage}
-						alt={event.title}
-						className="aspect-[3/4] w-full rotate-2 rounded-[16px] object-cover shadow-hh-lg"
-					/>
-				) : (
-					<div
-						aria-hidden="true"
-						className="relative aspect-[3/4] w-full rotate-2 overflow-hidden rounded-[16px] bg-hh-fill shadow-hh-lg"
-					>
-						<span className="absolute top-[-26%] right-[-14%] block aspect-square w-[64%] rounded-full bg-hh-orange-soft" />
-					</div>
-				)}
+				<GradientCover
+					id={event.id}
+					title={event.title}
+					coverImage={event.coverImage}
+					alt={event.title}
+					className="aspect-[3/4] w-full rotate-2 rounded-[16px] shadow-hh-lg"
+				/>
 			</div>
 		</section>
 	);
