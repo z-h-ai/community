@@ -200,7 +200,7 @@ export function SkillsManagementDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+			<DialogContent className="sm:max-w-3xl max-h-[88vh] overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						<Star className="h-5 w-5 text-hh-muted" />
@@ -211,7 +211,7 @@ export function SkillsManagementDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-6">
+				<div className="space-y-4">
 					{/* 已选择的技能 */}
 					{localSkills.length > 0 && (
 						<div className="space-y-3">
