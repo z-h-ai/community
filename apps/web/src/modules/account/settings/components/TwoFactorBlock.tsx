@@ -202,7 +202,8 @@ export function TwoFactorBlock() {
 			)}
 
 			<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-				<DialogContent>
+				{/* MODAL-FIT-R1：每视图仅单字段（密码/验证码）+ 128px QR，属提示类定档 md */}
+				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle>
 							{dialogView === "password"

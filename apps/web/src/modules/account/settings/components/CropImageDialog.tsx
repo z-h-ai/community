@@ -88,7 +88,8 @@ export function CropImageDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
+			{/* MODAL-FIT-R1：预览类定档 2xl；竖图裁剪画布随宽度撑高，桌面限高内滚兜底 */}
+			<DialogContent className="sm:max-w-2xl lg:max-h-[88vh] lg:overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle />
 				</DialogHeader>
