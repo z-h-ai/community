@@ -32,8 +32,8 @@ import { withQuery } from "ufo";
 import { z } from "zod/v4";
 import {
 	type OAuthProvider,
-	oAuthProviders,
 	WECHAT_LOGIN_ENABLED,
+	oAuthProviders,
 } from "../constants/oauth-providers";
 import { SocialSigninButton } from "./SocialSigninButton";
 import { HH_BTN_GHOST, HH_BTN_LG, HH_BTN_PRIMARY } from "./huahuo-form";

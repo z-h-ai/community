@@ -33,11 +33,11 @@ import {
 import { Form } from "@community/ui/ui/form";
 import { Input } from "@community/ui/ui/input";
 import { Textarea } from "@community/ui/ui/textarea";
-import { AlertTriangle, Lock, Shield, CheckCircle } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod/v4";
+import { AlertTriangle, CheckCircle, Lock, Shield } from "lucide-react";
 import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod/v4";
 
 const identityVerificationSchema = z.object({
 	realName: z

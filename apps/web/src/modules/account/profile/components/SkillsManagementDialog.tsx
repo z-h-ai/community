@@ -21,8 +21,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@community/ui/ui/dialog";
+import { Plus, Star, X } from "lucide-react";
 import { useState } from "react";
-import { Star, Plus, X } from "lucide-react";
 
 // 技能类别和选项（复用原有数据结构）
 const SKILL_CATEGORIES = {
