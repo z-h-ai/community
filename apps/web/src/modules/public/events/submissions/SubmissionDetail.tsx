@@ -447,8 +447,7 @@ export function SubmissionDetail({
 							<Button
 								asChild
 								variant="outline"
-								size="sm"
-								className={HH_BTN_GHOST}
+								className={HH_BTN_GHOST_SM}
 							>
 								<Link
 									href={`/events/${submission.eventId}/submissions/${submission.id}/edit`}
@@ -580,7 +579,14 @@ export function SubmissionDetail({
 										<Button
 											disabled
 											variant="ghost"
-											className="w-full col-span-2 !h-12 !rounded-full !border-transparent !bg-hh-fill !px-6 !text-base !font-brand !font-extrabold !text-hh-muted !shadow-none"
+											// FORM-SOLO-R1：八连 ! 手写副本收口 HH_VOTE_BIG 大投票档
+											// （唯一残差文字色 muted 用一处 ! 覆写；disabled 无
+											// hover，HH_VOTE_BIG 的 hover 类无副作用）
+											className={cn(
+												"w-full col-span-2",
+												HH_VOTE_BIG,
+												"!text-hh-muted",
+											)}
 										>
 											暂无法投票
 										</Button>
@@ -885,7 +891,6 @@ export function SubmissionDetail({
 								{submission.demoUrl && (
 									<div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
 										<Button
-											size="sm"
 											variant="secondary"
 											className={HH_BTN_GHOST_SM}
 											asChild

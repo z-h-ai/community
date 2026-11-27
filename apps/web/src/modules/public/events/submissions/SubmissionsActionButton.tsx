@@ -100,8 +100,12 @@ export function SubmissionsActionButton({
 		toast.error("需要报名才能提交作品");
 	};
 
-	const actionClassName =
-		className ?? `${HH_BTN_PRIMARY}${size === "lg" ? " !h-11 !px-6" : ""}`;
+	// FORM-SOLO-R1（FORM-CROSS-3）：删除 size==="lg" 死分支（!h-11 44px 非设计
+	// 档位 32/40/48）。两处调用点（EventSubmissionsGallery.tsx:760 传 size="sm"、
+	// submissions/page.tsx:78 传 size="lg"）均显式传 className，?? 兜底分支
+	// 实际不可达，删分支字符串行为零影响；size prop 类型保留（继续透传 Button
+	// size），只删死字符串。
+	const actionClassName = className ?? HH_BTN_PRIMARY;
 
 	if (!user) {
 		return (
