@@ -1,10 +1,11 @@
+import { GradientImage } from "@/modules/public/shared/components/GradientCover";
 import { cn } from "@community/lib-shared/utils";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HeroBanner } from "./hero-banner";
 import { getHomeCopy } from "./home-copy";
 import { type HomeEventItem, loadHomeData } from "./load-home-data";
-import { SectionTitle, WallSection } from "./wall-section";
+import { SectionTitle } from "./wall-section";
 
 /**
  * P070 首页（花火形态）· 工单 IMPL-R1-01 任务 1–3
@@ -98,12 +99,18 @@ function HomeEventCard({
 			/>
 			<div className="relative aspect-[16/9] overflow-hidden bg-hh-fill">
 				{event.coverImage ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
+					// PB-1 封面降级：库里的历史封面可能指向已失效的 COS 模板图
+					// （死链 404），走 GradientImage onError 回退花火渐变+标题排版，
+					// 不再破图。2026-11-27 用户裁决占位用完整标题（titleLayout）
+					<GradientImage
+						key={event.id}
 						src={event.coverImage}
+						seedId={event.id}
+						title={event.title}
 						alt=""
-						loading="lazy"
-						className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
+						className="absolute inset-0"
+						imgClassName="object-cover transition-transform duration-500 ease-hh group-hover:scale-[1.04]"
+						titleLayout="title"
 					/>
 				) : (
 					<div className="absolute inset-0 bg-hh-paper">
@@ -173,12 +180,17 @@ function PastEventRowCard({
 		>
 			<div className="relative aspect-[3/4] w-[72px] overflow-hidden rounded-[10px] bg-hh-fill">
 				{event.coverImage ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
+					// PB-1 降级：死链封面回退渐变+首字（72px 缩略放不下标题排版，
+					// 与 events 版 thumb 同口径用 glyph 小字号）
+					<GradientImage
+						key={event.id}
 						src={event.coverImage}
+						seedId={event.id}
+						title={event.title}
 						alt=""
-						loading="lazy"
-						className="absolute inset-0 h-full w-full object-cover"
+						className="absolute inset-0"
+						imgClassName="object-cover"
+						textClassName="text-sm font-bold"
 					/>
 				) : (
 					<div className="absolute inset-0 flex flex-col justify-end bg-hh-orange-soft p-1.5">
@@ -325,8 +337,9 @@ export async function HuahuoHome({ locale }: { locale: string }) {
 				)}
 			</section>
 
-			{/* A-02 作品墙（HOME-03 几何契约） */}
-			<WallSection wall={data.wall} copy={copy} />
+			{/* A-02 作品墙：2026-11-27 用户裁决整块隐藏（去留此前待裁决，现裁决
+				下线）。数据加载保留（loadHomeData.wall），恢复渲染即回：
+				<WallSection wall={data.wall} copy={copy} /> */}
 
 			{/* 往期活动（GAP-12：横向 72px 海报行卡 + 末尾 .card.soft 说明卡） */}
 			{data.pastEvents.length > 0 ? (

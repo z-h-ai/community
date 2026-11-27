@@ -82,7 +82,8 @@ const ZH: HomeCopy = {
 		},
 		{
 			title: "提交你的作品",
-			description: "在活动页提交作品，公开后进入作品墙与社区画廊。",
+			// 2026-11-27 作品墙整块隐藏后文案同步去掉「作品墙」提法
+			description: "在活动页提交作品，公开后进入社区画廊。",
 		},
 		{
 			title: "投票与复盘",
@@ -144,8 +145,7 @@ const EN: HomeCopy = {
 		},
 		{
 			title: "Submit your work",
-			description:
-				"Submit on the event page to enter the wall and gallery.",
+			description: "Submit on the event page to enter the gallery.",
 		},
 		{
 			title: "Vote and review",
