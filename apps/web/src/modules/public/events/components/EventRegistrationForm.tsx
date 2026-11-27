@@ -1184,7 +1184,9 @@ export function EventRegistrationForm({
 												</span>
 											</FormLabel>
 											<FormControl>
+												{/* MODAL-FIT-R1-B：Consent 选项横排，避免纵向堆叠拉高表单 */}
 												<RadioGroup
+													className="flex flex-wrap gap-x-6 gap-y-2"
 													value={
 														field.value === null
 															? ""
@@ -1318,7 +1320,10 @@ export function EventRegistrationForm({
 										setParticipationAgreementDialogOpen
 									}
 								>
-									<DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+									{/* MODAL-FIT-R1-D：X-SHELL-1 复核——max-w-2xl 无 sm: 前缀被基类
+									    sm:max-w-lg 覆盖（桌面恒 512 意图 672 失效）且挤掉移动兜底
+									    max-w-[calc(100%-2rem)]，补前缀后桌面 672 生效、390 恢复 sheet 边距 */}
+									<DialogContent className="max-h-[80vh] sm:max-w-2xl overflow-y-auto">
 										<DialogHeader>
 											<DialogTitle>参赛协议</DialogTitle>
 										</DialogHeader>

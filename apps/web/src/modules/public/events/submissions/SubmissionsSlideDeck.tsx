@@ -878,7 +878,9 @@ export function SubmissionsSlideDeck({
 				<Dialog open={isQrZoomOpen} onOpenChange={setIsQrZoomOpen}>
 					<DialogContent
 						showCloseButton={false}
-						className="max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-none rounded-[24px] border-hh-on-ink-chip bg-hh-ink p-5 text-hh-white sm:max-w-none"
+						// MODAL-FIT-R1-C2：二维码放大灯箱宽 calc(min(92vw,70vh)+40px) 在 390 视口为 ~399px 超出屏幕，
+						// 移动端补 max-w-[calc(100%-2rem)] 兜底（桌面 sm:max-w-none 不变）
+						className="max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-[calc(100%-2rem)] rounded-[24px] border-hh-on-ink-chip bg-hh-ink p-5 text-hh-white sm:max-w-none"
 					>
 						<div className="flex items-start justify-between gap-3">
 							<h2 className="min-w-0 text-2xl leading-[1.2] font-extrabold tracking-[-0.01em] text-hh-white lg:text-4xl">

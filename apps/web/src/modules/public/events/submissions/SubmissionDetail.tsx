@@ -649,7 +649,9 @@ export function SubmissionDetail({
 								>
 									<DialogContent
 										showCloseButton={false}
-										className={`max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-none text-hh-ink sm:max-w-none ${HH_MODAL_CONTENT}`}
+										// MODAL-FIT-R1-C2：二维码放大灯箱宽 calc(min(92vw,70vh)+40px) 在 390 视口为 ~399px 超出屏幕，
+										// 移动端补 max-w-[calc(100%-2rem)] 兜底（保留基类宽语义，桌面 sm:max-w-none 不变）
+										className={`max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-[calc(100%-2rem)] text-hh-ink sm:max-w-none ${HH_MODAL_CONTENT}`}
 									>
 										<div className="flex items-start justify-between gap-3">
 											<h2 className="min-w-0 font-brand text-[24px] font-extrabold leading-[1.3] tracking-[-0.01em] text-hh-ink lg:text-[28px]">

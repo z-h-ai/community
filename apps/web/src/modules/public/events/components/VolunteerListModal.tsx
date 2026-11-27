@@ -259,7 +259,9 @@ export function VolunteerListModal({
 	return (
 		<>
 			<Dialog open={isOpen} onOpenChange={onClose}>
-				<DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+				{/* MODAL-FIT-R1-C1：内容类超档上限，max-w-4xl(896) 收到 sm:max-w-3xl(768)；
+				    名单可超一屏 → 显式 flex flex-col 让头部+关闭常驻、名单区滚动 */}
+				<DialogContent className="max-w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col overflow-hidden sm:max-w-3xl">
 					<DialogHeader>
 						<DialogTitle className="flex items-center gap-2">
 							<UserGroupIcon className="w-5 h-5" />
@@ -271,7 +273,8 @@ export function VolunteerListModal({
 						</DialogDescription>
 					</DialogHeader>
 
-					<div className="space-y-4">
+					{/* MODAL-FIT-R1-C1：名单主体成为滚动区，min-h-0 让 flex 子项可收缩 */}
+					<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
 						{volunteerRoles.map((eventVolunteerRole) => {
 							const {
 								volunteerRole,

@@ -518,7 +518,9 @@ export function PaymentModal({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-md">
+			{/* MODAL-FIT-R1-D：X-SHELL-1 复核——max-w-md 无 sm: 前缀被基类 sm:max-w-lg
+			    覆盖（桌面恒 512 超确认档 448）且挤掉移动兜底，补前缀落实档位 */}
+			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>{t("title")}</DialogTitle>
 				</DialogHeader>
