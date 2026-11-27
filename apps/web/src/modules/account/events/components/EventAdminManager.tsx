@@ -539,7 +539,7 @@ export function EventAdminManager({ eventId }: EventAdminManagerProps) {
 
 								<div className="space-y-3">
 									<Label>权限设置</Label>
-									<div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 										<div className="flex items-center space-x-2">
 											<Checkbox
 												id="canEditEvent"

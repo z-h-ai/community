@@ -212,7 +212,8 @@ function RoleAssignDialog({
 				<div className="space-y-4">
 					{/* 用户信息 */}
 					<div className={HH_PANEL}>
-						<div className="grid grid-cols-2 gap-4 text-sm">
+						{/* MODAL-FIT-R1-E：移动端单列起（原无断点强双列） */}
+						<div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
 							<div>
 								<span className="font-semibold text-hh-ink">
 									用户:
@@ -553,7 +554,8 @@ function UserDetailsDialog({ user, trigger }: UserDetailsDialogProps) {
 								<h4 className={HH_CARD_LABEL}>
 									{section.title}
 								</h4>
-								<dl className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+								{/* MODAL-FIT-R1-E：字段键值两列封顶（撤 lg 三列）+ gap-4 */}
+								<dl className="mt-3 grid gap-4 sm:grid-cols-2">
 									{section.items.map((item) => (
 										<div
 											key={item.label}

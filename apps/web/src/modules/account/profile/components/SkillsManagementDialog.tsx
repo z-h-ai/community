@@ -211,7 +211,7 @@ export function SkillsManagementDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-4">
+				<div className="space-y-6">
 					{/* 已选择的技能 */}
 					{localSkills.length > 0 && (
 						<div className="space-y-3">
@@ -280,7 +280,8 @@ export function SkillsManagementDialog({
 							}{" "}
 							技能
 						</h4>
-						<div className="grid max-h-[200px] grid-cols-2 gap-2 overflow-y-auto rounded-[14px] border border-hh-line p-2 md:grid-cols-3 lg:grid-cols-4">
+						{/* MODAL-FIT-R1：标签墙多列豁免，间距升 gap-3/p-3 呼吸感 */}
+						<div className="grid max-h-[200px] grid-cols-2 gap-3 overflow-y-auto rounded-[14px] border border-hh-line p-3 md:grid-cols-3 lg:grid-cols-4">
 							{SKILL_CATEGORIES[
 								activeCategory as keyof typeof SKILL_CATEGORIES
 							]?.skills.map((skill) => {
@@ -292,7 +293,7 @@ export function SkillsManagementDialog({
 										variant="outline"
 										size="sm"
 										className={cn(
-											"h-8 justify-start border-transparent bg-hh-fill text-xs text-hh-ink shadow-none transition-colors duration-200 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d",
+											"h-8 justify-start border-transparent bg-hh-fill px-3 text-xs text-hh-ink shadow-none transition-colors duration-200 ease-hh hover:bg-hh-orange-soft hover:text-hh-orange-d",
 											isSelected &&
 												"bg-hh-selected text-hh-white hover:bg-hh-ink-2 hover:text-hh-white",
 										)}

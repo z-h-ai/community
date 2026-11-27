@@ -225,7 +225,8 @@ export function ImageCoverSelector({
 											{categoryNames[category] ||
 												category}
 										</h4>
-										<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
+										{/* MODAL-FIT-R1-E：缩略图墙多列豁免，gap 至少 gap-3 */}
+										<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
 											{categoryTemplates.map(
 												(template) => (
 													<button

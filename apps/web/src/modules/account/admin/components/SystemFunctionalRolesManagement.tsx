@@ -520,7 +520,8 @@ export function SystemFunctionalRolesManagement() {
 						</p>
 					</div>
 					<div className="mt-4 space-y-3">
-						<div className="grid gap-3 sm:grid-cols-2">
+						{/* MODAL-FIT-R1-E：字段栅格 gap-4 呼吸感 */}
+						<div className="grid gap-4 sm:grid-cols-2">
 							<div className="space-y-2">
 								<Label className={HH_FIELD} htmlFor="roleName">
 									角色翻译 key（英文）

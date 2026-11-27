@@ -268,7 +268,7 @@ export function QuestionsModal({
 								<div
 									key={question.id || `question-${index}`}
 									className={cn(
-										"space-y-3 rounded-[14px] border border-hh-line bg-hh-surface p-4 transition-all",
+										"space-y-4 rounded-[14px] border border-hh-line bg-hh-surface p-4 transition-all",
 										{
 											"opacity-50": isDragging,
 											"border-hh-orange shadow-hh":
@@ -346,7 +346,7 @@ export function QuestionsModal({
 										/>
 									</div>
 
-									<div className="gap-3 sm:grid sm:grid-cols-2">
+									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 										<div className="space-y-2">
 											<Label>问题描述（可选）</Label>
 											<Textarea
