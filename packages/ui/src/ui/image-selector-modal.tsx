@@ -146,7 +146,11 @@ export function ImageSelectorModal({
 					</div>
 				</DialogTrigger>
 
-				<DialogContent className="w-[95vw] max-w-5xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+				{/* MODAL-FIT-R1-B（00-统筹方案 §三 宽度三档）：模板画廊为超大
+				    内容类，落上限档 sm:max-w-3xl（768px），替换超档 max-w-5xl
+				    （1024px）；移除 w-[95vw]，恢复基线 w-full +
+				    max-w-[calc(100%-2rem)] 移动端全宽兜底。 */}
+				<DialogContent className="max-h-[90vh] overflow-y-auto p-4 sm:p-6 sm:max-w-3xl">
 					<DialogHeader className="pb-4">
 						<DialogTitle className="flex items-center gap-2 text-lg">
 							<Image className="h-5 w-5" />
