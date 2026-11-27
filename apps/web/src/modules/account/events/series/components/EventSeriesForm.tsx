@@ -191,15 +191,14 @@ export function EventSeriesForm({
 						</h2>
 					</div>
 					{/*
-						DARK-R1-22/23 桌面平铺：卡体改单 grid（md 起两列）。
-						短字段（系列名称/Slug/归属主办方/简介/标签/公开开关）按
-						auto-placement 并排，长字段（详细介绍）md:col-span-2 通栏；
-						DOM 字段顺序不变，移动端 grid-cols-1 单列不破版。
+						FORM-SOLO-R1：输入字段栅格全断点单列（撤销 DARK-R1-22/23
+						md 起两列），gap 维持原 18px；DOM 字段顺序不变，字段随
+						单列自然通栏，原 md:col-span-2 已随两列口径一并移除。
 					*/}
 					<div
 						className={cn(
 							HH_CARD_BODY,
-							"grid grid-cols-1 gap-[18px] md:grid-cols-2",
+							"grid grid-cols-1 gap-[18px]",
 						)}
 					>
 						<FormField
@@ -323,7 +322,7 @@ export function EventSeriesForm({
 							control={form.control}
 							name="richContent"
 							render={({ field }) => (
-								<FormItem className="gap-2 md:col-span-2">
+								<FormItem className="gap-2">
 									<FormLabel className={HH_FIELD_LABEL}>
 										详细介绍（可选）
 									</FormLabel>

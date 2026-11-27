@@ -131,9 +131,9 @@ export function BasicInfoForm({
 				</div>
 			</div>
 			<div className="space-y-6 px-4 py-6 md:px-6">
-				{/* DARK-RESPONSIVE-R1 T2：桌面 ≥lg 短字段两列平铺（标题+类型 /
-					组织+系列），长字段独立全宽；移动 <lg 单列自然 */}
-				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+				{/* FORM-SOLO-R1：输入字段栅格全断点单列（撤销 DARK-RESPONSIVE-R1 T2
+					≥lg 两列平铺），gap 维持原值 */}
+				<div className="grid grid-cols-1 gap-6">
 					<FormField
 						control={control}
 						name="title"
@@ -509,7 +509,7 @@ export function BasicInfoForm({
 					</div>
 
 					<div className="flex justify-center">
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+						<div className="grid grid-cols-1 gap-4 w-full">
 							<FormField
 								control={control}
 								name="startTime"
@@ -630,7 +630,7 @@ export function BasicInfoForm({
 						</h3>
 					</div>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+					<div className="grid grid-cols-1 gap-4">
 						<FormField
 							control={control}
 							name="maxAttendees"
