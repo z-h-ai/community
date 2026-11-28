@@ -28,7 +28,10 @@ import { HH_CARD_SOFT } from "@/modules/account/events/components/huahuo-events"
 import { HH_BTN_ICON_SM } from "@/modules/public/events/submissions/hh-style";
 import { HH_DROP_ZONE, HH_DROP_ZONE_ACTIVE } from "./huahuo-submissions";
 
-const MAX_ATTACHMENT_SIZE = 200 * 1024 * 1024; // 200MB
+// 单个附件上限。需与网关 nginx client_max_body_size（500m）和服务端
+// MAX_FILE_SIZE 默认值（uploads.ts / event-projects.ts）保持一致
+const MAX_ATTACHMENT_MB = 500;
+const MAX_ATTACHMENT_SIZE = MAX_ATTACHMENT_MB * 1024 * 1024;
 const MAX_ATTACHMENTS = 20;
 
 export type AttachmentDraft = SubmissionAttachmentInput & {
@@ -252,7 +255,7 @@ async function uploadFileWithProgress(
 		xhr.addEventListener("timeout", () => {
 			reject(new Error("上传超时，请重试"));
 		});
-		xhr.timeout = 120000; // 2分钟超时
+		xhr.timeout = 600000; // 10分钟超时：大附件在慢速网络下 2 分钟传不完
 		xhr.open("PUT", signedUrl);
 		if (file.type) {
 			xhr.setRequestHeader("Content-Type", file.type);
@@ -321,7 +324,9 @@ export function AttachmentUploader({
 
 			for (const file of acceptedFiles) {
 				if (file.size > MAX_ATTACHMENT_SIZE) {
-					toast.error(`${file.name} 超过 200MB 限制`);
+					toast.error(
+						`${file.name} 超过 ${MAX_ATTACHMENT_MB}MB 限制`,
+					);
 					continue;
 				}
 
@@ -459,7 +464,7 @@ export function AttachmentUploader({
 						拖拽或点击上传附件
 					</p>
 					<p className="text-xs text-hh-muted">
-						≤ 200MB，最多 {MAX_ATTACHMENTS} 个
+						≤ {MAX_ATTACHMENT_MB}MB，最多 {MAX_ATTACHMENTS} 个
 					</p>
 				</div>
 			</div>

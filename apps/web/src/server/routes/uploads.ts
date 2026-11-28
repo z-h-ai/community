@@ -115,8 +115,9 @@ const ALLOWED_CONTENT_TYPES = new Map([
 const MAX_PATH_LENGTH = 512;
 
 // DEF-SHELL-004（B3）：直传文件大小上限。与提交附件（event-projects.ts
-// MAX_FILE_SIZE）共用同一 env，默认 200MB——客户端既有上限语义不变
-const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 209_715_200);
+// MAX_FILE_SIZE）共用同一 env，默认 500MB——与客户端附件上限、网关
+// nginx client_max_body_size 保持一致
+const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 524_288_000);
 
 // S3 存储必需的环境变量
 const S3_REQUIRED_ENV_KEYS = [
@@ -535,7 +536,7 @@ export const uploadsRouter = new Hono<{
 					// DEF-SHELL-004（B3）：formData 此前为手动 as 断言（W-2 弱校验组），
 					// 文件/桶/路径/类型零 schema 约束直达 S3 签名层。补 zod：
 					// file 必须是 File 且非空、不超过 MAX_FILE_SIZE（与提交附件上限
-					// 同一 env，默认 200MB）；bucket/path/contentType 约束与
+					// 同一 env，默认 500MB）；bucket/path/contentType 约束与
 					// signed-upload-url 对齐；既有合法请求字段集合不变（100% 兼容）
 					file: z
 						.instanceof(File, { message: "File is required" })
