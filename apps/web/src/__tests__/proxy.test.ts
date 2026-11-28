@@ -147,6 +147,29 @@ describe("已登录访问 /auth/login：redirectTo 白名单", () => {
 		}
 	});
 
+	// TEAM-QR-01 回归修复补充：回跳白名单保持「只收相对路径」，没有为同源绝对地址
+	// 开口子。以下形似同源的绝对地址都必须被丢弃（同源判断若做前缀匹配就会中招）。
+	it.each([
+		["后缀拼接域名", "https://community.example.evil.com/phish"],
+		["子域名", "https://evil.community.example/phish"],
+		["http 冒充 https", "http://community.example/events"],
+		["非默认端口", "https://community.example:8443/events"],
+		[
+			"userinfo 冒充（真实主机是 evil.com）",
+			"https://community.example@evil.com/phish",
+		],
+		["路径落成协议相对形态", "https://community.example//evil.example/x"],
+	])("形似同源的绝对地址（%s）→ 回落默认落点", async (_label, value) => {
+		for (const name of ["redirectTo", "callbackUrl"]) {
+			const res = await run(
+				`/auth/login?${name}=${encodeURIComponent(value)}`,
+			);
+			expect(location(res), `${name}: ${value}`).toBe(
+				`${ORIGIN}${defaultSignInPath}`,
+			);
+		}
+	});
+
 	it("重定向响应不带外部域名字样", async () => {
 		const res = await run("/auth/login?redirectTo=https%3A%2F%2Fevil.com");
 

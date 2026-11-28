@@ -22,8 +22,15 @@ export const HackathonStageEnum = z.enum(HACKATHON_STAGE_VALUES);
  */
 export type HackathonStage = z.infer<typeof HackathonStageEnum>;
 
+/**
+ * maxTeamSize（队伍总人数，含队长）在 schema 层的绝对上限。
+ * 投稿接口 / 表单对 teamMemberIds 的 zod max() 以它为宽松外层兜底；真实容量
+ * 按活动配置由服务端校验（TEAM-QR-01 评审修正：全链路统一按总人数计）。
+ */
+export const MAX_TEAM_SIZE_LIMIT = 20;
+
 export const HackathonSettingsSchema = z.object({
-	maxTeamSize: z.number().int().min(1).max(20).default(5),
+	maxTeamSize: z.number().int().min(1).max(MAX_TEAM_SIZE_LIMIT).default(5),
 	allowSolo: z.boolean().default(true),
 });
 

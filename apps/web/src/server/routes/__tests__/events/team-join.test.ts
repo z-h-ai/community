@@ -80,10 +80,110 @@ const world = {
 	 * memberIds 不一致时用于验证「入队以事务内重读为准」。
 	 */
 	snapshotMemberIds: null as string[] | null,
-	otherTeam: null as { id: string } | null,
+	/**
+	 * 本活动下的其它投稿（「他队」查询的数据面）。每行带 status 与
+	 * project.isSubmission：报名时会为报名者的个人作品挂一条投稿行
+	 * （routes/events/registrations.ts，isSubmission=false），它不是一支队伍。
+	 */
+	otherSubmissions: [] as OtherSubmissionRow[],
 	registrationStatus: undefined as string | undefined,
 	event: {} as Record<string, unknown>,
 };
+
+interface OtherSubmissionRow {
+	id: string;
+	status: string;
+	project: {
+		userId: string;
+		isSubmission: boolean;
+		members: Array<{ userId: string }>;
+	};
+}
+
+/** 一支仍在生效的「真队伍」投稿：队长 other-captain，队员 other-member-1 */
+function otherTeamRow(
+	overrides: {
+		status?: string;
+		project?: Partial<OtherSubmissionRow["project"]>;
+	} = {},
+): OtherSubmissionRow {
+	return {
+		id: "other-sub",
+		status: "SUBMITTED",
+		...overrides,
+		project: {
+			userId: "other-captain",
+			isSubmission: true,
+			members: [{ userId: "other-member-1" }],
+			...overrides.project,
+		},
+	};
+}
+
+/**
+ * 极简 where 求值：像数据库一样只按「查询里实际写了的条件」过滤，所以查询条件
+ * 漏写（比如没限定 isSubmission / status）时数据行会如实命中——这正是要抓的回归。
+ * 只认他队查询会用到的键，遇到别的键直接抛错，避免 mock 悄悄放行。
+ */
+function matchesOtherTeamWhere(
+	row: OtherSubmissionRow,
+	where: Record<string, unknown>,
+): boolean {
+	for (const key of Object.keys(where)) {
+		if (!["eventId", "id", "status", "OR"].includes(key)) {
+			throw new Error(`unexpected key in other-team where: ${key}`);
+		}
+	}
+	if (where.eventId !== EVENT_ID) return false;
+	const idWhere = where.id as { not?: string } | undefined;
+	if (idWhere?.not !== undefined && row.id === idWhere.not) return false;
+	const statusWhere = where.status as { in?: string[] } | undefined;
+	if (statusWhere?.in && !statusWhere.in.includes(row.status)) return false;
+	const branches = where.OR as Array<{ project: Record<string, unknown> }>;
+	return branches.some((branch) => {
+		const projectWhere = branch.project;
+		for (const key of Object.keys(projectWhere)) {
+			if (!["isSubmission", "userId", "members"].includes(key)) {
+				throw new Error(`unexpected project filter: ${key}`);
+			}
+		}
+		if (
+			"isSubmission" in projectWhere &&
+			row.project.isSubmission !== projectWhere.isSubmission
+		) {
+			return false;
+		}
+		if (
+			"userId" in projectWhere &&
+			row.project.userId !== projectWhere.userId
+		) {
+			return false;
+		}
+		const membersWhere = projectWhere.members as
+			| { some?: { userId?: string } }
+			| undefined;
+		if (membersWhere) {
+			const some = membersWhere.some;
+			if (!some || Object.keys(some).join(",") !== "userId") {
+				throw new Error(
+					"unexpected members filter in other-team where",
+				);
+			}
+			if (!row.project.members.some((m) => m.userId === some.userId)) {
+				return false;
+			}
+		}
+		return true;
+	});
+}
+
+function findOtherTeamRow(args: { where: Record<string, unknown> }) {
+	return (
+		world.otherSubmissions.find((row) =>
+			matchesOtherTeamWhere(row, args.where),
+		) ?? null
+	);
+}
 
 function baseEvent() {
 	return {
@@ -144,7 +244,7 @@ beforeEach(() => {
 	world.token = TOKEN;
 	world.memberIds = [CAPTAIN_ID, "member-1"];
 	world.snapshotMemberIds = null;
-	world.otherTeam = null;
+	world.otherSubmissions = [];
 	world.registrationStatus = "APPROVED";
 	world.event = baseEvent();
 	notificationMock.NotificationService.createNotification.mockResolvedValue(
@@ -158,7 +258,7 @@ beforeEach(() => {
 	// ① 他队查询（带 OR）；② 令牌反查（带 teamJoinToken）；③ 管理端点按 id + eventId 直查
 	dbMock.eventProjectSubmission.findFirst.mockImplementation(
 		async ({ where }) => {
-			if (where.OR) return world.otherTeam;
+			if (where.OR) return findOtherTeamRow({ where });
 			if (where.teamJoinToken !== undefined) {
 				return where.teamJoinToken === world.token
 					? submissionRow()
@@ -170,8 +270,8 @@ beforeEach(() => {
 			return submissionRow();
 		},
 	);
-	txMock.eventProjectSubmission.findFirst.mockImplementation(
-		async () => world.otherTeam,
+	txMock.eventProjectSubmission.findFirst.mockImplementation(async (args) =>
+		findOtherTeamRow(args),
 	);
 	dbMock.eventProjectSubmission.update.mockImplementation(
 		async ({ data }) => {
@@ -436,12 +536,14 @@ describe("join 预览（公开，无 PII）", () => {
 		);
 
 		world.registrationStatus = "APPROVED";
-		world.otherTeam = { id: "other-sub" };
+		world.otherSubmissions = [
+			otherTeamRow({ project: { userId: "joiner-1" } }),
+		];
 		expect((await (await preview()).json()).data.reason).toBe(
 			"already_in_other_team",
 		);
 
-		world.otherTeam = null;
+		world.otherSubmissions = [];
 		world.event = {
 			...baseEvent(),
 			hackathonConfig: { settings: { maxTeamSize: 3 } },
@@ -574,9 +676,10 @@ describe("join 入队（POST，需登录）", () => {
 			world.registrationStatus = status;
 			const res = await postJoin();
 			expect(res.status, String(status)).toBe(403);
-			expect(await res.text()).toContain(
-				"请先报名活动，审核通过后再加入队伍",
-			);
+			const text = await res.text();
+			expect(text).toContain("请先报名活动，再加入队伍");
+			// PENDING 可入队：文案不得再声称「需要审核通过」
+			expect(text).not.toContain("审核通过");
 		}
 		expect(txMock.projectMember.createMany).not.toHaveBeenCalled();
 	});
@@ -591,24 +694,130 @@ describe("join 入队（POST，需登录）", () => {
 		expect(txMock.projectMember.createMany).toHaveBeenCalledTimes(1);
 	});
 
-	it("已是本活动其它队伍的队长或队员 → 409 指定文案", async () => {
-		as("joiner-1");
-		world.otherTeam = { id: "other-sub" };
+	// 「其它队伍」= 本活动下仍在生效的「真队伍」投稿（project.isSubmission = true，
+	// 状态 SUBMITTED / UNDER_REVIEW / APPROVED / AWARDED）里，该用户是队长或队员。
+	// 报名时为个人作品挂的投稿行（isSubmission=false）与已驳回的投稿都不算。
+	describe("「其它队伍」的判定口径", () => {
+		it.each(["SUBMITTED", "UNDER_REVIEW", "APPROVED", "AWARDED"])(
+			"仍在生效的投稿（%s）：当队长 → 409",
+			async (status) => {
+				as("other-captain");
+				world.otherSubmissions = [otherTeamRow({ status })];
 
-		const res = await postJoin();
+				const res = await postJoin();
 
-		expect(res.status).toBe(409);
-		expect(await res.text()).toContain("你已在该活动的其他队伍中");
-		expect(txMock.projectMember.createMany).not.toHaveBeenCalled();
-		// 他队查询限定同一活动、且排除本作品
-		expect(txMock.eventProjectSubmission.findFirst).toHaveBeenCalledWith(
-			expect.objectContaining({
-				where: expect.objectContaining({
-					eventId: EVENT_ID,
-					id: { not: SUBMISSION_ID },
-				}),
-			}),
+				expect(res.status).toBe(409);
+				expect(await res.text()).toContain("你已在该活动的其他队伍中");
+				expect(txMock.projectMember.createMany).not.toHaveBeenCalled();
+			},
 		);
+
+		it.each(["SUBMITTED", "UNDER_REVIEW", "APPROVED", "AWARDED"])(
+			"仍在生效的投稿（%s）：当队员 → 409",
+			async (status) => {
+				as("other-member-1");
+				world.otherSubmissions = [otherTeamRow({ status })];
+
+				expect((await postJoin()).status).toBe(409);
+				expect((await (await preview()).json()).data.reason).toBe(
+					"already_in_other_team",
+				);
+			},
+		);
+
+		it("他队查询：限定同活动、排除本作品、只认 isSubmission 的生效投稿", async () => {
+			as("other-captain");
+			world.otherSubmissions = [otherTeamRow()];
+
+			await postJoin();
+
+			const where =
+				txMock.eventProjectSubmission.findFirst.mock.calls[0][0].where;
+			expect(where).toMatchObject({
+				eventId: EVENT_ID,
+				id: { not: SUBMISSION_ID },
+			});
+			expect(where.status).toEqual({
+				in: ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "AWARDED"],
+			});
+			expect(where.OR).toHaveLength(2);
+			for (const branch of where.OR) {
+				expect(branch.project.isSubmission).toBe(true);
+			}
+		});
+
+		it("报名时挂上的个人作品（project.isSubmission=false）不算其它队伍 → 可入队", async () => {
+			// routes/events/registrations.ts：报名携带个人作品时会建一条
+			// DEMO_PROJECT 投稿行，project.userId = 报名者本人
+			as("joiner-1");
+			world.otherSubmissions = [
+				otherTeamRow({
+					status: "SUBMITTED",
+					project: {
+						userId: "joiner-1",
+						isSubmission: false,
+						members: [],
+					},
+				}),
+			];
+
+			const res = await postJoin();
+
+			expect(res.status).toBe(200);
+			expect(txMock.projectMember.createMany).toHaveBeenCalledTimes(1);
+			expect((await (await preview()).json()).data.reason).toBeNull();
+		});
+
+		it("个人作品上的队友关系（isSubmission=false）同样不算 → 可入队", async () => {
+			as("joiner-1");
+			world.otherSubmissions = [
+				otherTeamRow({
+					project: {
+						userId: "someone-else",
+						isSubmission: false,
+						members: [{ userId: "joiner-1" }],
+					},
+				}),
+			];
+
+			expect((await postJoin()).status).toBe(200);
+		});
+
+		it.each([
+			["队长", { userId: "joiner-1" }],
+			["队员", { userId: "other-captain" }],
+		])(
+			"已被驳回（REJECTED）的投稿：当%s 不算其它队伍 → 可入队",
+			async (_role, project) => {
+				as("joiner-1");
+				world.otherSubmissions = [
+					otherTeamRow({
+						status: "REJECTED",
+						project: {
+							...project,
+							isSubmission: true,
+							members: [{ userId: "joiner-1" }],
+						},
+					}),
+				];
+
+				const res = await postJoin();
+
+				expect(res.status).toBe(200);
+				expect(txMock.projectMember.createMany).toHaveBeenCalledTimes(
+					1,
+				);
+			},
+		);
+
+		it("生效状态集合之外的状态一律不拦截（白名单，而非只排除 REJECTED）", async () => {
+			as("joiner-1");
+			world.otherSubmissions = [
+				otherTeamRow({ status: "SOME_FUTURE_STATUS" }),
+			];
+
+			expect((await postJoin()).status).toBe(200);
+		});
 	});
 
 	it("队伍已满（hackathon maxTeamSize=3：队长 + 2 队员）→ 400「队伍已满」", async () => {
@@ -696,5 +905,21 @@ describe("join 入队（POST，需登录）", () => {
 			body: JSON.stringify({}),
 		});
 		expect(missing.status).toBe(400);
+	});
+
+	it("超长令牌（> 128 字符）→ 400，不查库不开事务", async () => {
+		as("joiner-1");
+
+		const res = await postJoin("x".repeat(129));
+
+		expect(res.status).toBe(400);
+		expect(dbMock.eventProjectSubmission.findFirst).not.toHaveBeenCalled();
+		expect(dbMock.$transaction).not.toHaveBeenCalled();
+	});
+
+	it("令牌恰为 128 字符仍在界内 → 按无效令牌 404", async () => {
+		as("joiner-1");
+
+		expect((await postJoin("x".repeat(128))).status).toBe(404);
 	});
 });

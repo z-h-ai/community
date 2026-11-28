@@ -1,13 +1,14 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { config } from "@community/config";
-import { getEventById } from "@community/lib-server/database";
-import { EventSubmissionForm } from "@/modules/account/events/components/submissions/EventSubmissionForm";
-import { SubmissionPageShell } from "@/modules/account/events/components/submissions/SubmissionPageShell";
 import type { EventSubmission } from "@/features/event-submissions/types";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { resolveTeamMaxSize } from "@/features/event-submissions/utils/team-join-policy";
+import { EventSubmissionForm } from "@/modules/account/events/components/submissions/EventSubmissionForm";
+import { SubmissionPageShell } from "@/modules/account/events/components/submissions/SubmissionPageShell";
+import { config } from "@community/config";
+import { getEventById } from "@community/lib-server/database";
 
 interface PageProps {
 	params: Promise<{ eventId: string; submissionId: string }>;
@@ -74,6 +75,7 @@ export default async function EditSubmissionPage({ params }: PageProps) {
 				initialData={submission}
 				mode="edit"
 				submissionFormConfig={submissionFormConfig}
+				maxTeamSize={resolveTeamMaxSize(event.hackathonConfig)}
 			/>
 		</SubmissionPageShell>
 	);

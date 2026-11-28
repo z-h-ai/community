@@ -10,6 +10,7 @@ import {
 	HH_PAGE_TITLE,
 } from "@/modules/account/events/components/huahuo-events";
 import { HH_TAB_TRIGGER } from "@/modules/public/events/detail/hh-style";
+import { buildPhotosLoginHref } from "@/modules/public/events/photos/login-callback";
 import {
 	PHOTO_ALBUM_SHARE_OPTIONS,
 	buildPhotoAlbumShareText,
@@ -359,7 +360,10 @@ export default function EventPhotosPage() {
 					label: "去登录",
 					onClick: () =>
 						router.push(
-							`/auth/login?callbackUrl=${encodeURIComponent(window.location.href)}`,
+							buildPhotosLoginHref(
+								window.location.href,
+								window.location.origin,
+							),
 						),
 				},
 			});
@@ -1623,7 +1627,10 @@ export default function EventPhotosPage() {
 							onClick={() => {
 								if (!session?.user) {
 									router.push(
-										`/auth/login?callbackUrl=${encodeURIComponent(window.location.href)}`,
+										buildPhotosLoginHref(
+											window.location.href,
+											window.location.origin,
+										),
 									);
 								} else {
 									router.push(`/events/${eventId}`);

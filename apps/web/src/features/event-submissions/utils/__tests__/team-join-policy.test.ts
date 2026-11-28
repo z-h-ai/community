@@ -6,6 +6,7 @@ import {
 	buildTeamJoinPath,
 	classifyJoinFailure,
 	evaluateTeamJoinEligibility,
+	getTeamMemberCap,
 	isEventEnded,
 	resolveTeamMaxSize,
 } from "../team-join-policy";
@@ -44,6 +45,24 @@ describe("resolveTeamMaxSize（容量口径）", () => {
 		expect(resolveTeamMaxSize({ settings: { maxTeamSize: "8" } })).toBe(5);
 		expect(resolveTeamMaxSize({ settings: { maxTeamSize: 99 } })).toBe(5);
 		expect(resolveTeamMaxSize({ settings: { maxTeamSize: 0 } })).toBe(5);
+	});
+});
+
+describe("getTeamMemberCap（容量换算成队员名额）", () => {
+	it("队员名额 = 容量 − 队长，且不为负", () => {
+		expect(getTeamMemberCap(1)).toBe(0);
+		expect(getTeamMemberCap(5)).toBe(4);
+		expect(getTeamMemberCap(10)).toBe(9);
+		expect(getTeamMemberCap(20)).toBe(19);
+	});
+
+	it("与 resolveTeamMaxSize 口径衔接：未配置容量 10 → 9 个队员", () => {
+		expect(getTeamMemberCap(resolveTeamMaxSize(null))).toBe(9);
+		expect(
+			getTeamMemberCap(
+				resolveTeamMaxSize({ settings: { maxTeamSize: 5 } }),
+			),
+		).toBe(4);
 	});
 });
 
@@ -215,10 +234,14 @@ describe("TEAM_JOIN_BLOCK_ERRORS（拒绝原因 → HTTP 契约）", () => {
 			status: 400,
 			message: "活动已结束，无法加入队伍",
 		});
-		expect(TEAM_JOIN_BLOCK_ERRORS.registration_required).toEqual({
-			status: 403,
-			message: "请先报名活动，审核通过后再加入队伍",
-		});
+		expect(TEAM_JOIN_BLOCK_ERRORS.registration_required.status).toBe(403);
+		// PENDING 报名也允许入队（现场口径），文案不得声称需要「审核通过」
+		expect(TEAM_JOIN_BLOCK_ERRORS.registration_required.message).toBe(
+			"请先报名活动，再加入队伍",
+		);
+		expect(
+			TEAM_JOIN_BLOCK_ERRORS.registration_required.message,
+		).not.toContain("审核通过");
 		expect(TEAM_JOIN_BLOCK_ERRORS.already_in_other_team).toEqual({
 			status: 409,
 			message: "你已在该活动的其他队伍中",

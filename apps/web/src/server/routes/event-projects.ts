@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
 import {
 	ACTIVE_REGISTRATION_STATUSES,
-	MAX_TEAM_MEMBERS,
 	isActiveRegistrationStatus,
 } from "@/features/event-submissions/constants";
 import {
@@ -17,9 +16,11 @@ import {
 	type TeamJoinBlockReason,
 	buildTeamJoinPath,
 	evaluateTeamJoinEligibility,
+	getTeamMemberCap,
 	isEventEnded,
 	resolveTeamMaxSize,
 } from "@/features/event-submissions/utils/team-join-policy";
+import { MAX_TEAM_SIZE_LIMIT } from "@/features/hackathon/config";
 import { NotificationService } from "@/features/notifications/service";
 import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
@@ -79,20 +80,20 @@ const baseSubmissionSchema = z.object({
 		.or(z.literal(""))
 		.transform((value) => sanitizeOptionalString(value)),
 	teamLeaderId: z.string().optional(),
+	// zod 只做宽松外层兜底（队伍总人数上限 − 队长）；真实容量按活动配置在
+	// 处理器里校验（assertTeamMemberCapacity，与扫码入队同口径）
 	teamMemberIds: z
 		.array(z.string())
-		.max(MAX_TEAM_MEMBERS)
+		.max(MAX_TEAM_SIZE_LIMIT - 1)
 		.optional()
 		.refine((ids) => !ids || new Set(ids).size === ids.length, {
 			message: "Duplicate team member ids are not allowed",
 		}),
 	// TEAM-QR-01：编辑表单加载时已知的成员快照（当时的队长 + 队员）。提供时服务端
 	// 保留「加载之后才出现」的成员（如二维码入队），避免旧表单状态把它们清掉；
-	// 不提供（旧客户端 / 其它 API 消费方）维持整体覆盖语义。上限 = 队长 + 队员。
-	knownTeamMemberIds: z
-		.array(z.string())
-		.max(MAX_TEAM_MEMBERS + 1)
-		.optional(),
+	// 不提供（旧客户端 / 其它 API 消费方）维持整体覆盖语义。上限 = 队长 + 队员
+	//（队伍总人数上限）。
+	knownTeamMemberIds: z.array(z.string()).max(MAX_TEAM_SIZE_LIMIT).optional(),
 	attachments: z.array(attachmentSchema).optional(),
 	communityUseAuthorization: z.boolean(),
 	customFields: z.record(z.string(), z.any()).optional(),
@@ -103,7 +104,11 @@ const updateSubmissionSchema = baseSubmissionSchema.partial();
 
 // TEAM-QR-01：扫码入队请求体。空串不做 min(1) 拦截，交给令牌反查按「无效令牌」404，
 // 与 GET 预览的口径一致；缺字段 / 非对象才是 400。
-const teamJoinSchema = z.object({ token: z.string() });
+// 评审修正补 max(128)：令牌是 43 字符的 base64url，超长串在入口即 400，不进库查询。
+const TEAM_JOIN_TOKEN_MAX_LENGTH = 128;
+const teamJoinSchema = z.object({
+	token: z.string().max(TEAM_JOIN_TOKEN_MAX_LENGTH),
+});
 
 // DEF-EVENTS-015（B3）：公开作品列表查询补 zod 枚举校验（W-2 弱校验收敛）。
 // 既有合法请求 100% 兼容（红线4）：前端现存调用面 sort 仅发
@@ -480,6 +485,11 @@ const app = new Hono()
 					leaderId,
 				);
 				await ensureUsersExist(sanitizedMembers);
+				// TEAM-QR-01 评审修正：容量按总人数（1 队长 + 队员），与扫码入队同口径
+				assertTeamMemberCapacity(
+					sanitizedMembers.length,
+					resolveTeamMaxSize(event.hackathonConfig),
+				);
 
 				const sanitizedTagline = taglineEnabled
 					? sanitizeOptionalString(payload.tagline)
@@ -641,6 +651,17 @@ const app = new Hono()
 					: getExistingMemberIds(submission);
 			await ensureUsersExist(memberIds);
 
+			// TEAM-QR-01 评审修正：容量按总人数（1 队长 + 队员），与扫码入队同一个
+			// resolveTeamMaxSize。只在本次请求显式设置名单时校验——没带 teamMemberIds
+			// 的保存（只改标题等）沿用现有名单，不逼存量超员队伍先裁人才能改作品。
+			const maxTeamSize = resolveTeamMaxSize(
+				submission.event.hackathonConfig,
+			);
+			const memberCap = getTeamMemberCap(maxTeamSize);
+			if (payload.teamMemberIds !== undefined) {
+				assertTeamMemberCapacity(memberIds.length, maxTeamSize);
+			}
+
 			const submissionFormConfig = normalizeSubmissionFormConfig(
 				submission.event.submissionFormConfig ?? null,
 			);
@@ -781,6 +802,7 @@ const app = new Hono()
 							? payload.knownTeamMemberIds
 							: undefined,
 					previousLeaderId: submission.project.userId,
+					memberCap,
 				});
 
 				// DEF-EVENTS-002（B1）：编辑后按状态机回退「待审核 SUBMITTED」
@@ -1445,6 +1467,8 @@ async function syncProjectMembers(
 		knownMemberIds?: string[];
 		/** 保存前的队长：更换队长时旧队长属于已知成员，不会被当成未知成员保留 */
 		previousLeaderId?: string;
+		/** 队员名额（活动容量 − 队长）；提供时合并结果不得超出 */
+		memberCap?: number;
 	},
 ) {
 	let memberIds = params.memberIds;
@@ -1491,6 +1515,7 @@ async function mergeUnknownProjectMembers(
 		memberIds: string[];
 		knownMemberIds: string[];
 		previousLeaderId?: string;
+		memberCap?: number;
 	},
 ): Promise<string[]> {
 	await lockProjectForTeamChange(tx, params.projectId);
@@ -1511,13 +1536,28 @@ async function mergeUnknownProjectMembers(
 		}
 	}
 
-	// 合并后可能超过表单硬上限（表单加满的同时有人扫码入队）→ 拒绝并提示刷新
-	if (merged.size > MAX_TEAM_MEMBERS) {
-		throw new HTTPException(400, {
-			message: `队员人数超过上限（${MAX_TEAM_MEMBERS}），请刷新页面后移除多余队员再保存`,
-		});
+	// 合并后可能超过活动容量（表单加满的同时有人扫码入队）→ 拒绝，与扫码入队同口径
+	if (params.memberCap !== undefined && merged.size > params.memberCap) {
+		throw teamCapacityExceededError(params.memberCap + 1);
 	}
 	return Array.from(merged);
+}
+
+/**
+ * 队伍容量按总人数计（TEAM-QR-01 评审修正）：队员数不得超过「容量 − 队长」。
+ * 创建、编辑保存、带快照的合并三处共用；扫码入队的满员判定在
+ * utils/team-join-policy.ts，同一个 resolveTeamMaxSize。
+ */
+function teamCapacityExceededError(maxTeamSize: number) {
+	return new HTTPException(400, {
+		message: `队伍人数已达上限（含队长共 ${maxTeamSize} 人），请移除多余队员后再保存`,
+	});
+}
+
+function assertTeamMemberCapacity(memberCount: number, maxTeamSize: number) {
+	if (memberCount > getTeamMemberCap(maxTeamSize)) {
+		throw teamCapacityExceededError(maxTeamSize);
+	}
 }
 
 /**
@@ -2299,7 +2339,27 @@ async function assertCanManageTeam(
 	}
 }
 
-/** 本活动其它投稿中，该用户是队长（project.userId）或队员（project_member）的条件 */
+/**
+ * 仍在生效的「队伍」投稿状态（TEAM-QR-01 评审修正）。
+ * 被驳回（REJECTED）或集合之外的状态不再代表一支队伍，不得据此把人永久挡在
+ * 其它队伍门外。用白名单而非「排除 REJECTED」：将来新增状态默认不拦截。
+ */
+const LIVE_TEAM_STATUSES: SubmissionStatus[] = [
+	"SUBMITTED",
+	"UNDER_REVIEW",
+	"APPROVED",
+	"AWARDED",
+];
+
+/**
+ * 「其它队伍」的判定：本活动下仍在生效的「真队伍」投稿里，该用户是队长
+ * （project.userId）或队员（project_member）。
+ *
+ * 两条 OR 分支都限定 project.isSubmission = true：报名 / 兑换时若携带个人作品，
+ * routes/events/registrations.ts（与 orders.ts 兑换路径）会为它挂一条
+ * DEMO_PROJECT 投稿行（project.userId = 报名者，isSubmission = false）。那不是
+ * 队伍——不过滤的话，凡是关联过个人作品的报名者扫任何队伍码都会 409。
+ */
 function otherTeamWhere(
 	eventId: string,
 	excludeSubmissionId: string,
@@ -2308,9 +2368,10 @@ function otherTeamWhere(
 	return {
 		eventId,
 		id: { not: excludeSubmissionId },
+		status: { in: LIVE_TEAM_STATUSES },
 		OR: [
-			{ project: { userId } },
-			{ project: { members: { some: { userId } } } },
+			{ project: { isSubmission: true, userId } },
+			{ project: { isSubmission: true, members: { some: { userId } } } },
 		],
 	};
 }

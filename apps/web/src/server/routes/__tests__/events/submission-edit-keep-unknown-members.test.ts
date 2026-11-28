@@ -64,6 +64,8 @@ function userRow(id: string) {
 
 /** 库内当前 project_member 行（含队长 LEADER 行） */
 let storedMemberIds: string[];
+/** 活动的 hackathonConfig（null = 未配置，容量回落 MAX_TEAM_MEMBERS） */
+let hackathonConfig: Record<string, unknown> | null;
 
 function storedSubmission() {
 	return {
@@ -101,7 +103,7 @@ function storedSubmission() {
 			requireProjectSubmission: true,
 			submissionsEnabled: null,
 			submissionFormConfig: null,
-			hackathonConfig: null,
+			hackathonConfig,
 			organizerId: "organizer-1",
 			organizationId: null,
 		},
@@ -130,6 +132,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	getSession.mockResolvedValue({ user: { id: CAPTAIN_ID } });
 	storedMemberIds = [CAPTAIN_ID, "member-a"];
+	hackathonConfig = null;
 	dbMock.$transaction.mockImplementation(async (run) => run(txMock));
 	dbMock.eventProjectSubmission.findUnique.mockImplementation(async () =>
 		storedSubmission(),
@@ -199,17 +202,20 @@ describe("PATCH /submissions/:id · 保留二维码入队队员（TEAM-QR-01）"
 		expect(syncedIds()).toEqual([CAPTAIN_ID, "member-a"]);
 	});
 
-	it("合并后超过 MAX_TEAM_MEMBERS → 400，不落库", async () => {
-		const ten = Array.from({ length: 10 }, (_, index) => `m${index}`);
-		storedMemberIds = [CAPTAIN_ID, ...ten, "qr-joiner"];
+	it("合并后超过活动容量（总人数）→ 400，不落库", async () => {
+		// TEAM-QR-01 评审修正：容量 = 1 队长 + 队员 ≤ resolveTeamMaxSize。
+		// maxTeamSize=5 时表单 4 个队员本身合法，合并扫码入队的 1 个后共 6 人 → 拒绝
+		hackathonConfig = { settings: { maxTeamSize: 5 } };
+		const four = ["m1", "m2", "m3", "m4"];
+		storedMemberIds = [CAPTAIN_ID, ...four, "qr-joiner"];
 
 		const res = await patch({
-			teamMemberIds: ten,
-			knownTeamMemberIds: [CAPTAIN_ID, ...ten],
+			teamMemberIds: four,
+			knownTeamMemberIds: [CAPTAIN_ID, ...four],
 		});
 
 		expect(res.status).toBe(400);
-		expect(await res.text()).toContain("队员人数超过上限");
+		expect(await res.text()).toContain("队伍人数已达上限");
 		expect(txMock.projectMember.createMany).not.toHaveBeenCalled();
 	});
 

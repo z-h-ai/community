@@ -87,7 +87,7 @@ describe("TeamJoinPanel · 可入队", () => {
 describe("TeamJoinPanel · 不可入队（按钮禁用并说明原因）", () => {
 	it.each([
 		["team_full", "队伍已满"],
-		["registration_required", "请先报名活动，审核通过后再加入队伍"],
+		["registration_required", "请先报名活动，再加入队伍"],
 		["already_in_other_team", "你已在该活动的其他队伍中"],
 		["event_ended", "活动已结束，无法加入队伍"],
 	])("reason=%s → 禁用 + 文案", (reason, message) => {
