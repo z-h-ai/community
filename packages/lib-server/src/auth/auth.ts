@@ -27,6 +27,7 @@ import {
 	phoneTempEmailDomainGuard,
 } from "./lib/phone-email-verification-policy";
 import { PHONE_OTP_RATE_LIMIT_RULES } from "./lib/phone-otp-rate-limit";
+import { stampWeChatIdentityOnAccountCreate } from "./lib/wechat-identity-stamp";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -282,101 +283,10 @@ export const auth = betterAuth({
 		},
 		account: {
 			create: {
-				before: async (account: any, context: any) => {
-					// 🔧 微信账户关联逻辑：检查是否存在相同 unionId 的用户来关联账户
-					if (
-						account.providerId?.startsWith("wechat-") &&
-						account.accountId
-					) {
-						logger.info(
-							`[WECHAT_AUTH] Checking for account linking with unionId: ${account.accountId}`,
-						);
-
-						try {
-							// 查找是否存在相同 unionId 的现有用户
-							const existingUser = await db.user.findFirst({
-								where: {
-									wechatUnionId: account.accountId,
-								},
-								include: {
-									accounts: {
-										where: {
-											providerId: {
-												startsWith: "wechat-",
-											},
-										},
-									},
-								},
-							});
-
-							if (existingUser) {
-								logger.info(
-									`[WECHAT_AUTH] Found existing user ${existingUser.id} with same unionId, linking account`,
-								);
-
-								// 保存原始用户 ID
-								const originalUserId = account.userId;
-
-								// 关联到现有用户
-								account.userId = existingUser.id;
-
-								// 🔧 修复：不在 before 钩子中删除用户，因为 Better Auth 后续流程仍需要用户对象
-								// 改为在 after 钩子中异步清理重复用户
-								if (originalUserId !== existingUser.id) {
-									// 将需要删除的用户 ID 存储在 context 中，供 after 钩子使用
-									(context as any)._duplicateUserIdToDelete =
-										originalUserId;
-									logger.info(
-										`[WECHAT_AUTH] Marked duplicate user ${originalUserId} for deletion after account creation`,
-									);
-								}
-
-								return;
-							}
-
-							// 如果没有找到现有用户，为新用户设置 wechatUnionId
-							await db.user.update({
-								where: { id: account.userId },
-								data: { wechatUnionId: account.accountId },
-							});
-							logger.info(
-								`[WECHAT_AUTH] Set wechatUnionId for new user: ${account.userId}`,
-							);
-						} catch (error) {
-							logger.warn(
-								`[WECHAT_AUTH] Error in account linking: ${error}`,
-							);
-						}
-					}
-				},
-				after: async (account: any, context: any) => {
-					// 🔧 清理在 before 钩子中标记的重复用户
-					const duplicateUserId = (context as any)
-						._duplicateUserIdToDelete;
-					if (duplicateUserId) {
-						try {
-							// 延迟删除，确保 Better Auth 的 session 创建流程已完成
-							setTimeout(async () => {
-								try {
-									await db.user.delete({
-										where: { id: duplicateUserId },
-									});
-									logger.info(
-										`[WECHAT_AUTH] Deleted duplicate user ${duplicateUserId}`,
-									);
-								} catch (error) {
-									logger.warn(
-										`[WECHAT_AUTH] Could not delete duplicate user: ${error}`,
-									);
-								}
-							}, 1000);
-						} catch (error) {
-							logger.warn(
-								`[WECHAT_AUTH] Error scheduling duplicate user deletion: ${error}`,
-							);
-						}
-					}
-				},
+				// WX-AUTH-01：只做身份标记——给账号所属的用户补上缺失的微信字段。
+				// 原先的「按 unionId 改指账号 + 延迟删除重复用户」会误删当前登录用户
+				// 或刚建号的新用户，已移除，见 ./lib/wechat-identity-stamp.ts
+				before: stampWeChatIdentityOnAccountCreate,
 			},
 		},
 	},
