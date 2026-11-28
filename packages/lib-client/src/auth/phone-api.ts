@@ -13,6 +13,38 @@ interface PhoneAPIResponse {
 }
 
 /**
+ * PHONE-OTP-R1 嫌疑 (c) 兜底：弱网/WebView 代理挂起时 better-auth 请求
+ * 不设超时，isSubmitting 永真 → 提交按钮永久 spinner（用户感知「点不动」）。
+ * Promise.race 超时不中断底层请求、不触碰认证端点语义，仅让前端按时给出
+ * 可行动提示。15s 覆盖移动弱网 P99。
+ */
+const PHONE_API_TIMEOUT_MS = 15000;
+
+type PhoneOTPResult = { data?: unknown; error?: { message?: string } | null };
+
+function withTimeout<T extends PhoneOTPResult>(
+	promise: Promise<T>,
+	ms: number,
+): Promise<T> {
+	return new Promise<T>((resolve, reject) => {
+		const timer = setTimeout(
+			() => reject(new Error("PHONE_API_TIMEOUT")),
+			ms,
+		);
+		promise.then(
+			(value) => {
+				clearTimeout(timer);
+				resolve(value);
+			},
+			(error) => {
+				clearTimeout(timer);
+				reject(error);
+			},
+		);
+	});
+}
+
+/**
  * 发送手机验证码
  * @param phoneNumber 完整手机号 (如: +8613800138000)
  * @param type 验证类型: "LOGIN" | "REGISTRATION" | "VERIFY"
@@ -20,11 +52,16 @@ interface PhoneAPIResponse {
 export async function sendPhoneOTP(
 	phoneNumber: string,
 	type: "LOGIN" | "REGISTRATION" | "VERIFY" = "LOGIN",
-): Promise<{ error?: { message: string; retryAfter?: number } }> {
+): Promise<{
+	error?: { message: string; retryAfter?: number; code?: "TIMEOUT" };
+}> {
 	try {
-		const { error } = await authClient.phoneNumber.sendOtp({
-			phoneNumber,
-		});
+		const { error } = await withTimeout(
+			authClient.phoneNumber.sendOtp({
+				phoneNumber,
+			}),
+			PHONE_API_TIMEOUT_MS,
+		);
 
 		if (error) {
 			// Check if it's a rate limit error and handle it specifically
@@ -66,7 +103,12 @@ export async function sendPhoneOTP(
 
 		return {
 			error: {
-				message: "发送验证码时发生网络错误",
+				message: "发送验证码超时或网络错误",
+				code:
+					error instanceof Error &&
+					error.message === "PHONE_API_TIMEOUT"
+						? "TIMEOUT"
+						: undefined,
 			},
 		};
 	}
@@ -84,19 +126,25 @@ export async function verifyPhoneOTP(
 	code: string,
 	type: "LOGIN" | "REGISTRATION" | "VERIFY" = "LOGIN",
 	updatePhoneNumber = false,
-): Promise<{ data?: any; error?: { message: string; retryAfter?: number } }> {
+): Promise<{
+	data?: any;
+	error?: { message: string; retryAfter?: number; code?: "TIMEOUT" };
+}> {
 	try {
-		const { data, error } = await authClient.phoneNumber.verify({
-			phoneNumber,
-			code,
-			// 如果是绑定场景，更新现有用户的手机号且不创建新会话
-			updatePhoneNumber:
-				type === "REGISTRATION" ||
-				type === "VERIFY" ||
-				updatePhoneNumber,
-			// 注册/绑定场景不应创建（或切换）会话，避免产生额外 session 或账号切换副作用
-			disableSession: type === "REGISTRATION" || type === "VERIFY",
-		});
+		const { data, error } = await withTimeout(
+			authClient.phoneNumber.verify({
+				phoneNumber,
+				code,
+				// 如果是绑定场景，更新现有用户的手机号且不创建新会话
+				updatePhoneNumber:
+					type === "REGISTRATION" ||
+					type === "VERIFY" ||
+					updatePhoneNumber,
+				// 注册/绑定场景不应创建（或切换）会话，避免产生额外 session 或账号切换副作用
+				disableSession: type === "REGISTRATION" || type === "VERIFY",
+			}),
+			PHONE_API_TIMEOUT_MS,
+		);
 
 		if (error) {
 			// Check if it's a rate limit error and handle it specifically
@@ -140,7 +188,12 @@ export async function verifyPhoneOTP(
 
 		return {
 			error: {
-				message: "验证验证码时发生网络错误",
+				message: "验证验证码超时或网络错误",
+				code:
+					error instanceof Error &&
+					error.message === "PHONE_API_TIMEOUT"
+						? "TIMEOUT"
+						: undefined,
 			},
 		};
 	}

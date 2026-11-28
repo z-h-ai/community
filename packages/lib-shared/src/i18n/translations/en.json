@@ -339,7 +339,8 @@
 				"sessionExpired": "Login session has expired, please log in again",
 				"smsServiceNotConfigured": "SMS service is not fully configured, please contact administrator",
 				"tooManyAttempts": "Too many code attempts, please request a new code",
-				"phoneRequired": "Please enter your phone number"
+				"phoneRequired": "Please enter your phone number",
+				"networkTimeout": "The network is unstable. Please check your connection and try again"
 			},
 			"codeValidityTips": "Code is valid for 10 minutes. After resending, use the code from the latest SMS.",
 			"forgotPassword": "Forgot password?",

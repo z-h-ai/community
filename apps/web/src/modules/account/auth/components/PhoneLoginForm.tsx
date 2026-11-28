@@ -86,6 +86,14 @@ export function PhoneLoginForm() {
 		const result = await sendPhoneOTP(values.phoneNumber, "LOGIN");
 
 		if (result.error) {
+			// PHONE-OTP-R1 嫌疑 (c)：弱网超时给出真实原因与可行动指引
+			if (result.error.code === "TIMEOUT") {
+				form.setError("root", {
+					message: t("auth.login.errors.networkTimeout"),
+				});
+				return;
+			}
+
 			let friendlyMessage = t("auth.login.errors.sendCodeFailed");
 
 			if (
