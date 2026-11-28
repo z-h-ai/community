@@ -1,3 +1,5 @@
+import enMessages from "@community/lib-shared/i18n/translations/en.json";
+import zhMessages from "@community/lib-shared/i18n/translations/zh.json";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -104,5 +106,74 @@ describe("登录页微信入口闸门（WX-AUTH-01）", () => {
 
 		expect(mocks.socialRenders).toContain("wechat");
 		expect(html).toContain('data-social-provider="wechat"');
+	});
+});
+
+/**
+ * WX-AUTH-01：微信 OAuth 失败回站提示。
+ *
+ * 此前谁都不传 errorCallbackURL，失败落到 /?error=<code>，登录页没有任何
+ * 提示。现在登录失败的 errorCallbackURL 为 /auth/login?error=wechat&redirectTo=…；
+ * better-auth 回调出错时还会在其后追加一个 &error=<库内错误码>
+ * （generic-oauth routes.mjs redirectOnError），所以页面按「出现 error=wechat」
+ * 判定，而不是读单个 error 值。
+ */
+describe("登录页 OAuth 失败回站提示（WX-AUTH-01）", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+		vi.resetModules();
+	});
+
+	it("URL 带 error=wechat（含 better-auth 追加的第二个 error）→ 渲染友好提示", async () => {
+		mocks.query =
+			"error=wechat&redirectTo=%2Fevents%2F1&error=oauth_code_verification_failed";
+
+		const html = await render();
+
+		expect(html).toContain("微信登录未完成，请重试或改用手机号登录");
+		expect(html).toContain('role="alert"');
+		// 提示不替代登录入口：手机号/邮箱登录仍可用（文案里「改用手机号登录」才成立）
+		expect(html).toContain("手机号登录");
+		expect(html).toContain("邮箱登录");
+	});
+
+	it.each([
+		[""],
+		["redirect=%2Fevents%2F1"],
+		["error=access_denied"],
+		["error=oauth_code_verification_failed"],
+		["redirectTo=%2Fevents%2F1"],
+	])("query %j 不含微信失败标记 → 无提示", async (query) => {
+		mocks.query = query;
+
+		const html = await render();
+
+		expect(html).not.toContain("微信登录未完成");
+	});
+});
+
+describe("OAuth 失败提示文案 i18n（WX-AUTH-01）", () => {
+	const readPath = (source: unknown, path: string) =>
+		path.split(".").reduce<unknown>((node, key) => {
+			if (!node || typeof node !== "object") {
+				return undefined;
+			}
+			return (node as Record<string, unknown>)[key];
+		}, source);
+
+	it.each([
+		["登录失败", "auth.login.wechatLoginFailed"],
+		[
+			"设置页绑定失败",
+			"settings.account.security.connectedAccounts.linkFailed",
+		],
+	])("%s：zh 与 en 都有非空文案", (_label, path) => {
+		const zh = readPath(zhMessages, path);
+		const en = readPath(enMessages, path);
+
+		expect(typeof zh).toBe("string");
+		expect(typeof en).toBe("string");
+		expect(zh).not.toBe(path.split(".").at(-1));
+		expect(en).not.toBe(path.split(".").at(-1));
 	});
 });

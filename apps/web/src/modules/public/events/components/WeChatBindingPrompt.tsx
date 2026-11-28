@@ -55,9 +55,16 @@ export function WeChatBindingPrompt({
 				? await (authClient as any).linkWeChatMobile({ callbackURL })
 				: await (authClient as any).linkWeChatPC({ callbackURL });
 
-			if (result?.redirect && result?.url) {
-				window.location.href = result.url;
+			// WX-AUTH-01：发起请求本身失败（未登录 / provider 未配置 / 限流）不会
+			// 走到微信回调，errorCallbackURL 无从生效；better-fetch 对非 2xx 不抛
+			// 异常、只返回 { data: null, error }，必须在这里提示。
+			if (result?.error) {
+				console.error("WeChat link request failed:", result.error);
+				toast.error(t("linkFailed"));
+				return;
 			}
+			// 成功时的跳转由 better-auth 客户端内置的 redirect 插件完成（响应
+			// { url, redirect: true } 即自动跳转）；返回值没有可读的 url/redirect。
 		} catch (error) {
 			console.error("WeChat link failed:", error);
 			toast.error(t("linkFailed"));

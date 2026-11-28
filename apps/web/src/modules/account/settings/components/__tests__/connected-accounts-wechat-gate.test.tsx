@@ -118,4 +118,32 @@ describe("关联账户块微信闸门（WX-AUTH-01）", () => {
 		expect(html).toContain("连接");
 		expect(html).toContain("关联账户");
 	});
+
+	/**
+	 * WX-AUTH-01：绑定失败的回站反馈。绑定请求的 errorCallbackURL 默认为
+	 * 「当前页 + error=wechat」，better-auth 出错时重定向回该地址并再追加一个
+	 * &error=<库内错误码>。用户被送回发起页时必须看到提示，而不是像之前那样
+	 * 被丢到 /?error=<code> 且毫无反馈。
+	 */
+	it("开关开启且回站 URL 带 error=wechat → 渲染绑定失败提示", async () => {
+		vi.stubEnv("NEXT_PUBLIC_WECHAT_LOGIN_ENABLED", "true");
+		mocks.query =
+			"error=wechat&error=account_already_linked_to_different_user";
+
+		const html = await render();
+
+		expect(html).toContain("微信绑定未完成，请重试");
+		expect(html).toContain('role="alert"');
+		// 列表仍在，用户可以直接重试
+		expect(html).toContain("连接");
+	});
+
+	it("开关开启但没有微信失败标记 → 不出提示", async () => {
+		vi.stubEnv("NEXT_PUBLIC_WECHAT_LOGIN_ENABLED", "true");
+		mocks.query = "error=access_denied";
+
+		const html = await render();
+
+		expect(html).not.toContain("微信绑定未完成");
+	});
 });
