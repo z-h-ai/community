@@ -1,5 +1,6 @@
 "use client";
 
+import { WECHAT_LOGIN_ENABLED } from "@account/auth/constants/oauth-providers";
 import { authClient } from "@community/lib-client/auth/client";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -37,6 +38,12 @@ export function WeChatBindingPrompt({
 }: WeChatBindingPromptProps) {
 	const t = useTranslations("events.registration.wechatBinding");
 	const [isBinding, setIsBinding] = useState(false);
+
+	// WX-AUTH-01：组件自身闸门（放在全部 hooks 之后）。无论谁渲染、open 为何，
+	// 微信登录关闭时都不产出可点的绑定 UI。
+	if (!WECHAT_LOGIN_ENABLED) {
+		return null;
+	}
 
 	const handleBind = async () => {
 		if (isBinding) return;

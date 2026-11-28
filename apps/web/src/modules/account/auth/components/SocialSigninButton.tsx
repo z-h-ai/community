@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@community/ui/ui/button";
 import { config } from "@community/config";
 import { authClient } from "@community/lib-client/auth/client";
 import "@community/lib-client/auth/plugins/wechat-oauth-client";
@@ -9,11 +8,12 @@ import {
 	ErrorType,
 } from "@community/lib-client/error/handler";
 import { getWeChatEnvironmentInfo } from "@community/lib-shared/utils/wechat-environment";
+import { Button } from "@community/ui/ui/button";
 import { useQueryState } from "nuqs";
 import { parseAsString } from "nuqs";
 import {
-	oAuthProviders,
 	WECHAT_LOGIN_ENABLED,
+	oAuthProviders,
 } from "../constants/oauth-providers";
 
 export function SocialSigninButton({

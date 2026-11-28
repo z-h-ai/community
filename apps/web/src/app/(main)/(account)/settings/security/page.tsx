@@ -1,3 +1,4 @@
+import { getEnabledOAuthProviders } from "@account/auth/constants/oauth-providers";
 import { ActiveSessionsBlock } from "@account/settings/components/ActiveSessionsBlock";
 import { ChangePasswordForm } from "@account/settings/components/ChangePassword";
 import { ConnectedAccountsBlock } from "@account/settings/components/ConnectedAccountsBlock";
@@ -65,7 +66,12 @@ export default async function AccountSettingsPage() {
 					<SetPasswordForm />
 				))}
 			<PhoneNumberBindingBlock />
-			{config.auth.enableSocialLogin && <ConnectedAccountsBlock />}
+			{/* WX-AUTH-01：至少有一个启用的 OAuth provider 才渲染。此前只判
+			    enableSocialLogin（恒 true），微信登录关闭时仍露出「连接微信」 */}
+			{config.auth.enableSocialLogin &&
+				getEnabledOAuthProviders().length > 0 && (
+					<ConnectedAccountsBlock />
+				)}
 			{config.auth.enablePasskeys && <PasskeysBlock />}
 			{config.auth.enableTwoFactor && <TwoFactorBlock />}
 			<EventsTokenBlock />
