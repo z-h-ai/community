@@ -2217,18 +2217,33 @@ app.post("/", async (c) => {
 				new Set([actingUserId, event.organizerId].filter(Boolean)),
 			);
 
-			await notifyHostSubscribersOfNewEvent({
+			// EVT-CREATE-R1：通知改后台执行——原 await 同步等全部订阅者邮件
+			// （notifyHost 内部 Promise.allSettled），生产邮件 provider 走境外
+			// Plunk 且 fetch 无超时，订阅者邮件慢/不通时创建响应被拖到网关
+			// 超时，用户侧表现为「无法创建活动」（活动实际已落库，重复提交
+			// 产生重复活动）。落库成功即返回；通知失败只记日志不影响主流程。
+			void notifyHostSubscribersOfNewEvent({
 				event,
 				hostName: hostContext.hostName,
 				organizationId: hostContext.organizationId,
 				hostUserId: hostContext.hostUserId,
 				excludeUserIds,
+			}).catch((error) => {
+				console.error(
+					"Background notify host subscribers failed:",
+					error,
+				);
 			});
 
-			await notifySeriesSubscribersOfNewEvent({
+			void notifySeriesSubscribersOfNewEvent({
 				event,
 				seriesId: event.seriesId,
 				excludeUserIds,
+			}).catch((error) => {
+				console.error(
+					"Background notify series subscribers failed:",
+					error,
+				);
 			});
 		}
 
