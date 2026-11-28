@@ -6,9 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // 出现在公开作品列表 / 同作者「更多作品」/ 独立作品详情里，与个人作品混在一起。
 // - F2：/api/projects/public* 的列表、分布、计数、同作者作品一律 isSubmission=false。
 //   独立作品详情（本文件后半）不走列表口径——投稿详情「来源项目」、收藏、社区帖子
-//   都深链到活动作品的项目页，直接查看按「作者是否授权社区展示」分流：
-//     · 已授权 → 任何人可看（与公开活动画廊同口径）；
-//     · 未授权 → 仅作者 / 平台管理员 / 所属活动管理者可看，其余 404；
+//   都深链到活动作品的项目页，直接查看与公开活动画廊同源，按两条分流：
+//     · 已授权社区展示，且至少一场投稿处于公开状态 → 任何人可看（被审核驳回的
+//       作品不出现在画廊里，直接查看同样不放开）；
+//     · 其余活动作品 → 仅作者 / 平台管理员 / 所属活动管理者可看，其余 404；
 //     · 个人作品 → 沿用既有公开口径（非作者需作者主页公开且高完成度）。
 // - F3：GET /api/projects 默认响应不变（「我的作品」照旧返回全部作品），
 //   仅 ?personalOnly=true 时追加 isSubmission=false，供报名关联选择器使用。
@@ -100,7 +101,15 @@ const UNAUTHORISED_EVENT_WORK = { ...EVENT_WORK, communityUseAuth: false };
 /** 公开且高完成度的个人作品：作品库对外展示的那类 */
 const PERSONAL_WORK = { isSubmission: false, isComplete: true };
 
-const OWNED_EVENTS = [{ eventId: "event-1" }, { eventId: "event-2" }];
+/**
+ * 该作品在其所属活动里的投稿记录：默认带一场处于公开状态（APPROVED）的投稿。
+ */
+const OWNED_EVENTS = [
+	{ eventId: "event-1", status: "APPROVED" },
+	{ eventId: "event-2", status: "REJECTED" },
+];
+/** 投稿全部被驳回：这样的作品不出现在公开画廊 */
+const REJECTED_ONLY = [{ eventId: "event-1", status: "REJECTED" }];
 
 /**
  * 让 findFirst 只返回查询实际 select 的字段（未用 select 即 include 全标量），
@@ -211,9 +220,16 @@ describe("GET /projects/public/detail/:id（独立作品详情）对活动作品
 			expect(res.status).toBe(200);
 			const payload = await res.json();
 			expect(payload.id).toBe("proj-1");
+			// 非管理者看已授权作品：只查一次投稿状态，不查活动管理权
 			expect(
 				dbMock.eventProjectSubmission.findMany,
-			).not.toHaveBeenCalled();
+			).toHaveBeenCalledTimes(1);
+			expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith(
+				{
+					where: { projectId: "proj-1" },
+					select: { eventId: true, status: true },
+				},
+			);
 			expect(canManageEvent).not.toHaveBeenCalled();
 			// 正常详情流程：累计浏览量
 			expect(dbMock.project.update).toHaveBeenCalledTimes(1);
@@ -226,14 +242,69 @@ describe("GET /projects/public/detail/:id（独立作品详情）对活动作品
 			const res = await getDetail();
 
 			expect(res.status).toBe(200);
+			// 非管理者看已授权作品：只查一次投稿状态，不查活动管理权
 			expect(
 				dbMock.eventProjectSubmission.findMany,
-			).not.toHaveBeenCalled();
+			).toHaveBeenCalledTimes(1);
+			expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith(
+				{
+					where: { projectId: "proj-1" },
+					select: { eventId: true, status: true },
+				},
+			);
 			expect(canManageEvent).not.toHaveBeenCalled();
 		});
 
 		it("访客 × 作者主页未公开 → 200（活动作品只看社区展示授权，与 SSR / 活动画廊同口径）", async () => {
 			servedProject({ ...AUTHORISED_EVENT_WORK, profilePublic: false });
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+		});
+	});
+
+	describe("已授权社区展示但投稿全部被驳回的活动作品：仅管理者可看", () => {
+		beforeEach(() => {
+			dbMock.eventProjectSubmission.findMany.mockResolvedValue(
+				REJECTED_ONLY,
+			);
+		});
+
+		it("访客 → 404，且不累计浏览量", async () => {
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(404);
+			expect(dbMock.project.update).not.toHaveBeenCalled();
+		});
+
+		it("作者本人 → 200（owner 放行，不查投稿）", async () => {
+			getSession.mockResolvedValue(LEADER);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).not.toHaveBeenCalled();
+		});
+
+		it("活动组织者 → 200", async () => {
+			getSession.mockResolvedValue(OTHER_USER);
+			canManageEvent.mockResolvedValue(true);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+		});
+
+		it("平台管理员 → 200", async () => {
+			getSession.mockResolvedValue(SUPER_ADMIN);
+			servedProject(AUTHORISED_EVENT_WORK);
 
 			const res = await getDetail();
 
@@ -261,9 +332,13 @@ describe("GET /projects/public/detail/:id（独立作品详情）对活动作品
 			expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith(
 				{
 					where: { projectId: "proj-1" },
-					select: { eventId: true },
+					select: { eventId: true, status: true },
 				},
 			);
+			// 投稿只查一次：同一次查询取回 eventId 与 status
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).toHaveBeenCalledTimes(1);
 			expect(canManageEvent).toHaveBeenCalledWith("event-1", "viewer-9");
 			expect(dbMock.project.update).not.toHaveBeenCalled();
 		});

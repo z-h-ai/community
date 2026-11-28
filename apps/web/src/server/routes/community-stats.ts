@@ -1,7 +1,7 @@
+import { db } from "@community/lib-server/database";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { z } from "zod";
-import { db } from "@community/lib-server/database";
 
 const statsSchema = z.object({
 	totalEvents: z.number().describe("Total number of events"),
@@ -46,7 +46,10 @@ export const communityStatsRouter = new Hono().get(
 			const totalEvents = await db.event.count();
 
 			// Get total projects count
-			const totalProjects = await db.project.count();
+			// 作品隔离（F2）：与公开作品面同口径，只数个人作品（活动作品不算进总数）
+			const totalProjects = await db.project.count({
+				where: { isSubmission: false },
+			});
 
 			// Get total members count
 			const totalMembers = await db.user.count();

@@ -38,8 +38,9 @@ async function getProjectForMetadata(
 			screenshots: true,
 		},
 	});
-	// 作品隔离（F2）：对当前访问者不可直接打开的活动作品（未授权社区展示且非管理者），
-	// metadata 与页面同为「作品不存在」，不把作品标题/描述/截图漏进 404 页的 <head>
+	// 作品隔离（F2）：对当前访问者不可直接打开的活动作品（未授权社区展示、或投稿
+	// 全部被驳回，且非管理者），metadata 与页面同为「作品不存在」，不把作品标题/
+	// 描述/截图漏进 404 页的 <head>
 	if (!project || !(await canViewProjectOutsideEvent(project, viewer))) {
 		return null;
 	}
@@ -69,10 +70,11 @@ async function getProject(projectId: string, viewer?: ProjectViewer | null) {
 		},
 	});
 
-	// 作品隔离（F2）：活动作品（isSubmission=true）直接查看按「作者是否授权社区展示」
-	// 分流——已授权任何人可打开（投稿详情「来源项目」/收藏/社区帖子深链到这里）；
-	// 未授权仅作者本人、平台管理员、所属活动管理者可打开。规则与
-	// GET /api/projects/public/detail/:id 共用，避免首屏与 refetch 口径分裂。
+	// 作品隔离（F2）：活动作品（isSubmission=true）直接查看与公开活动画廊同源——
+	// 已授权社区展示且至少一场投稿处于公开状态的，任何人可打开（投稿详情「来源
+	// 项目」/收藏/社区帖子深链到这里；被审核驳回的除外）；其余仅作者本人、平台
+	// 管理员、所属活动管理者可打开。规则与 GET /api/projects/public/detail/:id
+	// 共用，避免首屏与 refetch 口径分裂。
 	// 判定先于浏览量累计，被拦下的访问不计数
 	if (
 		!project ||

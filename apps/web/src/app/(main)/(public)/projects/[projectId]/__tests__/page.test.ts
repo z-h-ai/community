@@ -6,8 +6,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // 「来源项目」、收藏、社区帖子都深链到它的项目页，直接查看不能一刀切 404。本页
 // （含 metadata）与 GET /api/projects/public/detail/:id 共用 canViewProjectOutsideEvent，
 // 否则会出现「首屏正常、refetch 变不存在」的分裂：
-// - 已授权社区展示的活动作品 → 任何人可打开（与公开活动画廊同口径）
-// - 未授权社区展示的活动作品 → 仅作者本人、平台管理员、所属活动管理者可打开；
+// - 已授权社区展示、且至少一场投稿处于公开状态的活动作品 → 任何人可打开（与公开
+//   活动画廊同口径；被审核驳回的作品不出现在画廊里，直接查看同样不放开）
+// - 其余活动作品 → 仅作者本人、平台管理员、所属活动管理者可打开；
 //   其余访问者 notFound（且不累计浏览量、不输出作品 metadata）
 // - 个人作品 → 既有行为不变
 //
@@ -98,6 +99,11 @@ const AUTHORISED_EVENT_WORK = { ...EVENT_WORK, communityUseAuth: true };
 /** 未授权社区展示的活动作品：不进公开画廊 */
 const UNAUTHORISED_EVENT_WORK = { ...EVENT_WORK, communityUseAuth: false };
 
+/** 该作品在其所属活动里的投稿记录：默认带一场处于公开状态（APPROVED）的投稿 */
+const OWNED_EVENTS = [{ eventId: "event-1", status: "APPROVED" }];
+/** 投稿全部被驳回：这样的作品不出现在公开画廊 */
+const REJECTED_ONLY = [{ eventId: "event-1", status: "REJECTED" }];
+
 const PARAMS = Promise.resolve({ projectId: "proj-1" });
 
 /**
@@ -131,9 +137,7 @@ beforeEach(() => {
 	dbMock.comment.count.mockResolvedValue(0);
 	dbMock.projectLike.findUnique.mockResolvedValue(null);
 	dbMock.projectBookmark.findUnique.mockResolvedValue(null);
-	dbMock.eventProjectSubmission.findMany.mockResolvedValue([
-		{ eventId: "event-1" },
-	]);
+	dbMock.eventProjectSubmission.findMany.mockResolvedValue(OWNED_EVENTS);
 });
 
 async function renderPage() {
@@ -153,9 +157,16 @@ describe("/projects/[projectId] 页面", () => {
 
 			expect(tree.type).toBe(projectDetailClient);
 			expect(tree.props.initialData.id).toBe("proj-1");
+			// 非管理者看已授权作品：只查一次投稿状态，不查活动管理权
 			expect(
 				dbMock.eventProjectSubmission.findMany,
-			).not.toHaveBeenCalled();
+			).toHaveBeenCalledTimes(1);
+			expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith(
+				{
+					where: { projectId: "proj-1" },
+					select: { eventId: true, status: true },
+				},
+			);
 			expect(canManageEvent).not.toHaveBeenCalled();
 		});
 
@@ -166,10 +177,63 @@ describe("/projects/[projectId] 页面", () => {
 			const tree = await renderPage();
 
 			expect(tree.type).toBe(projectDetailClient);
+			// 非管理者看已授权作品：只查一次投稿状态，不查活动管理权
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).toHaveBeenCalledTimes(1);
+			expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith(
+				{
+					where: { projectId: "proj-1" },
+					select: { eventId: true, status: true },
+				},
+			);
+			expect(canManageEvent).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("已授权社区展示但投稿全部被驳回的活动作品：仅管理者可打开", () => {
+		beforeEach(() => {
+			dbMock.eventProjectSubmission.findMany.mockResolvedValue(
+				REJECTED_ONLY,
+			);
+		});
+
+		it("访客 → notFound，且不累计浏览量", async () => {
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			await expect(renderPage()).rejects.toThrow("notFound");
+			expect(dbMock.project.update).not.toHaveBeenCalled();
+		});
+
+		it("作者本人 → 正常渲染（owner 放行，不查投稿）", async () => {
+			getSession.mockResolvedValue(LEADER);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const tree = await renderPage();
+
+			expect(tree.type).toBe(projectDetailClient);
 			expect(
 				dbMock.eventProjectSubmission.findMany,
 			).not.toHaveBeenCalled();
-			expect(canManageEvent).not.toHaveBeenCalled();
+		});
+
+		it("活动组织者 → 正常渲染", async () => {
+			getSession.mockResolvedValue(OTHER_USER);
+			canManageEvent.mockResolvedValue(true);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const tree = await renderPage();
+
+			expect(tree.type).toBe(projectDetailClient);
+		});
+
+		it("平台管理员 → 正常渲染", async () => {
+			getSession.mockResolvedValue(SUPER_ADMIN);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const tree = await renderPage();
+
+			expect(tree.type).toBe(projectDetailClient);
 		});
 	});
 
@@ -190,9 +254,13 @@ describe("/projects/[projectId] 页面", () => {
 			expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith(
 				{
 					where: { projectId: "proj-1" },
-					select: { eventId: true },
+					select: { eventId: true, status: true },
 				},
 			);
+			// 投稿只查一次：同一次查询取回 eventId 与 status
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).toHaveBeenCalledTimes(1);
 			expect(canManageEvent).toHaveBeenCalledWith("event-1", "viewer-9");
 		});
 
@@ -244,6 +312,49 @@ describe("/projects/[projectId] 页面", () => {
 });
 
 describe("/projects/[projectId] metadata", () => {
+	describe("已授权社区展示但投稿全部被驳回的活动作品", () => {
+		beforeEach(() => {
+			dbMock.eventProjectSubmission.findMany.mockResolvedValue(
+				REJECTED_ONLY,
+			);
+		});
+
+		it("访客 → 与「作品不存在」同款 metadata", async () => {
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const metadata = await generateMetadata({ params: PARAMS });
+
+			expect(metadata).toStrictEqual({ title: "Project Not Found" });
+		});
+
+		it("作者本人 → 正常输出作品 metadata", async () => {
+			getSession.mockResolvedValue(LEADER);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const metadata = await generateMetadata({ params: PARAMS });
+
+			expect(metadata.title).toContain("作品标题");
+		});
+
+		it("活动组织者 → 正常输出作品 metadata", async () => {
+			getSession.mockResolvedValue(OTHER_USER);
+			canManageEvent.mockResolvedValue(true);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const metadata = await generateMetadata({ params: PARAMS });
+
+			expect(metadata.title).toContain("作品标题");
+		});
+
+		it("平台管理员 → 正常输出作品 metadata", async () => {
+			getSession.mockResolvedValue(SUPER_ADMIN);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const metadata = await generateMetadata({ params: PARAMS });
+
+			expect(metadata.title).toContain("作品标题");
+		});
+	});
 	it("访客 × 已授权社区展示的活动作品 → 正常输出作品 metadata（查询 select 必须带 communityUseAuth）", async () => {
 		servedProject(AUTHORISED_EVENT_WORK);
 

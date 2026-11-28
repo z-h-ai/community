@@ -1,4 +1,7 @@
-import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
+import {
+	ACTIVE_REGISTRATION_STATUSES,
+	PUBLIC_SUBMISSION_STATUSES,
+} from "@/features/event-submissions/constants";
 import { db } from "@community/lib-server/database";
 import { getPublicStorageUrl } from "@community/lib-server/storage";
 import { Prisma } from "@prisma/client";
@@ -2747,9 +2750,7 @@ export async function getEventProjectSubmissions(eventId: string) {
 		where: {
 			eventId,
 			// Show all submissions except rejected ones
-			status: {
-				in: ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "AWARDED"],
-			},
+			status: { in: PUBLIC_SUBMISSION_STATUSES },
 			// 作品隔离（F1）：活动作品集合只含活动作品。报名开启「需要作品关联」时，
 			// 报名链会给报名人的个人作品（isSubmission=false）挂一条提交记录，
 			// 个人作品绝不出现在活动的公开作品里（组织者管理面不走本查询）

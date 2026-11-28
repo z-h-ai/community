@@ -1289,9 +1289,10 @@ export const projectsRouter = new Hono()
 			//（SSR findFirst 同样不过滤 isComplete/profilePublic，放行后两端口径一致，
 			// 避免「首屏正常、5 分钟后 refetch 变项目不存在」的分裂；非 owner 维持 404）
 			const isOwner = !!userId && project?.userId === userId;
-			// 作品隔离（F2）：活动作品（isSubmission=true）直接查看按「作者是否授权社区
-			// 展示」分流——已授权任何人可看；未授权仅作者 / 平台管理员 / 所属活动管理者。
-			// 规则见 canViewProjectOutsideEvent，与 /projects/[projectId] SSR 共用
+			// 作品隔离（F2）：活动作品（isSubmission=true）直接查看与公开活动画廊同源
+			// ——已授权社区展示且至少一场投稿处于公开状态的，任何人可看（被审核驳回
+			// 的除外）；其余仅作者 / 平台管理员 / 所属活动管理者。规则见
+			// canViewProjectOutsideEvent，与 /projects/[projectId] SSR 共用
 			const isEventWork = project?.isSubmission === true;
 			const isEventWorkVisible = project
 				? await canViewProjectOutsideEvent(project, session?.user)
