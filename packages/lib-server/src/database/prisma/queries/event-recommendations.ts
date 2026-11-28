@@ -1,6 +1,6 @@
+import { db } from "@community/lib-server/database";
 import type { AIRecommendation } from "@community/lib-server/services/ai-recommendation";
 import { generateEventRecommendations } from "@community/lib-server/services/ai-recommendation";
-import { db } from "@community/lib-server/database";
 
 // 获取活动的AI推荐（简化版，直接调用AI服务）
 export async function getEventRecommendations(
@@ -19,7 +19,12 @@ export async function getEventRecommendations(
 					},
 				},
 				projectSubmissions: {
-					where: { status: "APPROVED" },
+					// 作品隔离（F1）：推荐上下文只含活动作品——报名链挂上的个人作品
+					// （isSubmission=false）不进入 AI 生成推荐语的素材
+					where: {
+						status: "APPROVED",
+						project: { isSubmission: true },
+					},
 					take: 20,
 				},
 			},

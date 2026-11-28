@@ -1,4 +1,5 @@
 import { NotificationService } from "@/features/notifications/service";
+import { canViewProjectOutsideEvent } from "@/features/permissions/projects";
 import { auth } from "@community/lib-server/auth";
 import { getCachedOrganizations } from "@community/lib-server/cache/organizations";
 import {
@@ -75,11 +76,19 @@ export const projectsRouter = new Hono()
 			const sort = c.req.query("sort");
 			const sortOrder = c.req.query("sortOrder") || "desc";
 
-			const where: any = {
+			// 作品隔离（F2）：公开作品面只列个人作品。活动投稿流创建的作品
+			// （isSubmission=true）只在活动里展示，不再与个人作品混排；
+			// 列表 / 阶段分布 / 总数三处 where 必须同口径，否则计数会多算活动作品
+			const publicProjectWhere = {
 				user: {
 					profilePublic: true,
 				},
 				isComplete: true,
+				isSubmission: false,
+			};
+
+			const where: any = {
+				...publicProjectWhere,
 			};
 
 			// Handle special stage filters
@@ -236,20 +245,10 @@ export const projectsRouter = new Hono()
 						_count: {
 							stage: true,
 						},
-						where: {
-							user: {
-								profilePublic: true,
-							},
-							isComplete: true,
-						},
+						where: publicProjectWhere,
 					}),
 					db.project.count({
-						where: {
-							user: {
-								profilePublic: true,
-							},
-							isComplete: true,
-						},
+						where: publicProjectWhere,
 					}),
 					// 使用缓存的组织数据替代直接查询
 					getCachedOrganizations(),
@@ -275,9 +274,14 @@ export const projectsRouter = new Hono()
 				return c.json({ error: "Unauthorized" }, 401);
 			}
 
+			// 作品隔离（F3）：?personalOnly=true 只取个人作品（isSubmission=false），
+			// 供报名「关联作品」选择器使用，避免把活动作品挂到另一场活动的报名上。
+			// 不带该参数时响应不变（「我的作品」仍返回当前用户的全部作品）
+			const personalOnly = c.req.query("personalOnly") === "true";
 			const projects = await db.project.findMany({
 				where: {
 					userId: session.user.id,
+					...(personalOnly && { isSubmission: false }),
 				},
 				orderBy: [
 					{ featured: "desc" },
@@ -938,6 +942,7 @@ export const projectsRouter = new Hono()
 						profilePublic: true, // Only show projects if user's profile is public
 					},
 					isComplete: true, // 只显示高完成度作品
+					isSubmission: false, // 作品隔离（F2）：只列个人作品，活动作品不进公开作品面
 				},
 				orderBy: [
 					{ featured: "desc" },
@@ -1284,12 +1289,20 @@ export const projectsRouter = new Hono()
 			//（SSR findFirst 同样不过滤 isComplete/profilePublic，放行后两端口径一致，
 			// 避免「首屏正常、5 分钟后 refetch 变项目不存在」的分裂；非 owner 维持 404）
 			const isOwner = !!userId && project?.userId === userId;
+			// 作品隔离（F2）：活动作品（isSubmission=true）不作为独立作品对访客开放，
+			// 仅作者本人、平台管理员与管理着所属活动的组织者/管理员可打开（规则见
+			// canViewProjectOutsideEvent，与 /projects/[projectId] SSR 共用）
+			const isEventWorkVisible = project
+				? await canViewProjectOutsideEvent(project, session?.user)
+				: false;
 
 			if (
 				!project ||
 				!project.user ||
 				(!isOwner &&
-					(!project.user.profilePublic || !project.isComplete))
+					(!isEventWorkVisible ||
+						!project.user.profilePublic ||
+						!project.isComplete))
 			) {
 				return c.json({ error: "Project not found" }, 404);
 			}
@@ -1382,6 +1395,8 @@ export const projectsRouter = new Hono()
 						profilePublic: true,
 					},
 					isComplete: true,
+					// 作品隔离（F2）：「更多作品」只推荐个人作品，活动作品留在活动里
+					isSubmission: false,
 				},
 				include: {
 					user: {

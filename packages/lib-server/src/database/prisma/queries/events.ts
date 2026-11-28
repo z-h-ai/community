@@ -2750,6 +2750,10 @@ export async function getEventProjectSubmissions(eventId: string) {
 			status: {
 				in: ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "AWARDED"],
 			},
+			// 作品隔离（F1）：活动作品集合只含活动作品。报名开启「需要作品关联」时，
+			// 报名链会给报名人的个人作品（isSubmission=false）挂一条提交记录，
+			// 个人作品绝不出现在活动的公开作品里（组织者管理面不走本查询）
+			project: { isSubmission: true },
 			// Only show submissions from users with active registrations
 			user: {
 				eventRegistrations: {

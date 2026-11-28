@@ -1,3 +1,7 @@
+import {
+	type ProjectViewer,
+	canViewProjectOutsideEvent,
+} from "@/features/permissions/projects";
 import { ProjectDetailClient } from "@/modules/public/projects/detail/ProjectDetailClient";
 import {
 	SITE_FALLBACK_OG_IMAGE,
@@ -15,21 +19,32 @@ import { notFound } from "next/navigation";
 export const dynamicParams = true;
 export const revalidate = 1800;
 
-async function getProjectForMetadata(projectId: string) {
+async function getProjectForMetadata(
+	projectId: string,
+	viewer?: ProjectViewer | null,
+) {
 	// :projectId 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
-	return await db.project.findFirst({
+	const project = await db.project.findFirst({
 		where: { OR: [{ id: projectId }, { shortId: projectId }] },
 		select: {
 			id: true,
+			userId: true,
+			isSubmission: true,
 			shortId: true,
 			title: true,
 			description: true,
 			screenshots: true,
 		},
 	});
+	// 作品隔离（F2）：对当前访问者不可独立打开的活动作品，metadata 与页面同为
+	// 「作品不存在」，不把作品标题/描述/截图漏进 404 页的 <head>
+	if (!project || !(await canViewProjectOutsideEvent(project, viewer))) {
+		return null;
+	}
+	return project;
 }
 
-async function getProject(projectId: string) {
+async function getProject(projectId: string, viewer?: ProjectViewer | null) {
 	// :projectId 路径参数兼容项目 id 与 shortId 双标识（非 CUID 主键的项目无法按 shortId 命中）
 	const project = await db.project.findFirst({
 		where: { OR: [{ id: projectId }, { shortId: projectId }] },
@@ -52,7 +67,15 @@ async function getProject(projectId: string) {
 		},
 	});
 
-	if (!project || !project.user) {
+	// 作品隔离（F2）：活动作品（isSubmission=true）不作为独立作品对访客开放，
+	// 仅作者本人、平台管理员与管理着所属活动的组织者/管理员可打开（规则与
+	// GET /api/projects/public/detail/:id 共用，避免首屏与 refetch 口径分裂）。
+	// 判定先于浏览量累计，被拦下的访问不计数
+	if (
+		!project ||
+		!project.user ||
+		!(await canViewProjectOutsideEvent(project, viewer))
+	) {
 		return null;
 	}
 
@@ -119,6 +142,8 @@ async function getMoreProjectsFromUser(
 		where: {
 			userId,
 			id: { not: excludeProjectId },
+			// 作品隔离（F2）：「更多作品」只推荐个人作品，活动作品留在活动里
+			isSubmission: false,
 		},
 		include: {
 			user: {
@@ -151,7 +176,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
 	const { projectId } = await params;
 	const locale = await getLocale();
-	const project = await getProjectForMetadata(projectId);
+	// 作品隔离（F2）：metadata 与页面同口径——活动作品按访问者判定能否独立打开
+	const session = await getSession();
+	const project = await getProjectForMetadata(projectId, session?.user);
 
 	if (!project) {
 		return {
@@ -205,7 +232,7 @@ export default async function ProjectDetailPage({
 	const session = await getSession();
 
 	// 获取初始数据用于SSR，如果项目不存在会返回null
-	const project = await getProject(projectId);
+	const project = await getProject(projectId, session?.user);
 
 	// 如果项目不存在，返回404
 	if (!project) {

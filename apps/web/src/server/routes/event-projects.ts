@@ -214,8 +214,12 @@ const app = new Hono()
 					status: {
 						in: PUBLIC_SUBMISSION_STATUSES,
 					},
+					// 作品隔离（F1）：公开画廊只列活动作品。报名开启「需要作品关联」时，
+					// 报名链会给报名人的个人作品（isSubmission=false）挂一条提交记录，
+					// 个人作品绝不出现在活动的公开作品里（组织者管理面不经本查询）
 					project: {
 						communityUseAuth: true,
+						isSubmission: true,
 					},
 					user: {
 						eventRegistrations: {
@@ -301,15 +305,22 @@ const app = new Hono()
 		const submissionId = c.req.param("submissionId");
 		const submission = await fetchSubmissionByIdOrThrow(submissionId);
 		const session = await getSession(c);
-		const includePrivateFields =
-			session && (await canManageSubmission(submission, session.user.id));
-		if (!submission.project.communityUseAuth && !includePrivateFields) {
+		const canManage = Boolean(
+			session && (await canManageSubmission(submission, session.user.id)),
+		);
+		// 作品隔离（F1）：对外可见 = 活动作品 ∧ 已授权社区展示。报名链挂上的
+		// 个人作品（isSubmission=false）不作为活动投稿提供给访客，404 口径与
+		// 「未授权社区展示」一致（不泄露存在性）；作者/组织者等可管理者仍可打开
+		const isPubliclyVisible =
+			submission.project.isSubmission &&
+			submission.project.communityUseAuth;
+		if (!isPubliclyVisible && !canManage) {
 			throw new HTTPException(404, { message: "Submission not found" });
 		}
 		return c.json({
 			success: true,
 			data: serializeSubmission(submission, {
-				includePrivateFields: Boolean(includePrivateFields),
+				includePrivateFields: canManage,
 			}),
 		});
 	})
@@ -1010,8 +1021,10 @@ const app = new Hono()
 					where: {
 						eventId,
 						status: { in: PUBLIC_SUBMISSION_STATUSES },
+						// 作品隔离（F1）：与公开画廊同口径，报名链关联的个人作品不进榜单
 						project: {
 							communityUseAuth: true,
+							isSubmission: true,
 						},
 					},
 					include: submissionInclude,

@@ -16,8 +16,9 @@ import { getEvents } from "@community/lib-server/database/prisma/queries/events"
  *   desc，与真实画廊接口同语义）取前五。
  * - DEMO_JSON 关闭：走真实读取路径——活动列表复用 lib-server `getEvents`
  *   （GET /api/events 同一查询）；作品墙镜像 `GET /api/events/:eventId/submissions`
- *   的公开可见三重门（status ∈ {SUBMITTED,UNDER_REVIEW,APPROVED,AWARDED} ∧
- *   project.communityUseAuth ∧ 提交人有有效报名），票数口径与 `serializeSubmission`
+ *   的公开可见四重门（status ∈ {SUBMITTED,UNDER_REVIEW,APPROVED,AWARDED} ∧
+ *   project.communityUseAuth ∧ project.isSubmission（活动作品，个人作品不上墙）∧
+ *   提交人有有效报名），票数口径与 `serializeSubmission`
  *   的 getVoteStats 一致（project._count.votes + manualVoteAdjustment）。
  * - 真实路径失败（库不可达等）返回 `available:false`，页面呈现首个业务引导而非把
  *   异常抛进错误边界（QA-01 基线中 `/` 真实态为 200，不得回归）。
@@ -312,7 +313,9 @@ async function loadRealWall(): Promise<{
 			status: {
 				in: ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "AWARDED"],
 			},
-			project: { communityUseAuth: true },
+			// 作品隔离（F1）：作品墙只挂活动作品，与公开画廊同口径——报名链
+			// 关联的个人作品（isSubmission=false）不上首页
+			project: { communityUseAuth: true, isSubmission: true },
 			user: {
 				eventRegistrations: {
 					some: {
