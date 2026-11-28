@@ -26,7 +26,9 @@ import {
 	HH_MODAL_TITLE,
 } from "./hh-style";
 
-async function copyText(text: string) {
+// TEAM-QR-01：复制链接 / 下载二维码两个工具导出给队长侧「二维码邀请」弹窗
+//（modules/account/events/components/submissions/TeamInviteDialog）复用，避免各写一份。
+export async function copyText(text: string) {
 	try {
 		await navigator.clipboard.writeText(text);
 		toast.success("已复制到剪贴板");
@@ -120,7 +122,10 @@ async function copyQrCodeAsImage(qrContainer: HTMLDivElement) {
 	}
 }
 
-function downloadQrCodePng(qrContainer: HTMLDivElement, fileName: string) {
+export function downloadQrCodePng(
+	qrContainer: HTMLDivElement,
+	fileName: string,
+) {
 	const svg = qrContainer.querySelector("svg");
 	if (!svg) return;
 

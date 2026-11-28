@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Users, X } from "lucide-react";
+import { Crown, QrCode, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -20,6 +20,7 @@ import {
 	HH_TAG_MUTED,
 } from "@/modules/account/events/components/huahuo-events";
 import { HH_BTN_ICON_SM } from "@/modules/public/events/submissions/hh-style";
+import { TeamInviteDialog } from "./TeamInviteDialog";
 import { UserSearchCombobox } from "./UserSearchCombobox";
 
 interface TeamSectionProps {
@@ -31,6 +32,13 @@ interface TeamSectionProps {
 	maxMembers?: number;
 	leaderLocked?: boolean;
 	currentUserId?: string;
+	/**
+	 * TEAM-QR-01：编辑已有作品时传入——出「二维码邀请」入口（令牌依赖已落库的
+	 * 作品）；缺省（新建）只出一行提示。
+	 */
+	submissionId?: string;
+	/** 作品名，传给邀请弹窗做下载文件名 */
+	submissionName?: string;
 }
 
 const DEFAULT_MAX = 10;
@@ -44,6 +52,8 @@ export function TeamSection({
 	maxMembers = DEFAULT_MAX,
 	leaderLocked = false,
 	currentUserId,
+	submissionId,
+	submissionName,
 }: TeamSectionProps) {
 	const [memberScope, setMemberScope] = useState<"event" | "global">(
 		"global",
@@ -215,6 +225,36 @@ export function TeamSection({
 							</Button>
 						</div>
 					))}
+				</div>
+
+				{/* TEAM-QR-01：二维码邀请。令牌依赖已落库的作品——新建态只出提示，
+					提交后再来编辑页生成；弹窗打开时才取数（见 TeamInviteDialog）。 */}
+				<div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-hh-fill px-3 py-2.5">
+					<div className="flex min-w-0 items-center gap-2">
+						<QrCode className="size-4 shrink-0 text-hh-orange-d" />
+						{submissionId ? (
+							<p className="text-[13px] leading-[1.6]">
+								<span className="font-semibold text-hh-ink">
+									二维码邀请
+								</span>
+								<span className="text-hh-muted">
+									{" "}
+									· 队友扫码即可加入队伍
+								</span>
+							</p>
+						) : (
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
+								作品创建后可生成邀请二维码，队友扫码即可加入队伍。
+							</p>
+						)}
+					</div>
+					{submissionId ? (
+						<TeamInviteDialog
+							eventId={eventId}
+							submissionId={submissionId}
+							submissionName={submissionName}
+						/>
+					) : null}
 				</div>
 			</div>
 		</div>

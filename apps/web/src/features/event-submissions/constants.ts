@@ -26,3 +26,12 @@ export function isActiveRegistrationStatus(status?: RegistrationStatus | null) {
 	if (!status) return false;
 	return ACTIVE_STATUS_SET.has(status);
 }
+
+/**
+ * 队伍规模硬上限。TEAM-QR-01 起由本常量单一来源（此前只在
+ * routes/event-projects.ts 内私有，扫码入队的容量判定也要引用同一值）：
+ * - 投稿接口 / 表单：teamMemberIds 数组长度上限（不含队长，「最多添加 10 位队员」）；
+ * - 扫码入队：活动未配置 hackathonConfig 时的队伍容量（1 队长 + 队员的总人数），
+ *   见 utils/team-join-policy.ts resolveTeamMaxSize。
+ */
+export const MAX_TEAM_MEMBERS = 10;

@@ -201,6 +201,21 @@ export function EventSubmissionForm({
 			})) ?? [],
 	);
 
+	// TEAM-QR-01：表单加载时已知的成员快照（当时的队长 + 队员）。编辑保存时随载荷
+	// 上传，服务端据此保留「加载之后才入队」的队员（二维码扫码），不被这份可能
+	// 已过期的表单状态清掉。新建态不发送。
+	const knownTeamMemberIds = useMemo(
+		() =>
+			(initialData
+				? [
+						initialData.teamLeader?.id,
+						...initialData.teamMembers.map((member) => member.id),
+					]
+				: []
+			).filter((id): id is string => Boolean(id)),
+		[initialData],
+	);
+
 	// Parse initial custom fields
 	const initialCustomFields = initialData?.customFields as
 		| Record<string, unknown>
@@ -398,6 +413,8 @@ export function EventSubmissionForm({
 					: undefined,
 			teamLeaderId: leader?.id,
 			teamMemberIds: members.map((member) => member.id),
+			// TEAM-QR-01：仅编辑态带上加载时的成员快照（见 knownTeamMemberIds）
+			...(mode === "edit" ? { knownTeamMemberIds } : {}),
 			attachments: attachmentsEnabled
 				? attachments
 						.filter(
@@ -759,6 +776,13 @@ export function EventSubmissionForm({
 								members={members}
 								onMembersChange={setMembers}
 								currentUserId={user?.id}
+								// TEAM-QR-01：仅编辑已有作品时出「二维码邀请」入口
+								submissionId={
+									mode === "edit"
+										? initialData?.id
+										: undefined
+								}
+								submissionName={initialData?.name}
 							/>
 						</CardContent>
 					</Card>
