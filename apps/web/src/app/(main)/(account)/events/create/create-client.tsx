@@ -379,7 +379,14 @@ export default function CreateEventPage() {
 
 			let errorMessage = "创建活动失败";
 
-			if (error instanceof Error) {
+			if (error instanceof TypeError) {
+				// EVT-CREATE-R1：fetch 网络层失败（TypeError: Failed to fetch /
+				// NetworkError when attempted to fetch / Load failed）原样透出
+				// 是用户看不懂的英文——翻译成可行动的提示；此时活动可能已落库
+				// （超时被网关掐断的场景），引导用户先去活动管理页确认避免重复创建
+				errorMessage =
+					"网络连接失败，请检查网络后重试。若反复出现，请先到「活动管理」确认活动是否已创建成功，避免重复创建。";
+			} else if (error instanceof Error) {
 				errorMessage = error.message;
 			} else if (typeof error === "object" && error !== null) {
 				errorMessage = JSON.stringify(error);
