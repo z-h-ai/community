@@ -1,5 +1,6 @@
 "use client";
 
+import { WECHAT_LOGIN_ENABLED } from "@account/auth/constants/oauth-providers";
 import { Button } from "@community/ui/ui/button";
 import { Label } from "@community/ui/ui/label";
 import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
@@ -903,9 +904,14 @@ export function EventRegistrationModal({
 						return;
 					}
 
-					setWechatBindingMessage(errorMessage);
-					setWechatBindingOpen(true);
-					return;
+					// WX-AUTH-01：非小程序环境走 OAuth 绑定引导弹窗，受微信登录总开关
+					// 约束。开关关闭时不弹窗、落到下方 throw，原始下单报错照常 toast。
+					// 注意：上方小程序 bind-token 支付恢复分支与登录开关无关，不得收口。
+					if (WECHAT_LOGIN_ENABLED) {
+						setWechatBindingMessage(errorMessage);
+						setWechatBindingOpen(true);
+						return;
+					}
 				}
 				if (errorPayload.code === "MINI_PROGRAM_BRIDGE_REQUIRED") {
 					setMiniProgramUpgradeMessage(errorMessage);
