@@ -1,10 +1,11 @@
+import { PUBLIC_SUBMISSION_STATUSES } from "@/features/event-submissions/constants";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // 作品隔离（F1）：活动详情 SSR 的作品集合只含活动作品。
 //
-// getEventProjectSubmissions 供 GET /api/events/:id 使用（活动页「作品」Tab 的
-// 数据源）。此前 where 只按 eventId/status/提交人报名态过滤，报名链挂上的
-// 个人作品（project.isSubmission=false）会一并出现在活动作品里。
+// getEventProjectSubmissions 供 GET /api/events/:id/project-submissions 使用
+// （活动页「作品」Tab 的数据源）。此前 where 只按 eventId/status/提交人报名态
+// 过滤，报名链挂上的个人作品（project.isSubmission=false）会一并出现在活动作品里。
 
 const { dbMock } = vi.hoisted(() => ({
 	dbMock: {
@@ -48,5 +49,7 @@ describe("getEventProjectSubmissions（活动页作品集合）只返回活动�
 				},
 			},
 		});
+		// 公开状态集合与画廊、直接查看判定共用同一常量——同一对象，而非另抄一份
+		expect(arg.where.status.in).toBe(PUBLIC_SUBMISSION_STATUSES);
 	});
 });

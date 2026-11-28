@@ -1,4 +1,7 @@
-import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
+import {
+	ACTIVE_REGISTRATION_STATUSES,
+	PUBLIC_SUBMISSION_STATUSES,
+} from "@/features/event-submissions/constants";
 import {
 	canCastVote,
 	getPublicVotingConfigForEvent,
@@ -13,7 +16,7 @@ import { ensureImageSafe } from "@community/lib-server/content-moderation";
 import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { zValidator } from "@hono/zod-validator";
-import type { Prisma, Project, SubmissionStatus } from "@prisma/client";
+import type { Prisma, Project } from "@prisma/client";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
@@ -21,12 +24,6 @@ import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
 import { deleteStoredObjectsBestEffort } from "../storage/object-cleanup";
 
-const PUBLIC_SUBMISSION_STATUSES: SubmissionStatus[] = [
-	"SUBMITTED",
-	"UNDER_REVIEW",
-	"APPROVED",
-	"AWARDED",
-];
 const MAX_TEAM_MEMBERS = 10;
 const MAX_VOTES_PER_USER = 3;
 const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 524_288_000);

@@ -1,3 +1,4 @@
+import { PUBLIC_SUBMISSION_STATUSES } from "@/features/event-submissions/constants";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // 作品隔离（F1）：个人作品绝不出现在活动的公开作品读面。
@@ -166,6 +167,9 @@ describe("GET /events/:eventId/submissions（公开画廊）只返回活动作�
 				},
 			},
 		});
+		// 公开状态集合与直接查看判定（canViewProjectOutsideEvent）共用同一常量——
+		// 同一对象，而非另抄一份
+		expect(arg.where.status.in).toBe(PUBLIC_SUBMISSION_STATUSES);
 	});
 });
 
@@ -181,6 +185,7 @@ describe("GET /events/:eventId/votes/stats（投票统计）只统计活动作�
 			status: { in: PUBLIC_STATUSES },
 			project: { communityUseAuth: true, isSubmission: true },
 		});
+		expect(arg.where.status.in).toBe(PUBLIC_SUBMISSION_STATUSES);
 	});
 });
 
