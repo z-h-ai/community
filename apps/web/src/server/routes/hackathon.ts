@@ -224,8 +224,11 @@ const app = new Hono()
 				where: {
 					eventId,
 					status: { in: ["APPROVED", "AWARDED"] },
+					// 作品隔离（F1）：赛果榜只列活动作品，报名链关联的个人作品
+					// （isSubmission=false）即使被审核通过也不进入榜单
 					project: {
 						communityUseAuth: true,
+						isSubmission: true,
 					},
 					user: {
 						eventRegistrations: {
