@@ -1289,20 +1289,25 @@ export const projectsRouter = new Hono()
 			//（SSR findFirst 同样不过滤 isComplete/profilePublic，放行后两端口径一致，
 			// 避免「首屏正常、5 分钟后 refetch 变项目不存在」的分裂；非 owner 维持 404）
 			const isOwner = !!userId && project?.userId === userId;
-			// 作品隔离（F2）：活动作品（isSubmission=true）不作为独立作品对访客开放，
-			// 仅作者本人、平台管理员与管理着所属活动的组织者/管理员可打开（规则见
-			// canViewProjectOutsideEvent，与 /projects/[projectId] SSR 共用）
+			// 作品隔离（F2）：活动作品（isSubmission=true）直接查看按「作者是否授权社区
+			// 展示」分流——已授权任何人可看；未授权仅作者 / 平台管理员 / 所属活动管理者。
+			// 规则见 canViewProjectOutsideEvent，与 /projects/[projectId] SSR 共用
+			const isEventWork = project?.isSubmission === true;
 			const isEventWorkVisible = project
 				? await canViewProjectOutsideEvent(project, session?.user)
 				: false;
+			// 非 owner 的公开口径：个人作品沿用既有「作者主页公开 ∧ 高完成度」；活动作品
+			// 只看 isEventWorkVisible——投稿流从不计算 isComplete（库默认 false），再套
+			// 作品库的完成度口径会让每一件活动作品在接口侧 404，而不过滤该项的 SSR
+			// 页面照常渲染，两端分裂
+			const meetsPublicCriterion = isEventWork
+				? isEventWorkVisible
+				: Boolean(project?.user?.profilePublic && project?.isComplete);
 
 			if (
 				!project ||
 				!project.user ||
-				(!isOwner &&
-					(!isEventWorkVisible ||
-						!project.user.profilePublic ||
-						!project.isComplete))
+				(!isOwner && !meetsPublicCriterion)
 			) {
 				return c.json({ error: "Project not found" }, 404);
 			}

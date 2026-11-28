@@ -22,7 +22,7 @@ let lastCacheTime = 0;
 /**
  * SEOP-4（SEO-06）：从 DB 取社区内容页（帖子/项目/活动/公开名片）。
  * - 项目取 shortId 优先（与站内卡片链接 `/projects/${shortId || id}` 规范形态一致），
- *   且只收个人作品（活动作品的独立详情页对访客 notFound）
+ *   且只收个人作品（活动作品不进公开作品面收录，其入口是活动投稿页）
  * - 名片只收 profilePublic 且 username 非空的用户（否则详情页 notFound，收了是死链）
  * - DB 故障时返回空数组，保底静态页仍可收录（sitemap 不因 DB 挂而 500）
  */
@@ -37,8 +37,8 @@ async function getCommunityEntityPages(): Promise<
 				take: MAX_COMMUNITY_ENTITIES,
 			}),
 			db.project.findMany({
-				// 作品隔离（F2）：活动作品（isSubmission=true）的独立详情页对访客
-				// notFound，收了是死链——与名片条目同取舍，只收个人作品
+				// 作品隔离（F2）：与公开作品列表同口径，只收个人作品；活动作品
+				// （isSubmission=true）的入口是活动投稿页，不在站内作品索引里收录
 				where: { isSubmission: false },
 				select: { id: true, shortId: true, updatedAt: true },
 				orderBy: { createdAt: "desc" },

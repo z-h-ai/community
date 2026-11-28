@@ -4,8 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 //
 // 活动投稿流创建的作品（project.isSubmission=true）只在活动里展示；此前它同时
 // 出现在公开作品列表 / 同作者「更多作品」/ 独立作品详情里，与个人作品混在一起。
-// - F2：/api/projects/public* 的列表、分布、计数、同作者作品一律 isSubmission=false；
-//   独立作品详情对访客 404（作者本人、管理着所属活动的组织者/管理员仍可打开）。
+// - F2：/api/projects/public* 的列表、分布、计数、同作者作品一律 isSubmission=false。
+//   独立作品详情（本文件后半）不走列表口径——投稿详情「来源项目」、收藏、社区帖子
+//   都深链到活动作品的项目页，直接查看按「作者是否授权社区展示」分流：
+//     · 已授权 → 任何人可看（与公开活动画廊同口径）；
+//     · 未授权 → 仅作者 / 平台管理员 / 所属活动管理者可看，其余 404；
+//     · 个人作品 → 沿用既有公开口径（非作者需作者主页公开且高完成度）。
 // - F3：GET /api/projects 默认响应不变（「我的作品」照旧返回全部作品），
 //   仅 ?personalOnly=true 时追加 isSubmission=false，供报名关联选择器使用。
 
@@ -54,6 +58,7 @@ const SUPER_ADMIN = { user: { id: "admin-1", role: "super_admin" } };
 
 interface BuildProjectOverrides {
 	isSubmission?: boolean;
+	communityUseAuth?: boolean;
 	isComplete?: boolean;
 	profilePublic?: boolean;
 	ownerId?: string;
@@ -69,6 +74,7 @@ function buildProject(overrides: BuildProjectOverrides = {}) {
 		description: "作品描述",
 		isComplete: overrides.isComplete ?? true,
 		isSubmission: overrides.isSubmission ?? false,
+		communityUseAuth: overrides.communityUseAuth ?? false,
 		user: {
 			id: overrides.ownerId ?? "leader-1",
 			name: "作者",
@@ -81,11 +87,46 @@ function buildProject(overrides: BuildProjectOverrides = {}) {
 	};
 }
 
-/** 活动投稿流创建的作品：公开且高完成度，此前会作为独立作品对外提供 */
-const EVENT_WORK = { isSubmission: true };
-const PERSONAL_WORK = { isSubmission: false };
+/**
+ * 活动投稿流创建的作品。投稿流从不计算 isComplete（库默认 false），这里按线上
+ * 真实形态取 false——若用「高完成度」夹具，会掩盖接口侧对活动作品误套作品库
+ * 完成度口径的问题。
+ */
+const EVENT_WORK = { isSubmission: true, isComplete: false };
+/** 已授权社区展示的活动作品：出现在公开活动画廊里的那类 */
+const AUTHORISED_EVENT_WORK = { ...EVENT_WORK, communityUseAuth: true };
+/** 未授权社区展示的活动作品：不进公开画廊 */
+const UNAUTHORISED_EVENT_WORK = { ...EVENT_WORK, communityUseAuth: false };
+/** 公开且高完成度的个人作品：作品库对外展示的那类 */
+const PERSONAL_WORK = { isSubmission: false, isComplete: true };
 
 const OWNED_EVENTS = [{ eventId: "event-1" }, { eventId: "event-2" }];
+
+/**
+ * 让 findFirst 只返回查询实际 select 的字段（未用 select 即 include 全标量），
+ * 使「判定所需字段是否真被查询选中」成为被测行为而不是夹具假设。
+ */
+function selectAware(row: Record<string, unknown>) {
+	return async (args?: { select?: Record<string, true> }) => {
+		if (!args?.select) {
+			return row;
+		}
+		return Object.fromEntries(
+			Object.keys(args.select).map((key) => [key, row[key]]),
+		);
+	};
+}
+
+/** 详情查询返回指定作品 */
+function servedProject(overrides: BuildProjectOverrides) {
+	dbMock.project.findFirst.mockImplementation(
+		selectAware(buildProject(overrides)),
+	);
+}
+
+async function getDetail() {
+	return projectsRouter.request("/projects/public/detail/proj-1");
+}
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -160,98 +201,150 @@ describe("GET /projects/public/detail/:id/related（同作者更多作品）只�
 	});
 });
 
-describe("GET /projects/public/detail/:id（独立作品详情）不向访客提供活动作品", () => {
-	it("访客 × 活动作品 → 404，且不累计浏览量", async () => {
-		dbMock.project.findFirst.mockResolvedValue(buildProject(EVENT_WORK));
+describe("GET /projects/public/detail/:id（独立作品详情）对活动作品的直接查看口径", () => {
+	describe("已授权社区展示的活动作品：任何人可看", () => {
+		it("访客 → 200（「来源项目」/收藏/帖子深链），不查活动管理权", async () => {
+			servedProject(AUTHORISED_EVENT_WORK);
 
-		const res = await projectsRouter.request(
-			"/projects/public/detail/proj-1",
-		);
+			const res = await getDetail();
 
-		expect(res.status).toBe(404);
-		expect(dbMock.project.update).not.toHaveBeenCalled();
-	});
-
-	it("已登录非作者 × 活动作品 → 404（按所属活动逐场判定管理权）", async () => {
-		getSession.mockResolvedValue(OTHER_USER);
-		dbMock.project.findFirst.mockResolvedValue(buildProject(EVENT_WORK));
-
-		const res = await projectsRouter.request(
-			"/projects/public/detail/proj-1",
-		);
-
-		expect(res.status).toBe(404);
-		expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith({
-			where: { projectId: "proj-1" },
-			select: { eventId: true },
+			expect(res.status).toBe(200);
+			const payload = await res.json();
+			expect(payload.id).toBe("proj-1");
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).not.toHaveBeenCalled();
+			expect(canManageEvent).not.toHaveBeenCalled();
+			// 正常详情流程：累计浏览量
+			expect(dbMock.project.update).toHaveBeenCalledTimes(1);
 		});
-		expect(canManageEvent).toHaveBeenCalledWith("event-1", "viewer-9");
-		expect(dbMock.project.update).not.toHaveBeenCalled();
+
+		it("已登录非作者 → 200，不查活动管理权", async () => {
+			getSession.mockResolvedValue(OTHER_USER);
+			servedProject(AUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).not.toHaveBeenCalled();
+			expect(canManageEvent).not.toHaveBeenCalled();
+		});
+
+		it("访客 × 作者主页未公开 → 200（活动作品只看社区展示授权，与 SSR / 活动画廊同口径）", async () => {
+			servedProject({ ...AUTHORISED_EVENT_WORK, profilePublic: false });
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+		});
 	});
 
-	it("活动组织者 × 活动作品 → 200（报名管理页的作品链接不被打断）", async () => {
-		getSession.mockResolvedValue(OTHER_USER);
-		canManageEvent.mockImplementation(
-			async (eventId: string) => eventId === "event-2",
-		);
-		dbMock.project.findFirst.mockResolvedValue(buildProject(EVENT_WORK));
+	describe("未授权社区展示的活动作品：仅管理者可看", () => {
+		it("访客 → 404，且不累计浏览量", async () => {
+			servedProject(UNAUTHORISED_EVENT_WORK);
 
-		const res = await projectsRouter.request(
-			"/projects/public/detail/proj-1",
-		);
+			const res = await getDetail();
 
-		expect(res.status).toBe(200);
-		const payload = await res.json();
-		expect(payload.id).toBe("proj-1");
+			expect(res.status).toBe(404);
+			expect(dbMock.project.update).not.toHaveBeenCalled();
+		});
+
+		it("已登录非作者 → 404（按所属活动逐场判定管理权）", async () => {
+			getSession.mockResolvedValue(OTHER_USER);
+			servedProject(UNAUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(404);
+			expect(dbMock.eventProjectSubmission.findMany).toHaveBeenCalledWith(
+				{
+					where: { projectId: "proj-1" },
+					select: { eventId: true },
+				},
+			);
+			expect(canManageEvent).toHaveBeenCalledWith("event-1", "viewer-9");
+			expect(dbMock.project.update).not.toHaveBeenCalled();
+		});
+
+		it("活动组织者 → 200（报名管理页的作品链接不被打断）", async () => {
+			getSession.mockResolvedValue(OTHER_USER);
+			canManageEvent.mockImplementation(
+				async (eventId: string) => eventId === "event-2",
+			);
+			servedProject(UNAUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+			const payload = await res.json();
+			expect(payload.id).toBe("proj-1");
+		});
+
+		it("平台管理员 → 200（/admin/projects「查看」不被打断，不查活动管理权）", async () => {
+			getSession.mockResolvedValue(SUPER_ADMIN);
+			servedProject(UNAUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).not.toHaveBeenCalled();
+			expect(canManageEvent).not.toHaveBeenCalled();
+		});
+
+		it("作者本人 → 200（owner 放行，不查活动管理权）", async () => {
+			getSession.mockResolvedValue(LEADER);
+			servedProject(UNAUTHORISED_EVENT_WORK);
+
+			const res = await getDetail();
+
+			expect(res.status).toBe(200);
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).not.toHaveBeenCalled();
+			expect(canManageEvent).not.toHaveBeenCalled();
+		});
 	});
 
-	it("平台管理员 × 活动作品 → 200（/admin/projects「查看」不被打断，不查活动管理权）", async () => {
-		getSession.mockResolvedValue(SUPER_ADMIN);
-		dbMock.project.findFirst.mockResolvedValue(buildProject(EVENT_WORK));
+	describe("个人作品：既有公开口径不变", () => {
+		it("访客 × 公开且高完成度 → 200", async () => {
+			servedProject(PERSONAL_WORK);
 
-		const res = await projectsRouter.request(
-			"/projects/public/detail/proj-1",
-		);
+			const res = await getDetail();
 
-		expect(res.status).toBe(200);
-		expect(dbMock.eventProjectSubmission.findMany).not.toHaveBeenCalled();
-		expect(canManageEvent).not.toHaveBeenCalled();
-	});
+			expect(res.status).toBe(200);
+			expect(
+				dbMock.eventProjectSubmission.findMany,
+			).not.toHaveBeenCalled();
+		});
 
-	it("作者本人 × 活动作品 → 200（owner 放行，不查活动管理权）", async () => {
-		getSession.mockResolvedValue(LEADER);
-		dbMock.project.findFirst.mockResolvedValue(buildProject(EVENT_WORK));
+		it("访客 × 未完成 → 404（作品库的完成度口径只约束个人作品）", async () => {
+			servedProject({ ...PERSONAL_WORK, isComplete: false });
 
-		const res = await projectsRouter.request(
-			"/projects/public/detail/proj-1",
-		);
+			const res = await getDetail();
 
-		expect(res.status).toBe(200);
-		expect(dbMock.eventProjectSubmission.findMany).not.toHaveBeenCalled();
-		expect(canManageEvent).not.toHaveBeenCalled();
-	});
+			expect(res.status).toBe(404);
+		});
 
-	it("访客 × 公开且高完成度的个人作品 → 200（既有口径不变）", async () => {
-		dbMock.project.findFirst.mockResolvedValue(buildProject(PERSONAL_WORK));
+		it("访客 × 作者主页未公开 → 404", async () => {
+			servedProject({ ...PERSONAL_WORK, profilePublic: false });
 
-		const res = await projectsRouter.request(
-			"/projects/public/detail/proj-1",
-		);
+			const res = await getDetail();
 
-		expect(res.status).toBe(200);
-		expect(dbMock.eventProjectSubmission.findMany).not.toHaveBeenCalled();
-	});
+			expect(res.status).toBe(404);
+		});
 
-	it("访客 × 未完成或作者主页未公开的个人作品 → 404（既有口径不变）", async () => {
-		dbMock.project.findFirst.mockResolvedValue(
-			buildProject({ isSubmission: false, isComplete: false }),
-		);
+		it("作者本人 × 未完成 → 200（W2 owner 放行不变）", async () => {
+			getSession.mockResolvedValue(LEADER);
+			servedProject({ ...PERSONAL_WORK, isComplete: false });
 
-		const res = await projectsRouter.request(
-			"/projects/public/detail/proj-1",
-		);
+			const res = await getDetail();
 
-		expect(res.status).toBe(404);
+			expect(res.status).toBe(200);
+		});
 	});
 });
 
