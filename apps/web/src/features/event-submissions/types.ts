@@ -1,3 +1,5 @@
+import type { TeamJoinBlockReason } from "./utils/team-join-policy";
+
 export type SubmissionAttachment = {
 	id: string;
 	fileName: string;
@@ -131,6 +133,11 @@ export interface SubmissionFormValues {
 	demoUrl?: string;
 	teamLeaderId?: string;
 	teamMemberIds: string[];
+	/**
+	 * TEAM-QR-01：编辑表单加载时已知的成员快照（当时的队长 + 队员 id）。
+	 * 服务端据此保留其后经二维码入队的队员，不被过期表单状态清掉。仅编辑态发送。
+	 */
+	knownTeamMemberIds?: string[];
 	attachments?: SubmissionAttachmentInput[];
 	communityUseAuthorization: boolean;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -270,4 +277,39 @@ export interface SubmissionFormConfig {
 		communityUseAuthorizationEnabled?: boolean;
 		workAuthorizationAgreementMarkdown?: string;
 	};
+}
+
+// ===== TEAM-QR-01：队伍二维码邀请 + 扫码入队 =====
+
+/** 队长侧：当前邀请状态（joinPath 为 null = 未创建 / 已关闭） */
+export interface TeamInviteState {
+	/** 站内相对路径 /events/<shortId>/submissions/<id>/join/<token>；令牌在路径里 */
+	joinPath: string | null;
+	/** 队伍容量（1 队长 + 队员总人数） */
+	maxTeamSize: number;
+	/** 当前队员数（不含队长） */
+	memberCount: number;
+}
+
+/** 扫码入队页预览（公开；不含任何成员联系方式 / id） */
+export interface TeamJoinPreview {
+	teamName: string;
+	leaderName: string | null;
+	/** 当前队员数（不含队长） */
+	memberCount: number;
+	maxTeamSize: number;
+	eventTitle: string;
+	eventEnded: boolean;
+	/** 已是本队队长或队员 */
+	joined: boolean;
+	/** 调用入队接口会成功（含幂等的 already） */
+	canJoin: boolean;
+	reason: TeamJoinBlockReason | null;
+}
+
+export interface TeamJoinResult {
+	joined: boolean;
+	/** 重复扫码的幂等结果 */
+	already: boolean;
+	memberCount?: number;
 }

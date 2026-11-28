@@ -10,6 +10,7 @@ import {
 	isProtectedRoute,
 	resolveOrgManageAlias,
 } from "@/lib/route-protection";
+import { pickSafeRedirectPath } from "@/lib/safe-redirect-path";
 
 const localePrefixPattern = new RegExp(
 	`^/(${Object.keys(appConfig.i18n.locales).join("|")})(?=/|$)`,
@@ -120,13 +121,23 @@ export async function proxy(req: NextRequest) {
 			pathname !== "/auth/reset-password" &&
 			pathname !== "/auth/bind-phone"
 		) {
-			const redirectTo =
-				req.nextUrl.searchParams.get("redirectTo") ??
-				req.nextUrl.searchParams.get("callbackUrl");
-			const redirectUrl =
-				redirectTo && redirectTo !== "/app"
-					? redirectTo
-					: appConfig.auth.redirectAfterSignIn;
+			// TEAM-QR-01：redirectTo / callbackUrl 来自 URL，只接受站内相对路径
+			// （原样交给 new URL(x, origin) 是开放重定向：https://evil.com、
+			// //evil.com、/\evil.com 都会被带离本站）。非法值视同未传，回落默认落点。
+			// "/app" 是 legacy 前缀（上方 mapLegacyAppPath 负责改写），不作回跳目标。
+			const legacyPrefixFree = (value: string | null) =>
+				value === "/app" ? null : value;
+			const redirectUrl = pickSafeRedirectPath(
+				[
+					legacyPrefixFree(
+						req.nextUrl.searchParams.get("redirectTo"),
+					),
+					legacyPrefixFree(
+						req.nextUrl.searchParams.get("callbackUrl"),
+					),
+				],
+				appConfig.auth.redirectAfterSignIn,
+			);
 			return NextResponse.redirect(new URL(redirectUrl, origin));
 		}
 

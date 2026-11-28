@@ -1,4 +1,5 @@
 import { auth } from "@community/lib-server/auth";
+import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -29,7 +30,7 @@ app.get("/search", zValidator("query", searchSchema), async (c) => {
 			);
 		}
 
-		const eventId = c.req.param("eventId");
+		const eventIdParam = c.req.param("eventId");
 		const { q: query, scope, excludeIds } = c.req.valid("query");
 
 		// Parse exclude IDs
@@ -48,10 +49,30 @@ app.get("/search", zValidator("query", searchSchema), async (c) => {
 		}[] = [];
 
 		if (scope === "event") {
+			// TEAM-QR-01：URL 上的 eventId 可能是 shortId（全站公开链接都用它），
+			// 报名表只存库内 id。此前原样透传，shortId URL 下「活动报名者」
+			// 搜索与「更换队长」恒为空——按其余活动端点同口径先解析再查。
+			// 子路由挂载后才有 :eventId（routes/events.ts），类型上可能缺参，
+			// 缺参与活动不存在同走 404。
+			const event = eventIdParam
+				? await findEventByIdOrShortId(eventIdParam, {
+						select: { id: true },
+					})
+				: null;
+			if (!event) {
+				return c.json(
+					{
+						success: false,
+						error: "Event not found",
+					},
+					404,
+				);
+			}
+
 			// Search within event participants
 			const registrations = await db.eventRegistration.findMany({
 				where: {
-					eventId,
+					eventId: event.id,
 					status: "APPROVED", // Only approved participants
 					userId: {
 						notIn: Array.from(excludeIdsSet),
