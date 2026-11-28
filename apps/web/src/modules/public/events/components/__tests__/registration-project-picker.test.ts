@@ -19,10 +19,7 @@ function jsonResponse(body: unknown, status: number) {
 function requestedUrl(fetchMock: ReturnType<typeof vi.fn>) {
 	expect(fetchMock).toHaveBeenCalledTimes(1);
 	expect(fetchMock.mock.calls[0][1]).toBeUndefined();
-	return new URL(
-		fetchMock.mock.calls[0][0] as string,
-		"http://localhost",
-	);
+	return new URL(fetchMock.mock.calls[0][0] as string, "http://localhost");
 }
 
 describe("fetchRegistrationProjectOptions（报名关联作品选择器）", () => {
@@ -51,7 +48,9 @@ describe("fetchRegistrationProjectOptions（报名关联作品选择器）", () 
 	});
 
 	it("接口非 2xx → 返回 null（调用方保持已有列表不变，沿用原语义）", async () => {
-		fetchMock.mockResolvedValue(jsonResponse({ error: "Unauthorized" }, 401));
+		fetchMock.mockResolvedValue(
+			jsonResponse({ error: "Unauthorized" }, 401),
+		);
 
 		await expect(fetchRegistrationProjectOptions()).resolves.toBeNull();
 	});

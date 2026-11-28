@@ -64,8 +64,9 @@ beforeEach(() => {
 	getEvents.mockResolvedValue({ events: [] });
 	// event.findMany 有三处调用：往期活动（COMPLETED）/ 作品墙候选（PUBLISHED）/
 	// 列表场次名额——按 where 分流，只有作品墙候选返回载体活动
-	dbMock.event.findMany.mockImplementation(async (args?: { where?: { status?: string } }) =>
-		args?.where?.status === "PUBLISHED" ? [WALL_EVENT] : [],
+	dbMock.event.findMany.mockImplementation(
+		async (args?: { where?: { status?: string } }) =>
+			args?.where?.status === "PUBLISHED" ? [WALL_EVENT] : [],
 	);
 	dbMock.event.count.mockResolvedValue(0);
 	dbMock.user.count.mockResolvedValue(0);
