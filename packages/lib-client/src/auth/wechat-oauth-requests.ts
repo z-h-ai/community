@@ -40,6 +40,9 @@ export const WECHAT_OAUTH_LINK_PATH = "/oauth2/link";
 /** 登录页：微信登录失败的回站落点 */
 export const WECHAT_LOGIN_PATH = "/auth/login";
 
+/** 绑定手机号页：微信新用户的落地页 */
+export const WECHAT_BIND_PHONE_PATH = "/auth/bind-phone";
+
 /**
  * 回站 URL 上「微信 OAuth 失败」的标记（query 名与值）。
  *
@@ -75,7 +78,38 @@ function withQueryParams(
 }
 
 /**
- * 登录失败的回站地址：/auth/login?error=wechat，并保留 redirectTo。
+ * 把 redirectTo 收敛成「站内路径」，非站内值返回 undefined。
+ *
+ * redirectTo 取自登录页 URL 的 query，可被任意构造的链接控制；它会被带进
+ * /auth/bind-phone?redirectTo=… 并最终由 router.replace 跳转，所以必须是站内
+ * 路径，否则就是一个开放重定向。
+ *
+ * 判定用「解析后的 origin 是否等于占位 base」而不是字符串前缀：浏览器解析
+ * URL 时会把 `\` 当 `/`、并剥掉制表符/换行，`/\evil.test`、`/\t/evil.test`
+ * 这类写法用 startsWith("//") 是拦不住的。
+ *
+ * 入参同时接受 null：nuqs 的 useQueryState / URLSearchParams.get 在「没有值」
+ * 时返回的就是 null。
+ */
+export function toSitePath(
+	value: string | null | undefined,
+): string | undefined {
+	if (!value || !value.trim()) {
+		return undefined;
+	}
+	try {
+		const parsed = new URL(value, RELATIVE_URL_BASE);
+		if (parsed.origin !== RELATIVE_URL_BASE) {
+			return undefined;
+		}
+		return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * 登录失败的回站地址：/auth/login?error=wechat，并保留 redirectTo（仅站内路径）。
  *
  * WX-AUTH-01：此前谁都不传 errorCallbackURL，失败落到 better-auth 全局
  * /api/auth/error → 生产 302 到 /?error=<code>，登录页没有任何提示。
@@ -83,7 +117,23 @@ function withQueryParams(
 export function buildWeChatOAuthErrorURL(redirectTo?: string): string {
 	return withQueryParams(WECHAT_LOGIN_PATH, {
 		[WECHAT_OAUTH_ERROR_PARAM]: WECHAT_OAUTH_ERROR_VALUE,
-		redirectTo,
+		redirectTo: toSitePath(redirectTo),
+	});
+}
+
+/**
+ * 微信新用户的落地页：/auth/bind-phone，并保留 redirectTo（仅站内路径）。
+ *
+ * WX-AUTH-01：auth.ts 里那对 successRedirectTo / errorRedirectTo 是
+ * better-auth 1.4.18 不认识的死选项，「微信新用户去绑定手机号」从未真正
+ * 生效。库真正认的是登录请求上的 newUserCallbackURL——回调里
+ * `result.isRegister ? newUserURL || callbackURL : callbackURL`
+ * （generic-oauth routes.mjs）：只有库判定为首次注册才去绑定页，老用户仍是
+ * callbackURL。绑定页自带「暂时跳过」，跳过后回到 redirectTo。
+ */
+export function buildWeChatBindPhoneURL(redirectTo?: string): string {
+	return withQueryParams(WECHAT_BIND_PHONE_PATH, {
+		redirectTo: toSitePath(redirectTo),
 	});
 }
 
@@ -121,7 +171,7 @@ export interface WeChatLinkRequestInput {
 export interface OAuthSignInRequestInput {
 	providerId: string;
 	callbackURL?: string;
-	/** 登录后要回到的站内路径；失败回登录页时用它保留去向 */
+	/** 登录后要回到的去向；生成新用户页与失败回站 URL 时用它保留去向（仅站内路径生效） */
 	redirectTo?: string;
 	errorCallbackURL?: string;
 	newUserCallbackURL?: string;
@@ -185,8 +235,11 @@ export function buildWeChatLinkRequest(
 /**
  * OAuth 登录请求：POST /sign-in/oauth2。
  *
- * errorCallbackURL 只对微信 provider 注入默认值（/auth/login?error=wechat 并
- * 保留 redirectTo）；其它 provider 保持现状，不受影响。显式传入时一律优先。
+ * 只对微信 provider 注入两个默认回站地址，其它 provider 保持现状、不受影响：
+ *  - errorCallbackURL：/auth/login?error=wechat（保留 redirectTo）
+ *  - newUserCallbackURL：/auth/bind-phone（保留 redirectTo）——新用户先绑定
+ *    手机号；老用户仍回 callbackURL，与今天一致。
+ * 显式传入时一律优先。
  */
 export function buildOAuthSignInRequest(
 	input: OAuthSignInRequestInput,
@@ -195,6 +248,9 @@ export function buildOAuthSignInRequest(
 	const errorCallbackURL =
 		input.errorCallbackURL ??
 		(isWeChat ? buildWeChatOAuthErrorURL(input.redirectTo) : undefined);
+	const newUserCallbackURL =
+		input.newUserCallbackURL ??
+		(isWeChat ? buildWeChatBindPhoneURL(input.redirectTo) : undefined);
 	return {
 		path: OAUTH_SIGN_IN_PATH,
 		method: "POST",
@@ -202,9 +258,7 @@ export function buildOAuthSignInRequest(
 			providerId: input.providerId,
 			...(input.callbackURL ? { callbackURL: input.callbackURL } : {}),
 			...(errorCallbackURL ? { errorCallbackURL } : {}),
-			...(input.newUserCallbackURL
-				? { newUserCallbackURL: input.newUserCallbackURL }
-				: {}),
+			...(newUserCallbackURL ? { newUserCallbackURL } : {}),
 			...(input.disableRedirect !== undefined
 				? { disableRedirect: input.disableRedirect }
 				: {}),

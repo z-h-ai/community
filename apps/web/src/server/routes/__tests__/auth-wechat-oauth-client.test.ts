@@ -41,6 +41,7 @@ const SIGN_IN_CALLBACK_URL = "https://app.test/events/evt-1";
 const REDIRECT_TO = "/events/evt-1";
 const ERROR_CALLBACK_URL =
 	"/auth/login?error=wechat&redirectTo=%2Fevents%2Fevt-1";
+const NEW_USER_CALLBACK_URL = "/auth/bind-phone?redirectTo=%2Fevents%2Fevt-1";
 
 const stubBrowser = (location: Record<string, string>) =>
 	vi.stubGlobal("window", {
@@ -176,6 +177,7 @@ describe("微信登录请求（WX-AUTH-01 · POST /sign-in/oauth2）", () => {
 			providerId: "wechat-pc",
 			callbackURL: SIGN_IN_CALLBACK_URL,
 			errorCallbackURL: ERROR_CALLBACK_URL,
+			newUserCallbackURL: NEW_USER_CALLBACK_URL,
 		});
 	});
 
@@ -192,6 +194,7 @@ describe("微信登录请求（WX-AUTH-01 · POST /sign-in/oauth2）", () => {
 			providerId: "wechat-mobile",
 			callbackURL: SIGN_IN_CALLBACK_URL,
 			errorCallbackURL: ERROR_CALLBACK_URL,
+			newUserCallbackURL: NEW_USER_CALLBACK_URL,
 		});
 	});
 
@@ -205,6 +208,7 @@ describe("微信登录请求（WX-AUTH-01 · POST /sign-in/oauth2）", () => {
 			providerId: "wechat-pc",
 			callbackURL: "https://app.test/",
 			errorCallbackURL: ERROR_CALLBACK_URL,
+			newUserCallbackURL: NEW_USER_CALLBACK_URL,
 		});
 	});
 
@@ -223,6 +227,7 @@ describe("微信登录请求（WX-AUTH-01 · POST /sign-in/oauth2）", () => {
 			providerId: "wechat-pc",
 			callbackURL: SIGN_IN_CALLBACK_URL,
 			errorCallbackURL: ERROR_CALLBACK_URL,
+			newUserCallbackURL: NEW_USER_CALLBACK_URL,
 		});
 	});
 });

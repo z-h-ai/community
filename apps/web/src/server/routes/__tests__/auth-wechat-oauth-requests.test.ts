@@ -17,11 +17,13 @@ import {
 	WECHAT_OAUTH_ERROR_VALUE,
 	WECHAT_OAUTH_PROVIDER_IDS,
 	buildOAuthSignInRequest,
+	buildWeChatBindPhoneURL,
 	buildWeChatLinkRequest,
 	buildWeChatOAuthErrorURL,
 	hasWeChatOAuthError,
 	isWeChatOAuthProviderId,
 	markWeChatOAuthError,
+	toSitePath,
 } from "@community/lib-client/auth/wechat-oauth-requests";
 
 const CALLBACK_URL = "https://app.test/settings/security";
@@ -151,8 +153,8 @@ describe("hasWeChatOAuthError（WX-AUTH-01 · 回站判定）", () => {
 	});
 });
 
-describe("buildOAuthSignInRequest（WX-AUTH-01 · POST /sign-in/oauth2 的 errorCallbackURL）", () => {
-	it("微信 provider：默认带 /auth/login?error=wechat 并保留 redirectTo", () => {
+describe("buildOAuthSignInRequest（WX-AUTH-01 · POST /sign-in/oauth2）", () => {
+	it("微信 provider：老用户仍回 callbackURL，新用户去绑定手机号，失败回登录页，三者去向一致", () => {
 		const request = buildOAuthSignInRequest({
 			providerId: "wechat-pc",
 			callbackURL: "https://app.test/events/evt-1",
@@ -166,7 +168,15 @@ describe("buildOAuthSignInRequest（WX-AUTH-01 · POST /sign-in/oauth2 的 error
 			callbackURL: "https://app.test/events/evt-1",
 			errorCallbackURL:
 				"/auth/login?error=wechat&redirectTo=%2Fevents%2Fevt-1",
+			newUserCallbackURL: "/auth/bind-phone?redirectTo=%2Fevents%2Fevt-1",
 		});
+		// 绑定手机号页读回的 redirectTo 就是登录本应回到的站内路径
+		expect(
+			new URL(
+				request.body.newUserCallbackURL as string,
+				ORIGIN,
+			).searchParams.get("redirectTo"),
+		).toBe("/events/evt-1");
 	});
 
 	it("显式传入的 errorCallbackURL 优先于默认值", () => {
@@ -206,6 +216,126 @@ describe("buildOAuthSignInRequest（WX-AUTH-01 · POST /sign-in/oauth2 的 error
 		});
 
 		expect(request.body).toStrictEqual({
+			providerId: "github",
+			callbackURL: "https://app.test/events/evt-1",
+		});
+	});
+});
+
+/**
+ * WX-AUTH-01：新用户引导绑定手机号。
+ *
+ * auth.ts 里原有一对 successRedirectTo / errorRedirectTo，意图是「微信新用户
+ * 去 /auth/bind-phone」。但 better-auth 1.4.18 根本没有这两个选项（dist 内
+ * 零命中），是死配置——真实行为是所有微信用户都落到默认页，再由一个可跳过
+ * 的客户端弹窗提示绑定。库真正认的是登录请求上的 newUserCallbackURL：
+ * 回调里 `result.isRegister ? newUserURL || callbackURL : callbackURL`
+ * （generic-oauth routes.mjs）。只有微信 provider 注入它。
+ */
+describe("buildWeChatBindPhoneURL（WX-AUTH-01 · 新用户绑定手机号）", () => {
+	it("落点 /auth/bind-phone，并保留 redirectTo", () => {
+		const url = buildWeChatBindPhoneURL("/events/evt-1?from=wx");
+
+		expect(new URL(url, ORIGIN).pathname).toBe("/auth/bind-phone");
+		expect(queryOf(url)).toEqual({ redirectTo: "/events/evt-1?from=wx" });
+	});
+
+	it("未给 redirectTo（或不是站内路径）时只有 /auth/bind-phone", () => {
+		expect(buildWeChatBindPhoneURL()).toBe("/auth/bind-phone");
+		expect(buildWeChatBindPhoneURL("")).toBe("/auth/bind-phone");
+		expect(buildWeChatBindPhoneURL("https://evil.test/x")).toBe(
+			"/auth/bind-phone",
+		);
+	});
+});
+
+describe("toSitePath（WX-AUTH-01 · redirectTo 只接受站内路径）", () => {
+	// redirectTo 取自登录页 URL 的 query，可被任意构造的链接控制；它会被带进
+	// /auth/bind-phone?redirectTo=… 并最终由 router.replace 跳转，必须是站内路径。
+	it.each([
+		["/events/evt-1", "/events/evt-1"],
+		["/events/evt-1?from=wx#register", "/events/evt-1?from=wx#register"],
+		["events/evt-1", "/events/evt-1"],
+		["/u/alice/", "/u/alice/"],
+	])("站内路径 %j → 保留为 %j", (input, expected) => {
+		expect(toSitePath(input)).toBe(expected);
+	});
+
+	it.each([
+		["绝对地址", "https://evil.test/x"],
+		["协议相对", "//evil.test/x"],
+		["反斜杠协议相对", "/\\evil.test/x"],
+		["制表符分隔（解析时会被剥掉）", "/\t/evil.test/x"],
+		["换行分隔", "/\n/evil.test/x"],
+		["javascript:", "javascript:alert(1)"],
+		["data:", "data:text/html,x"],
+		["空串", ""],
+		["纯空白", "   "],
+		["undefined", undefined],
+		["null（nuqs / URLSearchParams.get 的「无值」）", null],
+	])("%s %j → undefined（调用方回落到默认去向）", (_label, input) => {
+		expect(toSitePath(input)).toBeUndefined();
+	});
+});
+
+describe("buildOAuthSignInRequest：newUserCallbackURL 只给微信 provider", () => {
+	it.each(["wechat-pc", "wechat-mobile"])(
+		"%s：新用户去 /auth/bind-phone",
+		(providerId) => {
+			const body = buildOAuthSignInRequest({
+				providerId,
+				callbackURL: "https://app.test/",
+				redirectTo: "/events/evt-1",
+			}).body;
+
+			expect(body.newUserCallbackURL).toBe(
+				"/auth/bind-phone?redirectTo=%2Fevents%2Fevt-1",
+			);
+			// 老用户的 callbackURL 不受影响
+			expect(body.callbackURL).toBe("https://app.test/");
+		},
+	);
+
+	it("未给 redirectTo：新用户仍去 /auth/bind-phone（绑定页自行回落默认去向）", () => {
+		const body = buildOAuthSignInRequest({
+			providerId: "wechat-pc",
+			callbackURL: "https://app.test/",
+		}).body;
+
+		expect(body.newUserCallbackURL).toBe("/auth/bind-phone");
+		expect(body.errorCallbackURL).toBe("/auth/login?error=wechat");
+	});
+
+	it("显式传入的 newUserCallbackURL 优先于默认值", () => {
+		expect(
+			buildOAuthSignInRequest({
+				providerId: "wechat-mobile",
+				callbackURL: "https://app.test/",
+				redirectTo: "/events/evt-1",
+				newUserCallbackURL: "/welcome",
+			}).body.newUserCallbackURL,
+		).toBe("/welcome");
+	});
+
+	it("非站内 redirectTo：两个回站 URL 都不携带它", () => {
+		const body = buildOAuthSignInRequest({
+			providerId: "wechat-pc",
+			callbackURL: "https://app.test/",
+			redirectTo: "//evil.test/x",
+		}).body;
+
+		expect(body.newUserCallbackURL).toBe("/auth/bind-phone");
+		expect(body.errorCallbackURL).toBe("/auth/login?error=wechat");
+	});
+
+	it("非微信 provider：不注入 newUserCallbackURL，其它 provider 行为不变", () => {
+		const body = buildOAuthSignInRequest({
+			providerId: "github",
+			callbackURL: "https://app.test/events/evt-1",
+			redirectTo: "/events/evt-1",
+		}).body;
+
+		expect(body).toStrictEqual({
 			providerId: "github",
 			callbackURL: "https://app.test/events/evt-1",
 		});

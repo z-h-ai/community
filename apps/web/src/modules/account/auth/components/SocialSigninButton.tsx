@@ -3,7 +3,10 @@
 import { config } from "@community/config";
 import { authClient } from "@community/lib-client/auth/client";
 import "@community/lib-client/auth/plugins/wechat-oauth-client";
-import { buildWeChatOAuthErrorURL } from "@community/lib-client/auth/wechat-oauth-requests";
+import {
+	buildWeChatOAuthErrorURL,
+	toSitePath,
+} from "@community/lib-client/auth/wechat-oauth-requests";
 import {
 	AppErrorHandler,
 	ErrorType,
@@ -37,9 +40,12 @@ export function SocialSigninButton({
 	const [redirectTo] = useQueryState("redirectTo", parseAsString);
 	const providerData = oAuthProviders[provider];
 
+	// WX-AUTH-01：redirectTo 取自 URL query，只接受站内路径，否则回落默认去向。
+	// 它会同时成为登录后的 callbackURL、新用户绑定手机号页的回跳、失败回登录页
+	// 的去向，三处同源；不收敛就是一个可被构造链接利用的开放重定向。
 	const redirectPath = invitationId
 		? `/orgs/organization-invitation/${invitationId}`
-		: (redirectTo ?? config.auth.redirectAfterSignIn);
+		: (toSitePath(redirectTo) ?? config.auth.redirectAfterSignIn);
 
 	const performSignIn = async () => {
 		const callbackURL = new URL(redirectPath, window.location.origin);

@@ -108,69 +108,12 @@ export const auth = betterAuth({
 				},
 			}
 		: undefined,
-	// 添加登录成功和失败的重定向处理
-	successRedirectTo: async (context: any) => {
-		// 检查是否有来自活动页面的 redirectTo 参数
-		const searchParams = new URLSearchParams(context.searchParams || "");
-		const redirectTo = searchParams.get("redirectTo");
-
-		// 🔧 微信登录后检查是否需要绑定手机号
-		// 检查当前登录方式是否为微信（通过 providerId 判断）
-		const isWeChatLogin =
-			context.user?.accounts?.some((acc: any) =>
-				acc.providerId?.startsWith("wechat-"),
-			) || context.account?.providerId?.startsWith("wechat-");
-
-		if (isWeChatLogin) {
-			// 如果是微信登录，检查用户是否已绑定手机号
-			const user = await db.user.findUnique({
-				where: { id: context.user?.id || context.userId },
-				select: {
-					createdAt: true,
-					phoneNumber: true,
-					phoneNumberVerified: true,
-				},
-			});
-
-			const isNewlyRegistered =
-				user?.createdAt &&
-				Date.now() - user.createdAt.getTime() < 10 * 60 * 1000;
-
-			// 首次注册（或刚注册不久）的微信用户：优先引导到绑定页面（允许跳过）
-			if (
-				isNewlyRegistered &&
-				(!user?.phoneNumber || !user?.phoneNumberVerified)
-			) {
-				const bindPhoneUrl = redirectTo
-					? `/auth/bind-phone?redirectTo=${encodeURIComponent(redirectTo)}`
-					: "/auth/bind-phone";
-				return bindPhoneUrl;
-			}
-		}
-
-		// 如果有 redirectTo 参数，跳转到指定页面
-		if (redirectTo) {
-			return redirectTo;
-		}
-
-		// 默认跳转到应用首页
-		return config.auth.redirectAfterSignIn;
-	},
-	errorRedirectTo: (context: any) => {
-		// 检查是否有来自活动页面的 redirectTo 参数
-		const searchParams = new URLSearchParams(context.searchParams || "");
-		const redirectTo = searchParams.get("redirectTo");
-
-		// 如果有 redirectTo 参数，说明用户是从某个页面跳转到登录页的
-		// 登录失败时应该回到登录页，而不是活动页面
-		if (redirectTo) {
-			// 保留 redirectTo 参数，让用户可以重新登录
-			return `/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`;
-		}
-
-		// 默认回到登录页
-		return "/auth/login";
-	},
+	// WX-AUTH-01：这里原有一对 successRedirectTo / errorRedirectTo，但
+	// better-auth 1.4.18 根本没有这两个选项（dist 内零命中；配置整体被
+	// `as any` 抹掉了类型，所以从未被编译器发现）。「微信新用户去
+	// /auth/bind-phone、失败回 /auth/login」的真实行为改由客户端请求体承载：
+	// 微信登录传 newUserCallbackURL / errorCallbackURL，见
+	// packages/lib-client/src/auth/wechat-oauth-requests.ts
 	database: prismaAdapter(db, {
 		provider: "postgresql",
 	}),
