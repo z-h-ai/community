@@ -28,6 +28,7 @@ import {
 } from "./lib/phone-email-verification-policy";
 import { PHONE_OTP_RATE_LIMIT_RULES } from "./lib/phone-otp-rate-limit";
 import { stampWeChatIdentityOnAccountCreate } from "./lib/wechat-identity-stamp";
+import { shouldRegisterWeChatOAuth } from "./lib/wechat-login-flag";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -661,11 +662,12 @@ export const auth = betterAuth({
 				);
 			},
 		}),
-		// 微信登录插件
-		...(process.env.WECHAT_WEBSITE_APP_ID &&
-		process.env.WECHAT_WEBSITE_APP_SECRET
-			? [wechatOAuth()]
-			: []),
+		// 微信登录插件（WX-AUTH-01）：网站应用凭据齐 AND 总开关开才注册。
+		// 开关关闭时整个插件不注册，/sign-in/oauth2、/oauth2/callback/:providerId、
+		// /oauth2/link 一并 404。此前只看凭据，而生产四个 WECHAT_* 都配了——按钮
+		// 虽然藏着，这些路由一直是活的，直接调接口就能绕过 UI 开关。
+		// 见 ./lib/wechat-login-flag.ts
+		...(shouldRegisterWeChatOAuth() ? [wechatOAuth()] : []),
 	],
 	onAPIError: {
 		onError(error: any, ctx: any) {
