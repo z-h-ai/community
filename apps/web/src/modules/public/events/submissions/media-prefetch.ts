@@ -54,6 +54,11 @@ export const pickPrefetchTargets = (
 /** 源 URL → object URL 的预取缓存；release 撤销不再需要的 Blob */
 export class MediaPrefetchCache {
 	private readonly urls = new Map<string, string>();
+	private readonly maxBytes: number;
+
+	constructor(options: { maxBytes?: number } = {}) {
+		this.maxBytes = options.maxBytes ?? PREFETCH_MAX_BYTES;
+	}
 
 	get(sourceUrl: string): string | null {
 		return this.urls.get(sourceUrl) ?? null;
@@ -67,7 +72,11 @@ export class MediaPrefetchCache {
 			warmImage(target.url);
 			return false;
 		}
-		if (target.sizeBytes > PREFETCH_MAX_BYTES) {
+		// 已预取过：直接复用，不重复请求、不新建 object URL（StrictMode 双执行等场景）
+		if (this.urls.has(target.url)) {
+			return true;
+		}
+		if (target.sizeBytes > this.maxBytes) {
 			return false;
 		}
 		try {
@@ -75,22 +84,40 @@ export class MediaPrefetchCache {
 				signal,
 				credentials: "same-origin",
 			});
-			if (!response.ok) {
+			if (!response.ok || !response.body) {
 				return false;
 			}
-			// 声明大小未知时按响应头兜底：超限即中止，不把大文件读进内存
+			// 声明大小已知时按响应头提前中止；未知（分块传输）则边读边计数
 			const declared = Number(
 				response.headers.get("content-length") ?? "0",
 			);
-			if (declared > PREFETCH_MAX_BYTES) {
-				await response.body?.cancel();
+			if (declared > this.maxBytes) {
+				await response.body.cancel();
 				return false;
 			}
-			const blob = await response.blob();
-			if (blob.size > PREFETCH_MAX_BYTES) {
-				return false;
+			const reader = response.body.getReader();
+			const parts: Uint8Array[] = [];
+			let received = 0;
+			for (;;) {
+				const { done, value } = await reader.read();
+				if (done) {
+					break;
+				}
+				received += value.byteLength;
+				if (received > this.maxBytes) {
+					await reader.cancel().catch(() => {});
+					return false;
+				}
+				parts.push(value);
 			}
-			this.urls.set(target.url, URL.createObjectURL(blob));
+			// 合并为单块连续缓冲后再建 Blob（Uint8Array<ArrayBufferLike> 不满足 BlobPart）
+			const merged = new Uint8Array(received);
+			let offset = 0;
+			for (const part of parts) {
+				merged.set(part, offset);
+				offset += part.byteLength;
+			}
+			this.urls.set(target.url, URL.createObjectURL(new Blob([merged])));
 			return true;
 		} catch {
 			// 网络错误 / 中断：预取尽力而为，调用方回退源地址

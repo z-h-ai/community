@@ -293,3 +293,77 @@ describe("uploads local driver 直传 PUT（PERF-MEDIA-01 流式落盘）", () =
 		}
 	});
 });
+
+describe("审查跟进：空文件 / 临时文件 / 空请求体", () => {
+	const emptyPath = `${testScope}/media/empty.bin`;
+
+	beforeAll(() => {
+		writeFileSync(
+			path.join(scopeDir, "media", "empty.bin"),
+			Buffer.alloc(0),
+		);
+		writeFileSync(
+			path.join(
+				scopeDir,
+				"media",
+				"uploading.mp4.4242.1700000000000.part",
+			),
+			Buffer.from("partial upload in progress"),
+		);
+	});
+
+	it("零字节文件：无 Range → 200 Content-Length 0；任意 Range → 416", async () => {
+		const router = await routerP();
+		const url = `/uploads/file/${bucket}/${emptyPath}`;
+		const full = await router.request(url);
+		expect(full.status).toBe(200);
+		expect(full.headers.get("Content-Length")).toBe("0");
+		expect((await full.arrayBuffer()).byteLength).toBe(0);
+		for (const range of ["bytes=-5", "bytes=0-", "bytes=0-0"]) {
+			const res = await router.request(url, {
+				headers: { Range: range },
+			});
+			expect(res.status, range).toBe(416);
+			expect(res.headers.get("Content-Range"), range).toBe("bytes */0");
+		}
+	});
+
+	it("上传中的临时文件（*.part）不可被公开回读", async () => {
+		const router = await routerP();
+		const res = await router.request(
+			`/uploads/file/${bucket}/${testScope}/media/uploading.mp4.4242.1700000000000.part`,
+		);
+		expect(res.status).toBe(404);
+	});
+
+	it("PUT 无请求体 → 400，文案区别于路径非法", async () => {
+		const router = await routerP();
+		const res = await router.request(
+			`/uploads/file/${bucket}/${testScope}/media/empty-body.bin`,
+			{
+				method: "PUT",
+				headers: { "Content-Type": "application/octet-stream" },
+			},
+		);
+		expect(res.status).toBe(400);
+		// 裸子路由没有全局 errorHandler，HTTPException 以文本落盘；完整应用里是 JSON
+		expect(await res.text()).toMatch(/request body|请求体/);
+	});
+});
+
+describe("审查跟进：MAX_FILE_SIZE 解析", () => {
+	it("非法 / 空 / 非正数回退默认 500MB，合法数字原样生效", async () => {
+		const { parseMaxUploadFileSize, DEFAULT_MAX_UPLOAD_FILE_SIZE } =
+			await import("../uploads");
+		expect(parseMaxUploadFileSize("abc")).toBe(
+			DEFAULT_MAX_UPLOAD_FILE_SIZE,
+		);
+		expect(parseMaxUploadFileSize("")).toBe(DEFAULT_MAX_UPLOAD_FILE_SIZE);
+		expect(parseMaxUploadFileSize("-1")).toBe(DEFAULT_MAX_UPLOAD_FILE_SIZE);
+		expect(parseMaxUploadFileSize(undefined)).toBe(
+			DEFAULT_MAX_UPLOAD_FILE_SIZE,
+		);
+		expect(parseMaxUploadFileSize("2048")).toBe(2048);
+		expect(DEFAULT_MAX_UPLOAD_FILE_SIZE).toBe(500 * 1024 * 1024);
+	});
+});
