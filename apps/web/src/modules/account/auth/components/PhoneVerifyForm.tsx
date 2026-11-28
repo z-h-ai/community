@@ -51,6 +51,21 @@ type FormValues = {
 };
 
 /**
+ * PHONE-OTP-R1 嫌疑 (e)：InputOTP 未设 pattern 时粘贴整条短信会把前 6 个
+ * 字符（如「【花火】您的」）灌进输入框，全角数字也原样进入——两者提交必
+ * Invalid OTP 白耗服务端 allowedAttempts（3 次即作废），用户感知「明明输
+ * 的是对的码却永远登不上」。修复：只接受半角数字（键入层拒非数字），
+ * 粘贴层从任意文本中提取连续 6 位数字（整条短信全文 → 验证码）。
+ */
+const OTP_PATTERN = "^\\d+$"; // input-otp REGEXP_ONLY_DIGITS 同值（packages/ui 只读，本地字面量）
+
+function extractOtpFromPaste(text: string): string {
+	const digits = text.replace(/\D/g, "");
+	const hit = digits.match(/\d{6}/);
+	return hit ? hit[0] : digits.slice(0, 6);
+}
+
+/**
  * P007 手机验证码 · 工单 IMPL-R1-02 任务 3/5
  *
  * 视觉迁移：OTP 槽位走花火输入语言（44px/圆角 14/1px line/active 橙边橙环，
@@ -107,15 +122,21 @@ export function PhoneVerifyForm() {
 
 	const otpError = form.formState.errors.otp?.message;
 
-	// 如果没有手机号，返回上一页
+	// PHONE-OTP-R1 嫌疑 (b)：URL 上的字面 `+` 在部分分享/粘贴链路被解码为
+	// 空格（`+86...` → ` 86...`），后续 verify/re-send 全部打在污染号码上
+	// 且服务端 OTP 记录永远 miss。归一化后校验，无效则带原参回第一步。
+	const normalizedPhoneNumber = phoneNumber?.trim() ?? "";
+	const phoneNumberValid = /^\+\d{7,20}$/.test(normalizedPhoneNumber);
+
+	// 如果没有手机号（或号码已污染），返回上一页
 	useEffect(() => {
-		if (!phoneNumber) {
+		if (!phoneNumberValid) {
 			const queryString = searchParams.toString();
 			router.replace(
 				`/auth/login/phone${queryString ? `?${queryString}` : ""}`,
 			);
 		}
-	}, [phoneNumber, router, searchParams]);
+	}, [phoneNumberValid, router, searchParams]);
 
 	// 验证码倒计时
 	useEffect(() => {
@@ -134,7 +155,7 @@ export function PhoneVerifyForm() {
 
 	// dev：从 /api/dev-auth/otp 取当前号码最新验证码（最新在前，精确匹配号码）
 	const fetchDevOtp = useCallback(async () => {
-		if (!IS_DEV || !phoneNumber) {
+		if (!IS_DEV || !normalizedPhoneNumber) {
 			return;
 		}
 		try {
@@ -145,12 +166,14 @@ export function PhoneVerifyForm() {
 				return;
 			}
 			const data = (await res.json()) as DevOtpResponse;
-			const hit = data.otps?.find((o) => o.phoneNumber === phoneNumber);
+			const hit = data.otps?.find(
+				(o) => o.phoneNumber === normalizedPhoneNumber,
+			);
 			setDevOtp(hit?.code ?? null);
 		} catch {
 			// dev-only 辅助，失败静默不影响登录主流程
 		}
-	}, [phoneNumber]);
+	}, [normalizedPhoneNumber]);
 
 	// 进入页面即查询一次（send-otp 成功后才跳转本页，此时服务端已写入验证码）
 	useEffect(() => {
@@ -182,13 +205,20 @@ export function PhoneVerifyForm() {
 	}, [user, sessionLoaded, sendCardBack, targetUser, redirectPath, router]);
 
 	const handleResendCode = async () => {
-		if (!phoneNumber) return;
+		if (!normalizedPhoneNumber) return;
 
 		form.clearErrors("root");
 
-		const result = await sendPhoneOTP(phoneNumber, "LOGIN");
+		const result = await sendPhoneOTP(normalizedPhoneNumber, "LOGIN");
 
 		if (result.error) {
+			if (result.error.code === "TIMEOUT") {
+				form.setError("root", {
+					message: t("auth.login.errors.networkTimeout"),
+				});
+				return;
+			}
+
 			let friendlyMessage = t("auth.login.errors.sendCodeFailed");
 
 			if (
@@ -229,17 +259,29 @@ export function PhoneVerifyForm() {
 	};
 
 	const onSubmit: SubmitHandler<FormValues> = async (values) => {
-		if (!phoneNumber) return;
+		if (!normalizedPhoneNumber) return;
 
 		form.clearErrors("root");
 
 		const { data, error } = await verifyPhoneOTP(
-			phoneNumber,
+			normalizedPhoneNumber,
 			values.otp,
 			"LOGIN",
 		);
 
 		if (error) {
+			// PHONE-OTP-R1：失败即清空已输码，避免用户对着同一错码反复提交
+			// 白耗服务端 allowedAttempts（3 次作废）。
+			form.setValue("otp", "");
+
+			// PHONE-OTP-R1 嫌疑 (c)：弱网超时给出真实原因与可行动指引
+			if (error.code === "TIMEOUT") {
+				form.setError("root", {
+					message: t("auth.login.errors.networkTimeout"),
+				});
+				return;
+			}
+
 			// better-auth 1.4.x 返回英文空格形式 message（"Invalid OTP"/"OTP expired"），
 			// 旧判断只匹配下划线形式（INVALID_OTP）导致永远走 else 透传英文原文（DEF-PHONE-MSG）。
 			// 分级映射：过期/不存在 → 重新获取；错码 → 检查重试；超次 → 重新发送；其余透传原文。
@@ -249,6 +291,9 @@ export function PhoneVerifyForm() {
 				rawMessage.includes("Too many attempts") ||
 				rawMessage.includes("TOO_MANY_ATTEMPTS")
 			) {
+				// PHONE-OTP-R1 嫌疑 (d)：旧码已作废、必须重发——解除 60s 倒计时
+				// 锁，重发按钮即刻可用，消除「提示重发但按钮 60s 不存在」死锁。
+				setOtpCountdown(0);
 				form.setError("root", {
 					message: t("auth.login.errors.tooManyAttempts"),
 				});
@@ -321,7 +366,7 @@ export function PhoneVerifyForm() {
 		}
 	};
 
-	if (!phoneNumber) {
+	if (!phoneNumberValid) {
 		return null;
 	}
 
@@ -345,7 +390,7 @@ export function PhoneVerifyForm() {
 				<p className="text-[13px] text-hh-muted">
 					{t("auth.login.verificationCodeSentTo")}{" "}
 					<span className="font-semibold text-hh-ink">
-						{phoneNumber}
+						{normalizedPhoneNumber}
 					</span>
 				</p>
 			</div>
@@ -409,6 +454,10 @@ export function PhoneVerifyForm() {
 											value={field.value || ""}
 											onChange={field.onChange}
 											maxLength={6}
+											pattern={OTP_PATTERN}
+											pasteTransformer={
+												extractOtpFromPaste
+											}
 										>
 											<InputOTPGroup className="gap-1.5 sm:gap-2">
 												{[0, 1, 2, 3, 4, 5].map(
