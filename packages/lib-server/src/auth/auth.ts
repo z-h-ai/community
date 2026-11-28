@@ -26,7 +26,10 @@ import {
 	buildPhoneTempEmail,
 	phoneTempEmailDomainGuard,
 } from "./lib/phone-email-verification-policy";
-import { PHONE_OTP_RATE_LIMIT_RULES } from "./lib/phone-otp-rate-limit";
+import {
+	AUTH_GLOBAL_RATE_LIMIT,
+	PHONE_OTP_RATE_LIMIT_RULES,
+} from "./lib/phone-otp-rate-limit";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -195,9 +198,11 @@ export const auth = betterAuth({
 	},
 	// OTP-RL（2026-11-28）：覆盖 phoneNumber 插件内置的按 IP 限流——库内
 	// `window: 60 * 1e3` 的单位是秒，即 10 次/约 16.7 小时，共用出口 IP 的
-	// 第 11 人起全部 429 且窗口顺延。其余端点的限流沿用库默认值。
+	// 第 11 人起全部 429 且窗口顺延。全局按 IP 限流同步放宽（库默认 10 秒 100 次 /
+	// IP 在共用出口 IP 下会被 get-session 打满），sign-in 等按端点规则不变。
 	// 规则与实测记录见 ./lib/phone-otp-rate-limit.ts
 	rateLimit: {
+		...AUTH_GLOBAL_RATE_LIMIT,
 		customRules: PHONE_OTP_RATE_LIMIT_RULES,
 	},
 	hooks: {

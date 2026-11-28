@@ -35,6 +35,7 @@ import {
 	type GallerySubmission,
 	demoSubmissionListToGalleryResponse,
 } from "./demo-view";
+import { useNextMediaPrefetch } from "./media-prefetch";
 import { getSubmissionMedia } from "./types";
 import { createFallbackCaptionSrc } from "./utils";
 
@@ -356,6 +357,14 @@ export function SubmissionsSlideDeck({
 	}, [mediaSource]);
 	const visual = media.visual;
 	const audio = media.audio;
+	// PERF-MEDIA-03：后台预取下一个作品的媒体；当前作品已预取则用本地地址
+	// （切换即时起播、可拖动），未预取回退源地址
+	const resolveMediaSrc = useNextMediaPrefetch(
+		submissions as unknown as EventSubmission[],
+		currentIndex,
+	);
+	const visualSrc = visual ? resolveMediaSrc(visual.url) : null;
+	const audioSrc = audio ? resolveMediaSrc(audio.fileUrl) : null;
 
 	const captionLang = locale === "en" ? "en" : "zh";
 	const captionLabel = locale === "en" ? "Captions" : "字幕";
@@ -510,8 +519,14 @@ export function SubmissionsSlideDeck({
 												{visual &&
 												visual.type === "image" ? (
 													<img
-														key={visual.url}
-														src={visual.url}
+														key={
+															visualSrc ??
+															visual.url
+														}
+														src={
+															visualSrc ??
+															visual.url
+														}
 														alt={
 															currentSubmission.name
 														}
@@ -520,14 +535,20 @@ export function SubmissionsSlideDeck({
 												) : visual &&
 													visual.type === "video" ? (
 													<video
-														key={visual.url}
+														key={
+															visualSrc ??
+															visual.url
+														}
 														controls
 														preload="metadata"
 														playsInline
 														className="block h-full w-full bg-hh-ink-2 object-contain"
 													>
 														<source
-															src={visual.url}
+															src={
+																visualSrc ??
+																visual.url
+															}
 														/>
 														<track
 															default
@@ -548,6 +569,7 @@ export function SubmissionsSlideDeck({
 															<div className="w-full max-w-md rounded-[16px] border border-hh-on-ink-chip bg-hh-on-ink-track/60 p-4">
 																<AudioPlayer
 																	src={
+																		audioSrc ??
 																		audio.fileUrl
 																	}
 																	mimeType={
@@ -583,6 +605,7 @@ export function SubmissionsSlideDeck({
 														<div className="rounded-[14px] border border-hh-on-ink-chip bg-hh-on-ink-track/60 p-3">
 															<AudioPlayer
 																src={
+																	audioSrc ??
 																	audio.fileUrl
 																}
 																mimeType={
