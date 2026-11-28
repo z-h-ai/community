@@ -1,13 +1,15 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@community/ui/ui/button";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangleIcon, ArrowLeftIcon, Loader2Icon } from "lucide-react";
 
+import { useRouter } from "@/hooks/router";
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
+import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
 import { config } from "@community/config";
 import { authClient } from "@community/lib-client/auth/client";
-import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
-import { useRouter } from "@/hooks/router";
+import { cn } from "@community/lib-shared/utils";
 import {
 	Form,
 	FormControl,
@@ -21,7 +23,6 @@ import {
 	InputOTPGroup,
 	InputOTPSlot,
 } from "@community/ui/ui/input-otp";
-import { cn } from "@community/lib-shared/utils";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -67,11 +68,15 @@ export function OtpForm() {
 	const searchParams = useSearchParams();
 
 	const invitationId = searchParams.get("invitationId");
-	const redirectTo = searchParams.get("redirectTo");
 
+	// TEAM-QR-01 安全跟进：回跳目标走统一读取口（站内白名单），URL 上的 redirectTo
+	// 不再直达 router.replace（两因子验证后被带离本站）。invitationId 仍优先。
+	const safeRedirectTarget = useSafeRedirectTarget({
+		fallback: config.auth.redirectAfterSignIn,
+	});
 	const redirectPath = invitationId
 		? `/orgs/organization-invitation/${invitationId}`
-		: (redirectTo ?? config.auth.redirectAfterSignIn);
+		: safeRedirectTarget;
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(formSchema),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "@/hooks/router";
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { useSession } from "@account/auth/hooks/use-session";
 import { sessionQueryKey } from "@account/auth/lib/api";
 import { config } from "@community/config";
@@ -76,6 +77,8 @@ function extractOtpFromPaste(text: string): string {
  * 认证边界（ISOLATE）：`verifyPhoneOTP`/`sendPhoneOTP`、session 失效、
  * sendCardBack/profile 完整性回跳、redirectPath 组装零改动；错误呈现仅
  * 换视觉容器。真实短信不可用，验证码错误/过期路径以 UI 层自查为准。
+ * （TEAM-QR-01 安全跟进：redirectPath 的来源此后改为 useSafeRedirectTarget
+ * 站内白名单读取口，其余口径不变。）
  *
  * dev 验证码提示条：dev 无真实短信，验证码只写入服务端内存（dev-otp-store），
  * 真人操作者在页面上无码可填、登录走不通。故 NODE_ENV !== "production" 且
@@ -99,13 +102,18 @@ export function PhoneVerifyForm() {
 	const [devOtp, setDevOtp] = useState<string | null>(null);
 	const phoneNumber = searchParams.get("phoneNumber");
 	const invitationId = searchParams.get("invitationId");
-	const redirectTo = searchParams.get("redirectTo");
 	const sendCardBack = searchParams.get("sendCardBack");
 	const targetUser = searchParams.get("targetUser");
 
+	// TEAM-QR-01 安全跟进：回跳目标走统一读取口（站内白名单）。URL 上的 redirectTo
+	// 不再直达 router.replace——此前 /auth/login?redirectTo=https://evil.example
+	// 输完验证码即被带离本站。invitationId 仍优先于 redirectTo。
+	const safeRedirectTarget = useSafeRedirectTarget({
+		fallback: config.auth.redirectAfterSignIn,
+	});
 	const redirectPath = invitationId
 		? `/orgs/organization-invitation/${invitationId}`
-		: (redirectTo ?? config.auth.redirectAfterSignIn);
+		: safeRedirectTarget;
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(

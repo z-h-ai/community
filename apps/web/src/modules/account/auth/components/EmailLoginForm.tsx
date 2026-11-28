@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "@/hooks/router";
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
 import { useSession } from "@account/auth/hooks/use-session";
 import { sessionQueryKey } from "@account/auth/lib/api";
@@ -173,13 +174,17 @@ export function EmailLoginForm() {
 
 	const invitationId = searchParams.get("invitationId");
 	const email = searchParams.get("email");
-	const redirectTo = searchParams.get("redirectTo");
 	const sendCardBack = searchParams.get("sendCardBack");
 	const targetUser = searchParams.get("targetUser");
 
+	// TEAM-QR-01 安全跟进：回跳目标走统一读取口（站内白名单），URL 上的 redirectTo
+	// 不再直达 router.replace（登录后被带离本站）。invitationId 仍优先。
+	const safeRedirectTarget = useSafeRedirectTarget({
+		fallback: config.auth.redirectAfterSignIn,
+	});
 	const redirectPath = invitationId
 		? `/orgs/organization-invitation/${invitationId}`
-		: (redirectTo ?? config.auth.redirectAfterSignIn);
+		: safeRedirectTarget;
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(formSchema),

@@ -55,3 +55,24 @@ export function pickSafeRedirectPath(
 	}
 	return isSafeRedirectPath(fallback) ? fallback : "/";
 }
+
+/**
+ * 「资料完善后跳转」参数（redirectAfterProfile）的解析（TEAM-QR-01 安全跟进）。
+ *
+ * 该参数有两种合法形态：站内路径（/u/alice）或裸用户名（alice → /u/alice）。
+ * 以 / 开头但不过白名单的值（//host、/\host 等）既不能当地址——WHATWG 会把它们
+ * 解析成站外——也不该当用户名，一律返回 null，即不跳转。
+ */
+export function resolveProfileRedirectTarget(
+	value: string | null | undefined,
+): string | null {
+	if (!value) {
+		return null;
+	}
+	// 不以 / 开头 → 按用户名处理：拼在 /u/ 之后恒为站内路径（既有行为）
+	if (!value.startsWith("/")) {
+		return `/u/${value}`;
+	}
+	// 以 / 开头：只有过站内白名单才当地址，否则（//host、/\host…）不跳转
+	return isSafeRedirectPath(value) ? value : null;
+}
