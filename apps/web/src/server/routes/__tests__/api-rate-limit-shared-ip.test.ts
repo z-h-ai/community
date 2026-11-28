@@ -21,6 +21,20 @@ import {
 	rateLimit,
 } from "../../middleware/rate-limit";
 
+// 导入真实 uploads 路由做接线测试所需（路由模块导入链上的 db / auth 中间件）
+vi.mock("@community/lib-server/database/prisma", () => ({ db: {} }));
+
+vi.mock("../../middleware/auth", () => ({
+	authMiddleware: async (
+		c: { set: (key: string, value: unknown) => void },
+		next: () => Promise<void>,
+	) => {
+		c.set("session", {});
+		c.set("user", { id: "user-1" });
+		await next();
+	},
+}));
+
 const json = () => new Response("{}\n", { status: 200 });
 
 afterEach(() => {
@@ -186,4 +200,92 @@ describe("全站 API 限流额度与来源 IP（PERF-MEDIA-02）", () => {
 		).toBe("2.2.2.2");
 		expect(rateLimitClientIp(ctxOf({}))).toBe("anonymous");
 	});
+});
+
+describe("审查跟进：来源 IP 校验与静态回读的独立额度", () => {
+	it("X-Real-IP 仅当为合法 IP 字面量时采信；非法值退回 XFF；重复头取第一个", async () => {
+		const { rateLimitClientIp } = await import(
+			"../../middleware/rate-limit"
+		);
+		const ctxOf = (headers: Record<string, string>) => ({
+			req: { header: (name: string) => headers[name] },
+		});
+		expect(
+			rateLimitClientIp(
+				ctxOf({ "x-real-ip": "1.1.1.1", "x-forwarded-for": "9.9.9.9" }),
+			),
+		).toBe("1.1.1.1");
+		expect(
+			rateLimitClientIp(
+				ctxOf({
+					"x-real-ip": "2400:3200::1",
+					"x-forwarded-for": "9.9.9.9",
+				}),
+			),
+		).toBe("2400:3200::1");
+		// 非法值不得成为限流桶（否则任意字符串即可无限换桶）
+		expect(
+			rateLimitClientIp(
+				ctxOf({
+					"x-real-ip": "not-an-ip",
+					"x-forwarded-for": "9.9.9.9",
+				}),
+			),
+		).toBe("9.9.9.9");
+		// 重复头被底层拼接为 "a, b"：取第一个
+		expect(
+			rateLimitClientIp(ctxOf({ "x-real-ip": "1.1.1.1, 2.2.2.2" })),
+		).toBe("1.1.1.1");
+	});
+
+	it("真实接线：业务额度打满后，静态回读仍 200 且不带头部计数（不计次）", async () => {
+		const app = new Hono();
+		app.use("*", apiRateLimit);
+		app.get("/api/events/:id/submissions", (c) => c.body(json()));
+		app.get("/api/uploads/file/:bucket/:path{.+}", (c) => c.body(json()));
+		const headers = {
+			"x-real-ip": `198.51.100.${Math.floor(Math.random() * 200) + 1}`,
+		};
+		for (let i = 1; i <= API_RATE_LIMIT.maxRequests; i++) {
+			await app.request("/api/events/e1/submissions", { headers });
+		}
+		expect(
+			(await app.request("/api/events/e1/submissions", { headers }))
+				.status,
+		).toBe(429);
+		const res = await app.request("/api/uploads/file/b/media/a.mp4", {
+			headers,
+		});
+		expect(res.status).toBe(200);
+		expect(res.headers.get("X-RateLimit-Limit")).toBeNull();
+	});
+
+	it("真实接线：静态回读有独立的高额度，用尽后 429（不是无限流）", async () => {
+		vi.stubEnv("UPLOAD_DRIVER", "local");
+		const { uploadsRouter } = await import("../uploads");
+		const { STATIC_FILE_RATE_LIMIT } = await import(
+			"../../middleware/rate-limit"
+		);
+		expect(STATIC_FILE_RATE_LIMIT.maxRequests).toBeGreaterThanOrEqual(
+			API_RATE_LIMIT.maxRequests,
+		);
+		const headers = {
+			"x-real-ip": `203.0.113.${Math.floor(Math.random() * 200) + 1}`,
+		};
+		for (let i = 1; i <= STATIC_FILE_RATE_LIMIT.maxRequests; i++) {
+			const res = await uploadsRouter.request(
+				"/uploads/file/community-e2e-public/x/a.png",
+				{ headers },
+			);
+			if (res.status === 429) {
+				throw new Error(`静态回读被提前限流：第 ${i} 次`);
+			}
+		}
+		const over = await uploadsRouter.request(
+			"/uploads/file/community-e2e-public/x/a.png",
+			{ headers },
+		);
+		expect(over.status).toBe(429);
+		expect(over.headers.get("Retry-After")).toMatch(/^\d+$/);
+	}, 120_000);
 });

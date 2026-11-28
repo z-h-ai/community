@@ -16,6 +16,7 @@ import { resolver, validator } from "hono-openapi/zod";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
+import { staticUploadRateLimit } from "../middleware/rate-limit";
 import {
 	deleteLocalUpload,
 	guessLocalContentType,
@@ -120,7 +121,17 @@ const MAX_PATH_LENGTH = 512;
 // DEF-SHELL-004（B3）：直传文件大小上限。与提交附件（event-projects.ts
 // MAX_FILE_SIZE）共用同一 env，默认 500MB——与客户端附件上限、网关
 // nginx client_max_body_size 保持一致
-const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 524_288_000);
+export const DEFAULT_MAX_UPLOAD_FILE_SIZE = 524_288_000;
+
+// MAX_FILE_SIZE 非法（如 "abc" → NaN）会让比较恒假、上限静默失效，回退默认值
+export const parseMaxUploadFileSize = (raw: string | undefined): number => {
+	const parsed = Number((raw ?? "").trim());
+	return Number.isFinite(parsed) && parsed > 0
+		? Math.floor(parsed)
+		: DEFAULT_MAX_UPLOAD_FILE_SIZE;
+};
+
+const MAX_UPLOAD_FILE_SIZE = parseMaxUploadFileSize(process.env.MAX_FILE_SIZE);
 
 // S3 存储必需的环境变量
 const S3_REQUIRED_ENV_KEYS = [
@@ -393,7 +404,8 @@ export const parseSingleByteRange = (
 	// 后缀区间 bytes=-N：取末尾 N 字节
 	if (rawStart === "") {
 		const suffix = Number(rawEnd);
-		if (suffix === 0) {
+		// 空表示没有可取的字节：RFC 9110 §14.1.2 后缀长度须小于表示长度
+		if (suffix === 0 || size === 0) {
 			return "unsatisfiable";
 		}
 		return { start: Math.max(0, size - suffix), end: size - 1 };
@@ -923,6 +935,11 @@ export const uploadsRouter = new Hono<{
 				c.req.raw.body,
 				MAX_UPLOAD_FILE_SIZE,
 			);
+			if (c.req.raw.body === null) {
+				throw new HTTPException(400, {
+					message: "Missing request body",
+				});
+			}
 			if (result === null) {
 				throw new HTTPException(400, { message: "Invalid file path" });
 			}
@@ -1046,6 +1063,8 @@ export const uploadsRouter = new Hono<{
 	// 按 bucket/path 回读本地文件，Content-Type 按扩展名推断
 	.get(
 		"/file/:bucket/:path{.+}",
+		// 静态回读走独立的高额度（不计入业务额度，但不是无限制）
+		staticUploadRateLimit,
 		describeRoute({
 			tags: ["Uploads"],
 			summary: "Serve locally uploaded file",
@@ -1062,9 +1081,11 @@ export const uploadsRouter = new Hono<{
 			const resolvedBucket = resolveBucketName(bucket);
 
 			// 公开端点：校验失败一律 404，不区分原因（不泄露路径信息）
+			// 上传中的临时文件（*.part）不属于可回读对象
 			if (
 				!ALLOWED_BUCKETS.has(resolvedBucket) ||
-				!validateFilePath(filePath)
+				!validateFilePath(filePath) ||
+				filePath.endsWith(".part")
 			) {
 				throw new HTTPException(404, { message: "Not found" });
 			}

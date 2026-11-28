@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { createMiddleware } from "hono/factory";
 
 interface RateLimitStore {
@@ -26,14 +27,38 @@ export const API_RATE_LIMIT = {
 	maxRequests: 10_000,
 } as const;
 
-// 来源 IP：优先取反代（nginx）用 $remote_addr 覆盖写入的 X-Real-IP——客户端无法
-// 伪造，限流桶不会被自带的 X-Forwarded-For 换掉；未经反代时退回 XFF / CF 头，
-// 保持既有口径
-export const rateLimitClientIp = (c: any): string =>
-	c.req.header("x-real-ip") ||
-	c.req.header("x-forwarded-for") ||
-	c.req.header("cf-connecting-ip") ||
-	"anonymous";
+// 来源 IP：优先取反代（nginx）用 $remote_addr 覆盖写入的 X-Real-IP——生产各站点块
+// 均如此配置（2026-11-28 核对 /etc/nginx/sites-enabled/community-lons），客户端无法
+// 伪造，限流桶不会被自带的 X-Forwarded-For 换掉。只在它是合法 IP 字面量时采信：
+// 换成不经反代覆盖的部署（如某些 CDN 原样透传）时，任意字符串不得变成新桶；
+// 重复头被底层拼接为 "a, b"，取第一个。否则退回 XFF / CF 头，保持既有口径。
+export const rateLimitClientIp = (c: any): string => {
+	const realIp = String(c.req.header("x-real-ip") ?? "")
+		.split(",")[0]
+		.trim();
+	if (isIP(realIp)) {
+		return realIp;
+	}
+	return (
+		c.req.header("x-forwarded-for") ||
+		c.req.header("cf-connecting-ip") ||
+		"anonymous"
+	);
+};
+
+// 静态回读的独立额度：不计入业务额度，但也不是无限制——该端点无鉴权，完全豁免
+// 等于对匿名流量开放无上限的下载口（带宽 / 文件描述符）。6 万次 / 15 分钟 / IP
+// ≈ 66 次/秒持续，远高于正常页面的图片 + 音视频分段请求量，只拦失控脚本。
+// 注意这是请求数上限，不限制单个大文件的字节数。
+export const STATIC_FILE_RATE_LIMIT = {
+	windowMs: 15 * 60 * 1000, // 15 minutes
+	maxRequests: 60_000,
+} as const;
+
+export const staticUploadRateLimit = rateLimit({
+	...STATIC_FILE_RATE_LIMIT,
+	keyGenerator: (c) => `static:${rateLimitClientIp(c)}`,
+});
 
 // 静态回读（GET/HEAD /api/uploads/file/*）：immutable 强缓存、流式直出，与业务
 // 配额无关。音视频分段请求（Range）会成倍放大请求数，若计入会迅速挤占同 IP 的

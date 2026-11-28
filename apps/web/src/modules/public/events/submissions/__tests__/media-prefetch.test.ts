@@ -225,3 +225,64 @@ describe("MediaPrefetchCache（拉取 / 超限 / 失败 / 释放）", () => {
 		expect(revoke).toHaveBeenCalledWith("blob:mock-1");
 	});
 });
+
+describe("审查跟进：重复预取与无 Content-Length 的超限流", () => {
+	it("同一源 URL 重复预取：直接复用，不重复请求、不新建 object URL", async () => {
+		const { create } = (() => {
+			let seq = 0;
+			const create = vi.fn(() => `blob:dup-${++seq}`);
+			vi.stubGlobal("URL", {
+				...URL,
+				createObjectURL: create,
+				revokeObjectURL: vi.fn(),
+			});
+			return { create };
+		})();
+		const fetchMock = vi.fn(
+			async () => new Response(new Blob([new Uint8Array(4)])),
+		);
+		vi.stubGlobal("fetch", fetchMock);
+		const cache = new MediaPrefetchCache();
+		const target = { kind: "blob" as const, url: "/dup.mp4", sizeBytes: 4 };
+		await expect(cache.prefetch(target)).resolves.toBe(true);
+		await expect(cache.prefetch(target)).resolves.toBe(true);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(create).toHaveBeenCalledTimes(1);
+		expect(cache.get("/dup.mp4")).toBe("blob:dup-1");
+	});
+
+	it("响应无 Content-Length（分块传输）且内容超限：边读边中止，不整包进内存", async () => {
+		vi.stubGlobal("URL", {
+			...URL,
+			createObjectURL: vi.fn(),
+			revokeObjectURL: vi.fn(),
+		});
+		let pulled = 0;
+		const cancel = vi.fn();
+		const body = new ReadableStream<Uint8Array>({
+			pull(controller) {
+				// 惰性产出 64KB 分块（共 64 块 = 4MB）：只有被读取才会增长。
+				// 必须有限：无限流会在「整包读入」的旧实现上饿死事件循环
+				if (pulled >= 64) {
+					controller.close();
+					return;
+				}
+				pulled += 1;
+				controller.enqueue(new Uint8Array(64 * 1024));
+			},
+			cancel,
+		});
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response(body, { status: 200 })),
+		);
+		const cache = new MediaPrefetchCache({ maxBytes: 256 * 1024 });
+		await expect(
+			cache.prefetch({ kind: "blob", url: "/chunked.mp4", sizeBytes: 0 }),
+		).resolves.toBe(false);
+		expect(cancel).toHaveBeenCalled();
+		// 远小于读完 64 块所需的次数：证明确实是边读边中止，而不是整包读完才拒绝
+		expect(pulled).toBeLessThan(16);
+		expect(cache.get("/chunked.mp4")).toBeNull();
+	});
+});
