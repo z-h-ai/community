@@ -29,7 +29,9 @@ const PUBLIC_SUBMISSION_STATUSES: SubmissionStatus[] = [
 ];
 const MAX_TEAM_MEMBERS = 10;
 const MAX_VOTES_PER_USER = 3;
-const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 524_288_000);
+const MAX_FILE_SIZE = Number(
+	process.env.MAX_FILE_SIZE || config.storage.maxFileSizeBytes,
+);
 
 const attachmentSchema = z.object({
 	id: z.string().optional(),

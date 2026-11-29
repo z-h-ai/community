@@ -115,9 +115,11 @@ const ALLOWED_CONTENT_TYPES = new Map([
 const MAX_PATH_LENGTH = 512;
 
 // DEF-SHELL-004（B3）：直传文件大小上限。与提交附件（event-projects.ts
-// MAX_FILE_SIZE）共用同一 env，默认 500MB——与客户端附件上限、网关
-// nginx client_max_body_size 保持一致
-const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_FILE_SIZE ?? 524_288_000);
+// MAX_FILE_SIZE）共用同一 env；未设置时取 config.storage.maxFileSizeBytes，
+// 即客户端附件上限。网关 nginx client_max_body_size 需不小于该值
+const MAX_UPLOAD_FILE_SIZE = Number(
+	process.env.MAX_FILE_SIZE || config.storage.maxFileSizeBytes,
+);
 
 // S3 存储必需的环境变量
 const S3_REQUIRED_ENV_KEYS = [

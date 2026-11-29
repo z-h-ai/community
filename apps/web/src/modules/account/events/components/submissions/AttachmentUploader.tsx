@@ -28,10 +28,10 @@ import { HH_CARD_SOFT } from "@/modules/account/events/components/huahuo-events"
 import { HH_BTN_ICON_SM } from "@/modules/public/events/submissions/hh-style";
 import { HH_DROP_ZONE, HH_DROP_ZONE_ACTIVE } from "./huahuo-submissions";
 
-// 单个附件上限。需与网关 nginx client_max_body_size（500m）和服务端
-// MAX_FILE_SIZE 默认值（uploads.ts / event-projects.ts）保持一致
-const MAX_ATTACHMENT_MB = 500;
-const MAX_ATTACHMENT_SIZE = MAX_ATTACHMENT_MB * 1024 * 1024;
+// 单个附件上限与上传超时取自 config.storage（可由环境变量覆盖），
+// 需与服务端 MAX_FILE_SIZE、网关 nginx client_max_body_size 保持一致
+const MAX_ATTACHMENT_SIZE = config.storage.maxFileSizeBytes;
+const MAX_ATTACHMENT_MB = Math.floor(MAX_ATTACHMENT_SIZE / 1024 / 1024);
 const MAX_ATTACHMENTS = 20;
 
 export type AttachmentDraft = SubmissionAttachmentInput & {
@@ -255,7 +255,8 @@ async function uploadFileWithProgress(
 		xhr.addEventListener("timeout", () => {
 			reject(new Error("上传超时，请重试"));
 		});
-		xhr.timeout = 600000; // 10分钟超时：大附件在慢速网络下 2 分钟传不完
+		// 默认 10 分钟：大附件在慢速网络下 2 分钟传不完
+		xhr.timeout = config.storage.uploadTimeoutMs;
 		xhr.open("PUT", signedUrl);
 		if (file.type) {
 			xhr.setRequestHeader("Content-Type", file.type);

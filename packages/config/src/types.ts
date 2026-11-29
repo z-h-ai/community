@@ -42,6 +42,9 @@ export type Config = {
 		endpoints: {
 			public: string;
 		};
+		// 单个上传文件的大小上限（字节）与浏览器直传超时（毫秒）
+		maxFileSizeBytes: number;
+		uploadTimeoutMs: number;
 	};
 	ui: {
 		enabledThemes: Array<"light" | "dark">;
