@@ -1,3 +1,4 @@
+import { MAX_TEAM_SIZE_LIMIT } from "@/features/hackathon/config";
 import { z } from "zod";
 
 export const submissionFormSchema = z.object({
@@ -6,7 +7,12 @@ export const submissionFormSchema = z.object({
 	description: z.string().max(5000).optional().or(z.literal("")),
 	demoUrl: z.string().url("请输入合法的链接").optional().or(z.literal("")),
 	teamLeaderId: z.string().optional(),
-	teamMemberIds: z.array(z.string()).max(10).default([]),
+	// 宽松外层兜底（队伍总人数上限 − 队长）；真实容量按活动配置由
+	// TeamSection 的 maxMembers 与服务端校验（TEAM-QR-01 评审修正）
+	teamMemberIds: z
+		.array(z.string())
+		.max(MAX_TEAM_SIZE_LIMIT - 1)
+		.default([]),
 	attachments: z
 		.array(
 			z.object({

@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "@/hooks/router";
 import { useToast } from "@/hooks/use-toast";
+import { resolveProfileRedirectTarget } from "@/lib/safe-redirect-path";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -214,8 +215,12 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 	const searchParams = useSearchParams();
 
 	const invitationIdFromQuery = searchParams?.get("invitationId") ?? null;
-	const redirectAfterProfile =
-		searchParams?.get("redirectAfterProfile") ?? null;
+	// TEAM-QR-01 安全跟进：站内白名单——//host、/\host 等形态既不当跳转地址
+	// 也不当用户名（解析为 null，不跳转）。登录表单的 sendCardBack 流程会把
+	// targetUser 原样拼进该参数，此前保存资料后可被带离本站。
+	const redirectAfterProfile = resolveProfileRedirectTarget(
+		searchParams?.get("redirectAfterProfile"),
+	);
 	const pendingInvitationIdFromSession =
 		sessionUser?.pendingInvitationId ?? null;
 	const [activeInvitationId, setActiveInvitationId] = useState<string | null>(
@@ -1034,15 +1039,10 @@ export function ProfileEditForm({ user, onSuccess }: ProfileEditFormProps) {
 					await acceptPendingInvitation(invitationToAccept);
 				}
 
-				// 处理个人信息完善后的跳转逻辑
+				// 处理个人信息完善后的跳转逻辑：目标已由 resolveProfileRedirectTarget
+				// 解析（站内路径，或 /u/<用户名>）；非法值解析为 null，不跳转
 				if (redirectAfterProfile) {
-					// 如果指定了跳转路径，直接跳转
-					if (redirectAfterProfile.startsWith("/")) {
-						router.push(redirectAfterProfile);
-					} else {
-						// 如果是相对路径，构建完整路径
-						router.push(`/u/${redirectAfterProfile}`);
-					}
+					router.push(redirectAfterProfile);
 				}
 			} catch (error) {
 				console.error("Profile update error:", error);

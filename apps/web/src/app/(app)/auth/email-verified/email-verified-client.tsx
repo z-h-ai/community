@@ -1,12 +1,13 @@
 "use client";
 
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { useSession } from "@/modules/account/auth/hooks/use-session";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { cn } from "@community/lib-shared/utils";
 import { AlertTriangleIcon, CheckCircleIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { cn } from "@community/lib-shared/utils";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 /**
  * P002 · 邮箱验证结果 · 工单 IMPL-R2-02
@@ -110,8 +111,8 @@ export function EmailVerifiedClient() {
 	const { user, loaded } = useSession();
 	const [countdown, setCountdown] = useState(5);
 
-	// 获取重定向参数
-	const redirectTo = searchParams.get("redirectTo") || "/";
+	// 回跳目标走统一读取口（站内白名单），缺失或不合法 → "/"（TEAM-QR-01 安全跟进）
+	const redirectTo = useSafeRedirectTarget({ fallback: "/" });
 	const errorReceipt = searchParams.get("error");
 	const errorCopy = errorReceipt
 		? (ERROR_RECEIPT_COPY[errorReceipt] ?? {

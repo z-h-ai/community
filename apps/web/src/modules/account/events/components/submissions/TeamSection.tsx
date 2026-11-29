@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 
+import { MAX_TEAM_MEMBERS } from "@/features/event-submissions/constants";
 import type { UserSearchResult } from "@/features/event-submissions/types";
 import { cn } from "@community/lib-shared/utils";
 
@@ -29,6 +30,7 @@ interface TeamSectionProps {
 	onLeaderChange: (user: UserSearchResult) => void;
 	members: UserSearchResult[];
 	onMembersChange: (members: UserSearchResult[]) => void;
+	/** 队员名额（不含队长）= 活动容量 − 队长；默认 MAX_TEAM_MEMBERS − 1 */
 	maxMembers?: number;
 	leaderLocked?: boolean;
 	currentUserId?: string;
@@ -41,7 +43,9 @@ interface TeamSectionProps {
 	submissionName?: string;
 }
 
-const DEFAULT_MAX = 10;
+// 队员名额 = 队伍容量 − 队长。未传 maxTeamSize 时取默认容量 MAX_TEAM_MEMBERS，
+// 与服务端创建 / 保存校验、扫码入队同一口径（TEAM-QR-01 评审修正）。
+const DEFAULT_MAX_MEMBERS = MAX_TEAM_MEMBERS - 1;
 
 export function TeamSection({
 	eventId,
@@ -49,7 +53,7 @@ export function TeamSection({
 	onLeaderChange,
 	members,
 	onMembersChange,
-	maxMembers = DEFAULT_MAX,
+	maxMembers = DEFAULT_MAX_MEMBERS,
 	leaderLocked = false,
 	currentUserId,
 	submissionId,
@@ -69,7 +73,11 @@ export function TeamSection({
 			return;
 		}
 		if (members.length >= maxMembers) {
-			toast.error(`最多添加 ${maxMembers} 位队员`);
+			toast.error(
+				maxMembers > 0
+					? `最多添加 ${maxMembers} 位队员（含队长共 ${maxMembers + 1} 人）`
+					: "该活动队伍仅限队长一人，不能再添加队员",
+			);
 			return;
 		}
 		onMembersChange([...members, user]);
@@ -187,7 +195,9 @@ export function TeamSection({
 				<div className="flex flex-wrap gap-2">
 					{members.length === 0 && (
 						<p className="text-[13px] text-hh-muted">
-							尚未添加队员，最多可添加 {maxMembers} 人
+							{maxMembers > 0
+								? `尚未添加队员，最多可添加 ${maxMembers} 人（含队长共 ${maxMembers + 1} 人）`
+								: "该活动队伍仅限队长一人"}
 						</p>
 					)}
 					{members.map((member) => (

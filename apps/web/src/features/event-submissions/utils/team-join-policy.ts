@@ -31,20 +31,22 @@ export interface TeamJoinBlockError {
 export const TEAM_JOIN_BLOCK_ERRORS = {
 	login_required: { status: 401, message: "请先登录" },
 	event_ended: { status: 400, message: "活动已结束，无法加入队伍" },
+	// 报名态沿用 ACTIVE_REGISTRATION_STATUSES（含 PENDING，现场口径），文案不得
+	// 声称需要「审核通过」——TEAM-QR-01 评审修正
 	registration_required: {
 		status: 403,
-		message: "请先报名活动，审核通过后再加入队伍",
+		message: "请先报名活动，再加入队伍",
 	},
 	already_in_other_team: { status: 409, message: "你已在该活动的其他队伍中" },
 	team_full: { status: 400, message: "队伍已满" },
 } as const satisfies Record<TeamJoinBlockReason, TeamJoinBlockError>;
 
 /**
- * 队伍容量（1 队长 + 队员的总人数）。
+ * 队伍容量（1 队长 + 队员的总人数）——扫码入队、创建作品、编辑保存共用的唯一口径。
  *
  * 活动有 hackathonConfig 时取 settings.maxTeamSize；未显式配置或非法时与
  * withHackathonConfigDefaults 同取默认 5（宁可偏小，不放大容量）。没有
- * hackathonConfig（非黑客松活动 / 旧数据）沿用投稿表单的 MAX_TEAM_MEMBERS。
+ * hackathonConfig（非黑客松活动 / 旧数据）取 MAX_TEAM_MEMBERS（总人数 10）。
  */
 export function resolveTeamMaxSize(hackathonConfig: unknown): number {
 	if (!hackathonConfig || typeof hackathonConfig !== "object") {
@@ -56,6 +58,14 @@ export function resolveTeamMaxSize(hackathonConfig: unknown): number {
 	return parsed.success
 		? parsed.data.maxTeamSize
 		: DEFAULT_HACKATHON_SETTINGS.maxTeamSize;
+}
+
+/**
+ * 容量换算成「队员名额」：容量 − 队长（队长占 1 个名额），不为负。
+ * 创建 / 编辑保存校验 teamMemberIds 长度、表单的「最多可添加 N 位队员」都用它。
+ */
+export function getTeamMemberCap(maxTeamSize: number): number {
+	return Math.max(0, maxTeamSize - 1);
 }
 
 /** 活动是否已结束（与投稿闸同口径：endTime < now；无 endTime 视为未结束） */
