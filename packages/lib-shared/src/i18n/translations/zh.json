@@ -396,6 +396,7 @@
 			"verificationCodeSentTo": "验证码已发送至",
 			"verifyAndLogin": "验证登录",
 			"wechatLogin": "微信登录",
+			"wechatLoginFailed": "微信登录未完成，请重试或改用手机号登录",
 			"wechatRecommended": "推荐使用微信快速登录",
 			"orUseOtherMethods": "或使用其他方式",
 			"moreLoginMethods": "更多登录方式",
@@ -3920,6 +3921,7 @@
 				"connectedAccounts": {
 					"connect": "连接",
 					"disconnect": "断开连接",
+					"linkFailed": "微信绑定未完成，请重试",
 					"title": "关联账户"
 				},
 				"passkeys": {

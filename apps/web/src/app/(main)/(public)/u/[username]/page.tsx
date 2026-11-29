@@ -13,10 +13,10 @@ import {
 import type { UserProfile } from "@/modules/public/profile/types";
 import type { ProfileUser } from "@/modules/public/shared/components/UserSlideDeckUtils";
 import { getSiteUrl } from "@/modules/public/shared/lib/og-metadata";
+import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import { db } from "@community/lib-server/database";
 import { RESERVED_USERNAMES } from "@community/lib-shared/utils";
 import { getSession } from "@shared/auth/lib/server";
-import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -88,6 +88,9 @@ async function getUserProfile(
 			where: {
 				userId: user.id,
 				isComplete: true,
+				// 作品隔离（F2）：名片「作品」区块只展示个人作品，活动投稿流创建的
+				// 作品（isSubmission=true）只在活动里展示，不与个人作品混排
+				isSubmission: false,
 			},
 			select: {
 				id: true,

@@ -1,5 +1,5 @@
-import { defineConfig } from "vitest/config";
 import path from "node:path";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	test: {
@@ -54,6 +54,12 @@ export default defineConfig({
 		// Path aliases (matching tsconfig)
 		alias: {
 			"@": path.resolve(__dirname, "./src"),
+			// TEAM-QR-01 安全跟进：补齐 tsconfig paths 里的两个模块别名。jsdom 环境
+			// 走 Vite web 转换（含 import analysis），组件里的 @account/* 与 @shared/*
+			// 裸导入在转换期即报 Failed to resolve import，vi.mock factory 来不及拦截
+			//（node 环境走 SSR 转换，此前一直靠裸说明符替身绕过）。
+			"@account": path.resolve(__dirname, "./src/modules/account"),
+			"@shared": path.resolve(__dirname, "./src/modules/shared"),
 			"@community/config": path.resolve(
 				__dirname,
 				"../../packages/config/src",

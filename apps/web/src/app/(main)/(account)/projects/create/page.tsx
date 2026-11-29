@@ -1,12 +1,13 @@
 "use client";
 
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { Button } from "@community/ui/ui/button";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProjectCreateForm } from "./ProjectCreateForm";
@@ -14,8 +15,11 @@ import { ProjectCreateForm } from "./ProjectCreateForm";
 export default function CreateProjectPage() {
 	const t = useTranslations();
 	const router = useRouter();
-	const searchParams = useSearchParams();
-	const returnTo = searchParams.get("returnTo");
+	// TEAM-QR-01 安全跟进：returnTo 走统一读取口（站内白名单）；缺失或不合法 → /projects
+	const returnTo = useSafeRedirectTarget({
+		fallback: "/projects",
+		paramNames: ["returnTo"],
+	});
 	const [isLoading, setIsLoading] = useState(false);
 	const { user } = useSession(); // 获取当前用户信息
 
@@ -57,11 +61,7 @@ export default function CreateProjectPage() {
 			toast.success(t("projects.create.notifications.success"));
 
 			// If returnTo parameter exists, redirect there, otherwise go to projects page
-			if (returnTo) {
-				router.push(returnTo);
-			} else {
-				router.push("/projects");
-			}
+			router.push(returnTo);
 		} catch (error) {
 			console.error("Error creating project:", error);
 

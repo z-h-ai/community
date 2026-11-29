@@ -373,6 +373,7 @@
 			"verificationCodeSentTo": "Verification code sent to",
 			"verifyAndLogin": "Verify & Login",
 			"wechatLogin": "WeChat Login",
+			"wechatLoginFailed": "WeChat sign-in wasn't completed. Please try again or use your phone number.",
 			"wechatRecommended": "Recommended for quick login",
 			"orUseOtherMethods": "Or use other methods",
 			"moreLoginMethods": "More login methods",
@@ -3849,6 +3850,7 @@
 				"connectedAccounts": {
 					"connect": "Connect",
 					"disconnect": "Disconnect",
+					"linkFailed": "WeChat linking wasn't completed. Please try again.",
 					"title": "Connected accounts"
 				},
 				"passkeys": {

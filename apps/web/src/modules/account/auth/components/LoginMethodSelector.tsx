@@ -3,6 +3,7 @@
 import { useRouter } from "@/hooks/router";
 import { OrganizationInvitationAlert } from "@account/organizations/components/OrganizationInvitationAlert";
 import { config } from "@community/config";
+import { hasWeChatOAuthError } from "@community/lib-client/auth/wechat-oauth-requests";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
@@ -22,7 +23,7 @@ import {
 	FormLabel,
 } from "@community/ui/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailIcon, PhoneIcon } from "lucide-react";
+import { AlertTriangleIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -36,7 +37,12 @@ import {
 	oAuthProviders,
 } from "../constants/oauth-providers";
 import { SocialSigninButton } from "./SocialSigninButton";
-import { HH_BTN_GHOST, HH_BTN_LG, HH_BTN_PRIMARY } from "./huahuo-form";
+import {
+	HH_BTN_GHOST,
+	HH_BTN_LG,
+	HH_BTN_PRIMARY,
+	HhNotice,
+} from "./huahuo-form";
 import { MobileLoginHomeButton } from "./mobile-login-home-button";
 
 const formSchema = z.object({
@@ -140,6 +146,11 @@ export function LoginMethodSelector() {
 	const agreementDialogTitle = t("auth.agreementDialog.defaultTitle");
 	const agreementDialogDescription = t("auth.agreementDialog.description");
 
+	// WX-AUTH-01：微信 OAuth 失败回站（errorCallbackURL = /auth/login?error=wechat）。
+	// better-auth 回调出错时还会在 URL 上追加一个 &error=<库内错误码>，所以按
+	// 「出现过 error=wechat」判定，而不是读单个 error 值。
+	const oauthSignInFailed = hasWeChatOAuthError(searchParams);
+
 	return (
 		<div>
 			<MobileLoginHomeButton />
@@ -151,6 +162,17 @@ export function LoginMethodSelector() {
 			<p className="mt-1.5 mb-5 text-[13px] text-hh-muted">
 				{t("auth.login.subtitle")}
 			</p>
+
+			{oauthSignInFailed && (
+				<HhNotice
+					icon={<AlertTriangleIcon className="size-4" />}
+					className="mb-5"
+				>
+					<span className="font-medium">
+						{t("auth.login.wechatLoginFailed")}
+					</span>
+				</HhNotice>
+			)}
 
 			{invitationId && <OrganizationInvitationAlert className="mb-6" />}
 

@@ -1,4 +1,9 @@
-import { ACTIVE_REGISTRATION_STATUSES } from "@/features/event-submissions/constants";
+import { randomBytes } from "node:crypto";
+import {
+	ACTIVE_REGISTRATION_STATUSES,
+	PUBLIC_SUBMISSION_STATUSES,
+	isActiveRegistrationStatus,
+} from "@/features/event-submissions/constants";
 import {
 	canCastVote,
 	getPublicVotingConfigForEvent,
@@ -7,6 +12,17 @@ import {
 } from "@/features/event-submissions/server/public-voting-policy";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import {
+	TEAM_JOIN_BLOCK_ERRORS,
+	type TeamJoinBlockReason,
+	buildTeamJoinPath,
+	evaluateTeamJoinEligibility,
+	getTeamMemberCap,
+	isEventEnded,
+	resolveTeamMaxSize,
+} from "@/features/event-submissions/utils/team-join-policy";
+import { MAX_TEAM_SIZE_LIMIT } from "@/features/hackathon/config";
+import { NotificationService } from "@/features/notifications/service";
 import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
@@ -21,13 +37,6 @@ import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
 import { deleteStoredObjectsBestEffort } from "../storage/object-cleanup";
 
-const PUBLIC_SUBMISSION_STATUSES: SubmissionStatus[] = [
-	"SUBMITTED",
-	"UNDER_REVIEW",
-	"APPROVED",
-	"AWARDED",
-];
-const MAX_TEAM_MEMBERS = 10;
 const MAX_VOTES_PER_USER = 3;
 const MAX_FILE_SIZE = Number(
 	process.env.MAX_FILE_SIZE || config.storage.maxFileSizeBytes,
@@ -68,13 +77,20 @@ const baseSubmissionSchema = z.object({
 		.or(z.literal(""))
 		.transform((value) => sanitizeOptionalString(value)),
 	teamLeaderId: z.string().optional(),
+	// zod 只做宽松外层兜底（队伍总人数上限 − 队长）；真实容量按活动配置在
+	// 处理器里校验（assertTeamMemberCapacity，与扫码入队同口径）
 	teamMemberIds: z
 		.array(z.string())
-		.max(MAX_TEAM_MEMBERS)
+		.max(MAX_TEAM_SIZE_LIMIT - 1)
 		.optional()
 		.refine((ids) => !ids || new Set(ids).size === ids.length, {
 			message: "Duplicate team member ids are not allowed",
 		}),
+	// TEAM-QR-01：编辑表单加载时已知的成员快照（当时的队长 + 队员）。提供时服务端
+	// 保留「加载之后才出现」的成员（如二维码入队），避免旧表单状态把它们清掉；
+	// 不提供（旧客户端 / 其它 API 消费方）维持整体覆盖语义。上限 = 队长 + 队员
+	//（队伍总人数上限）。
+	knownTeamMemberIds: z.array(z.string()).max(MAX_TEAM_SIZE_LIMIT).optional(),
 	attachments: z.array(attachmentSchema).optional(),
 	communityUseAuthorization: z.boolean(),
 	customFields: z.record(z.string(), z.any()).optional(),
@@ -82,6 +98,14 @@ const baseSubmissionSchema = z.object({
 
 const createSubmissionSchema = baseSubmissionSchema;
 const updateSubmissionSchema = baseSubmissionSchema.partial();
+
+// TEAM-QR-01：扫码入队请求体。空串不做 min(1) 拦截，交给令牌反查按「无效令牌」404，
+// 与 GET 预览的口径一致；缺字段 / 非对象才是 400。
+// 评审修正补 max(128)：令牌是 43 字符的 base64url，超长串在入口即 400，不进库查询。
+const TEAM_JOIN_TOKEN_MAX_LENGTH = 128;
+const teamJoinSchema = z.object({
+	token: z.string().max(TEAM_JOIN_TOKEN_MAX_LENGTH),
+});
 
 // DEF-EVENTS-015（B3）：公开作品列表查询补 zod 枚举校验（W-2 弱校验收敛）。
 // 既有合法请求 100% 兼容（红线4）：前端现存调用面 sort 仅发
@@ -172,6 +196,44 @@ type SubmissionWithRelations = Prisma.EventProjectSubmissionGetPayload<{
 	include: typeof submissionInclude;
 }>;
 
+// TEAM-QR-01：队伍邀请 / 入队专用轻量 select——不带任何成员 PII（邮箱 / 手机等），
+// 公开预览与入队端点只从这里取数，避免误用 submissionInclude 把隐私带出去。
+const teamSelect = {
+	id: true,
+	projectId: true,
+	userId: true,
+	teamJoinToken: true,
+	project: {
+		select: {
+			id: true,
+			title: true,
+			userId: true,
+			user: { select: { name: true } },
+			members: { select: { userId: true } },
+		},
+	},
+} satisfies Prisma.EventProjectSubmissionSelect;
+
+type TeamSubmission = Prisma.EventProjectSubmissionGetPayload<{
+	select: typeof teamSelect;
+}>;
+
+// shortId 拼 joinPath；endTime 判活动结束；hackathonConfig 算容量；归属两列做管理鉴权
+const teamEventSelect = {
+	id: true,
+	shortId: true,
+	title: true,
+	endTime: true,
+	hackathonConfig: true,
+	organizerId: true,
+	organizationId: true,
+} satisfies Prisma.EventSelect;
+
+type TeamEvent = Prisma.EventGetPayload<{ select: typeof teamEventSelect }>;
+
+const TEAM_JOIN_TOKEN_BYTES = 32;
+const TEAM_JOIN_TOKEN_ATTEMPTS = 5;
+
 const app = new Hono()
 	// Public submissions listing
 	.get(
@@ -216,8 +278,12 @@ const app = new Hono()
 					status: {
 						in: PUBLIC_SUBMISSION_STATUSES,
 					},
+					// 作品隔离（F1）：公开画廊只列活动作品。报名开启「需要作品关联」时，
+					// 报名链会给报名人的个人作品（isSubmission=false）挂一条提交记录，
+					// 个人作品绝不出现在活动的公开作品里（组织者管理面不经本查询）
 					project: {
 						communityUseAuth: true,
+						isSubmission: true,
 					},
 					user: {
 						eventRegistrations: {
@@ -303,15 +369,22 @@ const app = new Hono()
 		const submissionId = c.req.param("submissionId");
 		const submission = await fetchSubmissionByIdOrThrow(submissionId);
 		const session = await getSession(c);
-		const includePrivateFields =
-			session && (await canManageSubmission(submission, session.user.id));
-		if (!submission.project.communityUseAuth && !includePrivateFields) {
+		const canManage = Boolean(
+			session && (await canManageSubmission(submission, session.user.id)),
+		);
+		// 作品隔离（F1）：对外可见 = 活动作品 ∧ 已授权社区展示。报名链挂上的
+		// 个人作品（isSubmission=false）不作为活动投稿提供给访客，404 口径与
+		// 「未授权社区展示」一致（不泄露存在性）；作者/组织者等可管理者仍可打开
+		const isPubliclyVisible =
+			submission.project.isSubmission &&
+			submission.project.communityUseAuth;
+		if (!isPubliclyVisible && !canManage) {
 			throw new HTTPException(404, { message: "Submission not found" });
 		}
 		return c.json({
 			success: true,
 			data: serializeSubmission(submission, {
-				includePrivateFields: Boolean(includePrivateFields),
+				includePrivateFields: canManage,
 			}),
 		});
 	})
@@ -420,6 +493,11 @@ const app = new Hono()
 					leaderId,
 				);
 				await ensureUsersExist(sanitizedMembers);
+				// TEAM-QR-01 评审修正：容量按总人数（1 队长 + 队员），与扫码入队同口径
+				assertTeamMemberCapacity(
+					sanitizedMembers.length,
+					resolveTeamMaxSize(event.hackathonConfig),
+				);
 
 				const sanitizedTagline = taglineEnabled
 					? sanitizeOptionalString(payload.tagline)
@@ -581,6 +659,17 @@ const app = new Hono()
 					: getExistingMemberIds(submission);
 			await ensureUsersExist(memberIds);
 
+			// TEAM-QR-01 评审修正：容量按总人数（1 队长 + 队员），与扫码入队同一个
+			// resolveTeamMaxSize。只在本次请求显式设置名单时校验——没带 teamMemberIds
+			// 的保存（只改标题等）沿用现有名单，不逼存量超员队伍先裁人才能改作品。
+			const maxTeamSize = resolveTeamMaxSize(
+				submission.event.hackathonConfig,
+			);
+			const memberCap = getTeamMemberCap(maxTeamSize);
+			if (payload.teamMemberIds !== undefined) {
+				assertTeamMemberCapacity(memberIds.length, maxTeamSize);
+			}
+
 			const submissionFormConfig = normalizeSubmissionFormConfig(
 				submission.event.submissionFormConfig ?? null,
 			);
@@ -714,6 +803,14 @@ const app = new Hono()
 					projectId: submission.projectId,
 					leaderId: nextLeaderId,
 					memberIds,
+					// TEAM-QR-01：编辑表单带上加载时的成员快照 → 其后经二维码入队的
+					// 队员不被这次（可能过期的）保存清掉；未带则维持整体覆盖
+					knownMemberIds:
+						payload.teamMemberIds !== undefined
+							? payload.knownTeamMemberIds
+							: undefined,
+					previousLeaderId: submission.project.userId,
+					memberCap,
 				});
 
 				// DEF-EVENTS-002（B1）：编辑后按状态机回退「待审核 SUBMITTED」
@@ -1012,8 +1109,10 @@ const app = new Hono()
 					where: {
 						eventId,
 						status: { in: PUBLIC_SUBMISSION_STATUSES },
+						// 作品隔离（F1）：与公开画廊同口径，报名链关联的个人作品不进榜单
 						project: {
 							communityUseAuth: true,
+							isSubmission: true,
 						},
 					},
 					include: submissionInclude,
@@ -1038,7 +1137,242 @@ const app = new Hono()
 				topSubmissions,
 			},
 		});
-	});
+	})
+
+	// ===== TEAM-QR-01：队伍二维码邀请 + 扫码入队 =====
+	// 队伍 = 活动作品投稿（队长 = project.userId，队员 = project_member 行）。此前
+	// 队员只能由提交者在长表单里搜索添加（无邀请 / 通知 / 自助入队），近期一场
+	// 活动 7 支队伍有 5 支队员数为 0。令牌存 event_project_submission.teamJoinToken
+	//（NULL = 未创建 / 已关闭），随机串、不由任何 id 推导（提交 id 公开出现在 URL）。
+
+	// 管理端点：查看当前邀请（仅提交者 / 队长 / 活动管理员）
+	.get(
+		"/events/:eventId/submissions/:submissionId/team-invite",
+		async (c) => {
+			const session = await requireSession(c);
+			const { event, submission } = await loadManagedTeam(
+				c.req.param("eventId"),
+				c.req.param("submissionId"),
+			);
+			await assertCanManageTeam(submission, event, session.user.id);
+
+			return c.json({
+				success: true,
+				data: serializeTeamInvite(event, submission),
+			});
+		},
+	)
+
+	// 管理端点：创建或轮换令牌（旧二维码立即失效）
+	.post(
+		"/events/:eventId/submissions/:submissionId/team-invite",
+		async (c) => {
+			const session = await requireSession(c);
+			const { event, submission } = await loadManagedTeam(
+				c.req.param("eventId"),
+				c.req.param("submissionId"),
+			);
+			await assertCanManageTeam(submission, event, session.user.id);
+
+			const token = await issueTeamJoinToken(submission.id);
+			return c.json({
+				success: true,
+				data: serializeTeamInvite(event, {
+					...submission,
+					teamJoinToken: token,
+				}),
+			});
+		},
+	)
+
+	// 管理端点：关闭邀请（令牌置空，已发出的二维码全部失效）
+	.delete(
+		"/events/:eventId/submissions/:submissionId/team-invite",
+		async (c) => {
+			const session = await requireSession(c);
+			const { event, submission } = await loadManagedTeam(
+				c.req.param("eventId"),
+				c.req.param("submissionId"),
+			);
+			await assertCanManageTeam(submission, event, session.user.id);
+
+			await db.eventProjectSubmission.update({
+				where: { id: submission.id },
+				data: { teamJoinToken: null },
+			});
+			return c.json({
+				success: true,
+				data: serializeTeamInvite(event, {
+					...submission,
+					teamJoinToken: null,
+				}),
+			});
+		},
+	)
+
+	// 公开预览：入队页数据（不含任何成员 PII）；joined / canJoin / reason 取决于会话
+	.get("/events/:eventId/submissions/:submissionId/join", async (c) => {
+		const token = c.req.query("token");
+		// 缺令牌与无效令牌同响应，不泄露作品是否存在 / 邀请是否曾开启
+		if (!token) {
+			throw new HTTPException(404, { message: "Submission not found" });
+		}
+		const { event, submission } = await loadInvitedTeam(
+			c.req.param("eventId"),
+			c.req.param("submissionId"),
+			token,
+		);
+		const session = await getSession(c);
+		const memberCount = countTeamMembers(submission.project);
+		const maxTeamSize = resolveTeamMaxSize(event.hackathonConfig);
+		const eventEnded = isEventEnded(event.endTime);
+
+		let isMemberOfThisTeam = false;
+		let isMemberOfOtherTeam = false;
+		let hasActiveRegistration = false;
+		if (session) {
+			const otherTeam = await db.eventProjectSubmission.findFirst({
+				where: otherTeamWhere(event.id, submission.id, session.user.id),
+				select: { id: true },
+			});
+			const registration = await db.eventRegistration.findUnique({
+				where: {
+					eventId_userId: {
+						eventId: event.id,
+						userId: session.user.id,
+					},
+				},
+				select: { status: true },
+			});
+			isMemberOfOtherTeam = Boolean(otherTeam);
+			isMemberOfThisTeam =
+				submission.project.userId === session.user.id ||
+				submission.project.members.some(
+					(member) => member.userId === session.user.id,
+				);
+			hasActiveRegistration = isActiveRegistrationStatus(
+				registration?.status,
+			);
+		}
+
+		const eligibility = evaluateTeamJoinEligibility({
+			loggedIn: Boolean(session),
+			eventEnded,
+			hasActiveRegistration,
+			isMemberOfThisTeam,
+			isMemberOfOtherTeam,
+			headcount: 1 + memberCount,
+			maxTeamSize,
+		});
+
+		return c.json({
+			success: true,
+			data: {
+				teamName: submission.project.title,
+				leaderName: submission.project.user?.name ?? null,
+				memberCount,
+				maxTeamSize,
+				eventTitle: event.title,
+				eventEnded,
+				joined: eligibility.joined,
+				canJoin: eligibility.canJoin,
+				reason: eligibility.reason,
+			},
+		});
+	})
+
+	// 入队：需登录；判定与预览同源，事务内加锁重检后落库
+	.post(
+		"/events/:eventId/submissions/:submissionId/join",
+		zValidator("json", teamJoinSchema),
+		async (c) => {
+			const session = await requireSession(c);
+			const userId = session.user.id;
+			const { token } = c.req.valid("json");
+			const { event, submission } = await loadInvitedTeam(
+				c.req.param("eventId"),
+				c.req.param("submissionId"),
+				token,
+			);
+			const leaderId = submission.project.userId;
+			const maxTeamSize = resolveTeamMaxSize(event.hackathonConfig);
+			const eventEnded = isEventEnded(event.endTime);
+
+			const outcome = await db.$transaction(async (tx) => {
+				await lockProjectForTeamChange(tx, submission.projectId);
+				// 锁内重读：容量 / 他队 / 报名态都以提交时刻的库内状态为准
+				const memberRows = await tx.projectMember.findMany({
+					where: { projectId: submission.projectId },
+					select: { userId: true },
+				});
+				const otherTeam = await tx.eventProjectSubmission.findFirst({
+					where: otherTeamWhere(event.id, submission.id, userId),
+					select: { id: true },
+				});
+				const registration = await tx.eventRegistration.findUnique({
+					where: {
+						eventId_userId: { eventId: event.id, userId },
+					},
+					select: { status: true },
+				});
+				const memberIds = memberRows
+					.map((row) => row.userId)
+					.filter((memberId) => memberId !== leaderId);
+
+				const eligibility = evaluateTeamJoinEligibility({
+					loggedIn: true,
+					eventEnded,
+					hasActiveRegistration: isActiveRegistrationStatus(
+						registration?.status,
+					),
+					isMemberOfThisTeam:
+						leaderId === userId ||
+						memberRows.some((row) => row.userId === userId),
+					isMemberOfOtherTeam: Boolean(otherTeam),
+					headcount: 1 + memberIds.length,
+					maxTeamSize,
+				});
+				if (!eligibility.canJoin) {
+					throw teamJoinBlockedError(eligibility.reason);
+				}
+				if (eligibility.joined) {
+					return {
+						joined: true,
+						already: true,
+						memberCount: memberIds.length,
+					};
+				}
+
+				await tx.projectMember.createMany({
+					data: [
+						{
+							projectId: submission.projectId,
+							userId,
+							role: "MEMBER",
+						},
+					],
+					skipDuplicates: true,
+				});
+				return {
+					joined: true,
+					already: false,
+					memberCount: memberIds.length + 1,
+				};
+			});
+
+			if (!outcome.already) {
+				await notifyCaptainOfTeamJoin({
+					captainId: leaderId,
+					joinerId: userId,
+					joinerName: session.user.name,
+					teamName: submission.project.title,
+					actionUrl: `/events/${event.shortId ?? event.id}/submissions/${submission.id}`,
+				});
+			}
+
+			return c.json({ success: true, data: outcome });
+		},
+	);
 
 // DEF-EVENTS-015（B3）：此处原有的 GET /events/:eventId/participants/search
 // 第二实现已删除——它与 routes/events/participants.ts 的同名端点构成双实现
@@ -1132,8 +1466,29 @@ async function ensureUsersExist(userIds: string[]) {
 
 async function syncProjectMembers(
 	tx: TransactionClient,
-	params: { projectId: string; leaderId: string; memberIds: string[] },
+	params: {
+		projectId: string;
+		leaderId: string;
+		memberIds: string[];
+		/**
+		 * 表单加载时已知的成员 id。提供时保留其后新增的「未知成员」（TEAM-QR-01
+		 * 二维码入队），不被过期表单状态清掉；不提供 = 整体覆盖（既有语义）。
+		 */
+		knownMemberIds?: string[];
+		/** 保存前的队长：更换队长时旧队长属于已知成员，不会被当成未知成员保留 */
+		previousLeaderId?: string;
+		/** 队员名额（活动容量 − 队长）；提供时合并结果不得超出 */
+		memberCap?: number;
+	},
 ) {
+	let memberIds = params.memberIds;
+	if (params.knownMemberIds) {
+		const knownMemberIds = params.knownMemberIds;
+		memberIds = await mergeUnknownProjectMembers(tx, {
+			...params,
+			knownMemberIds,
+		});
+	}
 	await tx.projectMember.deleteMany({
 		where: { projectId: params.projectId },
 	});
@@ -1143,7 +1498,7 @@ async function syncProjectMembers(
 			userId: params.leaderId,
 			role: "LEADER",
 		},
-		...params.memberIds.map((userId) => ({
+		...memberIds.map((userId) => ({
 			projectId: params.projectId,
 			userId,
 			role: "MEMBER",
@@ -1152,6 +1507,80 @@ async function syncProjectMembers(
 	if (data.length > 0) {
 		await tx.projectMember.createMany({ data, skipDuplicates: true });
 	}
+}
+
+/**
+ * TEAM-QR-01：把「当前在库、但表单加载时还不在」的队员并回保存名单。
+ *
+ * 根因：syncProjectMembers 是 deleteMany + createMany 的整体覆盖。表单 T0 加载
+ * 成员列表，T1 队友扫码入队，T2 队长带着 T0 的旧列表保存 → 刚入队的队员被静默
+ * 删除。这里在事务内锁行后重读当前成员，凡不在快照（knownMemberIds ∪ 旧队长）
+ * 里的即视为表单未知 → 保留。队长显式移除的成员仍在快照里，照常删除。
+ */
+async function mergeUnknownProjectMembers(
+	tx: TransactionClient,
+	params: {
+		projectId: string;
+		leaderId: string;
+		memberIds: string[];
+		knownMemberIds: string[];
+		previousLeaderId?: string;
+		memberCap?: number;
+	},
+): Promise<string[]> {
+	await lockProjectForTeamChange(tx, params.projectId);
+	const currentRows = await tx.projectMember.findMany({
+		where: { projectId: params.projectId },
+		select: { userId: true },
+	});
+
+	const known = new Set(params.knownMemberIds);
+	if (params.previousLeaderId) {
+		known.add(params.previousLeaderId);
+	}
+	const merged = new Set(params.memberIds);
+	for (const row of currentRows) {
+		// 新队长不算队员（他有自己的 LEADER 行）
+		if (!known.has(row.userId) && row.userId !== params.leaderId) {
+			merged.add(row.userId);
+		}
+	}
+
+	// 合并后可能超过活动容量（表单加满的同时有人扫码入队）→ 拒绝，与扫码入队同口径
+	if (params.memberCap !== undefined && merged.size > params.memberCap) {
+		throw teamCapacityExceededError(params.memberCap + 1);
+	}
+	return Array.from(merged);
+}
+
+/**
+ * 队伍容量按总人数计（TEAM-QR-01 评审修正）：队员数不得超过「容量 − 队长」。
+ * 创建、编辑保存、带快照的合并三处共用；扫码入队的满员判定在
+ * utils/team-join-policy.ts，同一个 resolveTeamMaxSize。
+ */
+function teamCapacityExceededError(maxTeamSize: number) {
+	return new HTTPException(400, {
+		message: `队伍人数已达上限（含队长共 ${maxTeamSize} 人），请移除多余队员后再保存`,
+	});
+}
+
+function assertTeamMemberCapacity(memberCount: number, maxTeamSize: number) {
+	if (memberCount > getTeamMemberCap(maxTeamSize)) {
+		throw teamCapacityExceededError(maxTeamSize);
+	}
+}
+
+/**
+ * TEAM-QR-01：锁 project 行，使「扫码入队」与「编辑保存同步成员」两个事务串行。
+ * 不锁的话事务内的容量 / 成员重检会与对方的写入交错——最后一个名额被两人同时
+ * 占用，或刚入队的成员被 deleteMany 清掉。Postgres 行级 FOR UPDATE 在
+ * READ COMMITTED 下等对方事务提交后才返回；只锁单行，不与其它事务形成锁序。
+ */
+async function lockProjectForTeamChange(
+	tx: TransactionClient,
+	projectId: string,
+) {
+	await tx.$queryRaw`SELECT "id" FROM "project" WHERE "id" = ${projectId} FOR UPDATE`;
 }
 
 // DEF-CROSS-03（B2）：投稿附件图片审核——接统一 moderate-image 审核链
@@ -1537,8 +1966,10 @@ function serializeSubmission(
 	};
 }
 
+// TEAM-QR-01：入参由完整 include 形态放宽为最小结构（只读 organizerId /
+// organizationId），使 team-invite 端点可用轻量 select 复用同一份授权逻辑。
 async function canAdministerEvent(
-	event: SubmissionWithRelations["event"],
+	event: { organizerId: string; organizationId: string | null },
 	userId: string,
 ) {
 	if (event.organizerId === userId) {
@@ -1561,8 +1992,13 @@ async function canAdministerEvent(
 	);
 }
 
+/** 管理权限 = 提交者 ∨ 队长（project.userId）∨ 活动管理员（组织者 / 组织 owner·admin）；普通队员不算 */
 async function canManageSubmission(
-	submission: SubmissionWithRelations,
+	submission: {
+		userId: string;
+		project: { userId: string };
+		event: { organizerId: string; organizationId: string | null };
+	},
 	userId: string,
 ) {
 	if (submission.project.userId === userId) {
@@ -1823,6 +2259,197 @@ async function revokeVote(submission: SubmissionWithRelations, userId: string) {
 
 function isEventVotingClosed(event: SubmissionWithRelations["event"]) {
 	return Boolean(event.endTime && new Date() > new Date(event.endTime));
+}
+
+// ===== TEAM-QR-01：队伍邀请 / 入队辅助 =====
+
+/** 队员数不含队长（与 serializeSubmission 的 teamMembers 口径一致） */
+function countTeamMembers(project: {
+	userId: string;
+	members: Array<{ userId: string }>;
+}): number {
+	return project.members.filter((member) => member.userId !== project.userId)
+		.length;
+}
+
+function serializeTeamInvite(
+	event: TeamEvent,
+	submission: Pick<TeamSubmission, "id" | "teamJoinToken" | "project">,
+) {
+	const joinPath = submission.teamJoinToken
+		? buildTeamJoinPath({
+				eventKey: event.shortId ?? event.id,
+				submissionId: submission.id,
+				token: submission.teamJoinToken,
+			})
+		: null;
+	return {
+		joinPath,
+		maxTeamSize: resolveTeamMaxSize(event.hackathonConfig),
+		memberCount: countTeamMembers(submission.project),
+	};
+}
+
+/** 管理端点取数：活动按 id-or-shortId 解析，作品必须属于该活动；任一缺失均 404 */
+async function loadManagedTeam(eventIdParam: string, submissionId: string) {
+	const event = await findEventByIdOrShortId(eventIdParam, {
+		select: teamEventSelect,
+	});
+	if (!event) {
+		throw new HTTPException(404, { message: "Event not found" });
+	}
+	const submission = await db.eventProjectSubmission.findFirst({
+		where: { id: submissionId, eventId: event.id },
+		select: teamSelect,
+	});
+	if (!submission) {
+		throw new HTTPException(404, { message: "Submission not found" });
+	}
+	return { event, submission };
+}
+
+/**
+ * 公开端点取数：令牌必须与该投稿当前令牌完全相等。无效 / 已轮换 / 已关闭的
+ * 令牌与「作品不存在」返回同一个 404，不向持链接者泄露作品是否存在或邀请状态。
+ */
+async function loadInvitedTeam(
+	eventIdParam: string,
+	submissionId: string,
+	token: string,
+) {
+	const event = await findEventByIdOrShortId(eventIdParam, {
+		select: teamEventSelect,
+	});
+	if (!event) {
+		throw new HTTPException(404, { message: "Event not found" });
+	}
+	const submission = await db.eventProjectSubmission.findFirst({
+		where: { id: submissionId, eventId: event.id, teamJoinToken: token },
+		select: teamSelect,
+	});
+	if (!submission) {
+		throw new HTTPException(404, { message: "Submission not found" });
+	}
+	return { event, submission };
+}
+
+async function assertCanManageTeam(
+	submission: TeamSubmission,
+	event: TeamEvent,
+	userId: string,
+) {
+	const canManage = await canManageSubmission(
+		{ userId: submission.userId, project: submission.project, event },
+		userId,
+	);
+	if (!canManage) {
+		throw new HTTPException(403, {
+			message: "You don't have permission to manage this team invite",
+		});
+	}
+}
+
+/**
+ * 仍在生效的「队伍」投稿状态（TEAM-QR-01 评审修正）。
+ * 被驳回（REJECTED）或集合之外的状态不再代表一支队伍，不得据此把人永久挡在
+ * 其它队伍门外。用白名单而非「排除 REJECTED」：将来新增状态默认不拦截。
+ */
+const LIVE_TEAM_STATUSES: SubmissionStatus[] = [
+	"SUBMITTED",
+	"UNDER_REVIEW",
+	"APPROVED",
+	"AWARDED",
+];
+
+/**
+ * 「其它队伍」的判定：本活动下仍在生效的「真队伍」投稿里，该用户是队长
+ * （project.userId）或队员（project_member）。
+ *
+ * 两条 OR 分支都限定 project.isSubmission = true：报名 / 兑换时若携带个人作品，
+ * routes/events/registrations.ts（与 orders.ts 兑换路径）会为它挂一条
+ * DEMO_PROJECT 投稿行（project.userId = 报名者，isSubmission = false）。那不是
+ * 队伍——不过滤的话，凡是关联过个人作品的报名者扫任何队伍码都会 409。
+ */
+function otherTeamWhere(
+	eventId: string,
+	excludeSubmissionId: string,
+	userId: string,
+): Prisma.EventProjectSubmissionWhereInput {
+	return {
+		eventId,
+		id: { not: excludeSubmissionId },
+		status: { in: LIVE_TEAM_STATUSES },
+		OR: [
+			{ project: { isSubmission: true, userId } },
+			{ project: { isSubmission: true, members: { some: { userId } } } },
+		],
+	};
+}
+
+/**
+ * 生成并写入入队令牌：32 随机字节的 base64url（43 字符，URL 安全）。
+ * 绝不由 submission / project / event 等 id 推导——提交 id 公开出现在 URL 中。
+ * 唯一索引冲突（P2002）概率可忽略，兜底换串重试。
+ */
+async function issueTeamJoinToken(submissionId: string): Promise<string> {
+	for (let attempt = 0; attempt < TEAM_JOIN_TOKEN_ATTEMPTS; attempt += 1) {
+		const token = randomBytes(TEAM_JOIN_TOKEN_BYTES).toString("base64url");
+		try {
+			await db.eventProjectSubmission.update({
+				where: { id: submissionId },
+				data: { teamJoinToken: token },
+			});
+			return token;
+		} catch (error) {
+			const isUniqueViolation =
+				error instanceof Error &&
+				"code" in error &&
+				(error as { code?: string }).code === "P2002";
+			if (
+				!isUniqueViolation ||
+				attempt === TEAM_JOIN_TOKEN_ATTEMPTS - 1
+			) {
+				throw error;
+			}
+		}
+	}
+	throw new HTTPException(500, { message: "Failed to issue team invite" });
+}
+
+function teamJoinBlockedError(reason: TeamJoinBlockReason | null) {
+	const { status, message } =
+		TEAM_JOIN_BLOCK_ERRORS[reason ?? "login_required"];
+	return new HTTPException(status as ContentfulStatusCode, { message });
+}
+
+/**
+ * 入队成功后通知队长（站内通知，复用既有的 PROJECT_COLLABORATION_INVITE 类型；
+ * 邮件按用户通知偏好走既有队列）。通知是附带能力：失败只记日志，不影响入队结果。
+ */
+async function notifyCaptainOfTeamJoin(params: {
+	captainId: string;
+	joinerId: string;
+	joinerName?: string | null;
+	teamName: string;
+	actionUrl: string;
+}) {
+	if (params.captainId === params.joinerId) return;
+	const joinerName = params.joinerName?.trim() || "新队员";
+	try {
+		await NotificationService.createNotification({
+			userId: params.captainId,
+			type: "PROJECT_COLLABORATION_INVITE",
+			title: "有新队员加入队伍",
+			content: `${joinerName} 通过二维码加入了「${params.teamName}」`,
+			actionUrl: params.actionUrl,
+			relatedUserId: params.joinerId,
+		});
+	} catch (error) {
+		console.error(
+			"[TEAM-QR-01] notify captain of team join failed:",
+			error,
+		);
+	}
 }
 
 type TransactionClient = Parameters<typeof db.$transaction>[0] extends (

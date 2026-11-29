@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Users, X } from "lucide-react";
+import { Crown, QrCode, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
 
+import { MAX_TEAM_MEMBERS } from "@/features/event-submissions/constants";
 import type { UserSearchResult } from "@/features/event-submissions/types";
 import { cn } from "@community/lib-shared/utils";
 
@@ -20,6 +21,7 @@ import {
 	HH_TAG_MUTED,
 } from "@/modules/account/events/components/huahuo-events";
 import { HH_BTN_ICON_SM } from "@/modules/public/events/submissions/hh-style";
+import { TeamInviteDialog } from "./TeamInviteDialog";
 import { UserSearchCombobox } from "./UserSearchCombobox";
 
 interface TeamSectionProps {
@@ -28,12 +30,22 @@ interface TeamSectionProps {
 	onLeaderChange: (user: UserSearchResult) => void;
 	members: UserSearchResult[];
 	onMembersChange: (members: UserSearchResult[]) => void;
+	/** 队员名额（不含队长）= 活动容量 − 队长；默认 MAX_TEAM_MEMBERS − 1 */
 	maxMembers?: number;
 	leaderLocked?: boolean;
 	currentUserId?: string;
+	/**
+	 * TEAM-QR-01：编辑已有作品时传入——出「二维码邀请」入口（令牌依赖已落库的
+	 * 作品）；缺省（新建）只出一行提示。
+	 */
+	submissionId?: string;
+	/** 作品名，传给邀请弹窗做下载文件名 */
+	submissionName?: string;
 }
 
-const DEFAULT_MAX = 10;
+// 队员名额 = 队伍容量 − 队长。未传 maxTeamSize 时取默认容量 MAX_TEAM_MEMBERS，
+// 与服务端创建 / 保存校验、扫码入队同一口径（TEAM-QR-01 评审修正）。
+const DEFAULT_MAX_MEMBERS = MAX_TEAM_MEMBERS - 1;
 
 export function TeamSection({
 	eventId,
@@ -41,9 +53,11 @@ export function TeamSection({
 	onLeaderChange,
 	members,
 	onMembersChange,
-	maxMembers = DEFAULT_MAX,
+	maxMembers = DEFAULT_MAX_MEMBERS,
 	leaderLocked = false,
 	currentUserId,
+	submissionId,
+	submissionName,
 }: TeamSectionProps) {
 	const [memberScope, setMemberScope] = useState<"event" | "global">(
 		"global",
@@ -59,7 +73,11 @@ export function TeamSection({
 			return;
 		}
 		if (members.length >= maxMembers) {
-			toast.error(`最多添加 ${maxMembers} 位队员`);
+			toast.error(
+				maxMembers > 0
+					? `最多添加 ${maxMembers} 位队员（含队长共 ${maxMembers + 1} 人）`
+					: "该活动队伍仅限队长一人，不能再添加队员",
+			);
 			return;
 		}
 		onMembersChange([...members, user]);
@@ -177,7 +195,9 @@ export function TeamSection({
 				<div className="flex flex-wrap gap-2">
 					{members.length === 0 && (
 						<p className="text-[13px] text-hh-muted">
-							尚未添加队员，最多可添加 {maxMembers} 人
+							{maxMembers > 0
+								? `尚未添加队员，最多可添加 ${maxMembers} 人（含队长共 ${maxMembers + 1} 人）`
+								: "该活动队伍仅限队长一人"}
 						</p>
 					)}
 					{members.map((member) => (
@@ -215,6 +235,36 @@ export function TeamSection({
 							</Button>
 						</div>
 					))}
+				</div>
+
+				{/* TEAM-QR-01：二维码邀请。令牌依赖已落库的作品——新建态只出提示，
+					提交后再来编辑页生成；弹窗打开时才取数（见 TeamInviteDialog）。 */}
+				<div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-hh-fill px-3 py-2.5">
+					<div className="flex min-w-0 items-center gap-2">
+						<QrCode className="size-4 shrink-0 text-hh-orange-d" />
+						{submissionId ? (
+							<p className="text-[13px] leading-[1.6]">
+								<span className="font-semibold text-hh-ink">
+									二维码邀请
+								</span>
+								<span className="text-hh-muted">
+									{" "}
+									· 队友扫码即可加入队伍
+								</span>
+							</p>
+						) : (
+							<p className="text-[13px] leading-[1.6] text-hh-muted">
+								作品创建后可生成邀请二维码，队友扫码即可加入队伍。
+							</p>
+						)}
+					</div>
+					{submissionId ? (
+						<TeamInviteDialog
+							eventId={eventId}
+							submissionId={submissionId}
+							submissionName={submissionName}
+						/>
+					) : null}
 				</div>
 			</div>
 		</div>

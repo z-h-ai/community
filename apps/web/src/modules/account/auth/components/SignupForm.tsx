@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormErrors } from "@/hooks/form-errors";
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { useAuthErrorMessages } from "@account/auth/hooks/errors-messages";
 import { OrganizationInvitationAlert } from "@account/organizations/components/OrganizationInvitationAlert";
 import { config } from "@community/config";
@@ -109,7 +110,6 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 	const invitationId = searchParams.get("invitationId");
 	const rawEmailParam = searchParams.get("email");
 	const normalizedEmailParam = rawEmailParam?.trim() ?? undefined;
-	const redirectTo = searchParams.get("redirectTo");
 	const emailFromQuery =
 		normalizedEmailParam &&
 		!isPlaceholderInvitationEmail(normalizedEmailParam)
@@ -128,9 +128,14 @@ export function SignupForm({ prefillEmail }: { prefillEmail?: string }) {
 
 	const invitationOnlyMode = !config.auth.enableSignup && invitationId;
 
+	// TEAM-QR-01 安全跟进：callbackURL 走统一读取口（站内白名单），URL 上的
+	// redirectTo 不再原样交给 better-auth 做验证后回跳。invitationId 仍优先。
+	const safeRedirectTarget = useSafeRedirectTarget({
+		fallback: config.auth.redirectAfterSignIn,
+	});
 	const redirectPath = invitationId
 		? `/orgs/organization-invitation/${invitationId}`
-		: (redirectTo ?? config.auth.redirectAfterSignIn);
+		: safeRedirectTarget;
 
 	const onSubmit: SubmitHandler<FormValues> = async ({
 		email,

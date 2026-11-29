@@ -1,5 +1,6 @@
 "use client";
 
+import { WECHAT_LOGIN_ENABLED } from "@account/auth/constants/oauth-providers";
 import { Button } from "@community/ui/ui/button";
 import { Label } from "@community/ui/ui/label";
 import { RadioGroup, RadioGroupItem } from "@community/ui/ui/radio-group";
@@ -30,6 +31,7 @@ import { ProjectSection } from "./ProjectSection";
 import { QuestionsForm } from "./QuestionsForm";
 import { TicketSelection } from "./TicketSelection";
 import { WeChatBindingPrompt } from "./WeChatBindingPrompt";
+import { fetchRegistrationProjectOptions } from "./registration-project-picker";
 import {
 	parseRegistrationErrorPayload,
 	resolveRegistrationErrorMessage,
@@ -288,10 +290,10 @@ export function EventRegistrationModal({
 	const fetchUserProjects = async () => {
 		setProjectsLoading(true);
 		try {
-			const response = await fetch("/api/projects");
-			if (response.ok) {
-				const data = await response.json();
-				setProjects(data.projects || []);
+			// 作品隔离（F3）：关联到报名上的只能是个人作品，选择器数据源带 personalOnly
+			const options = await fetchRegistrationProjectOptions();
+			if (options) {
+				setProjects(options);
 			}
 		} catch (error) {
 			console.error("Error fetching projects:", error);
@@ -902,9 +904,14 @@ export function EventRegistrationModal({
 						return;
 					}
 
-					setWechatBindingMessage(errorMessage);
-					setWechatBindingOpen(true);
-					return;
+					// WX-AUTH-01：非小程序环境走 OAuth 绑定引导弹窗，受微信登录总开关
+					// 约束。开关关闭时不弹窗、落到下方 throw，原始下单报错照常 toast。
+					// 注意：上方小程序 bind-token 支付恢复分支与登录开关无关，不得收口。
+					if (WECHAT_LOGIN_ENABLED) {
+						setWechatBindingMessage(errorMessage);
+						setWechatBindingOpen(true);
+						return;
+					}
 				}
 				if (errorPayload.code === "MINI_PROGRAM_BRIDGE_REQUIRED") {
 					setMiniProgramUpgradeMessage(errorMessage);

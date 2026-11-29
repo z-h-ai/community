@@ -5,6 +5,7 @@ import {
 	getSubmissionDeadline,
 	isSubmissionDeadlinePassed,
 } from "@/features/event-submissions/utils/submission-deadline";
+import { resolveTeamMaxSize } from "@/features/event-submissions/utils/team-join-policy";
 import { EventSubmissionForm } from "@/modules/account/events/components/submissions/EventSubmissionForm";
 import { SubmissionPageShell } from "@/modules/account/events/components/submissions/SubmissionPageShell";
 import { getEventById } from "@community/lib-server/database";
@@ -81,6 +82,7 @@ export default async function NewSubmissionPage({ params }: PageProps) {
 				eventId={eventId}
 				eventTitle={event.title}
 				submissionFormConfig={submissionFormConfig}
+				maxTeamSize={resolveTeamMaxSize(event.hackathonConfig)}
 			/>
 		</SubmissionPageShell>
 	);

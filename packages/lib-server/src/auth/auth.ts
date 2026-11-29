@@ -26,7 +26,12 @@ import {
 	buildPhoneTempEmail,
 	phoneTempEmailDomainGuard,
 } from "./lib/phone-email-verification-policy";
-import { PHONE_OTP_RATE_LIMIT_RULES } from "./lib/phone-otp-rate-limit";
+import {
+	AUTH_GLOBAL_RATE_LIMIT,
+	PHONE_OTP_RATE_LIMIT_RULES,
+} from "./lib/phone-otp-rate-limit";
+import { stampWeChatIdentityOnAccountCreate } from "./lib/wechat-identity-stamp";
+import { shouldRegisterWeChatOAuth } from "./lib/wechat-login-flag";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 import { wechatOAuth } from "./plugins/wechat-oauth-plugin";
 
@@ -108,69 +113,12 @@ export const auth = betterAuth({
 				},
 			}
 		: undefined,
-	// 添加登录成功和失败的重定向处理
-	successRedirectTo: async (context: any) => {
-		// 检查是否有来自活动页面的 redirectTo 参数
-		const searchParams = new URLSearchParams(context.searchParams || "");
-		const redirectTo = searchParams.get("redirectTo");
-
-		// 🔧 微信登录后检查是否需要绑定手机号
-		// 检查当前登录方式是否为微信（通过 providerId 判断）
-		const isWeChatLogin =
-			context.user?.accounts?.some((acc: any) =>
-				acc.providerId?.startsWith("wechat-"),
-			) || context.account?.providerId?.startsWith("wechat-");
-
-		if (isWeChatLogin) {
-			// 如果是微信登录，检查用户是否已绑定手机号
-			const user = await db.user.findUnique({
-				where: { id: context.user?.id || context.userId },
-				select: {
-					createdAt: true,
-					phoneNumber: true,
-					phoneNumberVerified: true,
-				},
-			});
-
-			const isNewlyRegistered =
-				user?.createdAt &&
-				Date.now() - user.createdAt.getTime() < 10 * 60 * 1000;
-
-			// 首次注册（或刚注册不久）的微信用户：优先引导到绑定页面（允许跳过）
-			if (
-				isNewlyRegistered &&
-				(!user?.phoneNumber || !user?.phoneNumberVerified)
-			) {
-				const bindPhoneUrl = redirectTo
-					? `/auth/bind-phone?redirectTo=${encodeURIComponent(redirectTo)}`
-					: "/auth/bind-phone";
-				return bindPhoneUrl;
-			}
-		}
-
-		// 如果有 redirectTo 参数，跳转到指定页面
-		if (redirectTo) {
-			return redirectTo;
-		}
-
-		// 默认跳转到应用首页
-		return config.auth.redirectAfterSignIn;
-	},
-	errorRedirectTo: (context: any) => {
-		// 检查是否有来自活动页面的 redirectTo 参数
-		const searchParams = new URLSearchParams(context.searchParams || "");
-		const redirectTo = searchParams.get("redirectTo");
-
-		// 如果有 redirectTo 参数，说明用户是从某个页面跳转到登录页的
-		// 登录失败时应该回到登录页，而不是活动页面
-		if (redirectTo) {
-			// 保留 redirectTo 参数，让用户可以重新登录
-			return `/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`;
-		}
-
-		// 默认回到登录页
-		return "/auth/login";
-	},
+	// WX-AUTH-01：这里原有一对 successRedirectTo / errorRedirectTo，但
+	// better-auth 1.4.18 根本没有这两个选项（dist 内零命中；配置整体被
+	// `as any` 抹掉了类型，所以从未被编译器发现）。「微信新用户去
+	// /auth/bind-phone、失败回 /auth/login」的真实行为改由客户端请求体承载：
+	// 微信登录传 newUserCallbackURL / errorCallbackURL，见
+	// packages/lib-client/src/auth/wechat-oauth-requests.ts
 	database: prismaAdapter(db, {
 		provider: "postgresql",
 	}),
@@ -195,9 +143,11 @@ export const auth = betterAuth({
 	},
 	// OTP-RL（2026-11-28）：覆盖 phoneNumber 插件内置的按 IP 限流——库内
 	// `window: 60 * 1e3` 的单位是秒，即 10 次/约 16.7 小时，共用出口 IP 的
-	// 第 11 人起全部 429 且窗口顺延。其余端点的限流沿用库默认值。
+	// 第 11 人起全部 429 且窗口顺延。全局按 IP 限流同步放宽（库默认 10 秒 100 次 /
+	// IP 在共用出口 IP 下会被 get-session 打满），sign-in 等按端点规则不变。
 	// 规则与实测记录见 ./lib/phone-otp-rate-limit.ts
 	rateLimit: {
+		...AUTH_GLOBAL_RATE_LIMIT,
 		customRules: PHONE_OTP_RATE_LIMIT_RULES,
 	},
 	hooks: {
@@ -339,101 +289,10 @@ export const auth = betterAuth({
 		},
 		account: {
 			create: {
-				before: async (account: any, context: any) => {
-					// 🔧 微信账户关联逻辑：检查是否存在相同 unionId 的用户来关联账户
-					if (
-						account.providerId?.startsWith("wechat-") &&
-						account.accountId
-					) {
-						logger.info(
-							`[WECHAT_AUTH] Checking for account linking with unionId: ${account.accountId}`,
-						);
-
-						try {
-							// 查找是否存在相同 unionId 的现有用户
-							const existingUser = await db.user.findFirst({
-								where: {
-									wechatUnionId: account.accountId,
-								},
-								include: {
-									accounts: {
-										where: {
-											providerId: {
-												startsWith: "wechat-",
-											},
-										},
-									},
-								},
-							});
-
-							if (existingUser) {
-								logger.info(
-									`[WECHAT_AUTH] Found existing user ${existingUser.id} with same unionId, linking account`,
-								);
-
-								// 保存原始用户 ID
-								const originalUserId = account.userId;
-
-								// 关联到现有用户
-								account.userId = existingUser.id;
-
-								// 🔧 修复：不在 before 钩子中删除用户，因为 Better Auth 后续流程仍需要用户对象
-								// 改为在 after 钩子中异步清理重复用户
-								if (originalUserId !== existingUser.id) {
-									// 将需要删除的用户 ID 存储在 context 中，供 after 钩子使用
-									(context as any)._duplicateUserIdToDelete =
-										originalUserId;
-									logger.info(
-										`[WECHAT_AUTH] Marked duplicate user ${originalUserId} for deletion after account creation`,
-									);
-								}
-
-								return;
-							}
-
-							// 如果没有找到现有用户，为新用户设置 wechatUnionId
-							await db.user.update({
-								where: { id: account.userId },
-								data: { wechatUnionId: account.accountId },
-							});
-							logger.info(
-								`[WECHAT_AUTH] Set wechatUnionId for new user: ${account.userId}`,
-							);
-						} catch (error) {
-							logger.warn(
-								`[WECHAT_AUTH] Error in account linking: ${error}`,
-							);
-						}
-					}
-				},
-				after: async (account: any, context: any) => {
-					// 🔧 清理在 before 钩子中标记的重复用户
-					const duplicateUserId = (context as any)
-						._duplicateUserIdToDelete;
-					if (duplicateUserId) {
-						try {
-							// 延迟删除，确保 Better Auth 的 session 创建流程已完成
-							setTimeout(async () => {
-								try {
-									await db.user.delete({
-										where: { id: duplicateUserId },
-									});
-									logger.info(
-										`[WECHAT_AUTH] Deleted duplicate user ${duplicateUserId}`,
-									);
-								} catch (error) {
-									logger.warn(
-										`[WECHAT_AUTH] Could not delete duplicate user: ${error}`,
-									);
-								}
-							}, 1000);
-						} catch (error) {
-							logger.warn(
-								`[WECHAT_AUTH] Error scheduling duplicate user deletion: ${error}`,
-							);
-						}
-					}
-				},
+				// WX-AUTH-01：只做身份标记——给账号所属的用户补上缺失的微信字段。
+				// 原先的「按 unionId 改指账号 + 延迟删除重复用户」会误删当前登录用户
+				// 或刚建号的新用户，已移除，见 ./lib/wechat-identity-stamp.ts
+				before: stampWeChatIdentityOnAccountCreate,
 			},
 		},
 	},
@@ -808,11 +667,12 @@ export const auth = betterAuth({
 				);
 			},
 		}),
-		// 微信登录插件
-		...(process.env.WECHAT_WEBSITE_APP_ID &&
-		process.env.WECHAT_WEBSITE_APP_SECRET
-			? [wechatOAuth()]
-			: []),
+		// 微信登录插件（WX-AUTH-01）：网站应用凭据齐 AND 总开关开才注册。
+		// 开关关闭时整个插件不注册，/sign-in/oauth2、/oauth2/callback/:providerId、
+		// /oauth2/link 一并 404。此前只看凭据，而生产四个 WECHAT_* 都配了——按钮
+		// 虽然藏着，这些路由一直是活的，直接调接口就能绕过 UI 开关。
+		// 见 ./lib/wechat-login-flag.ts
+		...(shouldRegisterWeChatOAuth() ? [wechatOAuth()] : []),
 	],
 	onAPIError: {
 		onError(error: any, ctx: any) {

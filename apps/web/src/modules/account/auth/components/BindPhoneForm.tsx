@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "@/hooks/router";
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { sessionQueryKey } from "@account/auth/lib/api";
 import { config } from "@community/config";
 import {
@@ -33,7 +34,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon, CheckCircleIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
@@ -74,7 +74,6 @@ export function BindPhoneForm() {
 	const t = useTranslations();
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	const searchParams = useSearchParams();
 	const { user, loaded: sessionLoaded, reloadSession } = useSession();
 
 	const [isOtpSent, setIsOtpSent] = useState(false);
@@ -83,8 +82,12 @@ export function BindPhoneForm() {
 	const [showPhoneConflictActions, setShowPhoneConflictActions] =
 		useState(false);
 
-	const redirectTo = searchParams.get("redirectTo");
-	const redirectPath = redirectTo ?? config.auth.redirectAfterSignIn;
+	// TEAM-QR-01 安全跟进：回跳目标走统一读取口（站内白名单）。proxy 对本页豁免
+	// 登录回跳校验，此前已绑定手机号的登录用户只要打开
+	// /auth/bind-phone?redirectTo=https://evil.example 就会被立刻带离本站。
+	const redirectPath = useSafeRedirectTarget({
+		fallback: config.auth.redirectAfterSignIn,
+	});
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(

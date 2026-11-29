@@ -1,6 +1,7 @@
 "use client";
 import { clearCache } from "@/actions/clear-cache";
 import { useRouter } from "@/hooks/router";
+import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { useSession } from "@account/auth/hooks/use-session";
 import { UserRoleInput } from "@account/profile/components/UserRoleInput";
 import { UserAvatarUpload } from "@account/settings/components/UserAvatarUpload";
@@ -22,7 +23,6 @@ import { Textarea } from "@community/ui/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangleIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
@@ -82,10 +82,10 @@ const HH_GHOST_SM =
 export function OnboardingForm() {
 	const t = useTranslations();
 	const router = useRouter();
-	const searchParams = useSearchParams();
 	const { user } = useSession();
 
-	const redirectTo = searchParams.get("redirectTo");
+	// TEAM-QR-01 安全跟进：回跳目标走统一读取口（站内白名单）；缺失或不合法 → "/"
+	const redirectTo = useSafeRedirectTarget({ fallback: "/" });
 
 	// 检测是否为微信登录用户
 	const isWechatUser = useMemo(() => {
@@ -136,7 +136,7 @@ export function OnboardingForm() {
 			await authClient.updateUser(updateData as any);
 
 			await clearCache();
-			router.replace(redirectTo ?? "/");
+			router.replace(redirectTo);
 		} catch (e) {
 			form.setError("root", {
 				type: "server",
@@ -282,7 +282,7 @@ export function OnboardingForm() {
 										onboardingComplete: true,
 									} as any);
 									await clearCache();
-									router.replace(redirectTo ?? "/");
+									router.replace(redirectTo);
 								} catch {
 									// 静默处理错误，用户可以重试
 								}

@@ -4,6 +4,9 @@ import type {
 	SubmissionFormValues,
 	SubmissionListResponse,
 	SubmissionVoteResponse,
+	TeamInviteState,
+	TeamJoinPreview,
+	TeamJoinResult,
 	UserSearchResult,
 	VoteStatsSummary,
 	VotingResultsResponse,
@@ -281,4 +284,89 @@ export async function searchParticipants({
 		response,
 	);
 	return result.users;
+}
+
+// ===== TEAM-QR-01：队伍二维码邀请 + 扫码入队 =====
+// 契约见 routes/event-projects.ts：team-invite 三端点仅提交者 / 队长 / 活动管理员；
+// join 预览公开，入队需登录。
+
+function teamEndpoint(eventId: string, submissionId: string) {
+	return `/api/events/${eventId}/submissions/${submissionId}`;
+}
+
+/** 队长侧：当前邀请状态（未创建 / 已关闭时 joinPath 为 null） */
+export async function getTeamInvite(
+	eventId: string,
+	submissionId: string,
+): Promise<TeamInviteState> {
+	const response = await fetch(
+		`${teamEndpoint(eventId, submissionId)}/team-invite`,
+		{
+			credentials: "include",
+		},
+	);
+	return handleResponse<TeamInviteState>(response);
+}
+
+/** 队长侧：创建或轮换邀请（旧二维码立即失效） */
+export async function createTeamInvite(
+	eventId: string,
+	submissionId: string,
+): Promise<TeamInviteState> {
+	const response = await fetch(
+		`${teamEndpoint(eventId, submissionId)}/team-invite`,
+		{
+			method: "POST",
+			headers: jsonHeaders,
+			credentials: "include",
+		},
+	);
+	return handleResponse<TeamInviteState>(response);
+}
+
+/** 队长侧：关闭邀请 */
+export async function disableTeamInvite(
+	eventId: string,
+	submissionId: string,
+): Promise<TeamInviteState> {
+	const response = await fetch(
+		`${teamEndpoint(eventId, submissionId)}/team-invite`,
+		{
+			method: "DELETE",
+			credentials: "include",
+		},
+	);
+	return handleResponse<TeamInviteState>(response);
+}
+
+/** 入队页预览（令牌无效 / 已关闭 → ApiError 404） */
+export async function getTeamJoinPreview(
+	eventId: string,
+	submissionId: string,
+	token: string,
+): Promise<TeamJoinPreview> {
+	const searchParams = new URLSearchParams({ token });
+	const response = await fetch(
+		`${teamEndpoint(eventId, submissionId)}/join?${searchParams.toString()}`,
+		{ credentials: "include" },
+	);
+	return handleResponse<TeamJoinPreview>(response);
+}
+
+/** 扫码入队（需登录；拒绝原因见 utils/team-join-policy.ts） */
+export async function joinTeam(
+	eventId: string,
+	submissionId: string,
+	token: string,
+): Promise<TeamJoinResult> {
+	const response = await fetch(
+		`${teamEndpoint(eventId, submissionId)}/join`,
+		{
+			method: "POST",
+			headers: jsonHeaders,
+			credentials: "include",
+			body: JSON.stringify({ token }),
+		},
+	);
+	return handleResponse<TeamJoinResult>(response);
 }

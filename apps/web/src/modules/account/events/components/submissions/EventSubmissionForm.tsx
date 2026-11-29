@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { MAX_TEAM_MEMBERS } from "@/features/event-submissions/constants";
 import {
 	useCreateSubmission,
 	useUpdateSubmission,
@@ -18,6 +19,7 @@ import type {
 	SubmissionFormValues,
 	UserSearchResult,
 } from "@/features/event-submissions/types";
+import { getTeamMemberCap } from "@/features/event-submissions/utils/team-join-policy";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_PRIMARY,
@@ -86,6 +88,11 @@ interface EventSubmissionFormProps {
 	initialData?: EventSubmission;
 	mode?: "create" | "edit";
 	submissionFormConfig?: SubmissionFormConfig | null;
+	/**
+	 * 队伍容量（总人数，含队长），由页面按活动配置算出
+	 * （resolveTeamMaxSize(event.hackathonConfig)）。缺省 MAX_TEAM_MEMBERS。
+	 */
+	maxTeamSize?: number;
 }
 
 interface SubmissionDraftPayload extends Record<string, unknown> {
@@ -125,6 +132,7 @@ export function EventSubmissionForm({
 	initialData,
 	mode = "create",
 	submissionFormConfig,
+	maxTeamSize = MAX_TEAM_MEMBERS,
 }: EventSubmissionFormProps) {
 	const router = useRouter();
 	const { user } = useSession();
@@ -199,6 +207,21 @@ export function EventSubmissionForm({
 				image: member.avatar,
 				username: member.username,
 			})) ?? [],
+	);
+
+	// TEAM-QR-01：表单加载时已知的成员快照（当时的队长 + 队员）。编辑保存时随载荷
+	// 上传，服务端据此保留「加载之后才入队」的队员（二维码扫码），不被这份可能
+	// 已过期的表单状态清掉。新建态不发送。
+	const knownTeamMemberIds = useMemo(
+		() =>
+			(initialData
+				? [
+						initialData.teamLeader?.id,
+						...initialData.teamMembers.map((member) => member.id),
+					]
+				: []
+			).filter((id): id is string => Boolean(id)),
+		[initialData],
 	);
 
 	// Parse initial custom fields
@@ -398,6 +421,8 @@ export function EventSubmissionForm({
 					: undefined,
 			teamLeaderId: leader?.id,
 			teamMemberIds: members.map((member) => member.id),
+			// TEAM-QR-01：仅编辑态带上加载时的成员快照（见 knownTeamMemberIds）
+			...(mode === "edit" ? { knownTeamMemberIds } : {}),
 			attachments: attachmentsEnabled
 				? attachments
 						.filter(
@@ -759,6 +784,16 @@ export function EventSubmissionForm({
 								members={members}
 								onMembersChange={setMembers}
 								currentUserId={user?.id}
+								// TEAM-QR-01 评审修正：队员名额 = 活动容量 − 队长（与服务端
+								// 创建 / 保存校验、扫码入队同一口径）
+								maxMembers={getTeamMemberCap(maxTeamSize)}
+								// TEAM-QR-01：仅编辑已有作品时出「二维码邀请」入口
+								submissionId={
+									mode === "edit"
+										? initialData?.id
+										: undefined
+								}
+								submissionName={initialData?.name}
 							/>
 						</CardContent>
 					</Card>

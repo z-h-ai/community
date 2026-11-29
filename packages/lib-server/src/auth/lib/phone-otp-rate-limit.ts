@@ -36,6 +36,17 @@ export const PHONE_OTP_VERIFY_RULE: PhoneOtpRateLimitRule = {
 	max: 60,
 };
 
+/**
+ * better-auth 全局按 IP 限流（未被 customRules / 插件规则命中的认证端点，如
+ * get-session、update-user）。库默认 10 秒 100 次 / IP：会场全员共用出口 IP 时，
+ * 一波并发打开页面即可打满，表现为「莫名掉登录」。与 PERF-MEDIA-02 同一事故族，
+ * 预防性放宽到 10 秒 1000 次 / IP；按端点的防刷规则（sign-in 3 次/10 秒等）不受影响。
+ */
+export const AUTH_GLOBAL_RATE_LIMIT = {
+	window: 10,
+	max: 1000,
+} as const;
+
 /** 直接作为 better-auth `rateLimit.customRules` 入参 */
 export const PHONE_OTP_RATE_LIMIT_RULES = {
 	"/phone-number/send-otp": PHONE_OTP_SEND_RULE,

@@ -53,6 +53,16 @@ vi.mock("@account/settings/components/SetPassword", () => ({
 vi.mock("@account/settings/components/TwoFactorBlock", () => ({
 	TwoFactorBlock: () => null,
 }));
+// WX-AUTH-01：page 新增 @account/auth/constants/oauth-providers 依赖（vitest
+// alias 不覆盖 @account/*），转发到真实模块。本文件用例均为
+// enableSocialLogin=false，该依赖不参与任何既有断言。
+vi.mock(
+	"@account/auth/constants/oauth-providers",
+	async () =>
+		await import(
+			"../../../../../../modules/account/auth/constants/oauth-providers"
+		),
+);
 vi.mock("@community/config", () => ({
 	config: {
 		auth: {

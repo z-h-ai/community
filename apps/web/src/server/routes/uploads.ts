@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import { config } from "@community/config";
 import type { Session } from "@community/lib-server/auth";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
@@ -15,13 +16,16 @@ import { resolver, validator } from "hono-openapi/zod";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
+import { staticUploadRateLimit } from "../middleware/rate-limit";
 import {
 	deleteLocalUpload,
 	guessLocalContentType,
 	localUploadUrl,
-	readLocalUpload,
 	resolveUploadDriver,
+	statLocalUpload,
+	streamLocalUpload,
 	writeLocalUpload,
+	writeLocalUploadStream,
 } from "../storage/local-storage";
 import { storageReferenceMatches } from "../storage/object-cleanup";
 
@@ -117,9 +121,17 @@ const MAX_PATH_LENGTH = 512;
 // DEF-SHELL-004（B3）：直传文件大小上限。与提交附件（event-projects.ts
 // MAX_FILE_SIZE）共用同一 env；未设置时取 config.storage.maxFileSizeBytes，
 // 即客户端附件上限。网关 nginx client_max_body_size 需不小于该值
-const MAX_UPLOAD_FILE_SIZE = Number(
-	process.env.MAX_FILE_SIZE || config.storage.maxFileSizeBytes,
-);
+export const DEFAULT_MAX_UPLOAD_FILE_SIZE = config.storage.maxFileSizeBytes;
+
+// MAX_FILE_SIZE 非法（如 "abc" → NaN）会让比较恒假、上限静默失效，回退默认值
+export const parseMaxUploadFileSize = (raw: string | undefined): number => {
+	const parsed = Number((raw ?? "").trim());
+	return Number.isFinite(parsed) && parsed > 0
+		? Math.floor(parsed)
+		: DEFAULT_MAX_UPLOAD_FILE_SIZE;
+};
+
+const MAX_UPLOAD_FILE_SIZE = parseMaxUploadFileSize(process.env.MAX_FILE_SIZE);
 
 // S3 存储必需的环境变量
 const S3_REQUIRED_ENV_KEYS = [
@@ -363,6 +375,59 @@ async function hasStorageOwnershipProof(
 
 	return false;
 }
+
+// PERF-MEDIA-01（2026-11-28 路演卡顿）：回读端点补齐静态文件语义。
+// 此前实现 readLocalUpload 把整个文件读进内存一次性返回——响应无
+// Content-Length、不支持 Range：浏览器无法拖动进度条；手机拍摄的 MP4 元信息
+// （moov）在文件末尾，必须整包下完才能起播；每个并发播放占用约 3 倍文件大小
+// 的内存（线上实测单个 63.5MB 视频使容器内存 +190MB）。
+// 现按 stat + createReadStream 流式回读，并实现 RFC 9110 的单字节区间语义。
+
+/** 单字节区间：end 含。`"unsatisfiable"` 表示不可满足（应 416），null 表示忽略 Range 回整包 */
+type ByteRange = { start: number; end: number } | "unsatisfiable";
+
+const SINGLE_RANGE_RE = /^bytes=(\d*)-(\d*)$/;
+
+export const parseSingleByteRange = (
+	rangeHeader: string,
+	size: number,
+): ByteRange | null => {
+	const match = SINGLE_RANGE_RE.exec(rangeHeader.trim());
+	// 多区间 / 非 bytes 单位 / 畸形：按 RFC 忽略 Range，回整包
+	if (!match) {
+		return null;
+	}
+	const [, rawStart, rawEnd] = match;
+	if (rawStart === "" && rawEnd === "") {
+		return null;
+	}
+	// 后缀区间 bytes=-N：取末尾 N 字节
+	if (rawStart === "") {
+		const suffix = Number(rawEnd);
+		// 空表示没有可取的字节：RFC 9110 §14.1.2 后缀长度须小于表示长度
+		if (suffix === 0 || size === 0) {
+			return "unsatisfiable";
+		}
+		return { start: Math.max(0, size - suffix), end: size - 1 };
+	}
+	const start = Number(rawStart);
+	if (!Number.isSafeInteger(start)) {
+		return null;
+	}
+	if (start >= size) {
+		return "unsatisfiable";
+	}
+	const end = rawEnd === "" ? size - 1 : Math.min(Number(rawEnd), size - 1);
+	// 终点小于起点：畸形，忽略
+	if (end < start) {
+		return null;
+	}
+	return { start, end };
+};
+
+const immutableCacheHeaders = {
+	"Cache-Control": "public, max-age=31536000, immutable",
+} as const;
 
 export const uploadsRouter = new Hono<{
 	Variables: {
@@ -862,14 +927,26 @@ export const uploadsRouter = new Hono<{
 				throw new HTTPException(400, { message: "Invalid file path" });
 			}
 
-			const buffer = Buffer.from(await c.req.arrayBuffer());
-			const written = await writeLocalUpload(
+			// PERF-MEDIA-01：请求体流式落盘（不再 arrayBuffer 整包进内存），并补
+			// 此前缺失的大小上限——与 S3 直传 / 表单直传共用 MAX_FILE_SIZE
+			const result = await writeLocalUploadStream(
 				resolvedBucket,
 				filePath,
-				buffer,
+				c.req.raw.body,
+				MAX_UPLOAD_FILE_SIZE,
 			);
-			if (!written) {
+			if (c.req.raw.body === null) {
+				throw new HTTPException(400, {
+					message: "Missing request body",
+				});
+			}
+			if (result === null) {
 				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+			if (result === "tooLarge") {
+				throw new HTTPException(413, {
+					message: `File too large (max ${MAX_UPLOAD_FILE_SIZE} bytes)`,
+				});
 			}
 			return c.json({
 				fileUrl: localUploadUrl(resolvedBucket, filePath),
@@ -986,6 +1063,8 @@ export const uploadsRouter = new Hono<{
 	// 按 bucket/path 回读本地文件，Content-Type 按扩展名推断
 	.get(
 		"/file/:bucket/:path{.+}",
+		// 静态回读走独立的高额度（不计入业务额度，但不是无限制）
+		staticUploadRateLimit,
 		describeRoute({
 			tags: ["Uploads"],
 			summary: "Serve locally uploaded file",
@@ -1002,22 +1081,69 @@ export const uploadsRouter = new Hono<{
 			const resolvedBucket = resolveBucketName(bucket);
 
 			// 公开端点：校验失败一律 404，不区分原因（不泄露路径信息）
+			// 上传中的临时文件（*.part）不属于可回读对象
 			if (
 				!ALLOWED_BUCKETS.has(resolvedBucket) ||
-				!validateFilePath(filePath)
+				!validateFilePath(filePath) ||
+				filePath.endsWith(".part")
 			) {
 				throw new HTTPException(404, { message: "Not found" });
 			}
 
-			const content = await readLocalUpload(resolvedBucket, filePath);
-			if (!content) {
+			const meta = await statLocalUpload(resolvedBucket, filePath);
+			if (!meta) {
 				throw new HTTPException(404, { message: "Not found" });
 			}
-			// Hono c.body 的 Data 形要求 Uint8Array<ArrayBuffer>（Buffer 的
-			// buffer 是 ArrayBufferLike），拷一层兜类型
-			return c.body(new Uint8Array(content), 200, {
+
+			const etag = `"${meta.size.toString(16)}-${Math.floor(meta.mtimeMs).toString(16)}"`;
+			const lastModified = new Date(meta.mtimeMs).toUTCString();
+			const headers: Record<string, string> = {
 				"Content-Type": guessLocalContentType(filePath),
-				"Cache-Control": "public, max-age=31536000, immutable",
-			});
+				...immutableCacheHeaders,
+				"Accept-Ranges": "bytes",
+				ETag: etag,
+				"Last-Modified": lastModified,
+			};
+			let start = 0;
+			let end = meta.size - 1;
+			let status: 200 | 206 = 200;
+
+			const rangeHeader = c.req.header("Range");
+			if (rangeHeader) {
+				const range = parseSingleByteRange(rangeHeader, meta.size);
+				// If-Range：校验器与当前表示不一致（资源已变）时必须忽略 Range 回整包，
+				// 避免把新区间拼到旧的半截缓存上
+				const ifRange = c.req.header("If-Range");
+				const representationUnchanged =
+					!ifRange || ifRange === etag || ifRange === lastModified;
+				if (range === "unsatisfiable") {
+					if (representationUnchanged) {
+						return c.body(null, 416, {
+							...immutableCacheHeaders,
+							"Content-Range": `bytes */${meta.size}`,
+						});
+					}
+				} else if (range && representationUnchanged) {
+					start = range.start;
+					end = range.end;
+					status = 206;
+					headers["Content-Range"] =
+						`bytes ${start}-${end}/${meta.size}`;
+				}
+			}
+			headers["Content-Length"] = String(end - start + 1);
+
+			// HEAD：只回头部（Hono 会把 HEAD 派发给 GET handler，这里提前返回不触发读流）
+			if (c.req.method === "HEAD" || meta.size === 0) {
+				return c.body(null, status, headers);
+			}
+
+			return c.body(
+				Readable.toWeb(
+					streamLocalUpload(resolvedBucket, filePath, start, end),
+				) as ReadableStream,
+				status,
+				headers,
+			);
 		},
 	);

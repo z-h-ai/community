@@ -191,3 +191,27 @@ describe("/u/[username] page exit user.image normalization", () => {
 		process.env.UPLOAD_DRIVER = "local";
 	});
 });
+
+// 作品隔离（F2）：公开名片是「个人作品」的展示面。活动投稿流创建的作品
+// （project.isSubmission=true）只属于活动，不应出现在作者名片的 作品 区块。
+describe("/u/[username] page 作品隔离", () => {
+	test("名片作品列表 where 带 isSubmission=false", async () => {
+		findFirstMock.mockResolvedValue({
+			...DB_USER,
+			username: "fb-works",
+		});
+
+		await PublicProfilePage({
+			params: Promise.resolve({ username: "fb-works" }),
+		});
+
+		expect(db.project.findMany).toHaveBeenCalledTimes(1);
+		expect(
+			vi.mocked(db.project.findMany).mock.calls[0][0]?.where,
+		).toStrictEqual({
+			userId: DB_USER.id,
+			isComplete: true,
+			isSubmission: false,
+		});
+	});
+});
