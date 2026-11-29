@@ -1,13 +1,13 @@
 import type { Config } from "./types";
 
-// 读取正整数型环境变量；未设置、为空或非法时回退到默认值。
+// 解析正整数型配置值：未设置、为空或非法时回退到默认值。
 // 构建参数未传入时是空串，Number("") 会得到 0，所以不能只用 ?? 兜底
-const positiveIntEnv = (name: string, fallback: number): number => {
-	const raw = process.env[name]?.trim();
-	if (!raw) {
+const positiveInt = (raw: string | undefined, fallback: number): number => {
+	const trimmed = raw?.trim();
+	if (!trimmed) {
 		return fallback;
 	}
-	const value = Number(raw);
+	const value = Number(trimmed);
 	return Number.isFinite(value) && value > 0 ? value : fallback;
 };
 
@@ -139,15 +139,17 @@ export const config = {
 				process.env.S3_ENDPOINT ||
 				"https://hackweek-public-1303088253.cos.ap-guangzhou.myqcloud.com",
 		},
-		// 上传限制。客户端构建期由 NEXT_PUBLIC_MAX_FILE_SIZE / NEXT_PUBLIC_UPLOAD_TIMEOUT_MS
-		// 覆盖；服务端运行期另可用 MAX_FILE_SIZE（字节）覆盖（uploads.ts /
+		// 上传限制。构建期由 NEXT_PUBLIC_MAX_FILE_SIZE / NEXT_PUBLIC_UPLOAD_TIMEOUT_MS 覆盖：
+		// 必须写成 process.env.XXX 的静态形式，Next 才会在构建期替换成值，
+		// process.env[name] 这类动态取值在浏览器里读不到。
+		// 服务端运行期另可用 MAX_FILE_SIZE（字节）覆盖（uploads.ts /
 		// event-projects.ts）。网关 nginx 的 client_max_body_size 需不小于该上限
-		maxFileSizeBytes: positiveIntEnv(
-			"NEXT_PUBLIC_MAX_FILE_SIZE",
+		maxFileSizeBytes: positiveInt(
+			process.env.NEXT_PUBLIC_MAX_FILE_SIZE,
 			500 * 1024 * 1024,
 		),
-		uploadTimeoutMs: positiveIntEnv(
-			"NEXT_PUBLIC_UPLOAD_TIMEOUT_MS",
+		uploadTimeoutMs: positiveInt(
+			process.env.NEXT_PUBLIC_UPLOAD_TIMEOUT_MS,
 			10 * 60 * 1000,
 		),
 	},
