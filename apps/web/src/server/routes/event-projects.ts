@@ -29,7 +29,7 @@ import { ensureImageSafe } from "@community/lib-server/content-moderation";
 import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { zValidator } from "@hono/zod-validator";
-import type { Prisma, Project } from "@prisma/client";
+import type { Prisma, Project, SubmissionStatus } from "@prisma/client";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
