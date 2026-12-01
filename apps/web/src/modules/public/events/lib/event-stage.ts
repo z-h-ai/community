@@ -47,6 +47,15 @@ export function stageOf(event: StageEvent, now: Date = new Date()): EventStage {
 	if (event.status === "COMPLETED" || event.status === "CANCELLED") {
 		return "result";
 	}
+	// EVT-VIS-R1（C 票）：管理端手动流转 ONGOING 的活动按状态优先派生——
+	// endTime 未过恒为 live（即使 startTime 未到，管理员提前「开始活动」
+	// 也不该回落报名中），已过为 result。与列表口径扩展（B 票路由层直查
+	// status in [PUBLISHED, REGISTRATION_CLOSED, ONGOING, COMPLETED]）配套。
+	if (event.status === "ONGOING") {
+		return now.getTime() >= new Date(event.endTime).getTime()
+			? "result"
+			: "live";
+	}
 	if (now.getTime() >= new Date(event.endTime).getTime()) {
 		return "result";
 	}
