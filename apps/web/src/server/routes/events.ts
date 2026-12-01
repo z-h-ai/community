@@ -1593,6 +1593,167 @@ app.get("/", zValidator("query", getEventsSchema), async (c) => {
 			}
 		}
 
+		// EVT-VIS-R1（B 票）：公开主列表「进行中/已完结」活动消失修复。
+		// 背景：活动在管理端状态机里流转为 ONGOING/COMPLETED/REGISTRATION_CLOSED
+		// 之后，公开主列表（前端恒传 status=PUBLISHED&showExpired=true&limit=100）
+		// 立即查不到它们。根因在 lib getEvents 的 status 翻译层
+		// （packages/lib-server/src/database/prisma/queries/events.ts）把任何传入
+		// status 恒译成 where.status="PUBLISHED"，packages/** 禁改，故仿
+		// PV-ORG-012（上方组织页分支）先例在路由层直查绕行。
+		// 触发条件刻意收窄为「无 organizationId + showExpired=true + status 缺省
+		// 或 PUBLISHED」，只命中公开主列表的调用形状：组织页分支（带
+		// organizationId）与上方管理分支（adminScope / 仅 organizationId）不受
+		// 影响；不带 showExpired 的其他调用点仍走下方 lib 默认路径。
+		// 查询口径放行 PUBLISHED/REGISTRATION_CLOSED/ONGOING/COMPLETED：
+		// EventStatus 全集为 DRAFT/PUBLISHED/REGISTRATION_CLOSED/ONGOING/
+		// COMPLETED/CANCELLED，DRAFT（未发布）与 CANCELLED（已取消）继续排除；
+		// REGISTRATION_CLOSED 一并放行的裁决依据是它只收口报名口径，活动本身
+		// 仍对公众可见，与 ONGOING 同属「公开可见生命周期」。
+		// showExpired 语义保持：本分支不做时间窗过滤，未流转但已过期的
+		// PUBLISHED 依旧返回，由前端自行派生「已结束」。
+		{
+			const organizationId =
+				params.organizationId === null
+					? undefined
+					: params.organizationId;
+
+			if (
+				!organizationId &&
+				params.showExpired === true &&
+				(!params.status || params.status === "PUBLISHED")
+			) {
+				const page = params.page ?? 1;
+				const safeLimit = Math.min(params.limit ?? 20, 200);
+				// 附加 filter 构造方式与 lib getEvents 对齐（type / search 的
+				// insensitive contains OR / tags hasSome / hostType 归属过滤），
+				// 当前公开主列表只传 limit，其余 undefined 不改变行为。
+				const where: Prisma.EventWhereInput = {
+					status: {
+						in: [
+							"PUBLISHED",
+							"REGISTRATION_CLOSED",
+							"ONGOING",
+							"COMPLETED",
+						],
+					},
+					...(params.type && { type: params.type }),
+					...(params.search && {
+						OR: [
+							{
+								title: {
+									contains: params.search,
+									mode: "insensitive",
+								},
+							},
+							{
+								shortDescription: {
+									contains: params.search,
+									mode: "insensitive",
+								},
+							},
+							{
+								address: {
+									contains: params.search,
+									mode: "insensitive",
+								},
+							},
+						],
+					}),
+					...(params.tags &&
+						params.tags.length > 0 && {
+							tags: {
+								hasSome: params.tags,
+							},
+						}),
+					...(params.hostType === "organization" && {
+						organizationId: { not: null },
+					}),
+					...(params.hostType === "individual" && {
+						organizationId: null,
+					}),
+				};
+				const [events, total] = await Promise.all([
+					db.event.findMany({
+						where,
+						include: {
+							organizer: {
+								select: {
+									id: true,
+									name: true,
+									image: true,
+									username: true,
+								},
+							},
+							organization: {
+								select: {
+									id: true,
+									name: true,
+									slug: true,
+									logo: true,
+								},
+							},
+							photos: {
+								select: {
+									id: true,
+									imageUrl: true,
+									caption: true,
+								},
+								orderBy: {
+									createdAt: "asc",
+								},
+							},
+							_count: {
+								select: {
+									registrations: {
+										where: {
+											status: {
+												in: ["APPROVED", "PENDING"],
+											},
+										},
+									},
+								},
+							},
+						},
+						// 排序与 PV-ORG-012 一致（featured 优先，按开始时间倒序），
+						// 前端有自己的客户端排序派生。
+						orderBy: [{ featured: "desc" }, { startTime: "desc" }],
+						skip: (page - 1) * safeLimit,
+						take: safeLimit,
+					}),
+					db.event.count({ where }),
+				]);
+
+				// 设置强制不缓存的响应头，防止 CDN 缓存
+				c.header(
+					"Cache-Control",
+					"no-cache, no-store, must-revalidate, private, max-age=0",
+				);
+				c.header("Pragma", "no-cache");
+				c.header("Expires", "0");
+				c.header("Surrogate-Control", "no-store"); // 用于 EdgeOne 等 CDN
+
+				return c.json({
+					success: true,
+					data: {
+						events: events.map((event) => ({
+							...event,
+							organization: event.organization
+								? {
+										...event.organization,
+										logo: getPublicStorageUrl(
+											event.organization.logo,
+										),
+									}
+								: null,
+						})),
+						total,
+						page,
+						limit: safeLimit,
+					},
+				});
+			}
+		}
+
 		// Convert null to undefined for organizationId
 		const result = await getEvents({
 			...params,
