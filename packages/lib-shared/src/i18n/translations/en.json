@@ -400,6 +400,16 @@
 			"skipForNow": "Skip for now",
 			"bindingSuccess": "Phone number bound successfully!",
 			"redirecting": "Redirecting...",
+			"wechatFirstLoginSubtitle": "It's your first time signing in with WeChat. Verify a phone number to finish. If this number already belongs to an account, your WeChat will be merged into it and no duplicate account is created.",
+			"mergedIntoExisting": "Merged into your existing account",
+			"mergedIntoExistingHint": "WeChat is now linked to your existing account. Signing in with WeChat or your original account opens the same account.",
+			"mergeIncomplete": "You're signed in to your existing account, but WeChat couldn't be linked to it yet. You can keep using the site and link WeChat later from Account security.",
+			"mergeBlockedHasData": "You're signed in to your existing account, but this WeChat account already owns some data, so it couldn't be merged automatically. Contact an administrator if you need that data.",
+			"mergeContinue": "Continue",
+			"bindWithEmailToggle": "Registered with email and no phone number? Bind with your email account",
+			"bindWithEmailTitle": "Bind with email account",
+			"bindWithEmailSubmit": "Bind and merge",
+			"signOutAndUseOtherLogin": "Sign out of WeChat and use another login method",
 			"errors": {
 				"sendCodeFailed": "Failed to send verification code, please try again",
 				"sendCodeTooFrequent": "Verification code sent too frequently, please try again later",
@@ -408,7 +418,14 @@
 				"smsServiceNotConfigured": "SMS service is not fully configured, please contact administrator",
 				"enterSixDigitCode": "Please enter 6-digit verification code",
 				"codeExpiredOrIncorrect": "Verification code is incorrect or expired, please get a new one",
-				"bindingFailed": "Binding failed, please try again"
+				"bindingFailed": "Binding failed, please try again",
+				"tooManyAttempts": "Too many wrong codes. Please request a new one.",
+				"emailOrPasswordWrong": "Incorrect email or password",
+				"emailNotVerified": "This email hasn't been verified yet. Sign in with email first to verify it.",
+				"twoFactorRequired": "This account has two-factor authentication enabled and cannot be bound with email and password. Use your bound phone number instead, or contact an administrator.",
+				"tooManyRequests": "Too many requests. Please try again later.",
+				"retryAfterSeconds": "Too many requests. Please wait {seconds} seconds and try again.",
+				"networkError": "Network error. Please try again."
 			}
 		},
 		"phoneBindingPrompt": {
@@ -3851,6 +3868,7 @@
 					"connect": "Connect",
 					"disconnect": "Disconnect",
 					"linkFailed": "WeChat linking wasn't completed. Please try again.",
+					"linkConflictUnfinishedWeChatLogin": "This WeChat account has signed in here before but never finished phone verification, so it can't be linked to this account yet. Sign out, choose “WeChat Login” and verify your phone number: it will be merged into your account, and both sign-in methods will then open the same account.",
 					"title": "Connected accounts"
 				},
 				"passkeys": {

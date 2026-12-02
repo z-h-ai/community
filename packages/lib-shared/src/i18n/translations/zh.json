@@ -423,6 +423,16 @@
 			"skipForNow": "暂时跳过",
 			"bindingSuccess": "手机号绑定成功！",
 			"redirecting": "正在跳转...",
+			"wechatFirstLoginSubtitle": "首次使用微信登录，请验证手机号完成绑定。如果这个手机号已有账号，会自动合并到原账号，不会重复创建。",
+			"mergedIntoExisting": "已合并到你的原有账号",
+			"mergedIntoExistingHint": "微信已关联到你的原账号，以后用微信或原账号登录都是同一个账号。",
+			"mergeIncomplete": "已用原账号登录，但微信暂时没能关联到它。你可以正常使用，稍后可在「账号安全」里再绑定微信。",
+			"mergeBlockedHasData": "已用原账号登录，但这个微信账号下已有数据，无法自动合并。如需找回那些数据，请联系管理员。",
+			"mergeContinue": "继续",
+			"bindWithEmailToggle": "用邮箱注册、没有绑定手机号的账号？用邮箱账号绑定",
+			"bindWithEmailTitle": "用邮箱账号绑定",
+			"bindWithEmailSubmit": "绑定并合并",
+			"signOutAndUseOtherLogin": "退出当前微信，改用其他方式登录",
 			"errors": {
 				"sendCodeFailed": "发送验证码失败，请重试",
 				"sendCodeTooFrequent": "发送验证码过于频繁，请稍后再试",
@@ -431,7 +441,14 @@
 				"smsServiceNotConfigured": "短信服务配置不完整，请联系管理员",
 				"enterSixDigitCode": "请输入6位验证码",
 				"codeExpiredOrIncorrect": "验证码错误或已过期，请重新获取",
-				"bindingFailed": "绑定失败，请重试"
+				"bindingFailed": "绑定失败，请重试",
+				"tooManyAttempts": "验证码错误次数过多，请重新获取",
+				"emailOrPasswordWrong": "邮箱或密码不正确",
+				"emailNotVerified": "该邮箱还没有完成验证，请先用邮箱登录完成验证",
+				"twoFactorRequired": "该账号已开启两步验证，无法直接用邮箱密码绑定。如该账号已绑手机号，请改用手机号验证码绑定；否则请联系管理员处理。",
+				"tooManyRequests": "操作过于频繁，请稍后再试",
+				"retryAfterSeconds": "操作过于频繁，请等待 {seconds} 秒后再试",
+				"networkError": "网络异常，请重试"
 			}
 		},
 		"phoneBindingPrompt": {
@@ -3922,6 +3939,7 @@
 					"connect": "连接",
 					"disconnect": "断开连接",
 					"linkFailed": "微信绑定未完成，请重试",
+					"linkConflictUnfinishedWeChatLogin": "这个微信之前用「微信登录」进过站，但还没完成手机号绑定，所以暂时关联不到当前账号。请先退出登录，改用「微信登录」并验证手机号，系统会把它并到你的账号上；之后用微信或当前账号登录都是同一个账号。",
 					"title": "关联账户"
 				},
 				"passkeys": {

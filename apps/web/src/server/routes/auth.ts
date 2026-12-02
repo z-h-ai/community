@@ -3,7 +3,9 @@ import { rateLimit } from "@/server/middleware/rate-limit";
 import { resolveUploadDriver } from "@/server/storage/local-storage";
 import { toLocalDisplayUrl } from "@/server/storage/public-url";
 import { auth } from "@community/lib-server/auth";
+import { resolveWeChatApiBaseUrl } from "@community/lib-server/auth/plugins/wechat-oauth-plugin";
 import { Hono } from "hono";
+import { wechatBindRouter } from "./auth/wechat-bind";
 
 // DEF-ACCOUNT-004（B3）：wechat token 代理的合法调用方只有 Better Auth
 // 服务端自身（genericOAuth tokenUrl 回环，authentication: "post"），其
@@ -109,7 +111,8 @@ export const authRouter = new Hono()
 
 			// 构建微信token请求URL（微信使用GET请求和不同的参数名）
 			const wechatTokenUrl = new URL(
-				"https://api.weixin.qq.com/sns/oauth2/access_token",
+				"/sns/oauth2/access_token",
+				resolveWeChatApiBaseUrl(),
 			);
 			wechatTokenUrl.searchParams.set("appid", clientId); // 转换为微信的appid
 			wechatTokenUrl.searchParams.set("secret", clientSecret); // 转换为微信的secret
@@ -180,6 +183,8 @@ export const authRouter = new Hono()
 			);
 		}
 	})
+	// WX-LAUNCH-01：微信首次登录的账号绑定接口，必须排在下面的 /auth/* 兜底之前
+	.route("/", wechatBindRouter)
 	// ✅ 所有认证路由（包括微信OAuth和手机号验证）都由Better Auth原生处理
 	.all("/auth/*", async (c) => {
 		const response = await auth.handler(c.req.raw);

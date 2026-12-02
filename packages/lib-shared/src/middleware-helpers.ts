@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 export interface Session {
 	user?: {
 		id?: string | null;
+		email?: string | null;
+		phoneNumber?: string | null;
 		role?: string | null;
 		locale?: string | null;
 		onboardingComplete?: boolean | null;

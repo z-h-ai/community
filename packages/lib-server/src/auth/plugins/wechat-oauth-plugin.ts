@@ -8,9 +8,10 @@
  * 4. 完全兼容Better Auth的session管理
  */
 
+import { createHash } from "crypto";
+import { findLinkedWeChatUserEmail } from "@community/lib-server/auth/lib/wechat-cross-provider-link";
 import { getBaseUrl } from "@community/lib-shared/utils";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
-import { createHash } from "crypto";
 
 interface WeChatOAuthOptions {
 	/** 微信应用ID */
@@ -56,7 +57,9 @@ const mapProfileToUser = (profile: any) => {
 	return {
 		id: accountId, // Better Auth将使用此ID作为providerUserId进行账户匹配
 		name: profile.nickname,
-		email: `${shortId}@wechat.app`,
+		// WX-LAUNCH-01：这个微信身份已经绑在另一个 provider 名下时，用那个用户的邮箱，
+		// better-auth 按邮箱找到他并把当前 provider 关联过去（见 getUserInfo）
+		email: profile.linkedEmail ?? `${shortId}@wechat.app`,
 		image: profile.headimgurl,
 		emailVerified: false,
 		// 保存微信特有字段到数据库
@@ -66,6 +69,25 @@ const mapProfileToUser = (profile: any) => {
 		// wechatUnionId: profile.unionid,
 	};
 };
+
+const WECHAT_API_ORIGIN = "https://api.weixin.qq.com";
+
+/**
+ * 微信服务端接口的根地址（取 access_token / userinfo 都在它下面）。
+ *
+ * WX-LAUNCH-01：非生产构建可用 WECHAT_API_BASE_URL 指向本地假微信服务，用来在
+ * 没有开放平台凭据的机器上把 OAuth 回调整条链路跑通。生产构建里 NODE_ENV 被
+ * 内联成 "production"，这个覆盖是死代码——线上无论环境变量怎么配都只连微信。
+ */
+export function resolveWeChatApiBaseUrl(
+	env: { NODE_ENV?: string; WECHAT_API_BASE_URL?: string } = process.env,
+): string {
+	if (env.NODE_ENV?.toLowerCase() === "production") {
+		return WECHAT_API_ORIGIN;
+	}
+	const override = env.WECHAT_API_BASE_URL?.trim();
+	return override ? override.replace(/\/+$/, "") : WECHAT_API_ORIGIN;
+}
 
 // 通用用户信息获取逻辑
 const getUserInfo = async (tokens: {
@@ -99,7 +121,7 @@ const getUserInfo = async (tokens: {
 		throw new Error("WeChat authentication failed: invalid credentials.");
 	}
 
-	const userInfoUrl = new URL("https://api.weixin.qq.com/sns/userinfo");
+	const userInfoUrl = new URL("/sns/userinfo", resolveWeChatApiBaseUrl());
 	userInfoUrl.searchParams.set("access_token", tokens.accessToken);
 	userInfoUrl.searchParams.set("openid", openid); // 必须参数
 	userInfoUrl.searchParams.set("lang", "zh_CN");
@@ -123,9 +145,15 @@ const getUserInfo = async (tokens: {
 	}
 
 	// 关键修复：将 unionid 映射到 id 字段，better-auth 会自动将其作为 providerUserId
+	const id = userInfo.unionid || userInfo.openid;
+	// WX-LAUNCH-01：电脑扫码（wechat-pc）与微信内授权（wechat-mobile）是两个 provider，
+	// 并入原账号后在另一端登录时 better-auth 找不到人。这里查出已绑定该微信身份的
+	// 用户邮箱，交给 mapProfileToUser 让它关联到同一个账号，而不是再建临时账号。
+	const linkedEmail = await findLinkedWeChatUserEmail(id);
 	return {
 		...userInfo,
-		id: userInfo.unionid || userInfo.openid,
+		id,
+		...(linkedEmail ? { linkedEmail } : {}),
 	};
 };
 

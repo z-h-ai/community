@@ -162,6 +162,29 @@ export function hasWeChatOAuthError(
 	);
 }
 
+/**
+ * better-auth 回调在「这个微信身份已经属于另一个用户」时追加的错误码
+ * （dist/api/routes/callback.mjs 的 link 分支：account_already_linked_to_different_user）。
+ *
+ * WX-LAUNCH-01：出现它通常是因为用户之前用「微信登录」进过站、得到一个临时账号，
+ * 但没完成手机号绑定就离开了；现在登录原账号想关联微信，临时账号还占着这个
+ * 微信身份。这种情况要让用户走「微信登录 + 绑定手机号」（会把临时账号并入原
+ * 账号），而不是让他反复重试。
+ */
+export const WECHAT_OAUTH_LINK_CONFLICT_VALUE =
+	"account_already_linked_to_different_user";
+
+/** 回站 URL 是否带有「微信身份已被别的用户占用」的错误码 */
+export function hasWeChatOAuthLinkConflict(
+	searchParams: WeChatOAuthErrorSearchParams | null | undefined,
+): boolean {
+	return Boolean(
+		searchParams
+			?.getAll(WECHAT_OAUTH_ERROR_PARAM)
+			.includes(WECHAT_OAUTH_LINK_CONFLICT_VALUE),
+	);
+}
+
 export interface WeChatLinkRequestInput {
 	providerId: string;
 	callbackURL?: string;

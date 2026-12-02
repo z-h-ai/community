@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // TEAM-QR-01：proxy（Next 16 middleware 约定）登录回跳的开放重定向修复。
 //
@@ -226,6 +226,136 @@ describe("其余分支不受影响", () => {
 
 	it("非 /auth 路径不读 redirectTo（不会被登录回跳逻辑改写）", async () => {
 		const res = await run("/events/HgJ4A7Vw?redirectTo=https://evil.com");
+
+		expect(res.status).toBe(200);
+		expect(location(res)).toBeNull();
+	});
+});
+
+describe("微信首次登录临时账号路由闸门（WX-LAUNCH-01）", () => {
+	const PLACEHOLDER_SESSION = {
+		user: {
+			id: "user-wechat-placeholder",
+			email: "abc123def456@wechat.app",
+			phoneNumber: null,
+			onboardingComplete: false,
+			locale: "zh",
+		},
+		session: { id: "session-placeholder" },
+	};
+	const NORMAL_SESSION = {
+		user: {
+			id: "user-normal",
+			email: "member@example.com",
+			phoneNumber: "+8613800000000",
+			onboardingComplete: true,
+			locale: "zh",
+		},
+		session: { id: "session-normal" },
+	};
+	const SESSION_COOKIE = "better-auth.session_token=tok_live";
+
+	const runWithCookie = (pathWithQuery: string, cookie = SESSION_COOKIE) =>
+		proxy(
+			new NextRequest(`${ORIGIN}${pathWithQuery}`, {
+				headers: cookie ? { cookie } : undefined,
+			}),
+		);
+
+	const enableWeChatEnv = () => {
+		vi.stubEnv("WECHAT_WEBSITE_APP_ID", "wx-site-id");
+		vi.stubEnv("WECHAT_WEBSITE_APP_SECRET", "wx-site-secret");
+		vi.stubEnv("NEXT_PUBLIC_WECHAT_LOGIN_ENABLED", "true");
+		vi.stubEnv("WECHAT_LOGIN_ENABLED", "");
+	};
+
+	beforeEach(() => {
+		vi.unstubAllEnvs();
+		enableWeChatEnv();
+		getSession.mockResolvedValue(PLACEHOLDER_SESSION);
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("临时账号访问首页 → 307 送回 /auth/bind-phone（不带多余 redirectTo）", async () => {
+		const res = await runWithCookie("/");
+
+		expect(res.status).toBe(307);
+		expect(location(res)).toBe(`${ORIGIN}/auth/bind-phone`);
+	});
+
+	it("临时账号离开绑定页去公开页或受保护页 → 307 送回 /auth/bind-phone 并保留原去向", async () => {
+		for (const target of [
+			"/events/HgJ4A7Vw?tab=works",
+			"/me",
+			"/settings/notifications",
+			"/onboarding",
+		]) {
+			const res = await runWithCookie(target);
+
+			expect(res.status, target).toBe(307);
+			const url = new URL(location(res) ?? "", ORIGIN);
+			expect(url.pathname).toBe("/auth/bind-phone");
+			expect(url.searchParams.get("redirectTo")).toBe(target);
+		}
+	});
+
+	it("临时账号访问 /auth/bind-phone 本身 → 200 放行（不循环）", async () => {
+		const res = await runWithCookie("/auth/bind-phone?redirectTo=/events");
+
+		expect(res.status).toBe(200);
+		expect(location(res)).toBeNull();
+	});
+
+	it("临时账号访问 /auth/login → 送去 /auth/bind-phone，站外 redirectTo 仍被清洗", async () => {
+		const safe = await runWithCookie("/auth/login?redirectTo=/events/e1");
+		expect(safe.status).toBe(307);
+		expect(location(safe)).toBe(
+			`${ORIGIN}/auth/bind-phone?redirectTo=%2Fevents%2Fe1`,
+		);
+
+		const evil = await runWithCookie(
+			"/auth/login?redirectTo=https://evil.com/phish",
+		);
+		expect(evil.status).toBe(307);
+		expect(location(evil)).toBe(`${ORIGIN}/auth/bind-phone`);
+	});
+
+	it("支持 __Secure- 前缀与自定义 COOKIE_DOMAIN 的 session_token cookie", async () => {
+		for (const cookie of [
+			"__Secure-better-auth.session_token=tok",
+			"__Secure-app-session.session_token=tok",
+		]) {
+			const res = await runWithCookie("/events", cookie);
+			expect(res.status, cookie).toBe(307);
+			expect(location(res)).toBe(
+				`${ORIGIN}/auth/bind-phone?redirectTo=%2Fevents`,
+			);
+		}
+	});
+
+	it("匿名访客访问公开页（无会话 cookie）→ 不查 getSession，直接放行", async () => {
+		const res = await runWithCookie("/events", "");
+
+		expect(res.status).toBe(200);
+		expect(getSession).not.toHaveBeenCalled();
+	});
+
+	it("正常账号（非占位邮箱或已绑手机号）→ 公开页正常放行", async () => {
+		getSession.mockResolvedValue(NORMAL_SESSION);
+
+		const res = await runWithCookie("/events");
+
+		expect(res.status).toBe(200);
+		expect(location(res)).toBeNull();
+	});
+
+	it("微信开关关闭或运行期急停 → 不把历史临时会话卡死在绑定页", async () => {
+		vi.stubEnv("WECHAT_LOGIN_ENABLED", "false");
+
+		const res = await runWithCookie("/events");
 
 		expect(res.status).toBe(200);
 		expect(location(res)).toBeNull();

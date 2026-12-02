@@ -7,7 +7,10 @@ import {
 	oAuthProviders,
 } from "@account/auth/constants/oauth-providers";
 import { useUserAccountsQuery } from "@account/auth/lib/api";
-import { hasWeChatOAuthError } from "@community/lib-client/auth/wechat-oauth-requests";
+import {
+	hasWeChatOAuthError,
+	hasWeChatOAuthLinkConflict,
+} from "@community/lib-client/auth/wechat-oauth-requests";
 import { cn } from "@community/lib-shared/utils";
 import { Alert } from "@community/ui/ui/alert";
 import { Button } from "@community/ui/ui/button";
@@ -35,6 +38,9 @@ export function ConnectedAccountsBlock() {
 	// error=wechat」，better-auth 出错时重定向回该地址并再追加一个 &error=<码>；
 	// 按「出现过 error=wechat」判定并就地提示，而不是让用户毫无反馈。
 	const linkFailed = hasWeChatOAuthError(searchParams);
+	// WX-LAUNCH-01：这个微信身份还挂在一个没完成绑定的临时账号上——单独说明并
+	// 给出能走通的路，而不是让用户对着「请重试」反复试
+	const linkConflict = hasWeChatOAuthLinkConflict(searchParams);
 
 	// WX-AUTH-01：按微信登录总开关过滤 provider。开关关闭（且没有其它
 	// provider）时整块不渲染——此前只看 config.auth.enableSocialLogin（恒
@@ -127,7 +133,9 @@ export function ConnectedAccountsBlock() {
 				<Alert variant="default" className={cn(HH_NOTICE, "mb-4")}>
 					<AlertTriangleIcon />
 					{t(
-						"settings.account.security.connectedAccounts.linkFailed",
+						linkConflict
+							? "settings.account.security.connectedAccounts.linkConflictUnfinishedWeChatLogin"
+							: "settings.account.security.connectedAccounts.linkFailed",
 					)}
 				</Alert>
 			)}
