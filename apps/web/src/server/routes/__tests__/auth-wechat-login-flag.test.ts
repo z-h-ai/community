@@ -185,3 +185,111 @@ describe("shouldRegisterWeChatOAuth（WX-AUTH-01 · 是否注册微信 OAuth 插
 		expect(shouldRegisterWeChatOAuth()).toBe(true);
 	});
 });
+
+/**
+ * WX-LAUNCH-01：服务端运行期紧急关闭开关 WECHAT_LOGIN_ENABLED。
+ *
+ * 只作急停：NEXT_PUBLIC_WECHAT_LOGIN_ENABLED 为 true 时，把 WECHAT_LOGIN_ENABLED
+ * 设为非 true（如 false）重启容器即可立刻关闭全部服务端微信接口；不能反向单方面
+ * 打开服务端（NEXT_PUBLIC_WECHAT_LOGIN_ENABLED 关着时恒为关闭）。
+ */
+describe("运行期开关 WECHAT_LOGIN_ENABLED（WX-LAUNCH-01 · 紧急关闭）", () => {
+	it("没设运行期开关 → 仍看主开关 NEXT_PUBLIC_WECHAT_LOGIN_ENABLED", async () => {
+		const { shouldRegisterWeChatOAuth } = await loadServerModule();
+
+		expect(
+			shouldRegisterWeChatOAuth({
+				...CREDENTIALS,
+				NEXT_PUBLIC_WECHAT_LOGIN_ENABLED: "true",
+				WECHAT_LOGIN_ENABLED: undefined,
+			}),
+		).toBe(true);
+	});
+
+	it.each(["", "   "])(
+		"运行期开关留空（%j）→ 视为没设，不被 compose 的 ${VAR:-} 写法误关",
+		async (blank) => {
+			const { shouldRegisterWeChatOAuth } = await loadServerModule();
+
+			expect(
+				shouldRegisterWeChatOAuth({
+					...CREDENTIALS,
+					NEXT_PUBLIC_WECHAT_LOGIN_ENABLED: "true",
+					WECHAT_LOGIN_ENABLED: blank,
+				}),
+			).toBe(true);
+		},
+	);
+
+	it("主开关开着、运行期设成 false → 不注册（不重新构建即可紧急关闭）", async () => {
+		const { shouldRegisterWeChatOAuth } = await loadServerModule();
+
+		expect(
+			shouldRegisterWeChatOAuth({
+				...CREDENTIALS,
+				NEXT_PUBLIC_WECHAT_LOGIN_ENABLED: "true",
+				WECHAT_LOGIN_ENABLED: "false",
+			}),
+		).toBe(false);
+	});
+
+	it("主开关关着、运行期设成 true → 仍不注册（不能单方面打开服务端）", async () => {
+		const { shouldRegisterWeChatOAuth } = await loadServerModule();
+
+		for (const nextPublic of [undefined, "", "false", "0"]) {
+			expect(
+				shouldRegisterWeChatOAuth({
+					...CREDENTIALS,
+					NEXT_PUBLIC_WECHAT_LOGIN_ENABLED: nextPublic,
+					WECHAT_LOGIN_ENABLED: "true",
+				}),
+			).toBe(false);
+		}
+	});
+
+	it("主开关开着时，运行期开关的取值口径一致：只有 true（不分大小写）保持开启，其余值均急停", async () => {
+		const { shouldRegisterWeChatOAuth } = await loadServerModule();
+
+		for (const [flag, expected] of [
+			["TRUE", true],
+			[" true ", true],
+			["yes", false],
+			["1", false],
+			["off", false],
+		] as const) {
+			expect(
+				shouldRegisterWeChatOAuth({
+					...CREDENTIALS,
+					NEXT_PUBLIC_WECHAT_LOGIN_ENABLED: "true",
+					WECHAT_LOGIN_ENABLED: flag,
+				}),
+			).toBe(expected);
+		}
+	});
+
+	it("运行期开关盖不过凭据：没有网站应用凭据仍不注册", async () => {
+		const { shouldRegisterWeChatOAuth } = await loadServerModule();
+
+		expect(
+			shouldRegisterWeChatOAuth({
+				WECHAT_LOGIN_ENABLED: "true",
+				NEXT_PUBLIC_WECHAT_LOGIN_ENABLED: "true",
+			}),
+		).toBe(false);
+	});
+
+	it("未传入 env 时读 process.env", async () => {
+		const { shouldRegisterWeChatOAuth } = await loadServerModule();
+
+		vi.stubEnv("WECHAT_WEBSITE_APP_ID", "wx-website-appid");
+		vi.stubEnv("WECHAT_WEBSITE_APP_SECRET", "wx-website-secret");
+		vi.stubEnv("NEXT_PUBLIC_WECHAT_LOGIN_ENABLED", "true");
+		vi.stubEnv("WECHAT_LOGIN_ENABLED", "false");
+
+		expect(shouldRegisterWeChatOAuth()).toBe(false);
+
+		vi.stubEnv("WECHAT_LOGIN_ENABLED", "true");
+
+		expect(shouldRegisterWeChatOAuth()).toBe(true);
+	});
+});

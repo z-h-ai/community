@@ -1,4 +1,6 @@
 import { config as appConfig } from "@community/config";
+import { shouldRegisterWeChatOAuth } from "@community/lib-server/auth/lib/wechat-login-flag";
+import { isWeChatPlaceholderEmail } from "@community/lib-shared/auth/wechat-placeholder";
 import {
 	getOrganizationsForSession,
 	getSession,
@@ -11,6 +13,13 @@ import {
 	resolveOrgManageAlias,
 } from "@/lib/route-protection";
 import { pickSafeRedirectPath } from "@/lib/safe-redirect-path";
+
+/** 匿名访客公开页不查会话；仅当请求带 better-auth 会话 cookie 时才在公开页补查 */
+function hasSessionCookie(req: NextRequest): boolean {
+	return req.cookies
+		.getAll()
+		.some((cookie) => cookie.name.endsWith(".session_token"));
+}
 
 const localePrefixPattern = new RegExp(
 	`^/(${Object.keys(appConfig.i18n.locales).join("|")})(?=/|$)`,
@@ -112,8 +121,49 @@ export async function proxy(req: NextRequest) {
 	const shouldFetchSession =
 		pathname.startsWith("/auth") ||
 		requiresAuth ||
+		hasSessionCookie(req) ||
 		(appConfig.organizations.requireOrganization && pathname === "/");
 	const session = shouldFetchSession ? await getSession(req) : null;
+
+	// WX-LAUNCH-01：微信首次登录拿到的「临时账号」（占位邮箱、无手机号）必须先完成
+	// 绑定才能使用站点：无论是按返回/点 logo 离开绑定页，还是放弃后再次点击「微信
+	// 登录」（better-auth 仅首次注册用 newUserCallbackURL，二次登录回 callbackURL），
+	// 一律在此收口送回 /auth/bind-phone 并保留原去向。开关关闭（含紧急停机）时放行，
+	// 避免把历史临时会话卡在 404 的绑定接口上。
+	const isWeChatPlaceholderSession = Boolean(
+		shouldRegisterWeChatOAuth() &&
+			session?.user?.id &&
+			!session.user.phoneNumber &&
+			isWeChatPlaceholderEmail(session.user.email),
+	);
+
+	if (isWeChatPlaceholderSession) {
+		if (pathname === "/auth/bind-phone") {
+			return response;
+		}
+		const legacyPrefixFree = (value: string | null) =>
+			value === "/app" ? null : value;
+		const redirectTarget = pathname.startsWith("/auth")
+			? pickSafeRedirectPath(
+					[
+						legacyPrefixFree(
+							req.nextUrl.searchParams.get("redirectTo"),
+						),
+						legacyPrefixFree(
+							req.nextUrl.searchParams.get("callbackUrl"),
+						),
+					],
+					"/",
+				)
+			: `${pathname}${req.nextUrl.search}`;
+		const bindPath =
+			redirectTarget &&
+			redirectTarget !== "/" &&
+			!redirectTarget.startsWith("/auth/")
+				? withQuery("/auth/bind-phone", { redirectTo: redirectTarget })
+				: "/auth/bind-phone";
+		return NextResponse.redirect(new URL(bindPath, origin));
+	}
 
 	if (pathname.startsWith("/auth")) {
 		if (

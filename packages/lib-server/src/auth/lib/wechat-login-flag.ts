@@ -17,10 +17,10 @@
  *
  * 变量在两处生效、时机不同：
  *  - 客户端包：NEXT_PUBLIC_* 在构建期内联，必须构建时就设置；
- *  - 服务端：auth.ts 在模块加载时读 process.env。Next 同样会把构建期已有的
- *    NEXT_PUBLIC_* 内联进服务端包，所以「只在运行期设置、构建期没有」会让
- *    服务端读到 true 而客户端仍是关闭——必须避免：两处设成同一个值，且绝不
- *    只在运行期打开。
+ *  - 服务端：auth.ts 在模块加载时读 process.env（动态属性读取不内联，按运行期值
+ *    生效），所以「只在运行期设 NEXT_PUBLIC_*=true、构建期没有」会让服务端开着而
+ *    客户端按钮仍是关闭——上线时构建期与运行期必须同值；需要临时停机时，把
+ *    WECHAT_LOGIN_ENABLED 设为 false 即可在重启后强制关闭服务端。
  */
 
 /**
@@ -37,25 +37,43 @@ export const parseWeChatLoginEnabled = (raw: string | undefined): boolean =>
  */
 export interface WeChatOAuthPluginEnv {
 	[key: string]: string | undefined;
-	/** 微信登录总开关 */
+	/** 微信登录总开关（构建期，客户端按钮 + 服务端路由同值） */
 	NEXT_PUBLIC_WECHAT_LOGIN_ENABLED?: string;
+	/**
+	 * 服务端运行期紧急关闭开关（WX-LAUNCH-01）。
+	 * 只用于上线后「不重打镜像就立刻关闭」：设成 false/0 等非 true 值时，容器重启即
+	 * 让服务端微信登录/绑定接口全部返回 404（浏览器端按钮会暂时残留，点击失败）。
+	 * 不能用它单方面打开服务端：NEXT_PUBLIC_WECHAT_LOGIN_ENABLED 未开启时恒为关闭，
+	 * 避免客户端按钮关着、服务端接口却开着的状态。
+	 */
+	WECHAT_LOGIN_ENABLED?: string;
 	/** 微信网站应用（PC 扫码） */
 	WECHAT_WEBSITE_APP_ID?: string;
 	WECHAT_WEBSITE_APP_SECRET?: string;
 }
 
 /**
- * auth.ts 是否注册 wechatOAuth()：网站应用凭据齐 AND 开关开启。
+ * auth.ts 是否注册 wechatOAuth()：网站应用凭据齐 AND 总开关开启 AND 未被运行期急停。
  *
+ * 开关口径：
+ *  - NEXT_PUBLIC_WECHAT_LOGIN_ENABLED 必须为 true（构建期与运行期设成同值）；
+ *  - 若额外设置了非空的 WECHAT_LOGIN_ENABLED，必须也为 true，否则强制关闭。
  * 凭据口径保持 auth.ts 原样——只看 WECHAT_WEBSITE_APP_ID + WECHAT_WEBSITE_APP_SECRET。
  * 服务号那一对由 wechatOAuth() 内部决定「双 provider / 仅网站应用回退」，不在这里改。
- * 入参缺省读 process.env，即 auth.ts 模块加载时的实际环境。
+ * 入参缺省读 process.env，即调用时的实际环境。
  */
 export function shouldRegisterWeChatOAuth(
 	env: WeChatOAuthPluginEnv = process.env,
 ): boolean {
-	return (
-		Boolean(env.WECHAT_WEBSITE_APP_ID && env.WECHAT_WEBSITE_APP_SECRET) &&
-		parseWeChatLoginEnabled(env.NEXT_PUBLIC_WECHAT_LOGIN_ENABLED)
-	);
+	if (!(env.WECHAT_WEBSITE_APP_ID && env.WECHAT_WEBSITE_APP_SECRET)) {
+		return false;
+	}
+	if (!parseWeChatLoginEnabled(env.NEXT_PUBLIC_WECHAT_LOGIN_ENABLED)) {
+		return false;
+	}
+	const runtimeSwitch = env.WECHAT_LOGIN_ENABLED?.trim();
+	if (runtimeSwitch) {
+		return parseWeChatLoginEnabled(runtimeSwitch);
+	}
+	return true;
 }

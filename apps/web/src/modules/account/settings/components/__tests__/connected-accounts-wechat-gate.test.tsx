@@ -127,15 +127,32 @@ describe("关联账户块微信闸门（WX-AUTH-01）", () => {
 	 */
 	it("开关开启且回站 URL 带 error=wechat → 渲染绑定失败提示", async () => {
 		vi.stubEnv("NEXT_PUBLIC_WECHAT_LOGIN_ENABLED", "true");
+		mocks.query = "error=wechat&error=oauth_code_verification_failed";
+
+		const html = await render();
+
+		expect(html).toContain("微信绑定未完成，请重试");
+		expect(html).not.toContain("还没完成手机号绑定");
+		expect(html).toContain('role="alert"');
+		// 列表仍在，用户可以直接重试
+		expect(html).toContain("连接");
+	});
+
+	/**
+	 * WX-LAUNCH-01：库内错误码是 account_already_linked_to_different_user 时，
+	 * 说明这个微信身份还挂在一个没完成绑定的临时账号上。单纯「请重试」解决
+	 * 不了，必须告诉用户走「微信登录 + 验证手机号」。
+	 */
+	it("回站 URL 带-account_already_linked_to_different_user → 给出走得通的说明", async () => {
+		vi.stubEnv("NEXT_PUBLIC_WECHAT_LOGIN_ENABLED", "true");
 		mocks.query =
 			"error=wechat&error=account_already_linked_to_different_user";
 
 		const html = await render();
 
-		expect(html).toContain("微信绑定未完成，请重试");
-		expect(html).toContain('role="alert"');
-		// 列表仍在，用户可以直接重试
-		expect(html).toContain("连接");
+		expect(html).toContain("还没完成手机号绑定");
+		expect(html).toContain("改用「微信登录」并验证手机号");
+		expect(html).not.toContain("微信绑定未完成，请重试");
 	});
 
 	it("开关开启但没有微信失败标记 → 不出提示", async () => {

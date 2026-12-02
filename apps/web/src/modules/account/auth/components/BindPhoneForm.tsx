@@ -4,15 +4,22 @@ import { useRouter } from "@/hooks/router";
 import { useSafeRedirectTarget } from "@/hooks/use-safe-redirect-target";
 import { sessionQueryKey } from "@account/auth/lib/api";
 import { config } from "@community/config";
+import { authClient } from "@community/lib-client/auth/client";
 import {
 	sendPhoneOTP,
 	verifyPhoneOTP,
 } from "@community/lib-client/auth/phone-api";
 import { isPhoneNumberAlreadyInUseError } from "@community/lib-client/auth/phone-errors";
 import {
+	type WeChatBindMergeErrorCode,
+	type WeChatBindSuccess,
+	bindWeChatPlaceholderByPhone,
+} from "@community/lib-client/auth/wechat-bind-api";
+import {
 	AppErrorHandler,
 	ErrorType,
 } from "@community/lib-client/error/handler";
+import { isWeChatPlaceholderEmail } from "@community/lib-shared/auth/wechat-placeholder";
 import { cn } from "@community/lib-shared/utils";
 import { validateFullPhoneNumber } from "@community/lib-shared/utils/phone-validation";
 import { Button } from "@community/ui/ui/button";
@@ -34,12 +41,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon, CheckCircleIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
 import { useSession } from "../hooks/use-session";
 import { PhoneNumberConflictActions } from "./PhoneNumberConflictActions";
+import { WeChatEmailBindSection } from "./WeChatEmailBindSection";
 import {
 	HH_BTN_GHOST,
 	HH_BTN_LG,
@@ -51,6 +59,11 @@ import {
 	HhStagebar,
 	hhOtpSlotClass,
 } from "./huahuo-form";
+import {
+	isOtpInputError,
+	mergeIncompleteText,
+	weChatBindErrorText,
+} from "./wechat-bind-errors";
 
 type FormValues = {
 	phoneNumber: string;
@@ -81,6 +94,37 @@ export function BindPhoneForm() {
 	const [bindingSuccess, setBindingSuccess] = useState(false);
 	const [showPhoneConflictActions, setShowPhoneConflictActions] =
 		useState(false);
+	// WX-LAUNCH-01：微信首次登录（登录态是占位邮箱 + 没有手机号的临时账号）
+	const isWeChatFirstLogin = Boolean(
+		user && !user.phoneNumber && isWeChatPlaceholderEmail(user.email),
+	);
+	// 进过首次登录流程就保持这个形态：并入原账号后登录态换成原账号，
+	// isWeChatFirstLogin 会变回 false，页面不该在成功提示期间退回「可跳过」的样子
+	const [weChatFirstLoginEntered, setWeChatFirstLoginEntered] =
+		useState(false);
+	useEffect(() => {
+		if (isWeChatFirstLogin) {
+			setWeChatFirstLoginEntered(true);
+		}
+	}, [isWeChatFirstLogin]);
+	const isWeChatFirstLoginFlow =
+		isWeChatFirstLogin || weChatFirstLoginEntered;
+	/** true = 微信并入了手机号 / 邮箱对应的原账号 */
+	const [mergedIntoExisting, setMergedIntoExisting] = useState(false);
+	/** 已登录原账号但临时账号没能并入：暂停自动跳转，让用户看到说明 */
+	const [mergeNotice, setMergeNotice] =
+		useState<WeChatBindMergeErrorCode | null>(null);
+	const [isSigningOut, setIsSigningOut] = useState(false);
+	// 成功提示后的延迟跳转：页面卸载时清掉，否则用户已离开还会被迟到的一跳带走
+	const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	useEffect(
+		() => () => {
+			if (redirectTimerRef.current) {
+				clearTimeout(redirectTimerRef.current);
+			}
+		},
+		[],
+	);
 
 	// TEAM-QR-01 安全跟进：回跳目标走统一读取口（站内白名单）。proxy 对本页豁免
 	// 登录回跳校验，此前已绑定手机号的登录用户只要打开
@@ -113,6 +157,10 @@ export function BindPhoneForm() {
 	useEffect(() => {
 		if (sessionLoaded && user) {
 			if (user.phoneNumber && user.phoneNumberVerified) {
+				// 已登录原账号但合并未完成：等用户看完说明再走
+				if (mergeNotice) {
+					return;
+				}
 				// 已绑定手机号，跳转
 				router.replace(redirectPath);
 			}
@@ -120,7 +168,7 @@ export function BindPhoneForm() {
 			// 未登录，跳转到登录页
 			router.replace("/auth/login");
 		}
-	}, [user, sessionLoaded, redirectPath, router]);
+	}, [user, sessionLoaded, redirectPath, router, mergeNotice]);
 
 	// 验证码倒计时
 	useEffect(() => {
@@ -201,6 +249,95 @@ export function BindPhoneForm() {
 		return true;
 	};
 
+	/**
+	 * 微信首次登录绑定完成后的统一收尾（手机路径与邮箱路径共用）：
+	 * 先尝试刷新会话（偶发刷新失败也不挡成功提示与跳转），若有 mergeError 则停下来
+	 * 说明原因、由用户点击「继续」后再离开；否则展示成功/合并提示并在 1.5s 后回跳。
+	 */
+	const finishWeChatBind = async (result?: WeChatBindSuccess) => {
+		try {
+			await reloadSession();
+		} catch {
+			// ignore - 绑定已成功（cookie 已下发），允许继续展示提示并跳转
+		}
+		queryClient.invalidateQueries({ queryKey: sessionQueryKey });
+
+		if (result?.mergeError) {
+			setMergeNotice(result.mergeError);
+			return;
+		}
+		setBindingSuccess(true);
+		setMergedIntoExisting(Boolean(result?.merged));
+		// 延迟跳转，让用户看到成功提示（原账号可能没有手机号，页面守卫不会自动跳转，统一定时去向）
+		redirectTimerRef.current = setTimeout(() => {
+			redirectTimerRef.current = null;
+			router.replace(redirectPath);
+		}, 1500);
+	};
+
+	const handleSignOutWeChatPlaceholder = () => {
+		if (isSigningOut) {
+			return;
+		}
+		setIsSigningOut(true);
+		authClient.signOut({
+			fetchOptions: {
+				onSuccess: async () => {
+					try {
+						await reloadSession();
+					} catch {
+						// ignore
+					}
+					queryClient.invalidateQueries({
+						queryKey: sessionQueryKey,
+					});
+					router.replace("/auth/login");
+				},
+				onError: () => {
+					setIsSigningOut(false);
+				},
+			},
+		});
+	};
+
+	/**
+	 * WX-LAUNCH-01：微信首次登录的验证码校验走专用接口——手机号已有账号时并入
+	 * 原账号，而不是像原生流程那样报「已被使用」。无论成不成，服务端都可能已经
+	 * 换了登录态（并入成功 = 原账号的会话），所以先刷新会话再决定提示与去向。
+	 */
+	const verifyWeChatFirstLogin = async (phoneNumber: string, otp: string) => {
+		const result = await bindWeChatPlaceholderByPhone({
+			phoneNumber,
+			code: otp,
+		});
+		if ("error" in result) {
+			if (result.error.code === "UNAUTHENTICATED") {
+				router.replace("/auth/login");
+				return;
+			}
+			if (result.error.code === "NOT_WECHAT_PLACEHOLDER") {
+				try {
+					await reloadSession();
+				} catch {
+					// ignore
+				}
+				return;
+			}
+			const spec = weChatBindErrorText(result.error);
+			const message =
+				spec.seconds !== undefined
+					? t(spec.key, { seconds: spec.seconds })
+					: t(spec.key);
+			if (isOtpInputError(result.error.code)) {
+				form.setError("otp", { message });
+			}
+			form.setError("root", { message });
+			return;
+		}
+
+		await finishWeChatBind(result.data);
+	};
+
 	const resetToPhoneEntry = () => {
 		setIsOtpSent(false);
 		setOtpCountdown(0);
@@ -223,6 +360,14 @@ export function BindPhoneForm() {
 					form.setError("otp", {
 						message: t("auth.bindPhone.errors.enterSixDigitCode"),
 					});
+					return;
+				}
+
+				if (isWeChatFirstLoginFlow) {
+					await verifyWeChatFirstLogin(
+						values.phoneNumber,
+						values.otp,
+					);
 					return;
 				}
 
@@ -306,7 +451,9 @@ export function BindPhoneForm() {
 				{t("auth.bindPhone.title")}
 			</h1>
 			<p className="mt-1.5 mb-5 text-[13px] leading-[1.6] text-hh-muted">
-				{t("auth.bindPhone.subtitle")}
+				{isWeChatFirstLoginFlow
+					? t("auth.bindPhone.wechatFirstLoginSubtitle")
+					: t("auth.bindPhone.subtitle")}
 			</p>
 
 			{/* AC-24 stagebar（值表 §11.3）：手机号 → 验证码，isOtpSent 驱动 */}
@@ -323,11 +470,42 @@ export function BindPhoneForm() {
 					className="mb-5"
 				>
 					<div className="text-sm font-semibold">
-						{t("auth.bindPhone.bindingSuccess")}
+						{mergedIntoExisting
+							? t("auth.bindPhone.mergedIntoExisting")
+							: t("auth.bindPhone.bindingSuccess")}
 					</div>
+					{mergedIntoExisting && (
+						<p className="mt-1 text-[13px] text-hh-orange-d/80">
+							{t("auth.bindPhone.mergedIntoExistingHint")}
+						</p>
+					)}
 					<p className="mt-1 text-[13px] text-hh-orange-d/80">
 						{t("auth.bindPhone.redirecting")}
 					</p>
+				</HhNotice>
+			)}
+
+			{/* WX-LAUNCH-01：已登录原账号、但临时账号没能并入——说明情况，由用户点继续 */}
+			{mergeNotice && (
+				<HhNotice
+					icon={<AlertTriangleIcon className="size-4" />}
+					className="mb-5"
+				>
+					<span className="text-[13px] font-medium">
+						{t(mergeIncompleteText(mergeNotice).key)}
+					</span>
+					<Button
+						variant="ghost"
+						size="sm"
+						type="button"
+						className={cn(HH_BTN_GHOST, "mt-3")}
+						onClick={() => {
+							setMergeNotice(null);
+							router.replace(redirectPath);
+						}}
+					>
+						{t("auth.bindPhone.mergeContinue")}
+					</Button>
 				</HhNotice>
 			)}
 
@@ -513,18 +691,56 @@ export function BindPhoneForm() {
 							: t("auth.bindPhone.verifyAndBind")}
 					</Button>
 
-					{/* 跳过按钮 - 可选（次操作：btn-ghost） */}
-					<Button
-						variant="ghost"
-						type="button"
-						className={HH_BTN_GHOST}
-						onClick={() => router.replace(redirectPath)}
-						disabled={form.formState.isSubmitting || bindingSuccess}
-					>
-						{t("auth.bindPhone.skipForNow")}
-					</Button>
+					{/* 跳过按钮 - 可选（次操作：btn-ghost）。
+					    WX-LAUNCH-01：微信首次登录必须绑定——允许跳过就等于留下一个只有微信
+					    的账号，之后再用手机号登录又会建一个，正是要避免的重复账号 */}
+					{!isWeChatFirstLoginFlow && (
+						<Button
+							variant="ghost"
+							type="button"
+							className={HH_BTN_GHOST}
+							onClick={() => router.replace(redirectPath)}
+							disabled={
+								form.formState.isSubmitting || bindingSuccess
+							}
+						>
+							{t("auth.bindPhone.skipForNow")}
+						</Button>
+					)}
 				</form>
 			</Form>
+
+			{/* WX-LAUNCH-01：放在手机号 <form> 外，避免邮箱/密码框回车触发父表单提交。
+			    只用邮箱注册的老用户没有手机号可验证，给他绑定原账号的入口；同时提供退出
+			    当前微信临时会话的退路（如扫错微信号或原账号开启了两步验证） */}
+			{isWeChatFirstLogin &&
+				!isOtpSent &&
+				!mergeNotice &&
+				!bindingSuccess && (
+					<div className="mt-[18px] border-t border-hh-line pt-[18px]">
+						<WeChatEmailBindSection
+							onSuccess={(result) =>
+								void finishWeChatBind(result)
+							}
+							onUnauthenticated={() =>
+								router.replace("/auth/login")
+							}
+						/>
+					</div>
+				)}
+
+			{isWeChatFirstLoginFlow && !bindingSuccess && !mergeNotice && (
+				<div className="mt-4 text-center">
+					<button
+						type="button"
+						onClick={handleSignOutWeChatPlaceholder}
+						disabled={isSigningOut}
+						className="text-[13px] font-medium text-hh-muted underline-offset-4 hover:text-hh-ink hover:underline disabled:opacity-50"
+					>
+						{t("auth.bindPhone.signOutAndUseOtherLogin")}
+					</button>
+				</div>
+			)}
 		</div>
 	);
 }
