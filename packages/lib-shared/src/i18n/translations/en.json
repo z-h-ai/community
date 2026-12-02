@@ -400,6 +400,7 @@
 			"skipForNow": "Skip for now",
 			"bindingSuccess": "Phone number bound successfully!",
 			"redirecting": "Redirecting...",
+			"redirectNow": "Go now",
 			"wechatFirstLoginSubtitle": "It's your first time signing in with WeChat. Verify a phone number to finish. If this number already belongs to an account, your WeChat will be merged into it and no duplicate account is created.",
 			"mergedIntoExisting": "Merged into your existing account",
 			"mergedIntoExistingHint": "WeChat is now linked to your existing account. Signing in with WeChat or your original account opens the same account.",

@@ -423,6 +423,7 @@
 			"skipForNow": "暂时跳过",
 			"bindingSuccess": "手机号绑定成功！",
 			"redirecting": "正在跳转...",
+			"redirectNow": "立即前往",
 			"wechatFirstLoginSubtitle": "首次使用微信登录，请验证手机号完成绑定。如果这个手机号已有账号，会自动合并到原账号，不会重复创建。",
 			"mergedIntoExisting": "已合并到你的原有账号",
 			"mergedIntoExistingHint": "微信已关联到你的原账号，以后用微信或原账号登录都是同一个账号。",

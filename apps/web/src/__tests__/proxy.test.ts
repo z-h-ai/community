@@ -309,6 +309,27 @@ describe("微信首次登录临时账号路由闸门（WX-LAUNCH-01）", () => {
 		expect(location(res)).toBeNull();
 	});
 
+	// 2026-12-02 线上：临时账号停在绑定页时，隐私政策/用户协议的预取与点击都被闸门打回，
+	// 元数据图标 /icon.png 被拦截后浏览器每几秒重试一次，每次多查一遍会话。
+	it("隐私政策 / 用户协议对未完成绑定的用户同样可读", async () => {
+		for (const target of ["/legal/privacy-policy", "/legal/terms"]) {
+			const res = await runWithCookie(target);
+
+			expect(res.status, target).toBe(200);
+			expect(location(res)).toBeNull();
+		}
+	});
+
+	it("静态资源与图标路径不拦，也不为它们查会话", async () => {
+		getSession.mockClear();
+
+		const res = await runWithCookie("/icon.png?icon.85774fb5.png");
+
+		expect(res.status).toBe(200);
+		expect(location(res)).toBeNull();
+		expect(getSession).not.toHaveBeenCalled();
+	});
+
 	it("临时账号访问 /auth/login → 送去 /auth/bind-phone，站外 redirectTo 仍被清洗", async () => {
 		const safe = await runWithCookie("/auth/login?redirectTo=/events/e1");
 		expect(safe.status).toBe(307);

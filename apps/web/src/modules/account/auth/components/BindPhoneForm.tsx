@@ -41,7 +41,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon, CheckCircleIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
@@ -109,6 +109,27 @@ export function BindPhoneForm() {
 	}, [isWeChatFirstLogin]);
 	const isWeChatFirstLoginFlow =
 		isWeChatFirstLogin || weChatFirstLoginEntered;
+	/**
+	 * 微信首次登录流程里，离开本页必须整页加载。
+	 *
+	 * 临时账号停在绑定页时，页面上每个链接（底部导航的活动/我的、logo…）的预取请求
+	 * 都被 proxy 闸门改写成「回 /auth/bind-phone」，Next 把这些改写结果留在路由缓存里。
+	 * 绑定完成后登录态已经换了，此时再用 router.replace 会命中过期缓存，被原地带回
+	 * 本页（2026-12-02 线上微信内实测：合并成功后停在「正在跳转」，一个请求都不发）。
+	 * 整页加载不读路由缓存，也顺带丢掉按临时账号缓存的所有页面数据。
+	 */
+	const leavePage = useCallback(
+		(href: string) => {
+			if (isWeChatFirstLoginFlow) {
+				window.location.replace(href);
+				return;
+			}
+			router.replace(href);
+		},
+		[router, isWeChatFirstLoginFlow],
+	);
+	/** 首次登录绑定刚完成：离开交给收尾逻辑（先让用户看到结果提示），页面守卫不抢跳 */
+	const leaveHandledRef = useRef(false);
 	/** true = 微信并入了手机号 / 邮箱对应的原账号 */
 	const [mergedIntoExisting, setMergedIntoExisting] = useState(false);
 	/** 已登录原账号但临时账号没能并入：暂停自动跳转，让用户看到说明 */
@@ -155,20 +176,30 @@ export function BindPhoneForm() {
 
 	// 检查用户是否已登录且已绑定手机号
 	useEffect(() => {
+		if (leaveHandledRef.current) {
+			return;
+		}
 		if (sessionLoaded && user) {
 			if (user.phoneNumber && user.phoneNumberVerified) {
 				// 已登录原账号但合并未完成：等用户看完说明再走
-				if (mergeNotice) {
+				if (mergeNotice || bindingSuccess) {
 					return;
 				}
 				// 已绑定手机号，跳转
-				router.replace(redirectPath);
+				leavePage(redirectPath);
 			}
 		} else if (sessionLoaded && !user) {
 			// 未登录，跳转到登录页
-			router.replace("/auth/login");
+			leavePage("/auth/login");
 		}
-	}, [user, sessionLoaded, redirectPath, router, mergeNotice]);
+	}, [
+		user,
+		sessionLoaded,
+		redirectPath,
+		leavePage,
+		mergeNotice,
+		bindingSuccess,
+	]);
 
 	// 验证码倒计时
 	useEffect(() => {
@@ -252,9 +283,11 @@ export function BindPhoneForm() {
 	/**
 	 * 微信首次登录绑定完成后的统一收尾（手机路径与邮箱路径共用）：
 	 * 先尝试刷新会话（偶发刷新失败也不挡成功提示与跳转），若有 mergeError 则停下来
-	 * 说明原因、由用户点击「继续」后再离开；否则展示成功/合并提示并在 1.5s 后回跳。
+	 * 说明原因、由用户点击「继续」后再离开；否则展示成功/合并提示，稍后整页回跳。
 	 */
 	const finishWeChatBind = async (result?: WeChatBindSuccess) => {
+		// 刷新会话后登录态可能已是带手机号的原账号：页面守卫不能抢在结果提示之前跳走
+		leaveHandledRef.current = true;
 		try {
 			await reloadSession();
 		} catch {
@@ -264,15 +297,17 @@ export function BindPhoneForm() {
 
 		if (result?.mergeError) {
 			setMergeNotice(result.mergeError);
+			// 合并未完成时留在本页，后续去向由用户点「继续」决定；恢复守卫（它会因 mergeNotice 不跳）
+			leaveHandledRef.current = false;
 			return;
 		}
 		setBindingSuccess(true);
 		setMergedIntoExisting(Boolean(result?.merged));
-		// 延迟跳转，让用户看到成功提示（原账号可能没有手机号，页面守卫不会自动跳转，统一定时去向）
+		// 延迟跳转，让用户看到成功/合并提示
 		redirectTimerRef.current = setTimeout(() => {
 			redirectTimerRef.current = null;
-			router.replace(redirectPath);
-		}, 1500);
+			leavePage(redirectPath);
+		}, 2000);
 	};
 
 	const handleSignOutWeChatPlaceholder = () => {
@@ -282,16 +317,9 @@ export function BindPhoneForm() {
 		setIsSigningOut(true);
 		authClient.signOut({
 			fetchOptions: {
-				onSuccess: async () => {
-					try {
-						await reloadSession();
-					} catch {
-						// ignore
-					}
-					queryClient.invalidateQueries({
-						queryKey: sessionQueryKey,
-					});
-					router.replace("/auth/login");
+				onSuccess: () => {
+					// 会话 cookie 已被 signOut 清掉，整页去登录页（同样不能走被污染的路由缓存）
+					leavePage("/auth/login");
 				},
 				onError: () => {
 					setIsSigningOut(false);
@@ -312,7 +340,7 @@ export function BindPhoneForm() {
 		});
 		if ("error" in result) {
 			if (result.error.code === "UNAUTHENTICATED") {
-				router.replace("/auth/login");
+				leavePage("/auth/login");
 				return;
 			}
 			if (result.error.code === "NOT_WECHAT_PLACEHOLDER") {
@@ -481,6 +509,13 @@ export function BindPhoneForm() {
 					)}
 					<p className="mt-1 text-[13px] text-hh-orange-d/80">
 						{t("auth.bindPhone.redirecting")}
+						{/* 原生链接：万一自动跳转没发生（如个别 WebView 限制），用户仍能点一下离开 */}
+						<a
+							href={redirectPath}
+							className="ml-1 font-semibold underline underline-offset-4 hover:text-hh-orange-d"
+						>
+							{t("auth.bindPhone.redirectNow")}
+						</a>
 					</p>
 				</HhNotice>
 			)}
@@ -501,7 +536,7 @@ export function BindPhoneForm() {
 						className={cn(HH_BTN_GHOST, "mt-3")}
 						onClick={() => {
 							setMergeNotice(null);
-							router.replace(redirectPath);
+							leavePage(redirectPath);
 						}}
 					>
 						{t("auth.bindPhone.mergeContinue")}
