@@ -21,6 +21,13 @@ function hasSessionCookie(req: NextRequest): boolean {
 		.some((cookie) => cookie.name.endsWith(".session_token"));
 }
 
+/**
+ * 静态资源与元数据图标的路径（如 /icon.png、/og-image.png）。临时账号闸门只管页面：
+ * 这类请求不是「在用站」，拦它只会让浏览器反复重试图标，每次都多查一遍会话。
+ */
+const staticLikePathPattern =
+	/\.(?:png|jpe?g|gif|svg|webp|avif|ico|bmp|css|js|mjs|map|txt|xml|json|woff2?|ttf|otf|eot|mp4|webm|mp3|pdf|zip)$/i;
+
 const localePrefixPattern = new RegExp(
 	`^/(${Object.keys(appConfig.i18n.locales).join("|")})(?=/|$)`,
 );
@@ -117,11 +124,12 @@ export async function proxy(req: NextRequest) {
 	}
 
 	const requiresAuth = isProtectedRoute(pathname);
+	const isStaticLike = staticLikePathPattern.test(pathname);
 
 	const shouldFetchSession =
 		pathname.startsWith("/auth") ||
 		requiresAuth ||
-		hasSessionCookie(req) ||
+		(hasSessionCookie(req) && !isStaticLike) ||
 		(appConfig.organizations.requireOrganization && pathname === "/");
 	const session = shouldFetchSession ? await getSession(req) : null;
 
@@ -138,7 +146,12 @@ export async function proxy(req: NextRequest) {
 	);
 
 	if (isWeChatPlaceholderSession) {
-		if (pathname === "/auth/bind-phone") {
+		if (
+			pathname === "/auth/bind-phone" ||
+			// 隐私政策 / 用户协议对还没完成绑定的用户同样可读（绑定页页脚有入口）
+			pathname.startsWith("/legal/") ||
+			staticLikePathPattern.test(pathname)
+		) {
 			return response;
 		}
 		const legacyPrefixFree = (value: string | null) =>

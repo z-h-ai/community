@@ -39,6 +39,7 @@ const slots = vi.hoisted(() => ({
 	bindPhone: vi.fn(),
 	bindEmail: vi.fn(),
 	signOut: vi.fn(),
+	locationReplace: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => {
@@ -172,6 +173,34 @@ function mountForm() {
 
 const replaceTargets = () => slots.replace.mock.calls.map((call) => call[0]);
 
+/** 微信首次登录流程的离开方式是整页跳转（window.location.replace） */
+const leaveTargets = () =>
+	slots.locationReplace.mock.calls.map((call) => call[0]);
+
+/**
+ * jsdom 不实现导航，location.replace 只会在控制台报 not implemented。
+ * 这里把 window.location 换成带替身的对象，返回还原函数。
+ */
+function stubLocationReplace() {
+	const original = window.location;
+	const assign = (value: unknown) =>
+		Object.defineProperty(window, "location", {
+			configurable: true,
+			enumerable: true,
+			writable: true,
+			value,
+		});
+	assign({
+		...original,
+		href: original.href,
+		replace: slots.locationReplace,
+	});
+	return () => assign(original);
+}
+
+/** 成功提示后的延迟跳转是 2 秒 */
+const waitForLeave = () => new Promise((resolve) => setTimeout(resolve, 2200));
+
 const buttonByText = (container: HTMLElement, text: string) =>
 	Array.from(container.querySelectorAll("button")).find((button) =>
 		button.textContent?.includes(text),
@@ -209,7 +238,11 @@ beforeEach(() => {
 	slots.bindEmail.mockResolvedValue({
 		data: { merged: true, userId: "user-x" },
 	});
-	restore = [enableReactActEnvironment(), stubResizeObserver()];
+	restore = [
+		enableReactActEnvironment(),
+		stubResizeObserver(),
+		stubLocationReplace(),
+	];
 });
 
 afterEach(() => {
@@ -252,7 +285,7 @@ describe("BindPhoneForm · 微信首次登录：不能跳过", () => {
 });
 
 describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () => {
-	it("手机号已有账号、并入成功 → 提示已合并到原账号，刷新会话后回到去向", async () => {
+	it("手机号已有账号、并入成功 → 提示已合并到原账号，稍后整页回到去向（不走路由缓存）", async () => {
 		slots.user = WECHAT_PLACEHOLDER;
 		slots.query = `redirectTo=${encodeURIComponent("/events/HgJ4A7Vw")}`;
 		slots.bindPhone.mockResolvedValue({
@@ -270,15 +303,19 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 		expect(container.textContent).toContain(
 			"auth.bindPhone.mergedIntoExisting",
 		);
+		// 提示期间不跳
+		expect(leaveTargets()).toEqual([]);
 
-		// 页面用 1.5 秒的成功提示延迟跳转
-		await new Promise((resolve) => setTimeout(resolve, 1700));
-		expect(replaceTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		// 2026-12-02 线上：绑定页上各链接的预取被闸门改写成「回绑定页」并留在路由缓存里，
+		// router.replace 命中缓存原地不动。离开必须是整页跳转。
+		await waitForLeave();
+		expect(leaveTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		expect(replaceTargets()).toEqual([]);
 
 		await unmount();
 	});
 
-	it("并入成功、登录态换成原账号后：页面仍是首次登录形态（不出现「暂时跳过」），并回到去向", async () => {
+	it("并入成功、登录态换成原账号后：先展示结果提示，页面仍是首次登录形态，再整页回到去向", async () => {
 		slots.user = WECHAT_PLACEHOLDER;
 		slots.query = `redirectTo=${encodeURIComponent("/events/HgJ4A7Vw")}`;
 		slots.bindPhone.mockResolvedValue({
@@ -302,8 +339,17 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 		expect(
 			buttonByText(container, "auth.bindPhone.skipForNow"),
 		).toBeUndefined();
-		// 原账号已有手机号：页面守卫立即带他回去向，不必等 1.5 秒
-		expect(replaceTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		// 原账号已有手机号，但页面守卫不能抢在结果提示之前把人带走
+		expect(leaveTargets()).toEqual([]);
+		expect(replaceTargets()).toEqual([]);
+		// 万一自动跳转没发生，提示里有原生链接可以点
+		const fallback = container.querySelector(
+			'a[href="/events/HgJ4A7Vw"]',
+		) as HTMLAnchorElement | null;
+		expect(fallback?.textContent).toBe("auth.bindPhone.redirectNow");
+
+		await waitForLeave();
+		expect(leaveTargets()).toEqual(["/events/HgJ4A7Vw"]);
 
 		await unmount();
 	});
@@ -325,8 +371,8 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 		);
 
 		// 同样在成功提示后回到去向（没带 redirectTo → 默认落点）
-		await new Promise((resolve) => setTimeout(resolve, 1700));
-		expect(replaceTargets()).toEqual([DEFAULT]);
+		await waitForLeave();
+		expect(leaveTargets()).toEqual([DEFAULT]);
 
 		await unmount();
 	});
@@ -344,12 +390,12 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 			"auth.bindPhone.errors.codeExpiredOrIncorrect",
 		);
 		expect(slots.reloadSession).not.toHaveBeenCalled();
-		expect(replaceTargets()).toEqual([]);
+		expect(leaveTargets()).toEqual([]);
 
 		await unmount();
 	});
 
-	it("已登录原账号但临时账号没能并入 → 停下说明原因，点「继续」才跳转", async () => {
+	it("已登录原账号但临时账号没能并入 → 停下说明原因，点「继续」才整页跳转", async () => {
 		slots.user = WECHAT_PLACEHOLDER;
 		slots.query = `redirectTo=${encodeURIComponent("/events/HgJ4A7Vw")}`;
 		slots.bindPhone.mockResolvedValue({
@@ -366,7 +412,7 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 		expect(container.textContent).toContain(
 			"auth.bindPhone.mergeBlockedHasData",
 		);
-		expect(replaceTargets()).toEqual([]);
+		expect(leaveTargets()).toEqual([]);
 
 		await clickElement(
 			buttonByText(container, "auth.bindPhone.mergeContinue") as Element,
@@ -375,7 +421,8 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 		expect(
 			buttonByText(container, "auth.bindPhone.mergeContinue"),
 		).toBeUndefined();
-		expect(replaceTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		expect(leaveTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		expect(replaceTargets()).toEqual([]);
 
 		await unmount();
 	});
@@ -398,13 +445,13 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 			"auth.bindPhone.errors.bindingFailed",
 		);
 
-		await new Promise((resolve) => setTimeout(resolve, 1700));
-		expect(replaceTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		await waitForLeave();
+		expect(leaveTargets()).toEqual(["/events/HgJ4A7Vw"]);
 
 		await unmount();
 	});
 
-	it("点「退出当前微信」→ 调用 signOut 并回到登录页", async () => {
+	it("点「退出当前微信」→ 调用 signOut 后整页去登录页（不走被污染的路由缓存）", async () => {
 		slots.user = WECHAT_PLACEHOLDER;
 		slots.signOut.mockImplementationOnce(
 			({
@@ -425,13 +472,13 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 		);
 
 		expect(slots.signOut).toHaveBeenCalledTimes(1);
-		expect(slots.reloadSession).toHaveBeenCalled();
-		expect(replaceTargets()).toEqual(["/auth/login"]);
+		expect(leaveTargets()).toEqual(["/auth/login"]);
+		expect(replaceTargets()).toEqual([]);
 
 		await unmount();
 	});
 
-	it("登录态已失效 → 回登录页", async () => {
+	it("登录态已失效 → 整页回登录页", async () => {
 		slots.user = WECHAT_PLACEHOLDER;
 		slots.bindPhone.mockResolvedValue({
 			error: { code: "UNAUTHENTICATED", message: "unauthenticated" },
@@ -440,7 +487,7 @@ describe("BindPhoneForm · 微信首次登录：验证码走专用接口", () =>
 
 		await submitForm(await reachOtpStep(container));
 
-		expect(replaceTargets()).toEqual(["/auth/login"]);
+		expect(leaveTargets()).toEqual(["/auth/login"]);
 
 		await unmount();
 	});
@@ -477,13 +524,14 @@ describe("BindPhoneForm · 微信首次登录：用邮箱账号绑定", () => {
 			"auth.bindPhone.mergedIntoExisting",
 		);
 
-		await new Promise((resolve) => setTimeout(resolve, 1700));
-		expect(replaceTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		await waitForLeave();
+		expect(leaveTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		expect(replaceTargets()).toEqual([]);
 
 		await unmount();
 	});
 
-	it("邮箱绑定返回 mergeError → 停下说明原因，点「继续」才跳转（不吞错误）", async () => {
+	it("邮箱绑定返回 mergeError → 停下说明原因，点「继续」才整页跳转（不吞错误）", async () => {
 		slots.user = WECHAT_PLACEHOLDER;
 		slots.query = `redirectTo=${encodeURIComponent("/events/HgJ4A7Vw")}`;
 		slots.bindEmail.mockResolvedValue({
@@ -511,12 +559,12 @@ describe("BindPhoneForm · 微信首次登录：用邮箱账号绑定", () => {
 		expect(container.textContent).toContain(
 			"auth.bindPhone.mergeBlockedHasData",
 		);
-		expect(replaceTargets()).toEqual([]);
+		expect(leaveTargets()).toEqual([]);
 
 		await clickElement(
 			buttonByText(container, "auth.bindPhone.mergeContinue") as Element,
 		);
-		expect(replaceTargets()).toEqual(["/events/HgJ4A7Vw"]);
+		expect(leaveTargets()).toEqual(["/events/HgJ4A7Vw"]);
 
 		await unmount();
 	});
@@ -547,7 +595,7 @@ describe("BindPhoneForm · 微信首次登录：用邮箱账号绑定", () => {
 		expect(container.textContent).toContain(
 			"auth.bindPhone.errors.twoFactorRequired",
 		);
-		expect(replaceTargets()).toEqual([]);
+		expect(leaveTargets()).toEqual([]);
 
 		await unmount();
 	});
@@ -581,7 +629,7 @@ describe("BindPhoneForm · 微信首次登录：用邮箱账号绑定", () => {
 		expect(container.textContent).toContain(
 			"auth.bindPhone.errors.emailOrPasswordWrong",
 		);
-		expect(replaceTargets()).toEqual([]);
+		expect(leaveTargets()).toEqual([]);
 
 		await unmount();
 	});
@@ -619,9 +667,9 @@ describe("BindPhoneForm · 回跳目标只接受站内路径（微信首次登�
 		const { container, unmount } = await mountForm();
 
 		await submitForm(await reachOtpStep(container));
-		await new Promise((resolve) => setTimeout(resolve, 1700));
+		await waitForLeave();
 
-		expect(replaceTargets()).toEqual([DEFAULT]);
+		expect(leaveTargets()).toEqual([DEFAULT]);
 
 		await unmount();
 	});
