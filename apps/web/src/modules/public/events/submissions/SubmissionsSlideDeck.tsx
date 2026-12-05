@@ -33,6 +33,7 @@ import { useNextMediaPrefetch } from "./media-prefetch";
 import { getSlideHighlights } from "./slide-highlights";
 import {
 	getSlideMediaKindLabel,
+	isInteractiveTarget,
 	resolveSlideKeyAction,
 } from "./slide-view-model";
 import { type SlideMedia, getSlideMedia } from "./types";
@@ -49,18 +50,6 @@ import { createFallbackCaptionSrc } from "./utils";
 
 function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
-}
-
-/** 焦点落在输入控件时不动用投屏快捷键（design.md 决策 13） */
-function isEditableTarget(target: EventTarget | null): boolean {
-	if (!(target instanceof HTMLElement)) {
-		return false;
-	}
-	if (target.isContentEditable) {
-		return true;
-	}
-	const tagName = target.tagName;
-	return tagName === "INPUT" || tagName === "TEXTAREA";
 }
 
 export interface SubmissionsSlideDeckProps {
@@ -231,13 +220,14 @@ export function SubmissionsSlideDeck({
 	}, [total]);
 
 	// 键盘（design.md 决策 13）：←/→、空格、PageUp/PageDown 翻页（阻止默认滚动），
-	// F 全屏，Escape 退出全屏；焦点在输入控件时不处理。映射是纯函数
-	// resolveSlideKeyAction（见 __tests__/slide-view-model.test.ts）。
+	// F 全屏，Escape 退出全屏；焦点在输入控件/按钮/链接/媒体播放器上时不处理
+	// （空格与方向键留给元素自身，映射与目标排除都是纯函数，
+	// 见 __tests__/slide-view-model.test.ts）。
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
 			const action = resolveSlideKeyAction(event.key);
 			if (!action) return;
-			if (isEditableTarget(event.target)) return;
+			if (isInteractiveTarget(event.target)) return;
 
 			if (action === "next") {
 				event.preventDefault();
@@ -339,6 +329,15 @@ export function SubmissionsSlideDeck({
 
 	const countLabel = total > 0 ? `${currentIndex + 1} / ${total}` : "0 / 0";
 	const progressWidth = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
+	// 底部提示按「当前媒体是否整块可点」决定文案（审查 B6）：图片类媒体
+	// （stretched 铺满整块）与无画面无音频的占位卡（stretched emLink）可点 →
+	// 「点击画面打开作品」；视频与纯音频只有右上角药丸可点 → 改说「打开作品页面」。
+	const activeSlideMediaItem = visibleMedia.items[activeMediaIndex] ?? null;
+	const isSlideMediaClickable =
+		Boolean(workUrl) &&
+		(activeSlideMediaItem
+			? activeSlideMediaItem.kind !== "video"
+			: !visibleMedia.audio);
 
 	const metaChips = currentSubmission ? (
 		<>
@@ -696,10 +695,9 @@ export function SubmissionsSlideDeck({
 						<div className={styles.nav}>
 							<span className={styles.hint}>
 								{workUrl && currentSubmission
-									? visibleMedia.items[activeMediaIndex]
-											?.kind === "video"
-										? "← → 或空格切换 · F 全屏 · 点击「打开作品页面」访问网站"
-										: "← → 或空格切换 · F 全屏 · 点击画面打开作品"
+									? isSlideMediaClickable
+										? "← → 或空格切换 · F 全屏 · 点击画面打开作品"
+										: "← → 或空格切换 · F 全屏 · 点击「打开作品页面」访问网站"
 									: "← → 或空格切换 · F 全屏"}
 							</span>
 							<button
@@ -829,8 +827,9 @@ function SlideMediaArea({
 						className={styles.fit}
 					>
 						<source src={mediaSrc(activeItem.url)} />
+						{/* 不带 default：字幕在播放器菜单手动打开，避免播放时默认
+						 * 叠加一句话介绍（审查 B5） */}
 						<track
-							default
 							kind="captions"
 							srcLang={captionLang}
 							label={captionLabel}

@@ -25,9 +25,11 @@
 .slideRoot {
 	position: fixed;
 	inset: 0;
-	/* 高于全站底部导航条（TabBar z-50）：同为 50 时底栏在 DOM 后面、会盖住投屏页
-	 * 手机竖屏/横屏下的底部翻页按钮（真实环境验收发现）。投屏页自带退出入口。 */
-	z-index: 60;
+	/* 与详情页同法 z-50 覆盖站点壳（TopBar/Footer）。原为压住手机底部 TabBar
+	 * 提到 60，但全站 Dialog / AlertDialog（z-50，portal 在 body 末尾）会落到
+	 * 投屏页下面：弹层不可见，Radix 仍把 body 设为 pointer-events:none，页面
+	 * 点不动；TabBar 已在投屏路由下不渲染，改回 50（审查 B1）。 */
+	z-index: 50;
 	overflow: hidden;
 	container-type: size;
 	color: var(--ink);
@@ -407,8 +409,10 @@
 	background: linear-gradient(to right, #6ee7b7, #34d399);
 }
 
+/* 悬停只换底色：emLink 带 stretched，filter 会让点击层缩回只剩按钮
+ * （见 .workLinkPill 注，审查 B3） */
 .emLink:hover {
-	filter: brightness(1.06);
+	background: linear-gradient(to right, #86efac, #4ade80);
 }
 
 /* 音频作品的两种呈现（新增规则，画布内用 --px 等比） */
@@ -936,6 +940,9 @@
 	height: 48px;
 	padding: 0 20px;
 	font-size: 15px;
+	/* 横屏 .navButton 的 gap 用 --px 等比（只在 .canvas 上定义），竖屏拿不到
+	 * 会塌成 0、图标贴字，这里改用固定值（审查 B6） */
+	gap: 6px;
 	justify-content: center;
 }
 

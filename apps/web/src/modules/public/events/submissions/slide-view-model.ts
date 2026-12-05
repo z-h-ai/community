@@ -33,6 +33,41 @@ export function resolveSlideKeyAction(key: string): SlideKeyAction | null {
 	}
 }
 
+/** 焦点落在其上时不抢用投屏快捷键的元素标签：表单控件 + 可激活元素 + 媒体 */
+const SLIDE_KEY_IGNORED_TAGS = new Set([
+	"BUTTON",
+	"A",
+	"VIDEO",
+	"AUDIO",
+	"SELECT",
+	"TEXTAREA",
+	"INPUT",
+]);
+
+/**
+ * keydown 事件目标是否应排除投屏快捷键（纯函数，审查 B4）。
+ * 输入控件（INPUT/TEXTAREA/SELECT/contentEditable）要正常输入；按钮/链接用
+ * 空格与回车激活自身，视频/音频用空格暂停、方向键快进快退——焦点在这些元素
+ * 上时都不再处理翻页与全屏。node 测试环境没有 HTMLElement，按鸭子类型只读
+ * tagName / isContentEditable（浏览器里 keydown 目标是 Element，行为一致）。
+ */
+export function isInteractiveTarget(target: unknown): boolean {
+	if (!target || typeof target !== "object") {
+		return false;
+	}
+	const element = target as {
+		tagName?: unknown;
+		isContentEditable?: unknown;
+	};
+	if (element.isContentEditable === true) {
+		return true;
+	}
+	return (
+		typeof element.tagName === "string" &&
+		SLIDE_KEY_IGNORED_TAGS.has(element.tagName)
+	);
+}
+
 /** 媒体切换按钮文案（kind → 按钮文案） */
 const SLIDE_MEDIA_KIND_LABEL: Record<SlideMediaItem["kind"], string> = {
 	snapshot: "网页快照",
