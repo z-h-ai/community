@@ -36,7 +36,9 @@ export function db(sql: string): string {
 	if (!/^\s*(select|with)\b/i.test(stmt)) {
 		throw new Error(`db() 只允许 SELECT/WITH，收到: ${stmt.slice(0, 60)}`);
 	}
-	return execFileSync("psql", [dbUrl(), "-At", "-F", "|", "-c", stmt], {
+	// Prisma 风格的连接串常带 ?schema=public 这类查询参数，psql 不认，去掉查询串
+	const psqlUrl = dbUrl().replace(/\?.*$/, "");
+	return execFileSync("psql", [psqlUrl, "-At", "-F", "|", "-c", stmt], {
 		encoding: "utf8",
 	}).trim();
 }
