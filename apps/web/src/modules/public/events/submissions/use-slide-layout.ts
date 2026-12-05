@@ -5,28 +5,27 @@ const PORTRAIT_QUERY = "(max-aspect-ratio: 1/1), (max-width: 639px)";
 
 /**
  * 投屏页是否用竖屏布局。
- * 服务端渲染与首次渲染返回 false；客户端在浏览器里首次渲染时直接用
- * matchMedia 结果作为初始值，避免「先横屏再竖屏」的闪动。写法参考
- * apps/web/src/hooks/use-mobile.ts。
+ *
+ * 服务端渲染与浏览器首帧必须一致，所以初始值固定按横屏渲染，挂载后再读取
+ * matchMedia（写法同 apps/web/src/hooks/use-mobile.ts）。首帧直接读 matchMedia
+ * 会让竖屏设备上的首帧与服务端 HTML 不同，React 报 hydration 不一致并整棵树
+ * 重建（真实环境验收发现）。切换前横屏画布由样式表在竖屏视口下隐藏，不会闪
+ * 一下横向版式。
  */
 export function useSlideLayout() {
-	const [isPortrait, setIsPortrait] = useState(() => {
-		if (typeof window === "undefined") {
-			return false;
-		}
-		return window.matchMedia(PORTRAIT_QUERY).matches;
-	});
+	const [isPortrait, setIsPortrait] = useState<boolean | undefined>(
+		undefined,
+	);
 
 	useEffect(() => {
 		const query = window.matchMedia(PORTRAIT_QUERY);
 		const onChange = (event: MediaQueryListEvent) => {
 			setIsPortrait(event.matches);
 		};
-		// 首帧渲染到 effect 之间视口可能已变化，同步一次
 		setIsPortrait(query.matches);
 		query.addEventListener("change", onChange);
 		return () => query.removeEventListener("change", onChange);
 	}, []);
 
-	return isPortrait;
+	return Boolean(isPortrait);
 }

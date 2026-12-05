@@ -13,6 +13,14 @@
  *    （.pointsFallback/.portraitPointsFallback）、进入动画（.enter）与顶/底栏 z-index，
  *    动画统一尊重 prefers-reduced-motion。 */
 
+/* 竖屏视口下先不显示横屏画布：useSlideLayout 挂载后才切换到竖屏结构，
+ * 这样切换前的一两帧只是深色背景，不会在手机上闪一下横向版式 */
+@media (max-aspect-ratio: 1/1), (max-width: 639px) {
+	.canvas {
+		display: none;
+	}
+}
+
 /* ---------- 横屏画布（1920×1080 设计稿等比缩放） ---------- */
 .slideRoot {
 	position: fixed;
