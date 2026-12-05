@@ -21,6 +21,7 @@ import { RegistrationSuccessModal } from "@/modules/public/events/components/reg
 import {
 	formatEventDateLong,
 	formatEventTime,
+	getEventWallClock,
 } from "@/modules/shared/lib/format-event-date";
 import { EventSeriesSubscriptionButton } from "@community/ui/shared/EventSeriesSubscriptionButton";
 import { EventShareModal } from "@shared/events/components/EventShareModal";
@@ -197,9 +198,14 @@ export function EventDetailsClient({
 		: null;
 	const tags = event.tags ?? [];
 	const formatLocale = locale.startsWith("zh") ? "zh" : "en";
+	// 同日判断必须用业务时区墙上时钟：本地 toDateString 随访问者时区翻转，
+	// SSR/水合首屏文本不同 → React #418（同 EvHead 修复）
+	const startWall = getEventWallClock(event.startTime);
+	const endWall = getEventWallClock(event.endTime);
 	const isSameEventDay =
-		new Date(event.startTime).toDateString() ===
-		new Date(event.endTime).toDateString();
+		startWall.year === endWall.year &&
+		startWall.month === endWall.month &&
+		startWall.day === endWall.day;
 	const mobileDateLabel = formatEventDateLong(event.startTime, formatLocale);
 	const mobileTimeLabel = isSameEventDay
 		? `${formatEventTime(event.startTime, formatLocale)} - ${formatEventTime(
