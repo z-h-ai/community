@@ -132,21 +132,18 @@ export default async function SubmissionDetailPage({ params }: PageProps) {
 		const requestOrigin = resolveRequestOrigin(await headers());
 		const submissionUrl = `${requestOrigin}/events/${eventId}/submissions/${submissionId}`;
 
+		// 详情页尺寸由 SubmissionDetail 自己决定（大屏铺满视口，任务 3.1）
 		return (
-			<div className="mx-auto w-full max-w-[1200px] px-4 py-6 lg:px-8 lg:py-8">
-				<SubmissionDetail
-					submission={demoSubmissionToGallerySubmission(
-						demoSubmission,
-					)}
-					isVotingOpen={isVotingOpen}
-					votingConfig={votingConfig}
-					showResults={showResults}
-					submissionUrl={submissionUrl}
-					eventTitle={demoEvent.title ?? null}
-					dataSource="demo"
-					demoRegistration={demoEvent.registration}
-				/>
-			</div>
+			<SubmissionDetail
+				submission={demoSubmissionToGallerySubmission(demoSubmission)}
+				isVotingOpen={isVotingOpen}
+				votingConfig={votingConfig}
+				showResults={showResults}
+				submissionUrl={submissionUrl}
+				eventTitle={demoEvent.title ?? null}
+				dataSource="demo"
+				demoRegistration={demoEvent.registration}
+			/>
 		);
 	}
 
@@ -193,17 +190,16 @@ export default async function SubmissionDetailPage({ params }: PageProps) {
 	const showResults = showVotesOnGallery && !isVotingOpen;
 	const submissionUrl = `${requestOrigin}/events/${eventId}/submissions/${submissionId}`;
 
+	// 详情页尺寸由 SubmissionDetail 自己决定（大屏铺满视口，任务 3.1）
 	return (
-		<div className="mx-auto w-full max-w-[1200px] px-4 py-6 lg:px-8 lg:py-8">
-			<SubmissionDetail
-				submission={submission}
-				isVotingOpen={isVotingOpen}
-				votingConfig={votingConfig}
-				showResults={showResults}
-				submissionUrl={submissionUrl}
-				eventTitle={event.title ?? null}
-				dataSource="live"
-			/>
-		</div>
+		<SubmissionDetail
+			submission={submission}
+			isVotingOpen={isVotingOpen}
+			votingConfig={votingConfig}
+			showResults={showResults}
+			submissionUrl={submissionUrl}
+			eventTitle={event.title ?? null}
+			dataSource="live"
+		/>
 	);
 }
