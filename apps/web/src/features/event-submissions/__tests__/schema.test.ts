@@ -19,12 +19,28 @@ describe("submissionFormSchema · pageSnapshot", () => {
 		for (const url of [
 			"/api/uploads/file/bucket/events/e1/page-snapshot/a.jpg",
 			"https://cdn.example.com/snapshots/a.png",
+			"http://localhost:3000/snapshots/a.png",
 		]) {
 			const result = submissionFormSchema.safeParse({
 				...BASE_VALUES,
 				pageSnapshot: snapshotWith(url),
 			});
 			expect(result.success, url).toBe(true);
+		}
+	});
+
+	it("拒绝协议相对地址与 javascript: 等非 http(s) 协议（与服务端口径一致）", () => {
+		for (const url of [
+			"//evil.example.com/x.png",
+			"javascript:alert(1)",
+			"data:text/html,x",
+			"ftp://a.com/x",
+		]) {
+			const result = submissionFormSchema.safeParse({
+				...BASE_VALUES,
+				pageSnapshot: snapshotWith(url),
+			});
+			expect(result.success, url).toBe(false);
 		}
 	});
 

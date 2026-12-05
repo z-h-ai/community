@@ -2,9 +2,9 @@ import type { EventSubmission } from "@/features/event-submissions/types";
 
 /**
  * 投屏亮点提取（add-event-submission-showcase §3）。
- * stripHtmlToText / extractHighlights 自 SubmissionsSlideDeck.tsx 原样搬入：
- * 组件继续以 maxItems: 4 / limitPerItem: 88 调用，行为不变；
- * 大屏新版式走 getSlideHighlights（maxItems: 3 / limitPerItem: 18）。
+ * stripHtmlToText / extractHighlights 自 SubmissionsSlideDeck.tsx 原样搬入；
+ * 投屏侧统一走 getSlideHighlights（maxItems: 3 / limitPerItem: 18），
+ * 提取不到时回落 tagline。
  */
 
 export function stripHtmlToText(value: string) {
