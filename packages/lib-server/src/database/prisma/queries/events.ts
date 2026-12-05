@@ -1220,32 +1220,105 @@ export async function updateEvent(
 			}
 
 			// Handle volunteer roles if provided
+			// 按角色做差异同步：保留仍在列表里的角色记录（id 不变），避免级联删除已有的志愿者申请
 			if (volunteerRoles !== undefined) {
-				// First, delete all existing volunteer roles for this event
-				await tx.eventVolunteerRole.deleteMany({
-					where: { eventId: id },
-				});
+				const existingVolunteerRoles =
+					await tx.eventVolunteerRole.findMany({
+						where: { eventId: id },
+						select: { id: true, volunteerRoleId: true },
+					});
+				// 去重，避免违反 (eventId, volunteerRoleId) 唯一约束
+				const incomingByRoleId = new Map<
+					string,
+					(typeof volunteerRoles)[number]
+				>();
+				for (const volunteerRole of volunteerRoles) {
+					if (!incomingByRoleId.has(volunteerRole.volunteerRoleId)) {
+						incomingByRoleId.set(
+							volunteerRole.volunteerRoleId,
+							volunteerRole,
+						);
+					}
+				}
 
-				// Create new volunteer roles
-				if (volunteerRoles.length > 0) {
-					await tx.eventVolunteerRole.createMany({
-						data: volunteerRoles
-							// Filter out duplicates
-							.filter(
-								(vr, index, arr) =>
-									arr.findIndex(
-										(item) =>
-											item.volunteerRoleId ===
-											vr.volunteerRoleId,
-									) === index,
-							)
-							.map((vr) => ({
+				const kept = existingVolunteerRoles.filter((existing) =>
+					incomingByRoleId.has(existing.volunteerRoleId),
+				);
+				const removed = existingVolunteerRoles.filter(
+					(existing) =>
+						!incomingByRoleId.has(existing.volunteerRoleId),
+				);
+				const keptRoleIds = new Set(
+					kept.map((existing) => existing.volunteerRoleId),
+				);
+
+				for (const existing of kept) {
+					const incoming = incomingByRoleId.get(
+						existing.volunteerRoleId,
+					);
+					if (!incoming) continue;
+					await tx.eventVolunteerRole.update({
+						where: {
+							eventId_volunteerRoleId: {
 								eventId: id,
-								volunteerRoleId: vr.volunteerRoleId,
-								recruitCount: vr.recruitCount,
-								description: vr.description,
-								requireApproval: vr.requireApproval ?? true,
-							})),
+								volunteerRoleId: existing.volunteerRoleId,
+							},
+						},
+						data: {
+							recruitCount: incoming.recruitCount,
+							description: incoming.description,
+							requireApproval: incoming.requireApproval ?? true,
+						},
+					});
+				}
+
+				// 只删除已经没有人申请的角色；还有申请记录的保留，避免连带删除申请
+				if (removed.length > 0) {
+					const registrationsOfRemoved =
+						await tx.eventVolunteerRegistration.findMany({
+							where: {
+								eventId: id,
+								eventVolunteerRoleId: {
+									in: removed.map((existing) => existing.id),
+								},
+							},
+							select: { eventVolunteerRoleId: true },
+							distinct: ["eventVolunteerRoleId"],
+						});
+					const protectedRoleIds = new Set(
+						registrationsOfRemoved.map(
+							(row) => row.eventVolunteerRoleId,
+						),
+					);
+					const roleIdsToDelete = removed
+						.filter(
+							(existing) => !protectedRoleIds.has(existing.id),
+						)
+						.map((existing) => existing.volunteerRoleId);
+
+					if (roleIdsToDelete.length > 0) {
+						await tx.eventVolunteerRole.deleteMany({
+							where: {
+								eventId: id,
+								volunteerRoleId: { in: roleIdsToDelete },
+							},
+						});
+					}
+				}
+
+				const newVolunteerRoles = [...incomingByRoleId.entries()]
+					.filter(([roleId]) => !keptRoleIds.has(roleId))
+					.map(([, volunteerRole]) => ({
+						eventId: id,
+						volunteerRoleId: volunteerRole.volunteerRoleId,
+						recruitCount: volunteerRole.recruitCount,
+						description: volunteerRole.description,
+						requireApproval: volunteerRole.requireApproval ?? true,
+					}));
+
+				if (newVolunteerRoles.length > 0) {
+					await tx.eventVolunteerRole.createMany({
+						data: newVolunteerRoles,
 					});
 				}
 			}
