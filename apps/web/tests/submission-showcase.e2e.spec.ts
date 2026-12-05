@@ -56,6 +56,7 @@ test.skip(
 const QR_DECODE = path.join(__dirname, "helpers", "qr-decode.py");
 const DEMO_A = `https://${DEMO_HOST}/work-a`;
 const DEMO_B = `https://${DEMO_HOST}/work-b`;
+const DEMO_E = `https://${DEMO_HOST}/work-e`;
 const UNSAFE_URL = "javascript:alert(1)";
 const LONG_TAGLINE =
 	"一句话介绍同样写得很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长";
@@ -80,6 +81,7 @@ const NAME_A = "作品A 一个名字特别长特别长的星际任务调度与�
 const NAME_B = `作品B-${STAMP}`;
 const NAME_C = `作品C-${STAMP}`;
 const NAME_D = `作品D-${STAMP}`;
+const NAME_E = `作品E-${STAMP}`;
 const NAME_U1 = `作品U1 上传快照-${STAMP}`;
 const NAME_U1P = `作品U1P 粘贴快照-${STAMP}`;
 
@@ -93,6 +95,7 @@ const state = {
 	submissionAId: "",
 	submissionBId: "",
 	submissionDId: "",
+	submissionEId: "",
 	submissionU1Id: "",
 	/** 服务端对 javascript: 链接的投稿返回的状态码（0 = 还没试） */
 	unsafeLinkStatus: 0,
@@ -294,6 +297,13 @@ test.describe
 						source: "upload",
 					},
 				},
+			);
+			// 作品 E：只有链接、没有任何素材（投屏页显示可点的占位卡片）
+			state.submissionEId = await createSubmission(
+				request,
+				participantBCookie,
+				eventId,
+				{ name: NAME_E, demoUrl: DEMO_E },
 			);
 			state.organizer = organizer;
 			state.organizerCookie = organizerCookie;
@@ -797,6 +807,57 @@ test.describe
 				});
 			});
 
+			test("只有链接、没有素材的作品：占位卡片整张可点，按钮悬停时点击层也不失效", async ({
+				page,
+				context,
+			}) => {
+				await context.route(`https://${DEMO_HOST}/**`, (route) =>
+					route.fulfill({
+						status: 200,
+						contentType: "text/html",
+						body: "<!doctype html><title>demo work e</title>",
+					}),
+				);
+				await page.setViewportSize({ width: 1920, height: 1080 });
+				await gotoSlides(page);
+				await slideTo(page, NAME_E);
+				await expect(page.getByText("暂无截图或封面")).toBeVisible();
+
+				// 点击层靠锚点的 ::after 铺满整张卡片；锚点自身一旦带 filter /
+				// backdrop-filter / transform，点击层就缩回只剩按钮
+				const button = page.locator(
+					"[data-slide-canvas] figure a[aria-label='打开作品页面']",
+				);
+				await button.hover();
+				const effects = await button.evaluate((element) => {
+					const style = getComputedStyle(element);
+					return [
+						style.filter,
+						style.backdropFilter,
+						style.transform,
+					];
+				});
+				expect(effects, "悬停时锚点不应带滤镜/变换").toEqual([
+					"none",
+					"none",
+					"none",
+				]);
+
+				const figure = page.locator("[data-slide-canvas] figure");
+				const box = await figure.boundingBox();
+				if (!box) throw new Error("占位卡片不可见");
+				const [popup] = await Promise.all([
+					context.waitForEvent("page"),
+					page.mouse.click(
+						box.x + box.width * 0.5,
+						box.y + box.height * 0.75,
+					),
+				]);
+				await popup.waitForLoadState("domcontentloaded");
+				expect(popup.url()).toBe(DEMO_E);
+				await popup.close();
+			});
+
 			test("键盘翻页：→ / PageDown 下一个，← / PageUp 上一个，页面不滚动；全屏可切换", async ({
 				page,
 			}) => {
@@ -1031,6 +1092,14 @@ test.describe
 					await expect(link).toHaveAttribute("href", DEMO_A);
 					await expect(link).toHaveAttribute("target", "_blank");
 					await expect(link).toHaveAttribute("rel", /noopener/);
+
+					// 既有的「来源项目 / 来源活动」入口必须保留（QA 合同依赖）
+					await expect(
+						page.getByTestId("community-origin-project"),
+					).toHaveAttribute("href", /^\/projects\//);
+					await expect(
+						page.getByTestId("community-origin-event"),
+					).toHaveAttribute("href", /^\/events\//);
 
 					expect(layout.titleFontSize).toBeGreaterThan(0);
 					titleFontSizes.set(viewport.name, layout.titleFontSize);
@@ -1339,6 +1408,19 @@ test.describe
 				page,
 				request,
 			}) => {
+				// 先把 B 审核通过：组织者重截/移除快照不得把作品打回待审
+				const reviewed = await call(
+					request,
+					"PUT",
+					`/api/submissions/${state.submissionBId}/review`,
+					state.organizerCookie,
+					{ status: "APPROVED" },
+				);
+				expect(
+					reviewed.status,
+					`审核通过: ${JSON.stringify(reviewed.body).slice(0, 200)}`,
+				).toBe(200);
+
 				await uiLogin(page, state.organizer as Creds);
 				await page.goto(`/events/${state.eventId}/manage#submissions`);
 				const row = page.locator("tr").filter({ hasText: NAME_B });
@@ -1376,6 +1458,9 @@ test.describe
 				expect(submissionB?.pageSnapshot).toMatchObject({
 					source: "upload",
 				});
+				expect(submissionB?.status, "重截快照不得改变审核状态").toBe(
+					"APPROVED",
+				);
 
 				// 再打开：显示缩略图，可移除
 				await snapshotAction.click();
@@ -1388,6 +1473,8 @@ test.describe
 					.getByRole("dialog", { name: "网页快照" })
 					.getByRole("button", { name: "移除" })
 					.click();
+				// 组织者移除是不可恢复的操作，需要二次确认
+				await page.getByRole("button", { name: "确认移除" }).click();
 				await expect(page.getByText("网页快照已移除")).toBeVisible();
 				const removed = await listSubmissions(
 					request,
@@ -1399,6 +1486,12 @@ test.describe
 						(submission) => submission.id === state.submissionBId,
 					)?.pageSnapshot ?? null,
 				).toBeNull();
+				expect(
+					removed.find(
+						(submission) => submission.id === state.submissionBId,
+					)?.status,
+					"移除快照不得改变审核状态",
+				).toBe("APPROVED");
 			});
 		});
 

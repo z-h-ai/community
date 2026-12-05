@@ -151,6 +151,20 @@ test.describe
 			expect(snapshot.height).toBe(810);
 			// 假采集设备输出的是绿色画面：保存下来的就是采到的那一帧
 			expect(await imageCenterColor(page, snapshot.url)).toBe("green");
+
+			// 再次打开编辑页：卡片上既能「重新截取」也能「重新选择」
+			await page.goto(
+				`/events/${state.eventId}/submissions/${created.id}/edit`,
+			);
+			const card = page.locator("[data-testid=page-snapshot-card]");
+			await expect(card).toBeVisible({ timeout: 30000 });
+			await expect(
+				card.getByRole("button", { name: "重新选择" }),
+			).toBeVisible();
+			await card.getByRole("button", { name: "重新截取" }).click();
+			await expect(page.getByText("使用这张快照？")).toBeVisible({
+				timeout: 15000,
+			});
 		});
 
 		test("浏览器弹窗取消：不保存、不报错，之后仍可上传", async ({
