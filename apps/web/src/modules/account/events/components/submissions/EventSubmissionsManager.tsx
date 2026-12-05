@@ -135,6 +135,10 @@ export function EventSubmissionsManager({
 	// 网页快照重截（tasks 4.7）：行内「网页快照」入口的对话框目标
 	const [submissionForSnapshot, setSubmissionForSnapshot] =
 		useState<EventSubmission | null>(null);
+	// 组织者移除快照需二次确认：PageSnapshotField 的 onChange(null) 在这里
+	// 先落确认框，点「确认移除」才真正 PATCH（表单侧移除只改表单状态，不走这里）
+	const [submissionForSnapshotRemoval, setSubmissionForSnapshotRemoval] =
+		useState<EventSubmission | null>(null);
 	const [reviewStatus, setReviewStatus] = useState<
 		"APPROVED" | "REJECTED" | "AWARDED"
 	>("APPROVED");
@@ -171,6 +175,10 @@ export function EventSubmissionsManager({
 				: [],
 		[submissionFormConfig],
 	);
+	// 活动表单关闭「项目链接」时，网页快照随之无意义（服务端创建/PATCH 都
+	// 会忽略非空快照），行内「网页快照」入口一并隐藏
+	const snapshotEntryEnabled =
+		submissionFormConfig?.baseFields?.demoUrl?.enabled !== false;
 
 	const handleOpenAdjust = (submission: EventSubmission) => {
 		setSubmissionToAdjust(submission);
@@ -256,21 +264,42 @@ export function EventSubmissionsManager({
 		}
 	};
 
-	// tasks 4.7：PageSnapshotField 确认/移除后立即持久化（只传 pageSnapshot）。
-	// next 为 null 表示移除快照（服务端以 pageSnapshot=null 删除）。
+	// tasks 4.7：PageSnapshotField 确认/移除后立即持久化（只传 pageSnapshot 一个字段，
+	// 服务端不会因此重置审核状态）。next 为 null 时先弹确认框（A5），
+	// 确认后才以 pageSnapshot=null 调 PATCH。
 	const handleSnapshotChange = async (
 		next: SubmissionPageSnapshot | null,
 	) => {
 		if (!submissionForSnapshot) return;
+		if (next === null) {
+			setSubmissionForSnapshotRemoval(submissionForSnapshot);
+			return;
+		}
 		try {
 			await snapshotMutation.mutateAsync({ pageSnapshot: next });
-			toast.success(next ? "网页快照已更新" : "网页快照已移除");
+			toast.success("网页快照已更新");
 			setSubmissionForSnapshot(null);
 		} catch (error) {
 			console.error(error);
 			toast.error(
 				error instanceof Error ? error.message : "快照更新失败",
 			);
+		}
+	};
+
+	const handleConfirmSnapshotRemoval = async () => {
+		if (!submissionForSnapshotRemoval) return;
+		try {
+			await snapshotMutation.mutateAsync({ pageSnapshot: null });
+			toast.success("网页快照已移除");
+			setSubmissionForSnapshot(null);
+		} catch (error) {
+			console.error(error);
+			toast.error(
+				error instanceof Error ? error.message : "快照移除失败",
+			);
+		} finally {
+			setSubmissionForSnapshotRemoval(null);
 		}
 	};
 
@@ -310,15 +339,17 @@ export function EventSubmissionsManager({
 						编辑
 					</Link>
 				</Button>
-				<Button
-					size="sm"
-					variant="secondary"
-					className={buttonClasses}
-					onClick={() => setSubmissionForSnapshot(submission)}
-				>
-					<Camera className="mr-1 h-4 w-4" />
-					网页快照
-				</Button>
+				{snapshotEntryEnabled && (
+					<Button
+						size="sm"
+						variant="secondary"
+						className={buttonClasses}
+						onClick={() => setSubmissionForSnapshot(submission)}
+					>
+						<Camera className="mr-1 h-4 w-4" />
+						网页快照
+					</Button>
+				)}
 				<Button
 					size="sm"
 					variant="secondary"
@@ -881,7 +912,7 @@ export function EventSubmissionsManager({
 			</Dialog>
 
 			{/* tasks 4.7：组织者重截网页快照——复用 PageSnapshotField，
-				确认/移除后立即 PATCH（只带 pageSnapshot 字段） */}
+				确认后立即 PATCH（只带 pageSnapshot 字段，不会打回审核状态） */}
 			<Dialog
 				open={Boolean(submissionForSnapshot)}
 				onOpenChange={(open) => {
@@ -907,6 +938,34 @@ export function EventSubmissionsManager({
 					)}
 				</DialogContent>
 			</Dialog>
+
+			{/* A5：组织者移除快照需二次确认——PageSnapshotField 的 onChange(null)
+				先落到这里，点「确认移除」才 PATCH（pageSnapshot: null） */}
+			<AlertDialog
+				open={Boolean(submissionForSnapshotRemoval)}
+				onOpenChange={(open) => {
+					if (!open) setSubmissionForSnapshotRemoval(null);
+				}}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>确认移除网页快照？</AlertDialogTitle>
+						<AlertDialogDescription>
+							移除后大屏将不再展示该作品的网页快照画面。
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>取消</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleConfirmSnapshotRemoval}
+							className={cn(HH_BTN, HH_BTN_DANGER)}
+							disabled={snapshotMutation.isPending}
+						>
+							确认移除
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 
 			<AlertDialog
 				open={Boolean(submissionToDelete)}

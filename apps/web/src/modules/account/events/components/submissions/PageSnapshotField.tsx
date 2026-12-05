@@ -113,6 +113,15 @@ export function PageSnapshotField({
 		});
 	}, []);
 
+	// 带预览的 object URL 在替换或组件卸载时回收（卸载路径不走 releasePending）
+	useEffect(() => {
+		if (!pending) return;
+		const previewUrl = pending.previewUrl;
+		return () => {
+			URL.revokeObjectURL(previewUrl);
+		};
+	}, [pending]);
+
 	const buildPending = useCallback(
 		async (
 			file: File,
@@ -263,9 +272,6 @@ export function PageSnapshotField({
 	const confirmRecaptureLabel = confirmRecaptureByCapture
 		? "重新截取"
 		: "重新选择";
-	const cardRecaptureByCapture =
-		value?.source !== "upload" && captureSupported;
-	const cardRecaptureLabel = cardRecaptureByCapture ? "重新截取" : "重新选择";
 	const cardTimeLabel = value
 		? `${value.source === "upload" ? "上传于" : "截取于"} ${
 				formatSnapshotTime(value.capturedAt) || "未知时间"
@@ -295,9 +301,31 @@ export function PageSnapshotField({
 			/>
 
 			{value ? (
+				// 卡片态也作为拖拽/粘贴目标（可聚焦后 paste 才会冒泡到根节点）；
+				// 键盘 Enter/空格与点击空白区域等效于「重新选择」
 				<div
 					data-testid="page-snapshot-card"
-					className="flex items-center gap-3 rounded-[16px] border border-hh-line bg-hh-fill p-3"
+					role="button"
+					tabIndex={0}
+					className={cn(
+						"flex items-center gap-3 rounded-[16px] border border-hh-line bg-hh-fill p-3",
+						isDragOver && HH_DROP_ZONE_ACTIVE,
+					)}
+					onDragOver={(event) => {
+						event.preventDefault();
+						setIsDragOver(true);
+					}}
+					onDragLeave={() => setIsDragOver(false)}
+					onDrop={handleDrop}
+					onKeyDown={(event) => {
+						if (
+							(event.key === "Enter" || event.key === " ") &&
+							event.target === event.currentTarget
+						) {
+							event.preventDefault();
+							openFilePicker();
+						}
+					}}
 				>
 					<img
 						src={value.url}
@@ -315,22 +343,31 @@ export function PageSnapshotField({
 						</p>
 					</div>
 					<div className="flex shrink-0 items-center gap-2">
+						{/* 支持截取的环境不论当前快照来源都提供「重新截取」，
+							次级「重新选择」保留文件上传兜底 */}
+						{captureSupported && (
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								className={HH_BTN_GHOST_SM}
+								disabled={busy}
+								onClick={() => void handleCapture()}
+							>
+								<RefreshCw className="mr-1.5 size-3.5" />
+								{isCapturing ? "截取中…" : "重新截取"}
+							</Button>
+						)}
 						<Button
 							type="button"
 							variant="ghost"
 							size="sm"
 							className={HH_BTN_GHOST_SM}
 							disabled={busy}
-							onClick={() => {
-								if (cardRecaptureByCapture) {
-									void handleCapture();
-								} else {
-									openFilePicker();
-								}
-							}}
+							onClick={() => openFilePicker()}
 						>
-							<RefreshCw className="mr-1.5 size-3.5" />
-							{isCapturing ? "截取中…" : cardRecaptureLabel}
+							<ImageUp className="mr-1.5 size-3.5" />
+							重新选择
 						</Button>
 						<Button
 							type="button"
