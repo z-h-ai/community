@@ -1483,7 +1483,8 @@ test.describe
 				).toBeVisible();
 				await page
 					.getByRole("dialog", { name: "网页快照" })
-					.getByRole("button", { name: "移除" })
+					// 快照卡片本身也是 role=button（可聚焦、可拖拽），名字里含「移除」，要精确匹配
+					.getByRole("button", { name: "移除", exact: true })
 					.click();
 				// 组织者移除是不可恢复的操作，需要二次确认
 				await page.getByRole("button", { name: "确认移除" }).click();
