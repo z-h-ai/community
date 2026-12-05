@@ -31,17 +31,24 @@ interface EventOverviewTabProps {
 		submissionsEnabled?: boolean | null;
 		submissionsOpen?: boolean | null;
 		votingOpen?: boolean | null;
-		questions: Array<{
+		// 接口数据异常时列表字段可能缺失或字段不全，按可空处理
+		questions?: Array<{
 			id: string;
 			question: string;
-			type: string;
-			required: boolean;
-			options: string[];
-			order: number;
-		}>;
+			type?: string | null;
+			required?: boolean | null;
+			options?: string[] | null;
+			order?: number | null;
+		}> | null;
 	};
 	confirmedCount: number;
 }
+
+// 日期无效时显示原值而不是抛错，避免整个管理页崩溃
+const formatEventTime = (value: string) => {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? value : format(date, "PPp");
+};
 
 /**
  * DEF-EVENTS-004（B2）：非 HACKATHON 活动的投稿/投票闸门开关卡。
@@ -164,6 +171,9 @@ export function EventOverviewTab({
 }: EventOverviewTabProps) {
 	const t = useTranslations("events.manage");
 	const showGatesCard = event.type !== "HACKATHON";
+	const questions = [...(event.questions ?? [])].sort(
+		(a, b) => (a.order ?? 0) - (b.order ?? 0),
+	);
 
 	return (
 		<div className="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-6">
@@ -180,7 +190,7 @@ export function EventOverviewTab({
 								{t("overview.startTime")}
 							</div>
 							<p className="mt-1 text-sm text-hh-ink">
-								{format(new Date(event.startTime), "PPp")}
+								{formatEventTime(event.startTime)}
 							</p>
 						</div>
 						<div>
@@ -188,7 +198,7 @@ export function EventOverviewTab({
 								{t("overview.endTime")}
 							</div>
 							<p className="mt-1 text-sm text-hh-ink">
-								{format(new Date(event.endTime), "PPp")}
+								{formatEventTime(event.endTime)}
 							</p>
 						</div>
 					</div>
@@ -231,66 +241,58 @@ export function EventOverviewTab({
 					</CardTitle>
 					<CardDescription className="text-[13px] leading-[1.6] text-hh-muted">
 						{t("overview.questionsConfigured", {
-							count: event.questions.length,
+							count: questions.length,
 						})}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="max-h-64 overflow-y-auto px-4 py-6 md:max-h-96 md:px-6">
-					{event.questions.length === 0 ? (
+					{questions.length === 0 ? (
 						<p className="text-[13px] leading-[1.6] text-hh-muted">
 							{t("overview.noQuestionsConfigured")}
 						</p>
 					) : (
 						<div className="space-y-2 md:space-y-3">
-							{event.questions
-								.sort((a, b) => a.order - b.order)
-								.map((question, index) => (
-									<div
-										key={question.id}
-										className="rounded-[14px] border border-hh-line bg-hh-bg p-2 md:p-3"
-									>
-										<div className="flex items-start justify-between">
-											<div className="flex-1">
-												<p className="text-[15px] font-semibold text-hh-ink">
-													{index + 1}.{" "}
-													{question.question}
-													{question.required && (
-														<span className="ml-1 text-hh-orange-d">
-															{t(
-																"overview.required",
-															)}
-														</span>
-													)}
-												</p>
-												<p className="text-[13px] leading-[1.6] text-hh-muted capitalize">
-													{question.type
-														.toLowerCase()
-														.replace("_", " ")}
-												</p>
-												{question.options.length >
-													0 && (
-													<div className="mt-1 md:mt-2">
-														<p className="text-[13px] leading-[1.6] text-hh-muted">
-															{t(
-																"overview.options",
-															)}
-														</p>
-														<ul className="ml-2 text-[13px] leading-[1.6] text-hh-muted">
-															{question.options.map(
-																(option, i) => (
-																	<li key={i}>
-																		•{" "}
-																		{option}
-																	</li>
-																),
-															)}
-														</ul>
-													</div>
+							{questions.map((question, index) => (
+								<div
+									key={question.id}
+									className="rounded-[14px] border border-hh-line bg-hh-bg p-2 md:p-3"
+								>
+									<div className="flex items-start justify-between">
+										<div className="flex-1">
+											<p className="text-[15px] font-semibold text-hh-ink">
+												{index + 1}. {question.question}
+												{question.required && (
+													<span className="ml-1 text-hh-orange-d">
+														{t("overview.required")}
+													</span>
 												)}
-											</div>
+											</p>
+											<p className="text-[13px] leading-[1.6] text-hh-muted capitalize">
+												{(question.type ?? "")
+													.toLowerCase()
+													.replace("_", " ")}
+											</p>
+											{(question.options?.length ?? 0) >
+												0 && (
+												<div className="mt-1 md:mt-2">
+													<p className="text-[13px] leading-[1.6] text-hh-muted">
+														{t("overview.options")}
+													</p>
+													<ul className="ml-2 text-[13px] leading-[1.6] text-hh-muted">
+														{question.options?.map(
+															(option, i) => (
+																<li key={i}>
+																	• {option}
+																</li>
+															),
+														)}
+													</ul>
+												</div>
+											)}
 										</div>
 									</div>
-								))}
+								</div>
+							))}
 						</div>
 					)}
 				</CardContent>

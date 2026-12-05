@@ -29,8 +29,8 @@ export function useEventActions(event: EventLike, state: State) {
 		queryClient,
 		projectSubmissions,
 		existingRegistration,
-		isEventEnded,
 		isRegistrationClosed,
+		registrationCloseReason,
 		isEventFull,
 		canViewSuccessInfo,
 		hasSubmittedFeedback,
@@ -97,12 +97,12 @@ export function useEventActions(event: EventLike, state: State) {
 			}
 			return;
 		}
-		if (isEventEnded) {
-			toast.error("活动已结束，无法报名");
-			return;
-		}
 		if (isRegistrationClosed) {
-			toast.error("报名已截止");
+			toast.error(
+				registrationCloseReason === "deadline"
+					? "报名已截止"
+					: "活动已结束，无法报名",
+			);
 			return;
 		}
 		if (isEventFull) {

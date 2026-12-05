@@ -10,6 +10,7 @@ import { DEFAULT_PARTICIPATION_AGREEMENT_MARKDOWN } from "@community/lib-shared/
 import {
 	getPresetRegistrationFieldConfig,
 	registrationFieldKeys,
+	resolveRegistrationFieldConfig,
 } from "@community/lib-shared/events/registration-fields";
 import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
@@ -87,9 +88,13 @@ export function OptionalConfigSection({
 	const requireProjectSubmission = watch("requireProjectSubmission");
 	const submissionsEnabled = watch("submissionsEnabled");
 	const askDigitalCardConsent = watch("askDigitalCardConsent");
-	const registrationFieldConfig =
-		(watch("registrationFieldConfig") as RegistrationFieldConfig) ||
-		getPresetRegistrationFieldConfig("FULL");
+	// 历史活动可能存有不完整的字段配置，统一补齐后再读取
+	const registrationFieldConfig = resolveRegistrationFieldConfig(
+		watch("registrationFieldConfig") as
+			| Partial<RegistrationFieldConfig>
+			| null
+			| undefined,
+	);
 	const participationAgreementMarkdown =
 		typeof registrationFieldConfig.participationAgreementMarkdown ===
 		"string"

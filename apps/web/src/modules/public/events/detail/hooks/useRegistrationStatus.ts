@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { getEventRegistrationCloseReason } from "../../components/registrationCloseReason";
 
 type User = { id: string } | null | undefined;
 
@@ -87,12 +88,13 @@ export function useRegistrationStatus(event: EventLike, user: User) {
 	// 为了向后兼容，保留原名称但使用新逻辑
 	const isEventPast = isEventEnded;
 
-	const isRegistrationClosed = useMemo(() => {
-		if (!event.registrationDeadline) return false;
-		// 如果 now 还没设置（SSR 或首次渲染），返回 false
-		if (!now) return false;
-		return new Date(event.registrationDeadline) < now;
-	}, [event.registrationDeadline, now]);
+	// 报名关闭的原因："deadline" 截止时间已过，"eventEnded" 活动已结束
+	const registrationCloseReason = useMemo(
+		() => getEventRegistrationCloseReason(event, now),
+		[event, now],
+	);
+
+	const isRegistrationClosed = registrationCloseReason !== null;
 
 	const isEventFull = useMemo(
 		() =>
@@ -106,7 +108,6 @@ export function useRegistrationStatus(event: EventLike, user: User) {
 		return (
 			!event.isExternalEvent &&
 			event.status === "PUBLISHED" &&
-			!isEventPast &&
 			!isRegistrationClosed &&
 			!isEventFull &&
 			(!existingRegistration ||
@@ -114,8 +115,8 @@ export function useRegistrationStatus(event: EventLike, user: User) {
 			!!user
 		);
 	}, [
-		event,
-		isEventPast,
+		event.isExternalEvent,
+		event.status,
 		isRegistrationClosed,
 		isEventFull,
 		existingRegistration,
@@ -141,8 +142,11 @@ export function useRegistrationStatus(event: EventLike, user: User) {
 					return t("events.registrationStatusUnknown");
 			}
 		}
-		if (isEventPast) return t("events.eventEnded");
-		if (isRegistrationClosed) return t("events.registrationClosed");
+		if (registrationCloseReason) {
+			return registrationCloseReason === "deadline"
+				? t("events.registrationClosed")
+				: t("events.eventEnded");
+		}
 		if (isEventFull) return t("events.eventFull");
 		if (event.status !== "PUBLISHED") return t("events.eventNotAvailable");
 		return t("events.registerNow");
@@ -153,6 +157,7 @@ export function useRegistrationStatus(event: EventLike, user: User) {
 		isEventPast,
 		isEventEnded, // 新增：明确的活动结束状态
 		isRegistrationClosed,
+		registrationCloseReason,
 		isEventFull,
 		canRegister,
 		getRegistrationStatusText,

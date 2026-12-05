@@ -13,6 +13,7 @@ import {
 import {
 	formatEventDateLong,
 	formatEventTime,
+	getEventWallClock,
 } from "@/modules/shared/lib/format-event-date";
 import { HH_TAG } from "../../hh-style";
 import type { EventData } from "../types";
@@ -34,9 +35,14 @@ export function EvHead({
 }) {
 	const t = useTranslations();
 	const formatLocale = locale.startsWith("zh") ? "zh" : "en";
+	// 同日判断必须用业务时区（Asia/Shanghai）墙上时钟：本地 toDateString 会随
+	// 访问者时区翻转，SSR/水合首屏文本不同 → React #418（FIX-R1-03 同类问题）
+	const startWall = getEventWallClock(event.startTime);
+	const endWall = getEventWallClock(event.endTime);
 	const isSameEventDay =
-		new Date(event.startTime).toDateString() ===
-		new Date(event.endTime).toDateString();
+		startWall.year === endWall.year &&
+		startWall.month === endWall.month &&
+		startWall.day === endWall.day;
 	const dateText = formatEventDateLong(event.startTime, formatLocale);
 	const timeText = isSameEventDay
 		? `${formatEventTime(event.startTime, formatLocale)} - ${formatEventTime(event.endTime, formatLocale)}`

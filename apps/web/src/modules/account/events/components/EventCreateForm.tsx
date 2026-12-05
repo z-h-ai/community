@@ -3,7 +3,10 @@
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { DEFAULT_HACKATHON_SETTINGS } from "@/features/hackathon/config";
 import { getRandomTemplate } from "@community/config/image-templates";
-import { getPresetRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
+import {
+	getPresetRegistrationFieldConfig,
+	resolveRegistrationFieldConfig,
+} from "@community/lib-shared/events/registration-fields";
 import { Form } from "@community/ui/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
@@ -368,9 +371,9 @@ export function EventCreateForm({
 				volunteerContactInfo: "",
 				volunteerWechatQrCode: "",
 				organizerContact: baseDefaults.organizerContact,
-				registrationFieldConfig:
-					sourceEvent.registrationFieldConfig ||
-					getPresetRegistrationFieldConfig("FULL"),
+				registrationFieldConfig: resolveRegistrationFieldConfig(
+					sourceEvent.registrationFieldConfig,
+				),
 				// 作品关联设置
 				requireProjectSubmission:
 					sourceEvent.requireProjectSubmission || false,
@@ -474,9 +477,9 @@ export function EventCreateForm({
 				volunteerContactInfo: template.volunteerContactInfo || "",
 				volunteerWechatQrCode: template.volunteerWechatQrCode || "",
 				organizerContact: template.organizerContact || "",
-				registrationFieldConfig:
-					template.registrationFieldConfig ||
-					getPresetRegistrationFieldConfig("FULL"),
+				registrationFieldConfig: resolveRegistrationFieldConfig(
+					template.registrationFieldConfig,
+				),
 				// 作品关联设置
 				requireProjectSubmission:
 					template.requireProjectSubmission || false,
@@ -532,12 +535,13 @@ export function EventCreateForm({
 		),
 	);
 
+	// 编辑模式下用活动数据初始化表单，只在挂载时执行一次。
+	// defaultValues 每次父组件渲染都是新对象，放进依赖会让表单在编辑途中被重置。
 	useEffect(() => {
-		// In edit mode, reset form with correct data to ensure all fields are properly initialized
 		if (isEdit && defaultValues) {
 			form.reset(getDefaultFormValues());
 		}
-	}, [isEdit, defaultValues]);
+	}, [isEdit]);
 
 	useEffect(() => {
 		// Only auto-update cover image if user hasn't manually selected one and no custom image is uploaded
@@ -624,9 +628,10 @@ export function EventCreateForm({
 			endTime: formData.endTime
 				? new Date(formData.endTime).toISOString()
 				: undefined,
+			// 清空截止时间时发送 null，服务端据此取消截止时间
 			registrationDeadline: formData.registrationDeadline
 				? new Date(formData.registrationDeadline).toISOString()
-				: undefined,
+				: null,
 			organizationId:
 				formData.organizationId === "none"
 					? null

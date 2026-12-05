@@ -85,6 +85,13 @@ export function BasicInfoForm({
 	const isExternalEvent = watch("isExternalEvent");
 	const startTime = watch("startTime");
 	const endTime = watch("endTime");
+	const registrationDeadline = watch("registrationDeadline");
+	// 截止时间晚于活动结束时，活动结束后仍可报名，提示避免误设
+	const deadlineAfterEventEnd = Boolean(
+		registrationDeadline &&
+			endTime &&
+			new Date(registrationDeadline) > new Date(endTime),
+	);
 	const [isRichContentDialogOpen, setIsRichContentDialogOpen] =
 		useState(false);
 
@@ -665,8 +672,13 @@ export function BasicInfoForm({
 										/>
 									</FormControl>
 									<FormDescription>
-										不设置则到活动开始前都可报名
+										可以设置为活动开始或结束之后的任意时间；不设置则到活动结束时停止报名
 									</FormDescription>
+									{deadlineAfterEventEnd && (
+										<FormDescription>
+											截止时间晚于活动结束时间，活动结束后仍可报名
+										</FormDescription>
+									)}
 									<FormMessage />
 								</FormItem>
 							)}

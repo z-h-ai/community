@@ -1,7 +1,5 @@
 "use client";
 
-import { format } from "date-fns";
-import { enUS, zhCN } from "date-fns/locale";
 import {
 	Bookmark,
 	Calendar,
@@ -25,6 +23,7 @@ import {
 	getSubmissionDeadline,
 	isSubmissionDeadlinePassed,
 } from "@/features/event-submissions/utils/submission-deadline";
+import { formatEventDateShort } from "@/modules/shared/lib/format-event-date";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -71,14 +70,11 @@ interface EventActionSidebarProps {
 	hasImportantInfo?: boolean;
 }
 
+// 时间区间必须用业务时区安全的格式化（formatEventDateShort 内部投影为
+// Asia/Shanghai 墙上时钟）：裸 date-fns format 读本地分量，访问者时区不同
+// 会让 SSR/水合首屏文本不同 → React #418（同 EvHead/EventDetailsClient 修复）
 function formatDateRange(start: string, end: string, locale: string) {
-	const s = new Date(start);
-	const e = new Date(end);
-	const loc = locale === "zh" ? zhCN : enUS;
-	if (locale === "zh") {
-		return `${format(s, "M月d日 HH:mm", { locale: loc })} – ${format(e, "M月d日 HH:mm", { locale: loc })}`;
-	}
-	return `${format(s, "MMM d, HH:mm", { locale: loc })} – ${format(e, "MMM d, HH:mm", { locale: loc })}`;
+	return `${formatEventDateShort(start, locale)} – ${formatEventDateShort(end, locale)}`;
 }
 
 export function EventActionSidebar({
@@ -170,15 +166,11 @@ export function EventActionSidebar({
 								投稿截止：
 								{submissionDeadlinePassed
 									? "已截止"
-									: format(
-											submissionDeadline as Date,
-											"M月d日 HH:mm",
-											{
-												locale:
-													locale === "zh"
-														? zhCN
-														: enUS,
-											},
+									: formatEventDateShort(
+											submissionDeadline instanceof Date
+												? submissionDeadline.toISOString()
+												: String(submissionDeadline),
+											locale,
 										)}
 							</div>
 						</div>

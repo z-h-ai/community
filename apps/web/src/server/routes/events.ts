@@ -65,6 +65,10 @@ import eventOrdersRouter from "./events/orders";
 import participantInterestsRouter from "./events/participant-interests";
 import participantsRouter from "./events/participants";
 import { eventPhotosRouter } from "./events/photos";
+import {
+	optionalRegistrationDeadlineSchema,
+	registrationDeadlineSchema,
+} from "./events/registration-deadline";
 import registrationsRouter from "./events/registrations";
 import statusRouter from "./events/status";
 import { eventTicketTypesRouter } from "./events/ticket-types";
@@ -748,10 +752,7 @@ const eventSchema = z
 			.optional()
 			.transform((val) => val || undefined),
 		maxAttendees: z.number().positive().optional(),
-		registrationDeadline: z
-			.string()
-			.optional()
-			.transform((val) => (val ? new Date(val) : undefined)),
+		registrationDeadline: optionalRegistrationDeadlineSchema,
 		requireApproval: z.boolean().default(false),
 		registrationSuccessInfo: z.string().optional(),
 		registrationSuccessImage: z.string().optional(),
@@ -875,20 +876,8 @@ const eventSchema = z
 					path: ["externalUrl"],
 				});
 			}
-			// Registration deadline may equal start time (registration closes
-			// when the event starts); must not fall after it (VFY-EVENTS-08)
-			if (
-				data.registrationDeadline &&
-				isValidDate(data.startTime) &&
-				data.registrationDeadline > data.startTime
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message:
-						"Registration deadline must be before event start time",
-					path: ["registrationDeadline"],
-				});
-			}
+			// 报名截止时间可以晚于活动开始或结束（现场报名后签到），
+			// 只要求是合法日期，不再要求早于开始时间
 		}
 
 		// URL 格式校验对两种状态都生效（仅在字段给出时触发）
@@ -999,10 +988,7 @@ const updateEventSchema = z
 				return true;
 			}, "External URL must be a valid URL"),
 		maxAttendees: z.number().positive().optional(),
-		registrationDeadline: z
-			.string()
-			.transform((val) => (val ? new Date(val) : undefined))
-			.optional(),
+		registrationDeadline: registrationDeadlineSchema,
 		// DEF-EVENTS-037（G05）：投稿截止时间原被 zod 静默剥离——投稿闸
 		// （event-projects.ts projectSubmissionDeadline 过期拦截）永远读
 		// 到 null，组织者无法配置投稿期限。收录进 PUT schema；显式 null
@@ -1110,19 +1096,8 @@ const updateEventSchema = z
 					});
 				}
 			}
-			// Deadline may equal start time, must not fall after it
-			if (
-				data.registrationDeadline &&
-				data.startTime &&
-				data.registrationDeadline > data.startTime
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message:
-						"Registration deadline must be before event start time",
-					path: ["registrationDeadline"],
-				});
-			}
+			// 报名截止时间可以晚于活动开始或结束（现场报名后签到），
+			// 只要求是合法日期，不再要求早于开始时间
 		}
 	});
 

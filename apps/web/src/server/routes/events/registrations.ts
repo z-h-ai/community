@@ -16,6 +16,10 @@ import {
 } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
 import { sendEventReviewNotificationSMS } from "@community/lib-server/sms";
+import {
+	getRegistrationCloseReason,
+	isRegistrationOpen,
+} from "@community/lib-shared/events/registration-cutoff";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -158,15 +162,15 @@ app.post(
 				);
 			}
 
-			// Optional: Also check deadline if set
-			if (
-				event.registrationDeadline &&
-				new Date() > event.registrationDeadline
-			) {
+			// 报名截止：设了截止时间以它为准（可以晚于活动开始或结束），否则到活动结束
+			if (!isRegistrationOpen(event)) {
 				return c.json(
 					{
 						success: false,
-						error: "Registration deadline has passed",
+						error:
+							getRegistrationCloseReason(event) === "deadline"
+								? "Registration deadline has passed"
+								: "Event has ended",
 					},
 					400,
 				);
@@ -365,6 +369,16 @@ app.post(
 			}
 
 			if (error.message?.includes("deadline")) {
+				return c.json(
+					{
+						success: false,
+						error: error.message,
+					},
+					400,
+				);
+			}
+
+			if (error.message?.includes("Event has ended")) {
 				return c.json(
 					{
 						success: false,

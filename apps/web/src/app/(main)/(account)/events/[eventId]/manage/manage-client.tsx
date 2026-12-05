@@ -328,7 +328,7 @@ export default function EventManagePage() {
 								occupyingCount={
 									event._count?.registrations || 0
 								}
-								eventQuestions={event.questions}
+								eventQuestions={event.questions ?? []}
 								onStatusFilterChange={setStatusFilter}
 								onUpdateRegistrationStatus={
 									updateRegistrationStatus

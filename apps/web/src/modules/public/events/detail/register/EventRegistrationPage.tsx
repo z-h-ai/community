@@ -12,6 +12,7 @@ import {
 	HH_SEC_TITLE,
 } from "@/modules/account/events/components/huahuo-events";
 import { EventRegistrationForm } from "@/modules/public/events/components/EventRegistrationForm";
+import { getEventRegistrationCloseReason } from "@/modules/public/events/components/registrationCloseReason";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
@@ -125,22 +126,20 @@ export function EventRegistrationPage({ event }: EventRegistrationPageProps) {
 	}, [user, router, pathname, searchParams]);
 
 	// Check if event allows registration - 使用 useMemo 避免重复计算
+	// 报名关闭的原因："deadline" 截止时间已过，"eventEnded" 活动已结束
+	const registrationCloseReason = useMemo(
+		() => getEventRegistrationCloseReason(event, now),
+		[event, now],
+	);
+
 	const canRegisterResult = useMemo(() => {
 		if (event.isExternalEvent) return false;
 		if (event.status === "COMPLETED") return false;
 		if (event.status === "DRAFT") return false;
+		// 报名截止：设了截止时间以它为准（可以晚于活动结束），否则到活动结束。
 		// 在客户端 mount 前，不进行时间判断，返回 true（保守值）
-		if (now) {
-			if (new Date(event.endTime) < now) return false;
-			if (
-				event.registrationDeadline &&
-				new Date(event.registrationDeadline) < now
-			) {
-				return false;
-			}
-		}
-		return true;
-	}, [event, now]);
+		return registrationCloseReason === null;
+	}, [event.isExternalEvent, event.status, registrationCloseReason]);
 
 	// 保持原有的函数接口兼容性
 	const canRegister = () => canRegisterResult;
@@ -219,12 +218,13 @@ export function EventRegistrationPage({ event }: EventRegistrationPageProps) {
 						)}
 					>
 						<p className={HH_SEC_TITLE}>
-							{event.status === "COMPLETED" ||
-							(now && new Date(event.endTime) < now)
-								? "该活动已结束，无法报名"
-								: event.status === "DRAFT"
-									? "该活动尚未开始报名"
-									: "报名已截止"}
+							{registrationCloseReason === "deadline"
+								? "报名已截止"
+								: registrationCloseReason === "eventEnded"
+									? "该活动已结束，无法报名"
+									: event.status === "DRAFT"
+										? "该活动尚未开始报名"
+										: "报名已截止"}
 						</p>
 						<Button
 							asChild
