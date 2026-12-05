@@ -38,8 +38,8 @@ export interface SlideMedia {
 
 /**
  * 投屏媒体链（add-event-submission-showcase §12）：
- * 网页快照 → 封面图 → 第一个图片/视频附件；按 url 去重，缺哪层就不出现。
- * 音频提取规则不变（按 order 排序后取第一个 audio 附件）。
+ * 网页快照 → 封面图 → 第一个图片/视频附件 → 第一个视频附件；按 url 去重，
+ * 缺哪层就不出现。音频提取规则不变（按 order 排序后取第一个 audio 附件）。
  */
 export function getSlideMedia(submission: EventSubmission): SlideMedia {
 	const attachments = (submission.attachments ?? [])
@@ -77,6 +77,20 @@ export function getSlideMedia(submission: EventSubmission): SlideMedia {
 			kind: firstVisual.fileType === "video" ? "video" : "image",
 			url: firstVisual.fileUrl,
 			name: firstVisual.fileName,
+		});
+	}
+
+	// 4. 第一个视频附件。封面图就是第一张图片附件，会占掉第 3 步的名额；
+	//    「封面 + 演示视频」是黑客松最常见的组合，少了这一步视频在投屏上
+	//    永远切不出来（真实环境验收发现）。已在前面的视频按 url 去重。
+	const firstVideo = attachments.find(
+		(attachment) => attachment.fileType === "video",
+	);
+	if (firstVideo) {
+		pushItem({
+			kind: "video",
+			url: firstVideo.fileUrl,
+			name: firstVideo.fileName,
 		});
 	}
 

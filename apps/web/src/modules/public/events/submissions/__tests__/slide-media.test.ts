@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * add-event-submission-showcase §12：投屏 / 详情媒体链（纯逻辑回归）。
- * 投屏链：网页快照 → 封面图 → 第一个图片/视频附件（按 url 去重）；
+ * 投屏链：网页快照 → 封面图 → 第一个图片/视频附件 → 第一个视频附件（按 url 去重）；
  * 详情链：视频 > 图片 > 封面图 > 网页快照；audio 提取规则不变。
  */
 import type { EventSubmission } from "@/features/event-submissions/types";
@@ -137,6 +137,61 @@ describe("getSlideMedia（投屏媒体链）", () => {
 			type: "image",
 			url: "/cover.png",
 		});
+	});
+
+	it("封面 + 演示视频（最常见的组合）→ 两者都在链里，投屏上可以切到视频", () => {
+		const s = submission({
+			coverImage: "/cover.png",
+			attachments: [
+				attachment({
+					id: "a2",
+					fileName: "cover.png",
+					fileUrl: "/cover.png",
+					fileType: "image",
+					order: 0,
+				}),
+				attachment({
+					id: "a3",
+					fileName: "demo.mp4",
+					fileUrl: "/demo.mp4",
+					order: 1,
+				}),
+			],
+		});
+		expect(getSlideMedia(s).items).toEqual([
+			{ kind: "cover", url: "/cover.png" },
+			{ kind: "video", url: "/demo.mp4", name: "demo.mp4" },
+		]);
+		// 默认显示的仍是第一项（封面），不会自动跳到视频
+		expect(getSubmissionMedia(s).visual).toEqual({
+			type: "image",
+			url: "/cover.png",
+		});
+	});
+
+	it("视频已是第一个图片/视频附件时只出现一次", () => {
+		const items = getSlideMedia(
+			submission({
+				attachments: [
+					attachment({
+						id: "a1",
+						fileName: "demo.mp4",
+						fileUrl: "/demo.mp4",
+						order: 0,
+					}),
+					attachment({
+						id: "a2",
+						fileName: "late.png",
+						fileUrl: "/late.png",
+						fileType: "image",
+						order: 9,
+					}),
+				],
+			}),
+		).items;
+		expect(items).toEqual([
+			{ kind: "video", url: "/demo.mp4", name: "demo.mp4" },
+		]);
 	});
 
 	it("附件按 order 排序后取第一个图片/视频", () => {
