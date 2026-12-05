@@ -25,7 +25,9 @@
 .slideRoot {
 	position: fixed;
 	inset: 0;
-	z-index: 50;
+	/* 高于全站底部导航条（TabBar z-50）：同为 50 时底栏在 DOM 后面、会盖住投屏页
+	 * 手机竖屏/横屏下的底部翻页按钮（真实环境验收发现）。投屏页自带退出入口。 */
+	z-index: 60;
 	overflow: hidden;
 	container-type: size;
 	color: var(--ink);

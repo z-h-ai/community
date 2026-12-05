@@ -152,12 +152,18 @@ export function SubmissionsSlideDeck({
 	const hasPrev = currentIndex > 0;
 	const hasNext = currentIndex < total - 1;
 
-	// 铺满视口期间锁住页面级滚动（取消 (public) 布局的 96px 底部留白影响）
+	// 铺满视口期间锁住页面级滚动（取消 (public) 布局的 96px 底部留白影响）。
+	// html 与 body 一起锁：手机宽度下布局内容比视口高（底栏留白 + 页脚），
+	// 只锁 body 时个别浏览器仍能拖动被盖住的页面。
 	useEffect(() => {
-		const originalOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
+		const { body, documentElement } = document;
+		const originalBodyOverflow = body.style.overflow;
+		const originalHtmlOverflow = documentElement.style.overflow;
+		body.style.overflow = "hidden";
+		documentElement.style.overflow = "hidden";
 		return () => {
-			document.body.style.overflow = originalOverflow;
+			body.style.overflow = originalBodyOverflow;
+			documentElement.style.overflow = originalHtmlOverflow;
 		};
 	}, []);
 
