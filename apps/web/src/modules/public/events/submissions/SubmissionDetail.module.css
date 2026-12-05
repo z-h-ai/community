@@ -208,7 +208,9 @@
 }
 
 /* 右上角常驻「打开作品页面」：flex 边距定位（锚点保持 static，
- * .stretched::after 才能覆盖整块媒体） */
+ * .stretched::after 才能覆盖整块媒体）。锚点自身不能带 filter /
+ * backdrop-filter / transform，否则会变成 ::after 的包含块，点击层
+ * 缩回只剩按钮（真实环境验收发现）；毛玻璃效果因此不放在这里。 */
 .workLinkPill {
 	margin: 12px 12px 0 auto;
 	display: inline-flex;
@@ -220,9 +222,8 @@
 	font-size: 14px;
 	font-weight: 600;
 	color: #fff;
-	background: rgba(8, 11, 22, 0.66);
+	background: rgba(8, 11, 22, 0.84);
 	border: 1px solid rgba(255, 255, 255, 0.26);
-	backdrop-filter: blur(14px);
 	z-index: 2;
 	flex: none;
 	text-decoration: none;

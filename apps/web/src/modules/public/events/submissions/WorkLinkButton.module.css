@@ -6,7 +6,10 @@
 }
 
 /* stretched：::after 铺满最近的定位祖先，让整块媒体可点。
- * 要求父级别在锚点与本组件之间再放定位元素，否则会盖住父级盒子而非祖先。 */
+ * 要求父级别在锚点与本组件之间再放定位元素，否则会盖住父级盒子而非祖先。
+ * 另外锚点自身（即使用于本组件的 className）不能带 filter、backdrop-filter、
+ * transform、will-change：这些属性会让锚点自己成为绝对定位后代的包含块，
+ * ::after 就只盖住按钮，点画面打不开链接。 */
 .stretched::after {
 	content: "";
 	position: absolute;

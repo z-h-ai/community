@@ -320,7 +320,10 @@
 	border-color: #fff;
 }
 
-/* 媒体区右上角常驻「打开作品页面」：flex 边距定位（见文件头说明 5） */
+/* 媒体区右上角常驻「打开作品页面」：flex 边距定位（见文件头说明 5）。
+ * 注意：这个锚点带 stretched，::after 要铺满整个媒体区；锚点自身一旦有
+ * filter / backdrop-filter / transform，就会变成 ::after 的包含块，点击层
+ * 缩回只剩按钮（真实环境验收发现）。毛玻璃效果因此不放在这里，改用更实的底色。 */
 .workLinkPill {
 	margin: calc(24 * var(--px)) calc(24 * var(--px)) 0 auto;
 	display: inline-flex;
@@ -332,9 +335,8 @@
 	font-size: calc(28 * var(--px));
 	font-weight: 600;
 	color: #fff;
-	background: rgba(8, 11, 22, 0.66);
+	background: rgba(8, 11, 22, 0.84);
 	border: 1px solid rgba(255, 255, 255, 0.26);
-	backdrop-filter: blur(14px);
 	z-index: 2;
 	flex: none;
 }
