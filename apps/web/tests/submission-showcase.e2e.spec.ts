@@ -831,6 +831,30 @@ test.describe
 				await expect(
 					page.getByRole("button", { name: "退出全屏" }),
 				).toBeVisible();
+
+				// 路演现场的真实路径：全屏下点开作品页（新标签）再回到投屏页，
+				// 仍是全屏，翻页笔还能用
+				const context = page.context();
+				await context.route(`https://${DEMO_HOST}/**`, (route) =>
+					route.fulfill({
+						status: 200,
+						contentType: "text/html",
+						body: "<!doctype html><title>demo work</title>",
+					}),
+				);
+				const [popup] = await Promise.all([
+					context.waitForEvent("page"),
+					page.locator("a[aria-label='打开作品页面']").click(),
+				]);
+				await popup.waitForLoadState("domcontentloaded");
+				await popup.close();
+				await expect(
+					page.getByRole("button", { name: "退出全屏" }),
+				).toBeVisible();
+				await page.keyboard.press("PageDown");
+				await expect(title).not.toHaveText(NAME_A);
+				await page.keyboard.press("PageUp");
+				await expect(title).toHaveText(NAME_A);
 			});
 
 			for (const viewport of PORTRAIT) {
