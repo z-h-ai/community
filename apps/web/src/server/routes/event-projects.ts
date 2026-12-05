@@ -10,6 +10,7 @@ import {
 	getPublicVotingPolicyForEvent,
 	getRemainingVotes,
 } from "@/features/event-submissions/server/public-voting-policy";
+import type { SubmissionPageSnapshot } from "@/features/event-submissions/types";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
@@ -35,7 +36,10 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
-import { deleteStoredObjectsBestEffort } from "../storage/object-cleanup";
+import {
+	deleteStoredObjectsBestEffort,
+	isEventObjectUrl,
+} from "../storage/object-cleanup";
 
 const MAX_VOTES_PER_USER = 3;
 const MAX_FILE_SIZE = Number(
@@ -61,6 +65,40 @@ const attachmentSchema = z.object({
 
 type AttachmentInput = z.infer<typeof attachmentSchema>;
 
+// add-event-submission-showcase §8/§11：作品页面快照（公开图片）。url 与
+// 封面/附件同口径：local 上传驱动（UPLOAD_DRIVER=local，或未配置对象存储时
+// 的自动回退）返回同源相对路径 /api/uploads/file/...，只收绝对地址会让这类
+// 部署的表单保存快照必败（附件字段 S3EV-4 同坑）。绝对地址协议限定 http/https
+//（javascript:/data:/ftp: 拒绝）；相对路径只收以单个 / 开头的站内绝对路径
+//（//host 这种协议相对地址会跨站，拒绝）。capturedAt/width/height/source 可空
+// 可省略。整个字段 null 表示移除快照，不传表示不改。
+const SNAPSHOT_URL_MESSAGE = "快照地址必须是站内路径或 http/https 链接";
+
+function isPageSnapshotUrl(value: string): boolean {
+	if (value.startsWith("/")) {
+		return !value.startsWith("//");
+	}
+	try {
+		const { protocol } = new URL(value);
+		return protocol === "http:" || protocol === "https:";
+	} catch {
+		return false;
+	}
+}
+
+export const pageSnapshotSchema = z.object({
+	url: z
+		.string()
+		.max(2048)
+		.refine(isPageSnapshotUrl, { message: SNAPSHOT_URL_MESSAGE }),
+	capturedAt: z.string().datetime().nullable().optional(),
+	width: z.number().int().positive().nullable().optional(),
+	height: z.number().int().positive().nullable().optional(),
+	source: z.enum(["capture", "upload"]).nullable().optional(),
+});
+
+type PageSnapshotInput = z.infer<typeof pageSnapshotSchema>;
+
 const baseSubmissionSchema = z.object({
 	name: z.string().min(1).max(50),
 	tagline: z.string().max(100).optional(),
@@ -76,6 +114,8 @@ const baseSubmissionSchema = z.object({
 		.optional()
 		.or(z.literal(""))
 		.transform((value) => sanitizeOptionalString(value)),
+	// 网页快照（提交时在浏览器里截取或上传的作品页面截图）；null = 移除
+	pageSnapshot: pageSnapshotSchema.nullable().optional(),
 	teamLeaderId: z.string().optional(),
 	// zod 只做宽松外层兜底（队伍总人数上限 − 队长）；真实容量按活动配置在
 	// 处理器里校验（assertTeamMemberCapacity，与扫码入队同口径）
@@ -96,8 +136,9 @@ const baseSubmissionSchema = z.object({
 	customFields: z.record(z.string(), z.any()).optional(),
 });
 
-const createSubmissionSchema = baseSubmissionSchema;
-const updateSubmissionSchema = baseSubmissionSchema.partial();
+// 导出仅供测试（schema 用例直接断言）；运行时行为不变
+export const createSubmissionSchema = baseSubmissionSchema;
+export const updateSubmissionSchema = baseSubmissionSchema.partial();
 
 // TEAM-QR-01：扫码入队请求体。空串不做 min(1) 拦截，交给令牌反查按「无效令牌」404，
 // 与 GET 预览的口径一致；缺字段 / 非对象才是 400。
@@ -540,6 +581,19 @@ const app = new Hono()
 					});
 				}
 
+				// add-event-submission-showcase §8/§11：网页快照随创建写入；活动
+				// 禁用「项目链接」时忽略（与 sanitizedDemoUrl 同口径）。快照是
+				// 公开图片，新增时走同一图片审核链。
+				const pageSnapshot = demoUrlEnabled
+					? (payload.pageSnapshot ?? null)
+					: null;
+				if (pageSnapshot) {
+					await ensureSubmissionPageSnapshotSafe(pageSnapshot, {
+						userId: session.user.id,
+						eventId,
+					});
+				}
+
 				const submissionId = await db.$transaction(async (tx) => {
 					const project = await tx.project.create({
 						data: {
@@ -587,6 +641,13 @@ const app = new Hono()
 							description: payload.description || "",
 							demoUrl: sanitizedDemoUrl ?? null,
 							projectSnapshot: buildProjectSnapshot(project),
+							pageSnapshotUrl: pageSnapshot?.url ?? null,
+							pageSnapshotCapturedAt: toPageSnapshotCapturedAt(
+								pageSnapshot?.capturedAt,
+							),
+							pageSnapshotWidth: pageSnapshot?.width ?? null,
+							pageSnapshotHeight: pageSnapshot?.height ?? null,
+							pageSnapshotSource: pageSnapshot?.source ?? null,
 							status: "SUBMITTED",
 						},
 					});
@@ -749,6 +810,38 @@ const app = new Hono()
 				});
 			}
 
+			// add-event-submission-showcase §8/§11：仅当显式携带 pageSnapshot 时
+			// 处理（对象 → 写入 5 列；null → 清空），不传表示不改。活动关闭
+			// 「项目链接」时与创建同口径：非空快照视为未传（不改），null 仍照常
+			// 移除（显式移除是清数据，不是写入被禁字段）。快照 url 新增或替换时
+			// 过同一图片审核链；url 没变（只改 capturedAt 等元数据）不重复送审。
+			const payloadHasPageSnapshot = payload.pageSnapshot !== undefined;
+			const pageSnapshot =
+				payload.pageSnapshot !== undefined &&
+				payload.pageSnapshot !== null &&
+				!demoUrlEnabled
+					? undefined
+					: (payload.pageSnapshot ?? null);
+			const previousPageSnapshotUrl = submission.pageSnapshotUrl;
+			if (
+				pageSnapshot !== undefined &&
+				pageSnapshot &&
+				pageSnapshot.url !== previousPageSnapshotUrl
+			) {
+				await ensureSubmissionPageSnapshotSafe(pageSnapshot, {
+					userId: session.user.id,
+					eventId: submission.eventId,
+				});
+			}
+
+			// 载荷只有 pageSnapshot 一个键 = 组织者在管理页重截/移除快照。
+			// 这是展示层操作，不改状态、不清评审字段——否则已通过/已获奖作品
+			// 被打回 SUBMITTED，从榜单与「仅展示已通过」里消失；带其它字段的
+			// 编辑保存仍按状态机回退待审（DEF-EVENTS-002 不变）。
+			const isSnapshotOnlyPatch =
+				Object.keys(payload).length === 1 &&
+				Object.prototype.hasOwnProperty.call(payload, "pageSnapshot");
+
 			await db.$transaction(async (tx) => {
 				const projectData: Record<string, unknown> = {};
 				if (payload.name) {
@@ -830,14 +923,39 @@ const app = new Hono()
 						demoUrl: demoUrlEnabled
 							? (payload.demoUrl ?? submission.project.url)
 							: submission.project.url,
-						status: "SUBMITTED",
-						reviewNote: null,
-						judgeScore: null,
-						reviewedAt: null,
-						reviewedBy: null,
+						// 快照：对象 → 写入 5 列；null → 清空；不传 → 不动
+						// （demoUrl 关闭时非空快照已在上面归一为不动）
+						...(payloadHasPageSnapshot && pageSnapshot !== undefined
+							? {
+									pageSnapshotUrl: pageSnapshot?.url ?? null,
+									pageSnapshotCapturedAt:
+										toPageSnapshotCapturedAt(
+											pageSnapshot?.capturedAt,
+										),
+									pageSnapshotWidth:
+										pageSnapshot?.width ?? null,
+									pageSnapshotHeight:
+										pageSnapshot?.height ?? null,
+									pageSnapshotSource:
+										pageSnapshot?.source ?? null,
+								}
+							: {}),
+						...(isSnapshotOnlyPatch
+							? {}
+							: {
+									status: "SUBMITTED" as const,
+									reviewNote: null,
+									judgeScore: null,
+									reviewedAt: null,
+									reviewedBy: null,
+								}),
 					},
 				});
 			});
+
+			// 快照替换/移除不再物理删除旧对象：pageSnapshot.url 是客户端可传
+			// 字段，可能指向本站任意对象（他人封面/附件地址），按它删除会成为
+			// 越权删除原语。残留对象交给 scripts/storage-orphan-audit.ts 盘点兜底。
 
 			const updated = await fetchSubmissionByIdOrThrow(submissionId);
 			return c.json({
@@ -992,13 +1110,22 @@ const app = new Hono()
 		}
 
 		// DEF-SHELL-002（B3）：事务提交前先取走对象存储引用清单（事务会级联
-		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿
+		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿。
+		// 附件/截图引用是客户端可传字段，可能指向本站任意对象（他人封面/附件
+		// 地址），只清确认落在当前活动目录（events/<eventId>/ 前缀）下的对象；
+		// 其余留给 scripts/storage-orphan-audit.ts 盘点兜底
 		const storageRefs = [
 			...submission.project.attachments.map(
 				(attachment) => attachment.fileUrl,
 			),
 			...submission.project.screenshots,
-		];
+		].filter((url) =>
+			isEventObjectUrl(
+				url,
+				submission.eventId,
+				config.storage.bucketNames.public,
+			),
+		);
 
 		await db.$transaction(async (tx) => {
 			await tx.eventProjectSubmission.delete({
@@ -1009,16 +1136,18 @@ const app = new Hono()
 
 		// 后置清理 best-effort：业务删除已提交，存储抖动只记日志不回滚，
 		// 残留对象由 scripts/storage-orphan-audit.ts 盘点兜底
-		const cleanup = await deleteStoredObjectsBestEffort(
-			storageRefs,
-			{ bucket: config.storage.bucketNames.public },
-			{ warn: (message, details) => console.warn(message, details) },
-		);
-		if (cleanup.failed > 0) {
-			console.warn("Submission storage cleanup left orphans", {
-				submissionId,
-				...cleanup,
-			});
+		if (storageRefs.length > 0) {
+			const cleanup = await deleteStoredObjectsBestEffort(
+				storageRefs,
+				{ bucket: config.storage.bucketNames.public },
+				{ warn: (message, details) => console.warn(message, details) },
+			);
+			if (cleanup.failed > 0) {
+				console.warn("Submission storage cleanup left orphans", {
+					submissionId,
+					...cleanup,
+				});
+			}
 		}
 
 		return c.json({
@@ -1614,6 +1743,36 @@ async function ensureSubmissionAttachmentsSafe(
 	}
 }
 
+// add-event-submission-showcase §11：作品页面快照是公开图片，新增/替换时过
+// 统一 moderate-image 审核链（与投稿附件 ensureSubmissionAttachmentsSafe 同
+// 口径：违规 → 400 拦截；审核服务/网络异常 → 放行并记录）。
+async function ensureSubmissionPageSnapshotSafe(
+	snapshot: PageSnapshotInput,
+	context: { userId: string; eventId: string },
+) {
+	const moderation = await ensureImageSafe(snapshot.url, "content", {
+		skipIfEmpty: true,
+	});
+	if (!moderation.isApproved) {
+		console.warn("Submission page snapshot moderation failed", {
+			userId: context.userId,
+			eventId: context.eventId,
+			pageSnapshotUrl: snapshot.url,
+			result: moderation.result,
+		});
+		throw new HTTPException(400, {
+			message: moderation.reason ?? "页面快照未通过审核，请更换后重试",
+		});
+	}
+}
+
+/** ISO 字符串 → DateTime；空值/非法值 → null（schema 已限定 ISO，兜底防御） */
+function toPageSnapshotCapturedAt(value: string | null | undefined) {
+	if (!value) return null;
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? null : date;
+}
+
 async function replaceAttachments(
 	tx: TransactionClient,
 	projectId: string,
@@ -1799,6 +1958,35 @@ function normalizeSubmissionFields(config: unknown): SubmissionFieldConfig[] {
 	return normalizedFields.sort((a, b) => a.order - b.order);
 }
 
+// add-event-submission-showcase §8/§11：公开返回的网页快照（demoUrl 旁新增，
+// 可见范围与封面图、附件相同）。没有快照 → null；库内 source 是脏值（非
+// capture/upload）时按无 source 处理；capturedAt 序列化为 ISO 字符串。
+export function serializeSubmissionPageSnapshot(submission: {
+	pageSnapshotUrl: string | null;
+	pageSnapshotCapturedAt: Date | null;
+	pageSnapshotWidth: number | null;
+	pageSnapshotHeight: number | null;
+	pageSnapshotSource: string | null;
+}): SubmissionPageSnapshot | null {
+	if (!submission.pageSnapshotUrl) {
+		return null;
+	}
+	const source =
+		submission.pageSnapshotSource === "capture" ||
+		submission.pageSnapshotSource === "upload"
+			? submission.pageSnapshotSource
+			: null;
+	return {
+		url: submission.pageSnapshotUrl,
+		capturedAt: submission.pageSnapshotCapturedAt
+			? submission.pageSnapshotCapturedAt.toISOString()
+			: null,
+		width: submission.pageSnapshotWidth,
+		height: submission.pageSnapshotHeight,
+		source,
+	};
+}
+
 function serializeSubmission(
 	submission: SubmissionWithRelations,
 	options: { rank?: number; includePrivateFields?: boolean } = {},
@@ -1894,6 +2082,7 @@ function serializeSubmission(
 		tagline: submission.project.tagline,
 		description: submission.project.description,
 		demoUrl: submission.project.url,
+		pageSnapshot: serializeSubmissionPageSnapshot(submission),
 		communityUseAuthorization: submission.project.communityUseAuth,
 		status: submission.status,
 		customFieldAnswers: visibleCustomFieldAnswers,

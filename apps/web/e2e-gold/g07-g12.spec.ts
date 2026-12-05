@@ -18,9 +18,12 @@ const MOB = "mobile" as const;
 type Device = "desktop" | "mobile";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://127.0.0.1:8995";
-const EVID_ROOT =
-	"/Users/haizhao/project/haizhao/COMMUNITY-PRODUCT-MAP/evidence/" +
-	(process.env.E2E_EVID_RUN ?? "RUN-20261124-B4FINAL");
+// 证据根目录：默认落在原责任人的产品地图仓库；换机器运行时用 E2E_EVID_ROOT 指到可写目录
+const EVID_ROOT = path.join(
+	process.env.E2E_EVID_ROOT ??
+		"/Users/haizhao/project/haizhao/COMMUNITY-PRODUCT-MAP/evidence",
+	process.env.E2E_EVID_RUN ?? "RUN-20261124-B4FINAL",
+);
 const SHA = process.env.E2E_SHA ?? "8455f750ebe88c448c5fc18e29fb2036ebcb8420";
 const STATE_FILE = path.join(__dirname, "g7-state.json");
 
@@ -420,11 +423,12 @@ async function decodeQrFromSvg(
 	}
 }
 
-/** 降级读法：slides 页「复制链接」按钮写剪贴板 → navigator.clipboard.readText。 */
-async function readQrUrlViaClipboard(page: Page): Promise<string> {
-	await page.getByRole("button", { name: "复制链接" }).click();
-	await page.waitForTimeout(500);
-	return page.evaluate(() => navigator.clipboard.readText());
+/**
+ * 降级读法：投屏页二维码现在常驻展开（add-event-submission-showcase），
+ * 外层就是指向投票页的链接，解码失败时直接读它的 href。
+ */
+async function readQrUrlFromHref(page: Page): Promise<string> {
+	return (await page.locator('[data-testid="slide-qr"]').getAttribute("href")) ?? "";
 }
 
 // ============================================================ //
@@ -527,7 +531,7 @@ test.describe
 			expect(
 				await page.locator("text=作品甲-alpha").count(),
 			).toBeGreaterThan(0);
-			const qrSvg = page.locator('button[aria-label="放大二维码"] svg');
+			const qrSvg = page.locator('[data-testid="slide-qr"] svg');
 			await expect(qrSvg.first()).toBeVisible();
 			notes["initialSubmission"] = "alpha";
 			await shot(page, domain, caseId, "01-slides-initial", DESK);
@@ -615,23 +619,19 @@ test.describe
 			await page.goto(`${BASE}/events/${evG7}/submissions/slides`);
 			await page.waitForSelector("text=作品甲-alpha", { timeout: 30000 });
 
-			// ---- 解码 slides 二维码（本地 BarcodeDetector；失败降级 clipboard） ----
-			const qrSvg = page.locator('button[aria-label="放大二维码"] svg');
+			// ---- 解码 slides 二维码（本地 BarcodeDetector；失败降级读链接 href） ----
+			const qrSvg = page.locator('[data-testid="slide-qr"] svg');
 			await expect(qrSvg.first()).toBeVisible();
 			await qrSvg.first().waitFor({ state: "visible" });
 			await page.waitForTimeout(600);
 			let decoded = await decodeQrFromSvg(page, qrSvg.first());
 			if (!decoded.ok) {
-				const clip = await page
-					.context()
-					.grantPermissions(["clipboard-read", "clipboard-write"])
-					.then(() => readQrUrlViaClipboard(page))
-					.catch(() => "");
-				if (clip) {
+				const href = await readQrUrlFromHref(page);
+				if (href) {
 					decoded = {
 						ok: true,
-						url: clip,
-						method: "clipboard-fallback",
+						url: href,
+						method: "href-fallback",
 					};
 				}
 			}

@@ -12,11 +12,13 @@ import {
 	useCreateSubmission,
 	useUpdateSubmission,
 } from "@/features/event-submissions/hooks";
+import { resolvePageSnapshotPayload } from "@/features/event-submissions/page-snapshot-utils";
 import { submissionFormSchema } from "@/features/event-submissions/schema";
 import type {
 	EventSubmission,
 	SubmissionFormConfig,
 	SubmissionFormValues,
+	SubmissionPageSnapshot,
 	UserSearchResult,
 } from "@/features/event-submissions/types";
 import { getTeamMemberCap } from "@/features/event-submissions/utils/team-join-policy";
@@ -74,6 +76,7 @@ import {
 	AttachmentUploader,
 } from "./AttachmentUploader";
 import { DynamicFormField } from "./DynamicFormField";
+import { PageSnapshotField } from "./PageSnapshotField";
 import { TeamSection } from "./TeamSection";
 import {
 	HH_INPUT,
@@ -250,6 +253,8 @@ export function EventSubmissionForm({
 					fileSize: attachment.fileSize,
 					order: attachment.order,
 				})) ?? [],
+			// 网页快照（tasks 4.6）：新建态为 null，编辑态回读已有快照
+			pageSnapshot: initialData?.pageSnapshot ?? null,
 			communityUseAuthorization:
 				initialData?.communityUseAuthorization ?? true,
 			customFields: initialCustomFields ?? {},
@@ -311,6 +316,8 @@ export function EventSubmissionForm({
 						order,
 					}),
 				),
+			// 快照对象可安全 JSON 序列化，随草稿保留（简报：保留即可）
+			pageSnapshot: watchedValues.pageSnapshot ?? null,
 		},
 		leader,
 		members,
@@ -446,6 +453,16 @@ export function EventSubmissionForm({
 								order,
 							}),
 						)
+				: undefined,
+			// 网页快照（tasks 4.6）：仅在链接字段启用时携带；「未改动不发」
+			// 由 resolvePageSnapshotPayload 裁决（一致 → 不带字段，避免重复
+			// 触发服务端图片审核；移除 → null）
+			pageSnapshot: demoUrlEnabled
+				? resolvePageSnapshotPayload(
+						(restValues.pageSnapshot ??
+							null) as SubmissionPageSnapshot | null,
+						initialData?.pageSnapshot ?? null,
+					)
 				: undefined,
 			customFields: normalizedCustomFields,
 		};
@@ -657,54 +674,79 @@ export function EventSubmissionForm({
 									/>
 								)}
 								{demoUrlEnabled && (
-									<FormField
-										control={form.control}
-										name="demoUrl"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel
-													className={HH_FIELD_LABEL}
-												>
-													{demoUrlLabel}{" "}
-													{demoUrlRequired ? (
-														<span
-															className={
-																HH_REQUIRED_STAR
-															}
-														>
-															*
-														</span>
-													) : (
-														<span className="text-xs font-normal text-hh-muted">
-															(选填)
-														</span>
-													)}
-												</FormLabel>
-												<FormControl>
-													<Input
-														className={HH_INPUT}
-														placeholder={
-															demoUrlPlaceholder
+									<>
+										<FormField
+											control={form.control}
+											name="demoUrl"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel
+														className={
+															HH_FIELD_LABEL
 														}
-														{...field}
-													/>
-												</FormControl>
-												{demoUrlDescription && (
-													<FormDescription
-														className={cn(
-															"mt-1.5",
-															HH_FIELD_HELP,
-														)}
 													>
-														{demoUrlDescription}
-													</FormDescription>
-												)}
-												<FormMessage
-													className={HH_FIELD_ERROR}
-												/>
-											</FormItem>
-										)}
-									/>
+														{demoUrlLabel}{" "}
+														{demoUrlRequired ? (
+															<span
+																className={
+																	HH_REQUIRED_STAR
+																}
+															>
+																*
+															</span>
+														) : (
+															<span className="text-xs font-normal text-hh-muted">
+																(选填)
+															</span>
+														)}
+													</FormLabel>
+													<FormControl>
+														<Input
+															className={HH_INPUT}
+															placeholder={
+																demoUrlPlaceholder
+															}
+															{...field}
+														/>
+													</FormControl>
+													{demoUrlDescription && (
+														<FormDescription
+															className={cn(
+																"mt-1.5",
+																HH_FIELD_HELP,
+															)}
+														>
+															{demoUrlDescription}
+														</FormDescription>
+													)}
+													<FormMessage
+														className={
+															HH_FIELD_ERROR
+														}
+													/>
+												</FormItem>
+											)}
+										/>
+										{/* 网页快照（tasks 4.6）：仅链接字段启用时出现在链接输入框下方 */}
+										<FormField
+											control={form.control}
+											name="pageSnapshot"
+											render={({ field }) => (
+												<FormItem>
+													<PageSnapshotField
+														eventId={eventId}
+														value={
+															(field.value ??
+																null) as SubmissionPageSnapshot | null
+														}
+														onChange={
+															field.onChange
+														}
+													/>
+												</FormItem>
+											)}
+										/>
+									</>
 								)}
 							</div>
 							<FormField

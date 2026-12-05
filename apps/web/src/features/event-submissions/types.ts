@@ -67,6 +67,18 @@ export type SubmissionAward = {
 	};
 };
 
+/**
+ * 作品页面快照（add-event-submission-showcase §8）：随活动作品提交记录存放，
+ * 展示优先级见 §12。与提交时的作品数据快照（projectSnapshot）无关。
+ */
+export interface SubmissionPageSnapshot {
+	url: string;
+	capturedAt: string | null;
+	width: number | null;
+	height: number | null;
+	source: "capture" | "upload" | null;
+}
+
 export interface EventSubmission {
 	id: string;
 	submissionId: string;
@@ -85,6 +97,7 @@ export interface EventSubmission {
 	submittedAt?: string | null;
 	updatedAt?: string | null;
 	coverImage?: string | null;
+	pageSnapshot?: SubmissionPageSnapshot | null;
 	attachments: SubmissionAttachment[];
 	teamLeader: SubmissionTeamMember | null;
 	teamMembers: SubmissionTeamMember[];
@@ -139,6 +152,11 @@ export interface SubmissionFormValues {
 	 */
 	knownTeamMemberIds?: string[];
 	attachments?: SubmissionAttachmentInput[];
+	/**
+	 * 网页快照（add-event-submission-showcase §8/§11）：对象=新增/替换，
+	 * null=移除，不带该字段=不动。服务端创建/部分更新接口已接受。
+	 */
+	pageSnapshot?: SubmissionPageSnapshot | null;
 	communityUseAuthorization: boolean;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	customFields?: Record<string, any>;

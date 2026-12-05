@@ -41,6 +41,9 @@ import { useEffect, useMemo, useState } from "react";
  *
  * 全页常驻（T-SHELL-V31-04 SH-M1 翻案：移除详情/个人主页/创建页隐藏，对齐
  * 花火原型——原型移动端所有页面 TabBar 常驻，MOBILE-AUDIT 证据）。
+ * 唯一例外：投屏模式路由（/events/{id}/submissions/slides）整条不渲染——
+ * 投屏页 fixed inset-0 铺满视口，底栏只会盖住它的底部翻页/操作按钮
+ * （add-event-submission-showcase，判断见渲染前）。
  * 桌面不渲染（lg:hidden，lg=901px，C-03）。
  */
 
@@ -162,6 +165,15 @@ export function TabBar() {
 			tab.href,
 			tab.key === "home" ? true : undefined,
 		);
+
+	// 投屏模式（add-event-submission-showcase）：该路由下整条不渲染（见文件头
+	// 例外说明）。段边界用正则锚定并允许末尾斜杠，裸 startsWith 会把
+	// /submissions/slides-extra 之类前缀撞名路径误隐藏。
+	const isSlideShowcaseRoute =
+		/^\/events\/[^/]+\/submissions\/slides\/?$/.test(normalizedPathname);
+	if (isSlideShowcaseRoute) {
+		return null;
+	}
 
 	return (
 		<nav

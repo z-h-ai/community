@@ -97,6 +97,26 @@ export const storageReferenceMatches = (
 ): boolean => resolveStorageReference(value, bucket) === storagePath;
 
 /**
+ * 引用值是否指向活动 <eventId> 目录下的受管对象（events/<eventId>/ 前缀）。
+ *
+ * 兼容三种引用形态：local 回读路径 `/api/uploads/file/<bucket>/<key>`、
+ * 受管域名的绝对地址、裸 storage path。提交删除链用它过滤附件/截图清单——
+ * 这些引用是客户端可传字段，历史上可能指向本站任意对象，直接删除会成为
+ * 越权删除原语；合法上传都落在 `events/<eventId>/submissions|custom-fields/` 下。
+ */
+export const isEventObjectUrl = (
+	value: string | null | undefined,
+	eventId: string,
+	bucket: string,
+): boolean => {
+	const storagePath = resolveStorageReference(value, bucket);
+	if (!storagePath) {
+		return false;
+	}
+	return storagePath.startsWith(`events/${eventId}/`);
+};
+
+/**
  * 按引用值删除存储对象。返回 false 表示引用非受管对象或 local 文件不存在；
  * S3 分支删除失败会抛错由调用方决定是否吞掉。
  */

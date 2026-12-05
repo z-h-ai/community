@@ -60,10 +60,11 @@ afterEach(() => {
 });
 
 describe("启动迁移表", () => {
-	it("至少登记 displayUsername 与 teamJoinToken 两条迁移", () => {
+	it("至少登记 displayUsername、teamJoinToken 与 pageSnapshot 三条迁移", () => {
 		expect(STARTUP_MIGRATIONS.map((migration) => migration.name)).toEqual([
 			"user.displayUsername",
 			"event_project_submission.teamJoinToken",
+			"event_project_submission.pageSnapshot",
 		]);
 	});
 
@@ -94,8 +95,12 @@ describe("启动迁移表", () => {
 	});
 
 	it("teamJoinToken：真实表名 event_project_submission + 唯一索引", () => {
-		const [alter, index] =
-			STARTUP_MIGRATIONS[STARTUP_MIGRATIONS.length - 1].statements;
+		const teamJoinMigration = STARTUP_MIGRATIONS.find(
+			(migration) =>
+				migration.migration === "20261128100000_add_team_join_token",
+		);
+		expect(teamJoinMigration).toBeDefined();
+		const [alter, index] = teamJoinMigration.statements;
 
 		expect(normalize(alter)).toBe(
 			'ALTER TABLE "event_project_submission" ADD COLUMN IF NOT EXISTS "teamJoinToken" TEXT',

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>评审台 · 作品投屏与详情页原型</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#111827;background:#eef0f4}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.bar{flex:none;height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#fff;border-bottom:1px solid #e5e7eb;font-size:13px}
+.bar h1{flex:none;font-size:14px;font-weight:600;margin:0;white-space:nowrap}
+.tag{flex:none;font-size:11px;padding:3px 8px;border-radius:999px;background:#fef3c7;color:#92400e;white-space:nowrap}
+.tag.info{background:#e0e7ff;color:#3730a3}
+.grow{flex:1;min-width:0}
+.bar button,.bar select{height:32px;font:inherit;font-size:13px;border:1px solid #d1d5db;border-radius:8px;background:#fff;padding:0 10px;color:#111827;flex:none}
+.bar button:hover{background:#f3f4f6}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:#4b5563;white-space:nowrap;flex:none}
+.main{flex:1;min-height:0;display:flex}
+.side{flex:none;width:312px;background:#fff;border-right:1px solid #e5e7eb;overflow-y:auto;padding:12px;scrollbar-width:thin}
+.side.hidden{display:none}
+.side h2{font-size:12px;font-weight:600;color:#6b7280;margin:14px 0 6px}
+.side h2:first-child{margin-top:0}
+.grp{font-size:11px;font-weight:600;color:#9ca3af;margin:10px 0 4px}
+.s{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:8px;font-size:13px;color:#111827;border:0;background:none;cursor:pointer}
+.s:hover{background:#f3f4f6}
+.s.on{background:#111827;color:#fff}
+.s small{display:block;color:#9ca3af;font-size:11px;margin-top:1px}
+.s.on small{color:#d1d5db}
+.note{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid #e5e7eb;margin-top:6px;font:inherit;font-size:12px;line-height:1.55;color:#374151;background:#fff;cursor:pointer}
+.note:hover{border-color:#111827;background:#f9fafb}
+.note.static{cursor:default;border-color:transparent;background:#f9fafb}
+.note b{display:block;font-size:13px;color:#111827;margin-bottom:2px}
+.note span{display:block;color:#6b7280}
+.pending{font-size:12px;line-height:1.6;color:#374151;padding:8px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a}
+.pending b{display:block;color:#92400e;margin-bottom:2px}
+.pending ol{margin:0;padding-left:18px}
+.stage{flex:1;min-width:0;position:relative;overflow:hidden;display:grid;place-items:center;padding:24px;
+	background:repeating-conic-gradient(#e5e7eb 0 25%,#f3f4f6 0 50%) 0 0/24px 24px}
+.vp{position:relative;flex:none;box-shadow:0 12px 40px rgba(15,23,42,.28);background:#000}
+.vp iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000;display:block}
+.status{flex:none;height:30px;display:flex;align-items:center;gap:16px;padding:0 14px;background:#fff;border-top:1px solid #e5e7eb;font-size:12px;color:#4b5563;font-variant-numeric:tabular-nums}
+.status span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){
+	.bar h1,.chk,.tag.info{display:none}
+	.side{position:fixed;left:0;top:48px;bottom:0;z-index:20;width:min(86vw,320px);box-shadow:0 0 0 100vmax rgba(0,0,0,.3)}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+	<button id="menu" type="button" aria-label="页面与说明" aria-expanded="true">☰</button>
+	<h1>作品投屏与详情页 · 原型</h1>
+	<span class="tag">产品构想 · 非真实实现</span><span class="tag info">演示数据</span>
+	<span class="grow"></span>
+	<select id="vp" aria-label="分辨率"></select>
+	<select id="zoom" aria-label="缩放"></select>
+	<label class="chk"><input type="checkbox" id="follow" checked>切换页面时用默认分辨率</label>
+	<button id="reset" type="button">重置</button>
+</header>
+<div class="main">
+	<aside class="side" id="side" aria-label="页面与说明">
+		<h2>页面</h2>
+		<div id="list"></div>
+		<h2>本页说明 <span id="count"></span></h2>
+		<div id="notes"></div>
+		<h2>整体待确认</h2>
+		<div class="pending"><b>看完请回这 5 点</b>
+			<ol>
+				<li>Q5：提交时「一键截取」（调起浏览器选择标签页）加上传/粘贴兜底，是否采用。</li>
+				<li>主持人控件改为四角悬浮、画面铺满整屏（原先是上下各占一条）。</li>
+				<li>详情页手机端改为媒体在最前面（原先要先滑过作品信息）。</li>
+				<li>亮点的条数和长度上限。</li>
+				<li>大屏上是否还保留「放大二维码」。</li>
+			</ol>
+		</div>
+	</aside>
+	<div class="stage" id="stage"><div class="vp" id="vpbox"><iframe id="frame" title="产品原型" src="prototype.html?scene=slide-snapshot"></iframe></div></div>
+</div>
+<footer class="status"><span id="size"></span><span>点「本页说明」会在画面里高亮对应位置；投屏页里可以用 ← → 翻页。</span></footer>
+
+<script>
+(()=>{
+'use strict';
+const CH='showcase-review';
+const VPS={
+	'1080p':[1920,1080,'1080p（设计基准）'],
+	'720p':[1280,720,'720p 投影 / 笔记本'],
+	'2k':[2560,1440,'2K'],
+	'4k':[3840,2160,'4K'],
+	'4x3':[1024,768,'4:3 旧投影'],
+	'uw':[2560,1080,'21:9 超宽屏'],
+	'laptop':[1280,800,'笔记本 1280×800'],
+	'phone':[390,844,'手机竖屏 390×844'],
+	'tablet':[768,1024,'平板竖屏']
+};
+const SCENES=[
+	{id:'slide-snapshot',group:'投屏模式',title:'有网页快照的作品',vp:'1080p',sub:'横屏铺满 · 投票进行中',notes:[
+		{n:null,t:'整屏等比缩放',b:'按 1920×1080 设计，整体等比缩放。720p、2K、4K 下版式完全一致，非 16:9 的屏幕居中、两侧留黑边。可在右上角切换分辨率查看。'},
+		{n:null,t:'主持人控件改为四角悬浮',b:'现状：标题栏和底栏各占一行，1080p 下 16:9 画面只有 1600×900。改动：画面铺满整屏，控件缩成四角的悬浮按钮并保持常显。待确认位置是否合适。'},
+		{n:'media',t:'媒体区固定 16:9',b:'现状：媒体占左 8 栏并拉满高度，图片上下留黑边。改动：媒体区固定 16:9 铺满左栏，快照原样显示。有封面和快照时可在左上角切换。'},
+		{n:'link',t:'「打开作品页面」常驻显示',b:'现状：按钮只在鼠标悬停媒体区时出现，投影和触屏上看不见。改动：常驻在媒体区右上角；点击画面本身或这个按钮，都在新标签页打开作品链接。'},
+		{n:'points',t:'亮点最多 3 条，每条一行',b:'现状：最多 4 条、每条最多 88 字，18px 细体，远处看不清。改动：最多 3 条、每条一行（约 18 字以内），超出省略，36px 中等字重。待确认条数和长度。'},
+		{n:'qr',t:'二维码放大到画面高度约三分之一',b:'现状：约 180–260px，可折叠，旁边还有复制和放大按钮。改动：1080p 下 328px，旁边只留一句提示和投票状态；复制、放大按钮移除。待确认是否还需要放大按钮。'},
+		{n:null,t:'手机竖屏',b:'切到「手机竖屏」分辨率查看：媒体、标题、亮点在上，下面是「为这个作品投票」和「打开作品页面」两个按钮，不再放二维码（自己扫不了自己的屏幕）。'}
+	]},
+	{id:'slide-video',group:'投屏模式',title:'视频作品 · 投票已结束',vp:'1080p',sub:'横屏 · 获奖与票数',notes:[
+		{n:null,t:'这一屏同时演示两种情况',b:'作品只有演示视频，没有封面和快照；活动投票已经结束。'},
+		{n:'media-video',t:'视频不会被误点跳转',b:'点击视频是播放，不会跳走。所以链接入口只靠右上角的「打开作品页面」按钮，不再把画面整体做成可点。'},
+		{n:'link-video',t:'链接入口位置与上一屏一致',b:'始终在媒体区右上角，观众和主持人在每个作品上都能在同一位置找到它。'},
+		{n:null,t:'投票结束后显示结果',b:'二维码改为「扫码查看」，指向作品详情页；标题右侧出现票数和获奖标记。投票进行中不显示票数，沿用现有规则。'}
+	]},
+	{id:'slide-link-only',group:'投屏模式',title:'没有素材、只有链接',vp:'1080p',sub:'横屏 · 空媒体',notes:[
+		{n:'media-empty',t:'没有封面也没有快照时',b:'占位卡片整体可点，按钮直接打开作品链接。待确认文案。'},
+		{n:null,t:'亮点不足 3 条',b:'只显示已有的条数，不补占位。'}
+	]},
+	{id:'detail',group:'作品详情页',title:'大屏与手机布局',vp:'1080p',sub:'媒体在左 · 字号随屏幕放大',notes:[
+		{n:'media',t:'大屏下铺满整屏，媒体在左',b:'现状：信息在左、媒体在右，整页放在最大 1152px 的容器里，正文 14px。改动：铺满整屏，媒体在左（与投屏页一致），信息在右、可滚动，字号随屏幕宽度放大，1080p 下正文 30px。'},
+		{n:'link',t:'「打开作品页面」常驻显示',b:'与投屏页同一个位置、同一种样式。手机上原来因为悬停才出现而点不出来，现在直接点。'},
+		{n:'thumbs',t:'其他附件保留',b:'展示图片、视频和文档仍然列在媒体下方，一排四个。'},
+		{n:'vote',t:'投票卡片保留',b:'标题、投一票、二维码、复制与分享都保留；二维码随屏幕放大，提示语移到标题下方，不再挤成两行。'},
+		{n:'open-slides',t:'「投屏模式」入口保留',b:'手机上也能进入。原来手机上没有这个按钮，因为投屏页没有竖屏布局。'},
+		{n:null,t:'手机竖屏：媒体在最前',b:'切到「手机竖屏」分辨率查看。现状要先滑过整段作品信息才能看到图和链接。改动：媒体、附件、标题、投票卡片在前，介绍、团队、补充信息在后。待确认是否接受这个顺序。'}
+	]},
+	{id:'capture-form',group:'提交作品',title:'提交表单 · 尚无快照',vp:'laptop',sub:'一键截取入口',notes:[
+		{n:'capture-btn',t:'「一键截取页面快照」',b:'点击后调起浏览器的屏幕共享选择框，提交者选一个标签页，只取一帧画面。旁边的「上传截图」是兜底，并支持直接粘贴系统截图。这是对 Q5 的回答，待确认是否采用。'},
+		{n:null,t:'为什么不是全自动',b:'浏览器不允许网页截取另一个网站的页面，所以必须由提交者点一下并选择标签页。iOS Safari 和微信内置浏览器不支持，见「不支持截取的浏览器」一屏。'}
+	]},
+	{id:'capture-picker',group:'提交作品',title:'浏览器选择要分享的标签页',vp:'laptop',sub:'浏览器弹窗',notes:[
+		{n:'picker',t:'这是浏览器自己的弹窗',b:'不同浏览器外观不同，这里按 Chrome 画。提交者选开着作品页面的标签页，点「分享」。可以点其他标签页试试，下一屏会显示对应画面。'}
+	]},
+	{id:'capture-confirm',group:'提交作品',title:'确认截取结果',vp:'laptop',sub:'先看后用',notes:[
+		{n:'confirm',t:'截到的一帧先给提交者确认',b:'此时已经停止共享屏幕，只保留这一帧。「重新截取」会再次调起浏览器弹窗。'}
+	]},
+	{id:'capture-done',group:'提交作品',title:'提交表单 · 已有快照',vp:'laptop',sub:'可重截或移除',notes:[
+		{n:'snapshot',t:'快照随表单保存',b:'之后可以重截或移除。组织者在作品管理页也可以用同一个按钮重截，服务器不需要装浏览器。'}
+	]},
+	{id:'capture-unsupported',group:'提交作品',title:'不支持截取的浏览器',vp:'phone',sub:'iOS Safari · 微信内置',notes:[
+		{n:'upload-only',t:'只显示上传入口',b:'iOS Safari 和微信内置浏览器没有屏幕共享接口，这些用户上传系统截图即可。没有快照时，投屏页和详情页回退到封面图。'}
+	]}
+];
+const ZOOMS=[['fit','适应窗口'],['0.25','25%'],['0.5','50%'],['0.75','75%'],['1','100%']];
+const $=id=>document.getElementById(id);
+const frame=$('frame'),box=$('vpbox'),stage=$('stage'),side=$('side');
+let scene=SCENES[0],vp='1080p',zoom='fit',session=Math.random().toString(36).slice(2),epoch=0,ready=false;
+
+function fill(select,items,current){
+	select.innerHTML='';
+	for(const [value,label] of items){const o=document.createElement('option');o.value=value;o.textContent=label;select.appendChild(o)}
+	select.value=current;
+}
+fill($('vp'),Object.entries(VPS).map(([k,v])=>[k,`${v[2]} · ${v[0]}×${v[1]}`]),vp);
+fill($('zoom'),ZOOMS,zoom);
+
+function renderList(){
+	const root=$('list');root.innerHTML='';let group=null;
+	for(const s of SCENES){
+		if(s.group!==group){group=s.group;const g=document.createElement('div');g.className='grp';g.textContent=group;root.appendChild(g)}
+		const b=document.createElement('button');b.type='button';b.className='s'+(s===scene?' on':'');
+		b.innerHTML='';b.append(s.title);const small=document.createElement('small');small.textContent=s.sub;b.appendChild(small);
+		b.addEventListener('click',()=>go(s,true));root.appendChild(b);
+	}
+}
+function renderNotes(){
+	const root=$('notes');root.innerHTML='';
+	scene.notes.forEach(note=>{
+		const b=document.createElement('button');b.type='button';b.className='note'+(note.n?'':' static');
+		const t=document.createElement('b');t.textContent=note.t;const d=document.createElement('span');d.textContent=note.b;
+		b.append(t,d);
+		if(note.n)b.addEventListener('click',()=>frame.contentWindow.postMessage({channel:CH,type:'reveal',note:note.n,session,epoch},'*'));
+		root.appendChild(b);
+	});
+	$('count').textContent=`（${scene.notes.length}）`;
+}
+function go(s,follow){
+	scene=s;
+	if(follow&&$('follow').checked){vp=s.vp;$('vp').value=vp}
+	epoch++;ready=false;
+	frame.contentWindow.postMessage({channel:CH,type:'show-scene',scene:s.id,session,epoch},'*');
+	history.replaceState(null,'',`#scene=${s.id}&vp=${vp}`);
+	renderList();renderNotes();apply();
+}
+function apply(){
+	const [w,h]=VPS[vp];
+	const pad=48;
+	const fit=Math.max(0.02,Math.min((stage.clientWidth-pad)/w,(stage.clientHeight-pad)/h,1));
+	const scale=zoom==='fit'?fit:Number(zoom);
+	box.style.width=`${w*scale}px`;box.style.height=`${h*scale}px`;
+	const st=frame.style;st.width=`${w}px`;st.height=`${h}px`;st.transform=`scale(${scale})`;
+	$('size').textContent=`${scene.group} · ${scene.title} — ${w}×${h}，显示比例 ${Math.round(scale*100)}%`;
+}
+frame.addEventListener('load',()=>{ready=true;epoch++;frame.contentWindow.postMessage({channel:CH,type:'show-scene',scene:scene.id,session,epoch},'*')});
+$('vp').addEventListener('change',e=>{vp=e.target.value;history.replaceState(null,'',`#scene=${scene.id}&vp=${vp}`);apply()});
+$('zoom').addEventListener('change',e=>{zoom=e.target.value;apply()});
+$('menu').addEventListener('click',()=>{side.classList.toggle('hidden');$('menu').setAttribute('aria-expanded',String(!side.classList.contains('hidden')));apply()});
+$('reset').addEventListener('click',()=>{frame.src=`prototype.html?scene=${scene.id}`});
+window.addEventListener('resize',apply);
+
+const hash=new URLSearchParams(location.hash.slice(1));
+const linked=SCENES.find(s=>s.id===hash.get('scene'));
+if(linked)scene=linked;
+if(VPS[hash.get('vp')])vp=hash.get('vp');
+$('vp').value=vp;
+renderList();renderNotes();apply();
+if(scene!==SCENES[0]){epoch++;frame.src=`prototype.html?scene=${scene.id}`}
+history.replaceState(null,'',`#scene=${scene.id}&vp=${vp}`);
+})();
+</script>
+</body>
+</html>
