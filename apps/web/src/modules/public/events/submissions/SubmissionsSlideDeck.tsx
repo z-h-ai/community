@@ -269,10 +269,34 @@ export function SubmissionsSlideDeck({
 	);
 	// 当前显示的媒体项默认第一项（快照优先），作品切换时重置
 	const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+	// 图片类媒体加载失败（快照地址失效等）：从媒体链里剔除并回退到下一项，
+	// 全部失效则显示占位卡，不出现破图（spec「快照加载失败」）。作品切换时重置。
+	const [failedMediaUrls, setFailedMediaUrls] = useState<ReadonlySet<string>>(
+		() => new Set(),
+	);
 	const currentSubmissionId = currentSubmission?.id ?? null;
 	useEffect(() => {
 		setActiveMediaIndex(0);
+		setFailedMediaUrls(new Set());
 	}, [currentSubmissionId]);
+	const visibleMedia = useMemo<SlideMedia>(
+		() => ({
+			...slideMedia,
+			items: slideMedia.items.filter(
+				(item) => !failedMediaUrls.has(item.url),
+			),
+		}),
+		[failedMediaUrls, slideMedia],
+	);
+	const visibleMediaCount = visibleMedia.items.length;
+	useEffect(() => {
+		setActiveMediaIndex((prev) =>
+			Math.min(prev, Math.max(visibleMediaCount - 1, 0)),
+		);
+	}, [visibleMediaCount]);
+	const handleMediaError = useCallback((url: string) => {
+		setFailedMediaUrls((prev) => new Set(prev).add(url));
+	}, []);
 
 	// PERF-MEDIA-03：后台预取下一个作品的媒体；当前作品已预取则用本地地址
 	const resolveMediaSrc = useNextMediaPrefetch(
@@ -376,9 +400,10 @@ export function SubmissionsSlideDeck({
 								className={styles.enter}
 							>
 								<SlideMediaArea
-									media={slideMedia}
+									media={visibleMedia}
 									activeIndex={activeMediaIndex}
 									onActiveIndexChange={setActiveMediaIndex}
+									onMediaError={handleMediaError}
 									submission={mediaSource as EventSubmission}
 									workUrl={workUrl}
 									mediaSrc={resolveMediaSrc}
@@ -582,9 +607,10 @@ export function SubmissionsSlideDeck({
 							</header>
 							<div className={styles.main}>
 								<SlideMediaArea
-									media={slideMedia}
+									media={visibleMedia}
 									activeIndex={activeMediaIndex}
 									onActiveIndexChange={setActiveMediaIndex}
+									onMediaError={handleMediaError}
 									submission={mediaSource as EventSubmission}
 									workUrl={workUrl}
 									mediaSrc={resolveMediaSrc}
@@ -664,7 +690,7 @@ export function SubmissionsSlideDeck({
 						<div className={styles.nav}>
 							<span className={styles.hint}>
 								{workUrl && currentSubmission
-									? slideMedia.items[activeMediaIndex]
+									? visibleMedia.items[activeMediaIndex]
 											?.kind === "video"
 										? "← → 或空格切换 · F 全屏 · 点击「打开作品页面」访问网站"
 										: "← → 或空格切换 · F 全屏 · 点击画面打开作品"
@@ -744,6 +770,8 @@ interface SlideMediaAreaProps {
 	/** 当前显示的媒体项下标（默认 0 = 快照 → 封面 → 附件链头） */
 	activeIndex: number;
 	onActiveIndexChange: (index: number) => void;
+	/** 图片加载失败时上报其地址，由上层从媒体链里剔除并回退 */
+	onMediaError?: (url: string) => void;
 	submission: EventSubmission;
 	/** 已通过 getSafeExternalUrl 校验的作品链接；null = 不渲染入口 */
 	workUrl: string | null;
@@ -764,6 +792,7 @@ function SlideMediaArea({
 	media,
 	activeIndex,
 	onActiveIndexChange,
+	onMediaError,
 	submission,
 	workUrl,
 	mediaSrc,
@@ -809,6 +838,7 @@ function SlideMediaArea({
 						src={mediaSrc(activeItem.url)}
 						alt={submission.name}
 						className={styles.fit}
+						onError={() => onMediaError?.(activeItem.url)}
 					/>
 				)
 			) : null}
