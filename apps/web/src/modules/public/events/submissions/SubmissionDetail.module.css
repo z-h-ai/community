@@ -105,6 +105,30 @@
 	color: #fff;
 }
 
+/* 来源项目 / 来源活动（qa 合同 community-origin-*）：与返回列表同排。
+ * 手机窄屏三个文字入口放不下 → 来源项目收成纯图标（aria-label 兜底），
+ * 大屏起恢复文字；来源活动文字常显。 */
+.originLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 44px;
+	padding: 0 8px 0 0;
+	font-size: var(--fs-btn);
+	font-weight: 600;
+	color: var(--ink2);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.originLink:hover {
+	color: #fff;
+}
+
+.originLinkText {
+	display: none;
+}
+
 .barBtn {
 	display: inline-flex;
 	align-items: center;
@@ -247,8 +271,10 @@
 	text-decoration: none;
 }
 
+/* 悬停只换底色：emLink 带 stretched，filter 会让点击层缩回只剩按钮
+ * （见 .workLinkPill 注，审查 B3） */
 .emLink:hover {
-	filter: brightness(1.06);
+	background: linear-gradient(to right, #86efac, #4ade80);
 }
 
 .emptyFace {
@@ -732,6 +758,14 @@
 
 	.back {
 		height: var(--btnh);
+	}
+
+	.originLink {
+		height: var(--btnh);
+	}
+
+	.originLinkText {
+		display: inline;
 	}
 
 	.barBtn {

@@ -6,6 +6,7 @@ import {
 	ArrowUpRight,
 	Copy,
 	ExternalLink,
+	FolderOpen,
 	Heart,
 	Loader2,
 	Play,
@@ -478,6 +479,30 @@ export function SubmissionDetail({
 						<ArrowLeft aria-hidden className={styles.glyph} />
 						返回列表
 					</Link>
+					{/* qa 合同标识：投稿详情上的真实项目/活动返回链接（基线
+					 * 88955a4 恢复，href 规则与 testid 原样保留）。手机窄屏三个
+					 * 文字入口放不下 → 来源项目收成纯图标（aria-label 兜底），
+					 * 大屏起恢复文字；来源活动文字常显 */}
+					{submission.projectId ? (
+						<Link
+							href={`/projects/${submission.projectId}`}
+							data-testid="community-origin-project"
+							aria-label="来源项目"
+							className={styles.originLink}
+						>
+							<FolderOpen aria-hidden className={styles.glyph} />
+							<span className={styles.originLinkText}>
+								来源项目
+							</span>
+						</Link>
+					) : null}
+					<Link
+						href={`/events/${submission.eventId}`}
+						data-testid="community-origin-event"
+						className={styles.originLink}
+					>
+						来源活动
+					</Link>
 				</div>
 				<div className={styles.barRight}>
 					{isLeader && (
@@ -518,8 +543,9 @@ export function SubmissionDetail({
 								onError={handleMediaError}
 								className={styles.fit}
 							>
+								{/* 不带 default：字幕在播放器菜单手动打开，
+								 * 避免播放时默认叠加一句话介绍（审查 B5） */}
 								<track
-									default
 									kind="captions"
 									srcLang={captionLang}
 									label={captionLabel}

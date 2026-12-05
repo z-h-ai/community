@@ -328,6 +328,35 @@ describe("SubmissionDetail 静态渲染（E2E 验收钩子）", () => {
 		);
 	});
 
+	it("来源项目 / 来源活动入口保留（qa 合同 testid + href，审查 B2）", () => {
+		const html = render();
+		expect(
+			html.split('data-testid="community-origin-project"').length - 1,
+		).toBe(1);
+		expect(
+			html.split('data-testid="community-origin-event"').length - 1,
+		).toBe(1);
+		const project =
+			/<a[^>]*data-testid="community-origin-project"[^>]*>/.exec(
+				html,
+			)?.[0] ?? "";
+		const event =
+			/<a[^>]*data-testid="community-origin-event"[^>]*>/.exec(
+				html,
+			)?.[0] ?? "";
+		expect(project).toContain('href="/projects/p1"');
+		expect(event).toContain('href="/events/e1"');
+		// 手机窄屏来源项目收成纯图标 → aria-label 兜底可访问名称
+		expect(project).toContain('aria-label="来源项目"');
+		expect(html).toContain("来源活动");
+	});
+
+	it("无 projectId → 只渲染来源活动入口（来源项目不渲染）", () => {
+		const html = render({ projectId: null });
+		expect(html).not.toContain('data-testid="community-origin-project"');
+		expect(html).toContain('data-testid="community-origin-event"');
+	});
+
 	it("二维码放大按钮 aria-label 保持「放大二维码」", () => {
 		const html = render();
 		expect(html.split('aria-label="放大二维码"').length - 1).toBe(1);
