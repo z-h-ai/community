@@ -31,13 +31,15 @@ export const submissionFormSchema = z.object({
 		)
 		.default([]),
 	// 网页快照（add-event-submission-showcase §11）：与服务端请求体 zod
-	// 口径一致（url http/https 由服务端把关，这里只挡明显非法值）
+	// 口径一致。url 与附件同样放行站内绝对路径——local 上传驱动返回的就是
+	// /api/uploads/file/...，只认完整网址会拦下整个表单（附件 S3EV-5 同坑）
 	pageSnapshot: z
 		.object({
 			url: z
 				.string()
 				.min(1)
-				.refine((v) => URL.canParse(v)),
+				.max(2048)
+				.refine((v) => v.startsWith("/") || URL.canParse(v)),
 			capturedAt: z.string().nullable(),
 			width: z.number().int().positive().nullable(),
 			height: z.number().int().positive().nullable(),
