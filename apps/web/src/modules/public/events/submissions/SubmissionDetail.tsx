@@ -5,6 +5,7 @@ import {
 	ArrowLeft,
 	ArrowUpRight,
 	Copy,
+	ExternalLink,
 	Heart,
 	Loader2,
 	Play,
@@ -25,6 +26,7 @@ import {
 	useVoteSubmission,
 } from "@/features/event-submissions/hooks";
 import type { EventSubmission } from "@/features/event-submissions/types";
+import { getSafeExternalUrl } from "@/features/event-submissions/utils/safe-external-url";
 import { toVotingErrorMessage } from "@/features/event-submissions/utils/voting-error-messages";
 import type { HackathonVoting } from "@/features/hackathon/config";
 import { useSession } from "@/modules/account/auth/hooks/use-session";
@@ -32,29 +34,19 @@ import type { DemoSubmissionList } from "@/server/demo/types";
 import { cn } from "@community/lib-shared/utils";
 import { AudioPlayer } from "@community/ui/ui/audio-player";
 import { Avatar, AvatarFallback, AvatarImage } from "@community/ui/ui/avatar";
-import { Badge } from "@community/ui/ui/badge";
-import { Button } from "@community/ui/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@community/ui/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
+
 import { ShareSubmissionDialog } from "./ShareSubmissionDialog";
+import styles from "./SubmissionDetail.module.css";
+import { WorkLinkButton } from "./WorkLinkButton";
 import {
 	type GallerySubmission,
 	demoSubmissionListToGalleryResponse,
 	hasVoteCount,
 } from "./demo-view";
-import {
-	HH_BTN_GHOST,
-	HH_BTN_GHOST_SM,
-	HH_BTN_ICON_SM,
-	HH_BTN_PRIMARY,
-	HH_CARD_SOFT,
-	HH_MODAL_CONTENT,
-	HH_TAG,
-	HH_TAG_HOT,
-	HH_VOTE_BIG,
-	HH_VOTE_ON_BIG,
-} from "./hh-style";
+import { HH_MODAL_CONTENT } from "./hh-style";
 import { getSubmissionAudio, getSubmissionMediaForDetail } from "./types";
 import { useEventRegistrationStatus } from "./useEventRegistrationStatus";
 import { createFallbackCaptionSrc } from "./utils";
@@ -71,6 +63,78 @@ interface SubmissionDetailProps {
 	dataSource?: "demo" | "live";
 	/** demo 数据面：报名状态来自 demo 投影 */
 	demoRegistration?: "APPROVED" | "PENDING" | "WAITLISTED" | null;
+}
+
+/** 详情页媒体链的回退项（§12：视频 > 图片 > 封面 > 快照，首项由
+ * getSubmissionMediaForDetail 给出，这里只负责「下一项」） */
+export interface DetailMediaItem {
+	type: "video" | "image";
+	url: string;
+	name?: string;
+	origin?: "attachment" | "cover" | "snapshot";
+}
+
+interface DetailMediaChainSource {
+	attachments: EventSubmission["attachments"];
+	coverImage?: string | null;
+	pageSnapshot?: EventSubmission["pageSnapshot"];
+	name?: string | null;
+}
+
+/**
+ * 详情页媒体链回退序列（add-event-submission-showcase §12 / 任务 3.3）：
+ * 按「第一个视频 → 第一张图片 → 封面图 → 网页快照」构建完整链（按 url 去重，
+ * 与 getSubmissionMediaForDetail 同序），返回首项之后的各项，供主媒体
+ * 加载失败时逐项回退。首项本身由 getSubmissionMediaForDetail 提供，
+ * __tests__ 逐例比对两者头部一致。
+ */
+export function getDetailMediaFallbacks(
+	submission: DetailMediaChainSource,
+): DetailMediaItem[] {
+	const items: DetailMediaItem[] = [];
+	const pushItem = (item: DetailMediaItem) => {
+		if (item.url && !items.some((existing) => existing.url === item.url)) {
+			items.push(item);
+		}
+	};
+
+	const attachments = submission.attachments ?? [];
+
+	const video = attachments.find((a) => a.fileType === "video");
+	if (video) {
+		pushItem({ type: "video", url: video.fileUrl, name: video.fileName });
+	}
+
+	const image = attachments.find((a) => a.fileType === "image");
+	if (image) {
+		pushItem({
+			type: "image",
+			url: image.fileUrl,
+			name: image.fileName,
+			origin: "attachment",
+		});
+	}
+
+	if (submission.coverImage) {
+		pushItem({
+			type: "image",
+			url: submission.coverImage,
+			name: submission.name ?? undefined,
+			origin: "cover",
+		});
+	}
+
+	if (submission.pageSnapshot?.url) {
+		pushItem({
+			type: "image",
+			url: submission.pageSnapshot.url,
+			name: submission.name ?? undefined,
+			origin: "snapshot",
+		});
+	}
+
+	// 首项 = getSubmissionMediaForDetail 的结果，这里只回传其后的回退项
+	return items.slice(1);
 }
 
 const statusLabels: Record<string, string> = {
@@ -193,33 +257,11 @@ export function SubmissionDetail({
 		() => `submission-qr-collapsed:${submission.eventId}:${submission.id}`,
 		[submission.eventId, submission.id],
 	);
-	const [isQrCollapsed, setIsQrCollapsed] = useState(false);
 	const [isQrZoomOpen, setIsQrZoomOpen] = useState(false);
 	const voteUrl = useMemo(
 		() => (isVotingCurrentlyOpen ? `${submissionUrl}/vote` : submissionUrl),
 		[isVotingCurrentlyOpen, submissionUrl],
 	);
-
-	useEffect(() => {
-		try {
-			const raw = window.localStorage.getItem(qrStorageKey);
-			if (raw === null) return;
-			setIsQrCollapsed(raw === "1");
-		} catch {
-			// Ignore storage failures
-		}
-	}, [qrStorageKey]);
-
-	useEffect(() => {
-		try {
-			window.localStorage.setItem(
-				qrStorageKey,
-				isQrCollapsed ? "1" : "0",
-			);
-		} catch {
-			// Ignore storage failures
-		}
-	}, [isQrCollapsed, qrStorageKey]);
 
 	const userVotes = new Set(data?.userVotes ?? []);
 	const hasVoted = userVotes.has(submission.id);
@@ -378,10 +420,29 @@ export function SubmissionDetail({
 
 	// GallerySubmission 与 EventSubmission 在媒体/附件字段上同构（票数字段可选）
 	const mediaSource = submission as EventSubmission;
+	// 详情媒体链首项（视频 > 图片 > 封面 > 快照）沿用单元 1 的既定实现
 	const primaryMedia = useMemo(
 		() => getSubmissionMediaForDetail(mediaSource),
 		[mediaSource],
 	);
+	const mediaFallbacks = useMemo(
+		() => getDetailMediaFallbacks(mediaSource),
+		[mediaSource],
+	);
+	// 主媒体加载失败 → 回退到链的下一项；作品切换时重置
+	const [fallbackIndex, setFallbackIndex] = useState(0);
+	useEffect(() => {
+		setFallbackIndex(0);
+	}, [mediaFallbacks]);
+	const activeMedia =
+		fallbackIndex === 0
+			? primaryMedia
+			: fallbackIndex - 1 < mediaFallbacks.length
+				? mediaFallbacks[fallbackIndex - 1]
+				: null;
+	const handleMediaError = () => {
+		setFallbackIndex((index) => index + 1);
+	};
 	const primaryAudio = useMemo(
 		() => getSubmissionAudio(mediaSource),
 		[mediaSource],
@@ -389,6 +450,13 @@ export function SubmissionDetail({
 	const otherAttachments = submission.attachments.filter(
 		(a) => a.fileUrl !== primaryMedia?.url,
 	);
+	// 链接入口（§5）：只放行 http/https，其余不渲染入口
+	const safeWorkUrl = getSafeExternalUrl(submission.demoUrl);
+	const hasAudioOnlyStage = !activeMedia && Boolean(primaryAudio);
+	// 图片类媒体整块可点（视频不绑定点击，避免误触跳走）；空卡有链接时也可点
+	const isMediaClickable =
+		activeMedia?.type === "image" ||
+		(!activeMedia && !primaryAudio && Boolean(safeWorkUrl));
 
 	const captionLang = locale === "en" ? "en" : "zh";
 	const captionLabel = locale === "en" ? "Captions" : "字幕";
@@ -396,558 +464,535 @@ export function SubmissionDetail({
 		submission.tagline ?? submission.name,
 		locale === "en" ? "Video content" : "视频内容",
 	);
+	const editHref = `/events/${submission.eventId}/submissions/${submission.id}/edit`;
 
 	return (
-		<div className="relative min-h-[600px] w-full overflow-hidden rounded-[24px] border border-hh-line bg-hh-surface text-hh-ink shadow-hh">
-			<div className="relative z-10 flex h-full flex-col">
-				{/* Header */}
-				<div className="flex flex-wrap items-center justify-between gap-3 border-b border-hh-line p-4 md:p-6">
-					<div className="flex flex-wrap items-center gap-2">
-						<Button
-							variant="ghost"
-							asChild
-							className={HH_BTN_GHOST}
-						>
-							<Link
-								href={`/events/${submission.eventId}/submissions`}
-							>
-								<ArrowLeft className="h-4 w-4 mr-2" /> 返回列表
-							</Link>
-						</Button>
-						{/* qa 合同标识：投稿详情上的真实项目/活动返回链接 */}
-						{submission.projectId ? (
-							<Button
-								variant="ghost"
-								asChild
-								className={HH_BTN_GHOST_SM}
-							>
-								<Link
-									href={`/projects/${submission.projectId}`}
-									data-testid="community-origin-project"
-								>
-									来源项目
-								</Link>
-							</Button>
-						) : null}
-						<Button
-							variant="ghost"
-							asChild
-							className={HH_BTN_GHOST_SM}
-						>
-							<Link
-								href={`/events/${submission.eventId}`}
-								data-testid="community-origin-event"
-							>
-								来源活动
-							</Link>
-						</Button>
-					</div>
-					<div className="flex items-center gap-2">
-						{isLeader && (
-							<Button
-								asChild
-								variant="outline"
-								className={HH_BTN_GHOST_SM}
-							>
-								<Link
-									href={`/events/${submission.eventId}/submissions/${submission.id}/edit`}
-								>
-									管理作品
-								</Link>
-							</Button>
-						)}
-						<Button
-							variant="default"
-							className={`${HH_BTN_PRIMARY} hidden md:inline-flex`}
-							onClick={() =>
-								router.push(
-									`/events/${submission.eventId}/submissions/slides?start=${submission.id}`,
-								)
-							}
-						>
-							<Presentation className="h-4 w-4 mr-2" />
-							全屏投屏模式
-						</Button>
-					</div>
+		<div data-detail-root="" className={styles.detailRoot}>
+			{/* 头部工具栏（prototype .dt-bar）：左返回列表，右管理作品 + 投屏模式 */}
+			<header className={styles.bar}>
+				<div className={styles.barLeft}>
+					<Link
+						href={`/events/${submission.eventId}/submissions`}
+						className={styles.back}
+					>
+						<ArrowLeft aria-hidden className={styles.glyph} />
+						返回列表
+					</Link>
 				</div>
+				<div className={styles.barRight}>
+					{isLeader && (
+						<Link
+							href={editHref}
+							className={cn(styles.barBtn, styles.barBtnGhost)}
+						>
+							管理作品
+						</Link>
+					)}
+					{/* 投屏模式全尺寸放开（原 hidden md:inline-flex）；手机纯图标 +
+						aria-label，桌面显示文字；链接带当前作品 id（沿用 start 参数） */}
+					<Link
+						href={`/events/${submission.eventId}/submissions/slides?start=${submission.id}`}
+						aria-label="投屏模式"
+						className={cn(styles.barBtn, styles.barBtnPrimary)}
+					>
+						<Presentation aria-hidden className={styles.glyph} />
+						<span className={styles.barBtnText}>投屏模式</span>
+					</Link>
+				</div>
+			</header>
 
-				<div className="flex-1 grid lg:grid-cols-12 min-h-[600px]">
-					{/* Left Column: Info & Details (Scrollable) */}
-					<div className="lg:col-span-4 space-y-8 overflow-y-auto border-r border-hh-line bg-hh-bg p-6 md:p-8 lg:max-h-[calc(100vh-140px)] lg:p-10">
-						<div className="space-y-6">
-							<div className="space-y-4">
-								<div className="flex flex-wrap items-center gap-2">
-									<Badge
-										variant="secondary"
-										className={HH_TAG}
-									>
-										{statusLabels[submission.status] ??
-											submission.status}
-									</Badge>
-									{showResults && hasVoteCount(submission) ? (
-										<Badge className={HH_TAG_HOT}>
-											▲ {submission.voteCount} 票
-										</Badge>
-									) : showResults ? (
-										// 响应未下发票数（响应级权限）→ 按「字段不存在」呈现
-										<Badge className={HH_TAG}>
-											票数未公开
-										</Badge>
-									) : null}
-									{submission.communityUseAuthorization && (
-										<Badge
-											className={`${HH_TAG} gap-1 pl-1`}
-										>
-											<ShieldCheck className="h-3 w-3 text-hh-orange-d" />
-											已授权
-										</Badge>
-									)}
+			<div className={styles.body}>
+				{/* 左栏 · 主媒体（大屏 grid area media，手机排最前） */}
+				<div className={styles.mediaArea} data-detail-media="">
+					<figure
+						className={cn(
+							styles.media,
+							isMediaClickable && styles.mediaClickable,
+						)}
+					>
+						{activeMedia?.type === "video" ? (
+							<video
+								controls
+								preload="metadata"
+								src={activeMedia.url}
+								onError={handleMediaError}
+								className={styles.fit}
+							>
+								<track
+									default
+									kind="captions"
+									srcLang={captionLang}
+									label={captionLabel}
+									src={fallbackCaptionSrc}
+								/>
+							</video>
+						) : activeMedia?.type === "image" ? (
+							<img
+								src={activeMedia.url}
+								alt={activeMedia.name || submission.name}
+								onError={handleMediaError}
+								className={styles.fit}
+							/>
+						) : primaryAudio ? (
+							<div className={styles.audioCenter}>
+								<div className={styles.audioCard}>
+									<AudioPlayer
+										src={primaryAudio.fileUrl}
+										mimeType={primaryAudio.mimeType}
+										locale={locale}
+										title={
+											submission.tagline ??
+											submission.name
+										}
+										className={styles.audioPlayer}
+									/>
 								</div>
-
-								<h1 className="font-brand text-[26px] font-extrabold leading-[1.25] tracking-[-0.01em] text-hh-ink md:text-[30px]">
-									{submission.name}
-								</h1>
-
-								{submission.tagline && (
-									<p className="text-[15px] leading-[1.7] text-hh-muted">
-										{submission.tagline}
-									</p>
+							</div>
+						) : (
+							<div className={styles.emptyFace}>
+								<span className={styles.emptyIcon}>
+									<ExternalLink
+										aria-hidden
+										className={styles.glyph}
+									/>
+								</span>
+								<p>
+									{safeWorkUrl
+										? "暂无截图或封面"
+										: "暂无主媒体内容"}
+								</p>
+								{safeWorkUrl && (
+									<WorkLinkButton
+										href={safeWorkUrl}
+										stretched
+										className={styles.emLink}
+									>
+										打开作品页面
+										<ArrowUpRight
+											aria-hidden
+											className={styles.glyph}
+										/>
+									</WorkLinkButton>
 								)}
 							</div>
+						)}
 
-							{/* Voting Card */}
-							<div
-								className={`${HH_CARD_SOFT} space-y-4 p-5 shadow-none`}
+						{/* 画面 + 音频：播放器叠在媒体区底部 */}
+						{primaryAudio && activeMedia?.type === "image" ? (
+							<div className={styles.mediaAudio}>
+								<div className={styles.audioCard}>
+									<AudioPlayer
+										src={primaryAudio.fileUrl}
+										mimeType={primaryAudio.mimeType}
+										locale={locale}
+										title={
+											submission.tagline ??
+											submission.name
+										}
+										className={styles.audioPlayer}
+									/>
+								</div>
+							</div>
+						) : null}
+
+						{/* 右上角常驻入口（§5）：图片类媒体时点画面本身也可打开，视频不绑定 */}
+						{safeWorkUrl && (activeMedia || primaryAudio) ? (
+							<WorkLinkButton
+								href={safeWorkUrl}
+								stretched={activeMedia?.type === "image"}
+								className={styles.workLinkPill}
 							>
-								<div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-									<h3 className="flex items-center gap-2 text-[15px] font-bold text-hh-ink">
-										<Heart
+								打开作品页面
+								<ArrowUpRight
+									aria-hidden
+									className={styles.glyph}
+								/>
+							</WorkLinkButton>
+						) : null}
+					</figure>
+				</div>
+
+				{/* 右栏 · 作品信息（大屏内部滚动，页面不滚） */}
+				<div className={styles.info} data-detail-info="">
+					<div className={styles.chips}>
+						<span className={styles.chip}>
+							{statusLabels[submission.status] ??
+								submission.status}
+						</span>
+						{showResults && hasVoteCount(submission) ? (
+							<span className={cn(styles.chip, styles.chipVotes)}>
+								▲ {submission.voteCount} 票
+							</span>
+						) : showResults ? (
+							// 响应未下发票数（响应级权限）→ 按「字段不存在」呈现
+							<span className={styles.chip}>票数未公开</span>
+						) : null}
+						{submission.communityUseAuthorization && (
+							<span className={cn(styles.chip, styles.chipAuth)}>
+								<ShieldCheck
+									aria-hidden
+									className={styles.glyph}
+								/>
+								已授权
+							</span>
+						)}
+					</div>
+
+					<h1 className={styles.title}>{submission.name}</h1>
+
+					{submission.tagline && (
+						<p className={styles.tagline}>{submission.tagline}</p>
+					)}
+
+					{/* 投票卡片（prototype .dt-vote）：投票/取消、二维码、复制、分享全保留 */}
+					<div className={styles.vote}>
+						<div className={styles.voteHead}>
+							<h2 className={styles.voteTitle}>
+								<Heart
+									aria-hidden
+									className={cn(
+										styles.voteHeart,
+										hasVoted && styles.voteHeartOn,
+									)}
+								/>
+								给作品投票
+							</h2>
+							{votingHint && (
+								<p className={styles.voteHint}>{votingHint}</p>
+							)}
+						</div>
+
+						{!user ? (
+							<button
+								type="button"
+								className={cn(
+									styles.voteBtn,
+									styles.voteBtnGhost,
+								)}
+								onClick={handleRequireAuth}
+							>
+								登录后投票
+							</button>
+						) : isVotingCurrentlyOpen &&
+							allowPublicVoting &&
+							!isOwnTeam ? (
+							hasVoted ? (
+								<button
+									type="button"
+									className={cn(
+										styles.voteBtn,
+										styles.voteBtnGhost,
+									)}
+									onClick={handleUnvote}
+								>
+									已投票 (点击取消)
+								</button>
+							) : (
+								<button
+									type="button"
+									className={styles.voteBtn}
+									onClick={handleVote}
+									disabled={
+										voteMutation.isPending ||
+										(remainingVotes !== null &&
+											remainingVotes <= 0)
+									}
+								>
+									{voteMutation.isPending && (
+										<Loader2
+											aria-hidden
 											className={cn(
-												"h-5 w-5",
-												hasVoted
-													? "fill-hh-orange-d text-hh-orange-d"
-													: "text-hh-muted",
+												styles.glyph,
+												styles.voteSpinner,
 											)}
 										/>
-										给作品投票
-									</h3>
-									{votingHint && (
-										<span className="text-xs leading-snug text-hh-muted sm:max-w-[60%] sm:text-right">
-											{votingHint}
+									)}
+									投一票
+								</button>
+							)
+						) : (
+							<button
+								type="button"
+								disabled
+								className={cn(
+									styles.voteBtn,
+									styles.voteBtnGhost,
+									styles.voteBtnDisabled,
+								)}
+							>
+								暂无法投票
+							</button>
+						)}
+
+						<div className={styles.voteQr}>
+							<button
+								type="button"
+								className={styles.qrBox}
+								onClick={() => setIsQrZoomOpen(true)}
+								aria-label="放大二维码"
+							>
+								<QRCode
+									value={voteUrl}
+									size={264}
+									className={styles.qrSvg}
+								/>
+							</button>
+							<p className={styles.voteQrText}>
+								{isVotingCurrentlyOpen
+									? "适合现场大屏展示，扫码即可直接投票"
+									: "扫码查看作品详情"}
+							</p>
+							<div className={styles.miniRow}>
+								<button
+									type="button"
+									className={styles.miniBtn}
+									onClick={handleCopyLink}
+									aria-label="复制投票链接"
+								>
+									<Copy
+										aria-hidden
+										className={styles.glyph}
+									/>
+								</button>
+								<ShareSubmissionDialog
+									shareUrl={voteUrl}
+									submissionName={
+										submission.name ?? "submission"
+									}
+									iconOnly
+									triggerVariant="ghost"
+									triggerSize="icon"
+									triggerClassName={styles.miniBtn}
+								/>
+							</div>
+						</div>
+
+						{/* DEF-EVENTS-017（B3）：单作品投票页原为准孤儿——投票
+							开放时在详情页 QR 区补站内入口；关闭时不渲染避免误导 */}
+						{isVotingCurrentlyOpen ? (
+							<Link
+								href={voteUrl}
+								className={styles.voteOpenLink}
+							>
+								<ArrowUpRight
+									aria-hidden
+									className={styles.glyph}
+								/>
+								打开投票页
+							</Link>
+						) : null}
+
+						<Dialog
+							open={isQrZoomOpen}
+							onOpenChange={setIsQrZoomOpen}
+						>
+							<DialogContent
+								showCloseButton={false}
+								// MODAL-FIT-R1-C2：二维码放大灯箱宽 calc(min(92vw,70vh)+40px) 在 390 视口为 ~399px 超出屏幕，
+								// 移动端补 max-w-[calc(100%-2rem)] 兜底（保留基类宽语义，桌面 sm:max-w-none 不变）
+								className={`max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-[calc(100%-2rem)] text-hh-ink sm:max-w-none ${HH_MODAL_CONTENT}`}
+							>
+								<div className="flex items-start justify-between gap-3">
+									<h2 className="min-w-0 font-brand text-[24px] font-extrabold leading-[1.3] tracking-[-0.01em] text-hh-ink lg:text-[28px]">
+										<span className="block truncate">
+											{submission.name ?? "作品二维码"}
 										</span>
-									)}
-								</div>
-
-								<div className="grid grid-cols-2 gap-3">
-									{!user ? (
-										<Button
-											variant="ghost"
-											className={`w-full col-span-2 ${HH_VOTE_BIG}`}
-											onClick={handleRequireAuth}
+									</h2>
+									<DialogClose asChild>
+										<button
+											type="button"
+											className="shrink-0 rounded-full bg-hh-fill p-2 text-hh-muted ring-1 ring-hh-line transition-colors hover:bg-hh-orange-soft hover:text-hh-orange-d focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hh-primary/40"
+											aria-label="关闭"
 										>
-											登录后投票
-										</Button>
-									) : isVotingCurrentlyOpen &&
-										allowPublicVoting &&
-										!isOwnTeam ? (
-										hasVoted ? (
-											<Button
-												variant="ghost"
-												className={`w-full col-span-2 ${HH_VOTE_ON_BIG}`}
-												onClick={handleUnvote}
-											>
-												已投票 (点击取消)
-											</Button>
-										) : (
-											<Button
-												variant="ghost"
-												className={`w-full col-span-2 ${HH_VOTE_BIG}`}
-												onClick={handleVote}
-												disabled={
-													voteMutation.isPending ||
-													(remainingVotes !== null &&
-														remainingVotes <= 0)
-												}
-											>
-												{voteMutation.isPending && (
-													<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-												)}
-												投一票
-											</Button>
-										)
-									) : (
-										<Button
-											disabled
-											variant="ghost"
-											// FORM-SOLO-R1：八连 ! 手写副本收口 HH_VOTE_BIG 大投票档
-											// （唯一残差文字色 muted 用一处 ! 覆写；disabled 无
-											// hover，HH_VOTE_BIG 的 hover 类无副作用）
-											className={cn(
-												"w-full col-span-2",
-												HH_VOTE_BIG,
-												"!text-hh-muted",
-											)}
-										>
-											暂无法投票
-										</Button>
-									)}
-								</div>
-
-								<div className="flex items-center justify-between gap-2 border-t border-hh-line pt-3">
-									<p className="text-xs text-hh-muted">
-										{isVotingCurrentlyOpen
-											? "适合现场大屏展示，扫码即可直接投票"
-											: "扫码查看作品详情"}
-									</p>
-									<div className="flex gap-1">
-										<Button
-											variant="ghost"
-											size="icon"
-											className={HH_BTN_ICON_SM}
-											onClick={handleCopyLink}
-										>
-											<Copy className="h-4 w-4" />
-										</Button>
-										<ShareSubmissionDialog
-											shareUrl={voteUrl}
-											submissionName={
-												submission.name ?? "submission"
-											}
-											iconOnly
-											triggerVariant="ghost"
-											triggerSize="icon"
-											triggerClassName={HH_BTN_ICON_SM}
-										/>
-									</div>
+											<X className="h-4 w-4" />
+										</button>
+									</DialogClose>
 								</div>
 
 								<button
 									type="button"
-									className="flex w-full cursor-zoom-in justify-center rounded-[16px] bg-white p-3 shadow-hh"
-									onClick={() => setIsQrZoomOpen(true)}
-									aria-label="放大二维码"
+									className="mt-4 aspect-square w-full cursor-copy rounded-[24px] bg-white p-4 shadow-hh ring-1 ring-hh-line"
+									onClick={() => void copyText(voteUrl)}
+									aria-label="点击复制链接"
 								>
 									<QRCode
-										value={voteUrl}
-										size={160}
-										className="h-auto w-full max-w-[180px]"
+										value={voteUrl || " "}
+										size={1024}
+										style={{
+											height: "100%",
+											width: "100%",
+										}}
+										className="h-full w-full"
 									/>
 								</button>
-
-								{/* DEF-EVENTS-017（B3）：单作品投票页原为准孤儿
-									（站内 0 入站，仅二维码外链形态传播，04 图
-									BTN-EVENTS-035 BROKEN）——投票开放时在详情页
-									QR 区补站内入口；投票关闭时 voteUrl 退化为详情
-									页 URL，此时不渲染入口避免误导 */}
-								{isVotingCurrentlyOpen ? (
-									<Link
-										href={voteUrl}
-										className="flex items-center justify-center gap-1 text-xs font-semibold text-hh-orange-d transition-colors hover:text-hh-ink"
-									>
-										<ArrowUpRight className="h-3.5 w-3.5" />
-										打开投票页
-									</Link>
-								) : null}
-
-								<Dialog
-									open={isQrZoomOpen}
-									onOpenChange={setIsQrZoomOpen}
-								>
-									<DialogContent
-										showCloseButton={false}
-										// MODAL-FIT-R1-C2：二维码放大灯箱宽 calc(min(92vw,70vh)+40px) 在 390 视口为 ~399px 超出屏幕，
-										// 移动端补 max-w-[calc(100%-2rem)] 兜底（保留基类宽语义，桌面 sm:max-w-none 不变）
-										className={`max-h-[calc(100vh-2rem)] w-[calc(min(92vw,70vh)+40px)] max-w-[calc(100%-2rem)] text-hh-ink sm:max-w-none ${HH_MODAL_CONTENT}`}
-									>
-										<div className="flex items-start justify-between gap-3">
-											<h2 className="min-w-0 font-brand text-[24px] font-extrabold leading-[1.3] tracking-[-0.01em] text-hh-ink lg:text-[28px]">
-												<span className="block truncate">
-													{submission.name ??
-														"作品二维码"}
-												</span>
-											</h2>
-											<DialogClose asChild>
-												<button
-													type="button"
-													className="shrink-0 rounded-full bg-hh-fill p-2 text-hh-muted ring-1 ring-hh-line transition-colors hover:bg-hh-orange-soft hover:text-hh-orange-d focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hh-primary/40"
-													aria-label="关闭"
-												>
-													<X className="h-4 w-4" />
-												</button>
-											</DialogClose>
-										</div>
-
-										<button
-											type="button"
-											className="mt-4 aspect-square w-full cursor-copy rounded-[24px] bg-white p-4 shadow-hh ring-1 ring-hh-line"
-											onClick={() =>
-												void copyText(voteUrl)
-											}
-											aria-label="点击复制链接"
-										>
-											<QRCode
-												value={voteUrl || " "}
-												size={1024}
-												style={{
-													height: "100%",
-													width: "100%",
-												}}
-												className="h-full w-full"
-											/>
-										</button>
-									</DialogContent>
-								</Dialog>
-							</div>
-
-							{/* Description */}
-							<div className="space-y-3 border-t border-hh-line pt-4">
-								<h3 className="text-[16px] font-bold text-hh-ink">
-									关于作品
-								</h3>
-								<div
-									className="prose prose-p:text-hh-muted prose-a:text-hh-orange-d max-w-none text-sm leading-relaxed"
-									dangerouslySetInnerHTML={{
-										__html:
-											submission.description ||
-											"暂无详细介绍",
-									}}
-								/>
-							</div>
-
-							{/* Team */}
-							{(submission.teamLeader ||
-								(submission.teamMembers &&
-									submission.teamMembers.length > 0)) && (
-								<div className="space-y-3 border-t border-hh-line pt-4">
-									<h3 className="text-[16px] font-bold text-hh-ink">
-										团队成员
-									</h3>
-									<div className="flex flex-wrap gap-4">
-										{submission.teamLeader && (
-											<div className="flex items-center gap-2">
-												<Avatar className="h-8 w-8 border border-hh-line">
-													<AvatarImage
-														src={
-															submission
-																.teamLeader
-																.avatar ??
-															undefined
-														}
-													/>
-													<AvatarFallback>
-														{submission.teamLeader.name?.slice(
-															0,
-															2,
-														)}
-													</AvatarFallback>
-												</Avatar>
-												<div className="text-sm">
-													<p className="text-hh-ink">
-														{
-															submission
-																.teamLeader.name
-														}
-													</p>
-													<p className="text-xs text-hh-muted">
-														队长
-													</p>
-												</div>
-											</div>
-										)}
-										{submission.teamMembers?.map(
-											(member) => (
-												<div
-													key={member.id}
-													className="flex items-center gap-2"
-												>
-													<Avatar className="h-8 w-8 border border-hh-line">
-														<AvatarImage
-															src={
-																member.avatar ??
-																undefined
-															}
-														/>
-														<AvatarFallback>
-															{member.name?.slice(
-																0,
-																2,
-															)}
-														</AvatarFallback>
-													</Avatar>
-													<div className="text-sm">
-														<p className="text-hh-ink">
-															{member.name}
-														</p>
-														<p className="text-xs text-hh-muted">
-															成员
-														</p>
-													</div>
-												</div>
-											),
-										)}
-									</div>
-								</div>
-							)}
-
-							{/* Custom Fields */}
-							{customFieldAnswers.length > 0 && (
-								<div className="space-y-4 border-t border-hh-line pt-4">
-									<h3 className="text-[16px] font-bold text-hh-ink">
-										补充信息
-									</h3>
-									<div className="grid gap-3">
-										{customFieldAnswers.map((answer) => (
-											<div
-												key={answer.key}
-												className="space-y-1 rounded-[12px] bg-hh-fill p-3"
-											>
-												<p className="text-xs text-hh-muted">
-													{answer.label}
-												</p>
-												<p className="text-sm text-hh-ink break-words">
-													{String(
-														answer.value ??
-															"未填写",
-													)}
-												</p>
-											</div>
-										))}
-									</div>
-								</div>
-							)}
-						</div>
+							</DialogContent>
+						</Dialog>
 					</div>
 
-					{/* Right Column: Media Display */}
-					<div className="flex h-full flex-col bg-hh-bg lg:col-span-8">
-						<div className="flex-1 p-6 flex flex-col gap-6 overflow-y-auto">
-							{/* Primary Media */}
-							<div className="group relative aspect-video w-full overflow-hidden rounded-[20px] border border-hh-line bg-hh-paper shadow-hh">
-								{primaryMedia?.type === "video" ? (
-									<video
-										controls
-										preload="metadata"
-										className="w-full h-full object-contain"
-									>
-										<source src={primaryMedia.url} />
-										<track
-											default
-											kind="captions"
-											srcLang={captionLang}
-											label={captionLabel}
-											src={fallbackCaptionSrc}
-										/>
-									</video>
-								) : primaryMedia?.type === "image" ? (
-									<img
-										src={primaryMedia.url}
-										alt={
-											primaryMedia.name || submission.name
-										}
-										className="w-full h-full object-contain"
-									/>
-								) : primaryAudio ? (
-									<div className="w-full h-full flex flex-col items-center justify-center gap-4 p-8">
-										<div className="w-full max-w-lg rounded-[16px] border border-hh-line bg-hh-surface p-4 shadow-hh">
-											<AudioPlayer
-												src={primaryAudio.fileUrl}
-												mimeType={primaryAudio.mimeType}
-												locale={locale}
-												title={
-													submission.tagline ??
-													submission.name
+					{/* 关于作品 */}
+					<section className={styles.section}>
+						<h3>关于作品</h3>
+						<div
+							className={styles.desc}
+							dangerouslySetInnerHTML={{
+								__html:
+									submission.description || "暂无详细介绍",
+							}}
+						/>
+					</section>
+
+					{/* 团队成员 */}
+					{(submission.teamLeader ||
+						(submission.teamMembers &&
+							submission.teamMembers.length > 0)) && (
+						<section className={styles.section}>
+							<h3>团队成员</h3>
+							<div className={styles.team}>
+								{submission.teamLeader && (
+									<div className={styles.person}>
+										<span className={styles.personAv}>
+											<Avatar
+												className={
+													styles.personAvatarInner
 												}
-												className="w-full"
-											/>
+											>
+												<AvatarImage
+													src={
+														submission.teamLeader
+															.avatar ?? undefined
+													}
+												/>
+												<AvatarFallback>
+													{submission.teamLeader.name?.slice(
+														0,
+														2,
+													)}
+												</AvatarFallback>
+											</Avatar>
+										</span>
+										<div>
+											<p className={styles.personName}>
+												{submission.teamLeader.name}
+											</p>
+											<p className={styles.personRole}>
+												队长
+											</p>
 										</div>
+									</div>
+								)}
+								{submission.teamMembers?.map((member) => (
+									<div
+										key={member.id}
+										className={styles.person}
+									>
+										<span className={styles.personAv}>
+											<Avatar
+												className={
+													styles.personAvatarInner
+												}
+											>
+												<AvatarImage
+													src={
+														member.avatar ??
+														undefined
+													}
+												/>
+												<AvatarFallback>
+													{member.name?.slice(0, 2)}
+												</AvatarFallback>
+											</Avatar>
+										</span>
+										<div>
+											<p className={styles.personName}>
+												{member.name}
+											</p>
+											<p className={styles.personRole}>
+												成员
+											</p>
+										</div>
+									</div>
+								))}
+							</div>
+						</section>
+					)}
+
+					{/* 补充信息（自定义字段） */}
+					{customFieldAnswers.length > 0 && (
+						<section className={styles.section}>
+							<h3>补充信息</h3>
+							<dl className={styles.extra}>
+								{customFieldAnswers.map((answer) => (
+									<div
+										key={answer.key}
+										className={styles.extraItem}
+									>
+										<dt className={styles.extraLabel}>
+											{answer.label}
+										</dt>
+										<dd className={styles.extraValue}>
+											{String(answer.value ?? "未填写")}
+										</dd>
+									</div>
+								))}
+							</dl>
+						</section>
+					)}
+
+					{/* 管理作品入口（右栏末位，与工具栏入口同条件同链接） */}
+					{isLeader && (
+						<div className={styles.adminRow}>
+							<Link
+								href={editHref}
+								className={cn(
+									styles.barBtn,
+									styles.barBtnGhost,
+								)}
+							>
+								管理作品
+							</Link>
+						</div>
+					)}
+				</div>
+
+				{/* 附件缩略/列表：大屏在媒体下方（同属左栏），手机排在信息之后 */}
+				{otherAttachments.length > 0 && (
+					<div className={styles.thumbs}>
+						{otherAttachments.map((att) => (
+							<div key={att.id} className={styles.thumb}>
+								{att.fileType === "image" ? (
+									<img
+										src={att.fileUrl}
+										alt={att.fileName}
+										className={styles.thumbImg}
+									/>
+								) : att.fileType === "video" ? (
+									<div className={styles.thumbIcon}>
+										<Play
+											aria-hidden
+											className={styles.thumbGlyph}
+										/>
 									</div>
 								) : (
-									<div className="flex h-full w-full flex-col items-center justify-center gap-4 text-hh-muted">
-										<div className="rounded-full bg-hh-fill p-4">
-											<Play className="h-10 w-10 opacity-50" />
-										</div>
-										<p>暂无主媒体内容</p>
+									<div className={styles.thumbDoc}>
+										{att.fileName}
 									</div>
 								)}
-
-								{primaryAudio &&
-								primaryMedia?.type === "image" ? (
-									<div className="absolute inset-x-0 bottom-0 p-4">
-										<div className="rounded-[16px] border border-hh-line bg-hh-surface/90 p-3 shadow-hh">
-											<AudioPlayer
-												src={primaryAudio.fileUrl}
-												mimeType={primaryAudio.mimeType}
-												locale={locale}
-												title={
-													submission.tagline ??
-													submission.name
-												}
-												className="w-full"
-											/>
-										</div>
-									</div>
-								) : null}
-
-								{submission.demoUrl && (
-									<div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-										<Button
-											variant="secondary"
-											className={HH_BTN_GHOST_SM}
-											asChild
-										>
-											<Link
-												href={submission.demoUrl}
-												target="_blank"
-											>
-												<ArrowUpRight className="mr-2 h-3 w-3" />
-												访问演示链接
-											</Link>
-										</Button>
-									</div>
-								)}
+								<span className={styles.thumbName}>
+									{att.fileName}
+								</span>
+								<a
+									href={att.fileUrl}
+									target="_blank"
+									rel="noreferrer"
+									className={styles.thumbLink}
+									aria-label="查看附件"
+								>
+									<span className="sr-only">查看附件</span>
+								</a>
 							</div>
-
-							{/* Other Attachments Grid */}
-							{otherAttachments.length > 0 && (
-								<div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-									{otherAttachments.map((att) => (
-										<div
-											key={att.id}
-											className="group relative aspect-video overflow-hidden rounded-[16px] border border-hh-line bg-hh-paper transition-all hover:ring-2 hover:ring-hh-primary/40"
-										>
-											{att.fileType === "image" ? (
-												<img
-													src={att.fileUrl}
-													alt={att.fileName}
-													className="w-full h-full object-cover"
-												/>
-											) : att.fileType === "video" ? (
-												<div className="flex h-full w-full items-center justify-center bg-hh-fill transition-colors group-hover:bg-hh-orange-soft">
-													<Play className="h-8 w-8 text-hh-muted" />
-												</div>
-											) : (
-												<div className="flex h-full w-full items-center justify-center bg-hh-fill p-2 text-center text-xs text-hh-muted">
-													{att.fileName}
-												</div>
-											)}
-											<a
-												href={att.fileUrl}
-												target="_blank"
-												rel="noreferrer"
-												className="absolute inset-0 z-10"
-												aria-label="查看附件"
-											>
-												<span className="sr-only">
-													查看附件
-												</span>
-											</a>
-										</div>
-									))}
-								</div>
-							)}
-						</div>
+						))}
 					</div>
-				</div>
+				)}
 			</div>
 		</div>
 	);
