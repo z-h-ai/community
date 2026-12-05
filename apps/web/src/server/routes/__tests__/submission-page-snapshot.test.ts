@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // add-event-submission-showcase §8/§11：活动作品提交的网页快照。
 //
 // 覆盖三块：
-// 1. 请求体 pageSnapshot 字段校验（http/https 限定、正整数尺寸、null = 移除）；
+// 1. 请求体 pageSnapshot 字段校验（站内路径或 http/https、正整数尺寸、null = 移除）；
 // 2. 公开序列化 serializeSubmissionPageSnapshot（无快照 → null，脏 source 兜底）；
 // 3. 创建 / 部分更新端点的持久化、图片审核链与旧对象清理。
 
@@ -265,17 +265,25 @@ describe("pageSnapshotSchema：请求体快照字段校验", () => {
 		).toBe(true);
 	});
 
-	it("javascript: / data: / ftp: / 相对路径一律拒绝", () => {
+	it("javascript: / data: / ftp: / 协议相对地址 / 非站内路径一律拒绝", () => {
 		for (const url of [
 			"javascript:alert(1)",
 			"data:text/html,x",
 			"ftp://a.com/x",
-			"/snapshots/relative.png",
+			"//evil.example.com/x.png",
 			"snapshots/relative.png",
+			"",
 		]) {
 			const result = pageSnapshotSchema.safeParse({ url });
 			expect(result.success, url).toBe(false);
 		}
+	});
+
+	it("local 上传驱动返回的站内绝对路径通过（否则无对象存储的部署保存不了快照）", () => {
+		const url =
+			"/api/uploads/file/hackweek-public/events/e1/snapshots/a.png";
+		const result = pageSnapshotSchema.safeParse({ ...validSnapshot, url });
+		expect(result.success).toBe(true);
 	});
 
 	it("source 只接受 capture / upload", () => {

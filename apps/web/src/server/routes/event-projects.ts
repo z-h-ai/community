@@ -62,27 +62,32 @@ const attachmentSchema = z.object({
 
 type AttachmentInput = z.infer<typeof attachmentSchema>;
 
-// add-event-submission-showcase §8/§11：作品页面快照（公开图片）。url 校验与
-// 封面/附件同口径（合法 URL）且协议限定 http/https（javascript:/data:/ftp:
-// 与相对路径一律拒绝）；capturedAt/width/height/source 可空可省略。整个字段
-// null 表示移除快照，不传表示不改。
+// add-event-submission-showcase §8/§11：作品页面快照（公开图片）。url 与
+// 封面/附件同口径：local 上传驱动（UPLOAD_DRIVER=local，或未配置对象存储时
+// 的自动回退）返回同源相对路径 /api/uploads/file/...，只收绝对地址会让这类
+// 部署的表单保存快照必败（附件字段 S3EV-4 同坑）。绝对地址协议限定 http/https
+//（javascript:/data:/ftp: 拒绝）；相对路径只收以单个 / 开头的站内绝对路径
+//（//host 这种协议相对地址会跨站，拒绝）。capturedAt/width/height/source 可空
+// 可省略。整个字段 null 表示移除快照，不传表示不改。
+const SNAPSHOT_URL_MESSAGE = "快照地址必须是站内路径或 http/https 链接";
+
+function isPageSnapshotUrl(value: string): boolean {
+	if (value.startsWith("/")) {
+		return !value.startsWith("//");
+	}
+	try {
+		const { protocol } = new URL(value);
+		return protocol === "http:" || protocol === "https:";
+	} catch {
+		return false;
+	}
+}
+
 export const pageSnapshotSchema = z.object({
 	url: z
 		.string()
-		.url()
-		.refine(
-			(value) => {
-				try {
-					const { protocol } = new URL(value);
-					return protocol === "http:" || protocol === "https:";
-				} catch {
-					return false;
-				}
-			},
-			{
-				message: "快照地址必须是 http/https 链接",
-			},
-		),
+		.max(2048)
+		.refine(isPageSnapshotUrl, { message: SNAPSHOT_URL_MESSAGE }),
 	capturedAt: z.string().datetime().nullable().optional(),
 	width: z.number().int().positive().nullable().optional(),
 	height: z.number().int().positive().nullable().optional(),
