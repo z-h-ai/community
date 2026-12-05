@@ -68,6 +68,45 @@ export function isInteractiveTarget(target: unknown): boolean {
 	);
 }
 
+/** 要正常输入的表单控件：落在这些元素上时，所有投屏快捷键都让位 */
+const SLIDE_TEXT_ENTRY_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+
+/** 用方向键快进快退的媒体元素 */
+const SLIDE_MEDIA_TAGS = new Set(["VIDEO", "AUDIO"]);
+
+function hasTag(target: unknown, tags: Set<string>): boolean {
+	if (!target || typeof target !== "object") return false;
+	const tagName = (target as { tagName?: unknown }).tagName;
+	return typeof tagName === "string" && tags.has(tagName);
+}
+
+/**
+ * 这次按键是否应让位给焦点所在的元素（纯函数）。
+ *
+ * 只有「空格」需要让位：按钮/链接用空格激活自身，视频/音频用空格暂停。
+ * 翻页笔发出的 PageUp/PageDown 和方向键必须在任何焦点下都有效——主持人常用
+ * 鼠标点一下「全屏」或「下一个」，接着就用翻页笔翻页；若因为焦点还停在按钮上
+ * 就不翻页，现场会以为翻页笔失灵（真实环境验收发现）。
+ * 例外：表单控件照常输入；视频/音频上左右方向键留给播放器快进快退。
+ */
+export function shouldYieldSlideKey(target: unknown, key: string): boolean {
+	if (!target || typeof target !== "object") return false;
+	if (
+		(target as { isContentEditable?: unknown }).isContentEditable === true
+	) {
+		return true;
+	}
+	if (hasTag(target, SLIDE_TEXT_ENTRY_TAGS)) return true;
+	if (key === " " && isInteractiveTarget(target)) return true;
+	if (
+		(key === "ArrowLeft" || key === "ArrowRight") &&
+		hasTag(target, SLIDE_MEDIA_TAGS)
+	) {
+		return true;
+	}
+	return false;
+}
+
 /** 媒体切换按钮文案（kind → 按钮文案） */
 const SLIDE_MEDIA_KIND_LABEL: Record<SlideMediaItem["kind"], string> = {
 	snapshot: "网页快照",

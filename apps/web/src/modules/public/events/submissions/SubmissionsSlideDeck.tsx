@@ -33,8 +33,8 @@ import { useNextMediaPrefetch } from "./media-prefetch";
 import { getSlideHighlights } from "./slide-highlights";
 import {
 	getSlideMediaKindLabel,
-	isInteractiveTarget,
 	resolveSlideKeyAction,
+	shouldYieldSlideKey,
 } from "./slide-view-model";
 import { type SlideMedia, getSlideMedia } from "./types";
 import { useSlideLayout } from "./use-slide-layout";
@@ -227,7 +227,7 @@ export function SubmissionsSlideDeck({
 		const handleKeyDown = (event: KeyboardEvent) => {
 			const action = resolveSlideKeyAction(event.key);
 			if (!action) return;
-			if (isInteractiveTarget(event.target)) return;
+			if (shouldYieldSlideKey(event.target, event.key)) return;
 
 			if (action === "next") {
 				event.preventDefault();

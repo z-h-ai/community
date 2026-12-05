@@ -11,6 +11,7 @@ import {
 	getSlideMediaKindLabel,
 	isInteractiveTarget,
 	resolveSlideKeyAction,
+	shouldYieldSlideKey,
 } from "../slide-view-model";
 
 describe("resolveSlideKeyAction（投屏键盘映射）", () => {
@@ -72,6 +73,65 @@ describe("isInteractiveTarget（快捷键目标排除，审查 B4）", () => {
 		expect(isInteractiveTarget("div")).toBe(false);
 		expect(isInteractiveTarget(42)).toBe(false);
 		expect(isInteractiveTarget({})).toBe(false);
+	});
+});
+
+describe("shouldYieldSlideKey（按按键决定是否让位给焦点元素）", () => {
+	it("焦点在按钮/链接上：空格让位，翻页笔与方向键照常翻页", () => {
+		for (const tagName of ["BUTTON", "A"]) {
+			expect(shouldYieldSlideKey({ tagName }, " "), tagName).toBe(true);
+			expect(shouldYieldSlideKey({ tagName }, "PageDown"), tagName).toBe(
+				false,
+			);
+			expect(shouldYieldSlideKey({ tagName }, "PageUp"), tagName).toBe(
+				false,
+			);
+			expect(
+				shouldYieldSlideKey({ tagName }, "ArrowRight"),
+				tagName,
+			).toBe(false);
+			expect(shouldYieldSlideKey({ tagName }, "ArrowLeft"), tagName).toBe(
+				false,
+			);
+			expect(shouldYieldSlideKey({ tagName }, "f"), tagName).toBe(false);
+		}
+	});
+
+	it("焦点在视频/音频上：空格与左右方向键留给播放器，翻页笔照常翻页", () => {
+		for (const tagName of ["VIDEO", "AUDIO"]) {
+			expect(shouldYieldSlideKey({ tagName }, " "), tagName).toBe(true);
+			expect(
+				shouldYieldSlideKey({ tagName }, "ArrowRight"),
+				tagName,
+			).toBe(true);
+			expect(shouldYieldSlideKey({ tagName }, "ArrowLeft"), tagName).toBe(
+				true,
+			);
+			expect(shouldYieldSlideKey({ tagName }, "PageDown"), tagName).toBe(
+				false,
+			);
+		}
+	});
+
+	it("焦点在表单控件上：所有按键都让位", () => {
+		for (const target of [
+			{ tagName: "INPUT" },
+			{ tagName: "TEXTAREA" },
+			{ tagName: "SELECT" },
+			{ isContentEditable: true },
+		]) {
+			for (const key of [" ", "PageDown", "ArrowRight", "f"]) {
+				expect(shouldYieldSlideKey(target, key), key).toBe(true);
+			}
+		}
+	});
+
+	it("焦点在普通元素或页面上：都不让位", () => {
+		expect(shouldYieldSlideKey({ tagName: "DIV" }, " ")).toBe(false);
+		expect(shouldYieldSlideKey({ tagName: "BODY" }, "PageDown")).toBe(
+			false,
+		);
+		expect(shouldYieldSlideKey(null, "ArrowRight")).toBe(false);
 	});
 });
 

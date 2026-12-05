@@ -916,6 +916,18 @@ test.describe
 				await expect(title).not.toHaveText(NAME_A);
 				await page.keyboard.press("PageUp");
 				await expect(title).toHaveText(NAME_A);
+
+				// 焦点停在「下一个」按钮上时：空格只激活按钮自身一次（不会连翻两页），
+				// 方向键与翻页笔照常生效
+				await page.getByRole("button", { name: "下一个作品" }).click();
+				const afterClick = (await title.textContent()) ?? "";
+				await page.keyboard.press(" ");
+				const afterSpace = (await title.textContent()) ?? "";
+				expect(afterSpace, "空格应前进一步").not.toBe(afterClick);
+				await page.keyboard.press("ArrowLeft");
+				await expect(title, "空格只应前进一步").toHaveText(afterClick);
+				await page.keyboard.press("PageDown");
+				await expect(title).toHaveText(afterSpace ?? "");
 			});
 
 			for (const viewport of PORTRAIT) {

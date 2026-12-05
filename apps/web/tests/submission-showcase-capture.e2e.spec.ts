@@ -156,12 +156,12 @@ test.describe
 			await page.goto(
 				`/events/${state.eventId}/submissions/${created.id}/edit`,
 			);
-			const card = page.locator("[data-testid=page-snapshot-card]");
-			await expect(card).toBeVisible({ timeout: 30000 });
+			const editCard = page.locator("[data-testid=page-snapshot-card]");
+			await expect(editCard).toBeVisible({ timeout: 30000 });
 			await expect(
-				card.getByRole("button", { name: "重新选择" }),
+				editCard.getByRole("button", { name: "重新选择" }),
 			).toBeVisible();
-			await card.getByRole("button", { name: "重新截取" }).click();
+			await editCard.getByRole("button", { name: "重新截取" }).click();
 			await expect(page.getByText("使用这张快照？")).toBeVisible({
 				timeout: 15000,
 			});
