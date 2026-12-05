@@ -1435,11 +1435,15 @@ test.describe
 
 				await uiLogin(page, state.organizer as Creds);
 				await page.goto(`/events/${state.eventId}/manage#submissions`);
-				const row = page.locator("tr").filter({ hasText: NAME_B });
-				const snapshotAction = row.getByRole("button", {
-					name: "网页快照",
-					exact: true,
-				});
+				// 桌面是表格行，手机（iPhone 模拟）是卡片：按「离作品名最近、且含
+				// 网页快照按钮的容器」定位，两种版式都适用；两套版式同时在 DOM 里，
+				// 只取当前可见的那一个
+				const snapshotAction = page
+					.locator(
+						`xpath=//*[text()[contains(., '${NAME_B}')]]/ancestor::*[.//button[normalize-space()='网页快照']][1]//button[normalize-space()='网页快照']`,
+					)
+					.filter({ visible: true })
+					.first();
 				await expect(snapshotAction).toBeVisible({ timeout: 30000 });
 
 				// 组织者给作品 B 换一张快照：上传新画面并确认

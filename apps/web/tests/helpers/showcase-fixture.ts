@@ -171,12 +171,19 @@ export async function uiLogin(page: Page, creds: Creds): Promise<void> {
 	await page.goto("/auth/login/email");
 	const emailInput = page.getByRole("textbox", { name: "邮箱" });
 	await emailInput.waitFor({ state: "visible", timeout: 30000 });
+	// 输入框是服务端渲染的，比水合早：等水合完成再点，否则点击会丢（WebKit / iPhone
+	// 模拟下开发模式水合明显更慢）
+	await page.waitForLoadState("networkidle");
 	await emailInput.fill(creds.email);
 	await page.getByRole("textbox", { name: "密码" }).fill(creds.password);
 	await page
 		.getByRole("button", { name: /登录|log ?in|sign ?in/i })
 		.first()
 		.click();
+	// 登录成功后的跳转是客户端路由：WebKit / iPhone 模拟下比 networkidle 晚，等它离开登录页
+	await page.waitForURL((url) => !url.pathname.startsWith("/auth/login"), {
+		timeout: 30000,
+	});
 	await page.waitForLoadState("networkidle");
 	await dismissPhoneBind(page);
 }
