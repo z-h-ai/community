@@ -42,14 +42,15 @@ interface Event {
 		slug: string;
 		logo?: string;
 	};
-	questions: Array<{
+	// 接口数据异常时可能缺失，按可空处理
+	questions?: Array<{
 		id: string;
 		question: string;
 		type: string;
 		required: boolean;
 		options: string[];
 		order: number;
-	}>;
+	}> | null;
 	volunteerRoles?: Array<{
 		id: string;
 		recruitCount: number;

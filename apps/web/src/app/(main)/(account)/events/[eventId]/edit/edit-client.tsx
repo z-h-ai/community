@@ -32,6 +32,7 @@ import { extractErrorMessage as extractTemplateErrorMessage } from "@/modules/ac
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { cacheInvalidation } from "@community/lib-client/cache-config";
+import { resolveRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
 import { cn } from "@community/lib-shared/utils";
 import { Badge } from "@community/ui/ui/badge";
 import { Button } from "@community/ui/ui/button";
@@ -89,7 +90,7 @@ interface Event {
 	registrationPendingInfo?: string;
 	registrationPendingImage?: string;
 	coverImage?: string;
-	tags: string[];
+	tags?: string[] | null;
 	// Hackathon 配置
 	hackathonConfig?: {
 		settings?: {
@@ -111,7 +112,8 @@ interface Event {
 	volunteerContactInfo?: string;
 	volunteerWechatQrCode?: string;
 	organizerContact?: string;
-	questions: Array<{
+	// 接口数据异常时列表字段可能缺失，按可空处理
+	questions?: Array<{
 		id: string;
 		question: string;
 		description?: string;
@@ -119,7 +121,7 @@ interface Event {
 		required: boolean;
 		options: string[];
 		order: number;
-	}>;
+	}> | null;
 	ticketTypes?: Array<{
 		id: string;
 		name: string;
@@ -134,12 +136,12 @@ interface Event {
 		recruitCount: number;
 		requireApproval?: boolean;
 		description?: string;
-		volunteerRole: {
+		volunteerRole?: {
 			id: string;
 			name: string;
 			description: string;
 			cpPoints: number;
-		};
+		} | null;
 	}>;
 	organizer: {
 		id: string;
@@ -583,10 +585,13 @@ export default function EventEditPage() {
 		registrationSuccessImage: event.registrationSuccessImage || "",
 		registrationPendingInfo: event.registrationPendingInfo || "",
 		registrationPendingImage: event.registrationPendingImage || "",
-		registrationFieldConfig: event.registrationFieldConfig || undefined,
+		// 历史活动可能存有不完整的字段配置，补齐后再交给表单
+		registrationFieldConfig: resolveRegistrationFieldConfig(
+			event.registrationFieldConfig,
+		),
 		coverImage: event.coverImage || "", // Pass the actual cover image URL
-		tags: event.tags,
-		questions: event.questions.map((q, index) => ({
+		tags: event.tags ?? [],
+		questions: (event.questions ?? []).map((q, index) => ({
 			id: q.id,
 			question: q.question,
 			description: q.description || "",
@@ -602,7 +607,7 @@ export default function EventEditPage() {
 			quantity: t.maxQuantity || 100,
 		})),
 		volunteerRoles: (event.volunteerRoles || []).map((vr) => ({
-			volunteerRoleId: vr.volunteerRole.id,
+			volunteerRoleId: vr.volunteerRole?.id ?? "",
 			recruitCount: vr.recruitCount,
 			description: vr.description || "",
 			requireApproval: vr.requireApproval ?? true,
