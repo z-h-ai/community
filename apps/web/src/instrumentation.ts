@@ -37,6 +37,17 @@ export const STARTUP_MIGRATIONS = [
 			`CREATE UNIQUE INDEX IF NOT EXISTS "event_project_submission_teamJoinToken_key" ON "event_project_submission"("teamJoinToken")`,
 		],
 	},
+	{
+		// add-event-submission-showcase §8：活动作品提交的网页快照列（浏览器截取
+		// 或上传的作品页面截图）。公开作品查询序列化 pageSnapshot 读取这 5 列，
+		// 缺列会导致生产上所有作品查询报错（Prisma P2021），故启动时幂等补齐。
+		// 均可空，NULL = 没有快照，不影响现有数据。
+		name: "event_project_submission.pageSnapshot",
+		migration: "20261205100000_add_submission_page_snapshot",
+		statements: [
+			`ALTER TABLE "event_project_submission" ADD COLUMN IF NOT EXISTS "pageSnapshotUrl" TEXT, ADD COLUMN IF NOT EXISTS "pageSnapshotCapturedAt" TIMESTAMP(3), ADD COLUMN IF NOT EXISTS "pageSnapshotWidth" INTEGER, ADD COLUMN IF NOT EXISTS "pageSnapshotHeight" INTEGER, ADD COLUMN IF NOT EXISTS "pageSnapshotSource" TEXT`,
+		],
+	},
 ] as const;
 
 /**

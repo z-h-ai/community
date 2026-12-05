@@ -186,7 +186,7 @@ export const EventTemplateQuestionScalarFieldEnumSchema = z.enum(['id','template
 
 export const EventTemplateScheduleScalarFieldEnumSchema = z.enum(['id','templateId','title','description','startMinute','duration','type','order']);
 
-export const EventProjectSubmissionScalarFieldEnumSchema = z.enum(['id','eventId','projectId','userId','submissionType','title','description','demoUrl','sourceCode','presentationUrl','status','submittedAt','reviewedAt','reviewedBy','reviewNote','judgeScore','audienceScore','finalScore','projectSnapshot','teamJoinToken','createdAt','updatedAt']);
+export const EventProjectSubmissionScalarFieldEnumSchema = z.enum(['id','eventId','projectId','userId','submissionType','title','description','demoUrl','sourceCode','presentationUrl','status','submittedAt','reviewedAt','reviewedBy','reviewNote','judgeScore','audienceScore','finalScore','projectSnapshot','pageSnapshotUrl','pageSnapshotCapturedAt','pageSnapshotWidth','pageSnapshotHeight','pageSnapshotSource','teamJoinToken','createdAt','updatedAt']);
 
 export const AwardScalarFieldEnumSchema = z.enum(['id','name','description','category','level','iconUrl','badgeUrl','certificateTemplate','color','isActive','cpReward','sortOrder','createdBy','organizationId','createdAt','updatedAt']);
 
@@ -1789,6 +1789,11 @@ export const EventProjectSubmissionSchema = z.object({
   audienceScore: z.number().nullable(),
   finalScore: z.number().nullable(),
   projectSnapshot: JsonValueSchema,
+  pageSnapshotUrl: z.string().nullable(),
+  pageSnapshotCapturedAt: z.coerce.date().nullable(),
+  pageSnapshotWidth: z.number().int().nullable(),
+  pageSnapshotHeight: z.number().int().nullable(),
+  pageSnapshotSource: z.string().nullable(),
   teamJoinToken: z.string().nullable(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),

@@ -10,6 +10,7 @@ import {
 	getPublicVotingPolicyForEvent,
 	getRemainingVotes,
 } from "@/features/event-submissions/server/public-voting-policy";
+import type { SubmissionPageSnapshot } from "@/features/event-submissions/types";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
@@ -61,6 +62,35 @@ const attachmentSchema = z.object({
 
 type AttachmentInput = z.infer<typeof attachmentSchema>;
 
+// add-event-submission-showcase §8/§11：作品页面快照（公开图片）。url 校验与
+// 封面/附件同口径（合法 URL）且协议限定 http/https（javascript:/data:/ftp:
+// 与相对路径一律拒绝）；capturedAt/width/height/source 可空可省略。整个字段
+// null 表示移除快照，不传表示不改。
+export const pageSnapshotSchema = z.object({
+	url: z
+		.string()
+		.url()
+		.refine(
+			(value) => {
+				try {
+					const { protocol } = new URL(value);
+					return protocol === "http:" || protocol === "https:";
+				} catch {
+					return false;
+				}
+			},
+			{
+				message: "快照地址必须是 http/https 链接",
+			},
+		),
+	capturedAt: z.string().datetime().nullable().optional(),
+	width: z.number().int().positive().nullable().optional(),
+	height: z.number().int().positive().nullable().optional(),
+	source: z.enum(["capture", "upload"]).nullable().optional(),
+});
+
+type PageSnapshotInput = z.infer<typeof pageSnapshotSchema>;
+
 const baseSubmissionSchema = z.object({
 	name: z.string().min(1).max(50),
 	tagline: z.string().max(100).optional(),
@@ -76,6 +106,8 @@ const baseSubmissionSchema = z.object({
 		.optional()
 		.or(z.literal(""))
 		.transform((value) => sanitizeOptionalString(value)),
+	// 网页快照（提交时在浏览器里截取或上传的作品页面截图）；null = 移除
+	pageSnapshot: pageSnapshotSchema.nullable().optional(),
 	teamLeaderId: z.string().optional(),
 	// zod 只做宽松外层兜底（队伍总人数上限 − 队长）；真实容量按活动配置在
 	// 处理器里校验（assertTeamMemberCapacity，与扫码入队同口径）
@@ -96,8 +128,9 @@ const baseSubmissionSchema = z.object({
 	customFields: z.record(z.string(), z.any()).optional(),
 });
 
-const createSubmissionSchema = baseSubmissionSchema;
-const updateSubmissionSchema = baseSubmissionSchema.partial();
+// 导出仅供测试（schema 用例直接断言）；运行时行为不变
+export const createSubmissionSchema = baseSubmissionSchema;
+export const updateSubmissionSchema = baseSubmissionSchema.partial();
 
 // TEAM-QR-01：扫码入队请求体。空串不做 min(1) 拦截，交给令牌反查按「无效令牌」404，
 // 与 GET 预览的口径一致；缺字段 / 非对象才是 400。
@@ -540,6 +573,19 @@ const app = new Hono()
 					});
 				}
 
+				// add-event-submission-showcase §8/§11：网页快照随创建写入；活动
+				// 禁用「项目链接」时忽略（与 sanitizedDemoUrl 同口径）。快照是
+				// 公开图片，新增时走同一图片审核链。
+				const pageSnapshot = demoUrlEnabled
+					? (payload.pageSnapshot ?? null)
+					: null;
+				if (pageSnapshot) {
+					await ensureSubmissionPageSnapshotSafe(pageSnapshot, {
+						userId: session.user.id,
+						eventId,
+					});
+				}
+
 				const submissionId = await db.$transaction(async (tx) => {
 					const project = await tx.project.create({
 						data: {
@@ -587,6 +633,13 @@ const app = new Hono()
 							description: payload.description || "",
 							demoUrl: sanitizedDemoUrl ?? null,
 							projectSnapshot: buildProjectSnapshot(project),
+							pageSnapshotUrl: pageSnapshot?.url ?? null,
+							pageSnapshotCapturedAt: toPageSnapshotCapturedAt(
+								pageSnapshot?.capturedAt,
+							),
+							pageSnapshotWidth: pageSnapshot?.width ?? null,
+							pageSnapshotHeight: pageSnapshot?.height ?? null,
+							pageSnapshotSource: pageSnapshot?.source ?? null,
 							status: "SUBMITTED",
 						},
 					});
@@ -749,6 +802,23 @@ const app = new Hono()
 				});
 			}
 
+			// add-event-submission-showcase §8/§11：仅当显式携带 pageSnapshot 时
+			// 处理（对象 → 写入 5 列；null → 清空），不传表示不改。快照 url
+			// 新增或替换时过同一图片审核链；url 没变（只改 capturedAt 等元数据）
+			// 不重复送审。
+			const pageSnapshot = payload.pageSnapshot ?? null;
+			const previousPageSnapshotUrl = submission.pageSnapshotUrl;
+			if (
+				payload.pageSnapshot !== undefined &&
+				pageSnapshot &&
+				pageSnapshot.url !== previousPageSnapshotUrl
+			) {
+				await ensureSubmissionPageSnapshotSafe(pageSnapshot, {
+					userId: session.user.id,
+					eventId: submission.eventId,
+				});
+			}
+
 			await db.$transaction(async (tx) => {
 				const projectData: Record<string, unknown> = {};
 				if (payload.name) {
@@ -830,6 +900,22 @@ const app = new Hono()
 						demoUrl: demoUrlEnabled
 							? (payload.demoUrl ?? submission.project.url)
 							: submission.project.url,
+						// 快照：对象 → 写入 5 列；null → 清空；不传 → 不动
+						...(payload.pageSnapshot !== undefined
+							? {
+									pageSnapshotUrl: pageSnapshot?.url ?? null,
+									pageSnapshotCapturedAt:
+										toPageSnapshotCapturedAt(
+											pageSnapshot?.capturedAt,
+										),
+									pageSnapshotWidth:
+										pageSnapshot?.width ?? null,
+									pageSnapshotHeight:
+										pageSnapshot?.height ?? null,
+									pageSnapshotSource:
+										pageSnapshot?.source ?? null,
+								}
+							: {}),
 						status: "SUBMITTED",
 						reviewNote: null,
 						judgeScore: null,
@@ -838,6 +924,32 @@ const app = new Hono()
 					},
 				});
 			});
+
+			// 快照被替换或移除时尽力删除旧对象（外部链接不受管，工具自行忽略；
+			// 新旧同 url 不删，避免误删刚写入的对象）。业务更新已提交，删除
+			// 失败只记日志不回滚（与删除链 DEF-SHELL-002 同口径）。
+			const stalePageSnapshotUrls =
+				payload.pageSnapshot !== undefined &&
+				previousPageSnapshotUrl &&
+				previousPageSnapshotUrl !== (pageSnapshot?.url ?? null)
+					? [previousPageSnapshotUrl]
+					: [];
+			if (stalePageSnapshotUrls.length > 0) {
+				const cleanup = await deleteStoredObjectsBestEffort(
+					stalePageSnapshotUrls,
+					{ bucket: config.storage.bucketNames.public },
+					{
+						warn: (message, details) =>
+							console.warn(message, details),
+					},
+				);
+				if (cleanup.failed > 0) {
+					console.warn(
+						"Submission page snapshot cleanup left orphans",
+						{ submissionId, ...cleanup },
+					);
+				}
+			}
 
 			const updated = await fetchSubmissionByIdOrThrow(submissionId);
 			return c.json({
@@ -1614,6 +1726,36 @@ async function ensureSubmissionAttachmentsSafe(
 	}
 }
 
+// add-event-submission-showcase §11：作品页面快照是公开图片，新增/替换时过
+// 统一 moderate-image 审核链（与投稿附件 ensureSubmissionAttachmentsSafe 同
+// 口径：违规 → 400 拦截；审核服务/网络异常 → 放行并记录）。
+async function ensureSubmissionPageSnapshotSafe(
+	snapshot: PageSnapshotInput,
+	context: { userId: string; eventId: string },
+) {
+	const moderation = await ensureImageSafe(snapshot.url, "content", {
+		skipIfEmpty: true,
+	});
+	if (!moderation.isApproved) {
+		console.warn("Submission page snapshot moderation failed", {
+			userId: context.userId,
+			eventId: context.eventId,
+			pageSnapshotUrl: snapshot.url,
+			result: moderation.result,
+		});
+		throw new HTTPException(400, {
+			message: moderation.reason ?? "页面快照未通过审核，请更换后重试",
+		});
+	}
+}
+
+/** ISO 字符串 → DateTime；空值/非法值 → null（schema 已限定 ISO，兜底防御） */
+function toPageSnapshotCapturedAt(value: string | null | undefined) {
+	if (!value) return null;
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? null : date;
+}
+
 async function replaceAttachments(
 	tx: TransactionClient,
 	projectId: string,
@@ -1799,6 +1941,35 @@ function normalizeSubmissionFields(config: unknown): SubmissionFieldConfig[] {
 	return normalizedFields.sort((a, b) => a.order - b.order);
 }
 
+// add-event-submission-showcase §8/§11：公开返回的网页快照（demoUrl 旁新增，
+// 可见范围与封面图、附件相同）。没有快照 → null；库内 source 是脏值（非
+// capture/upload）时按无 source 处理；capturedAt 序列化为 ISO 字符串。
+export function serializeSubmissionPageSnapshot(submission: {
+	pageSnapshotUrl: string | null;
+	pageSnapshotCapturedAt: Date | null;
+	pageSnapshotWidth: number | null;
+	pageSnapshotHeight: number | null;
+	pageSnapshotSource: string | null;
+}): SubmissionPageSnapshot | null {
+	if (!submission.pageSnapshotUrl) {
+		return null;
+	}
+	const source =
+		submission.pageSnapshotSource === "capture" ||
+		submission.pageSnapshotSource === "upload"
+			? submission.pageSnapshotSource
+			: null;
+	return {
+		url: submission.pageSnapshotUrl,
+		capturedAt: submission.pageSnapshotCapturedAt
+			? submission.pageSnapshotCapturedAt.toISOString()
+			: null,
+		width: submission.pageSnapshotWidth,
+		height: submission.pageSnapshotHeight,
+		source,
+	};
+}
+
 function serializeSubmission(
 	submission: SubmissionWithRelations,
 	options: { rank?: number; includePrivateFields?: boolean } = {},
@@ -1894,6 +2065,7 @@ function serializeSubmission(
 		tagline: submission.project.tagline,
 		description: submission.project.description,
 		demoUrl: submission.project.url,
+		pageSnapshot: serializeSubmissionPageSnapshot(submission),
 		communityUseAuthorization: submission.project.communityUseAuth,
 		status: submission.status,
 		customFieldAnswers: visibleCustomFieldAnswers,

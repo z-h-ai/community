@@ -2167,6 +2167,13 @@ model EventProjectSubmission {
   // 作品快照(提交时的作品状态)
   projectSnapshot Json                // 作品信息快照
 
+  // 网页快照（提交时在浏览器里截取或上传的作品页面截图）
+  pageSnapshotUrl        String?             // 快照图片的公开 URL
+  pageSnapshotCapturedAt DateTime?           // 截取时间
+  pageSnapshotWidth      Int?                // 截取宽度(px)
+  pageSnapshotHeight     Int?                // 截取高度(px)
+  pageSnapshotSource     String?             // "capture" | "upload"
+
   // TEAM-QR-01: 扫码入队令牌（base64url 随机串）。NULL = 未创建 / 已关闭邀请。
   // 提交 id 公开出现在 URL 里，不能当令牌用，故独立一列随机值。
   teamJoinToken   String?             @unique
