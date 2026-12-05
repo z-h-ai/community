@@ -1,0 +1,14 @@
+.workLink {
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/* stretched：::after 铺满最近的定位祖先，让整块媒体可点。
+ * 要求父级别在锚点与本组件之间再放定位元素，否则会盖住父级盒子而非祖先。 */
+.stretched::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
