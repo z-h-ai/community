@@ -38,7 +38,8 @@ import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
 import {
 	deleteStoredObjectsBestEffort,
-	isEventObjectUrl,
+	filterUnreferencedStorageRefs,
+	findOtherEventObjectRefs,
 } from "../storage/object-cleanup";
 
 const MAX_VOTES_PER_USER = 3;
@@ -1111,21 +1112,28 @@ const app = new Hono()
 
 		// DEF-SHELL-002（B3）：事务提交前先取走对象存储引用清单（事务会级联
 		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿。
-		// 附件/截图引用是客户端可传字段，可能指向本站任意对象（他人封面/附件
-		// 地址），只清确认落在当前活动目录（events/<eventId>/ 前缀）下的对象；
-		// 其余留给 scripts/storage-orphan-audit.ts 盘点兜底
-		const storageRefs = [
+		// 引用清单只取「请求前已挂在该提交记录上」的值，且只物理删除不再被其它
+		// 项目 / 提交引用的对象：附件地址是客户端可写字段，同活动的队长可以把
+		// 自己作品的附件改成别人的附件地址再删作品，不查引用就成了越权删除。
+		// 引用查询失败时不做物理清理（多留孤儿，不影响业务删除）。
+		const ownRefs = [
 			...submission.project.attachments.map(
 				(attachment) => attachment.fileUrl,
 			),
 			...submission.project.screenshots,
-		].filter((url) =>
-			isEventObjectUrl(
-				url,
-				submission.eventId,
-				config.storage.bucketNames.public,
-			),
-		);
+		];
+		const otherRefs = await findOtherEventObjectRefs({
+			id: submissionId,
+			projectId: submission.projectId,
+			eventId: submission.eventId,
+		});
+		const storageRefs =
+			otherRefs === null
+				? []
+				: filterUnreferencedStorageRefs(ownRefs, otherRefs, {
+						eventId: submission.eventId,
+						bucket: config.storage.bucketNames.public,
+					});
 
 		await db.$transaction(async (tx) => {
 			await tx.eventProjectSubmission.delete({
