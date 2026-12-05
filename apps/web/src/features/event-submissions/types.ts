@@ -152,6 +152,11 @@ export interface SubmissionFormValues {
 	 */
 	knownTeamMemberIds?: string[];
 	attachments?: SubmissionAttachmentInput[];
+	/**
+	 * 网页快照（add-event-submission-showcase §8/§11）：对象=新增/替换，
+	 * null=移除，不带该字段=不动。服务端创建/部分更新接口已接受。
+	 */
+	pageSnapshot?: SubmissionPageSnapshot | null;
 	communityUseAuthorization: boolean;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	customFields?: Record<string, any>;

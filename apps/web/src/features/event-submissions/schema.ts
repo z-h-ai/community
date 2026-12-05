@@ -30,6 +30,21 @@ export const submissionFormSchema = z.object({
 			}),
 		)
 		.default([]),
+	// 网页快照（add-event-submission-showcase §11）：与服务端请求体 zod
+	// 口径一致（url http/https 由服务端把关，这里只挡明显非法值）
+	pageSnapshot: z
+		.object({
+			url: z
+				.string()
+				.min(1)
+				.refine((v) => URL.canParse(v)),
+			capturedAt: z.string().nullable(),
+			width: z.number().int().positive().nullable(),
+			height: z.number().int().positive().nullable(),
+			source: z.enum(["capture", "upload"]).nullable(),
+		})
+		.nullable()
+		.optional(),
 	communityUseAuthorization: z.boolean(),
 	customFields: z.record(z.string(), z.any()).optional(),
 });

@@ -18,6 +18,7 @@ import {
 } from "@/modules/account/events/components/huahuo-events";
 
 import {
+	Camera,
 	ClipboardCheck,
 	FileDown,
 	Pencil,
@@ -34,10 +35,12 @@ import {
 	useDeleteSubmission,
 	useEventSubmissions,
 	useReviewSubmission,
+	useUpdateSubmission,
 } from "@/features/event-submissions/hooks";
 import type {
 	EventSubmission,
 	SubmissionFormConfig,
+	SubmissionPageSnapshot,
 } from "@/features/event-submissions/types";
 import { cn } from "@community/lib-shared/utils";
 import {
@@ -85,6 +88,7 @@ import {
 	TableRow,
 } from "@community/ui/ui/table";
 import { Textarea } from "@community/ui/ui/textarea";
+import { PageSnapshotField } from "./PageSnapshotField";
 
 interface EventSubmissionsManagerProps {
 	eventId: string;
@@ -128,6 +132,9 @@ export function EventSubmissionsManager({
 		useState<EventSubmission | null>(null);
 	const [submissionToReview, setSubmissionToReview] =
 		useState<EventSubmission | null>(null);
+	// 网页快照重截（tasks 4.7）：行内「网页快照」入口的对话框目标
+	const [submissionForSnapshot, setSubmissionForSnapshot] =
+		useState<EventSubmission | null>(null);
 	const [reviewStatus, setReviewStatus] = useState<
 		"APPROVED" | "REJECTED" | "AWARDED"
 	>("APPROVED");
@@ -143,6 +150,11 @@ export function EventSubmissionsManager({
 		eventId,
 	);
 	const reviewMutation = useReviewSubmission(submissionToReview?.id || "");
+	// tasks 4.7：重截/移除快照只传 pageSnapshot 一个字段；成功后
+	// useUpdateSubmission 会失效 submissionKeys.all，列表数据自动刷新
+	const snapshotMutation = useUpdateSubmission(
+		submissionForSnapshot?.id || "",
+	);
 
 	const filteredSubmissions = useMemo(() => {
 		if (statusFilter === "all") return submissions;
@@ -244,6 +256,24 @@ export function EventSubmissionsManager({
 		}
 	};
 
+	// tasks 4.7：PageSnapshotField 确认/移除后立即持久化（只传 pageSnapshot）。
+	// next 为 null 表示移除快照（服务端以 pageSnapshot=null 删除）。
+	const handleSnapshotChange = async (
+		next: SubmissionPageSnapshot | null,
+	) => {
+		if (!submissionForSnapshot) return;
+		try {
+			await snapshotMutation.mutateAsync({ pageSnapshot: next });
+			toast.success(next ? "网页快照已更新" : "网页快照已移除");
+			setSubmissionForSnapshot(null);
+		} catch (error) {
+			console.error(error);
+			toast.error(
+				error instanceof Error ? error.message : "快照更新失败",
+			);
+		}
+	};
+
 	const renderActionButtons = (
 		submission: EventSubmission,
 		options?: { isMobile?: boolean },
@@ -279,6 +309,15 @@ export function EventSubmissionsManager({
 						<Pencil className="mr-1 h-4 w-4" />
 						编辑
 					</Link>
+				</Button>
+				<Button
+					size="sm"
+					variant="secondary"
+					className={buttonClasses}
+					onClick={() => setSubmissionForSnapshot(submission)}
+				>
+					<Camera className="mr-1 h-4 w-4" />
+					网页快照
 				</Button>
 				<Button
 					size="sm"
@@ -838,6 +877,34 @@ export function EventSubmissionsManager({
 							</Button>
 						</DialogFooter>
 					</div>
+				</DialogContent>
+			</Dialog>
+
+			{/* tasks 4.7：组织者重截网页快照——复用 PageSnapshotField，
+				确认/移除后立即 PATCH（只带 pageSnapshot 字段） */}
+			<Dialog
+				open={Boolean(submissionForSnapshot)}
+				onOpenChange={(open) => {
+					if (!open) setSubmissionForSnapshot(null);
+				}}
+			>
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-xl">
+					<DialogHeader>
+						<DialogTitle className="text-lg font-extrabold tracking-[-0.01em] text-hh-ink">
+							网页快照
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
+							{submissionForSnapshot?.name}
+						</DialogDescription>
+					</DialogHeader>
+					{submissionForSnapshot && (
+						<PageSnapshotField
+							eventId={eventId}
+							value={submissionForSnapshot.pageSnapshot ?? null}
+							onChange={(next) => void handleSnapshotChange(next)}
+							disabled={snapshotMutation.isPending}
+						/>
+					)}
 				</DialogContent>
 			</Dialog>
 
