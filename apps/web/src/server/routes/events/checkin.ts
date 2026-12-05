@@ -1,20 +1,21 @@
+import { canViewEventManagementData } from "@/features/permissions/events";
 import { auth } from "@community/lib-server/auth";
 import {
-	checkIntoEvent,
-	getEventCheckIns,
-	getEventById,
-	getUserRegistration,
-	getUserCheckIn,
 	cancelEventCheckIn,
+	checkIntoEvent,
+	getEventById,
+	getEventCheckIns,
+	getUserCheckIn,
+	getUserRegistration,
 } from "@community/lib-server/database";
-import { canViewEventManagementData } from "@/features/permissions/events";
-import {
-	recordContribution,
-	CP_VALUES,
-} from "@community/lib-server/database/prisma/queries/contributions";
 import { checkAndAwardAutoBadges } from "@community/lib-server/database/prisma/queries/badges";
-import { ContributionType } from "@prisma/client";
+import {
+	CP_VALUES,
+	recordContribution,
+} from "@community/lib-server/database/prisma/queries/contributions";
+import { getRegistrationCloseReason } from "@community/lib-shared/events/registration-cutoff";
 import { zValidator } from "@hono/zod-validator";
+import { ContributionType } from "@prisma/client";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -361,8 +362,9 @@ app.get("/status", async (c) => {
 			});
 		}
 
-		// Check if event has ended (optional restriction)
-		if (event.endTime < now) {
+		// 自助签到与报名截止点一致：截止时间晚于活动结束时，开放到截止时间
+		const registrationCloseReason = getRegistrationCloseReason(event, now);
+		if (registrationCloseReason) {
 			return c.json({
 				success: true,
 				data: {
@@ -370,7 +372,9 @@ app.get("/status", async (c) => {
 					isAlreadyCheckedIn: false,
 					statusCode: "EVENT_ENDED",
 					message:
-						"Event has already ended. Check-in is no longer available.",
+						registrationCloseReason === "eventEnded"
+							? "Event has already ended. Check-in is no longer available."
+							: "Registration deadline has passed. Check-in is no longer available.",
 					event,
 				},
 			});

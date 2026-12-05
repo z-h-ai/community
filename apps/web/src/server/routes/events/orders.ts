@@ -16,6 +16,7 @@ import {
 	queryWechatOrderStatus,
 	requestWechatRefund,
 } from "@community/lib-server/payments/provider/wechatpay";
+import { isRegistrationOpen } from "@community/lib-shared/events/registration-cutoff";
 import {
 	WECHAT_PAYMENT_CHANNELS,
 	type WechatPaymentChannel,
@@ -99,6 +100,7 @@ const getRegistrationGateEvent = (eventId: string) =>
 			type: true,
 			registrationOpen: true,
 			registrationDeadline: true,
+			endTime: true,
 			isExternalEvent: true,
 			requireApproval: true,
 			requireProjectSubmission: true,
@@ -152,7 +154,8 @@ const ensureEventAvailableForRegistration = async (
 		};
 	}
 
-	if (event.registrationDeadline && new Date() > event.registrationDeadline) {
+	// 报名截止：设了截止时间以它为准（可以晚于活动开始或结束），否则到活动结束
+	if (!isRegistrationOpen(event)) {
 		return {
 			ok: false,
 			rejection: {

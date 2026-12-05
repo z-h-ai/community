@@ -83,6 +83,7 @@ export function useEventDetailsState(
 		canRegister,
 		isEventEnded,
 		isRegistrationClosed,
+		registrationCloseReason,
 		isEventFull,
 	} = useRegistrationStatus(event, user);
 
@@ -114,16 +115,11 @@ export function useEventDetailsState(
 
 	const registrationDisabledReason = useMemo(() => {
 		if (event.isExternalEvent) return null;
-		if (isEventEnded) return "活动已结束";
-		if (isRegistrationClosed) return "报名已截止";
+		if (registrationCloseReason === "deadline") return "报名已截止";
+		if (registrationCloseReason === "eventEnded") return "活动已结束";
 		if (isEventFull) return "名额已满";
 		return null;
-	}, [
-		event.isExternalEvent,
-		isEventEnded,
-		isRegistrationClosed,
-		isEventFull,
-	]);
+	}, [event.isExternalEvent, registrationCloseReason, isEventFull]);
 
 	const registerDisabled = useMemo(
 		() =>
@@ -133,14 +129,13 @@ export function useEventDetailsState(
 						existingRegistration?.status === "REJECTED" ||
 							((!existingRegistration ||
 								existingRegistration.status === "CANCELLED") &&
-								(isEventEnded ||
-									isRegistrationClosed ||
+								(isRegistrationClosed ||
 									isEventFull ||
 									event.status !== "PUBLISHED")),
 					),
 		[
 			event.isExternalEvent,
-			isEventEnded,
+			event.status,
 			isRegistrationClosed,
 			isEventFull,
 			existingRegistration,
@@ -429,6 +424,7 @@ export function useEventDetailsState(
 		canRegister,
 		isEventEnded,
 		isRegistrationClosed,
+		registrationCloseReason,
 		isEventFull,
 
 		// Modal state

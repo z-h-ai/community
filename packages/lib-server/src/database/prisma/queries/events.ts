@@ -4,6 +4,10 @@ import {
 } from "@/features/event-submissions/constants";
 import { db } from "@community/lib-server/database";
 import { getPublicStorageUrl } from "@community/lib-server/storage";
+import {
+	getRegistrationCloseReason,
+	isRegistrationOpen,
+} from "@community/lib-shared/events/registration-cutoff";
 import { Prisma } from "@prisma/client";
 import type {
 	EventStatus,
@@ -1026,7 +1030,7 @@ export async function updateEvent(
 		isExternalEvent: boolean;
 		externalUrl: string;
 		maxAttendees: number;
-		registrationDeadline: Date;
+		registrationDeadline: Date | null;
 		projectSubmissionDeadline: Date | null;
 		requireApproval: boolean;
 		coverImage: string;
@@ -2130,6 +2134,8 @@ export async function registerForEvent(data: {
 		select: {
 			requireApproval: true,
 			maxAttendees: true,
+			registrationDeadline: true,
+			endTime: true,
 			ticketTypes: {
 				where: {
 					isActive: true,
@@ -2171,6 +2177,15 @@ export async function registerForEvent(data: {
 
 	if (!event) {
 		throw new Error("Event not found");
+	}
+
+	// 报名截止：设了截止时间以它为准（可以晚于活动开始或结束），否则到活动结束
+	if (!isRegistrationOpen(event)) {
+		throw new Error(
+			getRegistrationCloseReason(event) === "deadline"
+				? "Registration deadline has passed"
+				: "Event has ended",
+		);
 	}
 
 	// Handle ticket type validation
