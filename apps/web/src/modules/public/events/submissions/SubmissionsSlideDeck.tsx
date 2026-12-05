@@ -36,6 +36,7 @@ import {
 	demoSubmissionListToGalleryResponse,
 } from "./demo-view";
 import { useNextMediaPrefetch } from "./media-prefetch";
+import { extractHighlights, stripHtmlToText } from "./slide-highlights";
 import { getSubmissionMedia } from "./types";
 import { createFallbackCaptionSrc } from "./utils";
 
@@ -54,71 +55,6 @@ const HH_GHOST_ICON =
 
 function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
-}
-
-function stripHtmlToText(value: string) {
-	if (!value) return "";
-	try {
-		const doc = new DOMParser().parseFromString(value, "text/html");
-		return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
-	} catch {
-		return value
-			.replace(/<[^>]*>/g, " ")
-			.replace(/\s+/g, " ")
-			.trim();
-	}
-}
-
-function extractHighlights(
-	value: string | null | undefined,
-	{
-		maxItems = 4,
-		limitPerItem = 80,
-	}: { maxItems?: number; limitPerItem?: number } = {},
-) {
-	if (!value) return [];
-	const normalized = value.replace(/\r\n/g, "\n").trim();
-	if (!normalized) return [];
-
-	let segments = normalized
-		.split(/\n+/)
-		.map((segment) => segment.replace(/\s+/g, " ").trim())
-		.filter(Boolean);
-
-	if (segments.length <= 1) {
-		segments = normalized
-			.split(/[、，,；;。.!?]/)
-			.map((segment) => segment.replace(/\s+/g, " ").trim())
-			.filter(Boolean);
-	}
-
-	const unique: string[] = [];
-	for (const segment of segments) {
-		if (!unique.includes(segment)) {
-			unique.push(segment);
-		}
-		if (unique.length >= maxItems * 2) break;
-	}
-
-	const result: string[] = [];
-	for (const segment of unique) {
-		const trimmed = segment.trim();
-		if (!trimmed) continue;
-		if (trimmed.length <= limitPerItem) {
-			result.push(trimmed);
-		} else {
-			const cut = trimmed.slice(0, limitPerItem);
-			const lastSep = cut.lastIndexOf(" ");
-			result.push(
-				lastSep > Math.floor(limitPerItem * 0.5)
-					? `${cut.slice(0, lastSep)}...`
-					: `${cut}...`,
-			);
-		}
-		if (result.length >= maxItems) break;
-	}
-
-	return result;
 }
 
 async function copyText(text: string) {

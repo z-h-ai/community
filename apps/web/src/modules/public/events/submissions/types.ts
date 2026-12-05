@@ -4,7 +4,13 @@ import type { EventSubmission } from "@/features/event-submissions/types";
  * 媒体类型定义
  */
 export type VisualMediaType =
-	| { type: "image"; url: string; name?: string }
+	| {
+			type: "image";
+			url: string;
+			name?: string;
+			/** add-event-submission-showcase §12：标明图片来源（附件 / 封面 / 网页快照） */
+			origin?: "attachment" | "cover" | "snapshot";
+	  }
 	| { type: "video"; url: string; name?: string }
 	| null;
 
@@ -13,18 +19,29 @@ export type AudioMediaType = {
 	mimeType?: string | null;
 } | null;
 
+/** 投屏媒体项（add-event-submission-showcase §12）：快照 / 封面 / 附件统一形态 */
+export interface SlideMediaItem {
+	kind: "snapshot" | "cover" | "image" | "video";
+	url: string;
+	name?: string;
+}
+
 export interface SubmissionMedia {
 	visual: VisualMediaType;
 	audio: AudioMediaType;
 }
 
+export interface SlideMedia {
+	items: SlideMediaItem[];
+	audio: AudioMediaType;
+}
+
 /**
- * 从作品中提取媒体信息（用于投屏模式）
- * 优先级：封面图 > 第一个图片/视频附件
+ * 投屏媒体链（add-event-submission-showcase §12）：
+ * 网页快照 → 封面图 → 第一个图片/视频附件；按 url 去重，缺哪层就不出现。
+ * 音频提取规则不变（按 order 排序后取第一个 audio 附件）。
  */
-export function getSubmissionMedia(
-	submission: EventSubmission,
-): SubmissionMedia {
+export function getSlideMedia(submission: EventSubmission): SlideMedia {
 	const attachments = (submission.attachments ?? [])
 		.slice()
 		.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -33,40 +50,62 @@ export function getSubmissionMedia(
 		attachments.find((attachment) => attachment.fileType === "audio") ??
 		null;
 
-	// 优先使用封面图
-	if (submission.coverImage) {
-		return {
-			visual: { type: "image", url: submission.coverImage },
-			audio: firstAudio,
-		};
+	const items: SlideMediaItem[] = [];
+	const pushItem = (item: SlideMediaItem) => {
+		if (item.url && !items.some((existing) => existing.url === item.url)) {
+			items.push(item);
+		}
+	};
+
+	// 1. 网页快照
+	if (submission.pageSnapshot?.url) {
+		pushItem({ kind: "snapshot", url: submission.pageSnapshot.url });
 	}
 
-	// 查找第一个图片或视频附件
+	// 2. 封面图
+	if (submission.coverImage) {
+		pushItem({ kind: "cover", url: submission.coverImage });
+	}
+
+	// 3. 第一个图片或视频附件
 	const firstVisual = attachments.find(
 		(attachment) =>
 			attachment.fileType === "image" || attachment.fileType === "video",
 	);
-
-	if (!firstVisual) {
-		return { visual: null, audio: firstAudio };
+	if (firstVisual) {
+		pushItem({
+			kind: firstVisual.fileType === "video" ? "video" : "image",
+			url: firstVisual.fileUrl,
+			name: firstVisual.fileName,
+		});
 	}
 
-	if (firstVisual.fileType === "video") {
-		return {
-			visual: { type: "video", url: firstVisual.fileUrl },
-			audio: firstAudio,
-		};
+	return { items, audio: firstAudio };
+}
+
+/**
+ * 从作品中提取媒体信息（用于投屏模式）
+ * 基于 getSlideMedia：visual 取 items 第一项，audio 规则不变。
+ * 无快照的存量数据与原「封面图 > 第一个图片/视频附件」优先级完全一致。
+ */
+export function getSubmissionMedia(
+	submission: EventSubmission,
+): SubmissionMedia {
+	const { items, audio } = getSlideMedia(submission);
+	const first = items[0];
+
+	if (!first) {
+		return { visual: null, audio };
 	}
 
-	return {
-		visual: { type: "image", url: firstVisual.fileUrl },
-		audio: firstAudio,
-	};
+	return first.kind === "video"
+		? { visual: { type: "video", url: first.url }, audio }
+		: { visual: { type: "image", url: first.url }, audio };
 }
 
 /**
  * 从作品中提取媒体信息（用于详情页）
- * 优先级：第一个视频附件 > 第一个图片附件 > 封面图
+ * 优先级：第一个视频附件 > 第一个图片附件 > 封面图 > 网页快照（§12）
  */
 export function getSubmissionMediaForDetail(
 	submission: EventSubmission,
@@ -93,6 +132,7 @@ export function getSubmissionMediaForDetail(
 				type: "image",
 				url: image.fileUrl,
 				name: image.fileName,
+				origin: "attachment",
 			};
 		}
 	}
@@ -103,6 +143,17 @@ export function getSubmissionMediaForDetail(
 			type: "image",
 			url: submission.coverImage,
 			name: submission.name,
+			origin: "cover",
+		};
+	}
+
+	// 封面图也没有时用网页快照兜底
+	if (submission.pageSnapshot?.url) {
+		return {
+			type: "image",
+			url: submission.pageSnapshot.url,
+			name: submission.name,
+			origin: "snapshot",
 		};
 	}
 
