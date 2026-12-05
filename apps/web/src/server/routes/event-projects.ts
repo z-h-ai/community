@@ -36,7 +36,10 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
-import { deleteStoredObjectsBestEffort } from "../storage/object-cleanup";
+import {
+	deleteStoredObjectsBestEffort,
+	isEventObjectUrl,
+} from "../storage/object-cleanup";
 
 const MAX_VOTES_PER_USER = 3;
 const MAX_FILE_SIZE = Number(
@@ -808,13 +811,20 @@ const app = new Hono()
 			}
 
 			// add-event-submission-showcase §8/§11：仅当显式携带 pageSnapshot 时
-			// 处理（对象 → 写入 5 列；null → 清空），不传表示不改。快照 url
-			// 新增或替换时过同一图片审核链；url 没变（只改 capturedAt 等元数据）
-			// 不重复送审。
-			const pageSnapshot = payload.pageSnapshot ?? null;
+			// 处理（对象 → 写入 5 列；null → 清空），不传表示不改。活动关闭
+			// 「项目链接」时与创建同口径：非空快照视为未传（不改），null 仍照常
+			// 移除（显式移除是清数据，不是写入被禁字段）。快照 url 新增或替换时
+			// 过同一图片审核链；url 没变（只改 capturedAt 等元数据）不重复送审。
+			const payloadHasPageSnapshot = payload.pageSnapshot !== undefined;
+			const pageSnapshot =
+				payload.pageSnapshot !== undefined &&
+				payload.pageSnapshot !== null &&
+				!demoUrlEnabled
+					? undefined
+					: (payload.pageSnapshot ?? null);
 			const previousPageSnapshotUrl = submission.pageSnapshotUrl;
 			if (
-				payload.pageSnapshot !== undefined &&
+				pageSnapshot !== undefined &&
 				pageSnapshot &&
 				pageSnapshot.url !== previousPageSnapshotUrl
 			) {
@@ -823,6 +833,14 @@ const app = new Hono()
 					eventId: submission.eventId,
 				});
 			}
+
+			// 载荷只有 pageSnapshot 一个键 = 组织者在管理页重截/移除快照。
+			// 这是展示层操作，不改状态、不清评审字段——否则已通过/已获奖作品
+			// 被打回 SUBMITTED，从榜单与「仅展示已通过」里消失；带其它字段的
+			// 编辑保存仍按状态机回退待审（DEF-EVENTS-002 不变）。
+			const isSnapshotOnlyPatch =
+				Object.keys(payload).length === 1 &&
+				Object.prototype.hasOwnProperty.call(payload, "pageSnapshot");
 
 			await db.$transaction(async (tx) => {
 				const projectData: Record<string, unknown> = {};
@@ -906,7 +924,8 @@ const app = new Hono()
 							? (payload.demoUrl ?? submission.project.url)
 							: submission.project.url,
 						// 快照：对象 → 写入 5 列；null → 清空；不传 → 不动
-						...(payload.pageSnapshot !== undefined
+						// （demoUrl 关闭时非空快照已在上面归一为不动）
+						...(payloadHasPageSnapshot && pageSnapshot !== undefined
 							? {
 									pageSnapshotUrl: pageSnapshot?.url ?? null,
 									pageSnapshotCapturedAt:
@@ -921,40 +940,22 @@ const app = new Hono()
 										pageSnapshot?.source ?? null,
 								}
 							: {}),
-						status: "SUBMITTED",
-						reviewNote: null,
-						judgeScore: null,
-						reviewedAt: null,
-						reviewedBy: null,
+						...(isSnapshotOnlyPatch
+							? {}
+							: {
+									status: "SUBMITTED" as const,
+									reviewNote: null,
+									judgeScore: null,
+									reviewedAt: null,
+									reviewedBy: null,
+								}),
 					},
 				});
 			});
 
-			// 快照被替换或移除时尽力删除旧对象（外部链接不受管，工具自行忽略；
-			// 新旧同 url 不删，避免误删刚写入的对象）。业务更新已提交，删除
-			// 失败只记日志不回滚（与删除链 DEF-SHELL-002 同口径）。
-			const stalePageSnapshotUrls =
-				payload.pageSnapshot !== undefined &&
-				previousPageSnapshotUrl &&
-				previousPageSnapshotUrl !== (pageSnapshot?.url ?? null)
-					? [previousPageSnapshotUrl]
-					: [];
-			if (stalePageSnapshotUrls.length > 0) {
-				const cleanup = await deleteStoredObjectsBestEffort(
-					stalePageSnapshotUrls,
-					{ bucket: config.storage.bucketNames.public },
-					{
-						warn: (message, details) =>
-							console.warn(message, details),
-					},
-				);
-				if (cleanup.failed > 0) {
-					console.warn(
-						"Submission page snapshot cleanup left orphans",
-						{ submissionId, ...cleanup },
-					);
-				}
-			}
+			// 快照替换/移除不再物理删除旧对象：pageSnapshot.url 是客户端可传
+			// 字段，可能指向本站任意对象（他人封面/附件地址），按它删除会成为
+			// 越权删除原语。残留对象交给 scripts/storage-orphan-audit.ts 盘点兜底。
 
 			const updated = await fetchSubmissionByIdOrThrow(submissionId);
 			return c.json({
@@ -1109,13 +1110,22 @@ const app = new Hono()
 		}
 
 		// DEF-SHELL-002（B3）：事务提交前先取走对象存储引用清单（事务会级联
-		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿
+		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿。
+		// 附件/截图引用是客户端可传字段，可能指向本站任意对象（他人封面/附件
+		// 地址），只清确认落在当前活动目录（events/<eventId>/ 前缀）下的对象；
+		// 其余留给 scripts/storage-orphan-audit.ts 盘点兜底
 		const storageRefs = [
 			...submission.project.attachments.map(
 				(attachment) => attachment.fileUrl,
 			),
 			...submission.project.screenshots,
-		];
+		].filter((url) =>
+			isEventObjectUrl(
+				url,
+				submission.eventId,
+				config.storage.bucketNames.public,
+			),
+		);
 
 		await db.$transaction(async (tx) => {
 			await tx.eventProjectSubmission.delete({
@@ -1126,16 +1136,18 @@ const app = new Hono()
 
 		// 后置清理 best-effort：业务删除已提交，存储抖动只记日志不回滚，
 		// 残留对象由 scripts/storage-orphan-audit.ts 盘点兜底
-		const cleanup = await deleteStoredObjectsBestEffort(
-			storageRefs,
-			{ bucket: config.storage.bucketNames.public },
-			{ warn: (message, details) => console.warn(message, details) },
-		);
-		if (cleanup.failed > 0) {
-			console.warn("Submission storage cleanup left orphans", {
-				submissionId,
-				...cleanup,
-			});
+		if (storageRefs.length > 0) {
+			const cleanup = await deleteStoredObjectsBestEffort(
+				storageRefs,
+				{ bucket: config.storage.bucketNames.public },
+				{ warn: (message, details) => console.warn(message, details) },
+			);
+			if (cleanup.failed > 0) {
+				console.warn("Submission storage cleanup left orphans", {
+					submissionId,
+					...cleanup,
+				});
+			}
 		}
 
 		return c.json({

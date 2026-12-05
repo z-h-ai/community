@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // add-event-submission-showcase §8/§11：活动作品提交的网页快照。
 //
-// 覆盖三块：
+// 覆盖五块：
 // 1. 请求体 pageSnapshot 字段校验（站内路径或 http/https、正整数尺寸、null = 移除）；
 // 2. 公开序列化 serializeSubmissionPageSnapshot（无快照 → null，脏 source 兜底）；
-// 3. 创建 / 部分更新端点的持久化、图片审核链与旧对象清理。
+// 3. 创建 / 部分更新端点的持久化与图片审核链（快照替换/移除不再物理删旧对象）；
+// 4. 快照-only PATCH 不重置审核状态（组织者重截/移除不打回已通过/已获奖作品）；
+// 5. 活动关闭「项目链接」时 PATCH 忽略非空快照（与创建同口径）。
 
 const {
 	getSession,
@@ -105,6 +107,8 @@ function userRow(id: string) {
 
 /** 库内快照 url（null = 没有快照） */
 let storedSnapshotUrl: string | null;
+/** 库内审核状态（默认待审；快照-only PATCH 用例会改成 APPROVED/AWARDED） */
+let storedStatus: string;
 /** 活动的投稿表单配置（null = 全部默认启用） */
 let submissionFormConfig: Record<string, unknown> | null;
 
@@ -114,7 +118,11 @@ function storedSubmission() {
 		eventId: EVENT_ID,
 		projectId: PROJECT_ID,
 		userId: CAPTAIN_ID,
-		status: "SUBMITTED",
+		status: storedStatus,
+		reviewNote: storedStatus === "SUBMITTED" ? null : "上一轮审核意见",
+		judgeScore: storedStatus === "SUBMITTED" ? null : 88,
+		reviewedAt: storedStatus === "SUBMITTED" ? null : new Date(CAPTURED_AT),
+		reviewedBy: storedStatus === "SUBMITTED" ? null : "organizer-1",
 		title: "火花队作品",
 		description: "",
 		demoUrl: null,
@@ -207,6 +215,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	getSession.mockResolvedValue({ user: { id: CAPTAIN_ID } });
 	storedSnapshotUrl = null;
+	storedStatus = "SUBMITTED";
 	submissionFormConfig = null;
 	findEventByIdOrShortId.mockResolvedValue(createEvent());
 	dbMock.$transaction.mockImplementation(async (run) => run(txMock));
@@ -462,7 +471,7 @@ describe("PATCH /submissions/:id · 快照写入与清理", () => {
 		expect(deleteStoredObjectsBestEffort).not.toHaveBeenCalled();
 	});
 
-	it("替换快照：审核新图、落新值、旧对象进清理", async () => {
+	it("替换快照：审核新图、落新值；不再物理删除旧对象（越权删除风险）", async () => {
 		storedSnapshotUrl = SNAPSHOT_URL;
 
 		const res = await patch({
@@ -479,10 +488,9 @@ describe("PATCH /submissions/:id · 快照写入与清理", () => {
 			pageSnapshotUrl: NEW_SNAPSHOT_URL,
 			pageSnapshotSource: "capture",
 		});
-		expect(deleteStoredObjectsBestEffort).toHaveBeenCalledTimes(1);
-		expect(deleteStoredObjectsBestEffort.mock.calls[0][0]).toEqual([
-			SNAPSHOT_URL,
-		]);
+		// pageSnapshot.url 是客户端可传字段，按它删对象会变成越权删除原语，
+		// 残留对象交给 storage-orphan-audit 盘点兜底
+		expect(deleteStoredObjectsBestEffort).not.toHaveBeenCalled();
 	});
 
 	it("url 未变（只改元数据）：不重复送审、不清理", async () => {
@@ -504,7 +512,7 @@ describe("PATCH /submissions/:id · 快照写入与清理", () => {
 		);
 	});
 
-	it("pageSnapshot 为 null：清空 5 列、不送审、旧对象进清理", async () => {
+	it("pageSnapshot 为 null：清空 5 列、不送审、不物理删除旧对象", async () => {
 		storedSnapshotUrl = SNAPSHOT_URL;
 
 		const res = await patch({ pageSnapshot: null });
@@ -518,10 +526,7 @@ describe("PATCH /submissions/:id · 快照写入与清理", () => {
 			pageSnapshotHeight: null,
 			pageSnapshotSource: null,
 		});
-		expect(deleteStoredObjectsBestEffort).toHaveBeenCalledTimes(1);
-		expect(deleteStoredObjectsBestEffort.mock.calls[0][0]).toEqual([
-			SNAPSHOT_URL,
-		]);
+		expect(deleteStoredObjectsBestEffort).not.toHaveBeenCalled();
 	});
 
 	it("不传 pageSnapshot：快照 5 列不动、不送审、不清理", async () => {
@@ -575,6 +580,128 @@ describe("PATCH /submissions/:id · 快照写入与清理", () => {
 			width: 1920,
 			height: 1080,
 			source: "capture",
+		});
+	});
+});
+
+describe("PATCH /submissions/:id · 快照-only 不重置审核状态", () => {
+	beforeEach(() => {
+		txMock.eventProjectSubmission.update.mockResolvedValue({});
+	});
+
+	/** 快照-only PATCH 后写入 submission 的 data 是否保留状态与评审字段 */
+	function expectReviewFieldsUntouched() {
+		const data = patchedSubmissionData();
+		for (const key of [
+			"status",
+			"reviewNote",
+			"judgeScore",
+			"reviewedAt",
+			"reviewedBy",
+		]) {
+			expect(Object.keys(data ?? {}), `不应包含 ${key}`).not.toContain(
+				key,
+			);
+		}
+	}
+
+	it("APPROVED 作品重截快照：状态与评审字段保持不变", async () => {
+		storedStatus = "APPROVED";
+		storedSnapshotUrl = SNAPSHOT_URL;
+
+		const res = await patch({
+			pageSnapshot: {
+				url: NEW_SNAPSHOT_URL,
+				source: "capture",
+			},
+		});
+
+		expect(res.status).toBe(200);
+		expectReviewFieldsUntouched();
+		// 快照本身照常写入
+		expect(patchedSubmissionData()).toMatchObject({
+			pageSnapshotUrl: NEW_SNAPSHOT_URL,
+		});
+	});
+
+	it("AWARDED 作品移除快照（pageSnapshot: null）：状态与评审字段保持不变", async () => {
+		storedStatus = "AWARDED";
+		storedSnapshotUrl = SNAPSHOT_URL;
+
+		const res = await patch({ pageSnapshot: null });
+
+		expect(res.status).toBe(200);
+		expectReviewFieldsUntouched();
+		expect(patchedSubmissionData()).toMatchObject({
+			pageSnapshotUrl: null,
+		});
+	});
+
+	it("带其它字段的 PATCH 仍回退 SUBMITTED 并清空评审字段", async () => {
+		storedStatus = "APPROVED";
+
+		const res = await patch({
+			pageSnapshot: { url: NEW_SNAPSHOT_URL, source: "capture" },
+			name: "改名也要重新送审",
+		});
+
+		expect(res.status).toBe(200);
+		expect(patchedSubmissionData()).toMatchObject({
+			status: "SUBMITTED",
+			reviewNote: null,
+			judgeScore: null,
+			reviewedAt: null,
+			reviewedBy: null,
+		});
+	});
+});
+
+describe("PATCH /submissions/:id · demoUrl 关闭时快照口径与创建一致", () => {
+	beforeEach(() => {
+		txMock.eventProjectSubmission.update.mockResolvedValue({});
+		submissionFormConfig = {
+			baseFields: { demoUrl: { enabled: false } },
+		};
+	});
+
+	it("非空 pageSnapshot 视为未传：不写快照列、不送审", async () => {
+		storedSnapshotUrl = SNAPSHOT_URL;
+
+		const res = await patch({
+			pageSnapshot: {
+				url: NEW_SNAPSHOT_URL,
+				source: "capture",
+			},
+		});
+
+		expect(res.status).toBe(200);
+		expect(ensureImageSafe).not.toHaveBeenCalled();
+		const data = patchedSubmissionData();
+		for (const key of [
+			"pageSnapshotUrl",
+			"pageSnapshotCapturedAt",
+			"pageSnapshotWidth",
+			"pageSnapshotHeight",
+			"pageSnapshotSource",
+		]) {
+			expect(Object.keys(data ?? {}), `不应包含 ${key}`).not.toContain(
+				key,
+			);
+		}
+	});
+
+	it("pageSnapshot 为 null 仍照常移除", async () => {
+		storedSnapshotUrl = SNAPSHOT_URL;
+
+		const res = await patch({ pageSnapshot: null });
+
+		expect(res.status).toBe(200);
+		expect(patchedSubmissionData()).toMatchObject({
+			pageSnapshotUrl: null,
+			pageSnapshotCapturedAt: null,
+			pageSnapshotWidth: null,
+			pageSnapshotHeight: null,
+			pageSnapshotSource: null,
 		});
 	});
 });
