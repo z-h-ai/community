@@ -53,6 +53,9 @@ const s3ImageRemotePattern = resolveS3ImageRemotePattern();
 
 const nextConfig: NextConfig = {
 	output: "standalone", // 启用 standalone 模式
+	// 生产浏览器端 sourcemap：供腾讯云 RUM 按发布上传还原压缩堆栈到源码行
+	// （MON-03；构建产物体积增大属于预期，上传在部署 workflow 凭据门控执行）
+	productionBrowserSourceMaps: true,
 	// 构建产物目录可用 NEXT_DIST_DIR 分流（同目录多 dev 实例时避免 .next/dev/lock
 	// 互斥锁冲突，如 e2e 独立端口实例）；未设置时保持默认 .next，行为不变
 	distDir: process.env.NEXT_DIST_DIR || ".next",

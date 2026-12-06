@@ -10,7 +10,8 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # ubuntu-24.04：latest 已升 26.04，Playwright 1.58 不支持在其上安装 chromium（MON-07 门禁需要）
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -59,9 +60,11 @@ jobs:
         env:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
         run: |
           printf '%s\n' "$SSH_KEY" > /tmp/dk
           chmod 600 /tmp/dk
+          printf '%s\n' "$FEISHU_WEBHOOK_URL" > /tmp/feishu-webhook
           SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           for i in $(seq 1 40); do
             sleep 45
@@ -74,3 +77,58 @@ jobs:
           done
           echo "::error::timeout"
           exit 1
+
+      # MON-03：sourcemap 上传。构建产物在构建机上，优先调用构建机的
+      # upload-sourcemaps 钩子；不存在时降级为提示（可用
+      # scripts/upload-rum-sourcemaps.mjs 在有产物的环境手动上传）。
+      - name: Upload sourcemaps to RUM
+        if: success()
+        env:
+          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+        run: |
+          printf '%s\n' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
+          SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
+          SHA=$(git rev-parse --short HEAD)
+          if $SSH upload-sourcemaps "$SHA" 2>/dev/null; then
+            echo "✅ sourcemap 已上传（release=$SHA）"
+          else
+            echo "::notice::构建机暂无 upload-sourcemaps 钩子，跳过上传；可在有构建产物的环境运行 scripts/upload-rum-sourcemaps.mjs（需 RUM_APP_ID/TENCENT_SECRET_ID/KEY）"
+          fi
+
+      # MON-07：生产验收门禁。部署完成后对真实站点跑公开页 Playwright 验收，
+      # 失败 = 本次发布标红并推送飞书（配置了 FEISHU_WEBHOOK_URL 时）。
+      - name: Production acceptance gate
+        if: success()
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+        run: |
+          printf '%s\n' "$FEISHU_WEBHOOK_URL" > /tmp/feishu-webhook
+          SHA=$(git rev-parse --short HEAD)
+          notify() {
+            [ -s /tmp/feishu-webhook ] || return 0
+            curl -s -X POST -H 'Content-Type: application/json' \
+              -d "{\"msg_type\":\"text\",\"content\":{\"text\":\"$1\"}}" \
+              "$(cat /tmp/feishu-webhook)" > /dev/null || true
+          }
+          cd tests/production-acceptance
+          npm install --no-audit --no-fund
+          npx playwright install chromium --with-deps
+          if npx playwright test; then
+            notify "✅ community 生产验收通过（$SHA）"
+          else
+            notify "❌ community 生产验收失败（$SHA）：生产站点公开页出现崩溃或接口异常，详见 GitHub Actions 日志"
+            exit 1
+          fi
+
+      - name: Notify deploy failure
+        if: failure()
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+        run: |
+          [ -n "$FEISHU_WEBHOOK_URL" ] || exit 0
+          SHA=$(git rev-parse --short HEAD)
+          curl -s -X POST -H 'Content-Type: application/json' \
+            -d "{\"msg_type\":\"text\",\"content\":{\"text\":\"❌ community 部署失败（$SHA），请查看 GitHub Actions 日志\"}}" \
+            "$FEISHU_WEBHOOK_URL" > /dev/null || true
