@@ -60,6 +60,30 @@ export const staticUploadRateLimit = rateLimit({
 	keyGenerator: (c) => `static:${rateLimitClientIp(c)}`,
 });
 
+// 对象删除端点（DELETE /api/uploads/file/*）：每次请求都要扫一遍引用清单里的所有
+// 表，且前端没有调用方。单独给一个小额度，避免被拿来高频消耗数据库。
+export const STORAGE_DELETE_RATE_LIMIT = {
+	windowMs: 15 * 60 * 1000, // 15 minutes
+	maxRequests: 30,
+} as const;
+
+export const storageDeleteRateLimit = rateLimit({
+	...STORAGE_DELETE_RATE_LIMIT,
+	keyGenerator: (c) => `storage-delete:${rateLimitClientIp(c)}`,
+});
+
+// 活动照片上传（POST /api/events/:id/photos）：每张照片处理完都要扫一遍引用清单来
+// 决定原图能否清理，比普通写接口重得多；且服务端会按客户端给的地址拉取原图。
+export const PHOTO_UPLOAD_RATE_LIMIT = {
+	windowMs: 15 * 60 * 1000, // 15 minutes
+	maxRequests: 60,
+} as const;
+
+export const photoUploadRateLimit = rateLimit({
+	...PHOTO_UPLOAD_RATE_LIMIT,
+	keyGenerator: (c) => `photo-upload:${rateLimitClientIp(c)}`,
+});
+
 // 静态回读（GET/HEAD /api/uploads/file/*）：immutable 强缓存、流式直出，与业务
 // 配额无关。音视频分段请求（Range）会成倍放大请求数，若计入会迅速挤占同 IP 的
 // 业务额度；写请求（PUT/DELETE）仍正常计数

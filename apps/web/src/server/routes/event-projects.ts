@@ -38,7 +38,7 @@ import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
 import {
 	deleteStoredObjectsBestEffort,
-	isEventObjectUrl,
+	findDeletableSubmissionObjectRefs,
 } from "../storage/object-cleanup";
 
 const MAX_VOTES_PER_USER = 3;
@@ -205,6 +205,7 @@ const submissionInclude = {
 	event: {
 		select: {
 			id: true,
+			shortId: true,
 			title: true,
 			startTime: true,
 			endTime: true,
@@ -1111,21 +1112,26 @@ const app = new Hono()
 
 		// DEF-SHELL-002（B3）：事务提交前先取走对象存储引用清单（事务会级联
 		// 删掉 attachments），提交成功后置清对象，堵住「删行不删对象」的 S3 孤儿。
-		// 附件/截图引用是客户端可传字段，可能指向本站任意对象（他人封面/附件
-		// 地址），只清确认落在当前活动目录（events/<eventId>/ 前缀）下的对象；
-		// 其余留给 scripts/storage-orphan-audit.ts 盘点兜底
-		const storageRefs = [
-			...submission.project.attachments.map(
-				(attachment) => attachment.fileUrl,
-			),
-			...submission.project.screenshots,
-		].filter((url) =>
-			isEventObjectUrl(
-				url,
-				submission.eventId,
+		// 引用清单只取「请求前已挂在该提交记录上」的值，且只物理删除不再被其它
+		// 项目 / 提交引用的对象：附件地址是客户端可写字段，同活动的队长可以把
+		// 自己作品的附件改成别人的附件地址再删作品，不查引用就成了越权删除。
+		// 查询失败时返回 null → 不做物理清理
+		const storageRefs =
+			(await findDeletableSubmissionObjectRefs(
+				{
+					id: submissionId,
+					projectId: submission.projectId,
+					refs: [
+						...submission.project.attachments.map(
+							(attachment) => attachment.fileUrl,
+						),
+						...submission.project.screenshots,
+					],
+					// 经短链进入提交页时，上传落在 events/<短链 id>/ 下
+					eventIds: [submission.eventId, submission.event.shortId],
+				},
 				config.storage.bucketNames.public,
-			),
-		);
+			)) ?? [];
 
 		await db.$transaction(async (tx) => {
 			await tx.eventProjectSubmission.delete({

@@ -308,7 +308,8 @@ export function PageSnapshotField({
 					role="button"
 					tabIndex={0}
 					className={cn(
-						"flex items-center gap-3 rounded-[16px] border border-hh-line bg-hh-fill p-3",
+						// 窄屏（手机、弹窗内）放不下一行时，操作按钮整体换到下一行
+						"flex flex-wrap items-center gap-3 rounded-[16px] border border-hh-line bg-hh-fill p-3",
 						isDragOver && HH_DROP_ZONE_ACTIVE,
 					)}
 					onDragOver={(event) => {
@@ -332,7 +333,8 @@ export function PageSnapshotField({
 						alt="网页快照"
 						className="h-16 w-28 shrink-0 rounded-[10px] border border-hh-line object-cover"
 					/>
-					<div className="min-w-0 flex-1">
+					{/* 文字块保底宽度：否则三个操作按钮会把尺寸 / 时间挤成竖排 */}
+					<div className="min-w-44 flex-1">
 						<p className="text-[13px] leading-[1.6] text-hh-ink">
 							{value.width && value.height
 								? `${value.width} × ${value.height}`
@@ -342,7 +344,7 @@ export function PageSnapshotField({
 							{cardTimeLabel}
 						</p>
 					</div>
-					<div className="flex shrink-0 items-center gap-2">
+					<div className="flex min-w-0 flex-wrap items-center gap-2">
 						{/* 支持截取的环境不论当前快照来源都提供「重新截取」，
 							次级「重新选择」保留文件上传兜底 */}
 						{captureSupported && (

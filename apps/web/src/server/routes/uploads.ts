@@ -2,7 +2,6 @@ import { Readable } from "node:stream";
 import { config } from "@community/config";
 import type { Session } from "@community/lib-server/auth";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
-import { db } from "@community/lib-server/database/prisma";
 import { createModuleLogger } from "@community/lib-server/logs";
 import {
 	deleteFileFromS3,
@@ -16,7 +15,10 @@ import { resolver, validator } from "hono-openapi/zod";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
-import { staticUploadRateLimit } from "../middleware/rate-limit";
+import {
+	staticUploadRateLimit,
+	storageDeleteRateLimit,
+} from "../middleware/rate-limit";
 import {
 	deleteLocalUpload,
 	guessLocalContentType,
@@ -27,7 +29,11 @@ import {
 	writeLocalUpload,
 	writeLocalUploadStream,
 } from "../storage/local-storage";
-import { storageReferenceMatches } from "../storage/object-cleanup";
+import {
+	findStorageObjectReferences,
+	isStorageReferenceManagedBy,
+	storageReferenceMatches,
+} from "../storage/object-cleanup";
 
 const logger = createModuleLogger("uploads");
 
@@ -269,9 +275,10 @@ function hasAccessToBucket(bucket: string, user?: Session["user"]): boolean {
 // DEF-SHELL-002（B3）：删除链与属主校验
 //
 // uploads 域没有上传登记表，无法从 bucket/path 直接推导属主，因此 DELETE 端点
-// 的属主校验走「引用证明」：待删对象必须被请求者可管理的业务记录引用（用户
-// 自持字段 / 组织管理字段 / 作品附件与截图 / 本人活动照片），或请求者为平台
-// 管理员（孤儿回收运维通道）。无任何引用证明一律 403，不泄露对象存在性。
+// 的属主校验走「引用证明」。引用值（头像、附件地址等）是客户端可写字段，请求者
+// 可以把自己的记录改成指向别人的对象——所以单有「我管理的记录引用了它」不够，
+// 还要求引用它的记录全部归请求者管理。无任何引用、或有他人还在引用的记录，一律
+// 403，不泄露对象存在性；平台管理员是孤儿回收运维通道，不在此限。
 // ---------------------------------------------------------------------------
 
 async function hasStorageOwnershipProof(
@@ -279,101 +286,27 @@ async function hasStorageOwnershipProof(
 	storagePath: string,
 	userId: string,
 ): Promise<boolean> {
-	const matches = (value: string | null | undefined) =>
-		storageReferenceMatches(value, bucket, storagePath);
-
-	// 1) 用户自持字段（头像 / 微信二维码）
-	const user = await db.user.findUnique({
-		where: { id: userId },
-		select: { image: true, wechatQrCode: true },
-	});
-	if (!user) {
+	try {
+		// 查询按「原文包含 storage path」取回超集，认不出写法的引用（旧桶名、
+		// 历史域名、内嵌在正文里的地址）也在其中：超集里的每一行都算利害方，
+		// 不能因为解析不出同一个 path 就当成「无人在用」
+		const references = await findStorageObjectReferences(storagePath);
+		const held = references.filter((reference) =>
+			storageReferenceMatches(reference.ref, bucket, storagePath),
+		);
+		return (
+			held.length > 0 &&
+			references.every((reference) =>
+				isStorageReferenceManagedBy(reference, userId),
+			)
+		);
+	} catch (error) {
+		// 查不清引用就不删（fail closed）
+		logger.error("Failed to look up storage references before delete", {
+			error,
+		});
 		return false;
 	}
-	if (matches(user.image) || matches(user.wechatQrCode)) {
-		return true;
-	}
-
-	// 2) 组织管理字段（logo / 封面 / 群二维码，需 owner/admin 成员身份）
-	const managedMemberships = await db.member.findMany({
-		where: { userId, role: { in: ["owner", "admin"] } },
-		select: { organizationId: true },
-	});
-	if (managedMemberships.length > 0) {
-		const organizations = await db.organization.findMany({
-			where: {
-				id: { in: managedMemberships.map((m) => m.organizationId) },
-			},
-			select: {
-				logo: true,
-				coverImage: true,
-				memberQrCode: true,
-				audienceQrCode: true,
-			},
-		});
-		if (
-			organizations.some(
-				(org) =>
-					matches(org.logo) ||
-					matches(org.coverImage) ||
-					matches(org.memberQrCode) ||
-					matches(org.audienceQrCode),
-			)
-		) {
-			return true;
-		}
-	}
-
-	// 3) 作品附件（项目属主或项目成员）；contains 预筛缩小集合后精确比对
-	const attachments = await db.projectAttachment.findMany({
-		where: {
-			fileUrl: { contains: storagePath },
-			project: { OR: [{ userId }, { members: { some: { userId } } }] },
-		},
-		select: { fileUrl: true },
-		take: 20,
-	});
-	if (attachments.some((attachment) => matches(attachment.fileUrl))) {
-		return true;
-	}
-
-	// 4) 作品截图（数组字段，属主或成员）
-	const projectsWithScreenshots = await db.project.findMany({
-		where: {
-			OR: [{ userId }, { members: { some: { userId } } }],
-			screenshots: { isEmpty: false },
-		},
-		select: { screenshots: true },
-	});
-	if (
-		projectsWithScreenshots.some((project) =>
-			project.screenshots.some((screenshot) => matches(screenshot)),
-		)
-	) {
-		return true;
-	}
-
-	// 5) 本人上传的活动照片（原图 / 水印图）
-	const photos = await db.eventPhoto.findMany({
-		where: {
-			userId,
-			OR: [
-				{ imageUrl: { contains: storagePath } },
-				{ watermarkedUrl: { contains: storagePath } },
-			],
-		},
-		select: { imageUrl: true, watermarkedUrl: true },
-		take: 20,
-	});
-	if (
-		photos.some(
-			(photo) => matches(photo.imageUrl) || matches(photo.watermarkedUrl),
-		)
-	) {
-		return true;
-	}
-
-	return false;
 }
 
 // PERF-MEDIA-01（2026-11-28 路演卡顿）：回读端点补齐静态文件语义。
@@ -959,11 +892,12 @@ export const uploadsRouter = new Hono<{
 	.delete(
 		"/file/:bucket/:path{.+}",
 		authMiddleware,
+		storageDeleteRateLimit,
 		describeRoute({
 			tags: ["Uploads"],
 			summary: "Delete an uploaded object",
 			description:
-				"Delete an uploaded object by bucket and path. Requires an ownership proof: the object must be referenced by a record the requester manages (own avatar/QR code, managed organization fields, own project attachments/screenshots, own event photos), or the requester must be a platform admin.",
+				"Delete an uploaded object by bucket and path. Requires an ownership proof: every record referencing the object must be managed by the requester (own avatar/QR code, managed organization fields, own project attachments/screenshots, own event photos, own or organized submissions), or the requester must be a platform admin.",
 			responses: {
 				200: {
 					description: "Object deleted (or already absent)",
@@ -977,6 +911,10 @@ export const uploadsRouter = new Hono<{
 				403: {
 					description:
 						"Forbidden - no ownership proof for this object",
+				},
+				429: {
+					description:
+						"Too many requests - 30 deletions per 15 minutes",
 				},
 				503: {
 					description: "S3 storage not configured",

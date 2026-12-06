@@ -3,10 +3,7 @@ import { ensureImageSafe } from "@community/lib-server/content-moderation";
 import { getEventById } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma/client";
 import { createModuleLogger } from "@community/lib-server/logs";
-import {
-	deleteFileFromS3,
-	uploadFileToS3,
-} from "@community/lib-server/storage";
+import { uploadFileToS3 } from "@community/lib-server/storage";
 import { getPublicStorageUrl } from "@community/lib-server/storage/url";
 import { addWatermark } from "@community/lib-server/storage/watermark";
 import { Hono } from "hono";
@@ -15,11 +12,17 @@ import { validator } from "hono-openapi/zod";
 import sharp from "sharp";
 import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth";
+import { photoUploadRateLimit } from "../../middleware/rate-limit";
 import {
 	localUploadUrl,
 	resolveUploadDriver,
 	writeLocalUpload,
 } from "../../storage/local-storage";
+import {
+	deleteStoredObjectIfUnreferenced,
+	eventObjectDirPrefixes,
+	resolveStrictStorageReference,
+} from "../../storage/object-cleanup";
 
 const logger = createModuleLogger("events/photos");
 const COMPRESSED_PHOTO_MAX_WIDTH = 1920;
@@ -60,25 +63,6 @@ const resolvePhotoPublicUrl = (storagePath: string | null, bucket: string) => {
 		return localUploadUrl(bucket, storagePath);
 	}
 	return getPublicStorageUrl(storagePath) ?? storagePath;
-};
-
-const resolveStoragePathFromUrl = (urlOrPath: string, bucket: string) => {
-	const normalizePath = (value: string) => {
-		const trimmed = value.replace(/^\/+/, "");
-		if (!trimmed) {
-			return null;
-		}
-		if (trimmed.startsWith(`${bucket}/`)) {
-			return trimmed.slice(bucket.length + 1);
-		}
-		return trimmed;
-	};
-
-	try {
-		return normalizePath(new URL(urlOrPath).pathname);
-	} catch {
-		return normalizePath(urlOrPath);
-	}
 };
 
 export const eventPhotosRouter = new Hono()
@@ -257,6 +241,7 @@ export const eventPhotosRouter = new Hono()
 		validator("param", z.object({ id: z.string() })),
 		validator("json", uploadPhotoSchema),
 		authMiddleware,
+		photoUploadRateLimit,
 		describeRoute({
 			summary: "Upload event photo",
 			tags: ["Events"],
@@ -304,6 +289,26 @@ export const eventPhotosRouter = new Hono()
 					);
 				}
 
+				// 原图必须是本活动目录下（events/<活动 id>/ 或 events/<短链 id>/）、
+				// 本站托管的对象，且只认「站内回读路径 / 受管存储域名绝对地址」两种
+				// 写法。地址由客户端传：既不能拿它让服务端去拉任意地址（校验必须先于
+				// 审核与拉取），也不能在处理完后按它去删别人的对象
+				const photoBucket = config.storage.bucketNames.public;
+				const originalPath = resolveStrictStorageReference(
+					validatedData.imageUrl,
+					photoBucket,
+				);
+				const eventDirs = eventObjectDirPrefixes([
+					event.id,
+					event.shortId,
+				]);
+				if (
+					!originalPath ||
+					!eventDirs.some((dir) => originalPath.startsWith(dir))
+				) {
+					return c.json({ error: "请提供有效的图片URL" }, 400);
+				}
+
 				const imageModeration = await ensureImageSafe(
 					validatedData.imageUrl,
 					"content",
@@ -326,7 +331,6 @@ export const eventPhotosRouter = new Hono()
 					);
 				}
 
-				const photoBucket = config.storage.bucketNames.public;
 				let compressedPhotoPath: string | null = null;
 				let thumbnailPhotoPath: string | null = null;
 				try {
@@ -421,23 +425,10 @@ export const eventPhotosRouter = new Hono()
 					return c.json({ error: "照片处理失败，请稍后重试" }, 500);
 				}
 
-				const uploadedOriginalPath = resolveStoragePathFromUrl(
-					validatedData.imageUrl,
-					photoBucket,
-				);
-				// local driver 无删除 API，跳过原图清理（mock 边界：原图残留）
-				if (uploadedOriginalPath && resolveUploadDriver() !== "local") {
-					try {
-						await deleteFileFromS3(uploadedOriginalPath, {
-							bucket: photoBucket,
-						});
-					} catch (deleteError) {
-						logger.warn("Failed to delete original event photo", {
-							error: deleteError,
-							path: uploadedOriginalPath,
-						});
-					}
-				}
+				// 处理成功后清掉原图。原图地址来自客户端，只有不被任何记录引用时才删
+				await deleteStoredObjectIfUnreferenced(originalPath, {
+					bucket: photoBucket,
+				});
 
 				if (!compressedPhotoPath || !thumbnailPhotoPath) {
 					return c.json({ error: "照片处理失败，请稍后重试" }, 500);
