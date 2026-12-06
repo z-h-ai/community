@@ -1,15 +1,15 @@
 "use client";
-import { config } from "@community/config";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
+import type { UploadPurpose } from "@community/lib-shared/uploads/purposes";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
-import { CloudUpload, X, Image as ImageIcon } from "lucide-react";
-import { useState, useRef, useCallback } from "react";
-import { toast } from "sonner";
+import { CloudUpload, Image as ImageIcon, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCallback, useRef, useState } from "react";
+import { toast } from "sonner";
 
 interface ImageUploadProps {
 	label: string;
@@ -20,7 +20,8 @@ interface ImageUploadProps {
 	maxSizeInMB?: number;
 	aspectRatio?: string;
 	description?: string;
-	bucketType?: "public";
+	/** 上传用途，key 由服务端按用途分配 */
+	purpose?: UploadPurpose;
 	className?: string;
 	moderationMode?: "avatar" | "content";
 }
@@ -34,7 +35,7 @@ export function ImageUpload({
 	maxSizeInMB = 5,
 	aspectRatio,
 	description,
-	bucketType = "public",
+	purpose = "image",
 	className,
 	moderationMode = "content",
 }: ImageUploadProps) {
@@ -42,13 +43,6 @@ export function ImageUpload({
 	const [dragActive, setDragActive] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const t = useTranslations("uploader.singleImage");
-
-	const generateFileName = (originalName: string) => {
-		const timestamp = Date.now();
-		const randomString = Math.random().toString(36).substring(2, 15);
-		const extension = originalName.split(".").pop();
-		return `${timestamp}-${randomString}.${extension}`;
-	};
 
 	const uploadFile = async (file: File) => {
 		setIsUploading(true);
@@ -68,15 +62,14 @@ export function ImageUpload({
 				throw new Error(t("sizeLimit", { max: maxSizeInMB }));
 			}
 
-			const fileName = generateFileName(file.name);
-			const bucketName = config.storage.bucketNames[bucketType];
-			const filePath = `${bucketType}/${fileName}`;
-
+			// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
 			const fileUrl = await uploadWithSignedUrlFallback({
 				file,
-				bucket: bucketName,
-				path: filePath,
-				contentType: file.type,
+				request: {
+					purpose,
+					contentType: file.type,
+					filename: file.name,
+				},
 			});
 			await requestImageModeration(fileUrl, moderationMode);
 			onChange(fileUrl);

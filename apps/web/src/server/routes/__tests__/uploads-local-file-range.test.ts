@@ -5,11 +5,13 @@ import {
 	readFileSync,
 	readdirSync,
 	rmSync,
+	unlinkSync,
 	writeFileSync,
 } from "node:fs";
 import path from "node:path";
 import { config } from "@community/config";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { signUploadToken } from "../../storage/upload-token";
 
 /**
  * PERF-MEDIA-01：local driver 公开回读端点的分段请求（Range）与流式传输。
@@ -26,13 +28,16 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
  */
 vi.mock("@community/lib-server/database/prisma", () => ({ db: {} }));
 
+// 会话用户 id 可按用例切换（user-key-1 用例要验证含黑名单子串的 id 不被误伤）
+const authState = vi.hoisted(() => ({ userId: "user-1" }));
+
 vi.mock("../../middleware/auth", () => ({
 	authMiddleware: async (
 		c: { set: (key: string, value: unknown) => void },
 		next: () => Promise<void>,
 	) => {
 		c.set("session", {});
-		c.set("user", { id: "user-1" });
+		c.set("user", { id: authState.userId });
 		await next();
 	},
 }));
@@ -42,6 +47,10 @@ const testScope = `__tests__/${randomUUID()}`;
 const uploadRoot = path.join(process.cwd(), ".data", "uploads");
 const scopeDir = path.join(uploadRoot, bucket, testScope);
 
+// 经分配端点产生的 key（avatar 落在桶根，不在 scope 目录下）逐个登记，
+// afterAll 精确清理
+const allocatedKeys: string[] = [];
+
 // 256KB 确定性内容：第 i 字节 = i % 251，便于逐字节比对任意区间
 const SIZE = 256 * 1024;
 const content = Buffer.alloc(SIZE);
@@ -50,15 +59,30 @@ for (let i = 0; i < SIZE; i++) {
 }
 
 beforeAll(() => {
+	// COM-3：local driver 直传 PUT 需要 (bucket, path) 令牌，测前注入密钥。
+	// process.env 赋 undefined 会落成字符串 "undefined"，所以走 stubEnv：
+	// unstubAllEnvs 会把 stub 前不存在的 key 真正删掉
+	vi.stubEnv("BETTER_AUTH_SECRET", "test-upload-token-secret");
 	mkdirSync(path.join(scopeDir, "media"), { recursive: true });
 	writeFileSync(path.join(scopeDir, "media", "range-sample.bin"), content);
 });
 
 afterAll(() => {
-	rmSync(path.join(uploadRoot, "__tests__"), {
+	// 落盘路径是 .data/uploads/<bucket>/__tests__/<scope>/：清理要带上桶层，
+	// 且只删本文件的 scope（其他测试文件共享 __tests__ 父目录，并行跑时不能互删）
+	rmSync(path.join(uploadRoot, bucket, testScope), {
 		recursive: true,
 		force: true,
 	});
+	// 分配端点产出的桶根 key（avatar 无目录前缀）逐个删
+	for (const key of allocatedKeys) {
+		try {
+			unlinkSync(path.join(uploadRoot, bucket, key));
+		} catch {
+			// 清理尽力而为
+		}
+	}
+	vi.unstubAllEnvs();
 });
 
 // UPLOAD_DRIVER / MAX_FILE_SIZE 在模块加载时读取：统一走动态 import 并缓存
@@ -234,12 +258,16 @@ describe("uploads local driver 直传 PUT（PERF-MEDIA-01 流式落盘）", () =
 			},
 		});
 		const router = await routerP();
-		const res = await router.request(`/uploads/file/${bucket}/${putPath}`, {
-			method: "PUT",
-			headers: { "Content-Type": "application/octet-stream" },
-			body: body as ReadableStream,
-			duplex: "half",
-		} as RequestInit);
+		const putToken = signUploadToken(bucket, putPath, "user-1");
+		const res = await router.request(
+			`/uploads/file/${bucket}/${putPath}?t=${putToken}`,
+			{
+				method: "PUT",
+				headers: { "Content-Type": "application/octet-stream" },
+				body: body as ReadableStream,
+				duplex: "half",
+			} as RequestInit,
+		);
 		expect(res.status).toBe(200);
 		const payload = (await res.json()) as { fileUrl?: string };
 		expect(payload.fileUrl).toBe(`/api/uploads/file/${bucket}/${putPath}`);
@@ -269,7 +297,7 @@ describe("uploads local driver 直传 PUT（PERF-MEDIA-01 流式落盘）", () =
 			});
 			const overPath = `${testScope}/media/upload-too-large.bin`;
 			const res = await uploadsRouter.request(
-				`/uploads/file/${bucket}/${overPath}`,
+				`/uploads/file/${bucket}/${overPath}?t=${signUploadToken(bucket, overPath, "user-1")}`,
 				{
 					method: "PUT",
 					headers: { "Content-Type": "application/octet-stream" },
@@ -290,6 +318,142 @@ describe("uploads local driver 直传 PUT（PERF-MEDIA-01 流式落盘）", () =
 		} finally {
 			vi.unstubAllEnvs();
 			vi.stubEnv("UPLOAD_DRIVER", "local");
+			vi.stubEnv("BETTER_AUTH_SECRET", "test-upload-token-secret");
+		}
+	});
+});
+
+describe("uploads local driver 直传 PUT（COM-3 令牌绑定 key）", () => {
+	const tokenScope = `${testScope}/media`;
+
+	const putWithToken = async (
+		key: string,
+		token: string | null | undefined,
+	): Promise<Response> => {
+		const router = await routerP();
+		const query = token ? `?t=${token}` : "";
+		return router.request(`/uploads/file/${bucket}/${key}${query}`, {
+			method: "PUT",
+			headers: { "Content-Type": "application/octet-stream" },
+			body: new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.enqueue(new Uint8Array([1, 2, 3]));
+					controller.close();
+				},
+			}) as ReadableStream,
+			duplex: "half",
+		} as RequestInit);
+	};
+
+	it("无令牌 → 403，且不落盘", async () => {
+		const key = `${tokenScope}/no-token.bin`;
+		const res = await putWithToken(key, undefined);
+		expect(res.status).toBe(403);
+		expect(existsSync(path.join(uploadRoot, bucket, key))).toBe(false);
+	});
+
+	it("为另一个 key 签发的令牌 → 403，且不落盘", async () => {
+		const key = `${tokenScope}/wrong-token.bin`;
+		const foreignToken = signUploadToken(
+			bucket,
+			`${tokenScope}/other.bin`,
+			"user-1",
+		);
+		const res = await putWithToken(key, foreignToken);
+		expect(res.status).toBe(403);
+		expect(existsSync(path.join(uploadRoot, bucket, key))).toBe(false);
+	});
+
+	it("令牌绑定 bucket：为其他桶签发的令牌 → 403", async () => {
+		const key = `${tokenScope}/wrong-bucket.bin`;
+		// 同一个用户签发，让「桶不匹配」成为被拒的唯一原因
+		const foreignToken = signUploadToken("not-a-bucket", key, "user-1");
+		const res = await putWithToken(key, foreignToken);
+		expect(res.status).toBe(403);
+		expect(existsSync(path.join(uploadRoot, bucket, key))).toBe(false);
+	});
+
+	// 会话用户与令牌里的用户都取具体值且互不相同：路由若把用户写死成 user-1，
+	// 这条会以 200 暴露出来
+	it("令牌绑定用户：为其他用户签发的令牌 → 403，且不落盘", async () => {
+		authState.userId = "user-2";
+		try {
+			const key = `${tokenScope}/other-user.bin`;
+			const foreignToken = signUploadToken(bucket, key, "user-1");
+			const res = await putWithToken(key, foreignToken);
+			expect(res.status).toBe(403);
+			expect(existsSync(path.join(uploadRoot, bucket, key))).toBe(false);
+		} finally {
+			authState.userId = "user-1";
+		}
+	});
+
+	it("令牌会过期：有效期 10 分钟，超时签发的令牌 → 403，且不落盘", async () => {
+		const key = `${tokenScope}/expired.bin`;
+		const expiredToken = signUploadToken(
+			bucket,
+			key,
+			"user-1",
+			Date.now() - 11 * 60 * 1000,
+		);
+		const res = await putWithToken(key, expiredToken);
+		expect(res.status).toBe(403);
+		expect(existsSync(path.join(uploadRoot, bucket, key))).toBe(false);
+	});
+
+	// 分配链不跑敏感词黑名单（黑名单只针对历史上的客户端自报路径）：id 恰好含
+	// "key" 的用户必须能走完 申请 → PUT → 公开回读 全链路，而不是分配成功后
+	// PUT 400 / 回读 404
+	it("id 含黑名单子串（user-key-1）：分配 → 带令牌 PUT 200 → 公开回读 200 字节一致", async () => {
+		authState.userId = "user-key-1";
+		try {
+			const router = await routerP();
+			const alloc = await router.request(
+				"/uploads/signed-upload-url?purpose=avatar&contentType=image%2Fpng",
+				{ method: "POST" },
+			);
+			expect(alloc.status, "含敏感词子串的 id 应能分配").toBe(200);
+			const allocation = (await alloc.json()) as {
+				signedUrl: string;
+				publicUrl: string;
+				path: string;
+			};
+			// avatar key 以 userId 为前缀，恰好含黑名单子串 "key"；落点在桶根
+			//（avatar 模板无目录），afterAll 按登记清理
+			expect(allocation.path.startsWith("user-key-1-")).toBe(true);
+			allocatedKeys.push(allocation.path);
+
+			const bytes = Buffer.from("sensitive-id-object-bytes");
+			// 本文件裸挂 uploadsRouter（basePath /uploads）：分配地址带 /api 前缀，
+			// 请求前剥掉（完整应用里由 API 入口补挂 /api）
+			const putPath = allocation.signedUrl.replace(/^\/api/, "");
+			const put = await router.request(putPath, {
+				method: "PUT",
+				headers: { "Content-Type": "image/png" },
+				body: new ReadableStream<Uint8Array>({
+					start(controller) {
+						controller.enqueue(new Uint8Array(bytes));
+						controller.close();
+					},
+				}) as ReadableStream,
+				duplex: "half",
+			} as RequestInit);
+			expect(put.status, "PUT 到分配地址应 200").toBe(200);
+			expect(
+				readFileSync(
+					path.join(uploadRoot, bucket, allocation.path),
+				).equals(bytes),
+			).toBe(true);
+
+			const readback = await router.request(
+				allocation.publicUrl.replace(/^\/api/, ""),
+			);
+			expect(readback.status, "公开回读应 200").toBe(200);
+			expect(
+				Buffer.from(await readback.arrayBuffer()).equals(bytes),
+			).toBe(true);
+		} finally {
+			authState.userId = "user-1";
 		}
 	});
 });
@@ -338,8 +502,9 @@ describe("审查跟进：空文件 / 临时文件 / 空请求体", () => {
 
 	it("PUT 无请求体 → 400，文案区别于路径非法", async () => {
 		const router = await routerP();
+		const emptyBodyPath = `${testScope}/media/empty-body.bin`;
 		const res = await router.request(
-			`/uploads/file/${bucket}/${testScope}/media/empty-body.bin`,
+			`/uploads/file/${bucket}/${emptyBodyPath}?t=${signUploadToken(bucket, emptyBodyPath, "user-1")}`,
 			{
 				method: "PUT",
 				headers: { "Content-Type": "application/octet-stream" },

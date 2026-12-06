@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
-	buildPageSnapshotUploadPath,
 	isScreenCaptureSupported,
 	pickImageFromClipboard,
 	validatePageSnapshotFile,
@@ -241,11 +240,15 @@ export function PageSnapshotField({
 		setIsUploading(true);
 		try {
 			const file = pending.file;
+			// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
 			const fileUrl = await uploadWithSignedUrlFallback({
 				file,
-				bucket: config.storage.bucketNames.public,
-				path: buildPageSnapshotUploadPath(eventId, file.name),
-				contentType: file.type,
+				request: {
+					purpose: "page-snapshot",
+					eventId,
+					contentType: file.type,
+					filename: file.name,
+				},
 				publicEndpoint: config.storage.endpoints.public,
 			});
 			onChange({

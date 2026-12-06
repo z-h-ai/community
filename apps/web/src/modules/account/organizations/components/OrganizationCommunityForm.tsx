@@ -416,7 +416,6 @@ export function OrganizationCommunityForm() {
 										"image/webp",
 									]}
 									maxSizeInMB={2}
-									bucketType="public"
 								/>
 							</div>
 
@@ -442,7 +441,6 @@ export function OrganizationCommunityForm() {
 										"image/webp",
 									]}
 									maxSizeInMB={2}
-									bucketType="public"
 								/>
 							</div>
 						</div>

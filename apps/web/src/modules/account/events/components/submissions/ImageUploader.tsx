@@ -27,21 +27,6 @@ export function ImageUploader({
 	placeholder,
 }: ImageUploaderProps) {
 	const [isUploading, setIsUploading] = useState(false);
-	const bucket = config.storage.bucketNames.public;
-
-	const buildFilePath = useCallback(
-		(file: File) => {
-			const ext = (() => {
-				const dot = file.name.lastIndexOf(".");
-				return dot >= 0 ? file.name.slice(dot).toLowerCase() : "";
-			})();
-			const unique = `${eventId}-${Date.now()}-${Math.random()
-				.toString(36)
-				.slice(2, 8)}`;
-			return `events/${eventId}/custom-fields/${unique}${ext}`;
-		},
-		[eventId],
-	);
 
 	const handleFileChange = useCallback(
 		async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,11 +47,15 @@ export function ImageUploader({
 
 			setIsUploading(true);
 			try {
+				// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
 				const fileUrl = await uploadWithSignedUrlFallback({
 					file,
-					bucket,
-					path: buildFilePath(file),
-					contentType: file.type,
+					request: {
+						purpose: "custom-field-file",
+						eventId,
+						contentType: file.type,
+						filename: file.name,
+					},
 					publicEndpoint: config.storage.endpoints.public,
 				});
 				onChange(fileUrl);
@@ -82,7 +71,7 @@ export function ImageUploader({
 				setIsUploading(false);
 			}
 		},
-		[bucket, buildFilePath, onChange],
+		[eventId, onChange],
 	);
 
 	const handleRemove = useCallback(() => {

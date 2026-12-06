@@ -91,6 +91,8 @@ jobs:
         if: success()
         env:
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          # 门禁据此确认线上 /api/version 跑的就是本次部署的提交
+          EXPECTED_GIT_SHA: ${{ github.sha }}
         run: |
           printf '%s\n' "$FEISHU_WEBHOOK_URL" > /tmp/feishu-webhook
           SHA=$(git rev-parse --short HEAD)
@@ -106,7 +108,7 @@ jobs:
           if npx playwright test; then
             notify "✅ community 生产验收通过（$SHA）"
           else
-            notify "❌ community 生产验收失败（$SHA）：生产站点公开页出现崩溃或接口异常，详见 GitHub Actions 日志"
+            notify "❌ community 生产验收失败（$SHA）：生产站点公开页出现崩溃或接口异常，或线上版本与本次部署不一致，详见 GitHub Actions 日志"
             exit 1
           fi
 

@@ -1,11 +1,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
-import {
-	DeleteObjectsCommand,
-	ListObjectsV2Command,
-	S3Client,
-} from "@aws-sdk/client-s3";
+import { DeleteObjectsCommand, S3Client } from "@aws-sdk/client-s3";
 import { type Page, expect, test } from "@playwright/test";
 
 /**
@@ -20,10 +16,10 @@ import { type Page, expect, test } from "@playwright/test";
  * - s3：signedUrl 为对象存储 SigV4 绝对 URL（PUT 直打、不带站点会话），
  *   publicUrl 为公开桶根绝对 URL，匿名 GET 即回读。
  *
- * 造数自包含：beforeAll 登录（dev-auth mock）→ 上传确定性 PNG →
- * posts/projects 创建接口写入 publicUrl；afterAll 清理实体 + 按前缀清理
- * 存储对象（local 删 .data/uploads 文件，s3 走 DeleteObject，仅删本 spec
- * 前缀对象，禁桶级清理）。
+ * 造数自包含：beforeAll 登录（dev-auth mock）→ 按用途申请上传位置（key 由
+ * 服务端分配）并上传确定性 PNG → posts/projects 创建接口写入 publicUrl；
+ * afterAll 清理实体 + 按上传记录的对象 key 精确清理存储对象（local 删
+ * .data/uploads 文件，s3 走 DeleteObject，只删自己分配到的 key，禁桶级清理）。
  * 运行（复用外部实例，不起新 dev 进程，避免 .next/dev 锁争用）：
  *   E2E_BASE_URL=http://localhost:8985 pnpm exec playwright test \
  *     tests/s3-upload-public.e2e.spec.ts \
@@ -62,14 +58,14 @@ const resolveUploadDriver = (): UploadDriver => {
 
 const DRIVER = resolveUploadDriver();
 
-// config.storage.bucketNames.public（packages/config 禁改红线，此处复述值）。
-// s3 driver 下 allowlist 随 NEXT_PUBLIC_BUCKET_NAME 注入的测试桶派生，取同源
-// 值；local driver 保持原硬编码（COS 桶）
+// config.storage.bucketNames.public：对象 key 由服务端分配后，桶不再由请求决定，
+// 两种 driver 都取实例的配置。测试进程读不到实例的 env，用 E2E_UPLOAD_BUCKET 对齐
+// （与 showcase-fixture 同一约定），其次 NEXT_PUBLIC_BUCKET_NAME，最后是默认桶名
 const FALLBACK_BUCKET = "hackweek-public-1303088253";
 const BUCKET =
-	DRIVER === "s3"
-		? process.env.NEXT_PUBLIC_BUCKET_NAME?.trim() || FALLBACK_BUCKET
-		: FALLBACK_BUCKET;
+	process.env.E2E_UPLOAD_BUCKET?.trim() ||
+	process.env.NEXT_PUBLIC_BUCKET_NAME?.trim() ||
+	FALLBACK_BUCKET;
 const PREFIX = "v32s3-pub-";
 
 // s3 driver 的公开桶根（path-style 形态须含桶路径），与 uploads 路由
@@ -134,20 +130,29 @@ const makePng = (r: number, g: number, b: number, size = 96): Buffer => {
 	]);
 };
 
-// 断言页面中 src 含前缀的 <img> 全部完成解码（naturalWidth>0 = 图片 GET 200；
-// s3 形态经 next/image 优化器时 currentSrc 为 /_next/image?url=<编码后的
-// 绝对 URL>，文件名不含转义字符，前缀过滤同样命中）
-const assertPrefixedImagesLoaded = async (page: Page, expectCount = 1) => {
+// 断言页面中 src 含指定对象 key 的 <img> 全部完成解码（naturalWidth>0 = 图片
+// GET 200）。key 由服务端分配（uuid + 扩展名），按文件名部分匹配：local 形态是
+// 同源相对路径；s3 形态经 next/image 优化器时 currentSrc 为
+// /_next/image?url=<编码后的绝对 URL>，uuid 与扩展名不含转义字符，同样命中
+const assertUploadedImagesLoaded = async (
+	page: Page,
+	objectPath: string,
+	expectCount = 1,
+) => {
 	await page.waitForLoadState("networkidle");
-	const imgs = await page.evaluate((prefix) => {
+	const fileName = objectPath.split("/").pop() ?? objectPath;
+	const imgs = await page.evaluate((needle) => {
 		return Array.from(document.querySelectorAll("img"))
-			.filter((im) => (im.currentSrc || im.src || "").includes(prefix))
+			.filter((im) => (im.currentSrc || im.src || "").includes(needle))
 			.map((im) => ({
 				src: im.currentSrc || im.src,
 				nw: im.naturalWidth,
 			}));
-	}, PREFIX);
-	expect(imgs.length).toBeGreaterThanOrEqual(expectCount);
+	}, fileName);
+	expect(
+		imgs.length,
+		`页面应至少展示 ${expectCount} 张 ${fileName}`,
+	).toBeGreaterThanOrEqual(expectCount);
 	for (const img of imgs) {
 		expect(img.nw, `图片应加载成功: ${img.src}`).toBeGreaterThan(0);
 	}
@@ -161,6 +166,11 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 	let cookieHeader = "";
 	let postUrl = "";
 	let projUrl = "";
+	// 服务端分配的对象 key（purpose image → public/ 目录），用于 og:image
+	// needle 断言与 afterAll 精确清理（不再自报带前缀的 path）
+	let postPath = "";
+	let projPath = "";
+	const allocatedKeys: string[] = [];
 
 	test.beforeAll(async ({ playwright }) => {
 		const request = await playwright.request.newContext();
@@ -171,27 +181,33 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 			.map((h) => h.value.split(";")[0])
 			.join("; ");
 
-		// 上传 2 张确定性 PNG（signed-upload-url → 按 driver 分支直传）
-		const upload = async (filePath: string, body: Buffer) => {
+		// 上传 2 张确定性 PNG（按用途申请上传位置，key 服务端分配 → 按 driver 分支直传）
+		const upload = async (filename: string, body: Buffer) => {
 			const signed = await request.post(
 				`${BASE}/api/uploads/signed-upload-url`,
 				{
 					params: {
-						bucket: BUCKET,
-						path: filePath,
+						purpose: "image",
 						contentType: "image/png",
+						filename,
 					},
 					headers: { cookie: cookieHeader },
 				},
 			);
 			expect(
 				signed.ok(),
-				`signed-upload-url 应成功: ${filePath}`,
+				`signed-upload-url 应成功: ${filename}`,
 			).toBeTruthy();
-			const { signedUrl, publicUrl } = (await signed.json()) as {
+			const { signedUrl, publicUrl, path } = (await signed.json()) as {
 				signedUrl: string;
 				publicUrl: string;
+				path: string;
 			};
+			allocatedKeys.push(path);
+			expect(
+				path.startsWith("public/"),
+				`image 用途分配的 key 应在 public/ 下: ${path}`,
+			).toBe(true);
 
 			if (DRIVER === "s3") {
 				// 真实 S3 形态：signedUrl 为对象存储绝对 URL（SigV4 查询参数），
@@ -202,14 +218,14 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 					"s3 driver 需要 NEXT_PUBLIC_S3_ENDPOINT 注入公开桶根",
 				).toBeTruthy();
 				expect(
-					signedUrl.startsWith(`${S3_PUBLIC_BASE}/${filePath}`),
+					signedUrl.startsWith(`${S3_PUBLIC_BASE}/${path}`),
 					`signedUrl 应为桶内对象的 MinIO 绝对 URL: ${signedUrl}`,
 				).toBe(true);
 				expect(
 					new URL(signedUrl).searchParams.has("X-Amz-Signature"),
 					"signedUrl 应带 SigV4 签名参数",
 				).toBe(true);
-				expect(publicUrl).toBe(`${S3_PUBLIC_BASE}/${filePath}`);
+				expect(publicUrl).toBe(`${S3_PUBLIC_BASE}/${path}`);
 				// PUT 直打对象存储（签名 URL 自带鉴权，不带站点 cookie）
 				const put = await request.put(signedUrl, {
 					headers: { "content-type": "image/png" },
@@ -232,14 +248,21 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 					(await readback.body()).equals(body),
 					"匿名回读字节应与上传一致",
 				).toBe(true);
-				return publicUrl;
+				return { url: publicUrl, path };
 			}
 
-			// local driver mock 形态：signedUrl=publicUrl=同源相对路径
-			expect(signedUrl).toBe(publicUrl);
-			expect(signedUrl.startsWith(`/api/uploads/file/${BUCKET}/`)).toBe(
+			// local driver 形态：publicUrl 是同源回读路径；signedUrl 在它后面带
+			// 与这一个 key 绑定的令牌（COM-3），没有令牌的同源 PUT 会被 403
+			expect(publicUrl.startsWith(`/api/uploads/file/${BUCKET}/`)).toBe(
 				true,
 			);
+			expect(publicUrl.includes("?"), "publicUrl 不应带查询串").toBe(
+				false,
+			);
+			expect(
+				signedUrl.startsWith(`${publicUrl}?t=`),
+				`signedUrl 应为 publicUrl + 令牌: ${signedUrl}`,
+			).toBe(true);
 			const put = await request.put(`${BASE}${signedUrl}`, {
 				headers: { cookie: cookieHeader, "content-type": "image/png" },
 				data: body,
@@ -248,19 +271,21 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 			// 游客态同源 GET 200 回读
 			const readback = await request.get(`${BASE}${publicUrl}`);
 			expect(readback.ok(), "publicUrl 游客态回读应 200").toBeTruthy();
-			return publicUrl;
+			return { url: publicUrl, path };
 		};
 
-		const postUrlLocal = await upload(
+		const postUploaded = await upload(
 			`${PREFIX}post-a.png`,
 			makePng(200, 80, 60),
 		);
-		postUrl = postUrlLocal;
-		const projUrlLocal = await upload(
+		postUrl = postUploaded.url;
+		postPath = postUploaded.path;
+		const projUploaded = await upload(
 			`${PREFIX}proj-b.png`,
 			makePng(60, 120, 200),
 		);
-		projUrl = projUrlLocal;
+		projUrl = projUploaded.url;
+		projPath = projUploaded.path;
 
 		// 帖子创建接口写入 images[]
 		const postRes = await request.post(`${BASE}/api/posts`, {
@@ -323,8 +348,8 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 		}
 
 		if (DRIVER === "s3") {
-			// s3 driver：List 本 spec 前缀 → 批量 DeleteObject（仅前缀内对象，
-			// 禁桶级清理）；客户端配置与 storage 侧同源（env 注入）
+			// s3 driver：按本 spec 上传记录的对象 key 批量 DeleteObject（只删
+			// 自己分配到的 key，禁桶级清理）；客户端配置与 storage 侧同源（env 注入）
 			const endpoint = process.env.S3_ENDPOINT;
 			const accessKeyId = process.env.S3_ACCESS_KEY_ID;
 			const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
@@ -342,12 +367,9 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 						.trim()
 						.toLowerCase() !== "false",
 			});
-			const listed = await s3.send(
-				new ListObjectsV2Command({ Bucket: BUCKET, Prefix: PREFIX }),
+			const keys = allocatedKeys.filter((key): key is string =>
+				Boolean(key),
 			);
-			const keys = (listed.Contents ?? [])
-				.map((obj) => obj.Key)
-				.filter((key): key is string => Boolean(key));
 			if (keys.length > 0) {
 				await s3.send(
 					new DeleteObjectsCommand({
@@ -359,12 +381,10 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 			return;
 		}
 
-		// local driver：只删本 spec 的 v32s3-pub- 前缀文件，不动 bucket 下他人文件
+		// local driver：只删本 spec 上传记录的对象 key（key 含 /，落盘按目录嵌套）
 		const bucketDir = path.join(process.cwd(), ".data", "uploads", BUCKET);
-		const { readdir } = await import("node:fs/promises");
-		const names = await readdir(bucketDir).catch(() => []);
-		for (const name of names.filter((n) => n.startsWith(PREFIX))) {
-			await rm(path.join(bucketDir, name), { force: true });
+		for (const key of allocatedKeys) {
+			await rm(path.join(bucketDir, key), { force: true });
 		}
 	});
 
@@ -386,7 +406,7 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 				waitUntil: "networkidle",
 			});
 			expect(detailRes?.status(), "帖子详情页应 200").toBe(200);
-			await assertPrefixedImagesLoaded(detail);
+			await assertUploadedImagesLoaded(detail, postPath);
 			await detail.close();
 
 			// 列表页缩略图同验
@@ -395,7 +415,7 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 				waitUntil: "networkidle",
 			});
 			expect(listRes?.status(), "帖子列表页应 200").toBe(200);
-			await assertPrefixedImagesLoaded(list);
+			await assertUploadedImagesLoaded(list, postPath);
 			await list.close();
 
 			await ctx.close();
@@ -422,7 +442,7 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 				expect(res?.status(), `项目详情页应 200: ${projectId}`).toBe(
 					200,
 				);
-				await assertPrefixedImagesLoaded(page);
+				await assertUploadedImagesLoaded(page, projPath);
 				await page.close();
 			}
 			await ctx.close();
@@ -435,18 +455,26 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 		const request = await playwright.request.newContext();
 		try {
 			await login(request);
-			// needle 仅取文件名前缀：local 相对路径与 s3 绝对 URL 均包含
-			const pages: Array<[string, string, string]> = [
-				[`/posts/${postId}`, `${PREFIX}post-a.png`, "帖子详情"],
-				[
-					`/projects/${projectShortId}`,
-					`${PREFIX}proj-b.png`,
-					"项目详情",
-				],
-				// 旧数据形态：站内静态相对路径同样应拼成绝对 URL（非存储绝对 URL 旧数据）
-				["/events/demo-ev-lab", "images/events/", "活动详情"],
+			// needle 取服务端分配的对象 key：local 相对路径与 s3 绝对 URL 均包含
+			const pages: Array<[string, string, string, boolean?]> = [
+				[`/posts/${postId}`, postPath, "帖子详情"],
+				[`/projects/${projectShortId}`, projPath, "项目详情"],
+				// 旧数据形态：站内静态相对路径同样应拼成绝对 URL（非存储绝对 URL
+				// 旧数据）。这条依赖环境里的种子活动 demo-ev-lab，仓库内没有它的造数
+				// 脚本；缺失时显式记为跳过，不把「环境没有这条旧数据」算成产品失败
+				["/events/demo-ev-lab", "images/events/", "活动详情", true],
 			];
-			for (const [route, needle, name] of pages) {
+			for (const [route, needle, name, needsSeed] of pages) {
+				if (needsSeed) {
+					const probe = await request.get(`${BASE}${route}`);
+					if (probe.status() === 404) {
+						test.info().annotations.push({
+							type: "skip",
+							description: `${route} 在本环境不存在（缺少种子数据）：旧数据形态的 og:image 断言未执行`,
+						});
+						continue;
+					}
+				}
 				for (const view of ["guest", "login"]) {
 					const res = await request.get(`${BASE}${route}`, {
 						headers:
@@ -502,7 +530,8 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 		try {
 			await login(request);
 
-			// ── 写入环：direct-upload multipart（表单组件走这条）──
+			// ── 写入环：direct-upload multipart（表单组件走这条；按用途申请，
+			// key 服务端分配）──
 			const directBody = makePng(10, 200, 90);
 			const direct = await request.post(
 				`${BASE}/api/uploads/direct-upload`,
@@ -514,24 +543,31 @@ test.describe("上传消费侧闭环（local/s3 双 driver 自适应）", () => 
 							mimeType: "image/png",
 							buffer: directBody,
 						},
-						bucket: BUCKET,
-						path: `${PREFIX}direct-c.png`,
+						purpose: "image",
 						contentType: "image/png",
+						filename: `${PREFIX}direct-c.png`,
 					},
 				},
 			);
 			expect(direct.ok(), "direct-upload 应 200").toBeTruthy();
-			const { fileUrl, publicUrl } = (await direct.json()) as {
+			const { fileUrl, publicUrl, path } = (await direct.json()) as {
 				fileUrl: string;
 				publicUrl: string;
+				path: string;
 			};
 			expect(fileUrl).toBe(publicUrl);
 			expect(
-				fileUrl.startsWith(`/api/uploads/file/${BUCKET}/${PREFIX}`),
-				`direct-upload 应返回完整回读路径: ${fileUrl}`,
+				path.startsWith("public/"),
+				`direct-upload 分配的 key 应在 public/ 下: ${path}`,
 			).toBe(true);
-			// 回读字节一致性（cmp 语义）
-			const readback = await request.get(`${BASE}${publicUrl}`);
+			expect(
+				fileUrl.includes(path),
+				`direct-upload 应返回完整回读路径（含分配 key）: ${fileUrl}`,
+			).toBe(true);
+			// 回读字节一致性（cmp 语义；s3 driver 的 publicUrl 为绝对地址，直读）
+			const readback = await request.get(
+				publicUrl.startsWith("/") ? `${BASE}${publicUrl}` : publicUrl,
+			);
 			expect(
 				readback.ok(),
 				"direct-upload publicUrl 回读应 200",
