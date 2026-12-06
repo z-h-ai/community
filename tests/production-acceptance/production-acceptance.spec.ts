@@ -16,6 +16,15 @@ import { type Page, expect, test } from "@playwright/test";
  */
 const SETTLE_MS = 4000;
 
+/**
+ * 本次部署期望的提交（完整 sha）。部署 workflow 通过 EXPECTED_GIT_SHA 传入，用来确认
+ * 「线上跑的就是这次发布的构建」；手工运行不传时只检查不是占位值。
+ */
+const EXPECTED_GIT_SHA = (process.env.EXPECTED_GIT_SHA || "").trim();
+
+/** 构建参数没传进 docker build 时，版本字段会落回 Dockerfile 的默认值 */
+const PLACEHOLDER_VERSIONS = new Set(["", "development", "unknown"]);
+
 function collectPageErrors(page: Page) {
 	const errors: string[] = [];
 	page.on("pageerror", (error) =>
@@ -151,5 +160,40 @@ test("/api/health 返回 200 且包含数据库与版本信息", async ({ reques
 	};
 	expect(payload.ok).toBe(true);
 	expect(payload.checks.database?.ok).toBe(true);
-	expect(payload.version).not.toBe("");
+	expect(
+		PLACEHOLDER_VERSIONS.has(payload.version),
+		`线上版本仍是占位值：${JSON.stringify(payload.version)}`,
+	).toBe(false);
+});
+
+test("线上版本与本次部署一致（构建元数据已注入，不是 development）", async ({
+	request,
+}) => {
+	const response = await request.get("/api/version", { timeout: 15_000 });
+	expect(response.status()).toBe(200);
+	const payload = (await response.json()) as {
+		version: string;
+		buildTime: string;
+		gitCommit: string;
+	};
+	expect(
+		PLACEHOLDER_VERSIONS.has(payload.version),
+		`version 仍是占位值：${JSON.stringify(payload.version)}`,
+	).toBe(false);
+	expect(
+		PLACEHOLDER_VERSIONS.has(payload.gitCommit),
+		`gitCommit 仍是占位值：${JSON.stringify(payload.gitCommit)}`,
+	).toBe(false);
+	expect(payload.buildTime, "buildTime 应是构建时间").not.toBe("unknown");
+	expect(
+		Number.isNaN(Date.parse(payload.buildTime)),
+		`buildTime 不是合法时间：${payload.buildTime}`,
+	).toBe(false);
+	if (EXPECTED_GIT_SHA) {
+		// 部署脚本报了 DONE 但线上还是旧构建时，这里会把发布标红
+		expect(
+			payload.gitCommit,
+			"线上运行的提交与本次部署不一致：构建可能没有真正切换到新版本",
+		).toBe(EXPECTED_GIT_SHA);
+	}
 });
