@@ -85,24 +85,31 @@ jobs:
           echo "::error::timeout"
           exit 1
 
-      # MON-03：sourcemap 上传。构建产物在构建机上，优先调用构建机的
-      # upload-sourcemaps 钩子；不存在时降级为提示（可用
-      # scripts/upload-rum-sourcemaps.mjs 在有产物的环境手动上传）。
+      # MON-03：sourcemap 上传 RUM。.map 不进运行镜像的静态目录，而是随镜像打包在
+      # /opt/community-sourcemaps.tgz；这里从构建机取回，在本 runner 上传——云 API 凭据
+      # 只存在 GitHub secrets，不落到构建机。失败不阻断发布（标黄 + 提示）。
       - name: Upload sourcemaps to RUM
         if: success()
+        continue-on-error: true
         env:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+          TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
+          TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+          RUM_APP_ID: ${{ secrets.RUM_APP_ID }}
         run: |
+          # 默认 shell 不开 pipefail，ssh 失败会被 tar 的退出码盖住
+          set -o pipefail
           printf '%s\n' "$SSH_KEY" > /tmp/dk
           chmod 600 /tmp/dk
-          SSH="ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@$SSH_HOST"
           SHA=$(git rev-parse --short HEAD)
-          if $SSH upload-sourcemaps "$SHA" 2>/dev/null; then
-            echo "✅ sourcemap 已上传（release=$SHA）"
-          else
-            echo "::notice::构建机暂无 upload-sourcemaps 钩子，跳过上传；可在有构建产物的环境运行 scripts/upload-rum-sourcemaps.mjs（需 RUM_APP_ID/TENCENT_SECRET_ID/KEY）"
+          rm -rf /tmp/sourcemaps && mkdir -p /tmp/sourcemaps
+          if ! ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 root@$SSH_HOST export-sourcemaps | tar -xz -C /tmp/sourcemaps; then
+            echo "::notice::镜像里没有 /opt/community-sourcemaps.tgz，跳过 sourcemap 上传"
+            exit 0
           fi
+          echo "version in image: $(cat /tmp/sourcemaps/version) (workflow sha $SHA), maps: $(find /tmp/sourcemaps/maps -name '*.js.map' | wc -l)"
+          node scripts/upload-rum-sourcemaps.mjs --dir /tmp/sourcemaps --version "$SHA"
 
       # MON-07：生产验收门禁。部署完成后对真实站点跑公开页 Playwright 验收，
       # 失败 = 本次发布标红并推送飞书（配置了 FEISHU_WEBHOOK_URL 时）。

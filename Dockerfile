@@ -56,6 +56,9 @@ RUN pnpm install --frozen-lockfile
 # Copy pruned source
 COPY --from=pruner /app/out/full/ ./
 
+# sourcemap 打包脚本不在 workspace 包里，turbo prune 不会带上，单独拷进来（MON-03）
+COPY --from=pruner /app/scripts/pack-sourcemaps.mjs ./scripts/pack-sourcemaps.mjs
+
 # Build-time environment variables
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_BUCKET_NAME
@@ -107,6 +110,14 @@ RUN --mount=type=cache,target=/app/apps/web/.next/cache \
     BETTER_AUTH_SECRET="build-placeholder-secret-replaced-at-runtime" \
     pnpm run build
 
+# MON-03：浏览器端 sourcemap 不进运行镜像的静态目录——.map 带 sourcesContent，
+# 对外可下载就等于公开前端源码。打包成 /opt/community-sourcemaps.tgz
+# （version + manifest + maps/），并产出一份删掉 .map 的 static 副本；runner 只拿
+# 这两样。部署后 CI 从镜像里取出 tgz 上传腾讯云 RUM，用来还原错误堆栈。
+RUN node scripts/pack-sourcemaps.mjs \
+ && tar -czf /opt/community-sourcemaps.tgz -C /opt/community-sourcemaps . \
+ && rm -rf /opt/community-sourcemaps
+
 # ========================================
 # Runner stage
 # ========================================
@@ -152,7 +163,9 @@ RUN groupadd --system --gid 88 nodejs && \
 # Copy necessary files from builder
 COPY --from=builder /app/apps/web/public ./apps/web/public
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+# 静态目录用 builder 阶段去掉 .map 的副本；sourcemap 只以压缩包形式随镜像走（见 MON-03）
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static-nomaps ./apps/web/.next/static
+COPY --from=builder /opt/community-sourcemaps.tgz /opt/community-sourcemaps.tgz
 COPY --from=builder --chown=nextjs:nodejs /app/packages/lib-server/src/database/prisma ./packages/lib-server/src/database/prisma
 
 USER nextjs
