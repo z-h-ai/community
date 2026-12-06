@@ -912,6 +912,10 @@ export const uploadsRouter = new Hono<{
 					description:
 						"Forbidden - no ownership proof for this object",
 				},
+				429: {
+					description:
+						"Too many requests - 30 deletions per 15 minutes",
+				},
 				503: {
 					description: "S3 storage not configured",
 				},

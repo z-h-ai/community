@@ -12,6 +12,7 @@ import { validator } from "hono-openapi/zod";
 import sharp from "sharp";
 import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth";
+import { photoUploadRateLimit } from "../../middleware/rate-limit";
 import {
 	localUploadUrl,
 	resolveUploadDriver,
@@ -20,7 +21,7 @@ import {
 import {
 	deleteStoredObjectIfUnreferenced,
 	eventObjectDirPrefixes,
-	resolveStorageReference,
+	resolveStrictStorageReference,
 } from "../../storage/object-cleanup";
 
 const logger = createModuleLogger("events/photos");
@@ -240,6 +241,7 @@ export const eventPhotosRouter = new Hono()
 		validator("param", z.object({ id: z.string() })),
 		validator("json", uploadPhotoSchema),
 		authMiddleware,
+		photoUploadRateLimit,
 		describeRoute({
 			summary: "Upload event photo",
 			tags: ["Events"],
@@ -288,10 +290,11 @@ export const eventPhotosRouter = new Hono()
 				}
 
 				// 原图必须是本活动目录下（events/<活动 id>/ 或 events/<短链 id>/）、
-				// 本站托管的对象。地址由客户端传：既不能拿它让服务端去拉任意地址，
-				// 也不能在处理完后按它去删别人的对象
+				// 本站托管的对象，且只认「站内回读路径 / 受管存储域名绝对地址」两种
+				// 写法。地址由客户端传：既不能拿它让服务端去拉任意地址（校验必须先于
+				// 审核与拉取），也不能在处理完后按它去删别人的对象
 				const photoBucket = config.storage.bucketNames.public;
-				const originalPath = resolveStorageReference(
+				const originalPath = resolveStrictStorageReference(
 					validatedData.imageUrl,
 					photoBucket,
 				);

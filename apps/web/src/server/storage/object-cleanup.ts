@@ -10,7 +10,8 @@
  *    供 uploads DELETE 端点与删除链后置清理共用；
  * 3. 查出一个对象还被哪些记录引用（findStorageObjectReferences）。引用值是
  *    客户端可写字段，自己伪造的引用不能当属主证明，也不能因为挂在待删记录上
- *    就把别人还在用的对象删掉——两条删除通道都以这份引用清单为准。
+ *    就把别人还在用的对象删掉——删除作品、通用删除端点、活动照片原图清理
+ *    三条通道都以这份引用清单为准。
  *
  * 仅当引用值指向本站托管的存储对象（local 回读路由 / 已配置的存储 endpoint /
  * 裸 storage path）时才视为受管对象；外部链接（GitHub、飞书文档等）一律不删。
@@ -101,26 +102,55 @@ export const storageReferenceMatches = (
 	storagePath: string,
 ): boolean => resolveStorageReference(value, bucket) === storagePath;
 
+// 与 uploads.ts validateFilePath 同一字符集：合法上传路径只会有这些字符
+const VALID_STORAGE_PATH = /^[a-zA-Z0-9._/-]+$/;
+
 /**
- * 引用值是否指向活动 <eventId> 目录下的受管对象（events/<eventId>/ 前缀）。
+ * 客户端传来的「对象地址」能否当作本站托管的对象使用（服务端去拉取、处理完后清理）。
  *
- * 兼容三种引用形态：local 回读路径 `/api/uploads/file/<bucket>/<key>`、
- * 受管域名的绝对地址、裸 storage path。提交删除链用它过滤附件/截图清单——
- * 这些引用是客户端可传字段，历史上可能指向本站任意对象，直接删除会成为
- * 越权删除原语；合法上传都落在 `events/<eventId>/submissions|custom-fields/` 下。
- * 目录前缀只挡住跨活动对象，同活动内他人的对象还要靠
- * filterUnreferencedStorageRefs 的引用检查兜住。
+ * resolveStorageReference 是给 DB 落库值用的宽松解析，裸字符串也会当成 storage path；
+ * 这里只认两种明确写法——站内回读路径 `/api/uploads/file/<bucket>/<key>`，或受管存储
+ * 域名上的绝对地址——并且还原出的 key 必须是合法上传路径（不含 `..`、连续斜杠、
+ * 查询串、片段、百分号编码）。不满足一律返回 null：地址不设限的话，服务端会被当成
+ * 任意地址的拉取代理，清理时也会按它去删。
  */
-export const isEventObjectUrl = (
+export const resolveStrictStorageReference = (
 	value: string | null | undefined,
-	eventId: string,
 	bucket: string,
-): boolean => {
-	const storagePath = resolveStorageReference(value, bucket);
-	if (!storagePath) {
-		return false;
+): string | null => {
+	const trimmed = value?.trim();
+	if (!trimmed) {
+		return null;
 	}
-	return storagePath.startsWith(`events/${eventId}/`);
+	const isLocalReadPath = trimmed.startsWith(LOCAL_UPLOAD_PATH_MARKER);
+	const isAbsoluteUrl = /^https?:\/\//i.test(trimmed);
+	if (!isLocalReadPath && !isAbsoluteUrl) {
+		return null;
+	}
+	if (/[?#%]|\.\./.test(trimmed)) {
+		return null;
+	}
+	const withoutScheme = isAbsoluteUrl
+		? trimmed.replace(/^https?:\/\//i, "")
+		: trimmed;
+	if (withoutScheme.includes("//")) {
+		return null;
+	}
+	// 必须落在当前桶里：站内回读路径的桶段、绝对地址的路径首段都要等于 bucket
+	let candidate: string;
+	if (isLocalReadPath) {
+		candidate = trimmed.slice(LOCAL_UPLOAD_PATH_MARKER.length);
+	} else {
+		if (!isManagedUrl(trimmed)) {
+			return null;
+		}
+		candidate = new URL(trimmed).pathname.replace(/^\/+/, "");
+	}
+	if (!candidate.startsWith(`${bucket}/`)) {
+		return null;
+	}
+	const storagePath = candidate.slice(bucket.length + 1);
+	return VALID_STORAGE_PATH.test(storagePath) ? storagePath : null;
 };
 
 /**
@@ -201,7 +231,7 @@ export const filterUnreferencedStorageRefs = (
 // ---------------------------------------------------------------------------
 // 对象引用清单
 //
-// 对象地址散落在多张表里，两条删除通道都先查「还有哪些记录引用着它」：
+// 对象地址散落在多张表里，三条删除通道都先查「还有哪些记录引用着它」：
 // - 删除作品：除本提交自己的记录外只要还有引用，对象就保留；
 // - 通用删除端点（非管理员）：引用它的记录必须全部归请求者管理——单看「我
 //   管理的某条记录引用了它」不够，因为引用值可以伪造。

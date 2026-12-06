@@ -70,7 +70,6 @@ import { config } from "@community/config";
 import {
 	STORAGE_OBJECT_REFERENCE_COLUMNS,
 	filterUnreferencedStorageRefs,
-	isEventObjectUrl,
 } from "../../storage/object-cleanup";
 import app from "../event-projects";
 
@@ -160,42 +159,6 @@ beforeEach(() => {
 		deleted: 0,
 		failed: 0,
 		skipped: 0,
-	});
-});
-
-describe("isEventObjectUrl：活动目录前缀判定", () => {
-	it("站内回读路径 / 受管域名绝对地址 / 裸 storage path 落在本活动目录下 → true", () => {
-		for (const url of [
-			`/api/uploads/file/${BUCKET}/events/${EVENT_ID}/submissions/a.png`,
-			`/api/uploads/file/${BUCKET}/events/${EVENT_ID}/custom-fields/a.png`,
-			`https://${MANAGED_HOST}/${BUCKET}/events/${EVENT_ID}/submissions/a.png`,
-			`events/${EVENT_ID}/submissions/a.png`,
-		]) {
-			expect(isEventObjectUrl(url, EVENT_ID, BUCKET), url).toBe(true);
-		}
-	});
-
-	it("其它活动目录 / 活动目录外对象 → false", () => {
-		for (const url of [
-			`/api/uploads/file/${BUCKET}/events/evt_other/submissions/a.png`,
-			`/api/uploads/file/${BUCKET}/avatars/${CAPTAIN_ID}.png`,
-			`https://${MANAGED_HOST}/${BUCKET}/events/evt_other/submissions/a.png`,
-			`events/${EVENT_ID.slice(0, -1)}/submissions/a.png`,
-		]) {
-			expect(isEventObjectUrl(url, EVENT_ID, BUCKET), url).toBe(false);
-		}
-	});
-
-	it("外部链接 / 空值 → false", () => {
-		expect(
-			isEventObjectUrl(
-				"https://github.com/some/repo/a.png",
-				EVENT_ID,
-				BUCKET,
-			),
-		).toBe(false);
-		expect(isEventObjectUrl(null, EVENT_ID, BUCKET)).toBe(false);
-		expect(isEventObjectUrl("", EVENT_ID, BUCKET)).toBe(false);
 	});
 });
 
