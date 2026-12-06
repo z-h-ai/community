@@ -18,6 +18,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      # 发布预检：rebase 解冲突走 `git rebase --continue`，不触发 pre-commit 钩子。
+      # 残留的冲突标记 / 非法 package.json 本地测试测不出来，只会在构建机的
+      # pruner 阶段失败；在动构建机之前拦住，错误直接出现在这份日志里。
+      - name: Release preflight (package.json + conflict markers)
+        id: preflight
+        run: node scripts/check-release-preflight.mjs
+
       - name: Create incremental bundle
         env:
           SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
@@ -121,6 +128,18 @@ jobs:
             notify "❌ community 生产验收失败（$SHA）：生产站点公开页出现崩溃或接口异常，详见 GitHub Actions 日志"
             exit 1
           fi
+
+      # 构建机的 deploy.sh 把输出写进它自己的 /var/log/community-deploy.log，CI 平时只拿到退出码；
+      # 失败时把日志尾部带回这份日志，不必登构建机翻。预检阶段失败时构建机还没被触碰，不拉。
+      - name: Show builder deploy log on failure
+        if: failure() && steps.preflight.outcome == 'success'
+        env:
+          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+        run: |
+          printf '%s\n' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
+          ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 root@$SSH_HOST log-tail 2>&1 | tail -n 60 || true
 
       - name: Notify deploy failure
         if: failure()
