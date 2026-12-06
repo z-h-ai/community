@@ -3,12 +3,16 @@ import { type Page, expect, test } from "@playwright/test";
 /**
  * 生产环境公开页验收（无需登录）。
  * 每个用例收集 pageerror / console error：客户端渲染崩溃（含水合错误）即失败。
- * 注意水合错误在 hydration 执行时才抛出——详情页用 networkidle + 静置等待。
+ * 注意水合错误在 hydration 执行时才抛出，所以等主体可见后再静置一段时间。
+ *
+ * 不用 networkidle：页面会加载腾讯云 RUM 的 SDK 并向国内上报端发请求，海外 runner
+ * 访问它们偶尔很慢，网络长时间不「安静」会让 page.goto 超时（2026-12-06 实测 30s 超时）。
+ * 同源的水合不依赖这些第三方请求，等 domcontentloaded + 主体可见 + 静置就够了。
  */
 
 /**
- * 水合完成后的静置时间。延迟水合的内容块可能在 networkidle 之后几秒才抛水合错误
- * （2026-12-06 线上首页实测到 3 秒后的 React #418），等太短会让门禁漏掉。
+ * 水合完成后的静置时间。延迟水合的内容块可能在页面加载完成后几秒才抛水合错误
+ * （2026-12-06 线上实测到 3 秒后的 React #418），等太短会让门禁漏掉。
  */
 const SETTLE_MS = 4000;
 
@@ -68,7 +72,7 @@ async function firstEventDetailHref(
 
 test("首页正常加载，无客户端崩溃", async ({ page }) => {
 	const errors = collectPageErrors(page);
-	await page.goto("/", { waitUntil: "networkidle", timeout: 30_000 });
+	await page.goto("/", { waitUntil: "domcontentloaded", timeout: 30_000 });
 	await page.waitForTimeout(SETTLE_MS);
 	await expect(page.locator("main").first()).toBeVisible();
 	expect(errors, errors.join("\n")).toEqual([]);
@@ -77,7 +81,7 @@ test("首页正常加载，无客户端崩溃", async ({ page }) => {
 test("活动列表正常加载，无客户端崩溃", async ({ page }) => {
 	const errors = collectPageErrors(page);
 	await page.goto("/events", {
-		waitUntil: "networkidle",
+		waitUntil: "domcontentloaded",
 		timeout: 30_000,
 	});
 	await page.waitForTimeout(SETTLE_MS);
@@ -91,7 +95,7 @@ test("活动详情页：报名闸门链路渲染正常，无客户端崩溃", as
 
 	expect(detailHref, "活动列表里应能取到详情链接").not.toBe("");
 
-	await page.goto(detailHref, { waitUntil: "networkidle", timeout: 30_000 });
+	await page.goto(detailHref, { waitUntil: "domcontentloaded", timeout: 30_000 });
 	await page.waitForTimeout(SETTLE_MS);
 	await expect(page.locator("main").first()).toBeVisible();
 
@@ -112,7 +116,7 @@ test("已结束活动详情页：报名关闭态渲染正常", async ({ page }) 
 
 	test.skip(!detailHref, "列表当前没有已结束活动");
 
-	await page.goto(detailHref, { waitUntil: "networkidle", timeout: 30_000 });
+	await page.goto(detailHref, { waitUntil: "domcontentloaded", timeout: 30_000 });
 	await page.waitForTimeout(SETTLE_MS);
 	await expect(page.locator("main").first()).toBeVisible();
 	const cta = page.getByText(

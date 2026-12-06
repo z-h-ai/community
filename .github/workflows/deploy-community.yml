@@ -85,32 +85,6 @@ jobs:
           echo "::error::timeout"
           exit 1
 
-      # MON-03：sourcemap 上传 RUM。.map 不进运行镜像的静态目录，而是随镜像打包在
-      # /opt/community-sourcemaps.tgz；这里从构建机取回，在本 runner 上传——云 API 凭据
-      # 只存在 GitHub secrets，不落到构建机。失败不阻断发布（标黄 + 提示）。
-      - name: Upload sourcemaps to RUM
-        if: success()
-        continue-on-error: true
-        env:
-          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
-          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
-          TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
-          TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
-          RUM_APP_ID: ${{ secrets.RUM_APP_ID }}
-        run: |
-          # 默认 shell 不开 pipefail，ssh 失败会被 tar 的退出码盖住
-          set -o pipefail
-          printf '%s\n' "$SSH_KEY" > /tmp/dk
-          chmod 600 /tmp/dk
-          SHA=$(git rev-parse --short HEAD)
-          rm -rf /tmp/sourcemaps && mkdir -p /tmp/sourcemaps
-          if ! ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 root@$SSH_HOST export-sourcemaps | tar -xz -C /tmp/sourcemaps; then
-            echo "::notice::镜像里没有 /opt/community-sourcemaps.tgz，跳过 sourcemap 上传"
-            exit 0
-          fi
-          echo "version in image: $(cat /tmp/sourcemaps/version) (workflow sha $SHA), maps: $(find /tmp/sourcemaps/maps -name '*.js.map' | wc -l)"
-          node scripts/upload-rum-sourcemaps.mjs --dir /tmp/sourcemaps --version "$SHA"
-
       # MON-07：生产验收门禁。部署完成后对真实站点跑公开页 Playwright 验收，
       # 失败 = 本次发布标红并推送飞书（配置了 FEISHU_WEBHOOK_URL 时）。
       - name: Production acceptance gate
@@ -135,6 +109,33 @@ jobs:
             notify "❌ community 生产验收失败（$SHA）：生产站点公开页出现崩溃或接口异常，详见 GitHub Actions 日志"
             exit 1
           fi
+
+      # MON-03：sourcemap 上传 RUM。.map 不进运行镜像的静态目录，而是随镜像打包在
+      # /opt/community-sourcemaps.tgz；这里从构建机取回，在本 runner 上传——云 API 凭据
+      # 只存在 GitHub secrets，不落到构建机。海外 runner 往国内 COS 传几百个对象要好几
+      # 分钟，所以排在门禁之后，不拖慢验收结果；失败不阻断发布（标黄 + 提示）。
+      - name: Upload sourcemaps to RUM
+        if: success()
+        continue-on-error: true
+        env:
+          SSH_KEY: ${{ secrets.COMMUNITY_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.COMMUNITY_DEPLOY_HOST }}
+          TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
+          TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+          RUM_APP_ID: ${{ secrets.RUM_APP_ID }}
+        run: |
+          # 默认 shell 不开 pipefail，ssh 失败会被 tar 的退出码盖住
+          set -o pipefail
+          printf '%s\n' "$SSH_KEY" > /tmp/dk
+          chmod 600 /tmp/dk
+          SHA=$(git rev-parse --short HEAD)
+          rm -rf /tmp/sourcemaps && mkdir -p /tmp/sourcemaps
+          if ! ssh -i /tmp/dk -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 root@$SSH_HOST export-sourcemaps | tar -xz -C /tmp/sourcemaps; then
+            echo "::notice::镜像里没有 /opt/community-sourcemaps.tgz，跳过 sourcemap 上传"
+            exit 0
+          fi
+          echo "version in image: $(cat /tmp/sourcemaps/version) (workflow sha $SHA), maps: $(find /tmp/sourcemaps/maps -name '*.js.map' | wc -l)"
+          node scripts/upload-rum-sourcemaps.mjs --dir /tmp/sourcemaps --version "$SHA"
 
       # 构建机的 deploy.sh 把输出写进它自己的 /var/log/community-deploy.log，CI 平时只拿到退出码；
       # 失败时把日志尾部带回这份日志，不必登构建机翻。预检阶段失败时构建机还没被触碰，不拉。

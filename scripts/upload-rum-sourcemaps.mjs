@@ -43,7 +43,7 @@ const DIR = argOf("--dir");
 const VERSION_ARG = argOf("--version");
 const RUM_HOST = "rum.tencentcloudapi.com";
 const RUM_API_VERSION = "2021-06-22";
-const UPLOAD_CONCURRENCY = 8;
+const UPLOAD_CONCURRENCY = 24;
 
 function sha256(value) {
 	return createHash("sha256").update(value).digest("hex");
