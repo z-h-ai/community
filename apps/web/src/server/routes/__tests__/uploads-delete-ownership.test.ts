@@ -42,17 +42,11 @@ vi.mock("../../middleware/auth", () => ({
 }));
 
 afterAll(() => {
-	rmSync(
-		path.join(
-			process.cwd(),
-			".data",
-			"uploads",
-			bucket,
-			"__tests__",
-			testScope,
-		),
-		{ recursive: true, force: true },
-	);
+	// 用例写盘在 <cwd>/.data/uploads/<bucket>/<testScope> 下（testScope 自带 __tests__/ 前缀）
+	rmSync(path.join(process.cwd(), ".data", "uploads", bucket, testScope), {
+		recursive: true,
+		force: true,
+	});
 	if (ORIGINAL_UPLOAD_DRIVER === undefined) {
 		process.env.UPLOAD_DRIVER = undefined;
 	} else {
@@ -106,6 +100,8 @@ async function seedObject(
 	);
 	return key;
 }
+
+const localUrl = (key: string) => `/api/uploads/file/${bucket}/${key}`;
 
 const physicalPath = (key: string) =>
 	path.join(process.cwd(), ".data", "uploads", bucket, key);
@@ -320,6 +316,44 @@ describe("uploads DELETE 属主证明：引用它的记录必须全部归请求�
 
 		expect(await deleteObject(key)).toBe(403);
 		expect(existsSync(physicalPath(key))).toBe(true);
+	});
+
+	it("自己伪造一条精确引用也删不掉：受害者正文里 / 旧桶名路径里还引用着 → 403，文件仍在", async () => {
+		// 旧判定只看「精确等于这个对象的引用」是否都归自己：这两条会放行并删掉文件
+		for (const [name, victimRow] of [
+			[
+				"stakeholder-in-description",
+				(key: string) =>
+					reference("project", "project.description", {
+						ownerId: "victim",
+						projectOwnerId: "victim",
+						ref: `<img src="${localUrl(key)}">`,
+					}),
+			],
+			[
+				"stakeholder-legacy-bucket",
+				(key: string) =>
+					reference("project", "project_attachment.fileUrl", {
+						ownerId: "victim",
+						projectOwnerId: "victim",
+						ref: `/api/uploads/file/community-dev-public/${key}`,
+					}),
+			],
+		] as const) {
+			const key = await writeObject(name);
+			queryRaw.mockResolvedValue([
+				reference("project", "project_attachment.fileUrl", {
+					recordId: "my-project",
+					ownerId: ME,
+					projectOwnerId: ME,
+					ref: localUrl(key),
+				}),
+				victimRow(key),
+			]);
+
+			expect(await deleteObject(key), name).toBe(403);
+			expect(existsSync(physicalPath(key)), name).toBe(true);
+		}
 	});
 
 	// 放在最后：额度用尽会影响后面的用例

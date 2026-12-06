@@ -151,11 +151,19 @@ describe("对象引用清单与 Prisma schema 一致", () => {
 		}
 	});
 
-	it("名字和注释都认不出、但会内嵌对象地址的列被显式登记", () => {
+	it("名字和注释都认不出、但会存对象地址的列被显式登记", () => {
 		// 提交描述是作品描述（Markdown）的副本，编辑器图片会留在里面
 		expect(managed["event_project_submission.description"]).toBe(
 			"submission",
 		);
+		// JSON 列里的字符串值会内嵌对象地址：动态字段的文件、作品快照里的截图
+		for (const label of [
+			"project.customFields",
+			"event_project_submission.projectSnapshot",
+		]) {
+			expect(json.has(label), `${label} 应按 JSON 列展开`).toBe(true);
+			expect(managed[label], `${label} 应已归类`).toBeTruthy();
+		}
 	});
 
 	it("名单没有重复归类", () => {

@@ -60,6 +60,10 @@ const state = {
 	victimAttachment: "",
 	victimFieldFile: "",
 	victimSnapshot: "",
+	/** 受害者作品描述里内嵌的图片（编辑器图片落在 event-content/） */
+	victimInText: "",
+	/** 受害者用旧桶名路径引用的附件（历史数据写法） */
+	victimLegacy: "",
 	/** 攻击者自己的对象 */
 	attackerOwnA: "",
 	attackerOwnB: "",
@@ -171,6 +175,21 @@ test.describe
 				solidPng([220, 60, 60]),
 				"image/png",
 			);
+			state.victimInText = await upload(
+				request,
+				state.victimCookie,
+				`event-content/${STAMP}-victim-in-text.png`,
+				png,
+				"image/png",
+			);
+			state.victimLegacy = await upload(
+				request,
+				state.victimCookie,
+				`${prefix}-victim-legacy.png`,
+				png,
+				"image/png",
+			);
+
 			const covered = await call(
 				request,
 				"PUT",
@@ -209,6 +228,41 @@ test.describe
 					customFields: { licenseFile: state.victimFieldFile },
 				},
 			);
+
+			// 受害者作品乙：作品描述里内嵌图片；附件用旧桶名路径引用（历史数据写法，
+			// 回读路由按别名解析仍能显示）
+			await createSubmission(request, state.victimCookie, eventId, {
+				name: `清理验收-受害者作品乙-${STAMP}`,
+				demoUrl: "https://showcase-demo.example.com/victim-b",
+				description: `<p>作品说明</p><img src="${state.victimInText}" alt="截图">`,
+				attachments: [
+					attachment(
+						"legacy.png",
+						state.victimLegacy.replace(
+							`/api/uploads/file/${BUCKET}/`,
+							"/api/uploads/file/community-dev-public/",
+						),
+						0,
+					),
+				],
+			});
+
+			// 攻击者挂上这两个对象的精确引用（换成 /<bucket>/<key> 写法）
+			await createSubmission(request, state.attackerCookie, eventId, {
+				name: `清理验收-攻击者作品丁-${STAMP}`,
+				attachments: [
+					attachment(
+						"victim-in-text.png",
+						crafted(state.victimInText),
+						0,
+					),
+					attachment(
+						"victim-legacy.png",
+						crafted(state.victimLegacy),
+						1,
+					),
+				],
+			});
 
 			// 攻击者作品甲：自己的对象 + 三个他人的对象（删作品通道）
 			state.attackerSubmissionAId = await createSubmission(
@@ -340,6 +394,28 @@ test.describe
 			);
 			expect(res.status, JSON.stringify(res.body)).toBe(200);
 			expect(await objectStatus(request, state.eventCover)).toBe(200);
+		});
+
+		test("认不出写法的引用也算他人在用：自己伪造精确引用也删不掉", async ({
+			request,
+		}) => {
+			// 只看「精确等于这个对象的引用」会放行：攻击者作品丁挂着精确引用
+			expect(
+				await deleteObject(
+					request,
+					state.attackerCookie,
+					state.victimInText,
+				),
+			).toBe(403);
+			expect(await objectStatus(request, state.victimInText)).toBe(200);
+			expect(
+				await deleteObject(
+					request,
+					state.attackerCookie,
+					state.victimLegacy,
+				),
+			).toBe(403);
+			expect(await objectStatus(request, state.victimLegacy)).toBe(200);
 		});
 
 		test("他人作品的附件与网页快照仍可读", async ({ request }) => {

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import path from "node:path";
+import { config } from "@community/config";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // 引用清单查询走 db.$queryRaw：本文件只验证 SQL 组装与结果解读，不发真实查询
@@ -38,8 +39,15 @@ process.env.UPLOAD_DRIVER = "local";
 const testScope = `__tests__/${randomUUID()}`;
 
 afterAll(() => {
+	// 用例写盘在 <cwd>/.data/uploads/<bucket>/__tests__/<scope> 下
 	rmSync(
-		path.join(process.cwd(), ".data", "uploads", "__tests__", testScope),
+		path.join(
+			process.cwd(),
+			".data",
+			"uploads",
+			"public-bucket",
+			testScope,
+		),
 		{ recursive: true, force: true },
 	);
 	if (ORIGINAL_UPLOAD_DRIVER === undefined) {
@@ -208,7 +216,7 @@ describe("object-cleanup（DEF-SHELL-002 存储对象引用解析与删除）", 
 });
 
 // ---------------------------------------------------------------------------
-// 对象引用清单：两条删除通道（删除作品 / 通用删除端点）都以它判断「还有谁在用」
+// 对象引用清单：三条删除通道（删除作品 / 通用删除端点 / 活动照片原图清理）都以它判断「还有谁在用」
 // ---------------------------------------------------------------------------
 
 const NEEDLE = "events/evt_1/submissions/a.png";
@@ -264,6 +272,20 @@ const MANAGED_COLUMN_FRAGMENTS: Record<string, string> = {
 	"event_photo.watermarkedUrl": 'strpos(ph."watermarkedUrl"',
 };
 
+/**
+ * 受管列所在表在 SQL 里的别名。附件行归属到作品（recordId 取关联作品的
+ * p."id"，不是附件自己的 id），其余列取 <别名>."id"。
+ */
+const MANAGED_TABLE_ALIASES: Record<string, string> = {
+	user: "u",
+	organization: "o",
+	project: "p",
+	event_project_submission: "s",
+	event_photo: "ph",
+};
+const recordIdOf = (label: string) =>
+	`${label === "project_attachment.fileUrl" ? "p" : MANAGED_TABLE_ALIASES[label.split(".")[0]]}."id"`;
+
 /** 取出这次引用清单查询的 SQL 文本与参数 */
 function capturedQuery() {
 	const query = queryRaw.mock.calls[0][0] as {
@@ -304,6 +326,14 @@ describe("对象引用清单 findStorageObjectReferences", () => {
 		)) {
 			expect(sql, label).toContain(`'${label}'`);
 			expect(sql, label).toContain(fragment);
+			// 种类与记录 id 决定「归谁管理」和删除作品时的自排除：kind 字面量后紧跟
+			// 列名标签和这一行的记录 id（UNION 的后续分支省略列别名）
+			const kind = STORAGE_OBJECT_REFERENCE_COLUMNS.managed[label];
+			expect(sql, `${label} 的 kind / 列名 / recordId`).toMatch(
+				new RegExp(
+					`'${kind}'::text(?: AS "kind")?,\\s*'${label}'::text(?: AS "column")?,\\s*${recordIdOf(label)}(?: AS "recordId")?`,
+				),
+			);
 		}
 		// 归属：作品的成员、组织的 owner / admin
 		expect(sql).toContain('FROM "project_member" pm');
@@ -517,6 +547,9 @@ describe("findDeletableSubmissionObjectRefs（删除作品链用）", () => {
 	};
 	const bucket = "public-bucket";
 	const localUrl = (key: string) => `/api/uploads/file/${bucket}/${key}`;
+	/** 同一对象的另一种写法（受管域名绝对地址） */
+	const managed = (url: string) =>
+		`https://${new URL(config.storage.endpoints.public).host}${url.replace("/api/uploads/file", "")}`;
 	const mine = localUrl("events/evt_1/submissions/mine.png");
 
 	beforeEach(() => {
@@ -533,14 +566,16 @@ describe("findDeletableSubmissionObjectRefs（删除作品链用）", () => {
 		expect(queryRaw).not.toHaveBeenCalled();
 	});
 
-	it("只查候选对象实际所在的目录；本提交自己的行不算引用", async () => {
+	it("只查候选对象实际所在的目录；本提交自己的行（真实指向候选对象）不算引用", async () => {
+		// 自排除依赖 kind + recordId：自己的两个行都指向候选对象也照常清理；
+		// 换成别人的行就会保留（见下一条用例）
 		queryRaw.mockResolvedValue([
-			rawRow({ recordId: "proj_self", ref: "/self-project.png" }),
+			rawRow({ recordId: "proj_self", ref: managed(mine) }),
 			rawRow({
 				kind: "submission",
-				column: "event_project_submission.pageSnapshotUrl",
+				column: "event_project_submission.projectSnapshot",
 				recordId: "sub_self",
-				ref: "/self-snapshot.png",
+				ref: JSON.stringify({ screenshots: [managed(mine)] }),
 			}),
 		]);
 
@@ -619,6 +654,8 @@ describe("deleteStoredObjectIfUnreferenced（活动照片原图清理用）", ()
 		expect(await deleteStoredObjectIfUnreferenced(key, { bucket })).toBe(
 			true,
 		);
+		// 按对象的 storage path 查引用，不是按调用方可能传入的其它写法
+		expect(queryNeedles(0)).toEqual([key]);
 		expect(await readLocalUpload(bucket, key)).toBeNull();
 	});
 
