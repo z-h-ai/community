@@ -333,7 +333,8 @@ export function PageSnapshotField({
 						alt="网页快照"
 						className="h-16 w-28 shrink-0 rounded-[10px] border border-hh-line object-cover"
 					/>
-					<div className="min-w-0 flex-1">
+					{/* 文字块保底宽度：否则三个操作按钮会把尺寸 / 时间挤成竖排 */}
+					<div className="min-w-44 flex-1">
 						<p className="text-[13px] leading-[1.6] text-hh-ink">
 							{value.width && value.height
 								? `${value.width} × ${value.height}`

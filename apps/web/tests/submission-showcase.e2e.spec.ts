@@ -1264,7 +1264,11 @@ test.describe
 				await page.goto(newFormPath());
 				const submit = page.getByRole("button", { name: "提交作品" });
 				await expect(submit).toBeVisible({ timeout: 30000 });
+				// 表单是服务端渲染的，比水合早：水合前填的值会被受控输入重置
+				// （WebKit / iPhone 模拟下开发模式水合明显更慢），等水合完成再填
+				await page.waitForLoadState("networkidle");
 				await page.getByLabel("作品名称").fill(name);
+				await expect(page.getByLabel("作品名称")).toHaveValue(name);
 				await page.getByLabel("项目链接").fill(demoUrl);
 				return submit;
 			}
