@@ -2738,7 +2738,7 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 
 		// Time integrity across partial updates: merge payload times with the
 		// persisted values so one-sided updates cannot persist an inverted
-		// range (VFY-EVENTS-03). Deadline may equal start time (VFY-EVENTS-08).
+		// range (VFY-EVENTS-03).
 		// T-EV2-03: 生效状态为 DRAFT（payload status 优先，缺省沿用库内状态）
 		// 时跳过成对校验，草稿保存不被时间完整性卡住。
 		const effectiveStatus = data.status ?? existingEvent.status;
@@ -2755,22 +2755,9 @@ app.put("/:id", zValidator("json", updateEventSchema), async (c) => {
 					400,
 				);
 			}
-			const nextRegistrationDeadline =
-				data.registrationDeadline ?? existingEvent.registrationDeadline;
-			if (
-				nextRegistrationDeadline &&
-				nextStartTime &&
-				nextRegistrationDeadline > nextStartTime
-			) {
-				return c.json(
-					{
-						success: false,
-						error: "Registration deadline must be before event start time",
-						code: "INVALID_REGISTRATION_DEADLINE",
-					},
-					400,
-				);
-			}
+			// EVT-CHECKIN-R1-A2：报名截止不与活动开始/结束比较（fa793f0f 口径：
+			// deadline 可晚于活动开始或结束，创建侧已放行，更新侧对齐）；
+			// 设为过去时刻 = 立即关闭报名，属合法运营操作，勿当 bug 加回比较闸。
 		}
 
 		// Check if user has permission to update this event
