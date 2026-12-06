@@ -71,8 +71,9 @@ ARG BUILD_VERSION=development
 ARG BUILD_TIME=unknown
 ARG GIT_COMMIT=unknown
 # 腾讯云 RUM（MON-01/02）：客户端 SDK 的应用 ID 与发布版本，构建期内联；
-# 未配置 RUM ID 时 RumInit 组件返回 null，零开销跳过
-ARG NEXT_PUBLIC_RUM_ID
+# RUM AppID 非机密值，默认指向 community 生产应用（rum 业务系统 rum-3zsdOxsKM3Z9E6 下的
+# community-web 应用，ID 160356）；如需指向其他 RUM 应用，部署时传入同名 build-arg 覆盖
+ARG NEXT_PUBLIC_RUM_ID=160356
 ARG NEXT_PUBLIC_BUILD_VERSION=${BUILD_VERSION}
 
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
