@@ -13,7 +13,6 @@ import {
 	CP_VALUES,
 	recordContribution,
 } from "@community/lib-server/database/prisma/queries/contributions";
-import { getRegistrationCloseReason } from "@community/lib-shared/events/registration-cutoff";
 import { zValidator } from "@hono/zod-validator";
 import { ContributionType } from "@prisma/client";
 import { Hono } from "hono";
@@ -113,6 +112,22 @@ app.post("/", zValidator("json", checkInSchema), async (c) => {
 				{
 					success: false,
 					error: "User is not confirmed for this event yet",
+				},
+				400,
+			);
+		}
+
+		// EVT-CHECKIN-R1：自助签到补 endTime 上限闸，与 GET /status 口径对齐
+		// （签到窗口 = [startTime - 2h, endTime]，registrationDeadline 不参与）。
+		// 管理代签路径（userId≠self 且 canViewEventManagementData 通过）不限时：
+		// 活动结束后补签全靠管理端（EventCheckIn.tsx「management interface,
+		// always allow check-ins」既有设计），此闸只拦自助路径。
+		const isSelfCheckIn = !data.userId || data.userId === session.user.id;
+		if (isSelfCheckIn && event.endTime < now) {
+			return c.json(
+				{
+					success: false,
+					error: "Event has already ended",
 				},
 				400,
 			);
@@ -362,9 +377,12 @@ app.get("/status", async (c) => {
 			});
 		}
 
-		// 自助签到与报名截止点一致：截止时间晚于活动结束时，开放到截止时间
-		const registrationCloseReason = getRegistrationCloseReason(event, now);
-		if (registrationCloseReason) {
+		// EVT-CHECKIN-R1：签到截止恒为活动结束（endTime），报名截止
+		// （registrationDeadline）不参与签到判定——签到管「到场确认」，报名管
+		// 「能不能报名」，两窗口独立。fa793f0f 曾把这里换成报名截止口径，导致
+		// deadline 早于 startTime 的活动（生产 1205/1219 实锤）活动当天签到
+		// 窗口为空集：报名已截止但活动未结束，用户到场却签不上。
+		if (event.endTime < now) {
 			return c.json({
 				success: true,
 				data: {
@@ -372,9 +390,7 @@ app.get("/status", async (c) => {
 					isAlreadyCheckedIn: false,
 					statusCode: "EVENT_ENDED",
 					message:
-						registrationCloseReason === "eventEnded"
-							? "Event has already ended. Check-in is no longer available."
-							: "Registration deadline has passed. Check-in is no longer available.",
+						"Event has already ended. Check-in is no longer available.",
 					event,
 				},
 			});
