@@ -7,7 +7,8 @@
  *
  * 前置：
  *   - 环境变量 TENCENT_SECRET_ID / TENCENT_SECRET_KEY（RUM 同账号 API 密钥）
- *   - 环境变量 RUM_APP_ID（RUM 应用 ID，与 NEXT_PUBLIC_RUM_ID 同值）
+ *   - 环境变量 RUM_APP_ID（RUM 应用的数字项目 ID，OpenAPI 用；注意 SDK 侧的
+ *     NEXT_PUBLIC_RUM_ID 是另一个值——应用的 18 位字符串 Key，两者不要混用）
  *   - RUM_RELEASE（发布版本，默认取 apps/web/package.json 的 version）
  *   - 已执行 next build（apps/web/.next/static/**/*.js.map 存在）
  *

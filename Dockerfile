@@ -70,10 +70,13 @@ ARG NEXT_PUBLIC_WECHAT_LOGIN_ENABLED=
 ARG BUILD_VERSION=development
 ARG BUILD_TIME=unknown
 ARG GIT_COMMIT=unknown
-# 腾讯云 RUM（MON-01/02）：客户端 SDK 的应用 ID 与发布版本，构建期内联；
-# RUM AppID 非机密值，默认指向 community 生产应用（rum 业务系统 rum-3zsdOxsKM3Z9E6 下的
-# community-web 应用，ID 160356）；如需指向其他 RUM 应用，部署时传入同名 build-arg 覆盖
-ARG NEXT_PUBLIC_RUM_ID=160356
+# 腾讯云 RUM（MON-01/02）：客户端 SDK 的应用 Key 与发布版本，构建期内联；
+# NEXT_PUBLIC_RUM_ID 填的是 RUM 应用的 18 位字符串 Key（DescribeProjects 的 Key 字段），
+# 不是数字项目 ID——填数字 ID 时 SDK 照常加载，但采集端对每条上报都回 403
+# （collect/whitelist 返回 shutdown:true）。默认指向 community 生产应用
+# （业务系统 rum-3zsdOxsKM3Z9E6 下的 community-web，数字 ID 160356 仅用于 OpenAPI）；
+# 如需指向其他 RUM 应用，部署时传入同名 build-arg 覆盖
+ARG NEXT_PUBLIC_RUM_ID=j43PWULao99Q063zRW
 ARG NEXT_PUBLIC_BUILD_VERSION=${BUILD_VERSION}
 
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
