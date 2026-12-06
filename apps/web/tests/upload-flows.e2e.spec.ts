@@ -9,6 +9,7 @@ import {
 } from "@playwright/test";
 import {
 	BASE,
+	BUCKET,
 	type Creds,
 	STAMP,
 	absoluteUrl,
@@ -23,13 +24,14 @@ import {
 } from "./helpers/showcase-fixture";
 
 /**
- * COM-3 · 迁移后上传入口端到端验收（真实 UI 交互 + local driver 实例）。
+ * COM-3 · 迁移后上传入口端到端验收（真实 UI 交互，local 或 S3 driver 实例）。
  *
  * 证明：页面上每个迁移过的上传入口向 /api/uploads/signed-upload-url 只声明
  * purpose（query 带 purpose，不再带客户端自报的 bucket/path），对象 key 全部
  * 由服务端按用途分配（按用途断言 key 目录 + 断言 key 不取自所选本地文件名），
  * 上传字节能从 publicUrl 原样回读，且业务写入闭环（头像/组织字段/照片记录/
- * 富文本图片/项目截图落库），全程 /api/uploads/* 无 4xx/5xx：
+ * 富文本图片/项目截图落库），全程 /api/uploads/* 与直传 PUT 无 4xx/5xx，且
+ * 没有回退到 direct-upload（签名直传一次成功）：
  * - 头像：/me/edit 裁剪确认后 purpose=avatar → ^<userId>-<uuid>.png$
  * - 组织 Logo：org settings 裁剪确认后 organization-logo → ^<orgId>-<uuid>.png$
  * - 组织封面：organization-cover → ^cover-<orgId>-<uuid>.png$
@@ -41,7 +43,8 @@ import {
  * - 项目截图：/projects/create，project-screenshot → ^public/project-screenshots/<uuid>.png$，
  *   随项目创建落库
  *
- * 运行（复用外部实例，不起 dev 进程；实例需 UPLOAD_DRIVER=local）：
+ * 运行（复用外部实例，不起 dev 进程；实例 UPLOAD_DRIVER=local 或 =s3 均可，
+ * S3 下页面直传 PUT 发往对象存储，E2E_UPLOAD_BUCKET 须与实例的桶一致）：
  *   cd apps/web && E2E_SKIP_WEB_SERVER=1 E2E_BASE_URL=http://127.0.0.1:8998 \
  *     E2E_UPLOAD_BUCKET=community-e2e-public \
  *     ./node_modules/.bin/playwright test tests/upload-flows.e2e.spec.ts \
@@ -52,8 +55,10 @@ import {
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const SIGNED_ALLOC_PATH = "/api/uploads/signed-upload-url";
 const DIRECT_UPLOAD_PATH = "/api/uploads/direct-upload";
-// local driver：signedUrl 是同源 /api/uploads/file/<bucket>/<path>?t=... 直传地址
-const LOCAL_PUT_PREFIX = "/api/uploads/file/";
+// 直传 PUT 的地址两种 driver 都以 /<bucket>/<key> 结尾：local 是同源
+// /api/uploads/file/<bucket>/<path>?t=...，S3 是对象存储上的绝对地址
+// （<endpoint>/<bucket>/<key>?X-Amz-...）。按这一段识别，同一套用例两种 driver 都能跑
+const UPLOAD_PUT_SEGMENT = `/${BUCKET}/`;
 
 const escapeRegExp = (value: string) =>
 	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -86,7 +91,7 @@ interface AllocationExpectation {
 
 interface UploadMonitoring {
 	traffic: UploadTrafficRecord[];
-	/** local driver 直传 PUT 的请求体（key = URL pathname，请求事件期同步抓取） */
+	/** 直传 PUT 的请求体（key = URL pathname，请求事件期同步抓取） */
 	putBodies: Map<string, Buffer>;
 }
 
@@ -98,7 +103,7 @@ const attachUploadMonitoring = async (
 	const putBodies = new Map<string, Buffer>();
 	// fetch(File) 的 PUT 请求体是 blob 背书，只有开路由拦截 Playwright 才能
 	// 拿到字节（纯 request 事件上 postDataBuffer() 为 null）；continue() 放行
-	await page.route("**/api/uploads/file/**", async (route) => {
+	await page.route(`**${UPLOAD_PUT_SEGMENT}**`, async (route) => {
 		const request = route.request();
 		if (request.method() === "PUT") {
 			const body = request.postDataBuffer();
@@ -110,7 +115,11 @@ const attachUploadMonitoring = async (
 	});
 	page.on("response", (res) => {
 		const url = new URL(res.url());
-		if (!url.pathname.startsWith("/api/uploads/")) {
+		// S3 driver 的直传 PUT 发往对象存储（跨源），一并记下状态
+		const isStoragePut =
+			res.request().method() === "PUT" &&
+			url.pathname.includes(UPLOAD_PUT_SEGMENT);
+		if (!url.pathname.startsWith("/api/uploads/") && !isStoragePut) {
 			return;
 		}
 		const request = res.request();
@@ -156,6 +165,18 @@ const expectNoUploadErrors = (records: UploadTrafficRecord[]) => {
 			).toBe(false);
 		}
 	}
+	// 共享封装在签名直传失败时会回退 direct-upload：回退成功会让流程「看起来
+	// 通过」，却说明签名直传坏了（例如对象存储跨源配置不对）。这里要求一次成功
+	expect(
+		records.some(
+			(record) =>
+				record.method === "POST" &&
+				new URL(record.url).pathname === DIRECT_UPLOAD_PATH,
+		),
+		`签名直传应一次成功，不应回退到 ${DIRECT_UPLOAD_PATH}: ${records
+			.map((record) => `${record.method} ${record.status} ${record.url}`)
+			.join(" | ")}`,
+	).toBe(false);
 };
 
 const isSignedAllocation = (res: PlaywrightResponse) =>
@@ -164,7 +185,7 @@ const isSignedAllocation = (res: PlaywrightResponse) =>
 
 const isUploadPut = (res: PlaywrightResponse) =>
 	res.request().method() === "PUT" &&
-	new URL(res.url()).pathname.startsWith(LOCAL_PUT_PREFIX);
+	new URL(res.url()).pathname.includes(UPLOAD_PUT_SEGMENT);
 
 const isPostTo = (pathname: string) => (res: PlaywrightResponse) =>
 	res.request().method() === "POST" &&
