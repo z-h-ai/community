@@ -1,10 +1,6 @@
 {
 	"name": "web",
-<<<<<<< HEAD
 	"version": "1.4.0",
-=======
-	"version": "1.4.0",
->>>>>>> e546ae8 (feat(monitoring): point RUM SDK at the community-web app (160356))
 	"private": true,
 	"scripts": {
 		"build": "next build",
