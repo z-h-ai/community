@@ -10,7 +10,8 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # ubuntu-24.04：latest 已升 26.04，Playwright 1.58 不支持在其上安装 chromium（MON-07 门禁需要）
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
