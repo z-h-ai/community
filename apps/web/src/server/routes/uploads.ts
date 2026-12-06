@@ -15,7 +15,10 @@ import { resolver, validator } from "hono-openapi/zod";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { authMiddleware } from "../middleware/auth";
-import { staticUploadRateLimit } from "../middleware/rate-limit";
+import {
+	staticUploadRateLimit,
+	storageDeleteRateLimit,
+} from "../middleware/rate-limit";
 import {
 	deleteLocalUpload,
 	guessLocalContentType,
@@ -284,13 +287,16 @@ async function hasStorageOwnershipProof(
 	userId: string,
 ): Promise<boolean> {
 	try {
-		const held = (await findStorageObjectReferences(storagePath)).filter(
-			(reference) =>
-				storageReferenceMatches(reference.ref, bucket, storagePath),
+		// 查询按「原文包含 storage path」取回超集，认不出写法的引用（旧桶名、
+		// 历史域名、内嵌在正文里的地址）也在其中：超集里的每一行都算利害方，
+		// 不能因为解析不出同一个 path 就当成「无人在用」
+		const references = await findStorageObjectReferences(storagePath);
+		const held = references.filter((reference) =>
+			storageReferenceMatches(reference.ref, bucket, storagePath),
 		);
 		return (
 			held.length > 0 &&
-			held.every((reference) =>
+			references.every((reference) =>
 				isStorageReferenceManagedBy(reference, userId),
 			)
 		);
@@ -886,11 +892,12 @@ export const uploadsRouter = new Hono<{
 	.delete(
 		"/file/:bucket/:path{.+}",
 		authMiddleware,
+		storageDeleteRateLimit,
 		describeRoute({
 			tags: ["Uploads"],
 			summary: "Delete an uploaded object",
 			description:
-				"Delete an uploaded object by bucket and path. Requires an ownership proof: the object must be referenced by a record the requester manages (own avatar/QR code, managed organization fields, own project attachments/screenshots, own event photos), or the requester must be a platform admin.",
+				"Delete an uploaded object by bucket and path. Requires an ownership proof: every record referencing the object must be managed by the requester (own avatar/QR code, managed organization fields, own project attachments/screenshots, own event photos, own or organized submissions), or the requester must be a platform admin.",
 			responses: {
 				200: {
 					description: "Object deleted (or already absent)",

@@ -38,8 +38,7 @@ import { z } from "zod";
 import { resolveUploadDriver } from "../storage/local-storage";
 import {
 	deleteStoredObjectsBestEffort,
-	filterUnreferencedStorageRefs,
-	findOtherEventObjectRefs,
+	findDeletableSubmissionObjectRefs,
 } from "../storage/object-cleanup";
 
 const MAX_VOTES_PER_USER = 3;
@@ -206,6 +205,7 @@ const submissionInclude = {
 	event: {
 		select: {
 			id: true,
+			shortId: true,
 			title: true,
 			startTime: true,
 			endTime: true,
@@ -1116,24 +1116,23 @@ const app = new Hono()
 		// 项目 / 提交引用的对象：附件地址是客户端可写字段，同活动的队长可以把
 		// 自己作品的附件改成别人的附件地址再删作品，不查引用就成了越权删除。
 		// 引用查询失败时不做物理清理（多留孤儿，不影响业务删除）。
-		const ownRefs = [
-			...submission.project.attachments.map(
-				(attachment) => attachment.fileUrl,
-			),
-			...submission.project.screenshots,
-		];
-		const otherRefs = await findOtherEventObjectRefs({
-			id: submissionId,
-			projectId: submission.projectId,
-			eventId: submission.eventId,
-		});
+		// 查询失败时返回 null → 不做物理清理
 		const storageRefs =
-			otherRefs === null
-				? []
-				: filterUnreferencedStorageRefs(ownRefs, otherRefs, {
-						eventId: submission.eventId,
-						bucket: config.storage.bucketNames.public,
-					});
+			(await findDeletableSubmissionObjectRefs(
+				{
+					id: submissionId,
+					projectId: submission.projectId,
+					refs: [
+						...submission.project.attachments.map(
+							(attachment) => attachment.fileUrl,
+						),
+						...submission.project.screenshots,
+					],
+					// 经短链进入提交页时，上传落在 events/<短链 id>/ 下
+					eventIds: [submission.eventId, submission.event.shortId],
+				},
+				config.storage.bucketNames.public,
+			)) ?? [];
 
 		await db.$transaction(async (tx) => {
 			await tx.eventProjectSubmission.delete({

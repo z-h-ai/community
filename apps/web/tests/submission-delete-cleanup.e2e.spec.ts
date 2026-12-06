@@ -359,3 +359,122 @@ test.describe
 			]);
 		});
 	});
+
+test.describe
+	.serial("活动照片上传：原图地址不能用来删别人的对象", () => {
+		const photoState = {
+			eventId: "",
+			organizerCookie: "",
+			victimCookie: "",
+			attackerCookie: "",
+			victimAttachment: "",
+		};
+
+		test.beforeAll(async ({ request }) => {
+			const organizer = await signUp(request, "ph-org", "照片验收组织者");
+			const victim = await signUp(request, "ph-victim", "照片验收受害者");
+			const attacker = await signUp(
+				request,
+				"ph-attacker",
+				"照片验收攻击者",
+			);
+			photoState.organizerCookie = await sessionCookie(
+				request,
+				organizer,
+			);
+			photoState.victimCookie = await sessionCookie(request, victim);
+			photoState.attackerCookie = await sessionCookie(request, attacker);
+			const eventId = await createVotingEvent(
+				request,
+				photoState.organizerCookie,
+				`照片验收黑客松-${STAMP}`,
+			);
+			photoState.eventId = eventId;
+			await register(
+				request,
+				photoState.attackerCookie,
+				eventId,
+				"攻击者",
+			);
+			await register(request, photoState.victimCookie, eventId, "受害者");
+
+			photoState.victimAttachment = await upload(
+				request,
+				photoState.victimCookie,
+				`events/${eventId}/submissions/photo-${STAMP}-victim.png`,
+				solidPng([40, 90, 200]),
+				"image/png",
+			);
+			await createSubmission(request, photoState.victimCookie, eventId, {
+				name: `照片验收-受害者作品-${STAMP}`,
+				demoUrl: "https://showcase-demo.example.com/photo-victim",
+				attachments: [
+					attachment("victim.png", photoState.victimAttachment, 0),
+				],
+			});
+		});
+
+		/** 经上传通道传一张照片，返回 { status, body } */
+		async function postPhoto(
+			request: APIRequestContext,
+			cookie: string,
+			imageUrl: string,
+		) {
+			return call(
+				request,
+				"POST",
+				`/api/events/${photoState.eventId}/photos`,
+				cookie,
+				{ imageUrl },
+			);
+		}
+
+		test("正常流程：本活动目录下的原图在生成照片后被清理", async ({
+			request,
+		}) => {
+			const original = await upload(
+				request,
+				photoState.organizerCookie,
+				`events/${photoState.eventId}/photos/photo-${STAMP}-original.png`,
+				solidPng([200, 120, 60], 1200),
+				"image/png",
+			);
+			const res = await postPhoto(
+				request,
+				photoState.organizerCookie,
+				original,
+			);
+			expect(res.status, JSON.stringify(res.body)).toBe(200);
+			expect(await objectStatus(request, original)).toBe(404);
+
+			const list = await call<{ data: unknown }>(
+				request,
+				"GET",
+				`/api/events/${photoState.eventId}/photos`,
+			);
+			expect(list.status).toBe(200);
+		});
+
+		test("外部地址：400，服务端不去拉取", async ({ request }) => {
+			const res = await postPhoto(
+				request,
+				photoState.organizerCookie,
+				"https://showcase-demo.example.com/not-managed.png",
+			);
+			expect(res.status).toBe(400);
+		});
+
+		test("把别人的附件地址当原图传：照片生成，但对象保留", async ({
+			request,
+		}) => {
+			const res = await postPhoto(
+				request,
+				photoState.attackerCookie,
+				photoState.victimAttachment,
+			);
+			expect(res.status, JSON.stringify(res.body)).toBe(200);
+			expect(
+				await objectStatus(request, photoState.victimAttachment),
+			).toBe(200);
+		});
+	});

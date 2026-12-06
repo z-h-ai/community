@@ -124,6 +124,47 @@ export const isEventObjectUrl = (
 };
 
 /**
+ * 活动对象目录前缀：活动 id 与短链 id 各一个。前端经短链进入提交页时，上传会落在
+ * events/<短链 id>/ 下，两种目录都要认。
+ */
+export const eventObjectDirPrefixes = (
+	eventIds: Array<string | null | undefined>,
+): string[] => [
+	...new Set(
+		eventIds
+			.filter((eventId): eventId is string => Boolean(eventId))
+			.map((eventId) => `events/${eventId}/`),
+	),
+];
+
+/**
+ * own 里落在任一活动目录前缀下的引用 → storage path → 首次出现的引用值。
+ * 同一对象可能以不同写法重复出现，取首次出现的引用值去删。
+ */
+function collectEventObjectCandidates(
+	own: Array<string | null | undefined>,
+	prefixes: string[],
+	bucket: string,
+): Map<string, string> {
+	const candidates = new Map<string, string>();
+	for (const value of own) {
+		const storagePath = value
+			? resolveStorageReference(value, bucket)
+			: null;
+		if (
+			!storagePath ||
+			!prefixes.some((prefix) => storagePath.startsWith(prefix))
+		) {
+			continue;
+		}
+		if (!candidates.has(storagePath)) {
+			candidates.set(storagePath, value as string);
+		}
+	}
+	return candidates;
+}
+
+/**
  * 从「本提交记录上的引用」里筛出可以物理删除的对象。
  *
  * own 是删除请求处理时从库里读到的、挂在该提交作品上的引用（不是请求体里的值）；
@@ -141,23 +182,13 @@ export const isEventObjectUrl = (
 export const filterUnreferencedStorageRefs = (
 	own: Array<string | null | undefined>,
 	others: Array<string | null | undefined>,
-	options: { eventId: string; bucket: string },
+	options: { prefixes: string[]; bucket: string },
 ): string[] => {
-	const candidates = new Map<string, string>();
-	for (const value of own) {
-		if (
-			!value ||
-			!isEventObjectUrl(value, options.eventId, options.bucket)
-		) {
-			continue;
-		}
-		const storagePath = resolveStorageReference(value, options.bucket);
-		// 同一对象可能以不同写法重复出现，取首次出现的引用值去删
-		if (storagePath && !candidates.has(storagePath)) {
-			candidates.set(storagePath, value);
-		}
-	}
-
+	const candidates = collectEventObjectCandidates(
+		own,
+		options.prefixes,
+		options.bucket,
+	);
 	const deletable: string[] = [];
 	for (const [storagePath, value] of candidates) {
 		if (!others.some((text) => text?.includes(storagePath))) {
@@ -176,9 +207,9 @@ export const filterUnreferencedStorageRefs = (
 //   管理的某条记录引用了它」不够，因为引用值可以伪造。
 //
 // 列清单分两类：能判定归谁管理的（MANAGED_REFERENCE_COLUMNS），和一律视为
-// 「他人还在用」的（GUARDED_REFERENCE_COLUMNS，如活动封面、奖项图标）。
-// 新增存对象地址的列时必须归入其中一类，storage-reference-inventory.test.ts
-// 会从 Prisma 模型里核对。
+// 「他人还在用」的（GUARDED_REFERENCE_COLUMNS，如活动封面、奖项图标）。富文本 /
+// Markdown 正文能内嵌对象地址，也算引用来源。新增存对象地址的列（含富文本列）时
+// 必须归入其中一类，storage-reference-inventory.test.ts 会从 Prisma 模型里核对。
 // ---------------------------------------------------------------------------
 
 export type StorageReferenceKind =
@@ -225,9 +256,18 @@ const MANAGED_REFERENCE_COLUMNS: Readonly<
 	"event_project_submission.projectSnapshot": "submission",
 	"event_photo.imageUrl": "photo",
 	"event_photo.watermarkedUrl": "photo",
+	// 富文本 / Markdown 正文里可以内嵌对象地址（编辑器图片传到 event-content/）
+	"organization.description": "organization",
+	"organization.membershipRequirements": "organization",
+	"project.description": "project",
+	"project.creationExperience": "project",
+	"event_project_submission.description": "submission",
 };
 
-/** 一律视为「他人还在用」的列 */
+/**
+ * 一律视为「他人还在用」的列：活动封面、奖项图标、帖子图片，以及没有「归谁管理」
+ * 判定的富文本正文。event_order.codeUrl 是微信支付码，不是存储对象，不在清单里。
+ */
 const GUARDED_REFERENCE_COLUMNS: ReadonlyArray<{
 	table: string;
 	column: string;
@@ -237,18 +277,22 @@ const GUARDED_REFERENCE_COLUMNS: ReadonlyArray<{
 	{ table: "event", column: "registrationPendingImage" },
 	{ table: "event", column: "registrationSuccessImage" },
 	{ table: "event", column: "volunteerWechatQrCode" },
+	{ table: "event", column: "richContent" },
 	{ table: "event_series", column: "coverImage" },
 	{ table: "event_series", column: "logoImage" },
+	{ table: "event_series", column: "richContent" },
 	{ table: "award", column: "badgeUrl" },
 	{ table: "award", column: "iconUrl" },
 	{ table: "award", column: "certificateTemplate" },
 	{ table: "badge", column: "iconUrl" },
 	{ table: "project_award", column: "certificateUrl" },
 	{ table: "post", column: "images" },
+	{ table: "post", column: "content" },
+	{ table: "community_task", column: "description" },
 	{ table: "community_task", column: "evidenceUrls" },
 	{ table: "contribution", column: "evidence" },
-	{ table: "event_order", column: "codeUrl" },
 	{ table: "volunteer_role", column: "iconUrl" },
+	{ table: "volunteer_role", column: "detailDescription" },
 	{ table: "website", column: "favicon" },
 	{ table: "website", column: "screenshot" },
 ];
@@ -271,6 +315,8 @@ const JSON_REFERENCE_COLUMNS = new Set([
 export const STORAGE_OBJECT_REFERENCE_COLUMNS = {
 	managed: MANAGED_REFERENCE_COLUMNS,
 	guarded: GUARDED_REFERENCE_COLUMNS,
+	array: ARRAY_REFERENCE_COLUMNS,
+	json: JSON_REFERENCE_COLUMNS,
 };
 
 interface RawReferenceRow {
@@ -361,6 +407,14 @@ export const findStorageObjectReferences = async (
 			NULL::text, NULL::text, NULL::text, ${adminIdsOfOrganization(organizationItself)}, NULL::text
 		FROM "organization" o WHERE strpos(o."audienceQrCode", ${needle}) > 0
 		UNION ALL
+		SELECT 'organization'::text, 'organization.description'::text, o."id", o."description",
+			NULL::text, NULL::text, NULL::text, ${adminIdsOfOrganization(organizationItself)}, NULL::text
+		FROM "organization" o WHERE strpos(o."description", ${needle}) > 0
+		UNION ALL
+		SELECT 'organization'::text, 'organization.membershipRequirements'::text, o."id", o."membershipRequirements",
+			NULL::text, NULL::text, NULL::text, ${adminIdsOfOrganization(organizationItself)}, NULL::text
+		FROM "organization" o WHERE strpos(o."membershipRequirements", ${needle}) > 0
+		UNION ALL
 		SELECT 'project'::text AS "kind", 'project_attachment.fileUrl'::text AS "column", p."id" AS "recordId", a."fileUrl" AS "ref",
 			p."userId" AS "ownerId", p."userId" AS "projectOwnerId", ${memberIdsOfProject} AS "projectMembers", NULL::text AS "organizationAdmins", NULL::text AS "organizerId"
 		FROM "project_attachment" a JOIN "project" p ON p."id" = a."projectId" WHERE strpos(a."fileUrl", ${needle}) > 0
@@ -373,6 +427,14 @@ export const findStorageObjectReferences = async (
 			p."userId", p."userId", ${memberIdsOfProject}, NULL::text, NULL::text
 		FROM "project" p WHERE strpos(p."customFields"::text, ${needle}) > 0
 		UNION ALL
+		SELECT 'project'::text, 'project.description'::text, p."id", p."description",
+			p."userId", p."userId", ${memberIdsOfProject}, NULL::text, NULL::text
+		FROM "project" p WHERE strpos(p."description", ${needle}) > 0
+		UNION ALL
+		SELECT 'project'::text, 'project.creationExperience'::text, p."id", p."creationExperience",
+			p."userId", p."userId", ${memberIdsOfProject}, NULL::text, NULL::text
+		FROM "project" p WHERE strpos(p."creationExperience", ${needle}) > 0
+		UNION ALL
 		SELECT 'submission'::text AS "kind", 'event_project_submission.pageSnapshotUrl'::text AS "column", s."id" AS "recordId", s."pageSnapshotUrl" AS "ref",
 			s."userId" AS "ownerId", p."userId" AS "projectOwnerId", NULL::text AS "projectMembers", ${adminIdsOfOrganization(eventOrganization)} AS "organizationAdmins", e."organizerId" AS "organizerId"
 		FROM "event_project_submission" s JOIN "project" p ON p."id" = s."projectId" JOIN "event" e ON e."id" = s."eventId"
@@ -382,6 +444,11 @@ export const findStorageObjectReferences = async (
 			s."userId", p."userId", NULL::text, ${adminIdsOfOrganization(eventOrganization)}, e."organizerId"
 		FROM "event_project_submission" s JOIN "project" p ON p."id" = s."projectId" JOIN "event" e ON e."id" = s."eventId"
 		WHERE strpos(s."projectSnapshot"::text, ${needle}) > 0
+		UNION ALL
+		SELECT 'submission'::text, 'event_project_submission.description'::text, s."id", s."description",
+			s."userId", p."userId", NULL::text, ${adminIdsOfOrganization(eventOrganization)}, e."organizerId"
+		FROM "event_project_submission" s JOIN "project" p ON p."id" = s."projectId" JOIN "event" e ON e."id" = s."eventId"
+		WHERE strpos(s."description", ${needle}) > 0
 		UNION ALL
 		SELECT 'photo'::text AS "kind", 'event_photo.imageUrl'::text AS "column", ph."id" AS "recordId", ph."imageUrl" AS "ref",
 			ph."userId" AS "ownerId", NULL::text AS "projectOwnerId", NULL::text AS "projectMembers", NULL::text AS "organizationAdmins", NULL::text AS "organizerId"
@@ -442,33 +509,59 @@ export const findStorageObjectReferences = async (
 };
 
 /**
- * 删除提交链用：其它记录上、落在 events/<eventId>/ 目录下的对象引用原文。
- * 本提交自己的 project / submission 行排除在外。
+ * 删除提交链用：算出可以物理删除的对象引用。
+ *
+ * 只看挂在本提交记录上、落在本活动目录（events/<活动 id>/ 或 events/<短链 id>/）下
+ * 的引用；逐个目录查「还有谁引用着」，除本提交自己的 project / submission 行外只要
+ * 还有引用就保留。没有任何候选对象时不发查询。
  *
  * 查询失败返回 null：调用方据此跳过物理清理（多留孤儿也不冒险误删）。
  */
-export const findOtherEventObjectRefs = async (submission: {
-	id: string;
-	projectId: string;
-	eventId: string;
-}): Promise<string[] | null> => {
+export const findDeletableSubmissionObjectRefs = async (
+	submission: {
+		id: string;
+		projectId: string;
+		refs: Array<string | null | undefined>;
+		eventIds: Array<string | null | undefined>;
+	},
+	bucket: string,
+): Promise<string[] | null> => {
+	const prefixes = eventObjectDirPrefixes(submission.eventIds);
+	const candidates = collectEventObjectCandidates(
+		submission.refs,
+		prefixes,
+		bucket,
+	);
+	if (candidates.size === 0) {
+		return [];
+	}
+	// 只查候选对象实际所在的目录
+	const usedPrefixes = [
+		...new Set(
+			[...candidates.keys()].map((storagePath) =>
+				storagePath.slice(
+					0,
+					storagePath.indexOf("/", "events/".length) + 1,
+				),
+			),
+		),
+	];
+
+	const others: string[] = [];
 	try {
-		const references = await findStorageObjectReferences(
-			`events/${submission.eventId}/`,
-		);
-		return references
-			.filter(
-				(reference) =>
-					!(
-						reference.kind === "project" &&
-						reference.recordId === submission.projectId
-					) &&
-					!(
-						reference.kind === "submission" &&
-						reference.recordId === submission.id
-					),
-			)
-			.map((reference) => reference.ref);
+		for (const prefix of usedPrefixes) {
+			const references = await findStorageObjectReferences(prefix);
+			for (const reference of references) {
+				const isSelf =
+					(reference.kind === "project" &&
+						reference.recordId === submission.projectId) ||
+					(reference.kind === "submission" &&
+						reference.recordId === submission.id);
+				if (!isSelf) {
+					others.push(reference.ref);
+				}
+			}
+		}
 	} catch (error) {
 		console.warn(
 			"Failed to look up storage references before submission cleanup",
@@ -476,6 +569,11 @@ export const findOtherEventObjectRefs = async (submission: {
 		);
 		return null;
 	}
+
+	return filterUnreferencedStorageRefs([...candidates.values()], others, {
+		prefixes,
+		bucket,
+	});
 };
 
 /**
@@ -529,6 +627,31 @@ export const deleteStoredObject = async (
 
 	await deleteFileFromS3(storagePath, { bucket: options.bucket });
 	return true;
+};
+
+/**
+ * 删除一个「没有任何记录引用」的受管对象，返回是否删除。
+ *
+ * 客户端传来的对象地址不能直接当删除目标（活动照片的原图就是这种情况：地址由
+ * 客户端传、处理后再按它删）。先查引用清单，超集里有任何一行就保留；查询或删除
+ * 出错也保留，只记日志。
+ */
+export const deleteStoredObjectIfUnreferenced = async (
+	storagePath: string,
+	options: { bucket: string },
+): Promise<boolean> => {
+	try {
+		if ((await findStorageObjectReferences(storagePath)).length > 0) {
+			return false;
+		}
+		return await deleteStoredObject(storagePath, options);
+	} catch (error) {
+		console.warn("Failed to clean up unreferenced stored object", {
+			storagePath,
+			error,
+		});
+		return false;
+	}
 };
 
 export interface BestEffortCleanupResult {

@@ -16,9 +16,12 @@ import {
 } from "../local-storage";
 import {
 	STORAGE_OBJECT_REFERENCE_COLUMNS,
+	type StorageObjectReference,
 	deleteStoredObject,
+	deleteStoredObjectIfUnreferenced,
 	deleteStoredObjectsBestEffort,
-	findOtherEventObjectRefs,
+	eventObjectDirPrefixes,
+	findDeletableSubmissionObjectRefs,
 	findStorageObjectReferences,
 	isStorageReferenceManagedBy,
 	resolveStorageReference,
@@ -238,56 +241,109 @@ function rawRow(overrides: Partial<RawRow> = {}): RawRow {
 	};
 }
 
-const guardedLabels = STORAGE_OBJECT_REFERENCE_COLUMNS.guarded.map(
-	({ table, column }) => `${table}.${column}`,
-);
+/** 受管列在 SQL 里的比对片段：<表>.<列> → strpos(...)。数组 / JSON 列另有写法 */
+const MANAGED_COLUMN_FRAGMENTS: Record<string, string> = {
+	"user.image": 'strpos(u."image"',
+	"user.wechatQrCode": 'strpos(u."wechatQrCode"',
+	"organization.logo": 'strpos(o."logo"',
+	"organization.coverImage": 'strpos(o."coverImage"',
+	"organization.memberQrCode": 'strpos(o."memberQrCode"',
+	"organization.audienceQrCode": 'strpos(o."audienceQrCode"',
+	"organization.description": 'strpos(o."description"',
+	"organization.membershipRequirements": 'strpos(o."membershipRequirements"',
+	"project_attachment.fileUrl": 'strpos(a."fileUrl"',
+	"project.screenshots": "strpos(shot",
+	"project.customFields": 'strpos(p."customFields"::text',
+	"project.description": 'strpos(p."description"',
+	"project.creationExperience": 'strpos(p."creationExperience"',
+	"event_project_submission.pageSnapshotUrl": 'strpos(s."pageSnapshotUrl"',
+	"event_project_submission.projectSnapshot":
+		'strpos(s."projectSnapshot"::text',
+	"event_project_submission.description": 'strpos(s."description"',
+	"event_photo.imageUrl": 'strpos(ph."imageUrl"',
+	"event_photo.watermarkedUrl": 'strpos(ph."watermarkedUrl"',
+};
+
+/** 取出这次引用清单查询的 SQL 文本与参数 */
+function capturedQuery() {
+	const query = queryRaw.mock.calls[0][0] as {
+		strings: readonly string[];
+		values: unknown[];
+	};
+	return { sql: query.strings.join("?"), values: query.values };
+}
+
+/** 某次引用清单查询里的筛选词（去掉按参数传入的列名标签） */
+function queryNeedles(call: number) {
+	const labels = new Set(
+		STORAGE_OBJECT_REFERENCE_COLUMNS.guarded.map(
+			({ table, column }) => `${table}.${column}`,
+		),
+	);
+	const query = queryRaw.mock.calls[call][0] as { values: unknown[] };
+	return [
+		...new Set(query.values.filter((value) => !labels.has(String(value)))),
+	];
+}
 
 describe("对象引用清单 findStorageObjectReferences", () => {
 	beforeEach(() => {
 		queryRaw.mockReset();
 	});
 
-	it("查询覆盖清单里的每一列：表名列名加引号，数组列按元素比对", async () => {
+	it("受管列：每一列都按真实表别名与列名比对，归属信息跟着同一行取", async () => {
 		queryRaw.mockResolvedValue([]);
 		await findStorageObjectReferences(NEEDLE);
 
-		const query = queryRaw.mock.calls[0][0] as {
-			strings: readonly string[];
-			values: unknown[];
-		};
-		const sql = query.strings.join("?");
-		for (const label of Object.keys(
-			STORAGE_OBJECT_REFERENCE_COLUMNS.managed,
+		const { sql } = capturedQuery();
+		expect(Object.keys(MANAGED_COLUMN_FRAGMENTS).sort()).toEqual(
+			Object.keys(STORAGE_OBJECT_REFERENCE_COLUMNS.managed).sort(),
+		);
+		for (const [label, fragment] of Object.entries(
+			MANAGED_COLUMN_FRAGMENTS,
 		)) {
 			expect(sql, label).toContain(`'${label}'`);
+			expect(sql, label).toContain(fragment);
 		}
+		// 归属：作品的成员、组织的 owner / admin
+		expect(sql).toContain('FROM "project_member" pm');
+		expect(sql).toContain('FROM "member" m');
+		expect(sql).toContain(`m."role" IN ('owner', 'admin')`);
+	});
+
+	it("一律视为他人在用的列：表名列名加引号，数组列按元素比对", async () => {
+		queryRaw.mockResolvedValue([]);
+		await findStorageObjectReferences(NEEDLE);
+
+		const { sql } = capturedQuery();
 		for (const {
 			table,
 			column,
 		} of STORAGE_OBJECT_REFERENCE_COLUMNS.guarded) {
+			const label = `${table}.${column}`;
 			expect(sql, table).toContain(`FROM "${table}" t`);
-			expect(sql, column).toContain(`t."${column}"`);
+			expect(sql, label).toContain(
+				STORAGE_OBJECT_REFERENCE_COLUMNS.array.has(label)
+					? `unnest(t."${column}")`
+					: `strpos(t."${column}"`,
+			);
 		}
-		expect(sql).toContain('unnest(t."contentImages")');
-		expect(sql).toContain('unnest(t."images")');
-		expect(sql).toContain('unnest(p."screenshots")');
-		expect(sql.match(/ strpos\(/g)).toHaveLength(
-			Object.keys(STORAGE_OBJECT_REFERENCE_COLUMNS.managed).length +
-				guardedLabels.length,
-		);
+		// 微信支付码不是存储对象，不在清单里
+		expect(sql).not.toContain("event_order");
 	});
 
 	it("筛选词只以参数传入，不拼进 SQL 文本", async () => {
 		queryRaw.mockResolvedValue([]);
 		await findStorageObjectReferences(NEEDLE);
 
-		const query = queryRaw.mock.calls[0][0] as {
-			strings: readonly string[];
-			values: unknown[];
-		};
-		expect(query.strings.join("?")).not.toContain(NEEDLE);
-		const needles = query.values.filter(
-			(value) => !guardedLabels.includes(String(value)),
+		const { sql, values } = capturedQuery();
+		expect(sql).not.toContain(NEEDLE);
+		const needles = values.filter(
+			(value) =>
+				typeof value !== "string" ||
+				!STORAGE_OBJECT_REFERENCE_COLUMNS.guarded.some(
+					({ table, column }) => `${table}.${column}` === value,
+				),
 		);
 		expect([...new Set(needles)]).toEqual([NEEDLE]);
 	});
@@ -346,6 +402,16 @@ describe("对象引用清单 findStorageObjectReferences", () => {
 			organizationAdminIds: ["org_admin"],
 			organizerId: "organizer",
 		});
+	});
+
+	it("正文（Markdown / HTML）整段作为一个引用返回，不展开", async () => {
+		const html = `<p>截图</p><img src="/api/uploads/file/b/${NEEDLE}">`;
+		queryRaw.mockResolvedValue([
+			rawRow({ column: "project.description", ref: html }),
+		]);
+		const references = await findStorageObjectReferences(NEEDLE);
+		expect(references).toHaveLength(1);
+		expect(references[0].ref).toBe(html);
 	});
 
 	it("空引用行被丢弃；空筛选词不发查询", async () => {
@@ -432,12 +498,42 @@ describe("isStorageReferenceManagedBy", () => {
 	});
 });
 
-describe("findOtherEventObjectRefs（删除作品链用）", () => {
+describe("eventObjectDirPrefixes：活动对象目录", () => {
+	it("活动 id 与短链 id 各一个前缀，空值与重复去掉", () => {
+		expect(
+			eventObjectDirPrefixes(["evt_1", "sh0rt1d", null, undefined]),
+		).toEqual(["events/evt_1/", "events/sh0rt1d/"]);
+		expect(eventObjectDirPrefixes(["evt_1", "evt_1"])).toEqual([
+			"events/evt_1/",
+		]);
+	});
+});
+
+describe("findDeletableSubmissionObjectRefs（删除作品链用）", () => {
+	const submission = {
+		id: "sub_self",
+		projectId: "proj_self",
+		eventIds: ["evt_1", "sh0rt1d"],
+	};
+	const bucket = "public-bucket";
+	const localUrl = (key: string) => `/api/uploads/file/${bucket}/${key}`;
+	const mine = localUrl("events/evt_1/submissions/mine.png");
+
 	beforeEach(() => {
 		queryRaw.mockReset();
 	});
 
-	it("只返回本提交自己的 project / submission 行以外的引用原文", async () => {
+	it("没有任何落在活动目录下的候选对象 → 不发引用查询", async () => {
+		expect(
+			await findDeletableSubmissionObjectRefs(
+				{ ...submission, refs: ["https://github.com/a.png", null] },
+				bucket,
+			),
+		).toEqual([]);
+		expect(queryRaw).not.toHaveBeenCalled();
+	});
+
+	it("只查候选对象实际所在的目录；本提交自己的行不算引用", async () => {
 		queryRaw.mockResolvedValue([
 			rawRow({ recordId: "proj_self", ref: "/self-project.png" }),
 			rawRow({
@@ -446,24 +542,48 @@ describe("findOtherEventObjectRefs（删除作品链用）", () => {
 				recordId: "sub_self",
 				ref: "/self-snapshot.png",
 			}),
+		]);
+
+		expect(
+			await findDeletableSubmissionObjectRefs(
+				{ ...submission, refs: [mine] },
+				bucket,
+			),
+		).toEqual([mine]);
+		expect(queryRaw).toHaveBeenCalledTimes(1);
+		expect(queryNeedles(0)).toEqual(["events/evt_1/"]);
+	});
+
+	it("其它记录还引用着 → 保留；正文中提到的也算", async () => {
+		queryRaw.mockResolvedValue([
 			rawRow({ recordId: "proj_other", ref: "/other-project.png" }),
 			rawRow({
-				kind: "photo",
-				column: "event_photo.imageUrl",
-				recordId: "photo_1",
-				ref: "/other-photo.png",
+				column: "project.description",
+				ref: `<img src="/old-bucket/events/evt_1/submissions/mine.png">`,
 			}),
 		]);
 
-		const refs = await findOtherEventObjectRefs({
-			id: "sub_self",
-			projectId: "proj_self",
-			eventId: "evt_1",
-		});
+		expect(
+			await findDeletableSubmissionObjectRefs(
+				{ ...submission, refs: [mine] },
+				bucket,
+			),
+		).toEqual([]);
+	});
 
-		expect(refs).toEqual(["/other-project.png", "/other-photo.png"]);
-		const query = queryRaw.mock.calls[0][0] as { values: unknown[] };
-		expect(query.values).toContain("events/evt_1/");
+	it("经短链上传的附件按短链目录查，两种目录各查一次", async () => {
+		const viaShortId = localUrl("events/sh0rt1d/submissions/mine.png");
+		queryRaw.mockResolvedValue([]);
+
+		expect(
+			await findDeletableSubmissionObjectRefs(
+				{ ...submission, refs: [viaShortId, mine] },
+				bucket,
+			),
+		).toEqual([viaShortId, mine]);
+		expect(queryRaw).toHaveBeenCalledTimes(2);
+		expect(queryNeedles(0)).toEqual(["events/sh0rt1d/"]);
+		expect(queryNeedles(1)).toEqual(["events/evt_1/"]);
 	});
 
 	it("查询失败 → 返回 null 并告警，由调用方跳过物理清理", async () => {
@@ -471,15 +591,64 @@ describe("findOtherEventObjectRefs（删除作品链用）", () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
 		expect(
-			await findOtherEventObjectRefs({
-				id: "sub_self",
-				projectId: "proj_self",
-				eventId: "evt_1",
-			}),
+			await findDeletableSubmissionObjectRefs(
+				{ ...submission, refs: [mine] },
+				bucket,
+			),
 		).toBeNull();
 		expect(warn).toHaveBeenCalledWith(
 			"Failed to look up storage references before submission cleanup",
 			{ submissionId: "sub_self", error: expect.any(Error) },
+		);
+		warn.mockRestore();
+	});
+});
+
+describe("deleteStoredObjectIfUnreferenced（活动照片原图清理用）", () => {
+	const bucket = "public-bucket";
+	const key = `${testScope}/photo-original.png`;
+
+	beforeEach(() => {
+		queryRaw.mockReset();
+	});
+
+	it("没有任何记录引用 → 删除对象", async () => {
+		await writeLocalUpload(bucket, key, Buffer.from("original"));
+		queryRaw.mockResolvedValue([]);
+
+		expect(await deleteStoredObjectIfUnreferenced(key, { bucket })).toBe(
+			true,
+		);
+		expect(await readLocalUpload(bucket, key)).toBeNull();
+	});
+
+	it("还有记录引用（哪怕写法认不出、只是正文里提到）→ 保留", async () => {
+		await writeLocalUpload(bucket, key, Buffer.from("original"));
+		queryRaw.mockResolvedValue([
+			rawRow({
+				column: "project.description",
+				ref: `<img src="/legacy-bucket/${key}">`,
+			}),
+		]);
+
+		expect(await deleteStoredObjectIfUnreferenced(key, { bucket })).toBe(
+			false,
+		);
+		expect(await readLocalUpload(bucket, key)).not.toBeNull();
+	});
+
+	it("引用查询失败 → 保留并告警", async () => {
+		await writeLocalUpload(bucket, key, Buffer.from("original"));
+		queryRaw.mockRejectedValue(new Error("db down"));
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+		expect(await deleteStoredObjectIfUnreferenced(key, { bucket })).toBe(
+			false,
+		);
+		expect(await readLocalUpload(bucket, key)).not.toBeNull();
+		expect(warn).toHaveBeenCalledWith(
+			"Failed to clean up unreferenced stored object",
+			{ storagePath: key, error: expect.any(Error) },
 		);
 		warn.mockRestore();
 	});

@@ -82,16 +82,24 @@ function reference(
 	};
 }
 
-/** 落盘一个对象并准备「引用它」的行；返回对象 key */
-async function seedObject(
-	name: string,
-	...referencing: Array<ReturnType<typeof reference>>
-) {
+const MANAGED_HOST = new URL(config.storage.endpoints.public).host;
+
+/** 落盘一个对象；返回对象 key */
+async function writeObject(name: string) {
 	const key = `${testScope}/${name}.png`;
 	expect(
 		await writeLocalUpload(bucket, key, Buffer.from(name)),
 		"对象应落盘",
 	).not.toBeNull();
+	return key;
+}
+
+/** 落盘一个对象并准备「以站内路径引用它」的行；返回对象 key */
+async function seedObject(
+	name: string,
+	...referencing: Array<ReturnType<typeof reference>>
+) {
+	const key = await writeObject(name);
 	const url = localUploadUrl(bucket, key);
 	queryRaw.mockResolvedValue(
 		referencing.map((row) => ({ ...row, ref: url })),
@@ -137,17 +145,91 @@ describe("uploads DELETE 属主证明：引用它的记录必须全部归请求�
 		expect(existsSync(physicalPath(key))).toBe(false);
 	});
 
-	it("自己是作品成员 → 作品附件引用构成属主证明", async () => {
-		const key = await seedObject(
-			"member-attachment",
-			reference("project", "project.screenshots", {
-				ownerId: "captain",
-				projectOwnerId: "captain",
-				projectMembers: ME,
-			}),
-		);
+	it("自己是作品成员 → 作品附件 / 截图的引用都构成属主证明，文件被删", async () => {
+		for (const [name, column] of [
+			["member-attachment", "project_attachment.fileUrl"],
+			["member-screenshot", "project.screenshots"],
+		] as const) {
+			const key = await seedObject(
+				name,
+				reference("project", column, {
+					ownerId: "captain",
+					projectOwnerId: "captain",
+					projectMembers: ME,
+				}),
+			);
 
-		expect(await deleteObject(key)).toBe(200);
+			expect(await deleteObject(key), column).toBe(200);
+			expect(existsSync(physicalPath(key)), column).toBe(false);
+		}
+	});
+
+	it("引用的写法不同（受管域名绝对地址 / 裸 path）也能证明属主", async () => {
+		for (const [name, ref] of [
+			[
+				"managed-absolute",
+				`https://${MANAGED_HOST}/${bucket}/PLACEHOLDER`,
+			],
+			["bare-path", "PLACEHOLDER"],
+			["bucket-prefixed", `/${bucket}/PLACEHOLDER`],
+		] as const) {
+			const key = await writeObject(name);
+			queryRaw.mockResolvedValue([
+				reference("project", "project_attachment.fileUrl", {
+					ownerId: ME,
+					projectOwnerId: ME,
+					ref: ref.replace("PLACEHOLDER", key),
+				}),
+			]);
+
+			expect(await deleteObject(key), name).toBe(200);
+			expect(existsSync(physicalPath(key)), name).toBe(false);
+		}
+	});
+
+	it("认不出写法的引用（旧桶名路径）也算他人在用 → 403，文件仍在", async () => {
+		const key = await writeObject("legacy-bucket-ref");
+		queryRaw.mockResolvedValue([
+			reference("project", "project_attachment.fileUrl", {
+				ownerId: "victim",
+				projectOwnerId: "victim",
+				ref: `/api/uploads/file/community-dev-public/${key}`,
+			}),
+		]);
+
+		expect(await deleteObject(key)).toBe(403);
+		expect(existsSync(physicalPath(key))).toBe(true);
+	});
+
+	it("正文里内嵌的地址也算引用：他人作品描述里的图片删不掉，自己的不拦", async () => {
+		const victimKey = await writeObject("in-victim-description");
+		queryRaw.mockResolvedValue([
+			reference("project", "project.description", {
+				ownerId: "victim",
+				projectOwnerId: "victim",
+				ref: `<p>说明</p><img src="${localUploadUrl(bucket, victimKey)}">`,
+			}),
+		]);
+		expect(await deleteObject(victimKey)).toBe(403);
+		expect(existsSync(physicalPath(victimKey))).toBe(true);
+
+		const mineKey = await writeObject("in-my-description");
+		const mineUrl = localUploadUrl(bucket, mineKey);
+		// 属主证明仍要有一条「就是这个对象」的引用；自己正文里的内嵌不算他人在用
+		queryRaw.mockResolvedValue([
+			reference("project", "project_attachment.fileUrl", {
+				ownerId: ME,
+				projectOwnerId: ME,
+				ref: mineUrl,
+			}),
+			reference("project", "project.description", {
+				ownerId: ME,
+				projectOwnerId: ME,
+				ref: `![截图](${mineUrl})`,
+			}),
+		]);
+		expect(await deleteObject(mineKey)).toBe(200);
+		expect(existsSync(physicalPath(mineKey))).toBe(false);
 	});
 
 	it("自己伪造的引用 + 他人作品也引用 → 403，文件仍在", async () => {
@@ -237,6 +319,18 @@ describe("uploads DELETE 属主证明：引用它的记录必须全部归请求�
 		queryRaw.mockRejectedValue(new Error("db down"));
 
 		expect(await deleteObject(key)).toBe(403);
+		expect(existsSync(physicalPath(key))).toBe(true);
+	});
+
+	// 放在最后：额度用尽会影响后面的用例
+	it("超过额度（15 分钟 30 次 / IP）返回 429", async () => {
+		const key = await writeObject("rate-limited");
+		queryRaw.mockResolvedValue([]);
+		let status = 200;
+		for (let attempt = 0; attempt < 40 && status !== 429; attempt++) {
+			status = await deleteObject(key);
+		}
+		expect(status).toBe(429);
 		expect(existsSync(physicalPath(key))).toBe(true);
 	});
 });

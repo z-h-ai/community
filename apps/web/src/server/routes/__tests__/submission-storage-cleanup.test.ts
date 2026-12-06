@@ -130,6 +130,7 @@ function storedSubmission() {
 		},
 		event: {
 			id: EVENT_ID,
+			shortId: "sh0rt1d",
 			organizerId: "organizer-1",
 			organizationId: null,
 			submissionsEnabled: true,
@@ -199,7 +200,7 @@ describe("isEventObjectUrl：活动目录前缀判定", () => {
 });
 
 describe("filterUnreferencedStorageRefs：仍被其它记录引用的对象不删", () => {
-	const scope = { eventId: EVENT_ID, bucket: BUCKET };
+	const scope = { prefixes: [EVENT_DIR], bucket: BUCKET };
 
 	it("无其它引用 → 活动目录内的引用全部可删，保持原顺序并按对象去重", () => {
 		expect(
@@ -303,7 +304,7 @@ describe("DELETE /submissions/:id · 只清理本活动目录下不再被引用�
 		]);
 	});
 
-	it("没有任何活动目录内对象时不触发清理", async () => {
+	it("没有任何活动目录内对象时不发引用查询，也不触发清理", async () => {
 		attachments = [
 			{
 				fileUrl: `/api/uploads/file/${BUCKET}/events/evt_other/submissions/a.png`,
@@ -315,6 +316,7 @@ describe("DELETE /submissions/:id · 只清理本活动目录下不再被引用�
 		const res = await deleteSubmission();
 
 		expect(res.status).toBe(200);
+		expect(dbMock.$queryRaw).not.toHaveBeenCalled();
 		expect(deleteStoredObjectsBestEffort).not.toHaveBeenCalled();
 	});
 
@@ -464,6 +466,79 @@ describe("DELETE /submissions/:id · 只清理本活动目录下不再被引用�
 		warn.mockRestore();
 	});
 
+	it("经短链进入提交页上传的附件（events/<短链 id>/）也清理，并按短链目录查引用", async () => {
+		const viaShortId = localUrl("events/sh0rt1d/submissions/mine.png");
+		dbMock.$queryRaw.mockResolvedValue([]);
+		attachments = [{ fileUrl: viaShortId, fileType: "image" }];
+
+		const res = await deleteSubmission();
+
+		expect(res.status).toBe(200);
+		expect(deleteStoredObjectsBestEffort.mock.calls[0][0]).toEqual([
+			viaShortId,
+		]);
+		const query = dbMock.$queryRaw.mock.calls[0][0] as {
+			values: unknown[];
+		};
+		expect([
+			...new Set(
+				query.values.filter((value) =>
+					String(value).startsWith("events/"),
+				),
+			),
+		]).toEqual(["events/sh0rt1d/"]);
+	});
+
+	it("同一附件地址用于本人另一个提交：那个提交还在时保留，删掉它之后才清理", async () => {
+		const shared = localUrl(`${EVENT_DIR}submissions/shared.png`);
+		attachments = [{ fileUrl: shared, fileType: "image" }];
+
+		// 第一次删：另一个提交（sub_other，自己的另一个作品）还引用着
+		dbMock.$queryRaw.mockResolvedValue([
+			referenceRow(
+				"submission",
+				"event_project_submission.pageSnapshotUrl",
+				managedUrl(`events/${EVENT_ID}/submissions/shared.png`),
+				"sub_other",
+			),
+		]);
+		expect((await deleteSubmission()).status).toBe(200);
+		expect(deleteStoredObjectsBestEffort).not.toHaveBeenCalled();
+
+		// 第二次删那个提交：没有别的引用了，照常清理
+		dbMock.$queryRaw.mockResolvedValue([]);
+		expect((await deleteSubmission()).status).toBe(200);
+		expect(deleteStoredObjectsBestEffort.mock.calls[0][0]).toEqual([
+			shared,
+		]);
+	});
+
+	it("组织者删除他人提交：清理规则相同（只清不再被引用的对象）", async () => {
+		// canManageSubmission：活动组织者可管理；会话用户换成组织者
+		getSession.mockResolvedValue({ user: { id: "organizer-1" } });
+		dbMock.member.findUnique.mockResolvedValue(null);
+		const mine = localUrl(`${EVENT_DIR}submissions/mine.png`);
+		dbMock.$queryRaw.mockResolvedValue([
+			referenceRow(
+				"project",
+				"project_attachment.fileUrl",
+				managedUrl(`${EVENT_DIR}submissions/victim.png`),
+			),
+		]);
+		attachments = [
+			{
+				fileUrl: localUrl(`${EVENT_DIR}submissions/victim.png`),
+				fileType: "image",
+			},
+			{ fileUrl: mine, fileType: "image" },
+		];
+
+		const res = await deleteSubmission();
+
+		expect(res.status).toBe(200);
+		expect(deleteStoredObjectsBestEffort.mock.calls[0][0]).toEqual([mine]);
+	});
+
 	it("引用查询覆盖清单里的每一列，筛选词是活动目录，且在事务之前取走", async () => {
 		attachments = [
 			{
@@ -481,8 +556,11 @@ describe("DELETE /submissions/:id · 只清理本活动目录下不再被引用�
 		);
 		// 能判定属主的列以字面量写进 SQL，一律视为他人在用的列按参数传入
 		for (const label of managed) {
-			expect(sql, label).toContain(label);
+			expect(sql, label).toContain(`'${label}'`);
 		}
+		// 认不出的写法来源也在查询里：正文列按原文包含来查
+		expect(sql).toContain('strpos(p."description"');
+		expect(sql).toContain('strpos(s."description"');
 		for (const label of guarded) {
 			expect(values, label).toContain(label);
 		}
