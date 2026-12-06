@@ -169,45 +169,64 @@ test.describe
 			await register(request, participantACookie, eventId, "甲");
 			await register(request, participantBCookie, eventId, "乙");
 
-			// 素材：快照（像网页）、封面（橙 / 蓝）、仅快照作品（品红）、演示视频
-			const prefix = `events/${eventId}/submissions/e2e`;
+			// 素材：快照（像网页）、封面（橙 / 蓝）、仅快照作品（品红）、演示视频。
+			// 全部按用途申请上传位置（key 由服务端分配在活动附件目录）
+			const uploadOptions = {
+				purpose: "submission-attachment",
+				eventId,
+			} as const;
 			const coverABuffer = solidPng([234, 88, 12]);
 			const coverBBuffer = solidPng([37, 99, 235]);
 			const videoABuffer = await recordSampleVideo(browser);
-			const snapshotA = await upload(
+			const { url: snapshotA } = await upload(
 				request,
 				participantACookie,
-				`${prefix}/snapshot-a-${STAMP}.png`,
 				snapshotLikePng(),
-				"image/png",
+				{
+					...uploadOptions,
+					contentType: "image/png",
+					filename: `snapshot-a-${STAMP}.png`,
+				},
 			);
-			const coverA = await upload(
+			const { url: coverA } = await upload(
 				request,
 				participantACookie,
-				`${prefix}/cover-a-${STAMP}.png`,
 				coverABuffer,
-				"image/png",
+				{
+					...uploadOptions,
+					contentType: "image/png",
+					filename: `cover-a-${STAMP}.png`,
+				},
 			);
-			const videoA = await upload(
+			const { url: videoA } = await upload(
 				request,
 				participantACookie,
-				`${prefix}/demo-a-${STAMP}.mp4`,
 				videoABuffer,
-				"video/mp4",
+				{
+					...uploadOptions,
+					contentType: "video/mp4",
+					filename: `demo-a-${STAMP}.mp4`,
+				},
 			);
-			const coverB = await upload(
+			const { url: coverB } = await upload(
 				request,
 				participantBCookie,
-				`${prefix}/cover-b-${STAMP}.png`,
 				coverBBuffer,
-				"image/png",
+				{
+					...uploadOptions,
+					contentType: "image/png",
+					filename: `cover-b-${STAMP}.png`,
+				},
 			);
-			const snapshotD = await upload(
+			const { url: snapshotD } = await upload(
 				request,
 				participantBCookie,
-				`${prefix}/snapshot-d-${STAMP}.png`,
 				solidPng([192, 38, 211], 1280),
-				"image/png",
+				{
+					...uploadOptions,
+					contentType: "image/png",
+					filename: `snapshot-d-${STAMP}.png`,
+				},
 			);
 
 			// 投屏页按投稿时间正序播放（最早投稿的在第一位），所以 A 最先创建

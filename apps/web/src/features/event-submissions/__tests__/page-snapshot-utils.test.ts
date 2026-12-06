@@ -2,11 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
  * add-event-submission-showcase §8–§10：网页快照客户端纯工具回归。
- * 覆盖：支持性判断、文件校验、粘贴取图、上传路径、提交载荷裁决
+ * 覆盖：支持性判断、文件校验、粘贴取图、提交载荷裁决
  * （「未改动不发」：一致 → undefined，新增/变化 → 对象，移除 → null）。
  */
 import {
-	buildPageSnapshotUploadPath,
 	isScreenCaptureSupported,
 	pickImageFromClipboard,
 	resolvePageSnapshotPayload,
@@ -169,36 +168,6 @@ describe("pickImageFromClipboard", () => {
 				]),
 			),
 		).toBeNull();
-	});
-});
-
-describe("buildPageSnapshotUploadPath", () => {
-	it("放在活动目录的 page-snapshot 子目录下，保留小写扩展名", () => {
-		const path = buildPageSnapshotUploadPath("evt-1", "Frame.PNG");
-		expect(path).toMatch(
-			/^events\/evt-1\/submissions\/page-snapshot\/evt-1-\d+-[a-z0-9]{2,8}\.png$/,
-		);
-	});
-
-	it("同一事件两次生成的路径互不相同", () => {
-		expect(buildPageSnapshotUploadPath("evt-1", "a.jpg")).not.toBe(
-			buildPageSnapshotUploadPath("evt-1", "a.jpg"),
-		);
-	});
-
-	it("无扩展名的文件省略后缀", () => {
-		const path = buildPageSnapshotUploadPath("evt-2", "snapshot");
-		expect(path).toMatch(
-			/^events\/evt-2\/submissions\/page-snapshot\/evt-2-\d+-[a-z0-9]{2,8}$/,
-		);
-	});
-
-	it("可疑扩展名被清洗掉（只保留白名单后缀）", () => {
-		const path = buildPageSnapshotUploadPath("evt-3", "evil.jpe!g");
-		expect(path).toMatch(
-			/^events\/evt-3\/submissions\/page-snapshot\/evt-3-\d+-[a-z0-9]{2,8}$/,
-		);
-		expect(path.endsWith(".jpe!g")).toBe(false);
 	});
 });
 

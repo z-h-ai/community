@@ -131,64 +131,78 @@ test.describe
 			await register(request, state.victimCookie, eventId, "受害者");
 			await register(request, state.attackerCookie, eventId, "攻击者");
 
-			const prefix = `events/${eventId}/submissions/cleanup-${STAMP}`;
+			// 全部按用途申请上传位置（key 由服务端分配）：作品素材走
+			// submission-attachment（活动附件目录），正文内嵌图走 rich-text
 			const png = solidPng([20, 160, 90]);
-			state.victimAttachment = await upload(
-				request,
-				state.victimCookie,
-				`${prefix}-victim-attachment.png`,
-				png,
-				"image/png",
-			);
-			state.victimFieldFile = await upload(
-				request,
-				state.victimCookie,
-				`${prefix}-victim-field.pdf`,
-				Buffer.from("%PDF-1.4 victim field file"),
-				"application/pdf",
-			);
-			state.victimSnapshot = await upload(
-				request,
-				state.victimCookie,
-				`${prefix}-victim-snapshot.png`,
-				png,
-				"image/png",
-			);
-			state.attackerOwnA = await upload(
-				request,
-				state.attackerCookie,
-				`${prefix}-attacker-own-a.png`,
-				png,
-				"image/png",
-			);
-			state.attackerOwnB = await upload(
-				request,
-				state.attackerCookie,
-				`${prefix}-attacker-own-b.png`,
-				png,
-				"image/png",
-			);
-			state.eventCover = await upload(
-				request,
-				organizerCookie,
-				`${prefix}-event-cover.png`,
-				solidPng([220, 60, 60]),
-				"image/png",
-			);
-			state.victimInText = await upload(
-				request,
-				state.victimCookie,
-				`event-content/${STAMP}-victim-in-text.png`,
-				png,
-				"image/png",
-			);
-			state.victimLegacy = await upload(
-				request,
-				state.victimCookie,
-				`${prefix}-victim-legacy.png`,
-				png,
-				"image/png",
-			);
+			const attachmentUpload = (
+				cookie: string,
+				filename: string,
+				body: Buffer,
+				contentType = "image/png",
+			) =>
+				upload(request, cookie, body, {
+					purpose: "submission-attachment",
+					eventId,
+					contentType,
+					filename,
+				});
+			state.victimAttachment = (
+				await attachmentUpload(
+					state.victimCookie,
+					`victim-attachment-${STAMP}.png`,
+					png,
+				)
+			).url;
+			state.victimFieldFile = (
+				await attachmentUpload(
+					state.victimCookie,
+					`victim-field-${STAMP}.pdf`,
+					Buffer.from("%PDF-1.4 victim field file"),
+					"application/pdf",
+				)
+			).url;
+			state.victimSnapshot = (
+				await attachmentUpload(
+					state.victimCookie,
+					`victim-snapshot-${STAMP}.png`,
+					png,
+				)
+			).url;
+			state.attackerOwnA = (
+				await attachmentUpload(
+					state.attackerCookie,
+					`attacker-own-a-${STAMP}.png`,
+					png,
+				)
+			).url;
+			state.attackerOwnB = (
+				await attachmentUpload(
+					state.attackerCookie,
+					`attacker-own-b-${STAMP}.png`,
+					png,
+				)
+			).url;
+			state.eventCover = (
+				await attachmentUpload(
+					organizerCookie,
+					`event-cover-${STAMP}.png`,
+					solidPng([220, 60, 60]),
+				)
+			).url;
+			state.victimInText = (
+				await upload(request, state.victimCookie, png, {
+					purpose: "rich-text",
+					contentType: "image/png",
+					filename: `victim-in-text-${STAMP}.png`,
+				})
+			).url;
+			state.victimLegacy = (
+				await attachmentUpload(
+					state.victimCookie,
+					`victim-legacy-${STAMP}.png`,
+					png,
+				)
+			).url;
 
 			const covered = await call(
 				request,
@@ -474,13 +488,19 @@ test.describe
 			);
 			await register(request, photoState.victimCookie, eventId, "受害者");
 
-			photoState.victimAttachment = await upload(
-				request,
-				photoState.victimCookie,
-				`events/${eventId}/submissions/photo-${STAMP}-victim.png`,
-				solidPng([40, 90, 200]),
-				"image/png",
-			);
+			photoState.victimAttachment = (
+				await upload(
+					request,
+					photoState.victimCookie,
+					solidPng([40, 90, 200]),
+					{
+						purpose: "submission-attachment",
+						eventId,
+						contentType: "image/png",
+						filename: `photo-${STAMP}-victim.png`,
+					},
+				)
+			).url;
 			await createSubmission(request, photoState.victimCookie, eventId, {
 				name: `照片验收-受害者作品-${STAMP}`,
 				demoUrl: "https://showcase-demo.example.com/photo-victim",
@@ -508,13 +528,20 @@ test.describe
 		test("正常流程：本活动目录下的原图在生成照片后被清理", async ({
 			request,
 		}) => {
-			const original = await upload(
-				request,
-				photoState.organizerCookie,
-				`events/${photoState.eventId}/photos/photo-${STAMP}-original.png`,
-				solidPng([200, 120, 60], 1200),
-				"image/png",
-			);
+			// 活动照片原图走 event-photo 用途（key 由服务端分配在活动照片目录）
+			const original = (
+				await upload(
+					request,
+					photoState.organizerCookie,
+					solidPng([200, 120, 60], 1200),
+					{
+						purpose: "event-photo",
+						eventId: photoState.eventId,
+						contentType: "image/png",
+						filename: `photo-${STAMP}-original.png`,
+					},
+				)
+			).url;
 			const res = await postPhoto(
 				request,
 				photoState.organizerCookie,

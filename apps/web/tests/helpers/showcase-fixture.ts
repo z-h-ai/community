@@ -1,4 +1,5 @@
 import { deflateSync, inflateSync } from "node:zlib";
+import type { UploadPurpose } from "@community/lib-shared/uploads/purposes";
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
@@ -316,29 +317,72 @@ export async function findSubmissionByName(
 	return found as SubmissionRecord;
 }
 
-/** 经上传通道上传一个文件，返回可直接访问的公开地址（local 驱动下是站内相对路径） */
+/** upload 的造数选项：声明用途，对象 key 由服务端按用途分配 */
+export interface UploadOptions {
+	purpose: UploadPurpose;
+	eventId?: string;
+	organizationId?: string;
+	contentType?: string;
+	/** 原文件名，只用来取扩展名；缺省时按 contentType 兜底 */
+	filename?: string;
+}
+
+export interface UploadResult {
+	/** 可直接访问的公开地址（local 驱动下是站内相对路径） */
+	url: string;
+	/** 服务端分配的对象 key */
+	path: string;
+}
+
+// 未提供 filename 时按 contentType 取扩展名的兜底名（服务端只取扩展名）
+const FALLBACK_FILENAME_BY_TYPE: Record<string, string> = {
+	"image/png": "fixture.png",
+	"image/jpeg": "fixture.jpg",
+	"video/mp4": "fixture.mp4",
+	"application/pdf": "fixture.pdf",
+};
+
+/** 经上传通道上传一个文件：按用途申请上传位置（服务端分配 key），再 PUT 到分配地址 */
 export async function upload(
 	request: APIRequestContext,
 	cookie: string,
-	filePath: string,
 	body: Buffer,
-	contentType: string,
-): Promise<string> {
+	options: UploadOptions,
+): Promise<UploadResult> {
+	const params: Record<string, string> = { purpose: options.purpose };
+	if (options.contentType) {
+		params.contentType = options.contentType;
+	}
+	params.filename =
+		options.filename ??
+		FALLBACK_FILENAME_BY_TYPE[options.contentType ?? ""] ??
+		`fixture-${STAMP}.bin`;
+	if (options.eventId) {
+		params.eventId = options.eventId;
+	}
+	if (options.organizationId) {
+		params.organizationId = options.organizationId;
+	}
+
 	const signed = await request.post(`${BASE}/api/uploads/signed-upload-url`, {
-		params: { bucket: BUCKET, path: filePath, contentType },
+		params,
 		headers: { cookie, origin: BASE },
 	});
 	expect(
 		signed.ok(),
-		`signed-upload-url 应成功: ${filePath} ${signed.status()} ${await signed.text()}`,
+		`signed-upload-url 应成功: ${options.purpose} ${signed.status()} ${await signed.text()}`,
 	).toBeTruthy();
-	const { signedUrl, publicUrl } = (await signed.json()) as {
+	const { signedUrl, publicUrl, path } = (await signed.json()) as {
 		signedUrl: string;
 		publicUrl: string;
+		path: string;
 	};
 	// local 驱动下 signedUrl 是同源相对路径，PUT 需要带站点会话；对象存储是绝对地址
 	const sameOrigin = signedUrl.startsWith("/");
-	const headers: Record<string, string> = { "content-type": contentType };
+	const headers: Record<string, string> = {};
+	if (options.contentType) {
+		headers["content-type"] = options.contentType;
+	}
 	if (sameOrigin) {
 		headers.cookie = cookie;
 	}
@@ -346,8 +390,8 @@ export async function upload(
 		sameOrigin ? `${BASE}${signedUrl}` : signedUrl,
 		{ headers, data: body },
 	);
-	expect(put.ok(), `上传应成功: ${filePath} ${put.status()}`).toBeTruthy();
-	return publicUrl;
+	expect(put.ok(), `上传应成功: ${path} ${put.status()}`).toBeTruthy();
+	return { url: publicUrl, path };
 }
 
 // ---- 图片与像素工具（无第三方依赖） ----
