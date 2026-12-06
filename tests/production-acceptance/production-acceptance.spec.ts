@@ -6,6 +6,12 @@ import { type Page, expect, test } from "@playwright/test";
  * 注意水合错误在 hydration 执行时才抛出——详情页用 networkidle + 静置等待。
  */
 
+/**
+ * 水合完成后的静置时间。延迟水合的内容块可能在 networkidle 之后几秒才抛水合错误
+ * （2026-12-06 线上首页实测到 3 秒后的 React #418），等太短会让门禁漏掉。
+ */
+const SETTLE_MS = 4000;
+
 function collectPageErrors(page: Page) {
 	const errors: string[] = [];
 	page.on("pageerror", (error) =>
@@ -63,7 +69,7 @@ async function firstEventDetailHref(
 test("首页正常加载，无客户端崩溃", async ({ page }) => {
 	const errors = collectPageErrors(page);
 	await page.goto("/", { waitUntil: "networkidle", timeout: 30_000 });
-	await page.waitForTimeout(1500);
+	await page.waitForTimeout(SETTLE_MS);
 	await expect(page.locator("main").first()).toBeVisible();
 	expect(errors, errors.join("\n")).toEqual([]);
 });
@@ -74,7 +80,7 @@ test("活动列表正常加载，无客户端崩溃", async ({ page }) => {
 		waitUntil: "networkidle",
 		timeout: 30_000,
 	});
-	await page.waitForTimeout(1500);
+	await page.waitForTimeout(SETTLE_MS);
 	await expect(page.locator("main").first()).toBeVisible();
 	expect(errors, errors.join("\n")).toEqual([]);
 });
@@ -86,7 +92,7 @@ test("活动详情页：报名闸门链路渲染正常，无客户端崩溃", as
 	expect(detailHref, "活动列表里应能取到详情链接").not.toBe("");
 
 	await page.goto(detailHref, { waitUntil: "networkidle", timeout: 30_000 });
-	await page.waitForTimeout(2500);
+	await page.waitForTimeout(SETTLE_MS);
 	await expect(page.locator("main").first()).toBeVisible();
 
 	const cta = page.getByText(
@@ -107,7 +113,7 @@ test("已结束活动详情页：报名关闭态渲染正常", async ({ page }) 
 	test.skip(!detailHref, "列表当前没有已结束活动");
 
 	await page.goto(detailHref, { waitUntil: "networkidle", timeout: 30_000 });
-	await page.waitForTimeout(2500);
+	await page.waitForTimeout(SETTLE_MS);
 	await expect(page.locator("main").first()).toBeVisible();
 	const cta = page.getByText(
 		/已结束|报名已截止|活动已结束|活动回顾|暂不可报名|查看须知|签到二维码/,
