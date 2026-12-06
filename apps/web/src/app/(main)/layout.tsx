@@ -1,4 +1,5 @@
 import { MiniProgramOpenIdBinder } from "@/modules/public/events/components/MiniProgramOpenIdBinder";
+import { RumInit } from "@/modules/public/shared/components/RumInit";
 import { config } from "@community/config";
 import { getServerQueryClient } from "@community/lib-server/server";
 import { PhoneBindingPrompt } from "@community/ui/shared/PhoneBindingPrompt";
@@ -53,6 +54,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
 						<SessionProvider initialSession={session}>
 							<ActiveOrganizationProvider>
 								<ConfirmationAlertProvider>
+									<RumInit />
 									<MiniProgramOpenIdBinder />
 									<PhoneBindingPrompt />
 									{children}
