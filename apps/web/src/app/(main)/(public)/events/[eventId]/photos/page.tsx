@@ -18,7 +18,10 @@ import {
 import { useConfirmationAlert } from "@/modules/shared/components/ConfirmationAlertProvider";
 import { config } from "@community/config";
 import { useSession } from "@community/lib-client/auth/client";
-import { buildPublicUrl } from "@community/lib-client/uploads/client";
+import {
+	buildPublicUrl,
+	createUploadAllocation,
+} from "@community/lib-client/uploads/client";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import { Checkbox } from "@community/ui/ui/checkbox";
@@ -435,53 +438,22 @@ export default function EventPhotosPage() {
 		}
 
 		try {
-			// Generate unique path for the file
-			const timestamp = Date.now();
-			const randomStr = Math.random().toString(36).substring(2, 8);
-			const extension =
-				file.name.split(".").pop()?.toLowerCase() || "jpg";
-			const fileName = `events/${eventId}/photos/${timestamp}_${randomStr}.${extension}`;
-
-			const searchParams = new URLSearchParams({
-				bucket: config.storage.bucketNames.public,
-				path: fileName,
-			});
-
-			if (file.type) {
-				searchParams.set("contentType", file.type);
-			}
-
-			// Get signed upload URL to let the client upload directly to S3
-			const signedUrlRes = await fetch(
-				`/api/uploads/signed-upload-url?${searchParams.toString()}`,
+			// 申请上传位置：key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
+			const { signedUrl, publicUrl, path } = await createUploadAllocation(
 				{
-					method: "POST",
-					credentials: "include",
+					purpose: "event-photo",
+					eventId,
+					contentType: file.type || undefined,
+					filename: file.name,
 				},
 			);
-
-			if (!signedUrlRes.ok) {
-				const errorData = await signedUrlRes.json().catch(() => ({}));
-				throw new Error(
-					errorData.error || errorData.message || "获取上传地址失败",
-				);
-			}
-
-			const { signedUrl, publicUrl } = (await signedUrlRes.json()) as {
-				signedUrl?: string;
-				publicUrl?: string;
-			};
-
-			if (!signedUrl) {
-				throw new Error("获取上传地址失败");
-			}
 
 			await uploadToSignedUrl(signedUrl, file, onProgress);
 
 			const fileUrl =
 				publicUrl ??
 				buildPublicUrl(
-					fileName,
+					path,
 					config.storage.endpoints.public,
 					signedUrl,
 				);

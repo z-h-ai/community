@@ -9,6 +9,11 @@ import {
 	uploadFileToS3,
 } from "@community/lib-server/storage";
 import { isAdmin } from "@community/lib-shared/auth/permissions";
+import {
+	EVENT_UPLOAD_PURPOSES,
+	ORGANIZATION_UPLOAD_PURPOSES,
+	UPLOAD_PURPOSES,
+} from "@community/lib-shared/uploads/purposes";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator } from "hono-openapi/zod";
@@ -34,6 +39,13 @@ import {
 	isStorageReferenceManagedBy,
 	storageReferenceMatches,
 } from "../storage/object-cleanup";
+import {
+	SAFE_ID,
+	UploadPathError,
+	allocateUploadPath,
+	isValidObjectKey,
+} from "../storage/upload-paths";
+import { signUploadToken, verifyUploadToken } from "../storage/upload-token";
 
 const logger = createModuleLogger("uploads");
 
@@ -85,45 +97,6 @@ const resolveBucketName = (bucket: string): string => {
 	);
 };
 
-// Allowed file extensions and content types
-const ALLOWED_CONTENT_TYPES = new Map([
-	["image/jpeg", [".jpg", ".jpeg"]],
-	["image/jpg", [".jpg", ".jpeg"]],
-	["image/pjpeg", [".jpg", ".jpeg"]],
-	["image/png", [".png"]],
-	["image/x-png", [".png"]],
-	["image/webp", [".webp"]],
-	["image/gif", [".gif"]],
-	["application/pdf", [".pdf"]],
-	["text/plain", [".txt"]],
-	// Add more common file types for submissions
-	["application/zip", [".zip"]],
-	["application/x-zip-compressed", [".zip"]],
-	["application/vnd.ms-powerpoint", [".ppt"]],
-	[
-		"application/vnd.openxmlformats-officedocument.presentationml.presentation",
-		[".pptx"],
-	],
-	["application/msword", [".doc"]],
-	[
-		"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-		[".docx"],
-	],
-	["application/vnd.ms-excel", [".xls"]],
-	[
-		"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-		[".xlsx"],
-	],
-	["video/mp4", [".mp4"]],
-	["video/quicktime", [".mov"]],
-	["video/x-msvideo", [".avi"]],
-	["audio/mpeg", [".mp3"]],
-	["audio/wav", [".wav"]],
-]);
-
-// Maximum file path length
-const MAX_PATH_LENGTH = 512;
-
 // DEF-SHELL-004（B3）：直传文件大小上限。与提交附件（event-projects.ts
 // MAX_FILE_SIZE）共用同一 env；未设置时取 config.storage.maxFileSizeBytes，
 // 即客户端附件上限。网关 nginx client_max_body_size 需不小于该值
@@ -156,78 +129,6 @@ const getMissingS3EnvKey = (): string | null => {
 	}
 	return null;
 };
-
-// Validate file path for security
-function validateFilePath(path: string): boolean {
-	// Check length
-	if (path.length > MAX_PATH_LENGTH) return false;
-
-	// Prevent path traversal attacks
-	if (path.includes("..") || path.includes("//") || path.startsWith("/"))
-		return false;
-
-	// Ensure path contains only safe characters
-	if (!/^[a-zA-Z0-9._\/-]+$/.test(path)) return false;
-
-	// Ensure path doesn't start with sensitive directories
-	const sensitivePatterns = [".env", "config", "secret", "key", "password"];
-	const lowerPath = path.toLowerCase();
-	if (sensitivePatterns.some((pattern) => lowerPath.includes(pattern)))
-		return false;
-
-	return true;
-}
-
-// Normalize MIME type for consistency (matching client-side logic)
-function normalizeMimeType(type: string | undefined): string | undefined {
-	if (!type) return undefined;
-
-	const lower = type.toLowerCase();
-	switch (lower) {
-		case "image/x-png":
-			return "image/png";
-		case "image/jpg":
-		case "image/pjpeg":
-			return "image/jpeg";
-		default:
-			return lower;
-	}
-}
-
-// Validate content type
-function validateContentType(
-	contentType: string | undefined,
-	filePath: string,
-): boolean {
-	if (!contentType) return true; // Allow undefined content type
-
-	const normalizedType = normalizeMimeType(contentType);
-	if (!normalizedType) return false;
-
-	// Check if normalized content type is allowed
-	if (!ALLOWED_CONTENT_TYPES.has(normalizedType)) {
-		console.warn(
-			`Content type not allowed: ${normalizedType} for file: ${filePath}`,
-		);
-		return false;
-	}
-
-	// Check if file extension matches content type
-	const allowedExtensions = ALLOWED_CONTENT_TYPES.get(normalizedType);
-	if (allowedExtensions) {
-		const hasValidExtension = allowedExtensions.some((ext) =>
-			filePath.toLowerCase().endsWith(ext),
-		);
-		if (!hasValidExtension) {
-			console.warn(
-				`File extension mismatch: ${filePath} for content type: ${normalizedType}`,
-			);
-			return false;
-		}
-	}
-
-	return true;
-}
 
 // 构建可公开访问的 URL，优先使用配置端点，兜底用签名链接的域名
 const buildPublicUrl = (path: string, signedUrl?: string): string => {
@@ -362,6 +263,65 @@ const immutableCacheHeaders = {
 	"Cache-Control": "public, max-age=31536000, immutable",
 } as const;
 
+// ---------------------------------------------------------------------------
+// COM-3：上传位置由服务端按用途分配。
+//
+// 客户端只声明 purpose（contentType/filename 只用来定扩展名），bucket 固定
+// public、对象 key 由 storage/upload-paths 生成。自报 bucket/path 的入口随
+// strict schema 一并移除——知道已有对象的公开地址就能原地覆盖别人文件，正是
+// 本次要封死的漏洞；未知字段（含旧的 bucket/path）直接 400。
+// ---------------------------------------------------------------------------
+
+const uploadPurposeFieldSchema = {
+	purpose: z.enum(UPLOAD_PURPOSES),
+	contentType: z.string().max(255).optional(),
+	filename: z.string().max(255).optional(),
+	eventId: z.string().regex(SAFE_ID, "Invalid eventId").optional(),
+	organizationId: z
+		.string()
+		.regex(SAFE_ID, "Invalid organizationId")
+		.optional(),
+};
+
+interface UploadPurposeFields {
+	purpose: (typeof UPLOAD_PURPOSES)[number];
+	eventId?: string;
+	organizationId?: string;
+}
+
+interface PurposeIdIssueSink {
+	addIssue: (issue: {
+		code: "custom";
+		message: string;
+		path: string[];
+	}) => void;
+}
+
+// 活动/组织用途必须携带对应的 id：schema 提前给出字段级 400，allocateUploadPath
+// 兜底再校验一次
+const requirePurposeIds = (
+	data: UploadPurposeFields,
+	addIssue: PurposeIdIssueSink["addIssue"],
+): void => {
+	if (EVENT_UPLOAD_PURPOSES.includes(data.purpose) && !data.eventId) {
+		addIssue({
+			code: "custom",
+			message: `eventId is required for upload purpose "${data.purpose}"`,
+			path: ["eventId"],
+		});
+	}
+	if (
+		ORGANIZATION_UPLOAD_PURPOSES.includes(data.purpose) &&
+		!data.organizationId
+	) {
+		addIssue({
+			code: "custom",
+			message: `organizationId is required for upload purpose "${data.purpose}"`,
+			path: ["organizationId"],
+		});
+	}
+};
+
 export const uploadsRouter = new Hono<{
 	Variables: {
 		session: Session["session"];
@@ -375,131 +335,100 @@ export const uploadsRouter = new Hono<{
 		validator(
 			"query",
 			z
-				.object({
-					bucket: z
-						.string()
-						.min(1, "Bucket name is required")
-						.max(63, "Bucket name too long")
-						.regex(
-							/^[a-z0-9][a-z0-9\-]*[a-z0-9]$/,
-							"Invalid bucket name format",
-						),
-					path: z
-						.string()
-						.min(1, "Path is required")
-						.max(
-							MAX_PATH_LENGTH,
-							`Path too long (max ${MAX_PATH_LENGTH} characters)`,
-						)
-						.regex(
-							/^[a-zA-Z0-9._\/-]+$/,
-							"Path contains invalid characters",
-						)
-						.refine(
-							(path) => !path.includes(".."),
-							"Path traversal not allowed",
-						)
-						.refine(
-							(path) => !path.includes("//"),
-							"Double slashes not allowed",
-						)
-						.refine(
-							(path) => !path.startsWith("/"),
-							"Absolute paths not allowed",
-						),
-					contentType: z
-						.string()
-						.optional()
-						.refine((ct) => {
-							if (!ct) return true;
-							const normalized = normalizeMimeType(ct);
-							return (
-								normalized &&
-								ALLOWED_CONTENT_TYPES.has(normalized)
-							);
-						}, "Content type not allowed"),
-				})
-				.refine(
-					(data) => {
-						// Cross-field validation: ensure content type matches file extension
-						return validateContentType(data.contentType, data.path);
-					},
-					{
-						message: "Content type does not match file extension",
-					},
+				.strictObject(uploadPurposeFieldSchema)
+				.superRefine((data, ctx) =>
+					requirePurposeIds(data, (issue) => ctx.addIssue(issue)),
 				),
 		),
 		describeRoute({
 			tags: ["Uploads"],
-			summary: "Get a signed upload url",
-			description: "Get a signed upload url for a given bucket and path",
+			summary: "Allocate an upload location for a purpose",
+			description:
+				"Allocates a server-assigned object key for the requested upload purpose; clients no longer choose bucket or path and the public bucket is always used. Event-scoped purposes require eventId, organization purposes require organizationId. Unknown query fields (including legacy bucket/path) are rejected.",
 			responses: {
 				200: {
-					description: "Returns a signed upload url",
+					description:
+						"Returns the signed upload url, the public read url and the allocated path",
 					content: {
 						"application/json": {
 							schema: resolver(
 								z.object({
 									signedUrl: z.string(),
-									publicUrl: z.string().optional(),
+									publicUrl: z.string(),
+									path: z.string(),
 								}),
 							),
 						},
 					},
 				},
 				400: {
-					description: "Bad request - invalid parameters",
+					description:
+						"Bad request - unknown field (legacy bucket/path are rejected), missing eventId/organizationId for the purpose, or a content type outside the allow-list",
 				},
 				401: {
 					description: "Unauthorized - authentication required",
 				},
-				403: {
-					description: "Forbidden - insufficient permissions",
+				500: {
+					description:
+						"Local driver without BETTER_AUTH_SECRET (or AUTH_SECRET): upload token cannot be signed (fail closed)",
+				},
+				503: {
+					description: "S3 storage not configured",
 				},
 			},
 		}),
 		async (c) => {
-			const { bucket, path, contentType } = c.req.valid("query");
+			const { purpose, contentType, filename, eventId, organizationId } =
+				c.req.valid("query");
 			const user = c.get("user");
-			const resolvedBucket = resolveBucketName(bucket);
 
-			// Additional server-side validation
-			if (!validateFilePath(path)) {
-				throw new HTTPException(400, { message: "Invalid file path" });
-			}
-
-			if (!validateContentType(contentType, path)) {
-				throw new HTTPException(400, {
-					message: "Invalid content type for file extension",
+			if (!user) {
+				throw new HTTPException(401, {
+					message: "Authentication required",
 				});
 			}
 
-			// Check if bucket is allowed
-			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
-				console.error("Bucket not allowed:", {
-					requestedBucket: bucket,
-					resolvedBucket,
+			// 对象 key 服务端分配，桶固定 public；contentType/filename 只决定扩展名
+			const bucket = config.storage.bucketNames.public;
+			let path: string;
+			try {
+				path = allocateUploadPath({
+					purpose,
+					userId: user.id,
+					contentType,
+					filename,
+					eventId,
+					organizationId,
 				});
-				throw new HTTPException(400, { message: "Bucket not allowed" });
+			} catch (error) {
+				if (error instanceof UploadPathError) {
+					throw new HTTPException(400, { message: error.message });
+				}
+				throw error;
 			}
 
-			// Check user permissions for the bucket
-			if (!hasAccessToBucket(resolvedBucket, user)) {
-				console.error("User lacks bucket access:", {
-					requestedBucket: bucket,
-					resolvedBucket,
-					userId: user?.id,
-				});
-				throw new HTTPException(403, {
-					message: "Insufficient permissions for this bucket",
-				});
-			}
-
-			// local driver（UPLOAD_DRIVER=local 或 S3 env 缺失自动判定）：
-			// signedUrl 指向本地直传路由，publicUrl 同路径回读，前端流程零改动
+			// local driver（UPLOAD_DRIVER=local 或 S3 env 缺失自动判定）：signedUrl
+			// 指向本地直传路由，并用令牌把 PUT 绑定到这一个 key——local 没有真签名，
+			// 无令牌等于任何登录用户可写任意路径；publicUrl 保持不带 query
 			if (resolveUploadDriver() === "local") {
-				const localUrl = localUploadUrl(resolvedBucket, path);
-				return c.json({ signedUrl: localUrl, publicUrl: localUrl });
+				const publicUrl = localUploadUrl(bucket, path);
+				// 令牌绑定会话用户：PUT 端点用同一 userId 验签（v2 令牌带过期）
+				const token = signUploadToken(bucket, path, user.id);
+				if (!token) {
+					// fail closed：不下发无令牌的直传地址（日志只报缺失的 env 键名，不报值）
+					logger.error(
+						"Local upload signing failed: BETTER_AUTH_SECRET/AUTH_SECRET is not configured",
+					);
+					throw new HTTPException(500, {
+						message:
+							"Upload signing is not configured (BETTER_AUTH_SECRET/AUTH_SECRET missing)",
+					});
+				}
+				return c.json({
+					signedUrl: `${publicUrl}?t=${token}`,
+					publicUrl,
+					path,
+				});
 			}
 
 			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-12）
@@ -513,11 +442,11 @@ export const uploadsRouter = new Hono<{
 
 			try {
 				const signedUrl = await getSignedUploadUrl(path, {
-					bucket: resolvedBucket,
+					bucket,
 					contentType,
 				});
 				const publicUrl = buildPublicUrl(path, signedUrl);
-				return c.json({ signedUrl, publicUrl });
+				return c.json({ signedUrl, publicUrl, path });
 			} catch (error) {
 				console.error("Failed to generate signed upload URL:", error);
 				throw new HTTPException(500, {
@@ -532,12 +461,9 @@ export const uploadsRouter = new Hono<{
 		validator(
 			"form",
 			z
-				.object({
-					// DEF-SHELL-004（B3）：formData 此前为手动 as 断言（W-2 弱校验组），
-					// 文件/桶/路径/类型零 schema 约束直达 S3 签名层。补 zod：
-					// file 必须是 File 且非空、不超过 MAX_FILE_SIZE（与提交附件上限
-					// 同一 env，默认 500MB）；bucket/path/contentType 约束与
-					// signed-upload-url 对齐；既有合法请求字段集合不变（100% 兼容）
+				.strictObject({
+					// DEF-SHELL-004（B3）：file 必须 File 且非空、不超过 MAX_FILE_SIZE
+					//（与提交附件上限同一 env，默认 500MB）
 					file: z
 						.instanceof(File, { message: "File is required" })
 						.refine((file) => file.size > 0, "File is empty")
@@ -545,137 +471,92 @@ export const uploadsRouter = new Hono<{
 							(file) => file.size <= MAX_UPLOAD_FILE_SIZE,
 							`File too large (max ${MAX_UPLOAD_FILE_SIZE} bytes)`,
 						),
-					bucket: z
-						.string()
-						.min(1, "Bucket is required")
-						.max(63, "Bucket name too long"),
-					path: z
-						.string()
-						.min(1, "File path is required")
-						.max(
-							MAX_PATH_LENGTH,
-							`Path too long (max ${MAX_PATH_LENGTH} characters)`,
-						)
-						.regex(
-							/^[a-zA-Z0-9._\/-]+$/,
-							"Path contains invalid characters",
-						)
-						.refine(
-							(path) => !path.includes(".."),
-							"Path traversal not allowed",
-						)
-						.refine(
-							(path) => !path.includes("//"),
-							"Double slashes not allowed",
-						)
-						.refine(
-							(path) => !path.startsWith("/"),
-							"Absolute paths not allowed",
-						),
-					contentType: z
-						.string()
-						.optional()
-						.refine((ct) => {
-							if (!ct) return true;
-							const normalized = normalizeMimeType(ct);
-							return (
-								normalized &&
-								ALLOWED_CONTENT_TYPES.has(normalized)
-							);
-						}, "Content type not allowed"),
+					...uploadPurposeFieldSchema,
 				})
-				.refine(
-					(data) => validateContentType(data.contentType, data.path),
-					{
-						message: "Content type does not match file extension",
-					},
+				.superRefine((data, ctx) =>
+					requirePurposeIds(data, (issue) => ctx.addIssue(issue)),
 				),
 		),
 		describeRoute({
 			tags: ["Uploads"],
 			summary: "Direct file upload",
 			description:
-				"Directly upload a file to S3 storage (fallback method)",
+				"Directly upload a file to object storage (fallback method). The object key is allocated by the server from the upload purpose; legacy bucket/path form fields are rejected.",
 			responses: {
 				200: {
-					description: "Returns the uploaded file URL",
+					description:
+						"Returns the uploaded file URL and the allocated path",
 					content: {
 						"application/json": {
 							schema: resolver(
 								z.object({
 									fileUrl: z.string(),
-									publicUrl: z.string().optional(),
+									publicUrl: z.string(),
+									path: z.string(),
 								}),
 							),
 						},
 					},
 				},
 				400: {
-					description: "Bad request - invalid parameters",
+					description:
+						"Bad request - missing/empty/oversized file, unknown field (legacy bucket/path are rejected), missing eventId/organizationId for the purpose, or a content type outside the allow-list",
 				},
 				401: {
 					description: "Unauthorized - authentication required",
 				},
-				403: {
-					description: "Forbidden - insufficient permissions",
+				503: {
+					description: "S3 storage not configured",
 				},
 			},
 		}),
 		async (c) => {
-			const { file, bucket, path, contentType } = c.req.valid("form");
+			const {
+				file,
+				purpose,
+				contentType,
+				filename,
+				eventId,
+				organizationId,
+			} = c.req.valid("form");
 			const user = c.get("user");
 
-			const resolvedBucket = resolveBucketName(bucket);
-
-			// 纵深防御：schema 已覆盖长度/字符集/穿越，这里保留敏感目录名黑名单
-			//（.env/config/secret/key/password）等 schema 外规则
-			if (!validateFilePath(path)) {
-				throw new HTTPException(400, { message: "Invalid file path" });
-			}
-
-			// Validate content type
-			if (!validateContentType(contentType || undefined, path)) {
-				throw new HTTPException(400, {
-					message: "Invalid content type for file extension",
+			if (!user) {
+				throw new HTTPException(401, {
+					message: "Authentication required",
 				});
 			}
 
-			// Check if bucket is allowed
-			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
-				console.error("Bucket not allowed:", {
-					requestedBucket: bucket,
-					resolvedBucket,
+			// filename 缺省取上传文件名：只用来决定扩展名
+			const bucket = config.storage.bucketNames.public;
+			let path: string;
+			try {
+				path = allocateUploadPath({
+					purpose,
+					userId: user.id,
+					contentType,
+					filename: filename ?? file.name,
+					eventId,
+					organizationId,
 				});
-				throw new HTTPException(400, { message: "Bucket not allowed" });
-			}
-
-			// Check user permissions for the bucket
-			if (!hasAccessToBucket(resolvedBucket, user)) {
-				console.error("User lacks bucket access:", {
-					requestedBucket: bucket,
-					resolvedBucket,
-					userId: user?.id,
-				});
-				throw new HTTPException(403, {
-					message: "Insufficient permissions for this bucket",
-				});
+			} catch (error) {
+				if (error instanceof UploadPathError) {
+					throw new HTTPException(400, { message: error.message });
+				}
+				throw error;
 			}
 
 			// local driver：写本地目录替代 uploadFileToS3，publicUrl 走本地回读路由
 			if (resolveUploadDriver() === "local") {
 				const buffer = Buffer.from(await file.arrayBuffer());
-				const written = await writeLocalUpload(
-					resolvedBucket,
-					path,
-					buffer,
-				);
+				const written = await writeLocalUpload(bucket, path, buffer);
 				if (!written) {
 					throw new HTTPException(400, {
 						message: "Invalid file path",
 					});
 				}
-				const fileUrl = localUploadUrl(resolvedBucket, path);
-				return c.json({ fileUrl, publicUrl: fileUrl });
+				const fileUrl = localUploadUrl(bucket, path);
+				return c.json({ fileUrl, publicUrl: fileUrl, path });
 			}
 
 			// S3 未配置时明确返回 503 并指出缺失键名，而非 500（VFY-ACCOUNT-11）
@@ -694,7 +575,7 @@ export const uploadsRouter = new Hono<{
 
 				// Upload to S3
 				await uploadFileToS3(path, {
-					bucket: resolvedBucket,
+					bucket,
 					body: buffer,
 					contentType: contentType || file.type || undefined,
 				});
@@ -702,7 +583,7 @@ export const uploadsRouter = new Hono<{
 				// Build public URL
 				const fileUrl = buildPublicUrl(path);
 
-				return c.json({ fileUrl, publicUrl: fileUrl });
+				return c.json({ fileUrl, publicUrl: fileUrl, path });
 			} catch (error) {
 				console.error("Failed to upload file directly:", error);
 				throw new HTTPException(500, {
@@ -842,7 +723,7 @@ export const uploadsRouter = new Hono<{
 			tags: ["Uploads"],
 			summary: "Local driver direct PUT upload",
 			description:
-				"Write the request body to the local upload directory (UPLOAD_DRIVER=local only)",
+				"Write the request body to the local upload directory (UPLOAD_DRIVER=local only). Requires the t query parameter to carry the upload token issued by /signed-upload-url for this exact bucket, path and user; the token expires 10 minutes after it is issued. The local driver has no real signature, so the token is what binds the PUT to one server-allocated key.",
 		}),
 		async (c) => {
 			if (resolveUploadDriver() !== "local") {
@@ -852,12 +733,36 @@ export const uploadsRouter = new Hono<{
 			const bucket = c.req.param("bucket");
 			const filePath = c.req.param("path");
 			const resolvedBucket = resolveBucketName(bucket);
+			const user = c.get("user");
 
 			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
 				throw new HTTPException(400, { message: "Bucket not allowed" });
 			}
-			if (!validateFilePath(filePath)) {
+			// 结构校验而非敏感词黑名单：key 由服务端分配，黑名单会把 id 恰好含
+			// "key"/"config" 子串的用户分配成功后卡死在 PUT（COM-3 误伤回归）
+			if (!isValidObjectKey(filePath)) {
 				throw new HTTPException(400, { message: "Invalid file path" });
+			}
+			if (!user) {
+				throw new HTTPException(401, {
+					message: "Authentication required",
+				});
+			}
+
+			// COM-3：local driver 的 PUT 没有真签名，用 HMAC 令牌把请求绑定到
+			// signed-upload-url 分配的那一个 key（v2 同时绑定会话用户并带过期）；
+			// 否则任何登录用户可写任意已校验路径
+			if (
+				!verifyUploadToken(
+					resolvedBucket,
+					filePath,
+					user.id,
+					c.req.query("t"),
+				)
+			) {
+				throw new HTTPException(403, {
+					message: "Invalid upload token",
+				});
 			}
 
 			// PERF-MEDIA-01：请求体流式落盘（不再 arrayBuffer 整包进内存），并补
@@ -930,7 +835,7 @@ export const uploadsRouter = new Hono<{
 			if (!ALLOWED_BUCKETS.has(resolvedBucket)) {
 				throw new HTTPException(400, { message: "Bucket not allowed" });
 			}
-			if (!validateFilePath(filePath)) {
+			if (!isValidObjectKey(filePath)) {
 				throw new HTTPException(400, { message: "Invalid file path" });
 			}
 			if (!hasAccessToBucket(resolvedBucket, user)) {
@@ -1022,7 +927,7 @@ export const uploadsRouter = new Hono<{
 			// 上传中的临时文件（*.part）不属于可回读对象
 			if (
 				!ALLOWED_BUCKETS.has(resolvedBucket) ||
-				!validateFilePath(filePath) ||
+				!isValidObjectKey(filePath) ||
 				filePath.endsWith(".part")
 			) {
 				throw new HTTPException(404, { message: "Not found" });

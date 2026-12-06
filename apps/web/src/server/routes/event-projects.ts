@@ -1721,7 +1721,7 @@ async function lockProjectForTeamChange(
 // DEF-CROSS-03（B2）：投稿附件图片审核——接统一 moderate-image 审核链
 // （ensureImageSafe 同口径：违规 → 400 拦截；审核服务/网络异常 → 放行并
 // 记录，与 events.ts 活动图片面等已挂审核面一致）。仅图片附件送审；
-// signed-upload-url 直传机制本身不动（上传基建属 SHELL 域）。
+// 上传入口本身在 uploads 路由（对象 key 由服务端分配，COM-3）。
 async function ensureSubmissionAttachmentsSafe(
 	attachments: AttachmentInput[],
 	context: { userId: string; eventId: string },

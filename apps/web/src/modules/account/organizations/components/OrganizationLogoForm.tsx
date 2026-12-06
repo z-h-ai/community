@@ -35,7 +35,6 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
-import { v4 as uuid } from "uuid";
 import { CropImageDialog } from "../../settings/components/CropImageDialog";
 import {
 	UNSUPPORTED_IMAGE_MESSAGE_JPG_PNG,
@@ -83,11 +82,12 @@ export function OrganizationLogoForm() {
 
 		setUploading(true);
 		try {
-			const path = `${activeOrganization.id}-${uuid()}.png`;
-			const { signedUrl, publicUrl } =
+			// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
+			const { signedUrl, publicUrl, path } =
 				await getSignedUploadUrlMutation.mutateAsync({
-					path,
-					bucket: config.storage.bucketNames.public,
+					purpose: "organization-logo",
+					organizationId: activeOrganization.id,
+					filename: "logo.png",
 				});
 
 			const response = await fetch(signedUrl, {

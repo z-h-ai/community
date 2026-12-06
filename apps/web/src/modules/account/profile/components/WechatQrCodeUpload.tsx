@@ -2,23 +2,21 @@
 
 import { useToast } from "@/hooks/use-toast";
 import { HH_BTN_DANGER } from "@/modules/account/profile/components/huahuo-profile";
-import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
-import { config } from "@community/config";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
 import {
 	toModerationUrl,
 	toStorageDisplayUrl,
 } from "@/modules/shared/lib/storage-url";
+import { useSignedUploadUrlMutation } from "@account/shared/lib/api";
+import { config } from "@community/config";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
 import { cn } from "@community/lib-shared/utils";
 import { Spinner } from "@community/ui/shared/Spinner";
 import { Button } from "@community/ui/ui/button";
 import { Image as ImageIcon, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { v4 as uuid } from "uuid";
 
 interface WechatQrCodeUploadProps {
-	userId: string;
 	currentQrCode?: string | null;
 	onSuccess: (imageUrl: string) => void;
 	onRemove: () => void;
@@ -26,7 +24,6 @@ interface WechatQrCodeUploadProps {
 }
 
 export function WechatQrCodeUpload({
-	userId,
 	currentQrCode,
 	onSuccess,
 	onRemove,
@@ -43,16 +40,12 @@ export function WechatQrCodeUpload({
 
 			setUploading(true);
 			try {
-				// Generate unique filename
-				const extension = file.name.split(".").pop() || "jpg";
-				const path = `wechat-qr/${userId}-${uuid()}.${extension}`;
-
-				// Get signed upload URL
-				const { signedUrl, publicUrl } =
+				// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
+				const { signedUrl, publicUrl, path } =
 					await getSignedUploadUrlMutation.mutateAsync({
-						path,
-						bucket: config.storage.bucketNames.public,
+						purpose: "wechat-qr",
 						contentType: file.type,
+						filename: file.name,
 					});
 
 				// Upload file to S3
@@ -108,7 +101,7 @@ export function WechatQrCodeUpload({
 				setUploading(false);
 			}
 		},
-		[userId, getSignedUploadUrlMutation, onSuccess, toast],
+		[getSignedUploadUrlMutation, onSuccess, toast],
 	);
 
 	const { getRootProps, getInputProps, isDragActive } = useDropzone({

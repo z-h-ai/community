@@ -102,7 +102,7 @@ export const storageReferenceMatches = (
 	storagePath: string,
 ): boolean => resolveStorageReference(value, bucket) === storagePath;
 
-// 与 uploads.ts validateFilePath 同一字符集：合法上传路径只会有这些字符
+// 与 storage/upload-paths isValidObjectKey 同一字符集：合法上传路径只会有这些字符
 const VALID_STORAGE_PATH = /^[a-zA-Z0-9._/-]+$/;
 
 /**

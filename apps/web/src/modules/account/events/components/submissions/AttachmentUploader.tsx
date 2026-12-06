@@ -20,7 +20,10 @@ import { Button } from "@community/ui/ui/button";
 
 import type { SubmissionAttachmentInput } from "@/features/event-submissions/types";
 import { config } from "@community/config";
-import { buildPublicUrl } from "@community/lib-client/uploads/client";
+import {
+	buildPublicUrl,
+	createUploadAllocation,
+} from "@community/lib-client/uploads/client";
 import { cn } from "@community/lib-shared/utils";
 import { Progress } from "@community/ui/ui/progress";
 
@@ -80,69 +83,6 @@ function truncateFileNameMiddle(name: string, max = 40) {
 	return `${head}…${tail}${ext}`;
 }
 
-// 生成后端安全文件名：hash(种子+原名+大小+类型)+时间戳+原始扩展名
-// - 仅用于存储路径，界面始终显示原始文件名
-async function generateServerFileName(
-	file: File,
-	seed: string,
-): Promise<string> {
-	const getExtension = (): string => {
-		const dot = file.name.lastIndexOf(".");
-		if (dot > -1 && dot < file.name.length - 1) {
-			// 保留用户扩展名以匹配后端 content-type 校验
-			return file.name.slice(dot).toLowerCase();
-		}
-		// 基于 mime 的兜底扩展名（尽量覆盖常见类型）
-		const mime = (file.type || "").toLowerCase();
-		const map: Record<string, string> = {
-			"image/jpeg": ".jpg",
-			"image/jpg": ".jpg",
-			"image/pjpeg": ".jpg",
-			"image/png": ".png",
-			"image/x-png": ".png",
-			"image/webp": ".webp",
-			"image/gif": ".gif",
-			"application/pdf": ".pdf",
-			"text/plain": ".txt",
-			"application/zip": ".zip",
-			"application/x-zip-compressed": ".zip",
-			"application/vnd.ms-powerpoint": ".ppt",
-			"application/vnd.openxmlformats-officedocument.presentationml.presentation":
-				".pptx",
-			"application/msword": ".doc",
-			"application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-				".docx",
-			"application/vnd.ms-excel": ".xls",
-			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-				".xlsx",
-			"video/mp4": ".mp4",
-			"video/quicktime": ".mov",
-			"video/x-msvideo": ".avi",
-			"audio/mpeg": ".mp3",
-			"audio/wav": ".wav",
-		};
-		return map[mime] || "";
-	};
-
-	const ext = getExtension();
-
-	// Web Crypto 计算 SHA-256，失败时回退到 uuid 字符串
-	const input = `${seed}:${file.name}:${file.size}:${file.type || ""}`;
-	try {
-		const encoder = new TextEncoder();
-		const data = encoder.encode(input);
-		const digest = await crypto.subtle.digest("SHA-256", data);
-		const hex = Array.from(new Uint8Array(digest))
-			.map((b) => b.toString(16).padStart(2, "0"))
-			.join("");
-		const short = hex.slice(0, 24); // 缩短以减少路径长度
-		return `${short}-${Date.now()}${ext}`;
-	} catch {
-		// 某些环境不支持 subtle，使用 uuid 退化保证唯一性
-		return `${seed.replace(/[^a-zA-Z0-9-]/g, "")}-${Date.now()}${ext}`;
-	}
-}
-
 const getFileIcon = (fileType: string) => {
 	switch (fileType) {
 		case "image":
@@ -158,70 +98,16 @@ const getFileIcon = (fileType: string) => {
 
 async function uploadFileWithProgress(
 	file: File,
-	bucket: string,
-	path: string,
+	eventId: string,
 	onProgress: (progress: number) => void,
 ) {
-	const searchParams = new URLSearchParams({ bucket, path });
-	if (file.type) {
-		searchParams.set("contentType", file.type);
-	}
-
-	const signedUrlResponse = await fetch(
-		`/api/uploads/signed-upload-url?${searchParams.toString()}`,
-		{
-			method: "POST",
-			credentials: "include",
-		},
-	);
-
-	if (!signedUrlResponse.ok) {
-		const status = signedUrlResponse.status;
-		let errorData: any = null;
-		let message = "无法获取上传链接";
-
-		try {
-			errorData = await signedUrlResponse.json();
-		} catch {
-			// JSON 解析失败，使用状态文本
-			message = `请求失败 (${status}): ${signedUrlResponse.statusText}`;
-		}
-
-		if (errorData) {
-			// 处理不同的错误响应格式
-			if (typeof errorData === "string") {
-				message = errorData;
-			} else if (errorData.message) {
-				message = String(errorData.message);
-			} else if (errorData.error) {
-				if (typeof errorData.error === "string") {
-					message = errorData.error;
-				} else if (errorData.error.message) {
-					message = String(errorData.error.message);
-				} else {
-					message = `请求失败 (${status})`;
-				}
-			} else {
-				message = `请求失败 (${status})`;
-			}
-		}
-
-		console.error("Upload URL request failed:", {
-			status,
-			errorData,
-			message,
-		});
-		throw new Error(message);
-	}
-
-	const { signedUrl, publicUrl } = (await signedUrlResponse.json()) as {
-		signedUrl?: string;
-		publicUrl?: string;
-	};
-
-	if (!signedUrl) {
-		throw new Error("上传链接缺失");
-	}
+	// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
+	const { signedUrl, publicUrl, path } = await createUploadAllocation({
+		purpose: "submission-attachment",
+		eventId,
+		contentType: file.type || undefined,
+		filename: file.name,
+	});
 
 	await new Promise<void>((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
@@ -313,7 +199,6 @@ export function AttachmentUploader({
 	onChange,
 }: AttachmentUploaderProps) {
 	const [isDragging, setIsDragging] = useState(false);
-	const bucket = config.storage.bucketNames.public;
 
 	const handleDrop = useCallback(
 		async (acceptedFiles: File[]) => {
@@ -347,16 +232,9 @@ export function AttachmentUploader({
 				onChange((current) => [...current, draft]);
 
 				try {
-					// 上传到后端使用安全文件名（hash+时间戳），避免中文或特殊字符被拒绝
-					const serverFileName = await generateServerFileName(
-						file,
-						tempId,
-					);
-					const filePath = `events/${eventId}/submissions/${serverFileName}`;
 					const fileUrl = await uploadFileWithProgress(
 						file,
-						bucket,
-						filePath,
+						eventId,
 						(progress) => {
 							onChange((current) =>
 								current.map((attachment) =>
@@ -408,7 +286,7 @@ export function AttachmentUploader({
 				}
 			}
 		},
-		[bucket, eventId, onChange, value],
+		[eventId, onChange, value],
 	);
 
 	const { getRootProps, getInputProps } = useDropzone({

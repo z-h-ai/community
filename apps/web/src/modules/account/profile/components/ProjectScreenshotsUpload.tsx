@@ -77,13 +77,6 @@ export function ProjectScreenshotsUpload({
 	const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	const generateFileName = (originalName: string) => {
-		const timestamp = Date.now();
-		const randomString = Math.random().toString(36).substring(2, 15);
-		const extension = originalName.split(".").pop();
-		return `${timestamp}-${randomString}.${extension}`;
-	};
-
 	const uploadFile = async (file: File) => {
 		// Validate file type
 		const normalizedType =
@@ -101,15 +94,15 @@ export function ProjectScreenshotsUpload({
 			throw new Error(`文件大小不能超过 ${maxSizeInMB}MB`);
 		}
 
-		const fileName = generateFileName(file.name);
-		const bucketName = config.storage.bucketNames.public;
-		const filePath = `public/project-screenshots/${fileName}`;
-
+		// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
 		return uploadWithSignedUrlFallback({
 			file,
-			bucket: bucketName,
-			path: filePath,
-			contentType: normalizedType,
+			request: {
+				purpose: "project-screenshot",
+				contentType: normalizedType,
+				filename: file.name,
+			},
+			publicEndpoint: config.storage.endpoints.public,
 		});
 	};
 

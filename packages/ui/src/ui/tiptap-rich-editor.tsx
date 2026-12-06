@@ -1,29 +1,31 @@
 "use client";
 
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import {
+	buildPublicUrl,
+	createUploadAllocation,
+} from "@community/lib-client/uploads/client";
+import { Button } from "@community/ui/ui/button";
+import DropCursor from "@tiptap/extension-dropcursor";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
-import DropCursor from "@tiptap/extension-dropcursor";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { toast } from "sonner";
-import { Button } from "@community/ui/ui/button";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import {
-	ImageIcon,
 	Bold,
+	ImageIcon,
 	Italic,
-	Strikethrough,
 	List,
 	ListOrdered,
 	Quote,
-	Undo,
 	Redo,
+	Strikethrough,
+	Undo,
 	Upload,
 } from "lucide-react";
-import { useRef } from "react";
 import { useTranslations } from "next-intl";
-import { buildPublicUrl } from "@community/lib-client/uploads/client";
-import { config } from "@community/config";
+import { useRef } from "react";
+import { toast } from "sonner";
 
 interface TiptapRichEditorProps {
 	value?: string;
@@ -41,23 +43,14 @@ export function TiptapRichEditor({
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const imageUploadT = useTranslations("editor.imageUpload");
 
-	// 图片上传函数 - 从签名URL推导文件URL，避免依赖编译时 public endpoint
+	// 图片上传函数 - key 由服务端按用途分配，从分配结果推导文件URL
 	const uploadImage = async (file: File): Promise<string> => {
-		const fileName = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${file.name.split(".").pop()}`;
-		const filePath = `event-content/${fileName}`;
-
-		// 获取签名上传URL
-		const bucketName = config.storage.bucketNames.public;
-		const response = await fetch(
-			`/api/uploads/signed-upload-url?bucket=${bucketName}&path=${filePath}&contentType=${encodeURIComponent(file.type)}`,
-			{ method: "POST" },
-		);
-
-		if (!response.ok) {
-			throw new Error("获取上传链接失败");
-		}
-
-		const { signedUrl, publicUrl } = await response.json();
+		// 申请上传位置（purpose: rich-text，event-content/ 目录）
+		const { signedUrl, publicUrl, path } = await createUploadAllocation({
+			purpose: "rich-text",
+			contentType: file.type,
+			filename: file.name,
+		});
 
 		// 上传到S3
 		const uploadResponse = await fetch(signedUrl, {
@@ -71,8 +64,7 @@ export function TiptapRichEditor({
 			throw new Error("文件上传失败");
 		}
 
-		const fileUrl =
-			publicUrl ?? buildPublicUrl(filePath, undefined, signedUrl);
+		const fileUrl = publicUrl ?? buildPublicUrl(path, undefined, signedUrl);
 		await requestImageModeration(fileUrl, "content");
 		return fileUrl;
 	};

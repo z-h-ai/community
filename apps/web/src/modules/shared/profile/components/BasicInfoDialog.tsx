@@ -458,7 +458,6 @@ export function BasicInfoDialog({
 											<FormItem>
 												<FormControl>
 													<WechatQrCodeUpload
-														userId={userId}
 														currentQrCode={
 															field.value
 														}

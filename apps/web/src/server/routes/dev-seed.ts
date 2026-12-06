@@ -454,9 +454,10 @@ export const devSeedRouter = new Hono()
 	//
 	// T-ADMIN-E2E-S3-01：后台无上传入口（调研确认），本域测 mock 形态 URL
 	// （publicUrl = /api/uploads/file/<bucket>/<path> 相对路径）在后台列表/详情的
-	// 回显。本端点只负责「建实体 + 绑 URL」：图片文件由调用方先经 PUT
-	// /api/uploads/file/<bucket>/<path> 上传（登录态），再把返回的 publicUrl 传进来，
-	// 与上传 driver 解耦。
+	// 回显。本端点只负责「建实体 + 绑 URL」：图片文件由调用方先走当前上传通道
+	// 上传（登录态 POST /api/uploads/signed-upload-url 声明 purpose，服务端分配
+	// key 并返回带令牌的 signedUrl，再 PUT 文件体到该地址），把返回的 publicUrl
+	// 传进来，与上传 driver 解耦。
 	//
 	// 守卫：实体标识（email/slug/nickname/name）必须带 `v32s3-admin-` 前缀，
 	// 防止误改非本票实体；重跑按 email / slug 幂等 upsert。

@@ -11,7 +11,6 @@ import { Spinner } from "@community/ui/shared/Spinner";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { v4 as uuid } from "uuid";
 import { CropImageDialog } from "./CropImageDialog";
 import {
 	UNPARSABLE_IMAGE_MESSAGE,
@@ -101,14 +100,14 @@ export function UserAvatarUpload({
 		setUploading(true);
 		// T-ACCT-V5-02：signed-url + PUT 成功后文件已落存储（域内无 DELETE
 		// 端点，孤儿文件治理走依赖单）；此后失败只是 user.image 绑定没写进
-		// DB，原 path 重试即可闭环——文案必须区分这个阶段
+		// DB，重试即可闭环——文案必须区分这个阶段
 		let fileUploaded = false;
 		try {
-			const path = `${user.id}-${uuid()}.png`;
-			const { signedUrl, publicUrl } =
+			// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
+			const { signedUrl, publicUrl, path } =
 				await getSignedUploadUrlMutation.mutateAsync({
-					path,
-					bucket: config.storage.bucketNames.public,
+					purpose: "avatar",
+					filename: "avatar.png",
 				});
 
 			const response = await fetch(signedUrl, {

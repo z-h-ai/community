@@ -1,15 +1,15 @@
 "use client";
-import { config } from "@community/config";
+import { requestImageModeration } from "@community/lib-client/content-moderation/client";
+import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
+import type { UploadPurpose } from "@community/lib-shared/uploads/purposes";
 import { Button } from "@community/ui/ui/button";
 import { Card, CardContent } from "@community/ui/ui/card";
 import { Input } from "@community/ui/ui/input";
 import { Label } from "@community/ui/ui/label";
-import { requestImageModeration } from "@community/lib-client/content-moderation/client";
-import { uploadWithSignedUrlFallback } from "@community/lib-client/uploads/client";
-import { X, Image as ImageIcon, Plus } from "lucide-react";
-import { useState, useRef, useCallback } from "react";
-import { toast } from "sonner";
+import { Image as ImageIcon, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCallback, useRef, useState } from "react";
+import { toast } from "sonner";
 
 interface MultipleImageUploadProps {
 	label: string;
@@ -19,7 +19,8 @@ interface MultipleImageUploadProps {
 	maxSizeInMB?: number;
 	maxImages?: number;
 	description?: string;
-	bucketType?: "public";
+	/** 上传用途，key 由服务端按用途分配 */
+	purpose?: UploadPurpose;
 	moderationMode?: "avatar" | "content";
 }
 
@@ -31,20 +32,13 @@ export function MultipleImageUpload({
 	maxSizeInMB = 5,
 	maxImages = 10,
 	description,
-	bucketType = "public",
+	purpose = "gallery-image",
 	moderationMode = "content",
 }: MultipleImageUploadProps) {
 	const [isUploading, setIsUploading] = useState(false);
 	const [dragActive, setDragActive] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const t = useTranslations("uploader.multipleImages");
-
-	const generateFileName = (originalName: string) => {
-		const timestamp = Date.now();
-		const randomString = Math.random().toString(36).substring(2, 15);
-		const extension = originalName.split(".").pop();
-		return `${timestamp}-${randomString}.${extension}`;
-	};
 
 	const uploadFile = async (file: File) => {
 		// Validate file type
@@ -60,15 +54,14 @@ export function MultipleImageUpload({
 			throw new Error(t("sizeLimit", { max: maxSizeInMB }));
 		}
 
-		const fileName = generateFileName(file.name);
-		const bucketName = config.storage.bucketNames[bucketType];
-		const filePath = `${bucketType}/event-photos/${fileName}`;
-
+		// key 由服务端按用途分配（自报 path 可指向他人已有对象覆盖）
 		return uploadWithSignedUrlFallback({
 			file,
-			bucket: bucketName,
-			path: filePath,
-			contentType: file.type,
+			request: {
+				purpose,
+				contentType: file.type,
+				filename: file.name,
+			},
 		});
 	};
 

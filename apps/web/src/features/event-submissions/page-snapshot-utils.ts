@@ -2,7 +2,7 @@ import type { SubmissionPageSnapshot } from "./types";
 
 /**
  * 网页快照（add-event-submission-showcase §8/§9/§10）客户端侧纯工具：
- * 支持性判断、文件校验、粘贴取图、上传路径、提交载荷裁决。
+ * 支持性判断、文件校验、粘贴取图、提交载荷裁决。
  * 展示层组件见 modules/account/events/components/submissions/PageSnapshotField.tsx。
  */
 
@@ -61,24 +61,6 @@ export function pickImageFromClipboard(
 		}
 	}
 	return null;
-}
-
-/**
- * 快照上传路径（公开 bucket，沿用活动目录约定，design §8）：
- * events/<eventId>/submissions/page-snapshot/<eventId>-<时间戳>-<随机串>.<ext>
- * 扩展名取自文件名并做白名单清洗；无扩展名时省略后缀。
- */
-export function buildPageSnapshotUploadPath(
-	eventId: string,
-	fileName: string,
-): string {
-	const dot = fileName.lastIndexOf(".");
-	const rawExt = dot >= 0 ? fileName.slice(dot + 1).toLowerCase() : "";
-	const ext = /^[a-z0-9]{1,8}$/.test(rawExt) ? `.${rawExt}` : "";
-	const unique = `${eventId}-${Date.now()}-${Math.random()
-		.toString(36)
-		.slice(2, 8)}`;
-	return `events/${eventId}/submissions/page-snapshot/${unique}${ext}`;
 }
 
 function isSamePageSnapshot(
