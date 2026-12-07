@@ -47,12 +47,7 @@ import {
 	DialogTrigger,
 } from "@community/ui/ui/dialog";
 import { Skeleton } from "@community/ui/ui/skeleton";
-import {
-	FlagIcon,
-	PlayIcon,
-	StopIcon,
-	TrashIcon,
-} from "@heroicons/react/24/outline";
+import { StopIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { useSession } from "@shared/auth/hooks/use-session";
 import { useConfirmationAlert } from "@shared/components/ConfirmationAlertProvider";
 import { useQueryClient } from "@tanstack/react-query";
@@ -282,10 +277,11 @@ export default function EventEditPage() {
 
 	// DEF-EVENTS-006（B2）：生命周期推进——状态只读 PUT，不携带表单字段；
 	// 未保存的表单修改不受影响。合法迁移由服务端 PUT 守卫校验（非法 400）。
+	// HH-ITER-R1-A1：开始/结束手动按钮下线（时间推导接管），仅保留「取消活动」。
 	const [isLifecycleUpdating, setIsLifecycleUpdating] = useState(false);
 	const { confirm: confirmLifecycle } = useConfirmationAlert();
 	const handleLifecycleTransition = async (
-		nextStatus: "ONGOING" | "COMPLETED" | "CANCELLED",
+		nextStatus: "CANCELLED",
 		successText: string,
 	) => {
 		if (isLifecycleUpdating) return;
@@ -311,7 +307,7 @@ export default function EventEditPage() {
 		}
 	};
 	const confirmLifecycleTransition = (
-		nextStatus: "ONGOING" | "COMPLETED" | "CANCELLED",
+		nextStatus: "CANCELLED",
 		title: string,
 		message: string,
 		confirmLabel: string,
@@ -716,8 +712,9 @@ export default function EventEditPage() {
 						</Card>
 					)}
 
-					{/* DEF-EVENTS-006（B2）：生命周期推进条（开始/结束/取消，带确认；
-				    状态只读 PUT 不携带表单字段，未保存的表单修改不受影响） */}
+					{/* DEF-EVENTS-006（B2）：生命周期推进条（HH-ITER-R1-A1 后仅保留「取消活动」；
+				    开始/结束由时间推导接管，手动按钮已下线。状态只读 PUT 不携带表单字段，
+				    未保存的表单修改不受影响） */}
 					{(event.status === "PUBLISHED" ||
 						event.status === "REGISTRATION_CLOSED" ||
 						event.status === "ONGOING") && (
@@ -729,54 +726,6 @@ export default function EventEditPage() {
 									生命周期推进
 								</span>
 								<div className="ml-auto flex flex-wrap gap-2">
-									{(event.status === "PUBLISHED" ||
-										event.status ===
-											"REGISTRATION_CLOSED") && (
-										<Button
-											size="sm"
-											variant="outline"
-											className={cn(
-												HH_BTN_GHOST,
-												HH_BTN_SM,
-											)}
-											disabled={isLifecycleUpdating}
-											onClick={() =>
-												confirmLifecycleTransition(
-													"ONGOING",
-													"确认开始活动",
-													`您确定要将活动"${event.title}"标记为进行中吗？`,
-													"开始活动",
-													"活动已开始",
-												)
-											}
-										>
-											<PlayIcon className="mr-1 h-4 w-4" />
-											开始活动
-										</Button>
-									)}
-									{event.status === "ONGOING" && (
-										<Button
-											size="sm"
-											variant="outline"
-											className={cn(
-												HH_BTN_GHOST,
-												HH_BTN_SM,
-											)}
-											disabled={isLifecycleUpdating}
-											onClick={() =>
-												confirmLifecycleTransition(
-													"COMPLETED",
-													"确认结束活动",
-													`您确定要结束活动"${event.title}"吗？结束后活动进入已完成状态，不再可推进。`,
-													"结束活动",
-													"活动已结束",
-												)
-											}
-										>
-											<FlagIcon className="mr-1 h-4 w-4" />
-											结束活动
-										</Button>
-									)}
 									<Button
 										size="sm"
 										variant="destructive"

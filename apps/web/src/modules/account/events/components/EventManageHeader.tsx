@@ -11,6 +11,7 @@ import {
 	HH_PAGE_TITLE,
 } from "@/modules/account/events/components/huahuo-events";
 
+import { manageStatusBadge } from "@/modules/account/events/utils/manage-status-badge";
 import { cn } from "@community/lib-shared/utils";
 import { Button } from "@community/ui/ui/button";
 import {
@@ -23,9 +24,7 @@ import {
 import {
 	ArrowPathIcon,
 	EllipsisVerticalIcon,
-	FlagIcon,
 	PencilIcon,
-	PlayIcon,
 	QrCodeIcon,
 	ShareIcon,
 	StopIcon,
@@ -42,14 +41,15 @@ interface EventManageHeaderProps {
 		shortId?: string;
 		title: string;
 		status: string;
+		startTime: string;
+		endTime: string;
 	};
 	onQRScannerOpen: () => void;
 	onEventQRGeneratorOpen: () => void;
 	onShareOpen: () => void;
 	onRefresh: () => void;
 	onDelete: () => void;
-	onToggleRegistration: (action: "close" | "open") => void;
-	/** DEF-EVENTS-006（B2）：生命周期推进（PUT status，带迁移守卫） */
+	/** DEF-EVENTS-006（B2）：生命周期推进（PUT status，带迁移守卫）；HH-ITER-R1-A1 后仅剩「取消活动」入口 */
 	onUpdateStatus: (status: string) => void;
 }
 
@@ -60,7 +60,6 @@ export function EventManageHeader({
 	onShareOpen,
 	onRefresh,
 	onDelete,
-	onToggleRegistration,
 	onUpdateStatus,
 }: EventManageHeaderProps) {
 	const t = useTranslations("events.manage");
@@ -77,36 +76,22 @@ export function EventManageHeader({
 		});
 	};
 
-	const handleToggleRegistration = () => {
-		const isRegistrationClosed = event.status === "REGISTRATION_CLOSED";
-		const action = isRegistrationClosed ? "open" : "close";
-		const actionText = isRegistrationClosed ? "开启" : "关闭";
+	// HH-ITER-R1-A1：状态徽章改时间推导口径（进行中/已结束/未开始；
+	// DRAFT/CANCELLED 人工终态优先）——「开始/结束/停止报名」手动按钮下线，
+	// 存储状态只由发布/取消写入，展示层不再依赖存储态。
+	const statusBadge = manageStatusBadge({
+		status: event.status,
+		startTime: event.startTime,
+		endTime: event.endTime,
+	});
 
-		confirm({
-			title: `确认${actionText}报名`,
-			message: `您确定要${actionText}活动"${event.title}"的报名吗？${!isRegistrationClosed ? "关闭后用户将无法继续报名。" : "开启后用户可以继续报名。"}`,
-			confirmLabel: actionText,
-			cancelLabel: "取消",
-			destructive: !isRegistrationClosed,
-			onConfirm: () => onToggleRegistration(action),
-		});
-	};
-
-	// DEF-EVENTS-006（B2）：生命周期推进按钮——按当前状态出可用动作。
-	// 合法迁移（与后端 PUT /api/events/:id 守卫同矩阵）：
-	// PUBLISHED/REGISTRATION_CLOSED → ONGOING（开始活动）
-	// ONGOING → COMPLETED（结束活动）
-	// PUBLISHED/REGISTRATION_CLOSED/ONGOING → CANCELLED（取消活动）
-	const canStartEvent =
-		event.status === "PUBLISHED" || event.status === "REGISTRATION_CLOSED";
-	const canCompleteEvent = event.status === "ONGOING";
+	// DEF-EVENTS-006（B2）：生命周期推进——HH-ITER-R1-A1 后仅保留「取消活动」
+	//（人工决策不可自动）；开始/结束由时间推导接管。
 	const canCancelEvent = [
 		"PUBLISHED",
 		"REGISTRATION_CLOSED",
 		"ONGOING",
 	].includes(event.status);
-	const canToggleRegistration =
-		event.status === "PUBLISHED" || event.status === "REGISTRATION_CLOSED";
 
 	const confirmStatusChange = (
 		nextStatus: string,
@@ -125,20 +110,6 @@ export function EventManageHeader({
 		});
 	};
 
-	const handleStartEvent = () =>
-		confirmStatusChange(
-			"ONGOING",
-			"确认开始活动",
-			`您确定要将活动"${event.title}"标记为进行中吗？`,
-			"开始活动",
-		);
-	const handleCompleteEvent = () =>
-		confirmStatusChange(
-			"COMPLETED",
-			"确认结束活动",
-			`您确定要结束活动"${event.title}"吗？结束后活动进入已完成状态，不再可推进。`,
-			"结束活动",
-		);
 	const handleCancelEvent = () =>
 		confirmStatusChange(
 			"CANCELLED",
@@ -229,40 +200,6 @@ export function EventManageHeader({
 									</Link>
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
-								{canToggleRegistration && (
-									<DropdownMenuItem
-										onClick={handleToggleRegistration}
-									>
-										{event.status ===
-										"REGISTRATION_CLOSED" ? (
-											<>
-												<PlayIcon className="w-4 h-4 mr-2" />
-												开启报名
-											</>
-										) : (
-											<>
-												<StopIcon className="w-4 h-4 mr-2" />
-												停止报名
-											</>
-										)}
-									</DropdownMenuItem>
-								)}
-								{canStartEvent && (
-									<DropdownMenuItem
-										onClick={handleStartEvent}
-									>
-										<PlayIcon className="w-4 h-4 mr-2" />
-										开始活动
-									</DropdownMenuItem>
-								)}
-								{canCompleteEvent && (
-									<DropdownMenuItem
-										onClick={handleCompleteEvent}
-									>
-										<FlagIcon className="w-4 h-4 mr-2" />
-										结束活动
-									</DropdownMenuItem>
-								)}
 								{canCancelEvent && (
 									<DropdownMenuItem
 										onClick={handleCancelEvent}
@@ -325,58 +262,19 @@ export function EventManageHeader({
 							</Button>
 						</div>
 
-						{/* Second row: lifecycle + registration controls, notifications, view, edit, delete */}
+						{/* Second row: status badge, lifecycle (cancel), notifications, view, edit, delete */}
 						<div className="flex flex-wrap justify-end gap-2">
-							{/* DEF-EVENTS-006（B2）：生命周期推进（开始/结束/取消，带确认） */}
-							{canToggleRegistration && (
-								<Button
-									variant={
-										event.status === "REGISTRATION_CLOSED"
-											? "outline"
-											: "destructive"
-									}
-									size="sm"
-									onClick={handleToggleRegistration}
-									className={cn(
-										HH_BTN,
-										HH_BTN_DANGER,
-										"h-9 px-3",
-									)}
-								>
-									{event.status === "REGISTRATION_CLOSED" ? (
-										<PlayIcon className="w-4 h-4" />
-									) : (
-										<StopIcon className="w-4 h-4" />
-									)}
-									<span>
-										{event.status === "REGISTRATION_CLOSED"
-											? "开启报名"
-											: "停止报名"}
-									</span>
-								</Button>
-							)}
-							{canStartEvent && (
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={handleStartEvent}
-									className={cn(HH_BTN_GHOST, "h-9 px-3")}
-								>
-									<PlayIcon className="w-4 h-4" />
-									<span>开始活动</span>
-								</Button>
-							)}
-							{canCompleteEvent && (
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={handleCompleteEvent}
-									className={cn(HH_BTN_GHOST, "h-9 px-3")}
-								>
-									<FlagIcon className="w-4 h-4" />
-									<span>结束活动</span>
-								</Button>
-							)}
+							{/* HH-ITER-R1-A1：状态徽章按时间推导（进行中/已结束/未开始；草稿/已取消人工态优先） */}
+							<span
+								className={cn(
+									"inline-flex h-9 items-center rounded-full px-3 text-xs font-semibold whitespace-nowrap",
+									statusBadge.className,
+								)}
+								data-testid="manage-status-badge"
+							>
+								{statusBadge.label}
+							</span>
+							{/* DEF-EVENTS-006（B2）：生命周期推进——仅保留取消（人工决策）；开始/结束由时间推导接管 */}
 							{canCancelEvent && (
 								<Button
 									variant="destructive"

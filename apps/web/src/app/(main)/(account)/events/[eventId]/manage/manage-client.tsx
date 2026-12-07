@@ -72,7 +72,6 @@ export default function EventManagePage() {
 		exportRegistrations,
 		handleQRScanSuccess,
 		deleteEvent,
-		toggleRegistrationStatus,
 		updateEventStatus,
 	} = useEventManagement();
 
@@ -168,7 +167,6 @@ export default function EventManagePage() {
 						onShareOpen={() => setIsShareModalOpen(true)}
 						onRefresh={fetchEvent}
 						onDelete={deleteEvent}
-						onToggleRegistration={toggleRegistrationStatus}
 						onUpdateStatus={updateEventStatus}
 					/>
 

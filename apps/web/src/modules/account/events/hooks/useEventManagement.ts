@@ -377,40 +377,6 @@ export function useEventManagement() {
 		}
 	};
 
-	const toggleRegistrationStatus = async (action: "close" | "open") => {
-		try {
-			const response = await fetch(
-				`/api/events/status/${eventId}/registration`,
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({ action }),
-				},
-			);
-
-			if (response.ok) {
-				const result = await response.json();
-				toast.success(
-					result.message ||
-						`报名已${action === "close" ? "关闭" : "开启"}`,
-				);
-				// Refresh event data to get updated status
-				fetchEvent();
-			} else {
-				const error = await response.json();
-				toast.error(
-					error.error ||
-						`${action === "close" ? "关闭" : "开启"}报名失败`,
-				);
-			}
-		} catch (error) {
-			console.error("Error toggling registration status:", error);
-			toast.error(`${action === "close" ? "关闭" : "开启"}报名失败`);
-		}
-	};
-
 	// DEF-EVENTS-006（B2）：生命周期推进——status-only PUT（服务端迁移守卫
 	// 拒非法迁移），成功后刷新活动数据刷新按钮面
 	const updateEventStatus = async (status: string) => {
@@ -569,7 +535,6 @@ export function useEventManagement() {
 		exportRegistrations,
 		handleQRScanSuccess,
 		deleteEvent,
-		toggleRegistrationStatus,
 		updateEventStatus,
 	};
 }
