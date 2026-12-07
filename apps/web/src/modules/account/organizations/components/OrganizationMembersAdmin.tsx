@@ -205,33 +205,6 @@ interface MemberInvitation {
 	updatedAt: string;
 }
 
-interface ReferralInvitationRequest {
-	id: string;
-	code: string;
-	status: "PENDING" | "APPLICATION_SUBMITTED" | "APPROVED" | "REJECTED";
-	inviteeName: string;
-	invitationReason: string;
-	eligibilityDetails: string;
-	inviter: {
-		id: string;
-		name: string | null;
-		email: string | null;
-	} | null;
-	application: {
-		id: string;
-		status: string;
-		submittedAt: string;
-		user: {
-			id: string;
-			name: string | null;
-			email: string | null;
-			username: string | null;
-		} | null;
-	} | null;
-	createdAt: string;
-	updatedAt: string;
-}
-
 export function OrganizationMembersAdmin({
 	organizationSlug,
 }: {
@@ -241,9 +214,6 @@ export function OrganizationMembersAdmin({
 	const [members, setMembers] = useState<OrganizationMember[]>([]);
 	const [applications, setApplications] = useState<MemberApplication[]>([]);
 	const [invitations, setInvitations] = useState<MemberInvitation[]>([]);
-	const [referralRequests, setReferralRequests] = useState<
-		ReferralInvitationRequest[]
-	>([]);
 	const [loading, setLoading] = useState(true);
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [invitationsLoadFailed, setInvitationsLoadFailed] = useState(false);
@@ -377,7 +347,6 @@ export function OrganizationMembersAdmin({
 			if (response.ok) {
 				const data = await response.json();
 				setInvitations(data.invitations || []);
-				setReferralRequests(data.referralRequests || []);
 				setInvitationsLoadFailed(false);
 			} else {
 				// GAP-09：邀请列表失败落 invitationsLoadFailed，不再伪装空态
@@ -724,12 +693,6 @@ export function OrganizationMembersAdmin({
 
 	const pendingInvitations = invitations.filter(
 		(invitation) => invitation.status === "pending",
-	);
-
-	const pendingReferralRequests = referralRequests.filter(
-		(request) =>
-			request.status === "PENDING" ||
-			request.status === "APPLICATION_SUBMITTED",
 	);
 
 	if (loadFailed) {
@@ -1440,254 +1403,6 @@ export function OrganizationMembersAdmin({
 									</Table>
 								</div>
 							</div>
-						</CardContent>
-					</Card>
-
-					{/* 成员推荐申请 */}
-					<Card className={HH_CARD}>
-						<CardHeader>
-							<CardTitle className={HH_H3}>
-								成员推荐申请
-							</CardTitle>
-							<CardDescription className={HH_META}>
-								待跟进推荐 {pendingReferralRequests.length} 个
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							{pendingReferralRequests.length > 0 ? (
-								<div className={HH_TABLE_CONTAINER}>
-									{/* D-ORG-01 同病同修：内层横向滚动兜底 */}
-									<div className="overflow-x-auto">
-										<Table>
-											<TableHeader>
-												<TableRow className="hover:bg-transparent">
-													<TableHead
-														className={
-															HH_TABLE_HEAD
-														}
-													>
-														候选人
-													</TableHead>
-													<TableHead
-														className={
-															HH_TABLE_HEAD
-														}
-													>
-														邀请人
-													</TableHead>
-													<TableHead
-														className={
-															HH_TABLE_HEAD
-														}
-													>
-														当前状态
-													</TableHead>
-													<TableHead
-														className={
-															HH_TABLE_HEAD
-														}
-													>
-														邀请信息
-													</TableHead>
-													<TableHead
-														className={
-															HH_TABLE_HEAD
-														}
-													>
-														操作
-													</TableHead>
-												</TableRow>
-											</TableHeader>
-											<TableBody>
-												{pendingReferralRequests.map(
-													(request) => {
-														const inviter =
-															request.inviter;
-														const statusLabel =
-															request.status ===
-															"APPLICATION_SUBMITTED"
-																? "候选人已提交申请"
-																: "等待候选人申请";
-														return (
-															<TableRow
-																key={request.id}
-															>
-																<TableCell
-																	className={cn(
-																		HH_TABLE_CELL,
-																		"font-semibold text-hh-ink",
-																	)}
-																>
-																	{
-																		request.inviteeName
-																	}
-																</TableCell>
-																<TableCell
-																	className={
-																		HH_TABLE_CELL
-																	}
-																>
-																	<div className="space-y-1">
-																		<div>
-																			{inviter?.name ||
-																				"未知用户"}
-																		</div>
-																		{inviter?.email ? (
-																			<div className="text-xs text-hh-muted">
-																				{
-																					inviter.email
-																				}
-																			</div>
-																		) : null}
-																	</div>
-																</TableCell>
-																<TableCell
-																	className={
-																		HH_TABLE_CELL
-																	}
-																>
-																	{/* 值表 §10.5：已提交 hot / 等待 muted */}
-																	<Badge
-																		className={
-																			request.status ===
-																			"APPLICATION_SUBMITTED"
-																				? HH_TAG_HOT
-																				: HH_TAG_MUTED
-																		}
-																	>
-																		{
-																			statusLabel
-																		}
-																	</Badge>
-																</TableCell>
-																<TableCell
-																	className={cn(
-																		HH_TABLE_CELL,
-																		"max-w-md",
-																	)}
-																>
-																	<Dialog>
-																		<DialogTrigger
-																			asChild
-																		>
-																			<Button
-																				variant="ghost"
-																				size="sm"
-																				className="h-auto p-0 text-left font-normal hover:underline"
-																			>
-																				查看邀请详情
-																			</Button>
-																		</DialogTrigger>
-																		<DialogContent className="sm:max-w-3xl max-h-[75vh] overflow-y-auto">
-																			<DialogHeader>
-																				<DialogTitle>
-																					{
-																						request.inviteeName
-																					}{" "}
-																					的推荐信息
-																				</DialogTitle>
-																				<DialogDescription>
-																					由{" "}
-																					{inviter?.name ||
-																						"未知用户"}{" "}
-																					提交于{" "}
-																					{new Date(
-																						request.createdAt,
-																					).toLocaleString()}
-																				</DialogDescription>
-																			</DialogHeader>
-																			<div className="space-y-4 py-2">
-																				<div className="space-y-2">
-																					<h4 className="font-medium text-sm text-hh-muted">
-																						邀请理由
-																					</h4>
-																					<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
-																						{request.invitationReason ||
-																							"邀请人未填写"}
-																					</div>
-																				</div>
-																				<div className="space-y-2">
-																					<h4 className="font-medium text-sm text-hh-muted">
-																						符合加入条件的依据
-																					</h4>
-																					<div className="p-3 bg-hh-fill rounded-[14px] text-sm whitespace-pre-wrap">
-																						{request.eligibilityDetails ||
-																							"邀请人未补充"}
-																					</div>
-																				</div>
-																				{request.application ? (
-																					<div className="space-y-2">
-																						<h4 className="font-medium text-sm text-hh-muted">
-																							候选人申请情况
-																						</h4>
-																						<div className="p-3 bg-hh-fill rounded-[14px] text-sm">
-																							候选人已于{" "}
-																							{new Date(
-																								request
-																									.application
-																									.submittedAt,
-																							).toLocaleString()}{" "}
-																							提交申请。
-																						</div>
-																					</div>
-																				) : null}
-																			</div>
-																		</DialogContent>
-																	</Dialog>
-																</TableCell>
-																<TableCell
-																	className={
-																		HH_TABLE_CELL
-																	}
-																>
-																	<div className="flex items-center space-x-2">
-																		{request.application ? (
-																			<Button
-																				size="sm"
-																				className={cn(
-																					HH_BTN_PRIMARY,
-																					HH_BTN_SM,
-																				)}
-																				onClick={() => {
-																					setActiveTab(
-																						"applications",
-																					);
-																					window.requestAnimationFrame(
-																						() => {
-																							window.scrollTo(
-																								{
-																									top: 0,
-																									behavior:
-																										"smooth",
-																								},
-																							);
-																						},
-																					);
-																				}}
-																			>
-																				<UserCheck className="w-4 h-4 mr-1" />
-																				前往审批
-																			</Button>
-																		) : (
-																			<span className="text-sm text-hh-muted">
-																				等待候选人提交申请
-																			</span>
-																		)}
-																	</div>
-																</TableCell>
-															</TableRow>
-														);
-													},
-												)}
-											</TableBody>
-										</Table>
-									</div>
-								</div>
-							) : (
-								<div className={cn(HH_CARD_DASHED, "py-8")}>
-									暂无待处理的成员推荐
-								</div>
-							)}
 						</CardContent>
 					</Card>
 				</TabsContent>
