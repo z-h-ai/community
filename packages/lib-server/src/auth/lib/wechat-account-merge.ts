@@ -87,6 +87,74 @@ export function assessWeChatPlaceholder(
 	return { ok: true };
 }
 
+export interface WeChatPlaceholderProfile {
+	name: string | null;
+	image: string | null;
+}
+
+export interface WeChatTargetProfile {
+	name: string | null;
+	image: string | null;
+}
+
+/**
+ * HH-ITER-R1-A6：手机号验证注册的默认名（auth.ts getTempName）——
+ * 「用户」+ 手机号后 4 位。这是系统代起的占位名，不是用户自己起的名字。
+ */
+const PHONE_SIGNUP_DEFAULT_NAME_PATTERN = /^用户\d{4}$/;
+
+/**
+ * 纯策略（HH-ITER-R1-A6）：目标账号的 name 是不是「占位名」——合并时可以
+ * 被临时账号的微信昵称覆盖。三种占位来源：
+ *  - 空 / 纯空白；
+ *  - 与临时账号占位邮箱的本地部分同源生成的默认名；
+ *  - 手机号验证注册的默认名（`用户1234`，auth.ts getTempName 同源格式）。
+ *
+ * 现场主路径是「手机号先注册（名字被置为用户1234）→ 再扫码合并」，不把
+ * 该默认名当占位的话，微信昵称永远迁移不过去。用户主动起过名的账号
+ * （任何非上述模式的字符串）不覆盖。
+ */
+export function isWeChatPlaceholderUserName(
+	name: string | null | undefined,
+	placeholderEmail: string | null | undefined,
+): boolean {
+	const trimmed = (name ?? "").trim();
+	if (!trimmed) {
+		return true;
+	}
+	const emailLocal = placeholderEmail?.split("@")[0]?.trim().toLowerCase();
+	if (emailLocal && trimmed.toLowerCase() === emailLocal) {
+		return true;
+	}
+	return PHONE_SIGNUP_DEFAULT_NAME_PATTERN.test(trimmed);
+}
+
+/**
+ * 纯策略（HH-ITER-R1-A6）：合并时临时账号资料怎么迁移到目标账号。
+ *
+ * 目标账号是占位名 → 把临时账号的微信昵称/头像迁移过去（临时账号侧有值
+ * 才带上对应字段）；目标账号已有真实名 → 返回 null，一个字段都不覆盖，
+ * name 与 image 绑定同一判定，避免出现「占了别人昵称却留着占位头像」的
+ * 半迁移状态。
+ */
+export function resolveWeChatProfileMigration(
+	target: WeChatTargetProfile,
+	placeholder: WeChatPlaceholderProfile,
+	placeholderEmail: string | null | undefined,
+): { name?: string; image?: string } | null {
+	if (!isWeChatPlaceholderUserName(target.name, placeholderEmail)) {
+		return null;
+	}
+	const data: { name?: string; image?: string } = {};
+	if (placeholder.name?.trim()) {
+		data.name = placeholder.name;
+	}
+	if (placeholder.image?.trim()) {
+		data.image = placeholder.image;
+	}
+	return Object.keys(data).length > 0 ? data : null;
+}
+
 export type WeChatMergeErrorCode =
 	| WeChatPlaceholderRejectionCode
 	| "SAME_ACCOUNT"
@@ -204,6 +272,11 @@ async function stampUnionId(
 export interface MergeWeChatPlaceholderResult {
 	/** 改指到原账号的微信账号行数 */
 	movedAccounts: number;
+	/**
+	 * 是否把临时账号的微信昵称/头像迁移到了目标账号（HH-ITER-R1-A6，
+	 * 目标账号为占位名时才迁移）。
+	 */
+	profileMigrated: boolean;
 }
 
 /**
@@ -226,9 +299,15 @@ export async function mergeWeChatPlaceholderInto(params: {
 	return db.$transaction(
 		async (tx) => {
 			const rows = await tx.$queryRaw<
-				Array<{ id: string; email: string; phoneNumber: string | null }>
+				Array<{
+					id: string;
+					email: string;
+					phoneNumber: string | null;
+					name: string | null;
+					image: string | null;
+				}>
 			>`
-				SELECT "id", "email", "phoneNumber"
+				SELECT "id", "email", "phoneNumber", "name", "image"
 				FROM "user"
 				WHERE "id" IN (${placeholderId}, ${targetUserId})
 				ORDER BY "id"
@@ -272,6 +351,20 @@ export async function mergeWeChatPlaceholderInto(params: {
 				data: { userId: targetUserId },
 			});
 			await stampUnionId(tx, targetUserId, accounts);
+			// HH-ITER-R1-A6：临时账号的微信昵称/头像删号即永久丢失，而它往往是
+			// 目标账号唯一的真实资料来源（手机号注册的目标账号名是「用户1234」
+			// 这类占位名）。在改指之后、删号之前迁移；目标账号已有真实名则不覆盖。
+			const profileMigration = resolveWeChatProfileMigration(
+				target,
+				placeholder,
+				placeholder.email,
+			);
+			if (profileMigration) {
+				await tx.user.update({
+					where: { id: targetUserId },
+					data: profileMigration,
+				});
+			}
 			await tx.notificationPreference.deleteMany({
 				where: { userId: placeholderId },
 			});
@@ -283,9 +376,12 @@ export async function mergeWeChatPlaceholderInto(params: {
 			await tx.user.delete({ where: { id: placeholderId } });
 
 			logger.info(
-				`[WECHAT_AUTH] merged placeholder user into existing account: ${moved.count} wechat account(s) moved`,
+				`[WECHAT_AUTH] merged placeholder user into existing account: ${moved.count} wechat account(s) moved, profileMigrated=${Boolean(profileMigration)}`,
 			);
-			return { movedAccounts: moved.count };
+			return {
+				movedAccounts: moved.count,
+				profileMigrated: Boolean(profileMigration),
+			};
 		},
 		{ timeout: 15_000 },
 	);
