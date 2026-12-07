@@ -1,6 +1,6 @@
-import { z } from "zod";
 import { HackathonConfigSchema as hackathonConfigSchema } from "@/features/hackathon/config";
 import { defaultRegistrationFieldConfig } from "@community/lib-shared/events/registration-fields";
+import { z } from "zod";
 
 // Feedback configuration schema
 const feedbackQuestionSchema = z.object({
@@ -130,6 +130,8 @@ export const eventSchema = z
 		requireProjectSubmission: z.boolean().default(false),
 		// 活动插件：作品提交
 		submissionsEnabled: z.boolean().default(false),
+		// HH-ITER-R1-A2：作品提交截止时间（datetime-local 字面串；空 = 后端默认 endTime 当日 23:59:59）
+		projectSubmissionDeadline: z.string().optional(),
 		// 数字名片公开确认
 		askDigitalCardConsent: z.boolean().default(false),
 		// 报名字段配置

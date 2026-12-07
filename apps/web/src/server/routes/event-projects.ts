@@ -465,10 +465,12 @@ const app = new Hono()
 
 				const eventId = event.id;
 
-				await ensureParticipant(eventId, session.user.id);
-
+				// HH-ITER-R1-A2：报名/提交时间解耦——create 分支删除
+				// ensureParticipant（APPROVED-only）硬闸：任何登录用户只要过
+				// 下方三闸（投稿开关/提交截止/endTime）即可提交；
+				// 报名截止（registrationDeadline）在投稿链路 0 参与。
+				// 更新分支（PATCH/换队长）的 ensureParticipant 口径不动。
 				const leaderId = payload.teamLeaderId || session.user.id;
-				await ensureParticipant(eventId, leaderId);
 
 				if (!isEventSubmissionsEnabled(event)) {
 					throw new HTTPException(400, {

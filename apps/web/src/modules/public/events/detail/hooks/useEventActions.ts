@@ -16,6 +16,7 @@ interface EventLike {
 	organizerContact?: string;
 	organizer?: { email?: string };
 	projectSubmissionDeadline?: string | null;
+	endTime?: string | null;
 }
 
 export function useEventActions(event: EventLike, state: State) {
@@ -129,36 +130,41 @@ export function useEventActions(event: EventLike, state: State) {
 			return;
 		}
 
-		if (existingRegistration?.status === "APPROVED") {
-			const getSubmissionOwnerId = (submission?: any) =>
-				submission?.submitter?.id ??
-				submission?.user?.id ??
-				submission?.submitterId ??
-				submission?.userId ??
-				null;
-			const hasUserSubmitted = projectSubmissions
-				? projectSubmissions.some(
-						(submission: any) =>
-							getSubmissionOwnerId(submission) === user.id,
-					)
-				: false;
-			// DEF-EVENTS-021（B4）：投稿截止前置感知——截止已过且本人尚无作品
-			// 时不再引入 create 入口（服务端 POST 会 400 "deadline has passed"，
-			// 原行为是用户填完表单才失败）。已有作品仍放行列表页（查看/编辑
-			// 语义，服务端对编辑链无截止闸）。
-			if (!hasUserSubmitted && isSubmissionDeadlinePassed(event)) {
-				toast.error("投稿截止时间已过，无法提交新作品");
-				router.push(`/events/${event.id}/submissions`);
-				return;
-			}
-			const route = hasUserSubmitted
-				? `/events/${event.id}/submissions`
-				: `/events/${event.id}/submissions/new`;
-			router.push(route);
+		// HH-ITER-R1-A2：报名/提交解耦——投稿不再要求报名 APPROVED，
+		// 登录即可走投稿链（服务端 POST 同票已删 APPROVED 硬闸）。
+		// SUBMIT-ENTRY-UNCLOSED：补 endTime 收口（与后端 DEF-EVENTS-027
+		// 同口径 new Date(endTime) < now）——活动结束后入口关闭。
+		if (event.endTime && new Date(event.endTime) < new Date()) {
+			toast.error("活动已结束，投稿入口已关闭");
+			router.push(`/events/${event.id}/submissions`);
 			return;
 		}
 
-		handleRegister(() => setShowRegistrationForm(true));
+		const getSubmissionOwnerId = (submission?: any) =>
+			submission?.submitter?.id ??
+			submission?.user?.id ??
+			submission?.submitterId ??
+			submission?.userId ??
+			null;
+		const hasUserSubmitted = projectSubmissions
+			? projectSubmissions.some(
+					(submission: any) =>
+						getSubmissionOwnerId(submission) === user.id,
+				)
+			: false;
+		// DEF-EVENTS-021（B4）：投稿截止前置感知——截止已过且本人尚无作品
+		// 时不再引入 create 入口（服务端 POST 会 400 "deadline has passed"，
+		// 原行为是用户填完表单才失败）。已有作品仍放行列表页（查看/编辑
+		// 语义，服务端对编辑链无截止闸）。
+		if (!hasUserSubmitted && isSubmissionDeadlinePassed(event)) {
+			toast.error("投稿截止时间已过，无法提交新作品");
+			router.push(`/events/${event.id}/submissions`);
+			return;
+		}
+		const route = hasUserSubmitted
+			? `/events/${event.id}/submissions`
+			: `/events/${event.id}/submissions/new`;
+		router.push(route);
 	};
 
 	const handleRegistrationComplete = (registration: any) => {

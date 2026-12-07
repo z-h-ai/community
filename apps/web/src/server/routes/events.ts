@@ -706,7 +706,29 @@ async function getEventEmailRecipients(
 	return { recipients: Array.from(recipients.values()), skipped };
 }
 
-const eventSchema = z
+/**
+ * HH-ITER-R1-A2：create 链投稿截止兜底——「endTime 当日 23:59:59」。
+ *
+ * event 时间列为 timestamp 无时区、Prisma 按 UTC 读写（库里 endTime 的
+ * 字面值即 UTC 日历时间），默认值必须与 endTime 的存取口径一致：
+ * 取 endTime 的 UTC 字面日历日构造（勿用本地时区 setHours，上轮坑登记
+ * 直接 now()±interval 会偏 8h）。
+ */
+export function resolveDefaultProjectSubmissionDeadline(endTime: Date): Date {
+	return new Date(
+		Date.UTC(
+			endTime.getUTCFullYear(),
+			endTime.getUTCMonth(),
+			endTime.getUTCDate(),
+			23,
+			59,
+			59,
+			0,
+		),
+	);
+}
+
+export const eventSchema = z
 	.object({
 		title: z
 			.string()
@@ -760,6 +782,15 @@ const eventSchema = z
 		registrationPendingImage: z.string().optional(),
 		requireProjectSubmission: z.boolean().default(false), // 作品关联设置
 		submissionsEnabled: z.boolean().optional(), // 活动插件：作品提交
+		// HH-ITER-R1-A2：报名/提交时间解耦——create 链收录投稿截止时间
+		//（原被 zod 静默剥离，投稿闸永远读到 null）。未传时由路由组装处
+		// 按 endTime 当日 23:59:59 兜底；显式 null 清除期限。
+		projectSubmissionDeadline: z
+			.union([z.string(), z.null()])
+			.transform((val) =>
+				val === null || val === "" ? null : new Date(val),
+			)
+			.optional(),
 		askDigitalCardConsent: z.boolean().default(false), // 数字名片公开确认
 		coverImage: z
 			.string()
@@ -2258,6 +2289,18 @@ app.post("/", async (c) => {
 					? undefined
 					: normalizedData.seriesId,
 		};
+
+		// HH-ITER-R1-A2：投稿截止兜底——create 未显式配置时默认
+		// 「endTime 当日 23:59:59」（报名截止不再兼任投稿截止；
+		// endTime 在上方已做 DRAFT 兜底，此处必为有效 Date）
+		if (
+			cleanedData.projectSubmissionDeadline === undefined &&
+			cleanedData.endTime instanceof Date &&
+			!Number.isNaN(cleanedData.endTime.getTime())
+		) {
+			cleanedData.projectSubmissionDeadline =
+				resolveDefaultProjectSubmissionDeadline(cleanedData.endTime);
+		}
 
 		const {
 			hackathonConfig,

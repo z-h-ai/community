@@ -794,8 +794,15 @@ export function EventDetailsClient({
 								onRegister={() => handleRegister()}
 								onSubmitWork={handleSubmitWork}
 								showWorksButton={
+									/* HH-ITER-R1-A2：报名/提交解耦——投稿按钮放宽为
+									   登录可见（不再要求 APPROVED），并补 endTime 收口
+									  （SUBMIT-ENTRY-UNCLOSED：活动结束后入口关闭） */
 									showWorks &&
-									existingRegistration?.status === "APPROVED"
+									Boolean(user) &&
+									!(
+										event.endTime &&
+										new Date(event.endTime) < new Date()
+									)
 								}
 								canCancel={canCancel}
 								onCancel={handleCancelRegistration}

@@ -224,6 +224,7 @@ export function EventCreateForm({
 			externalUrl: "",
 			maxAttendees: "",
 			registrationDeadline: "",
+			projectSubmissionDeadline: "",
 			requireApproval: false,
 			registrationSuccessInfo: "",
 			registrationSuccessImage: "",
@@ -632,6 +633,14 @@ export function EventCreateForm({
 			registrationDeadline: formData.registrationDeadline
 				? new Date(formData.registrationDeadline).toISOString()
 				: null,
+			// HH-ITER-R1-A2：作品提交截止时间解耦——创建页留空时不发送
+			//（undefined），由服务端按「endTime 当日 23:59:59」兜底；编辑页
+			// 清空则显式发 null 清除（与报名截止同口径）
+			projectSubmissionDeadline: formData.projectSubmissionDeadline
+				? new Date(formData.projectSubmissionDeadline).toISOString()
+				: isEdit || isEditMode
+					? null
+					: undefined,
 			organizationId:
 				formData.organizationId === "none"
 					? null

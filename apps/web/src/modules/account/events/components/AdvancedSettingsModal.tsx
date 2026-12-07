@@ -43,6 +43,7 @@ export function AdvancedSettingsModal({
 	const projectRequired = form.watch("requireProjectSubmission");
 	const submissionsEnabled = form.watch("submissionsEnabled");
 	const digitalCardConsent = form.watch("askDigitalCardConsent");
+	const projectSubmissionDeadline = form.watch("projectSubmissionDeadline");
 
 	const handleToggle = (field: string, value: boolean) => {
 		form.setValue(field, value, { shouldDirty: true, shouldTouch: true });
@@ -180,6 +181,38 @@ export function AdvancedSettingsModal({
 										开启后，报名者可提交/编辑作品，并展示作品广场
 									</p>
 								</div>
+								{!!submissionsEnabled && (
+									<div className="space-y-1 pl-1 pt-1">
+										<Label
+											htmlFor="project-submission-deadline"
+											className="text-[13px] font-medium text-hh-muted"
+										>
+											作品提交截止时间
+										</Label>
+										<Input
+											id="project-submission-deadline"
+											type="datetime-local"
+											value={
+												projectSubmissionDeadline || ""
+											}
+											onChange={(e) =>
+												form.setValue(
+													"projectSubmissionDeadline",
+													e.target.value,
+													{
+														shouldDirty: true,
+														shouldTouch: true,
+													},
+												)
+											}
+											className="h-9 rounded-[10px] border-hh-line bg-hh-bg text-[13px]"
+										/>
+										<p className="text-[12px] leading-[1.6] text-hh-muted">
+											不设置则默认活动结束当日 23:59
+											停止投稿；与报名截止相互独立
+										</p>
+									</div>
+								)}
 							</div>
 
 							<div className="flex items-start gap-3 rounded-[14px] border border-hh-line bg-hh-bg px-3 py-2">

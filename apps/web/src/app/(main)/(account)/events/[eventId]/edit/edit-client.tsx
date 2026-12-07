@@ -76,6 +76,7 @@ interface Event {
 	isExternalEvent: boolean;
 	maxAttendees?: number;
 	registrationDeadline?: string;
+	projectSubmissionDeadline?: string;
 	requireApproval: boolean;
 	requireProjectSubmission?: boolean; // 作品关联设置
 	submissionsEnabled?: boolean | null; // 活动插件：作品提交
@@ -572,6 +573,10 @@ export default function EventEditPage() {
 		maxAttendees: event.maxAttendees?.toString() || "",
 		registrationDeadline: event.registrationDeadline
 			? formatDateForInput(event.registrationDeadline)
+			: "",
+		// HH-ITER-R1-A2：作品提交截止时间回填（datetime-local 字面格式）
+		projectSubmissionDeadline: event.projectSubmissionDeadline
+			? formatDateForInput(event.projectSubmissionDeadline)
 			: "",
 		requireApproval: event.requireApproval,
 		requireProjectSubmission: event.requireProjectSubmission || false, // 作品关联设置
