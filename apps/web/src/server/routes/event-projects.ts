@@ -13,6 +13,7 @@ import {
 import type { SubmissionPageSnapshot } from "@/features/event-submissions/types";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
+import { canManageEventRegistrations } from "@/features/permissions/events";
 import {
 	TEAM_JOIN_BLOCK_ERRORS,
 	type TeamJoinBlockReason,
@@ -26,6 +27,7 @@ import { MAX_TEAM_SIZE_LIMIT } from "@/features/hackathon/config";
 import { NotificationService } from "@/features/notifications/service";
 import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
 import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
@@ -134,6 +136,10 @@ const baseSubmissionSchema = z.object({
 	attachments: z.array(attachmentSchema).optional(),
 	communityUseAuthorization: z.boolean(),
 	customFields: z.record(z.string(), z.any()).optional(),
+	// HH-ITER-R1-A5：管理员代提交——目标用户 ID；缺省 = 当前登录用户本人
+	// 提交。userId≠self 仅活动管理面（canManageEventRegistrations）或平台
+	// 超管（isAdmin）可走，无旁路 403（与签到代签 checkin.ts 同构）。
+	userId: z.string().optional(),
 });
 
 // 导出仅供测试（schema 用例直接断言）；运行时行为不变
@@ -296,6 +302,8 @@ const app = new Hono()
 				select: {
 					id: true,
 					type: true,
+					organizerId: true,
+					organizationId: true,
 					requireProjectSubmission: true,
 					submissionsEnabled: true,
 					hackathonConfig: true,
@@ -307,6 +315,15 @@ const app = new Hono()
 			}
 
 			const eventId = event.id;
+
+			// HH-ITER-R1-A5：管理面（显式 includePrivateFields ∧ 活动管理权限）
+			// 放宽公开四重门中的两道——「提交人需有效报名」（代提交目标常未
+			// 报名）与「社区展示授权」（管理面要能审核未授权作品）；
+			// status ∧ isSubmission 门保留。公开/匿名路径四重门零变化。
+			const isManageView =
+				includePrivateFieldsRequested &&
+				session !== null &&
+				(await canAdministerEvent(event, session.user.id));
 
 			const publicVoting = getPublicVotingConfigForEvent({
 				eventType: event.type,
@@ -322,21 +339,25 @@ const app = new Hono()
 					},
 					// 作品隔离（F1）：公开画廊只列活动作品。报名开启「需要作品关联」时，
 					// 报名链会给报名人的个人作品（isSubmission=false）挂一条提交记录，
-					// 个人作品绝不出现在活动的公开作品里（组织者管理面不经本查询）
-					project: {
-						communityUseAuth: true,
-						isSubmission: true,
-					},
-					user: {
-						eventRegistrations: {
-							some: {
-								eventId,
-								status: {
-									in: ACTIVE_REGISTRATION_STATUSES,
+					// 个人作品绝不出现在活动的公开作品里（组织者管理面经上方
+					// isManageView 放宽 communityUseAuth 与报名闸，A5）
+					project: isManageView
+						? { isSubmission: true }
+						: { communityUseAuth: true, isSubmission: true },
+					...(isManageView
+						? {}
+						: {
+								user: {
+									eventRegistrations: {
+										some: {
+											eventId,
+											status: {
+												in: ACTIVE_REGISTRATION_STATUSES,
+											},
+										},
+									},
 								},
-							},
-						},
-					},
+							}),
 				},
 				include: submissionInclude,
 			});
@@ -470,7 +491,40 @@ const app = new Hono()
 				// 下方三闸（投稿开关/提交截止/endTime）即可提交；
 				// 报名截止（registrationDeadline）在投稿链路 0 参与。
 				// 更新分支（PATCH/换队长）的 ensureParticipant 口径不动。
-				const leaderId = payload.teamLeaderId || session.user.id;
+				// HH-ITER-R1-A5：管理员代提交——payload.userId 指定他人时校验
+				// 活动管理面旁路（与签到代签 checkin.ts 同构：userId≠self 必须
+				// 有管理权限，否则 403）；旁路兜底平台超管（isAdmin）。不加
+				// submittedBy 列，落库 userId 即代提交目标用户。
+				const targetUserId = payload.userId || session.user.id;
+				const isOnBehalf =
+					Boolean(payload.userId) &&
+					payload.userId !== session.user.id;
+				if (isOnBehalf) {
+					const canProxy =
+						isAdmin(session.user) ||
+						(await canManageEventRegistrations(
+							eventId,
+							session.user.id,
+						));
+					if (!canProxy) {
+						throw new HTTPException(403, {
+							message: "没有为该用户提交作品的权限",
+						});
+					}
+					const targetUser = await db.user.findUnique({
+						where: { id: payload.userId },
+						select: { id: true },
+					});
+					if (!targetUser) {
+						throw new HTTPException(404, {
+							message: "代提交目标用户不存在",
+						});
+					}
+					console.info(
+						`[audit] on-behalf submission: actorId=${session.user.id} targetUserId=${payload.userId} eventId=${eventId}`,
+					);
+				}
+				const leaderId = payload.teamLeaderId || targetUserId;
 
 				if (!isEventSubmissionsEnabled(event)) {
 					throw new HTTPException(400, {
@@ -635,7 +689,8 @@ const app = new Hono()
 						data: {
 							eventId,
 							projectId: project.id,
-							userId: session.user.id,
+							// HH-ITER-R1-A5：代提交落目标用户（缺省 = 本人）
+							userId: targetUserId,
 							submissionType:
 								event.type === "HACKATHON"
 									? "HACKATHON_PROJECT"

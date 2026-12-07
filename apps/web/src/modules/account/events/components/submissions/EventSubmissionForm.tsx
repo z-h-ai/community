@@ -96,6 +96,12 @@ interface EventSubmissionFormProps {
 	 * （resolveTeamMaxSize(event.hackathonConfig)）。缺省 MAX_TEAM_MEMBERS。
 	 */
 	maxTeamSize?: number;
+	/**
+	 * HH-ITER-R1-A5：管理员代提交目标用户（/submissions/new?userId= 态）。
+	 * 提供时提交 payload 透传 userId；onBehalfUserName 供页面标题用。
+	 */
+	onBehalfUserId?: string;
+	onBehalfUserName?: string;
 }
 
 interface SubmissionDraftPayload extends Record<string, unknown> {
@@ -136,6 +142,8 @@ export function EventSubmissionForm({
 	mode = "create",
 	submissionFormConfig,
 	maxTeamSize = MAX_TEAM_MEMBERS,
+	onBehalfUserId,
+	onBehalfUserName,
 }: EventSubmissionFormProps) {
 	const router = useRouter();
 	const { user } = useSession();
@@ -428,6 +436,8 @@ export function EventSubmissionForm({
 					: undefined,
 			teamLeaderId: leader?.id,
 			teamMemberIds: members.map((member) => member.id),
+			// HH-ITER-R1-A5：管理员代提交态透传目标用户；缺省不发送（= 本人提交）
+			...(onBehalfUserId ? { userId: onBehalfUserId } : {}),
 			// TEAM-QR-01：仅编辑态带上加载时的成员快照（见 knownTeamMemberIds）
 			...(mode === "edit" ? { knownTeamMemberIds } : {}),
 			attachments: attachmentsEnabled
@@ -568,6 +578,12 @@ export function EventSubmissionForm({
 
 	return (
 		<div className="space-y-6">
+			{onBehalfUserId && (
+				<div className="rounded-[12px] border border-hh-warn-bg bg-hh-warn-bg px-4 py-3 text-[13px] leading-[1.6] text-hh-warn-text">
+					管理员代提交：本作品将记为「
+					{onBehalfUserName || onBehalfUserId}」提交。
+				</div>
+			)}
 			<div>
 				<p className={cn("text-sm leading-[1.6]", HH_PAGE_SUB)}>
 					请填写作品信息，系统将自动保存草稿。

@@ -25,8 +25,10 @@ import {
 	RefreshCw,
 	SlidersHorizontal,
 	Trash2,
+	UserPlus,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -89,6 +91,7 @@ import {
 } from "@community/ui/ui/table";
 import { Textarea } from "@community/ui/ui/textarea";
 import { PageSnapshotField } from "./PageSnapshotField";
+import { UserSearchCombobox } from "./UserSearchCombobox";
 
 interface EventSubmissionsManagerProps {
 	eventId: string;
@@ -117,6 +120,7 @@ export function EventSubmissionsManager({
 	eventTitle,
 	submissionFormConfig,
 }: EventSubmissionsManagerProps) {
+	const router = useRouter();
 	const { data, isLoading, isFetching, refetch } = useEventSubmissions(
 		eventId,
 		{
@@ -135,6 +139,8 @@ export function EventSubmissionsManager({
 	// 网页快照重截（tasks 4.7）：行内「网页快照」入口的对话框目标
 	const [submissionForSnapshot, setSubmissionForSnapshot] =
 		useState<EventSubmission | null>(null);
+	// HH-ITER-R1-A5：管理员代提交——选人弹层；选中后跳代提交态投稿表单
+	const [isProxyDialogOpen, setIsProxyDialogOpen] = useState(false);
 	// 组织者移除快照需二次确认：PageSnapshotField 的 onChange(null) 在这里
 	// 先落确认框，点「确认移除」才真正 PATCH（表单侧移除只改表单状态，不走这里）
 	const [submissionForSnapshotRemoval, setSubmissionForSnapshotRemoval] =
@@ -520,6 +526,14 @@ export function EventSubmissionsManager({
 					</CardDescription>
 				</div>
 				<div className="flex flex-wrap gap-2">
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => setIsProxyDialogOpen(true)}
+					>
+						<UserPlus className="mr-2 h-4 w-4" />
+						代用户提交
+					</Button>
 					<Button
 						variant="outline"
 						size="sm"
@@ -992,6 +1006,35 @@ export function EventSubmissionsManager({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+
+			{/* HH-ITER-R1-A5：管理员代提交——选人后跳代提交态投稿表单。
+			    scope=global：代提交常面向「无法自己操作」的用户，不限于已报名者。 */}
+			<Dialog
+				open={isProxyDialogOpen}
+				onOpenChange={setIsProxyDialogOpen}
+			>
+				<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg sm:max-w-[440px]">
+					<DialogHeader>
+						<DialogTitle className="text-base font-bold text-hh-ink">
+							代用户提交作品
+						</DialogTitle>
+						<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
+							选择要代为提交的用户，将进入代提交态投稿表单，作品记为该用户提交。
+						</DialogDescription>
+					</DialogHeader>
+					<UserSearchCombobox
+						eventId={eventId}
+						scope="global"
+						placeholder="搜索用户（姓名/用户名/邮箱）..."
+						onSelect={(user) => {
+							setIsProxyDialogOpen(false);
+							router.push(
+								`/events/${eventId}/submissions/new?userId=${user.id}`,
+							);
+						}}
+					/>
+				</DialogContent>
+			</Dialog>
 		</Card>
 	);
 }

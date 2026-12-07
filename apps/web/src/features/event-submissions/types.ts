@@ -160,6 +160,11 @@ export interface SubmissionFormValues {
 	communityUseAuthorization: boolean;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	customFields?: Record<string, any>;
+	/**
+	 * HH-ITER-R1-A5：管理员代提交的目标用户 ID。仅活动管理面在
+	 * /submissions/new?userId= 代提交态透传；缺省不发送（= 本人提交）。
+	 */
+	userId?: string;
 }
 
 export interface SubmissionCustomFieldAnswer {

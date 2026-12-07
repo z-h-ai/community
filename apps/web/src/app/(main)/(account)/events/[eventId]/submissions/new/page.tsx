@@ -1,3 +1,4 @@
+import { canManageEventRegistrations } from "@/features/permissions/events";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
@@ -12,15 +13,22 @@ import {
 	getEventById,
 	getEventRegistration,
 } from "@community/lib-server/database";
+import { db } from "@community/lib-server/database/prisma";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 interface PageProps {
 	params: Promise<{ eventId: string }>;
+	searchParams: Promise<{ userId?: string }>;
 }
 
-export default async function NewSubmissionPage({ params }: PageProps) {
+export default async function NewSubmissionPage({
+	params,
+	searchParams,
+}: PageProps) {
 	const { eventId } = await params;
+	const { userId: onBehalfParam } = await searchParams;
 	const event = await getEventById(eventId);
 
 	if (!event) {
@@ -41,6 +49,32 @@ export default async function NewSubmissionPage({ params }: PageProps) {
 				`/events/${eventId}/submissions/new`,
 			)}`,
 		);
+	}
+
+	// HH-ITER-R1-A5：管理员代提交态（/submissions/new?userId=）。仅活动
+	// 管理面（canManageEventRegistrations）或平台超管可代他人提交，否则
+	// 静默剥离 userId 回落本人投稿态（与服务端 403 闸同口径的双保险）。
+	const isOnBehalf =
+		Boolean(onBehalfParam) && onBehalfParam !== session.user.id;
+	let onBehalfUserId: string | undefined;
+	let onBehalfUserName: string | undefined;
+	if (isOnBehalf && onBehalfParam) {
+		const canProxy =
+			isAdmin(session.user) ||
+			(await canManageEventRegistrations(event.id, session.user.id));
+		if (canProxy) {
+			const targetUser = await db.user.findUnique({
+				where: { id: onBehalfParam },
+				select: { id: true, name: true, username: true },
+			});
+			if (targetUser) {
+				onBehalfUserId = targetUser.id;
+				onBehalfUserName =
+					targetUser.name || targetUser.username || targetUser.id;
+			}
+		} else {
+			redirect(`/events/${eventId}/manage?tab=submissions`);
+		}
 	}
 
 	const registration = await getEventRegistration(event.id, session.user.id);
@@ -119,11 +153,19 @@ export default async function NewSubmissionPage({ params }: PageProps) {
 	return (
 		<SubmissionPageShell
 			eyebrow="提交作品"
-			title={event.title}
-			backHref={`/events/${eventId}`}
-			backLabel="返回活动主页"
+			title={
+				onBehalfUserId
+					? `为 ${onBehalfUserName} 代提交 · ${event.title}`
+					: event.title
+			}
+			backHref={
+				onBehalfUserId
+					? `/events/${eventId}/manage?tab=submissions`
+					: `/events/${eventId}`
+			}
+			backLabel={onBehalfUserId ? "返回作品管理" : "返回活动主页"}
 		>
-			{!hasActiveRegistration && (
+			{!hasActiveRegistration && !onBehalfUserId && (
 				<div className="mb-4 rounded-[12px] border border-hh-warn-bg bg-hh-warn-bg px-4 py-3 text-[13px] leading-[1.6] text-hh-warn-text">
 					你尚未报名本活动，可直接提交作品；如需现场参与，欢迎先报名。
 				</div>
@@ -133,6 +175,8 @@ export default async function NewSubmissionPage({ params }: PageProps) {
 				eventTitle={event.title}
 				submissionFormConfig={submissionFormConfig}
 				maxTeamSize={resolveTeamMaxSize(event.hackathonConfig)}
+				onBehalfUserId={onBehalfUserId}
+				onBehalfUserName={onBehalfUserName}
 			/>
 		</SubmissionPageShell>
 	);
