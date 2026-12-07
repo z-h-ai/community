@@ -157,6 +157,31 @@ const getUserInfo = async (tokens: {
 	};
 };
 
+/**
+ * HH-ITER-R1-A6：provider config 上的 `overrideUserInfo: true` 让每次扫码登录都
+ * 用最新微信昵称/头像刷新 User.name/image——签到名单实时 join user.name，而
+ * better-auth 只在建号时写一次该资料，之后扫码登录从不刷新，昵称永远停在
+ * 建号那一刻的快照（且手机号桥接合并的老账号根本没有过这份快照）。
+ *
+ * 键名口径（已核对 better-auth 1.4.18 实装，与文档的 overrideUserInfoOnSignIn
+ * 有出入）：genericOAuth 的 provider config 上叫 `overrideUserInfo`
+ * （dist/plugins/generic-oauth/types.d.mts:141；oAuth2Callback 即微信回调路径读
+ * providerConfig.overrideUserInfo，dist/plugins/generic-oauth/routes.mjs:251）。
+ * `overrideUserInfoOnSignIn` 是插件把 config 包装成 socialProviders 后 options
+ * 里的键（dist/plugins/generic-oauth/index.mjs:121，供 core callback 读），
+ * 直接写在 config 上不生效。
+ *
+ * override 行为（dist/oauth2/link-account.mjs:65-72）安全边界，同样已核对：
+ * - 除 name/image 外还会写 email/emailVerified，email 取 mapProfileToUser 的
+ *   返回值——已绑定微信身份的用户经 findLinkedWeChatUserEmail 拿到的正是他自己
+ *   当前的邮箱（写回同值，真实邮箱不会被覆盖成占位邮箱）；
+ * - emailVerified 在写回邮箱与库内一致时保留原值，不降级；
+ * - userInfo 里微信原始字段（nickname/headimgurl/openid/unionid 等）经 adapter
+ *   factory transformInput 按 user schema 白名单过滤，不会写库。
+ *
+ * Trade-off（工单已裁决接受）：会覆盖用户在站内手动改过的名字——现场场景
+ * 微信昵称即身份；存量丢失用户下次扫码自动回填。
+ */
 export function createWeChatOAuthPlugin(options: WeChatOAuthOptions) {
 	const baseUrl = getBaseUrl();
 	const redirectURI =
@@ -183,6 +208,8 @@ export function createWeChatOAuthPlugin(options: WeChatOAuthOptions) {
 				mapProfileToUser: mapProfileToUser,
 				authentication: "post",
 				disableImplicitSignUp: false,
+				// HH-ITER-R1-A6：扫码登录刷新昵称/头像，键名口径见上方注释块
+				overrideUserInfo: true,
 			},
 
 			// 移动端微信登录 - 在微信内打开
@@ -204,6 +231,8 @@ export function createWeChatOAuthPlugin(options: WeChatOAuthOptions) {
 				mapProfileToUser: mapProfileToUser,
 				authentication: "post",
 				disableImplicitSignUp: false,
+				// HH-ITER-R1-A6：同上，扫码登录刷新昵称/头像
+				overrideUserInfo: true,
 			},
 		],
 	});
@@ -240,6 +269,8 @@ export function createDualWeChatOAuthPlugin(options: {
 				mapProfileToUser: mapProfileToUser,
 				authentication: "post",
 				disableImplicitSignUp: false,
+				// HH-ITER-R1-A6：扫码登录刷新昵称/头像，键名口径见上方注释块
+				overrideUserInfo: true,
 			},
 
 			// 手机端配置（使用服务号）
@@ -261,6 +292,8 @@ export function createDualWeChatOAuthPlugin(options: {
 				mapProfileToUser: mapProfileToUser,
 				authentication: "post",
 				disableImplicitSignUp: false,
+				// HH-ITER-R1-A6：同上，扫码登录刷新昵称/头像
+				overrideUserInfo: true,
 			},
 		],
 	});
