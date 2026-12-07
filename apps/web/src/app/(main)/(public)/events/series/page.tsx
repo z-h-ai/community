@@ -11,11 +11,9 @@ import {
 import { SubmissionReadFail } from "@/modules/public/events/submissions/SubmissionReadFail";
 import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
-import {
-	type EventSeriesSummary,
-	fetchEventSeriesList,
-} from "@community/lib-shared/api/api-fetchers";
+import type { EventSeriesSummary } from "@community/lib-shared/api/api-fetchers";
 import { cn } from "@community/lib-shared/utils";
+import { listEventSeries } from "@community/lib-server/database/prisma/queries/event-series";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { demoSeriesSummaryToEventSeriesSummary } from "./demo-view";
@@ -39,8 +37,9 @@ export const metadata: Metadata = {
  * - 标签（§10.5）：封面上类型标签 .tag ink；slug 用 .tag 默认（fill/muted）。
  * - 空态（§10.2 .card.dashed）：虚线容器 + 居中说明（HH_CARD_DASHED 口径）。
  * - 数据分支（工单 IMPL-R1-07）：demo-on 走 DemoReader.listSeries（reader
- *   直读，对齐 P081/P084 已签收模式），demo-off 仍走 fetchEventSeriesList
- *   零变化（0 次 /api/demo/*）；JSX 与真实路径共用同一份，视觉零改动。
+ *   直读，对齐 P081/P084 已签收模式），demo-off 直连 Prisma listEventSeries
+ *   （HH-ITER-R1-A4：self-fetch 依赖站点端口不可靠，读取失败回落空态）；
+ *   JSX 与真实路径共用同一份，视觉零改动。
  */
 export default async function EventSeriesListPage() {
 	// DEMO_JSON 开启 → demo 投影；关闭 → 真实 API 路径保持原样（ISOLATE）。
@@ -82,11 +81,21 @@ export default async function EventSeriesListPage() {
 			);
 		}
 	} else {
-		const result = await fetchEventSeriesList(
-			{ limit: 100 },
-			{ next: { revalidate: 60 } },
-		);
-		seriesList = result.series || [];
+		// HH-ITER-R1-A4：SSR 直连 Prisma——原 fetchEventSeriesList 走
+		// NEXT_PUBLIC_SITE_URL self-fetch，站点端口不符/内部回环不通时
+		// ECONNREFUSED → 整页 500。数据与 GET /api/event-series 同一查询
+		// （listEventSeries 原样出参，匿名口径只看 isActive: true），
+		// 读取失败回落下方空态卡片而非错误页。
+		try {
+			const result = await listEventSeries({
+				page: 1,
+				limit: 100,
+				isActive: true,
+			});
+			seriesList = (result.series ?? []) as EventSeriesSummary[];
+		} catch {
+			seriesList = [];
+		}
 	}
 
 	return (

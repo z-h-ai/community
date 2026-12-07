@@ -13,11 +13,12 @@ import { UserAvatar } from "@/modules/shared/components/UserAvatar";
 import { createDemoReader, isDemoModeEnabled } from "@/server/demo";
 import { DemoNotFoundError } from "@/server/demo/errors";
 import type { DemoSeriesDetail } from "@/server/demo/types";
-import {
-	type EventSeriesDetail,
-	fetchEventSeriesDetail,
-} from "@community/lib-shared/api/api-fetchers";
+import type { EventSeriesDetail } from "@community/lib-shared/api/api-fetchers";
 import { cn } from "@community/lib-shared/utils";
+import {
+	getEventSeriesDetailByIdentifier,
+	getEventSeriesSummaryByIdentifier,
+} from "@community/lib-server/database/prisma/queries/event-series";
 import { EventSeriesSubscriptionButton } from "@community/ui/shared/EventSeriesSubscriptionButton";
 import { Badge } from "@community/ui/ui/badge";
 import type { Metadata } from "next";
@@ -102,20 +103,26 @@ export async function generateMetadata({
 		};
 	}
 
-	const detail = await fetchEventSeriesDetail(slug, {
-		next: { revalidate: 60 },
-	});
-	if (!detail) {
+	// HH-ITER-R1-A4：SSR 直连 Prisma（self-fetch 依赖站点端口，断连会让
+	// metadata 生成一并 500）；读取失败回落默认元数据。
+	try {
+		const series = await getEventSeriesSummaryByIdentifier(slug);
+		if (!series || !series.isActive) {
+			return {
+				title: "系列活动不存在",
+			};
+		}
 		return {
-			title: "系列活动不存在",
+			title: `${series.title} · 系列活动`,
+			description:
+				series.description ||
+				`查看 ${series.title} 的即将开始与历史活动。`,
+		};
+	} catch {
+		return {
+			title: "系列活动",
 		};
 	}
-
-	return {
-		title: `${detail.title} · 系列活动`,
-		description:
-			detail.description || `查看 ${detail.title} 的即将开始与历史活动。`,
-	};
 }
 
 /**
@@ -131,7 +138,8 @@ export async function generateMetadata({
  * - 空态（§10.2 .card.dashed）：虚线容器 + 居中说明。
  * - 数据分支（工单 IMPL-R1-07）：demo-on 走 DemoReader.getSeries（reader
  *   直读，对齐 P081 已签收模式），归档系列非管理者 / 未知 slug 同真实口径
- *   notFound()；demo-off 仍走 fetchEventSeriesDetail + notFound() 零变化。
+ *   notFound()；demo-off 直连 Prisma getEventSeriesDetailByIdentifier
+ *   （HH-ITER-R1-A4：self-fetch 依赖站点端口不可靠，读取失败回落 read-fail）。
  */
 export default async function EventSeriesDetailPage({
 	params,
@@ -177,9 +185,28 @@ export default async function EventSeriesDetailPage({
 			);
 		}
 	} else {
-		detail = await fetchEventSeriesDetail(slug, {
-			next: { revalidate: 60 },
-		});
+		// HH-ITER-R1-A4：SSR 直连 Prisma——原 fetchEventSeriesDetail 走
+		// NEXT_PUBLIC_SITE_URL self-fetch，站点端口不符/内部回环不通时
+		// ECONNREFUSED → 整页 500。归档/未知 slug 与匿名 API 同口径
+		// notFound()（isActive 闸在 try 外判，不吞 notFound 的控制流标记）；
+		// 库不可达回落上方 read-fail 状态组件，不再折叠成 500。
+		try {
+			const series = await getEventSeriesDetailByIdentifier(slug);
+			detail =
+				series && series.isActive
+					? (series as unknown as EventSeriesDetail)
+					: null;
+		} catch {
+			return (
+				<SubmissionReadFail
+					eventId={slug}
+					title="系列详情暂时读不到"
+					description="数据服务没有响应。可以稍后重试，或先回系列列表。"
+					backHref="/events/series"
+					backLabel="返回系列列表"
+				/>
+			);
+		}
 	}
 	if (!detail) {
 		notFound();
