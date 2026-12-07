@@ -4,57 +4,28 @@ import {
 } from "@/modules/account/auth/components/huahuo-form";
 import { Button } from "@community/ui/ui/button";
 import type { UseFormHandleSubmit } from "react-hook-form";
-import { toast } from "sonner";
 import type { EventFormData } from "./types";
 
 interface FormActionsProps {
 	onSubmit: (data: any, status?: "DRAFT" | "PUBLISHED") => void;
-	onSaveAsTemplate?: (data: any) => void;
 	handleSubmit: UseFormHandleSubmit<EventFormData>;
 	// T-EV2-03: 保存草稿不走全量校验，由父组件直接以当前表单值构造 payload
 	onSaveDraft: () => void;
 	isLoading?: boolean;
 	isEdit?: boolean;
 	isEditMode?: boolean;
-	hideTemplateAction?: boolean;
 }
 
 export function FormActions({
 	onSubmit,
-	onSaveAsTemplate,
 	handleSubmit,
 	onSaveDraft,
 	isLoading = false,
 	isEdit = false,
 	isEditMode = false,
-	hideTemplateAction = false,
 }: FormActionsProps) {
-	const handleSaveAsTemplate = () => {
-		handleSubmit(
-			(data) => {
-				console.log("Saving as template with data:", data);
-				onSaveAsTemplate?.(data);
-			},
-			(errors) => {
-				console.error("Form validation errors (template):", errors);
-				// 显示具体的验证错误
-				const errorMessages = Object.entries(errors)
-					.map(([field, error]) => {
-						const fieldName =
-							{
-								title: "活动标题",
-								richContent: "活动详情",
-								startTime: "开始时间",
-								endTime: "结束时间",
-								location: "活动地点",
-							}[field] || field;
-						return `${fieldName}: ${error?.message || "验证失败"}`;
-					})
-					.join("\n");
-				toast.error(`保存模板失败，请完善以下字段：\n${errorMessages}`);
-			},
-		)();
-	};
+	// HH-ITER-R1-A3：「保存为模板」用户侧链路下线（EventTemplate 模型与
+	// /admin/templates 管理页保留），动作区收敛为「保存草稿 + 发布/更新」。
 
 	// T-EV2-03: 草稿保存跳过 form 全量校验，仅要求 title（前后端口径一致）
 	const handleSaveDraft = () => {
@@ -63,17 +34,6 @@ export function FormActions({
 
 	return (
 		<div className="flex flex-wrap justify-end gap-3">
-			{onSaveAsTemplate && !hideTemplateAction && (
-				<Button
-					type="button"
-					variant="secondary"
-					disabled={isLoading}
-					onClick={handleSaveAsTemplate}
-					className={HH_BTN_GHOST}
-				>
-					保存为模板
-				</Button>
-			)}
 			<Button
 				type="button"
 				variant="outline"

@@ -22,7 +22,6 @@ import { EventRegistrationsTab } from "@/modules/account/events/components/Event
 import { EventStatusBanner } from "@/modules/account/events/components/EventStatusBanner";
 import { HackathonManagement } from "@/modules/account/events/components/HackathonManagement";
 import { QRScanner } from "@/modules/account/events/components/QRScanner";
-import { SaveTemplateModal } from "@/modules/account/events/components/SaveTemplateModal";
 import { VolunteerManagement } from "@/modules/account/events/components/VolunteerManagement";
 import { EventAwardsManager } from "@/modules/account/events/components/submissions/EventAwardsManager";
 import { EventSubmissionsManager } from "@/modules/account/events/components/submissions/EventSubmissionsManager";
@@ -79,7 +78,6 @@ export default function EventManagePage() {
 	const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
 	const [isEventQRGeneratorOpen, setIsEventQRGeneratorOpen] = useState(false);
 	const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-	const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false);
 
 	// 初始化：根据 URL hash 设置当前 Tab，便于通过链接直接定位
 	useEffect(() => {
@@ -448,12 +446,6 @@ export default function EventManagePage() {
 						coverImage: event.coverImage,
 						richContent: event.richContent,
 					}}
-				/>
-
-				<SaveTemplateModal
-					isOpen={isSaveTemplateOpen}
-					onClose={() => setIsSaveTemplateOpen(false)}
-					eventId={eventId}
 				/>
 			</div>
 		</div>

@@ -22,13 +22,9 @@ import {
 import type { SubmissionFormConfig } from "@/features/event-submissions/types";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import { EventCreateForm } from "@/modules/account/events/components/EventCreateForm";
-import type {
-	EventFormData,
-	EventSeriesOption,
-} from "@/modules/account/events/components/types";
+import type { EventSeriesOption } from "@/modules/account/events/components/types";
 import { formatForDatetimeLocal } from "@/modules/account/events/utils/date-utils";
 import { normalizeSubmissionFormConfig } from "@/modules/account/events/utils/submission-form";
-import { extractErrorMessage as extractTemplateErrorMessage } from "@/modules/account/events/utils/template-helpers";
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { cacheInvalidation } from "@community/lib-client/cache-config";
@@ -359,7 +355,13 @@ export default function EventEditPage() {
 				// 避免返回列表页时 staleTime 窗口内仍展示编辑前的旧内容
 				cacheInvalidation.onEventUpdate(queryClient, eventId);
 				if (isDraftAction) {
-					toast.success("草稿已暂存");
+					// HH-ITER-R1-A3：草稿箱入口落地后，暂存文案引导去草稿箱
+					toast.success("草稿已暂存，可在草稿箱继续编辑", {
+						action: {
+							label: "去草稿箱",
+							onClick: () => router.push("/events/drafts"),
+						},
+					});
 				} else {
 					// 非「保存草稿」路径文案维持原口径（含主按钮存 DRAFT 场景）
 					const actionText =
@@ -405,46 +407,6 @@ export default function EventEditPage() {
 			toast.error(actionsT("updateError"));
 		} finally {
 			setIsSubmitting(false);
-		}
-	};
-
-	const handleSaveAsTemplate = async (data: EventFormData) => {
-		const templateName = `${data.title} - 模板`;
-		const templateDescription = `基于活动"${data.title}"创建的模板`;
-
-		try {
-			const response = await fetch(
-				`/api/events/${eventId}/save-as-template`,
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({
-						name: templateName,
-						description: templateDescription,
-						organizationId:
-							data.organizationId === "none"
-								? undefined
-								: data.organizationId,
-					}),
-				},
-			);
-
-			if (!response.ok) {
-				const message = await extractTemplateErrorMessage(
-					response,
-					"保存模板失败",
-				);
-				throw new Error(message);
-			}
-
-			toast.success("模板保存成功！");
-		} catch (error) {
-			console.error("Error saving template:", error);
-			toast.error(
-				error instanceof Error ? error.message : "保存模板失败",
-			);
 		}
 	};
 
@@ -765,7 +727,6 @@ export default function EventEditPage() {
 						eventSeriesOptions={eventSeriesOptions}
 						volunteerRoles={volunteerRoles}
 						onSubmit={handleSubmit}
-						onSaveAsTemplate={handleSaveAsTemplate}
 						isLoading={isSubmitting}
 						defaultValues={formDefaultValues}
 						isEdit={true}

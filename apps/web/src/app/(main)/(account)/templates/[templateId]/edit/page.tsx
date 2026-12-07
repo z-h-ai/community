@@ -373,7 +373,6 @@ export default function TemplateEditPage(props: {
 						volunteerRoles={volunteerRoles}
 						initialData={formData}
 						isEditMode={true}
-						hideTemplateAction={true}
 					/>
 				</div>
 			</div>

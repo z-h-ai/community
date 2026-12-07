@@ -28,14 +28,7 @@ import {
 	type EventCopySource,
 	EventCreateForm,
 } from "@/modules/account/events/components/EventCreateForm";
-import type {
-	EventFormData,
-	EventSeriesOption,
-} from "@/modules/account/events/components/types";
-import {
-	buildTemplatePayload,
-	extractErrorMessage as extractTemplateErrorMessage,
-} from "@/modules/account/events/utils/template-helpers";
+import type { EventSeriesOption } from "@/modules/account/events/components/types";
 import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-user-organizations";
 import { GradientCover } from "@/modules/public/events/components/GradientCover";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
@@ -369,9 +362,12 @@ export default function CreateEventPage() {
 			);
 			const actionText = status === "DRAFT" ? "保存为草稿" : "发布";
 			toast.success(`活动${actionText}成功！`);
-			// 统一跳转到活动管理页面
+			// HH-ITER-R1-A3：保存草稿落地草稿箱（可继续编辑/发布/删除）；
+			// 发布路径维持跳活动管理页
 			router.push(
-				`/events/${result.data.shortId || result.data.id}/manage`,
+				status === "DRAFT"
+					? "/events/drafts"
+					: `/events/${result.data.shortId || result.data.id}/manage`,
 			);
 		} catch (error) {
 			console.error("Error creating event:", error);
@@ -395,49 +391,6 @@ export default function CreateEventPage() {
 			toast.error(errorMessage);
 		} finally {
 			setIsLoading(false);
-		}
-	};
-
-	const handleSaveAsTemplate = async (rawData: EventFormData) => {
-		const templateName = `${rawData.title} - 模板`;
-		const templateDescription = `基于活动"${rawData.title}"创建的模板`;
-		const templateType =
-			rawData.type === "HACKATHON"
-				? "HACKATHON_LEARNING"
-				: rawData.type === "MEETUP"
-					? "MEETUP"
-					: "CUSTOM";
-
-		const payload = buildTemplatePayload(rawData, {
-			name: templateName,
-			description: templateDescription,
-			type: templateType,
-			isPublic: false,
-		});
-
-		try {
-			const response = await fetch("/api/event-templates", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(payload),
-			});
-
-			if (!response.ok) {
-				const message = await extractTemplateErrorMessage(
-					response,
-					"保存模板失败",
-				);
-				throw new Error(message);
-			}
-
-			toast.success("模板保存成功！");
-		} catch (error) {
-			console.error("Error saving template:", error);
-			toast.error(
-				error instanceof Error ? error.message : "保存模板失败",
-			);
 		}
 	};
 
@@ -716,7 +669,6 @@ export default function CreateEventPage() {
 								eventSeriesOptions={eventSeriesOptions}
 								volunteerRoles={volunteerRoles}
 								onSubmit={handleSubmit}
-								onSaveAsTemplate={handleSaveAsTemplate}
 								isLoading={isLoading}
 								sourceEvent={selectedSourceEvent}
 								user={user ? { email: user.email } : undefined}

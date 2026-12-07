@@ -13,7 +13,11 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { PlusIcon, Square2StackIcon } from "@heroicons/react/24/outline";
+import {
+	PencilSquareIcon,
+	PlusIcon,
+	Square2StackIcon,
+} from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -162,6 +166,18 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 						<Link href="/events/series">
 							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
 							系列活动
+						</Link>
+					</Button>
+					{/* HH-ITER-R1-A3：草稿箱次级入口——保存草稿的统一落地页，
+						游客点击走 /events/drafts 登录门 */}
+					<Button
+						asChild
+						variant="outline"
+						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
+					>
+						<Link href="/events/drafts">
+							<PencilSquareIcon className="mr-1 h-3.5 w-3.5" />
+							草稿箱
 						</Link>
 					</Button>
 					<Button

@@ -62,6 +62,7 @@ import {
 	DocumentTextIcon,
 	HandThumbUpIcon,
 	IdentificationIcon,
+	PencilSquareIcon,
 	RectangleStackIcon,
 	ShieldCheckIcon,
 	SparklesIcon,
@@ -196,6 +197,15 @@ export default function MePage() {
 			href: "/events?tab=manage",
 			count: organizedEvents.length,
 			icon: CalendarDaysIcon,
+		},
+		{
+			// HH-ITER-R1-A3：草稿箱——保存草稿的统一落地入口
+			title: "草稿箱",
+			href: "/events/drafts",
+			count: organizedEvents.filter(
+				(event: { status: string }) => event.status === "DRAFT",
+			).length,
+			icon: PencilSquareIcon,
 		},
 		{
 			title: t("tab_nav.tasks"),
