@@ -56,6 +56,7 @@ import { versionRouter } from "./routes/version";
 import volunteerRolesRouter from "./routes/volunteer-roles";
 import { webhooksRouter } from "./routes/webhooks";
 import { websitesRouter } from "./routes/websites";
+import worksRouter from "./routes/works";
 
 export const app = new Hono().basePath("/api");
 
@@ -97,6 +98,7 @@ app.route("/", authRouter) // 🔧 Better Auth处理 /auth/* 路径
 	.route("/event-templates", eventTemplatesRouter)
 	.route("/event-series", eventSeriesRouter)
 	.route("/", eventProjectsRouter)
+	.route("/", worksRouter)
 	.route("/", hackathonRouter)
 	.route("/", certificatesRouter)
 	.route("/comments", commentsRouter)

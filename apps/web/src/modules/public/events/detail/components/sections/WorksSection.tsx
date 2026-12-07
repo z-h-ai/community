@@ -110,8 +110,10 @@ export function WorksSection({
 		: `/events/${eventId}/submissions/new`;
 	const unauthenticatedSubmissionHref = `/events/${eventId}/submissions`;
 
+	// HH-ITER-R1-A6：「查看全部作品」升级为全站作品广场 /works（聚合全部
+	// 公开活动作品）；本场完整画廊仍可经 /events/:eventId/submissions 到达
 	const handleViewAll = () => {
-		window.location.assign(`/events/${eventId}/submissions`);
+		window.location.assign("/works");
 	};
 
 	const handleSubmit = () => {

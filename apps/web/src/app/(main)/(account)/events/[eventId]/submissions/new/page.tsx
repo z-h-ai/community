@@ -1,4 +1,3 @@
-import { canManageEventRegistrations } from "@/features/permissions/events";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
 import {
@@ -6,6 +5,7 @@ import {
 	isSubmissionDeadlinePassed,
 } from "@/features/event-submissions/utils/submission-deadline";
 import { resolveTeamMaxSize } from "@/features/event-submissions/utils/team-join-policy";
+import { canManageEventRegistrations } from "@/features/permissions/events";
 import { getSession } from "@/modules/account/auth/lib/server";
 import { EventSubmissionForm } from "@/modules/account/events/components/submissions/EventSubmissionForm";
 import { SubmissionPageShell } from "@/modules/account/events/components/submissions/SubmissionPageShell";

@@ -464,16 +464,14 @@ export function EventSubmissionForm({
 							}),
 						)
 				: undefined,
-			// 网页快照（tasks 4.6）：仅在链接字段启用时携带；「未改动不发」
-			// 由 resolvePageSnapshotPayload 裁决（一致 → 不带字段，避免重复
-			// 触发服务端图片审核；移除 → null）
-			pageSnapshot: demoUrlEnabled
-				? resolvePageSnapshotPayload(
-						(restValues.pageSnapshot ??
-							null) as SubmissionPageSnapshot | null,
-						initialData?.pageSnapshot ?? null,
-					)
-				: undefined,
+			// 网页快照：HH-ITER-R1-A6 起创建必填、独立于链接字段开关，恒携带；
+			// 「未改动不发」由 resolvePageSnapshotPayload 裁决（一致 → 不带字段，
+			// 避免重复触发服务端图片审核；移除 → null）
+			pageSnapshot: resolvePageSnapshotPayload(
+				(restValues.pageSnapshot ??
+					null) as SubmissionPageSnapshot | null,
+				initialData?.pageSnapshot ?? null,
+			),
 			customFields: normalizedCustomFields,
 		};
 	};
@@ -538,6 +536,17 @@ export function EventSubmissionForm({
 		) {
 			toast.error(`请填写 ${demoUrlLabel}`);
 			return;
+		}
+
+		// HH-ITER-R1-A6：创建时网页快照必填（与服务端 400 同口径）。
+		// 编辑态不加此闸——update/PATCH 不强制快照。
+		if (mode === "create") {
+			const snapshotValue = (formValues.pageSnapshot ??
+				null) as SubmissionPageSnapshot | null;
+			if (!snapshotValue?.url) {
+				toast.error("请截取或上传作品页面快照");
+				return;
+			}
 		}
 
 		if (attachmentsEnabled && attachmentsRequired) {
@@ -690,80 +699,74 @@ export function EventSubmissionForm({
 									/>
 								)}
 								{demoUrlEnabled && (
-									<>
-										<FormField
-											control={form.control}
-											name="demoUrl"
-											render={({ field }) => (
-												<FormItem>
-													<FormLabel
-														className={
-															HH_FIELD_LABEL
-														}
-													>
-														{demoUrlLabel}{" "}
-														{demoUrlRequired ? (
-															<span
-																className={
-																	HH_REQUIRED_STAR
-																}
-															>
-																*
-															</span>
-														) : (
-															<span className="text-xs font-normal text-hh-muted">
-																(选填)
-															</span>
-														)}
-													</FormLabel>
-													<FormControl>
-														<Input
-															className={HH_INPUT}
-															placeholder={
-																demoUrlPlaceholder
+									<FormField
+										control={form.control}
+										name="demoUrl"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel
+													className={HH_FIELD_LABEL}
+												>
+													{demoUrlLabel}{" "}
+													{demoUrlRequired ? (
+														<span
+															className={
+																HH_REQUIRED_STAR
 															}
-															{...field}
-														/>
-													</FormControl>
-													{demoUrlDescription && (
-														<FormDescription
-															className={cn(
-																"mt-1.5",
-																HH_FIELD_HELP,
-															)}
 														>
-															{demoUrlDescription}
-														</FormDescription>
+															*
+														</span>
+													) : (
+														<span className="text-xs font-normal text-hh-muted">
+															(选填)
+														</span>
 													)}
-													<FormMessage
-														className={
-															HH_FIELD_ERROR
+												</FormLabel>
+												<FormControl>
+													<Input
+														className={HH_INPUT}
+														placeholder={
+															demoUrlPlaceholder
 														}
+														{...field}
 													/>
-												</FormItem>
-											)}
-										/>
-										{/* 网页快照（tasks 4.6）：仅链接字段启用时出现在链接输入框下方 */}
-										<FormField
-											control={form.control}
-											name="pageSnapshot"
-											render={({ field }) => (
-												<FormItem>
-													<PageSnapshotField
-														eventId={eventId}
-														value={
-															(field.value ??
-																null) as SubmissionPageSnapshot | null
-														}
-														onChange={
-															field.onChange
-														}
-													/>
-												</FormItem>
-											)}
-										/>
-									</>
+												</FormControl>
+												{demoUrlDescription && (
+													<FormDescription
+														className={cn(
+															"mt-1.5",
+															HH_FIELD_HELP,
+														)}
+													>
+														{demoUrlDescription}
+													</FormDescription>
+												)}
+												<FormMessage
+													className={HH_FIELD_ERROR}
+												/>
+											</FormItem>
+										)}
+									/>
 								)}
+								{/* 网页快照：HH-ITER-R1-A6 起创建必填（编辑不强制），不再
+								    依赖链接字段开关——关闭「项目链接」的活动同样要求快照 */}
+								<FormField
+									control={form.control}
+									name="pageSnapshot"
+									render={({ field }) => (
+										<FormItem>
+											<PageSnapshotField
+												eventId={eventId}
+												required={mode === "create"}
+												value={
+													(field.value ??
+														null) as SubmissionPageSnapshot | null
+												}
+												onChange={field.onChange}
+											/>
+										</FormItem>
+									)}
+								/>
 							</div>
 							<FormField
 								control={form.control}

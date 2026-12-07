@@ -13,7 +13,6 @@ import {
 import type { SubmissionPageSnapshot } from "@/features/event-submissions/types";
 import { normalizeSubmissionFormConfig } from "@/features/event-submissions/utils";
 import { isEventSubmissionsEnabled } from "@/features/event-submissions/utils/is-event-submissions-enabled";
-import { canManageEventRegistrations } from "@/features/permissions/events";
 import {
 	TEAM_JOIN_BLOCK_ERRORS,
 	type TeamJoinBlockReason,
@@ -25,12 +24,13 @@ import {
 } from "@/features/event-submissions/utils/team-join-policy";
 import { MAX_TEAM_SIZE_LIMIT } from "@/features/hackathon/config";
 import { NotificationService } from "@/features/notifications/service";
+import { canManageEventRegistrations } from "@/features/permissions/events";
 import { config } from "@community/config";
 import { auth } from "@community/lib-server/auth/auth";
-import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { ensureImageSafe } from "@community/lib-server/content-moderation";
 import { findEventByIdOrShortId } from "@community/lib-server/database";
 import { db } from "@community/lib-server/database/prisma";
+import { isAdmin } from "@community/lib-shared/auth/permissions";
 import { zValidator } from "@hono/zod-validator";
 import type { Prisma, Project, SubmissionStatus } from "@prisma/client";
 import { Hono } from "hono";
@@ -100,6 +100,22 @@ export const pageSnapshotSchema = z.object({
 });
 
 type PageSnapshotInput = z.infer<typeof pageSnapshotSchema>;
+
+/**
+ * HH-ITER-R1-A6：投稿网页快照在创建时必填（投屏展示依赖快照兜底）。
+ * schema 层保持 optional（create/update 共用 baseSubmissionSchema，
+ * 在那里强制会把编辑也拦下），闸抽成纯函数仅由 create 处理器接线；
+ * 独立于 demoUrlEnabled——活动关闭「项目链接」时快照同样必填。
+ */
+export function assertPageSnapshotRequired(
+	pageSnapshot: PageSnapshotInput | null | undefined,
+): void {
+	if (!pageSnapshot?.url) {
+		throw new HTTPException(400, {
+			message: "网页快照（pageSnapshot）为必填",
+		});
+	}
+}
 
 const baseSubmissionSchema = z.object({
 	name: z.string().min(1).max(50),
@@ -181,7 +197,8 @@ const userSummarySelect = {
 	region: true,
 	currentWorkOn: true,
 };
-const submissionInclude = {
+// HH-ITER-R1-A6：export 供作品广场复用同一关联装载
+export const submissionInclude = {
 	project: {
 		include: {
 			attachments: {
@@ -240,7 +257,7 @@ const submissionInclude = {
 	},
 } satisfies Prisma.EventProjectSubmissionInclude;
 
-type SubmissionWithRelations = Prisma.EventProjectSubmissionGetPayload<{
+export type SubmissionWithRelations = Prisma.EventProjectSubmissionGetPayload<{
 	include: typeof submissionInclude;
 }>;
 
@@ -616,6 +633,10 @@ const app = new Hono()
 					});
 				}
 
+				// HH-ITER-R1-A6：创建时网页快照必填，独立于 demoUrlEnabled
+				//（编辑/部分更新不加此闸）
+				assertPageSnapshotRequired(payload.pageSnapshot);
+
 				if (attachmentsRequired) {
 					const attachmentCount = payload.attachments?.length ?? 0;
 					if (attachmentCount === 0) {
@@ -638,12 +659,11 @@ const app = new Hono()
 					});
 				}
 
-				// add-event-submission-showcase §8/§11：网页快照随创建写入；活动
-				// 禁用「项目链接」时忽略（与 sanitizedDemoUrl 同口径）。快照是
-				// 公开图片，新增时走同一图片审核链。
-				const pageSnapshot = demoUrlEnabled
-					? (payload.pageSnapshot ?? null)
-					: null;
+				// add-event-submission-showcase §8/§11：网页快照随创建写入。
+				// HH-ITER-R1-A6 起快照必填且独立于 demoUrlEnabled——活动禁用
+				// 「项目链接」时快照照常接收保存（必填闸见上方
+				// assertPageSnapshotRequired）。快照是公开图片，走同一图片审核链。
+				const pageSnapshot = payload.pageSnapshot ?? null;
 				if (pageSnapshot) {
 					await ensureSubmissionPageSnapshotSafe(pageSnapshot, {
 						userId: session.user.id,
@@ -2050,7 +2070,9 @@ export function serializeSubmissionPageSnapshot(submission: {
 	};
 }
 
-function serializeSubmission(
+// HH-ITER-R1-A6：export 供全站作品广场（/api/works/plaza 与 /works 页）
+// 复用同一公开裁剪口径（不复制序列化逻辑）
+export function serializeSubmission(
 	submission: SubmissionWithRelations,
 	options: { rank?: number; includePrivateFields?: boolean } = {},
 ) {

@@ -15,6 +15,7 @@ import {
 } from "@community/ui/ui/tabs";
 import {
 	PencilSquareIcon,
+	PhotoIcon,
 	PlusIcon,
 	Square2StackIcon,
 } from "@heroicons/react/24/outline";
@@ -125,6 +126,17 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 							系列活动
 						</Link>
 					</Button>
+					{/* HH-ITER-R1-A6：全站作品广场公开入口（游客可见，/works 为 PUB 页） */}
+					<Button
+						asChild
+						variant="outline"
+						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
+					>
+						<Link href="/works">
+							<PhotoIcon className="mr-1 h-3.5 w-3.5" />
+							作品广场
+						</Link>
+					</Button>
 				</div>
 				{shouldShowVisitorLoginBanner(isAuthenticated) ? (
 					<div className="mb-4">
@@ -178,6 +190,17 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 						<Link href="/events/drafts">
 							<PencilSquareIcon className="mr-1 h-3.5 w-3.5" />
 							草稿箱
+						</Link>
+					</Button>
+					{/* HH-ITER-R1-A6：全站作品广场公开入口（游客可见，/works 为 PUB 页） */}
+					<Button
+						asChild
+						variant="outline"
+						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
+					>
+						<Link href="/works">
+							<PhotoIcon className="mr-1 h-3.5 w-3.5" />
+							作品广场
 						</Link>
 					</Button>
 					<Button

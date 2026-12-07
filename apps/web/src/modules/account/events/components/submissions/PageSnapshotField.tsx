@@ -11,6 +11,7 @@ import {
 } from "@/features/event-submissions/page-snapshot-utils";
 import type { SubmissionPageSnapshot } from "@/features/event-submissions/types";
 import { useScreenCapture } from "@/features/event-submissions/use-screen-capture";
+import { HH_REQUIRED_STAR } from "@/modules/account/events/components/submissions/huahuo-submissions";
 import {
 	HH_BTN_GHOST_SM,
 	HH_BTN_PRIMARY,
@@ -44,6 +45,8 @@ interface PageSnapshotFieldProps {
 	value: SubmissionPageSnapshot | null;
 	onChange: (value: SubmissionPageSnapshot | null) => void;
 	disabled?: boolean;
+	/** HH-ITER-R1-A6：创建投稿时快照必填（编辑态不强制） */
+	required?: boolean;
 }
 
 interface PendingSnapshot {
@@ -87,6 +90,7 @@ export function PageSnapshotField({
 	value,
 	onChange,
 	disabled = false,
+	required = false,
 }: PageSnapshotFieldProps) {
 	const { captureScreenFrame } = useScreenCapture();
 	const [captureSupported, setCaptureSupported] = useState(false);
@@ -290,6 +294,7 @@ export function PageSnapshotField({
 		<div ref={rootRef} className="space-y-2">
 			<p className="text-xs leading-[1.6] text-hh-muted">
 				截取作品页面的一张画面，用于投屏展示
+				{required && <span className={HH_REQUIRED_STAR}>*必填</span>}
 			</p>
 
 			{/* 文件选择入口：所有环境都有（隐藏 input 供卡片态「重新选择」复用） */}

@@ -53,6 +53,21 @@ vi.mock("@community/lib-server/database/prisma", () => ({
 	db: dbMock,
 }));
 
+// HH-ITER-R1-A6：创建时快照必填 → create 路径会走图片审核链，按既有
+// 范式 mock 放行（update-event-deadline-guard.test.ts 同款）
+vi.mock("@community/lib-server/content-moderation", () => ({
+	ContentType: {
+		EVENT_TITLE: "EVENT_TITLE",
+		EVENT_SHORT_DESCRIPTION: "EVENT_SHORT_DESCRIPTION",
+		EVENT_RICH_CONTENT: "EVENT_RICH_CONTENT",
+	},
+	createContentValidator: () => async () => ({ isValid: true, errors: [] }),
+	ensureImageSafe: vi.fn(async () => ({
+		isApproved: true,
+		reason: null,
+		result: {},
+	})),
+}));
 vi.mock("@/features/notifications/service", () => ({
 	NotificationService: { createNotification: vi.fn() },
 }));
@@ -153,6 +168,14 @@ function createSubmission(payload: Record<string, unknown>) {
 		body: JSON.stringify({
 			name: "火花队作品",
 			communityUseAuthorization: true,
+			// HH-ITER-R1-A6：创建时网页快照必填（闸在处理器，PATCH 不加）
+			pageSnapshot: {
+				url: "/api/uploads/file/team-capacity-snapshot.png",
+				capturedAt: null,
+				width: null,
+				height: null,
+				source: "upload",
+			},
 			...payload,
 		}),
 	});
