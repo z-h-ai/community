@@ -168,41 +168,8 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 					</div>
 				</div>
 				<div className="flex flex-col gap-3 md:flex-row md:items-center">
-					{/* DEF-EVENTS-017（B3）：系列活动列表页软孤儿收口——/events 页头
-						补公开入口（同游客分支），置于创建入口左侧次要位 */}
-					<Button
-						asChild
-						variant="outline"
-						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
-					>
-						<Link href="/events/series">
-							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
-							系列活动
-						</Link>
-					</Button>
-					{/* HH-ITER-R1-A3：草稿箱次级入口——保存草稿的统一落地页，
-						游客点击走 /events/drafts 登录门 */}
-					<Button
-						asChild
-						variant="outline"
-						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
-					>
-						<Link href="/events/drafts">
-							<PencilSquareIcon className="mr-1 h-3.5 w-3.5" />
-							草稿箱
-						</Link>
-					</Button>
-					{/* HH-ITER-R1-A6：全站作品广场公开入口（游客可见，/works 为 PUB 页） */}
-					<Button
-						asChild
-						variant="outline"
-						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
-					>
-						<Link href="/works">
-							<PhotoIcon className="mr-1 h-3.5 w-3.5" />
-							作品广场
-						</Link>
-					</Button>
+					{/* HH-ITER-R2-B2：入口重排——创建活动（primary）置首，其后
+						草稿箱（强调）→ 作品广场 → 系列活动，主操作视线最先触达 */}
 					<Button
 						asChild
 						variant="pill"
@@ -220,6 +187,44 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 						<Link href="/events/create">
 							<PlusIcon className="mr-1 h-3.5 w-3.5" />
 							{t("eventManagement.createEvent")}
+						</Link>
+					</Button>
+					{/* HH-ITER-R1-A3 → R2-B2：草稿箱入口加强——由 ghost outline 升级
+						为语义强调色（橙底浅 + 橙描边 + 橙字），仍让位于创建活动 primary；
+						游客点击走 /events/drafts 登录门 */}
+					<Button
+						asChild
+						variant="outline"
+						className={cn(
+							"w-full border-hh-primary/45 bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft/70 md:w-auto",
+						)}
+					>
+						<Link href="/events/drafts">
+							<PencilSquareIcon className="mr-1 h-3.5 w-3.5" />
+							草稿箱
+						</Link>
+					</Button>
+					{/* HH-ITER-R1-A6：全站作品广场公开入口（游客可见，/works 为 PUB 页） */}
+					<Button
+						asChild
+						variant="outline"
+						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
+					>
+						<Link href="/works">
+							<PhotoIcon className="mr-1 h-3.5 w-3.5" />
+							作品广场
+						</Link>
+					</Button>
+					{/* DEF-EVENTS-017（B3）：系列活动列表页软孤儿收口——/events 页头
+						公开入口（同游客分支），R2-B2 起置于组尾次要位 */}
+					<Button
+						asChild
+						variant="outline"
+						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
+					>
+						<Link href="/events/series">
+							<Square2StackIcon className="mr-1 h-3.5 w-3.5" />
+							系列活动
 						</Link>
 					</Button>
 					{/* 分段器（.seg 语言，选中 ink；移动/桌面同一控件） */}
