@@ -1,6 +1,8 @@
 export const CATEGORY_PREFIXES = [
 	"/events",
 	"/projects",
+	// HH-ITER-R2 B3：/works 作品广场纳入栏目口径（列表页显示移动栏目条）
+	"/works",
 	"/orgs",
 	"/tasks",
 	"/posts",

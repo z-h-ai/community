@@ -56,13 +56,21 @@ interface TopNavItem {
 
 /** 桌面主项（full-style.md「顶栏容量」：活动/作品/动态/任务/排行榜为主项）
  * 2026-11-26 用户裁决：导航栏暂时只保留「活动」——其余主项与「更多」收纳
- * 一并隐藏（通知/设置仍可经账号胶囊→/me 与移动端 TabBar 达成）。恢复置 true。 */
+ * 一并隐藏（通知/设置仍可经账号胶囊→/me 与移动端 TabBar 达成）。恢复置 true。
+ * HH-ITER-R2 B3（2026-12-07 用户裁决）：放行口径更新为「活动+作品广场」
+ * （works 指向 /works 作品广场；projects 作品集仍隐藏）。 */
 const SHOW_FULL_NAV = false;
 const PRIMARY_NAV: TopNavItem[] = [
 	{
 		key: "events",
 		label: "tab_nav.events",
 		href: "/events",
+		isI18nKey: true,
+	},
+	{
+		key: "works",
+		label: "tab_nav.works",
+		href: "/works",
 		isI18nKey: true,
 	},
 	{
@@ -173,7 +181,10 @@ export function TopBar({ className }: { className?: string }) {
 	const primaryItems = useMemo(
 		() =>
 			PRIMARY_NAV.filter(
-				(item) => SHOW_FULL_NAV || item.key === "events",
+				(item) =>
+					SHOW_FULL_NAV ||
+					item.key === "events" ||
+					item.key === "works",
 			).map((item) => ({
 				...item,
 				label: t(item.label),

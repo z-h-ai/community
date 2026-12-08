@@ -12,6 +12,8 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 const CATEGORY_ROUTES = [
 	{ key: "events", href: "/events" },
 	{ key: "projects", href: "/projects" },
+	// HH-ITER-R2 B3：作品广场（/works）新增项；「作品」(projects 作品集) 不动
+	{ key: "works", href: "/works" },
 	{ key: "orgs", href: "/orgs" },
 	{ key: "tasks", href: "/tasks" },
 	{ key: "posts", href: "/posts" },
@@ -170,6 +172,7 @@ export function MobileCategoryNav({ className }: { className?: string }) {
 	const labelMap: Record<string, string> = {
 		events: t("events"),
 		projects: t("projects"),
+		works: t("works"),
 		orgs: t("organizations"),
 		tasks: t("tasks"),
 		posts: t("posts"),
