@@ -361,7 +361,19 @@ export default function CreateEventPage() {
 				result.data.shortId || result.data.id,
 			);
 			const actionText = status === "DRAFT" ? "保存为草稿" : "发布";
-			toast.success(`活动${actionText}成功！`);
+			// HH-ITER-R2-B2：保存草稿 toast 补「去草稿箱」action（逐字对齐
+			// edit-client 范式），形成「存草稿必见草稿箱」闭环；跳转目标与
+			// 下方 router.push 同路径（DRAFT 落草稿箱）
+			if (status === "DRAFT") {
+				toast.success("草稿已暂存，可在草稿箱继续编辑", {
+					action: {
+						label: "去草稿箱",
+						onClick: () => router.push("/events/drafts"),
+					},
+				});
+			} else {
+				toast.success(`活动${actionText}成功！`);
+			}
 			// HH-ITER-R1-A3：保存草稿落地草稿箱（可继续编辑/发布/删除）；
 			// 发布路径维持跳活动管理页
 			router.push(

@@ -3239,6 +3239,21 @@ app.delete("/:id", async (c) => {
 			);
 		}
 
+		// HH-ITER-R2-B1：取消/删除两步走——仅草稿与已取消活动可彻底删除；
+		// 其余状态先走「取消」（置 CANCELLED 数据留档），物理删除被 409 拦下。
+		// 闸在通知块之前，避免误发「活动已取消」通知。前端删除入口同口径
+		// 条件化（EventManageHeader / edit-client），此处为纵深防御。
+		const DELETABLE_EVENT_STATUSES = new Set(["DRAFT", "CANCELLED"]);
+		if (!DELETABLE_EVENT_STATUSES.has(existingEvent.status ?? "")) {
+			return c.json(
+				{
+					success: false,
+					error: "请先取消活动，再彻底删除",
+				},
+				409,
+			);
+		}
+
 		// 在删除活动之前通知已报名用户
 		try {
 			// 获取已报名的用户列表

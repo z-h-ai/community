@@ -17,8 +17,9 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import { CalendarIcon } from "@heroicons/react/24/outline";
+import { CalendarIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { eventSubmissionCta } from "../lib/event-stage";
 import { EventCard } from "./EventCard";
@@ -325,6 +326,28 @@ export function MyEventsListContent({
 				) : (
 					<>
 						<TabsContent value="organized" className="mt-0">
+							{/* HH-ITER-R2-B2：分段头草稿箱锚点——N=该列表 DRAFT 数
+								（复用 me/page.tsx 口径），点击直达 /events/drafts。
+								置于内容/空态上方，空列表时同样可见（找不到草稿箱兜底） */}
+							<div className="mb-4 flex items-center justify-between gap-3">
+								<h2 className="text-[15px] font-bold tracking-[-0.01em] text-hh-ink">
+									{t("eventManagement.organizedEvents")}
+								</h2>
+								<Link
+									href="/events/drafts"
+									className="inline-flex items-center gap-1.5 rounded-full border border-hh-primary/45 bg-hh-orange-soft px-3 py-1 text-[13px] font-semibold text-hh-orange-d transition-colors duration-200 ease-hh hover:bg-hh-orange-soft/70"
+								>
+									<PencilSquareIcon className="h-3.5 w-3.5" />
+									草稿箱（
+									{
+										organizedEvents.filter(
+											(event: { status: string }) =>
+												event.status === "DRAFT",
+										).length
+									}
+									）
+								</Link>
+							</div>
 							{organizedEvents.length > 0
 								? renderEventGrid(
 										organizedEvents as EventCardEvent[],
