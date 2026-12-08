@@ -33,6 +33,7 @@ import { useUserOrganizations } from "@/modules/account/organizations/hooks/use-
 import { GradientCover } from "@/modules/public/events/components/GradientCover";
 import { MobilePageHeader } from "@/modules/public/shared/components/MobilePageHeader";
 import { getRandomTemplate } from "@community/config/image-templates";
+import { useUserEventsQuery } from "@community/lib-client/api/api-hooks";
 import { cacheInvalidation } from "@community/lib-client/cache-config";
 import type { MembershipLevel } from "@community/lib-shared/prisma-enums";
 import { cn } from "@community/lib-shared/utils";
@@ -43,6 +44,7 @@ import { Card, CardContent } from "@community/ui/ui/card";
 import {
 	ArrowLeftIcon,
 	ClockIcon,
+	PencilSquareIcon,
 	PlusIcon,
 } from "@heroicons/react/24/outline";
 import { useSession } from "@shared/auth/hooks/use-session";
@@ -110,6 +112,22 @@ export default function CreateEventPage() {
 		isLoading: organizationsLoading,
 		refetchUserOrganizations,
 	} = useUserOrganizations();
+	// HH-ITER-R4-C3：草稿箱入口计数——N=当前用户 DRAFT 活动数（口径对齐 drafts-client）
+	const { data: userEvents = [] } = useUserEventsQuery();
+	const draftCount = (userEvents as Array<{ status: string }>).filter(
+		(event) => event.status === "DRAFT",
+	).length;
+	// HH-ITER-R4-C3：草稿箱 chip——/events 页头独立按钮已裁决移除，入口改常驻于此
+	// （N=0 也显示「草稿箱（0）」）；桌面标题行与移动页头 rightAction 共用同一份样式
+	const draftsChip = (
+		<Link
+			href="/events/drafts"
+			className="inline-flex items-center gap-1.5 rounded-full border border-hh-primary/45 bg-hh-orange-soft px-3 py-1 text-[13px] font-semibold text-hh-orange-d transition-colors duration-200 ease-hh hover:bg-hh-orange-soft/70"
+		>
+			<PencilSquareIcon className="h-3.5 w-3.5" />
+			草稿箱（{draftCount}）
+		</Link>
+	);
 	const [selectedSourceEvent, setSelectedSourceEvent] =
 		useState<EventCopySource | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -414,11 +432,19 @@ export default function CreateEventPage() {
 	) {
 		return (
 			<div className={HH_CANVAS}>
-				<MobilePageHeader title="创建活动" />
+				{/* HH-ITER-R4-C3：加载态同属主流程，页头与标题行同样常驻草稿箱入口 */}
+				<MobilePageHeader title="创建活动" rightAction={draftsChip} />
 				<div className={HH_PAGE_SHELL}>
 					<div className="mx-auto max-w-4xl">
 						<div className="mb-8">
-							<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+							<div className="flex items-center justify-between gap-3">
+								<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+								{/* 桌面独占：移动端入口走上方 MobilePageHeader
+									rightAction（lg:hidden），避免 <lg 出现双 chip */}
+								<div className="hidden lg:block">
+									{draftsChip}
+								</div>
+							</div>
 							<p className={HH_PAGE_SUB}>正在加载相关信息...</p>
 						</div>
 					</div>
@@ -429,7 +455,8 @@ export default function CreateEventPage() {
 
 	return (
 		<div className={HH_CANVAS}>
-			<MobilePageHeader title="创建活动" />
+			{/* HH-ITER-R4-C3：移动端页头右侧草稿箱入口（模板选择步/表单步共用本分支） */}
+			<MobilePageHeader title="创建活动" rightAction={draftsChip} />
 			<div className={HH_PAGE_SHELL}>
 				<div className="mx-auto max-w-6xl">
 					<div className="mb-8">
@@ -446,7 +473,13 @@ export default function CreateEventPage() {
 								</Link>
 							</Button>
 						</div>
-						<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+						{/* HH-ITER-R4-C3：桌面标题行右侧草稿箱入口（模板选择步/表单步共用） */}
+						<div className="flex items-center justify-between gap-3">
+							<h1 className={HH_PAGE_TITLE}>创建活动</h1>
+							{/* 桌面独占：移动端入口走 MobilePageHeader rightAction
+								（lg:hidden），避免 <lg 出现双 chip */}
+							<div className="hidden lg:block">{draftsChip}</div>
+						</div>
 						<p className={HH_PAGE_SUB}>
 							从历史活动快速复刻或从空白开始
 						</p>
