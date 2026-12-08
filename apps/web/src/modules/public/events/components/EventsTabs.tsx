@@ -13,12 +13,7 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@community/ui/ui/tabs";
-import {
-	PencilSquareIcon,
-	PhotoIcon,
-	PlusIcon,
-	Square2StackIcon,
-} from "@heroicons/react/24/outline";
+import { PlusIcon, Square2StackIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -126,17 +121,6 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 							系列活动
 						</Link>
 					</Button>
-					{/* HH-ITER-R1-A6：全站作品广场公开入口（游客可见，/works 为 PUB 页） */}
-					<Button
-						asChild
-						variant="outline"
-						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
-					>
-						<Link href="/works">
-							<PhotoIcon className="mr-1 h-3.5 w-3.5" />
-							作品广场
-						</Link>
-					</Button>
 				</div>
 				{shouldShowVisitorLoginBanner(isAuthenticated) ? (
 					<div className="mb-4">
@@ -168,8 +152,9 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 					</div>
 				</div>
 				<div className="flex flex-col gap-3 md:flex-row md:items-center">
-					{/* HH-ITER-R2-B2：入口重排——创建活动（primary）置首，其后
-						草稿箱（强调）→ 作品广场 → 系列活动，主操作视线最先触达 */}
+					{/* HH-ITER-R4-C2：入口收敛——页头按钮组只留 创建活动（primary）→
+						系列活动；草稿箱入口移入创建页（另票），作品广场回归全局导航
+						（TopBar / MobileCategoryNav 已有），主操作视线最先触达 */}
 					<Button
 						asChild
 						variant="pill"
@@ -187,32 +172,6 @@ export function EventsTabs({ isAuthenticated, demo }: EventsTabsProps) {
 						<Link href="/events/create">
 							<PlusIcon className="mr-1 h-3.5 w-3.5" />
 							{t("eventManagement.createEvent")}
-						</Link>
-					</Button>
-					{/* HH-ITER-R1-A3 → R2-B2：草稿箱入口加强——由 ghost outline 升级
-						为语义强调色（橙底浅 + 橙描边 + 橙字），仍让位于创建活动 primary；
-						游客点击走 /events/drafts 登录门 */}
-					<Button
-						asChild
-						variant="outline"
-						className={cn(
-							"w-full border-hh-primary/45 bg-hh-orange-soft text-hh-orange-d hover:bg-hh-orange-soft/70 md:w-auto",
-						)}
-					>
-						<Link href="/events/drafts">
-							<PencilSquareIcon className="mr-1 h-3.5 w-3.5" />
-							草稿箱
-						</Link>
-					</Button>
-					{/* HH-ITER-R1-A6：全站作品广场公开入口（游客可见，/works 为 PUB 页） */}
-					<Button
-						asChild
-						variant="outline"
-						className={cn(HH_BTN_GHOST, "w-full md:w-auto")}
-					>
-						<Link href="/works">
-							<PhotoIcon className="mr-1 h-3.5 w-3.5" />
-							作品广场
 						</Link>
 					</Button>
 					{/* DEF-EVENTS-017（B3）：系列活动列表页软孤儿收口——/events 页头
