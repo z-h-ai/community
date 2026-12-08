@@ -410,6 +410,10 @@ export default function EventEditPage() {
 		}
 	};
 
+	// HH-ITER-R2-B1：删除入口仅 DRAFT/CANCELLED（与服务端 DELETE 状态闸同口径）
+	const canDeleteEvent =
+		event?.status === "DRAFT" || event?.status === "CANCELLED";
+
 	const handleDelete = async () => {
 		setIsDeleting(true);
 		try {
@@ -706,7 +710,7 @@ export default function EventEditPage() {
 											confirmLifecycleTransition(
 												"CANCELLED",
 												"确认取消活动",
-												`您确定要取消活动"${event.title}"吗？已报名用户将收到取消通知，此操作不可撤消。`,
+												`取消后活动"${event.title}"立即下架，报名者将收到取消通知。所有报名、签到、作品记录将保留，可随时回看。此操作不可撤消。`,
 												"取消活动",
 												"活动已取消",
 												true,
@@ -734,74 +738,109 @@ export default function EventEditPage() {
 						onRefreshOrganizations={refetchUserOrganizations}
 					/>
 
-					{/* Delete Event Section */}
-					<Card className={cn(HH_CARD, "mt-8 border-hh-orange/25")}>
-						<CardContent>
-							<div className="flex flex-wrap items-center justify-between gap-4">
-								<div>
-									<h3 className={cn(HH_H3, HH_DANGER_TEXT)}>
-										删除活动
-									</h3>
-									<p className="mt-1 text-sm leading-[1.6] text-hh-muted">
-										此操作无法撤销。活动和所有相关数据将被永久删除。
-									</p>
-								</div>
-								<Dialog>
-									<DialogTrigger asChild>
-										<Button
-											variant="outline"
-											size="sm"
+					{/* HH-ITER-R2-B1：删除降级两步走——删除卡仅 DRAFT/CANCELLED
+					    渲染（与服务端 DELETE 状态闸同口径）；其余状态原位说明，
+					    引导先取消再删除。确认文案按两语义区分。 */}
+					{canDeleteEvent ? (
+						<Card
+							className={cn(HH_CARD, "mt-8 border-hh-orange/25")}
+						>
+							<CardContent>
+								<div className="flex flex-wrap items-center justify-between gap-4">
+									<div>
+										<h3
 											className={cn(
-												HH_BTN_GHOST,
-												HH_BTN_SM,
+												HH_H3,
 												HH_DANGER_TEXT,
 											)}
 										>
-											<TrashIcon className="w-4 h-4 mr-2" />
-											删除活动
-										</Button>
-									</DialogTrigger>
-									<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
-										<DialogHeader>
-											<DialogTitle
-												className={cn(
-													HH_H3,
-													"text-hh-ink",
-												)}
-											>
-												确认删除活动
-											</DialogTitle>
-											<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
-												您确定要删除活动 "{event.title}"
-												吗？此操作无法撤销，所有注册信息和活动数据都将被永久删除。
-											</DialogDescription>
-										</DialogHeader>
-										<DialogFooter>
+											{event.status === "DRAFT"
+												? "删除草稿"
+												: "彻底删除"}
+										</h3>
+										<p className="mt-1 max-w-[520px] text-sm leading-[1.6] text-hh-muted">
+											{event.status === "DRAFT"
+												? "草稿将被永久删除，不可恢复。"
+												: "将永久删除该活动的全部数据（报名、签到、作品、订单），不可恢复。已取消的活动才会显示此按钮。"}
+										</p>
+									</div>
+									<Dialog>
+										<DialogTrigger asChild>
 											<Button
 												variant="outline"
-												className={HH_BTN_GHOST}
-											>
-												取消
-											</Button>
-											<Button
-												variant="destructive"
+												size="sm"
 												className={cn(
 													HH_BTN_GHOST,
+													HH_BTN_SM,
 													HH_DANGER_TEXT,
 												)}
-												onClick={handleDelete}
-												disabled={isDeleting}
 											>
-												{isDeleting
-													? "删除中..."
-													: "确认删除"}
+												<TrashIcon className="w-4 h-4 mr-2" />
+												{event.status === "DRAFT"
+													? "删除草稿"
+													: "彻底删除"}
 											</Button>
-										</DialogFooter>
-									</DialogContent>
-								</Dialog>
-							</div>
-						</CardContent>
-					</Card>
+										</DialogTrigger>
+										<DialogContent className="rounded-[24px] border-hh-line bg-hh-surface p-[30px] shadow-hh-lg">
+											<DialogHeader>
+												<DialogTitle
+													className={cn(
+														HH_H3,
+														"text-hh-ink",
+													)}
+												>
+													确认彻底删除
+												</DialogTitle>
+												<DialogDescription className="text-[13px] leading-[1.6] text-hh-muted">
+													{event.status === "DRAFT"
+														? `您确定要删除草稿 "${event.title}" 吗？草稿将被永久删除，不可恢复。`
+														: `您确定要彻底删除 "${event.title}" 吗？将永久删除该活动的全部数据（报名、签到、作品、订单），不可恢复。已取消的活动才会显示此按钮。`}
+												</DialogDescription>
+											</DialogHeader>
+											<DialogFooter>
+												<Button
+													variant="outline"
+													className={HH_BTN_GHOST}
+												>
+													取消
+												</Button>
+												<Button
+													variant="destructive"
+													className={cn(
+														HH_BTN_GHOST,
+														HH_DANGER_TEXT,
+													)}
+													onClick={handleDelete}
+													disabled={isDeleting}
+												>
+													{isDeleting
+														? "删除中..."
+														: "彻底删除"}
+												</Button>
+											</DialogFooter>
+										</DialogContent>
+									</Dialog>
+								</div>
+							</CardContent>
+						</Card>
+					) : (
+						<Card className={cn(HH_CARD, "mt-8")}>
+							<CardContent>
+								<div className="flex flex-wrap items-center justify-between gap-4">
+									<div>
+										<h3
+											className={cn(HH_H3, "text-hh-ink")}
+										>
+											删除活动
+										</h3>
+										<p className="mt-1 max-w-[520px] text-sm leading-[1.6] text-hh-muted">
+											已发布活动不能直接删除：请先在上方「取消活动」或管理页取消（数据保留，报名者会收到通知），取消后再回到这里彻底删除。
+										</p>
+									</div>
+								</div>
+							</CardContent>
+						</Card>
+					)}
 				</div>
 			</div>
 		</div>

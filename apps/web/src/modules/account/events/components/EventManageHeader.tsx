@@ -65,11 +65,18 @@ export function EventManageHeader({
 	const t = useTranslations("events.manage");
 	const { confirm } = useConfirmationAlert();
 
+	// HH-ITER-R2-B1：取消/删除两步走——删除入口仅 DRAFT/CANCELLED 可见
+	//（与服务端 DELETE 状态闸同口径），确认文案按两语义区分。
+	const canDeleteEvent = ["DRAFT", "CANCELLED"].includes(event.status);
+
 	const handleDelete = () => {
 		confirm({
-			title: "确认删除活动",
-			message: `您确定要删除活动"${event.title}"吗？此操作无法撤消，将删除所有相关数据包括报名信息、签到记录等。`,
-			confirmLabel: "删除",
+			title: "确认彻底删除",
+			message:
+				event.status === "DRAFT"
+					? `您确定要删除草稿"${event.title}"吗？草稿将被永久删除，不可恢复。`
+					: `您确定要彻底删除"${event.title}"吗？将永久删除该活动的全部数据（报名、签到、作品、订单），不可恢复。已取消的活动才会显示此按钮。`,
+			confirmLabel: "彻底删除",
 			cancelLabel: "取消",
 			destructive: true,
 			onConfirm: onDelete,
@@ -114,7 +121,7 @@ export function EventManageHeader({
 		confirmStatusChange(
 			"CANCELLED",
 			"确认取消活动",
-			`您确定要取消活动"${event.title}"吗？已报名用户将收到取消通知，此操作不可撤消。`,
+			`取消后活动"${event.title}"立即下架，报名者将收到取消通知。所有报名、签到、作品记录将保留，可随时回看。此操作不可撤消。`,
 			"取消活动",
 			true,
 		);
@@ -209,14 +216,18 @@ export function EventManageHeader({
 										取消活动
 									</DropdownMenuItem>
 								)}
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={handleDelete}
-									className="text-hh-orange-d focus:text-hh-orange-d"
-								>
-									<TrashIcon className="w-4 h-4 mr-2" />
-									删除活动
-								</DropdownMenuItem>
+								{canDeleteEvent && (
+									<>
+										<DropdownMenuSeparator />
+										<DropdownMenuItem
+											onClick={handleDelete}
+											className="text-hh-orange-d focus:text-hh-orange-d"
+										>
+											<TrashIcon className="w-4 h-4 mr-2" />
+											删除活动
+										</DropdownMenuItem>
+									</>
+								)}
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</div>
@@ -330,19 +341,30 @@ export function EventManageHeader({
 									<span>{t("editEvent")}</span>
 								</Link>
 							</Button>
-							<Button
-								variant="destructive"
-								size="sm"
-								onClick={handleDelete}
-								className={cn(
-									HH_BTN,
-									HH_BTN_DANGER,
-									"h-9 px-3",
-								)}
-							>
-								<TrashIcon className="w-4 h-4" />
-								<span>删除活动</span>
-							</Button>
+							{canDeleteEvent ? (
+								<Button
+									variant="destructive"
+									size="sm"
+									onClick={handleDelete}
+									className={cn(
+										HH_BTN,
+										HH_BTN_DANGER,
+										"h-9 px-3",
+									)}
+								>
+									<TrashIcon className="w-4 h-4" />
+									<span>删除活动</span>
+								</Button>
+							) : (
+								// HH-ITER-R2-B1：非可删态不再出现删除入口，
+								// 原位说明两步语义（先取消 → 再删除）
+								<span
+									className="inline-flex h-9 items-center rounded-full bg-hh-fill px-3 text-xs text-hh-muted"
+									data-testid="delete-gated-note"
+								>
+									已发布活动请先取消后再删除
+								</span>
+							)}
 						</div>
 					</div>
 				</div>
