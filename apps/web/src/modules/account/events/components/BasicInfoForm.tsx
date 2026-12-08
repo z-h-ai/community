@@ -351,8 +351,26 @@ export function BasicInfoForm({
 										))}
 									</SelectContent>
 								</Select>
-								<FormDescription>
-									同系列活动会聚合在系列页，用户可订阅系列更新。
+								<FormDescription className="space-y-2">
+									<span className="block">
+										同系列活动会聚合在系列页，用户可订阅系列更新。
+									</span>
+									{eventSeriesOptions.length === 0 && (
+										// 空列表引导：FormDescription 渲染为 <p>，
+										// 内部不能放块级 <div>（React hydration 报错，种子#3），
+										// 用 block 化的 <span> 分行。
+										<span className="block">
+											还没有系列，
+											<Link
+												href="/events/series/manage/create"
+												className="text-hh-orange-d underline hover:no-underline"
+												target="_blank"
+												rel="noopener noreferrer"
+											>
+												去创建
+											</Link>
+										</span>
+									)}
 								</FormDescription>
 								<FormMessage />
 							</FormItem>
